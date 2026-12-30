@@ -56,7 +56,7 @@
           { "key": "standardQuantityPerBase", "header": { "en": "Qty / base", "fa": "مقدار پایه" }, "width": 110 },
           { "key": "unit" },
           { "key": "scrapAllowancePercent", "header": { "en": "Scrap %", "fa": "پرت ٪" }, "width": 90 },
-          { "key": "isCritical", "header": { "en": "Critical", "fa": "بحرانی" }, "width": 80, "type": "boolean" },
+          { "key": "isCritical", "header": { "en": "Critical", "fa": "بحرانی" }, "width": 80, "type": "bool" },
           { "key": "notes", "width": 200 }
         ],
         "width": 70,

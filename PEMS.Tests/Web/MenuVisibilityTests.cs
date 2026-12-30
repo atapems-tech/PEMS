@@ -76,7 +76,7 @@ public sealed class MenuVisibilityTests
         }
 
         public async Task SetAsync(string role, string entry, bool visible)
-            => await new NavigationVisibilityOverrideService(Db).SetOverrideAsync(RoleId(role), entry, null, visible, null, "admin");
+            => await new NavigationVisibilityOverrideService(Db).SetOverrideAsync(RoleId(role), entry, visible, "admin");
 
         private int RoleId(string role) => Db.Roles.Single(r => r.Name == role).Id;
 

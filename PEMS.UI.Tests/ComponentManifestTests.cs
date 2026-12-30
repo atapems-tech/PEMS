@@ -103,6 +103,18 @@ public sealed class ComponentManifestTests : IAsyncLifetime
         Assert.All(result.Errors, e => Assert.StartsWith("validation.", e.MessageKey, StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData("action-button", """{"action":"a","label":"A","tone":"critical"}""", "/tone")]
+    [InlineData("chart", """{"spec":{"kind":"pie"}}""", "/spec/kind")]
+    [InlineData("page-filters", """{"fields":[{"name":"a","label":"A","kind":"switch"}]}""", "/fields/0/kind")]
+    public void A_word_the_component_does_not_know_is_refused_when_checked_and_drawn_when_stored(string key, string options, string pointer)
+    {
+        Assert.Contains(_catalog.Validate(key, options).Errors, e => e.Pointer == pointer && e.Code == "enum");
+        Assert.NotEmpty(_catalog.ToParameters(key, options));
+        var filled = System.Text.RegularExpressions.Regex.Replace(options, "critical|pie|switch", "{{params.x}}");
+        Assert.DoesNotContain(_catalog.Validate(key, filled).Errors, e => e.Code == "enum");   // filled at the request
+    }
+
     [Fact]
     public void The_translatable_text_shape_accepts_a_string_or_a_language_map_and_nothing_else()
     {

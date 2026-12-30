@@ -32,7 +32,7 @@ public class DefinitionGuardTests
         var list = new List<(string, string, string)>();
         foreach (var kind in PEMS.Tests.TestSupport.ShippedDefinitions.Kinds(Root()))
             foreach (var definition in PEMS.Tests.TestSupport.ShippedDefinitions.All(kind, Root()))
-                list.Add((kind, definition.Key, PEMS.Persistence.Definitions.ShippedDefinitionFiles.Text(definition)));
+                list.Add((kind, definition.Key, PEMS.Tests.TestSupport.ShippedDefinitions.Text(definition)));
         return list;
     }
 

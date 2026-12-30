@@ -59,7 +59,12 @@
         }
       },
       "cellType": {
-        "type": "string"
+        "type": "string",
+        "enum": [
+          "text",
+          "number",
+          "select"
+        ]
       },
       "choices": {
         "type": "array",
@@ -207,7 +212,17 @@
               "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
             },
             "tone": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "success",
+                "info",
+                "warning",
+                "danger",
+                "primary",
+                "secondary",
+                "light",
+                "dark"
+              ]
             }
           },
           "required": [
@@ -217,7 +232,11 @@
         }
       },
       "bandBy": {
-        "type": "string"
+        "type": "string",
+        "enum": [
+          "value",
+          "product"
+        ]
       },
       "cellUrl": {
         "type": [

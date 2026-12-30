@@ -23,19 +23,29 @@ public sealed record OptionsValidationResult(bool IsValid, IReadOnlyList<Options
 /// </summary>
 public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
 {
-    private readonly ConcurrentDictionary<string, (ComponentManifest Manifest, JsonValidator Validator, Type Component)> _cache =
+    private readonly ConcurrentDictionary<string, (ComponentManifest Manifest, JsonValidator Validator, JsonValidator Drawn, Type Component)> _cache =
         new(StringComparer.OrdinalIgnoreCase);
 
     public IReadOnlyList<ComponentManifest> All() => registry.Keys.OrderBy(k => k, StringComparer.Ordinal).Select(Get).ToList();
 
     public ComponentManifest Get(string key) => Entry(key).Manifest;
 
-    private (ComponentManifest Manifest, JsonValidator Validator, Type Component) Entry(string key) => _cache.GetOrAdd(key, k =>
+    private (ComponentManifest Manifest, JsonValidator Validator, JsonValidator Drawn, Type Component) Entry(string key) => _cache.GetOrAdd(key, k =>
     {
         var type = registry.Resolve(k);
         var manifest = ComponentManifestGenerator.Generate(k, type);
-        return (manifest, new JsonValidator(manifest.Options.ToJsonString()), type);
+        return (manifest, new JsonValidator(manifest.Options.ToJsonString()), new JsonValidator(AnyWord(manifest.Options.DeepClone()).ToJsonString()), type);
     });
+
+    /// <summary>The schema without its lists of known words (<see cref="KnownWordsAttribute"/>): a stored page with another word is still drawn. Such a list
+    /// stands beside the type of a text; the values of an enum stand alone.</summary>
+    private static JsonNode AnyWord(JsonNode schema)
+    {
+        if (schema is JsonObject o && o["type"] is JsonValue or JsonArray) o.Remove("enum");
+        var parts = schema is JsonObject named ? named.Select(p => p.Value) : (schema as JsonArray)?.AsEnumerable() ?? [];
+        foreach (var part in parts.OfType<JsonNode>()) AnyWord(part);
+        return schema;
+    }
 
     /// <summary>The schema of a component without the required properties a binding of the page supplies at render time (the steps of a
     /// stepper, the rows and columns of a matrix).</summary>
@@ -49,6 +59,9 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
     }
 
     public OptionsValidationResult Validate(string key, string optionsJson, IReadOnlyCollection<string>? suppliedByBindings = null)
+        => Check(key, optionsJson, suppliedByBindings, drawn: false);
+
+    private OptionsValidationResult Check(string key, string optionsJson, IReadOnlyCollection<string>? suppliedByBindings, bool drawn)
     {
         JsonNode? instance;
         try { instance = JsonNode.Parse(optionsJson); }
@@ -56,7 +69,8 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         if (instance is null)
             return new OptionsValidationResult(false, [new OptionsError("", "type", "validation.type", "The options must be a JSON object.")]);
 
-        var (manifest, validator, _) = Entry(key);
+        var (manifest, validator, open, _) = Entry(key);
+        if (drawn) validator = open;
         // Typed Baseline: every component takes a variant and a size (before: type); one whose options do not declare
         // them gets them checked here and stamped by the page engine
         var errors = new List<OptionsError>();
@@ -86,6 +100,8 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         {
             var pointer = e.InstanceLocation.ToString();
             var keyword = e.Keyword ?? "";
+            if (keyword == "enum" && !drawn && JsonPointer.Resolve(instance, pointer) is JsonValue filled && filled.ToString().Contains("{{", StringComparison.Ordinal))
+                continue;   // filled at the request
             if (keyword == "required" && TryMissing(manifest.Options, e, instance, pointer, out var missing))
             {
                 foreach (var name in missing) errors.Add(Make(pointer + "/" + name, "required", e.ErrorMessage));
@@ -101,10 +117,10 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
     public IDictionary<string, object?> ToParameters(string key, string optionsJson)
     {
         if (JsonNode.Parse(optionsJson) is JsonObject stored && FormerInputs.TakeOut(key, stored).Count > 0) optionsJson = stored.ToJsonString();
-        var check = Validate(key, optionsJson);
+        var check = Check(key, optionsJson, null, drawn: true);
         if (!check.IsValid) throw new ArgumentException("The options are not valid for '" + key + "': "
             + string.Join("; ", check.Errors.Select(e => e.Pointer + " " + e.Code)), nameof(optionsJson));
-        var (manifest, _, type) = Entry(key);
+        var (manifest, _, _, type) = Entry(key);
         if (JsonNode.Parse(optionsJson) is JsonObject withLook)
         {
             ComponentLook.ReadLegacy(withLook, Declares(manifest, ComponentLook.LegacyVariant));   // A legacy type is the variant

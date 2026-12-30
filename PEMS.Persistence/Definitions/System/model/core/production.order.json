@@ -284,7 +284,7 @@
           { "key": "requiredQuantity", "header": { "en": "Required", "fa": "مورد نیاز" }, "type": "number" },
           { "key": "availableQuantity", "header": { "en": "Available", "fa": "موجود آزاد" }, "type": "number" },
           { "key": "shortageQuantity", "header": { "en": "Shortage", "fa": "کسری" }, "type": "number" },
-          { "key": "isCritical", "width": 80, "type": "boolean" },
+          { "key": "isCritical", "width": 80, "type": "bool" },
           { "key": "status", "labels": { "Shortage": { "en": "Shortage", "fa": "کسری" }, "Available": { "en": "Available", "fa": "موجود" } } }
         ],
         "width": 110,

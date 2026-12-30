@@ -21,7 +21,6 @@ public sealed class GlobalSearchService(IEnumerable<ISearchableEntityProvider> p
         {
             SearchAccessKind.AnyUser => true,
             SearchAccessKind.Permission => await permissions.HasPermissionAsync(currentUser.Roles, rule.Module!, rule.Action!),
-            SearchAccessKind.Roles => currentUser.Roles.Any(r => rule.AnyOfRoles.Contains(r, StringComparer.OrdinalIgnoreCase)),
             _ => false,   // an unknown kind never grants access
         };
     }
@@ -82,9 +81,4 @@ public sealed class GlobalSearchService(IEnumerable<ISearchableEntityProvider> p
     }
 
     private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
-
-    public async Task<IReadOnlyList<SearchEntityTypeDto>> TypesAsync(CancellationToken ct = default)
-        => (typed is null ? [] : await typed.TypesAsync(ct)).Select(t => new SearchEntityTypeDto { EntityType = t.Type, DisplayName = t.Title })
-            .Concat(providers.Select(p => new SearchEntityTypeDto { EntityType = p.EntityType, DisplayName = p.DisplayName }))
-                .OrderBy(t => t.DisplayName).ToList();
 }

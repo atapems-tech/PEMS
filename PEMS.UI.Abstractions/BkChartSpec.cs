@@ -1,4 +1,5 @@
 using System.Text.Json;
+using PEMS.UI.Abstractions;
 
 // Moved from PEMS.Web so the chart component of PEMS.UI can take it. The namespace is kept on purpose, so no page or controller has to change.
 namespace PEMS.Web.Models;
@@ -18,7 +19,9 @@ public sealed record BkChartSpec
     public const string Neutral = "var(--pems-chart-neutral, #94a3b8)";
     public const string Accent = "var(--pems-chart-accent, #d98c2b)";
 
-    // bar, hbar, donut, gauge, line
+    public const string Kinds = "bar hbar line donut gauge";
+
+    [KnownWords(Kinds)]
     public string Kind { get; init; } = "bar";
     public string AriaLabel { get; init; } = string.Empty;
     public string EmptyText { get; init; } = "—";

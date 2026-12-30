@@ -98,8 +98,8 @@ public sealed class NavigationVisibilityPageService(INavigationMenuService menu,
         {
             var state = wanted.GetValueOrDefault(row.Node, string.Empty);
             if (state == row.Override) continue;
-            if (state == string.Empty) await overrides.ClearOverrideAsync(role.Id, row.Node, null);
-            else await overrides.SetOverrideAsync(role.Id, row.Node, null, state == "Show", null, actingUser ?? "system");
+            if (state == string.Empty) await overrides.ClearOverrideAsync(role.Id, row.Node);
+            else await overrides.SetOverrideAsync(role.Id, row.Node, state == "Show", actingUser ?? "system");
         }
         return new NavigationSaveResult(true, null);
     }

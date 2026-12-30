@@ -63,6 +63,15 @@
         "type": [
           "string",
           "null"
+        ],
+        "enum": [
+          "primary",
+          "neutral",
+          "info",
+          "success",
+          "warning",
+          "danger",
+          null
         ]
       },
       "variant": {

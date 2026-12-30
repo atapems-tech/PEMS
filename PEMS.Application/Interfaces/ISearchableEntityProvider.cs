@@ -8,9 +8,6 @@ public interface ISearchableEntityProvider
     // the unique id of the kind of record, which the page sends in data-search-type="..."
     string EntityType { get; }
 
-    // the name shown in the list of kinds that can be searched
-    string DisplayName { get; }
-
     // The security contract - the rule of the page the results open.
     SearchAccessRule Access { get; }
 

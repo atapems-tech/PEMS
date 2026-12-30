@@ -129,7 +129,12 @@
                   "kind": "select",
                   "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
                 },
-                { "name": "onlyActive", "label": { "en": "Only active", "fa": "فقط فعال" }, "kind": "switch" }
+                {
+                  "name": "onlyActive",
+                  "label": { "en": "Only active", "fa": "فقط فعال" },
+                  "kind": "select",
+                  "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
+                }
               ],
               "inputId": "material-filters",
               "resetUrl": "/p/material-items"

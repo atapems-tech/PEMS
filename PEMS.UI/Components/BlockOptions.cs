@@ -24,6 +24,7 @@ public sealed record KpiTileOptions
     public string? Value { get; init; }
     public bool Compact { get; init; }
     /// <summary>danger, success or warning colours the value.</summary>
+    [KnownWords("primary neutral info success warning danger")]
     public string? Tone { get; init; }
     /// <summary>Typed Baseline look variant (e.g. minimal).</summary>
     public string? Variant { get; init; }

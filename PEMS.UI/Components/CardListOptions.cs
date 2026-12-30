@@ -52,6 +52,7 @@ public sealed record CardListOptions : FrameOptions
     public required TranslatableText Empty { get; init; }
     public string? MoveUrl { get; init; }
     /// <summary><c>list</c> (one under the other), <c>row</c> (side by side, as the columns of a table) or <c>tiles</c> (as many in a line as fit).</summary>
+    [KnownWords("list row tiles")]
     public string Layout { get; init; } = "list";
     public CardListTexts Texts { get; init; } = new();
     public AntiforgeryField? Antiforgery { get; init; }

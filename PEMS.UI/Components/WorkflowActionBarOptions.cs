@@ -12,6 +12,7 @@ public sealed record WorkflowActionItem
     public required string ActionType { get; init; }
     public required string Label { get; init; }
     /// <summary>primary, success, danger, warning or secondary.</summary>
+    [KnownWords(KnownWordsAttribute.ButtonTones)]
     public string Tone { get; init; } = "primary";
     public bool Allowed { get; init; } = true;
     public string? DeniedReason { get; init; }

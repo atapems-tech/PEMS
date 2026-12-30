@@ -41,7 +41,18 @@
               ]
             },
             "type": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "text",
+                "number",
+                "date",
+                "datetime",
+                "due-date",
+                "bool",
+                "badge",
+                "icon",
+                "actions"
+              ]
             },
             "width": {
               "type": [
@@ -120,7 +131,15 @@
                     ]
                   },
                   "tone": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                      "primary",
+                      "secondary",
+                      "success",
+                      "danger",
+                      "warning",
+                      "info"
+                    ]
                   },
                   "showWhen": {
                     "type": [
@@ -878,7 +897,18 @@
               ]
             },
             "tone": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "primary",
+                "secondary",
+                "neutral",
+                "success",
+                "danger",
+                "warning",
+                "info",
+                "light",
+                "dark"
+              ]
             },
             "icon": {
               "type": [

@@ -63,7 +63,7 @@ public sealed class FormLinkQueryKeysTests
         var wrong = new List<string>();
         var checkedLinks = 0;
         foreach (var shipped in PEMS.Tests.TestSupport.ShippedDefinitions.All("page", SystemDefinitions()))   // SCRUM-1313: its own file or its container
-            foreach (Match link in FormLink.Matches(PEMS.Persistence.Definitions.ShippedDefinitionFiles.Text(shipped)))
+            foreach (Match link in FormLink.Matches(PEMS.Tests.TestSupport.ShippedDefinitions.Text(shipped)))
             {
                 if (!forms.TryGetValue(link.Groups[1].Value, out var reads)) continue;   // a form shipped elsewhere is not this check's business
                 checkedLinks++;

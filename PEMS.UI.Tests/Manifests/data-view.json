@@ -16,7 +16,15 @@
         "type": "string"
       },
       "view": {
-        "type": "string"
+        "type": "string",
+        "enum": [
+          "cards",
+          "kanban",
+          "calendar",
+          "timeline",
+          "gantt",
+          "tree"
+        ]
       },
       "fields": {
         "type": "object",
@@ -333,7 +341,17 @@
               ]
             },
             "tone": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "primary",
+                "secondary",
+                "neutral",
+                "accent",
+                "success",
+                "danger",
+                "warning",
+                "info"
+              ]
             }
           },
           "required": [
@@ -432,7 +450,17 @@
               ]
             },
             "tone": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "primary",
+                "secondary",
+                "neutral",
+                "accent",
+                "success",
+                "danger",
+                "warning",
+                "info"
+              ]
             },
             "dayCount": {
               "oneOf": [

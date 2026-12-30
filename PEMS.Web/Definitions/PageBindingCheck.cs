@@ -120,6 +120,8 @@ internal static class PageBindingCheck
     {
         if (node is not JsonObject ch) { errors.WrongType(at, "chart is an object (source, labelField, series)."); return; }
         Source(ch["source"], at, errors);
+        if (Str(ch["kind"]) is { } kind && !kind.Contains('{') && !Models.BkChartSpec.Kinds.Split(' ').Contains(kind))
+            errors.Add(new(at + "/kind", "invalid", "Def_Err_Type", "kind is one of: " + Models.BkChartSpec.Kinds + "."));
         if (Str(ch["kind"]) == "gauge")
         {
             // a gauge reads one number of the first row

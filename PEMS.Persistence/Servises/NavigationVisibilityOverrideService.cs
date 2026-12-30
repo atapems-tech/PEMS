@@ -30,10 +30,10 @@ public class NavigationVisibilityOverrideService : INavigationVisibilityOverride
         ).ToListAsync();
     }
 
-    public async Task SetOverrideAsync(int roleId, string moduleKey, string? itemKey, bool isVisible, string? reason, string actingUser)
+    public async Task SetOverrideAsync(int roleId, string moduleKey, bool isVisible, string actingUser)
     {
         var existing = await _context.NavigationVisibilityOverrides.FirstOrDefaultAsync(o =>
-            o.RoleId == roleId && o.ModuleKey == moduleKey && o.ItemKey == itemKey);
+            o.RoleId == roleId && o.ModuleKey == moduleKey && o.ItemKey == null);
 
         if (existing == null)
         {
@@ -41,16 +41,14 @@ public class NavigationVisibilityOverrideService : INavigationVisibilityOverride
             {
                 RoleId = roleId,
                 ModuleKey = moduleKey,
-                ItemKey = itemKey,
                 IsVisible = isVisible,
-                Reason = reason,
                 CreatedBy = actingUser
             });
         }
         else
         {
             existing.IsVisible = isVisible;
-            existing.Reason = reason;
+            existing.Reason = null;   // the reason of an earlier choice
             existing.ModifiedBy = actingUser;
             existing.ModifiedDate = Clock.Now;
         }
@@ -58,10 +56,10 @@ public class NavigationVisibilityOverrideService : INavigationVisibilityOverride
         await _context.SaveChangesAsync();
     }
 
-    public async Task ClearOverrideAsync(int roleId, string moduleKey, string? itemKey)
+    public async Task ClearOverrideAsync(int roleId, string moduleKey)
     {
         var existing = await _context.NavigationVisibilityOverrides.FirstOrDefaultAsync(o =>
-            o.RoleId == roleId && o.ModuleKey == moduleKey && o.ItemKey == itemKey);
+            o.RoleId == roleId && o.ModuleKey == moduleKey && o.ItemKey == null);
 
         if (existing != null)
         {

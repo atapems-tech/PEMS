@@ -16,6 +16,7 @@ public sealed record GridColumn
     /// else the key.</summary>
     public TranslatableText Header { get => _header ?? DefaultTexts.ColumnHeader(Key, Type) ?? DefaultTexts.Fallback(Key); init => _header = value; }
     private readonly TranslatableText? _header;
+    [KnownWords("text number date datetime due-date bool badge icon actions")]
     public string Type { get; init; } = "text";
     public int Width { get; init; } = 140;
     public bool Sortable { get; init; } = true;
@@ -78,6 +79,7 @@ public sealed record GridRowAction
     public string Method { get; init; } = "get";
     public TranslatableText? Confirm { get; init; }
     /// <summary>primary, secondary, success, danger, warning.</summary>
+    [KnownWords("primary secondary success danger warning info")]
     public string Tone { get; init; } = "secondary";
     /// <summary>An expression over <c>row</c> (the row as the grid has it): the action is shown only while it holds. The server decides again when
     /// the action runs.</summary>
@@ -110,6 +112,7 @@ public sealed record GridBulkAction
     /// cref="Url"/>.</summary>
     public string? FormUrl { get; init; }
     public TranslatableText? Confirm { get; init; }
+    [KnownWords(KnownWordsAttribute.ButtonTones)]
     public string Tone { get; init; } = "primary";
     /// <summary>Optional Bootstrap icon class for compact icon-button bulk bars (e.g. <c>bi-trash3</c>).</summary>
     public string? Icon { get; init; }

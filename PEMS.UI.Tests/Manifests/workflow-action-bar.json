@@ -49,7 +49,18 @@
               "type": "string"
             },
             "tone": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "primary",
+                "secondary",
+                "neutral",
+                "success",
+                "danger",
+                "warning",
+                "info",
+                "light",
+                "dark"
+              ]
             },
             "allowed": {
               "type": "boolean"

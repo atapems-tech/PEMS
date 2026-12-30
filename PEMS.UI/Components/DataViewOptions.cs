@@ -38,6 +38,7 @@ public sealed record ViewFlag
 {
     public required string Value { get; init; }
     public required TranslatableText Label { get; init; }
+    [KnownWords(KnownWordsAttribute.MarkTones)]
     public string Tone { get; init; } = "warning";
     public TranslatableText? DayCount { get; init; }
 }
@@ -47,6 +48,7 @@ public sealed record ViewGroup
 {
     public required string Value { get; init; }
     public required TranslatableText Label { get; init; }
+    [KnownWords(KnownWordsAttribute.MarkTones)]
     public string Tone { get; init; } = "secondary";
 }
 
@@ -78,6 +80,7 @@ public sealed record DataViewOptions : FrameOptions
 {
     public required string Id { get; init; }
     public required string Url { get; init; }
+    [KnownWords("cards kanban calendar timeline gantt tree")]
     public required string View { get; init; }
     public required ViewFields Fields { get; init; }
     public required ViewTexts Texts { get; init; }

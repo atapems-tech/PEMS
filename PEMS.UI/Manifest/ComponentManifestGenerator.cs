@@ -36,8 +36,16 @@ public static class ComponentManifestGenerator
     {
         TreatNullObliviousAsNonNullable = true,
         TransformSchemaNode = (ctx, node) => ctx.TypeInfo.Type == typeof(TranslatableText) ? TextSchema.DeepClone()
-            : ctx.PropertyInfo?.CustomConverter is ValueAsText ? ValueSchema.DeepClone() : node
+            : ctx.PropertyInfo?.CustomConverter is ValueAsText ? ValueSchema.DeepClone() : WithWords(ctx.PropertyInfo, node)
     });
+
+    private static JsonNode WithWords(JsonPropertyInfo? property, JsonNode node)
+    {
+        if (property?.AttributeProvider?.GetCustomAttributes(typeof(KnownWordsAttribute), inherit: false) is not [KnownWordsAttribute known]) return node;
+        var words = known.Words.Select(word => (JsonNode?)word);
+        node["enum"] = new JsonArray((node["type"] is JsonArray ? words.Append(null) : words).ToArray());   // an option that may be left empty
+        return node;
+    }
 
     public static IReadOnlyList<PropertyInfo> ParametersOf(Type component) =>
         component.GetProperties(BindingFlags.Public | BindingFlags.Instance)

@@ -399,11 +399,10 @@ public sealed class DefinitionSectionsTests : IDisposable
         var (container, _) = AdminContainer();
         Write("model", "admin.change-set", Envelope("model", "admin.change-set", container));
 
-        var page = ShippedDefinitionFiles.Find(_folder, "page", "kpi");
-        Assert.Equal("page", (string?)page!.Envelope["kind"]);
+        var page = ShippedDefinitionFiles.OfKind(_folder, "page").Single(d => d.Key == "kpi");
+        Assert.Equal("page", (string?)page.Envelope["kind"]);
         Same(ShippedDefinitions.Load("page", "kpi")["payload"]!.ToJsonString(), page.PayloadJson);
         Assert.Contains(ShippedDefinitionFiles.OfKind(_folder, "model"), d => d.Key == "admin.change-set");
-        Assert.Null(ShippedDefinitionFiles.Find(_folder, "page", "missing"));
     }
 
     [Fact]

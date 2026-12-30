@@ -16,7 +16,14 @@
         ],
         "properties": {
           "kind": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "bar",
+              "hbar",
+              "line",
+              "donut",
+              "gauge"
+            ]
           },
           "ariaLabel": {
             "type": "string"

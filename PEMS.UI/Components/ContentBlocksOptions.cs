@@ -49,6 +49,7 @@ public sealed record ContentBlock
     public TranslatableText? Title { get; init; }
     public int Level { get => _level ?? 3; init => _level = value; }
     private readonly int? _level;
+    [KnownWords("info success warning danger")]
     public string Tone { get; init; } = "info";
     public bool Ordered { get; init; }
     public IReadOnlyList<TranslatableText> Items { get; init; } = [];

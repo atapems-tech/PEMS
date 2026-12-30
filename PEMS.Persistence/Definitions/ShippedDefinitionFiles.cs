@@ -24,10 +24,6 @@ public static class ShippedDefinitionFiles
     public static IReadOnlyList<ShippedFileDefinition> OfKind(string folder, string kind, string appKey = "core")
         => Held(folder).Where(d => d.Kind == kind && d.AppKey == appKey).ToList();
 
-    /// <summary>The definition of <paramref name="kind"/> and <paramref name="key"/>, or null when the package has none.</summary>
-    public static ShippedFileDefinition? Find(string folder, string kind, string key, string appKey = "core")
-        => Held(folder).FirstOrDefault(d => d.Kind == kind && d.Key == key && d.AppKey == appKey);
-
     /// <summary>The pieces the modules of the folder share with their containers.</summary>
     public static ModulePieces Pieces(string folder)
     {
@@ -71,12 +67,6 @@ public static class ShippedDefinitionFiles
         Indexes[full] = new Index(stamp, items);
         return items;
     }
-
-    /// <summary>The text of a shipped part as a file of its own would read (indented, the Persian letters as they are).</summary>
-    public static string Text(ShippedFileDefinition definition) => definition.Envelope.ToJsonString(Indented);
-
-    private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true,
-        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     private static JsonObject? Read(string file)
     {
