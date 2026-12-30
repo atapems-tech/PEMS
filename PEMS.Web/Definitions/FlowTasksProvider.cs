@@ -44,6 +44,7 @@ public sealed class FlowTasksProvider(IServiceScopeFactory scopes) : DefinitionH
             ["stage"] = !fa ? task.StageName : string.IsNullOrWhiteSpace(task.StageNameFa) ? task.StageName : task.StageNameFa,
             ["isPersonal"] = task.IsPersonal,
             ["recordId"] = task.BusinessObjectId,
+            ["record"] = task.RecordTitle is { Length: > 0 } name ? name : task.BusinessObjectId.ToString(CultureInfo.InvariantCulture),
             ["recordPath"] = task.RecordPath ?? WorkflowTaskLinks.TryGetPath(task.BusinessObjectType, task.BusinessObjectId, targets, task.Flow) ?? "",
             ["assignedDate"] = task.AssignedDate,
             ["dueDate"] = task.DueDate,

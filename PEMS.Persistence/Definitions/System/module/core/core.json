@@ -328,7 +328,11 @@
                       { "key": "name", "header": { "en": "Widget", "fa": "ابزارک" }, "width": 320 },
                       { "key": "visible", "header": { "en": "Shown", "fa": "نمایش" }, "width": 100 },
                       { "field": "displayOrder", "width": 100, "type": "number" },
-                      { "field": "size", "width": 120 }
+                      {
+                        "field": "size",
+                        "width": 120,
+                        "labels": { "Small": { "en": "Small", "fa": "کوچک" }, "Medium": { "en": "Medium", "fa": "متوسط" }, "Large": { "en": "Large", "fa": "بزرگ" } }
+                      }
                     ]
                   }
                 ]
@@ -4525,7 +4529,7 @@
                 { "key": "moduleLabel", "width": 180, "header": { "en": "Module", "fa": "ماژول" } },
                 { "key": "stage", "width": 240 },
                 { "key": "isPersonal", "width": 120, "header": { "en": "Assigned to me", "fa": "ارجاع شخصی" }, "type": "bool" },
-                { "key": "recordId", "header": { "en": "Record", "fa": "رکورد" }, "type": "number" },
+                { "key": "record", "header": { "en": "Record", "fa": "رکورد" }, "width": 240 },
                 { "key": "assignedDate", "width": 170, "header": { "en": "Assigned", "fa": "تاریخ ارجاع" }, "type": "datetime" },
                 { "key": "dueDate", "width": 170, "header": { "en": "Due", "fa": "سررسید" }, "type": "datetime" },
                 { "key": "isOverdue", "header": { "en": "Overdue", "fa": "معوق" }, "type": "bool" }

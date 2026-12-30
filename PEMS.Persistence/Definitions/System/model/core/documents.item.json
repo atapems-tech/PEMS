@@ -2680,7 +2680,7 @@
               "compute": { "official": "if(not isEmpty(values.revisionId) and values.held != 'true', 'true', 'false')" },
               "values": { "revisionId": "field:revisionId", "held": "step:o.found" }
             },
-            { "as": "up", "handler": "file.upload", "field": "file", "profile": "attachment", "folder": "documents", "maxFileMb": 50, "required": true },
+            { "as": "up", "handler": "file.upload", "field": "file", "profile": "attachment", "folder": "documents", "maxFileMb": 25, "required": true },
             {
               "as": "row",
               "handler": "record.create",

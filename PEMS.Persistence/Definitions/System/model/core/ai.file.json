@@ -784,8 +784,13 @@
             {
               "id": "filters",
               "filters": [
-                { "name": "attachmentId", "label": { "en": "File id", "fa": "شناسه فایل" }, "kind": "text" },
-                { "name": "mode", "label": { "en": "Mode (ai or nai)", "fa": "حالت (ai یا nai)" }, "kind": "text" },
+                { "name": "attachmentId", "label": { "en": "File", "fa": "فایل" }, "hidden": true },
+                {
+                  "name": "mode",
+                  "label": { "en": "Mode", "fa": "حالت" },
+                  "kind": "select",
+                  "options": [{ "value": "ai", "label": { "en": "With ai", "fa": "با هوش مصنوعی" } }, { "value": "nai", "label": { "en": "No ai", "fa": "بدون هوش مصنوعی" } }]
+                },
                 { "name": "hint", "label": { "en": "Document hint (optional)", "fa": "راهنمای مدرک (اختیاری)" }, "kind": "text" }
               ],
               "inputId": "table-extraction-hint",

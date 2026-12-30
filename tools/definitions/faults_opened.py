@@ -32,7 +32,8 @@ def reads(s: Shipped, section: str, key: str) -> set[str]:
         options = [s.get("sources", f["optionsFrom"]) for f in fields if isinstance(f.get("optionsFrom"), str)]
         return {"formMode", *(f.get("name") for f in fields)} | asked([target, load, options]).union(*map(values_of, saves(s, target).values()))
     bound = [n["bindings"] for _, n in s.objects(target) if isinstance(n.get("bindings"), dict)]
-    return asked([target, *(s.get("sources", to[1]) for b in bound for t in texts(b) if (to := address(t)) and to[0] == "sources")])
+    shape = s.get("components", str(target.get("template")))   # the page it is a copy of, which may read the id
+    return asked([target, shape, *(s.get("sources", to[1]) for b in bound for t in texts(b) if (to := address(t)) and to[0] == "sources")])
 
 
 @lru_cache(maxsize=None)

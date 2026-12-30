@@ -254,7 +254,7 @@
           { "key": "edit", "url": "/f/help-article/{id}" },
           { "key": "visuals", "label": { "en": "Visuals", "fa": "تصاویر" }, "url": "/p/help-visuals?id={id}" },
           { "key": "addvisual", "label": { "en": "Add a visual", "fa": "افزودن تصویر" }, "url": "/f/help-visual/{id}?formMode=create" },
-          { "key": "history", "label": { "en": "History", "fa": "تاریخچه" }, "url": "/p/help-history?f.id={id}" },
+          { "key": "history", "label": { "en": "History", "fa": "تاریخچه" }, "url": "/p/help-history?id={id}" },
           { "key": "publish", "label": { "en": "Publish", "fa": "انتشار" }, "url": "/a/help-article-publish", "method": "post", "showWhen": "row.isPublished == false" },
           {
             "key": "unpublish",
@@ -309,16 +309,15 @@
       },
       "help-history": {
         "title": { "en": "Help article history", "fa": "تاریخچه‌ی مقاله" },
-        "description": { "en": "Type the article id in the filter", "fa": "شناسه‌ی مقاله را در فیلتر بنویسید" },
+        "description": { "en": "The changes of one article: open it from the articles list", "fa": "تغییرهای یک مقاله؛ از فهرست مقاله‌ها باز کنید" },
         "columns": [
-          { "key": "id", "header": { "en": "Article id (type it)", "fa": "شناسه‌ی مقاله" }, "width": 190, "type": "number" },
           { "key": "timestamp", "header": { "en": "When", "fa": "زمان" }, "width": 170, "type": "datetime" },
           { "key": "entityName", "header": { "en": "Entity", "fa": "موجودیت" }, "width": 200 },
           { "key": "action", "header": { "en": "Action", "fa": "کنش" }, "width": 120 },
           { "key": "userName", "header": { "en": "By", "fa": "توسط" }, "width": 160 },
           { "key": "changes", "header": { "en": "Changes", "fa": "تغییرات" }, "width": 420 }
         ],
-        "args": { "idField": "timestamp", "viewsKey": null },
+        "args": { "url": "/d/help-history-rows?f.id={{params.id|url}}", "idField": "timestamp", "viewsKey": null },
         "rows": {
           "key": "help-history-rows",
           "title": { "en": "Help article history", "fa": "تاریخچهٔ مقالهٔ راهنما" },
@@ -606,7 +605,7 @@
           }
         },
         "fields": [
-          { "name": "identifier", "label": { "en": "Identifier (e.g. ISO 14224)", "fa": "شناسه" }, "required": true, "maxLength": 100, "kind": null },
+          { "field": "std-identifier", "name": "identifier", "label": { "en": "Identifier (e.g. ISO 14224)", "fa": "شناسه" }, "required": true, "kind": null },
           { "field": "std-issuer", "name": "issuingOrganization", "required": true, "kind": null },
           { "field": "std-edition", "name": "editionOrYear", "maxLength": 50, "kind": null },
           { "field": "std-url", "name": "officialReferenceUrl", "kind": null },

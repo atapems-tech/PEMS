@@ -79,6 +79,11 @@ class ClassTests(unittest.TestCase):
         told = found(5, shop(form={"load": None}, button={"url": "/f/order-do?order={id}"}))
         self.assertIn("hands over 'order'", told)
         self.assertIn("does not hand over 'id'", told)
+        opens = {"id": "t", "inputs": {"url": "/d/orders", "columns": [{"key": "_actions", "actions": [{"key": "do", "url": "/p/details?id={id}"}]}]}}
+        pages = {"orders": held({"regions": {"content": [opens]}}), "details": held({"template": "one-record"})}
+        shape = held({"regions": {"content": [{"id": "r", "bindings": {"record": {"source": "${url}", "id": "{{params.id}}"}}}]}})
+        self.assertIn("page details does not read", found(5, shop(pages=pages)))
+        self.assertNotIn("page details does not read", found(5, shop(pages=pages, components={"one-record": shape})))
 
     def test_6_an_action_reads_what_is_sent(self):
         reads = steps({"handler": "record.update", "values": {"id": "field:id", "name": "field:title"}, "parameters": {"model": "shop.order"}})

@@ -56,7 +56,8 @@ ACCEPTED = {
         "pages/audit-log args/auditLogId", "pages/authorization-audit args/authorizationAuditLogId",
         "pages/users-details regions/content/audit/inputs/resourceId"],
     (3, "a record of any kind may be meant, so no one list can offer it"): [
-        "pages/users-details regions/content/simulator-filters/inputs/resourceId", "pages/authorization-simulate args/resourceId"],
+        "pages/users-details regions/content/simulator-filters/inputs/resourceId", "pages/authorization-simulate regions/content/list/inputs/resourceId",
+        "pages/authorization-simulate regions/content/filters/inputs/resourceId", "forms/barcode-generate targetId"],
     (4, "the name and version of a method, the same in every language"): [
         "pages/criticality-assessment-dashboard regions/content/counts/inputs/frameworkVersion",
         "pages/reliability-ram regions/content/weibull/inputs/methodologyVersion"],
