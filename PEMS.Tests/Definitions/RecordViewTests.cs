@@ -76,6 +76,18 @@ public sealed class RecordViewTests
 
     private readonly ManyRows _many = new();
 
+    /// <summary>The colours of a heat map as a source works them out from settings.</summary>
+    private sealed class Bands : IGridDataProvider
+    {
+        public string Key => "bands";
+        public IReadOnlyCollection<string>? AllowedRoles => null;
+        public Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
+        {
+            IReadOnlyList<object> rows = [new Dictionary<string, object?> { ["from"] = 7m, ["tone"] = "warning" }, new Dictionary<string, object?> { ["from"] = null, ["tone"] = "success" }];
+            return Task.FromResult((rows, 2));
+        }
+    }
+
     private sealed class Allow(bool open) : IDefinitionAccess
     {
         public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(open);
@@ -99,8 +111,9 @@ public sealed class RecordViewTests
         _store["component/entity-details"] = ShippedComponents.Payload("entity-details");
         _store["data-source/things-grid"] = "{\"kind\":\"grid\",\"provider\":\"fake\",\"parameters\":{}}";
         _store["data-source/many-grid"] = "{\"kind\":\"grid\",\"provider\":\"many\",\"parameters\":{}}";
+        _store["data-source/bands-grid"] = "{\"kind\":\"grid\",\"provider\":\"bands\",\"parameters\":{}}";
         _store["data-source/thing-workflow"] = "{\"kind\":\"grid\",\"provider\":\"fake-wf\",\"parameters\":{}}";
-        _renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), catalog, overlay, new DataSourceExecutor(overlay, new Allow(open), [_rows, _workflow, _many]));
+        _renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), catalog, overlay, new DataSourceExecutor(overlay, new Allow(open), [_rows, _workflow, _many, new Bands()]));
     }
 
     private static readonly CultureInfo En = new("en");
@@ -421,7 +434,11 @@ public sealed class RecordViewTests
         Assert.DoesNotContain("data-row=", heat.Html);
         Assert.Contains("data-pems-matrix=\"\"", heat.Html);
 
+        var toned = await _renderer.RenderAsync(Page(Matrix(",\"variant\":\"heatmap\",\"bandsUrl\":\"/d/bands-grid\"")), Request(null), En);
+        Assert.Empty(toned.Problems);
+        Assert.Contains("text-bg-warning", toned.Html);                    // 7 is from the first row of the source
     }
+
     [Fact]
     public async Task The_layered_diagram_takes_its_boxes_from_a_source_and_encodes_their_labels()   // SCRUM-1010
     {

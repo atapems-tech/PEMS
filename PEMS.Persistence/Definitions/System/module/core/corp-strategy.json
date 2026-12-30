@@ -1012,15 +1012,6 @@
         }
       }
     },
-    "sources": {
-      "corp-strategy-department-options": {
-        "title": { "fa": "واحدهای سازمانی", "en": "Organisation units" },
-        "kind": "provider",
-        "provider": "record-options",
-        "model": "organization.department",
-        "label": "name"
-      }
-    },
     "screens": {
       "corp-strategy.dashboard": {
         "title": { "fa": "داشبورد پایش استراتژی", "en": "Strategy monitoring dashboard" },

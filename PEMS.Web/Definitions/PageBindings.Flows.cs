@@ -44,6 +44,9 @@ internal sealed partial class PageBindings
         if (options["rows"] is not JsonArray { Count: > 0 }) options["rows"] = Heads(rowField, Text(matrix, "rowLabelField"));
         if (options["columns"] is not JsonArray { Count: > 0 }) options["columns"] = Heads(columnField, Text(matrix, "columnLabelField"));
         options["cells"] = cells;
+        if (Text(matrix, "bands") is not { } bands) return true;
+        if (await RowsAsync(part, new JsonObject { ["source"] = bands }, "matrix bands", null) is not { } toned) return false;
+        options["bands"] = Given(toned);
         return true;
     }
 

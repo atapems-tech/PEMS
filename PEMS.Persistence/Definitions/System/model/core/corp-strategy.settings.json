@@ -90,6 +90,23 @@
         "title": { "fa": "جزئیات تنظیمات استراتژی", "en": "Strategy settings: details" },
         "record": ["title", "titleFa", "mandatoryTotal", "mandatoryShare", "watchTotal", "achievedThreshold", "nearThreshold", "swotAlpha", "isActive"]
       }
+    },
+    "sources": {
+      "corp-strategy-score-bands": {
+        "title": { "fa": "رنگ‌های کارت امتیازی", "en": "Colours of the scorecard" },
+        "permission": "CorpStrategy.View",
+        "provider": "record-sets",
+        "sets": {
+          "bands": {
+            "rows": [{ "tone": "success" }, { "tone": "warning" }, { "tone": "danger" }],
+            "add": {
+              "from": "if(row.tone == 'success', settings['corp-strategy.settings']['achieved-threshold'], row.tone == 'warning', settings['corp-strategy.settings']['near-threshold'], null)"
+            }
+          }
+        },
+        "rows": "bands",
+        "columns": ["from", "tone"]
+      }
     }
   }
 }
