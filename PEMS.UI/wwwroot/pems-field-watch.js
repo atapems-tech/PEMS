@@ -4,7 +4,8 @@
 // in a box under the field. A late answer for older text is dropped.
 //  - suggest: one item fills the fields named in fill (field name to a value of the item); several are shown as candidates under the ambiguous note, a pick
 //    fills.
-//  - check: read only; the items are lines of the named columns in the tone of their toneField value, under the found text ({0} the count), or the empty text.
+//  - check: read only; the items are lines of the named columns in the tone of their toneField value, under the found text ({0} the count, "20+" when there are
+//    more than the answer holds) or the empty text.
 //    It also runs again when a field named in its source changes, and at once for a field that already has a value.
 //  - suggest.firstLine (a text area): only the first line is the typed text, and only a change of that line asks again.
 // The markup is the field's fw-* script templates, rendered only next to a field that has a suggestion or a check; texts come from the definition.
@@ -74,11 +75,12 @@
         return line;
     }
 
-    function showCheck(w, found) {
+    function showCheck(w, found, total) {
         var part = tpl('fw-check'), check = w.check;
         if (found.length) {
             var lines = tpl('fw-lines');
-            if (check.found) part.appendChild(tpl('fw-note', { text: Dom.fmt(check.found, found.length) }));
+            var count = total > found.length ? Dom.fmt('{0}+', found.length) : found.length;
+            if (check.found) part.appendChild(tpl('fw-note', { text: Dom.fmt(check.found, count) }));
             found.slice(0, 20).forEach(function (item) { lines.appendChild(lineOf(check, item)); });
             part.appendChild(lines);
         } else if (check.empty) part.appendChild(tpl('fw-note', { text: { text: text(check.empty), addClass: 'text-success' } }));
@@ -90,13 +92,13 @@
 
     function runWatch(w) {
         var mine = ++w.seq, value = typedText(w);
-        function askPart(part) { return part ? Dom.getItems(filledSource(part.source, w.input, value)).catch(function () { return null; }) : null; }
+        function askPart(part) { return part ? Dom.getJson(filledSource(part.source, w.input, value)).catch(function () { return null; }) : null; }
         if (!value.trim()) { w.box.textContent = ''; w.box.hidden = true; return; }
         Promise.all([askPart(w.suggest), askPart(w.check)]).then(function (answers) {
             if (mine !== w.seq) return;   // the text changed meanwhile: this answer is old
             w.box.textContent = '';
-            if (answers[0]) showSuggestion(w, answers[0]);
-            if (answers[1]) showCheck(w, answers[1]);
+            if (answers[0]) showSuggestion(w, answers[0].items || []);
+            if (answers[1]) showCheck(w, answers[1].items || [], answers[1].total);
             w.box.hidden = !w.box.firstChild;
         });
     }

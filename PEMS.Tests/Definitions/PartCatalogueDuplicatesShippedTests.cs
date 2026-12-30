@@ -31,6 +31,9 @@ public sealed class PartCatalogueDuplicatesShippedTests
         var sql = CodeMatches.Stored("[Code]");
         Assert.StartsWith("UPPER(REPLACE(", sql);
         foreach (var dropped in new[] { "N' '", "N'-'", "N'/'", "N'.'", "N'_'" }) Assert.Contains(dropped, sql);
+        // SCRUM-1469: a limited read takes the rows with the whole code first
+        Assert.Equal("CASE WHEN [A] = @p0 OR [B] = @p1 THEN 0 ELSE 1 END, ", CodeMatches.ExactFirst(["[A] = @p0", "[B] = @p1"]));
+        Assert.Equal("", CodeMatches.ExactFirst([]));
         Assert.True(CodeMatches.Usable("6ES72141AG40", 3, Ignored));
         Assert.False(CodeMatches.Usable("AB", 3, Ignored));
         Assert.False(CodeMatches.Usable(SimilarNames.Key("NO_PART_NR"), 3, Ignored));   // a place holder is never a code
