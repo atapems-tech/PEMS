@@ -1088,7 +1088,6 @@
         "also": [
           "HelpArticleTranslation"
         ],
-        "limit": 100,
         "model": "help.article"
       },
       "permission": "help.article.write",

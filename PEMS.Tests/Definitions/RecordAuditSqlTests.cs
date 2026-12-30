@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
+using PEMS.Application.Grids;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
@@ -70,6 +71,12 @@ public sealed class RecordAuditSqlTests
         Assert.True((await Move(id)).Ok);
         Assert.True((await h.RunAsync(new RecordToggleAction(h.Scopes), new JsonObject { ["model"] = h.Key("order") }, Values(("id", id)))).Ok);
         Assert.Equal(["tester Insert -", "tester Update subject: Pump -> Valve", "tester Update lines: 0 -> 1", "tester Update stage: open -> done", "tester Update lines: 1 -> 2", "tester Update is-active: True -> False"], await LogAsync(h, "order", id));
+
+        // the second page of the history shows the older rows, and the total counts them all
+        var history = new GridDataRequest(new GridRequest(2, 4, [], [new GridFilter("id", "eq", id)], null), "en", ["Tester"], "tester", new Dictionary<string, string?> { ["model"] = h.Key("order") });
+        var (older, total) = await new RecordAuditProvider(h.Scopes).QueryAsync(history, CancellationToken.None);
+        Assert.Equal(6, total);
+        Assert.Equal(["subject: Pump -> Valve", null], older.Select(r => GridRows.Of(r)["changes"] as string));
 
         Assert.True((await h.RunAsync(new RecordDeleteAction(h.Scopes), new JsonObject { ["model"] = h.Key("line") }, Values(("id", line)))).Ok);
         Assert.Equal(["tester Insert -", "tester Delete -"], await LogAsync(h, "line", line));

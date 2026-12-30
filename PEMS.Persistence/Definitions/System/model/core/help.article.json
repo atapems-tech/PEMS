@@ -323,8 +323,7 @@
           "title": { "en": "Help article history", "fa": "تاریخچهٔ مقالهٔ راهنما" },
           "permission": "help.article.write",
           "provider": "record-audit",
-          "also": ["HelpArticleTranslation"],
-          "limit": 100
+          "also": ["HelpArticleTranslation"]
         }
       },
       "help-standards": {

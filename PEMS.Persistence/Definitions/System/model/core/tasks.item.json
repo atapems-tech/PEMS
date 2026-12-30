@@ -818,7 +818,7 @@
         ],
         "width": 160,
         "args": { "id": "task-history", "title": null },
-        "rows": { "permission": "Task.View", "provider": "record-audit", "limit": 200 }
+        "rows": { "permission": "Task.View", "provider": "record-audit" }
       },
       "meeting-action-items": {
         "title": { "en": "Action items", "fa": "اقدام‌ها" },

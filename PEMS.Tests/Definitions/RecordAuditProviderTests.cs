@@ -42,13 +42,26 @@ public sealed class RecordAuditProviderTests
         Assert.Equal(new[] { "wq.item" }, RecordAuditProvider.Entities(own, "not json"));
 
         var p = new List<object?>();
-        Assert.Equal("SELECT TOP (@p0) [Timestamp], [EntityName], [Action], [ChangedFieldsSummary], [UserName] FROM [dbo].[AuditLogs] WHERE [EntityName] IN (@p1, @p2) AND [EntityKeyValue] = @p3 ORDER BY [Timestamp] DESC, [AuditLogId] DESC;",
-            RecordAuditProvider.Sql(["HelpArticle", "HelpArticleTranslation"], 42, 100, p));
-        Assert.Equal(new object?[] { 100, "HelpArticle", "HelpArticleTranslation", "42" }, p);   // the key is the text the log keeps
+        var from = RecordAuditProvider.From(["HelpArticle", "HelpArticleTranslation"], 42, [], p);
+        Assert.Equal(" FROM [dbo].[AuditLogs] WHERE [EntityName] IN (@p0, @p1) AND [EntityKeyValue] = @p2", from);
+        Assert.Equal(new object?[] { "HelpArticle", "HelpArticleTranslation", "42" }, p);   // the key is the text the log keeps
 
-        Assert.Equal(100, RecordAuditProvider.Limit(null));
+        // the third page of 45 rows holds the last five; a page behind them is not read
+        Assert.EndsWith(from + " ORDER BY [Timestamp] DESC, [AuditLogId] DESC OFFSET @p3 ROWS FETCH NEXT @p4 ROWS ONLY;",
+            RecordAuditProvider.Page(from, new GridRequest(3, 20, [], [], null), 45, p));
+        Assert.Equal(new object?[] { 40L, 5L }, p.Skip(3));
+        Assert.Null(RecordAuditProvider.Page(from, new GridRequest(4, 20, [], [], null), 45, p));
+
         Assert.Equal(200, RecordAuditProvider.Limit("200"));
-        Assert.Equal(100, RecordAuditProvider.Limit("9999"));
+        Assert.Equal(int.MaxValue, RecordAuditProvider.Limit(null));   // no limit named: every row, page by page
+    }
+
+    [Fact]
+    public void Only_the_rows_that_changed_a_named_column_are_read()
+    {
+        var p = new List<object?>();
+        Assert.EndsWith(" AND ([ChangedFieldsSummary] LIKE @p2 OR [ChangedFieldsSummary] LIKE @p3)", RecordAuditProvider.From(["Letter"], 7, ["ResponseRequired"], p));
+        Assert.Equal(new object?[] { "Letter", "7", "ResponseRequired: %", "% | ResponseRequired: %" }, p);
     }
 
     [Fact]
