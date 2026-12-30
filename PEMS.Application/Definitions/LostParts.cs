@@ -112,12 +112,29 @@ public static partial class LostParts
         _ => [],
     };
 
-    /// <summary>Every name a part of a definition uses, also inside its expressions; the texts for people name nothing.</summary>
-    public static IReadOnlySet<string> NamesIn(JsonNode? node)
+    // the inputs whose own names are those of fields
+    private static readonly HashSet<string> KeyedByField = new(StringComparer.Ordinal) { "values", "set", "match", "map", "fields" };
+
+    /// <summary>Every name the parts of a model use as a value, also inside their expressions. The inputs themselves, types, texts for people and addresses in
+    /// <paramref name="module"/> name no field.</summary>
+    public static IReadOnlySet<string> NamesIn(JsonNode? node, string module)
     {
         var words = new HashSet<string>(StringComparer.Ordinal);
-        Words(node, words);
+        Read(node, false);
         return words;
+
+        void Read(JsonNode? part, bool keyed)
+        {
+            if (part is JsonArray list) foreach (var item in list) Read(item, false);
+            else if (part is JsonObject o)
+            {
+                if (o.ContainsKey("en") || o.ContainsKey("fa")) return;
+                if (keyed) words.UnionWith(o.Select(p => p.Key));
+                foreach (var (name, value) in o)
+                    if (keyed || name != "type") Read(value, KeyedByField.Contains(name));
+            }
+            else if (Str(part) is { } text && !text.StartsWith(module + ".", StringComparison.Ordinal)) Words(part, words);
+        }
     }
 
     // the words of the names and texts of a node, without what is written for people

@@ -286,6 +286,8 @@ public sealed record FieldItemValues : SlugItemValues
     public string HelpFa { get; init; } = "";
     public string Choices { get; init; } = "";
     public string Chosen { get; init; } = "";
+    /// <summary>"true" when a list, a form, a workflow or a formula of the model names the field, so its slug stays.</summary>
+    public string Named { get; init; } = "";
     public string FixedType { get; init; } = "";
     public string FixedReason { get; init; } = "";
     /// <summary>The published choices that are no longer offered, as lines like <c>Choices</c>.</summary>

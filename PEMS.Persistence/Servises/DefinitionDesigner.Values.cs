@@ -98,6 +98,7 @@ public sealed partial class DefinitionDesigner
             DefinitionParts.Grow(kind, root, pointer, stored);
             refused = DefinitionParts.Write(root, pointer, posted, DefinitionParts.ShortOf(kind, root, pointer, stored));
             if (nested && refused is null) NestedDefinitions.Begin(kind, root);
+            if (refused is null) BeginRows(root, pointer);
             return refused?.Error;
         });
         return refused ?? saved;

@@ -2079,6 +2079,7 @@
     "inputName.model": "columns.model",
     "inputName.models": { "en": "Models", "fa": "مدل‌ها" },
     "inputName.access": "texts.basics.access",
+    "inputName.reference-data": { "en": "List of values", "fa": "فهرست مقدارها" },
     "inputName.permissions": { "en": "Rights", "fa": "مجوزها" },
     "inputName.permission": { "en": "Right", "fa": "مجوز" },
     "inputName.rights": { "en": "Rights", "fa": "حق‌ها" },

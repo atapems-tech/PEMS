@@ -520,15 +520,16 @@ public sealed class DefinitionStudioTests
     }
 
     [Theory]
-    [InlineData("""[ "due" ]""", "due")]
-    [InlineData("""[ "code" ]""", "due-date")]
-    public async Task A_field_that_a_list_names_keeps_its_slug_when_its_name_changes(string columns, string expected)
+    [InlineData("""[ "date" ]""", "date", "true")]
+    [InlineData("""[ { "name": "code", "type": "date" } ]""", "due-date", "")]
+    public async Task A_field_that_a_list_names_keeps_its_slug_when_its_name_changes(string columns, string expected, string named)
     {
         var world = await NewAsync(("model", $$"""
-            { "model": { "module": "shop", "slug": "order" }, "fields": [ { "slug": "code", "type": "text" }, { "slug": "due", "type": "date" } ],
+            { "model": { "module": "shop", "slug": "order" }, "fields": [ { "slug": "code", "type": "text" }, { "slug": "date", "type": "date" } ],
               "list": { "orders": { "title": { "en": "Orders", "fa": "سفارش‌ها" }, "rows": {}, "columns": {{columns}} } } }
             """));
-        Done(await world.Designer.SaveModelFieldAsync(Model, new ModelFieldInput("due", "due-date", "Due date", "سررسید", Type: "date"), User));
+        Assert.Equal(named, ((FieldItemValues)(await world.Designer.SlugItemAsync(Model, "fields", "date"))[0]).Named);
+        Done(await world.Designer.SaveModelFieldAsync(Model, new ModelFieldInput("date", "due-date", "Due date", "سررسید", Type: "date"), User));
         Assert.Equal(["code", expected], Slug.SlugsIn((await world.DraftAsync("model"))["fields"]));
     }
 

@@ -54,7 +54,7 @@ public sealed partial class DefinitionDesigner
             ReadRoles = Join(o?["read"]), WriteRoles = Join(o?["write"]), HelpEn = helpEn, HelpFa = helpFa,
             Choices = ChoiceLines(o?["choices"], retired: false),
             RetiredChoices = ChoiceLines(o?["choices"], retired: true),
-            Chosen = Word(o?["choices"] is not null), FixedType = reason is null ? "" : Str(o?["type"]) ?? "", FixedReason = reason ?? "",
+            Named = Word(Str(o?["slug"]) is { } own && await IsNamedAsync(reference, own)), Chosen = Word(o?["choices"] is not null), FixedType = reason is null ? "" : Str(o?["type"]) ?? "", FixedReason = reason ?? "",
             ChoicesOf = Str(o?["choices"]) ?? "", ChoicesModule = choicesModule, ChoicesModel = choicesModel, ChoicesField = choicesField,
         };
     }
@@ -219,11 +219,13 @@ public sealed partial class DefinitionDesigner
     private async Task<bool> IsNamedAsync(string model, string field)
     {
         if ((await ReadAsync(ServedDefinitions.Plain(model) + ServedDefinitions.StoredMark)).Current?.DeepClone() is not JsonObject root) return false;
+        var filled = new ModelFieldLines(root).Filled(field);
         if (root["fields"] is JsonArray fields && BySlug(fields, field) is { } own) fields.Remove(own);
-        (root["model"] as JsonObject)?.Remove("titleField");
+        foreach (var other in Items(root, "fields")) other.Remove("slug");
+        root.Remove("model");
         (root["storage"] as JsonObject)?.Remove("indexes");
-        var names = LostParts.NamesIn(root);
-        return names.Contains(field) || names.Contains(ModelFieldLines.LabelColumn(field));
+        var names = LostParts.NamesIn(root, Address(KeyIn(model)).Module);
+        return new[] { field, filled, ModelFieldLines.LabelColumn(field) }.Any(names.Contains);
     }
 
     internal static string Refusal(SlugCheck check) => check.Problem switch

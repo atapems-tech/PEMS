@@ -18,9 +18,8 @@ public sealed partial class DefinitionDesigner
             {
                 owner[last] = new JsonArray();
                 if (last == "fields") FormSaves.Begin(owner);
-                // a list at an address of its own needs the source of its rows; without a word it gives those of the model
-                else if (!ModelArrangements.Is(root, pointer) && owner["rows"] is null && owner["args"] is null) owner["rows"] = new JsonObject();
             }
+            BeginRows(root, pointer);
             if (JsonPointer.Resolve(root, pointer) is not JsonArray lines) return Gone;
             if (FieldOf(root, field) is null) return Say("designer.noField", field);
             if (lines.Any(l => NameOf(l) == field || Str((l as JsonObject)?[ModelFieldLines.Fills]) == field)) return Say("designer.alreadyShown", field);
@@ -38,6 +37,15 @@ public sealed partial class DefinitionDesigner
             lines.Insert(lines.Count - (IsButtons(lines.LastOrDefault()) ? 1 : 0), line);   // the buttons of a row stay at its end
             return null;
         });
+
+    // a list with columns at an address of its own needs the source of its rows; without a word it gives those of the model
+    private static void BeginRows(JsonObject root, string pointer)
+    {
+        if (JsonPointer.Segments(pointer) is ["list", var key, ..] && !ModelArrangements.Is(root, pointer) && root["list"]?[key] is JsonObject { } list
+            && list["columns"] is JsonArray && !RowsElsewhere.Any(list.ContainsKey) && root["sources"]?[key + "-grid"] is null) list["rows"] = new JsonObject();
+    }
+
+    private static readonly string[] RowsElsewhere = ["rows", "args", "parts", "use", "with", "payload", "reads", "table"];
 
     public async Task<List<SlugOption>> SaveStepsAsync(string reference, string pointer, string? culture = null)
     {

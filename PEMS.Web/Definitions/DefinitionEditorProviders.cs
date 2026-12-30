@@ -179,7 +179,7 @@ public static class DefinitionEditorProblems
     {
         JsonObject o => o.Select(p => NamedAt(p.Value, key, JsonPointer.Append(at, p.Key))).FirstOrDefault(found => found is not null),
         JsonArray list => list.Select((item, i) => NamedAt(item, key, JsonPointer.Append(at, $"{i}"))).FirstOrDefault(found => found is not null),
-        _ => JsonText.Str(node)?.Split('/', '?', '$').Contains(key) == true ? at : null,
+        _ => JsonText.Str(node)?.Split('/', '?', '$', ':').Contains(key) == true ? at : null,
     };
 
     /// <summary>A pointer of a finding as the editor shows it: an empty pointer is the root.</summary>

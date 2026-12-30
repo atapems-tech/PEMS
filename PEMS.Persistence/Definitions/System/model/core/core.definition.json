@@ -782,7 +782,7 @@
         ],
         "name": { "en": "Model field", "fa": "فیلد مدل" },
         "description": { "en": "Add or edit a field of a model (model designer)", "fa": "افزودن یا ویرایش فیلد یک مدل (طراح مدل)" },
-        "edit": { "title": { "en": "Field", "fa": "فیلد" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true'" } }, "actionKey": null },
+        "edit": { "title": { "en": "Field", "fa": "فیلد" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true' || values.named == 'true'" } }, "actionKey": null },
         "fields": [
           { "name": "ref", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 300 },
           { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
@@ -790,6 +790,7 @@
           { "name": "chosen", "label": { "en": "Has choices", "fa": "گزینه دارد" }, "hidden": true, "maxLength": 5 },
           { "name": "self", "label": { "en": "Field being edited", "fa": "فیلد در حال ویرایش" }, "hidden": true, "maxLength": 60 },
           { "name": "published", "label": { "en": "Published", "fa": "منتشرشده" }, "hidden": true, "maxLength": 5 },
+          { "name": "named", "label": { "en": "Used in the model", "fa": "به‌کاررفته در مدل" }, "hidden": true, "maxLength": 5 },
           { "name": "taken", "label": { "en": "Slugs of the other fields", "fa": "شناسه‌ی فیلدهای دیگر" }, "hidden": true, "maxLength": 4000 },
           { "name": "fixedType", "label": { "en": "Fixed type", "fa": "نوع ثابت" }, "hidden": true, "maxLength": 60 },
           { "name": "choicesModule", "label": { "en": "Module of the choices", "fa": "ماژول گزینه‌ها" }, "hidden": true, "maxLength": 60 },
