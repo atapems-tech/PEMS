@@ -36,6 +36,7 @@ public static partial class ModelFlows
     {
         var (services, db, type, id, _, _, invocation) = move.On;
         var (current, actor) = (move.Current, move.Actor);
+        await FlowPlace.HoldAsync(db, type, id, ct);   // of the last two votes at the same moment, the second sees the first
         var slots = await ModelFlowActors.SlotsAsync(db, type, id, current ?? "", ct);
         var member = vote.Each is null ? null : await ModelFlowActors.MemberAsync(db, vote.Each, actor, ct);
         var roles = ModelFlowActors.VoteRoles(invocation.Roles, invocation.Values.GetValueOrDefault(ModelFlowActors.VoteAs));

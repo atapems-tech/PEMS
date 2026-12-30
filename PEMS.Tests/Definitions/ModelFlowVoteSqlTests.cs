@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
+using PEMS.Persistence.Context;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
@@ -38,6 +39,61 @@ public sealed class ModelFlowVoteSqlTests
     {
         await using var sql = await DisposableSqlDatabase.CreateAsync();
         await using var db = sql.NewContext();
+        await MakeTablesAsync(db);
+        var services = Services(db);
+        var id = await NewDocumentAsync(services, db);
+        Assert.Equal(3, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [admin].[workflow-vote] WHERE [record] = @id AND [decision] = N'Pending'", ("@id", id)));
+
+        Assert.True((await VoteAsync(services, id, "Docs.Civil")).Ok);
+        Assert.False((await VoteAsync(services, id, "Docs.Civil")).Ok);   // votes once
+        Assert.False((await VoteAsync(services, id, "Docs.Clerk")).Ok);   // no vote here
+        Assert.True((await VoteAsync(services, id, "Docs.Mechanical", "ok")).Ok);
+        Assert.Equal(1, await InStageAsync(sql, id, "review"));
+        Assert.True((await VoteAsync(services, id, "Docs.Electrical")).Ok);
+        Assert.Equal(1, await InStageAsync(sql, id, "accepted"));
+    }
+
+    [Fact]
+    public async Task Of_the_last_two_votes_at_the_same_moment_the_second_moves_the_document()   // SCRUM-1469
+    {
+        await using var sql = await DisposableSqlDatabase.CreateAsync();
+        await using var db = sql.NewContext();
+        await MakeTablesAsync(db);
+        var services = Services(db);
+        async Task<ActionOutcome> AtOnceAsync(int id, string role)
+        {
+            await using var own = sql.NewContext();
+            return await VoteAsync(Services(own), id, role);
+        }
+        for (var i = 1; i <= 10; i++)
+        {
+            var id = await NewDocumentAsync(services, db);
+            Assert.True((await VoteAsync(services, id, "Docs.Civil")).Ok);
+
+            var votes = await Task.WhenAll(Task.Run(() => AtOnceAsync(id, "Docs.Mechanical")), Task.Run(() => AtOnceAsync(id, "Docs.Electrical")));
+
+            Assert.All(votes, v => Assert.True(v.Ok));
+            Assert.Equal(1, await InStageAsync(sql, id, "accepted"));
+        }
+    }
+
+    private static readonly RecordModel Document = ModelRecords.Parse("docs", "document", ModelPayload);
+
+    private static Task<ActionOutcome> VoteAsync(IServiceProvider services, int id, string role, string? comment = null)
+        => ModelFlows.MoveAsync(services, Document, id, "accept", comment, As(role.ToLowerInvariant(), role), default);
+
+    private static Task<int> InStageAsync(DisposableSqlDatabase sql, int id, string stage)
+        => sql.ScalarIntAsync("SELECT COUNT(*) FROM [docs].[document] WHERE [id] = @id AND [stage] = @stage", ("@id", id), ("@stage", stage));
+
+    private static async Task<int> NewDocumentAsync(IServiceProvider services, PEMSDbContext db)
+    {
+        var row = new Dictionary<string, object?>(StringComparer.Ordinal) { ["title"] = "Pump datasheet" };
+        Assert.Null(await RecordWrites.CreateAsync(services, db, Document, row, "docs.clerk", ["Docs.Clerk"], null, default));
+        return Convert.ToInt32(row["id"], System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private static async Task MakeTablesAsync(PEMSDbContext db)
+    {
         foreach (var key in new[] { "admin.workflow-history", "admin.workflow-task", "admin.workflow-candidate", "admin.workflow-vote" })
         {
             var table = ModelTable.From(AdminModule.ShippedModels().Single(d => d.Key == key))!;
@@ -45,24 +101,12 @@ public sealed class ModelFlowVoteSqlTests
         }
         foreach (var statement in new[] { ModelSql.EnsureSchema("docs"), ModelSql.CreateTable(ModelTable.Parse("docs", "document", JsonNode.Parse(ModelPayload)!.AsObject())) })
             await db.Database.ExecuteSqlRawAsync(statement);
-        var services = new ServiceCollection()
-            .AddSingleton(db)
-            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("flow", "docs.document", "core", 1, Workflow, "w1")))
-            .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
-            .AddSingleton(sp => new RecordModelRegistry(sp.GetRequiredService<IDefinitionStore>()))
-            .BuildServiceProvider();
-        var type = ModelRecords.Parse("docs", "document", ModelPayload);
-        var row = new Dictionary<string, object?>(StringComparer.Ordinal) { ["title"] = "Pump datasheet" };
-        Assert.Null(await RecordWrites.CreateAsync(services, db, type, row, "docs.clerk", ["Docs.Clerk"], null, default));
-        var id = Convert.ToInt32(row["id"], System.Globalization.CultureInfo.InvariantCulture);
-        Assert.Equal(3, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [admin].[workflow-vote] WHERE [record] = @id AND [decision] = N'Pending'", ("@id", id)));
-
-        Assert.True((await ModelFlows.MoveAsync(services, type, id, "accept", null, As("civil", "Docs.Civil"), default)).Ok);
-        Assert.False((await ModelFlows.MoveAsync(services, type, id, "accept", null, As("civil", "Docs.Civil"), default)).Ok);   // votes once
-        Assert.False((await ModelFlows.MoveAsync(services, type, id, "accept", null, As("clerk", "Docs.Clerk"), default)).Ok);   // no vote here
-        Assert.True((await ModelFlows.MoveAsync(services, type, id, "accept", "ok", As("mech", "Docs.Mechanical"), default)).Ok);
-        Assert.Equal(1, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [docs].[document] WHERE [id] = @id AND [stage] = N'review'", ("@id", id)));
-        Assert.True((await ModelFlows.MoveAsync(services, type, id, "accept", null, As("elec", "Docs.Electrical"), default)).Ok);
-        Assert.Equal(1, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [docs].[document] WHERE [id] = @id AND [stage] = N'accepted'", ("@id", id)));
     }
+
+    private static ServiceProvider Services(PEMSDbContext db) => new ServiceCollection()
+        .AddSingleton(db)
+        .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("flow", "docs.document", "core", 1, Workflow, "w1")))
+        .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
+        .AddSingleton(sp => new RecordModelRegistry(sp.GetRequiredService<IDefinitionStore>()))
+        .BuildServiceProvider();
 }

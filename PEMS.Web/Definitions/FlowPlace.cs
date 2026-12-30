@@ -69,7 +69,8 @@ public static class FlowPlace
         return row;
     }
 
-    /// <summary>Holds the record for the caller's transaction, so of two starts of one flow at the same moment the second waits and finds it running.</summary>
+    /// <summary>Holds the record for the caller's transaction, so of two starts of one flow, or two votes, at the same moment the second waits and sees
+    /// the first.</summary>
     public static Task HoldAsync(PEMSDbContext db, RecordModel type, int id, CancellationToken ct)
         => RecordDb.ScalarAsync(db, $"SELECT {RecordSql.Column(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK) "
             + $"WHERE {RecordSql.Column(type, "id")} = @p0;", [id], ct);
