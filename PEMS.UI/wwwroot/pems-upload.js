@@ -120,12 +120,12 @@
         u.root.classList.toggle('has-files', files.length > 0);
     }
 
-    /** The files of an input change only as a whole. */
+    /** The files of an input change only as a whole; the events a choice by hand gives tell the form and the preview beside it. */
     function replace(u, files) {
         var transfer = new DataTransfer();
         files.forEach(function (f) { transfer.items.add(f); });
         u.input.files = transfer.files;
-        renderChosen(u);
+        ['input', 'change'].forEach(function (name) { u.input.dispatchEvent(new Event(name, { bubbles: true })); });
     }
 
     function initUpload(root) {
@@ -147,7 +147,6 @@
             var dropped = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []);
             if (!dropped.length) return;
             replace(u, cfg.multiple ? filesOf(u).concat(dropped) : dropped.slice(0, 1));
-            input.dispatchEvent(new Event('input', { bubbles: true }));
         });
         renderChosen(u);
     }
