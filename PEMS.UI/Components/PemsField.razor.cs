@@ -5,29 +5,18 @@ namespace PEMS.UI.Components;
 /// <summary>What a field gives the parts it is made of: the date and time box, the tree picker and the uploader.</summary>
 public partial class PemsField
 {
-    /// <summary>A Persian page shows a date in the Jalali calendar, another page in the control of the browser; both post ISO.</summary>
-    private bool IsJalaliDate => Descriptor.Kind is FieldKind.Date or FieldKind.DateTime
-        && System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
+    private bool IsJalaliDate => Descriptor.Kind is FieldKind.Date or FieldKind.DateTime && DateOptions.IsJalali;
 
     private DateOptions JalaliOptions(FieldState state, string? placeholder, string? watch)
     {
-        var time = Descriptor.Kind == FieldKind.DateTime;
-        var hiddenId = state.Id + "-iso";
         var attributes = new Dictionary<string, object>
         {
-            ["type"] = "text", ["id"] = state.Id, ["class"] = state.InputCss, ["value"] = DateTimeText.Jalali(Value, time),
-            ["dir"] = "ltr", ["autocomplete"] = "off", ["autofocus"] = Descriptor.AutoFocus,
-            ["placeholder"] = placeholder ?? (time ? "1403/01/01 08:00" : "1403/01/01"),
-            ["required"] = Descriptor.Required, ["readonly"] = Descriptor.ReadOnly,
-            ["data-jdp"] = "", [time ? "data-pems-date-time" : "data-jdp-only-date"] = "", ["data-pems-date-target"] = "#" + hiddenId
+            ["autofocus"] = Descriptor.AutoFocus, ["required"] = Descriptor.Required, ["readonly"] = Descriptor.ReadOnly
         };
+        if (placeholder is not null) attributes["placeholder"] = placeholder;
         if (state.DescribedBy is { } described) attributes["aria-describedby"] = described;
         if (state.Invalid) attributes["aria-invalid"] = "true";
-        return new DateOptions
-        {
-            Attributes = attributes,
-            Hidden = new DateHidden { Id = hiddenId, Name = Descriptor.Name, Value = DateTimeText.Iso(Value, time), Watch = watch }
-        };
+        return DateOptions.Jalali(state.Id, Descriptor.Name, Value, state.InputCss, Descriptor.Kind == FieldKind.DateTime, watch, attributes);
     }
 
     /// <summary>The tree picker of a select field; the button shows the label of the chosen value (from the options when it has

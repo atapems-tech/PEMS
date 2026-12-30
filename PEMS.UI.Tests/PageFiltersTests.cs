@@ -26,6 +26,20 @@ public sealed class PageFiltersTests
     }
 
     [Fact]
+    public void A_date_has_the_Jalali_picker_on_a_Persian_page_and_the_control_of_the_browser_on_an_English_one()   // SCRUM-1469
+    {
+        var date = new PageFilterField { Name = "from", Label = "From", Kind = "date", Value = "2025-03-20" };
+        string Of(string culture) => System.Net.WebUtility.HtmlDecode(Render(Sample() with { Id = "report", Fields = [date] }, culture));
+        var (fa, en) = (Of("fa"), Of("en"));
+        var shown = System.Text.RegularExpressions.Regex.Match(fa, "<input[^>]*data-jdp[^>]*>").Value;
+        Assert.All(new[] { "id=\"report-from\"", "value=\"1403/12/30\"", "data-jdp-only-date" }, part => Assert.Contains(part, shown));
+        Assert.DoesNotContain("name=", shown);
+        Assert.Matches("id=\"report-from-iso\" name=\"from\" type=\"hidden\" value=\"2025-03-20\"", fa);
+        Assert.Matches("<input[^>]*name=\"from\" type=\"date\"[^>]*value=\"2025-03-20\"", en);
+        Assert.DoesNotContain("data-jdp", en);
+    }
+
+    [Fact]
     public void A_reset_link_off_this_site_is_dropped()
     {
         var html = Render(Sample() with { ResetUrl = "https://evil.example/x" });

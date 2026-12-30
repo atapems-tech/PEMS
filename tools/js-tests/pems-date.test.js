@@ -50,6 +50,9 @@ const bare = dates([{ time: true }], undefined), later = bare.add({});
 assert.deepStrictEqual([bare.all[0].marks.type, later.marks.type, later.marks.name, later.hidden.gone], ['datetime-local', 'date', 'x', true]);
 
 const T = here.api;
+// a day picked for a date of a filter panel is no click beside the panel: the picker stands at the end of the page
+const click = (...names) => ({ composedPath: () => names.map((localName) => ({ localName })) });
+assert.deepStrictEqual([click('div', 'jdp-container', 'body'), click('div', 'body', undefined)].map(T.inPicker), [true, false]);
 const starts = JSON.parse(fs.readFileSync(root + '/PEMS.Tests/TestData/jalali-year-starts.json', 'utf8')).starts;
 const iso = ms => new Date(ms).toISOString().slice(0, 10);
 let ok = 0, bad = 0, rejected = 0, wrongReject = 0;

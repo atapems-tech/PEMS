@@ -193,7 +193,11 @@
         else if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) visible.setAttribute('inputmode', 'none');   // the picker, no keyboard over it
     }
 
+    /** A click in the picker, which stands at the end of the page, belongs to the date field and is not beside the part the field is in. */
+    function inPicker(e) { return e.composedPath().some(function (node) { return node.localName === 'jdp-container'; }); }
+
     window.PemsDate = {
+        inPicker: inPicker,
         jalaliToIso: jalaliToIso, parseTyped: parseTyped, parseTypedDateTime: parseTypedDateTime, isoToJalaliText: isoToJalaliText,
         value: dateValue, setValue: setValue, shown: shown
     };

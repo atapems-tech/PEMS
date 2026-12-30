@@ -67,7 +67,7 @@
             if (ACTS[kind]) ACTS[kind](g, button, kind);
         });
         document.addEventListener('click', function (e) {
-            if (!g.shell.contains(e.target)) Grid.closePopovers(g);
+            if (!g.shell.contains(e.target) && !window.PemsDate.inPicker(e)) Grid.closePopovers(g);
             g.shell.querySelectorAll('.pems-grid__more[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); });
         });
         Grid.followScroll(g);

@@ -58,6 +58,10 @@ else
                             }
                         </select>
                     }
+                    else if (item.Kind == "date" && DateOptions.IsJalali)
+                    {
+                        <PemsDate Options="@DateOptions.Jalali(InputId(item), item.Name, item.Value, "form-control form-control-sm")" />
+                    }
                     else
                     {
                         <input class="form-control form-control-sm" id="@InputId(item)" name="@item.Name" type="@(item.Kind == "date" ? "date" : "text")"
