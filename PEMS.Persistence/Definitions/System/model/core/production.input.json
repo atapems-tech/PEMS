@@ -69,7 +69,9 @@
           {
             "key": "post",
             "label": { "en": "Post to inventory", "fa": "ارسال به موجودی" },
-            "url": "/f/production-run-post-input?productionInputId={id}&productionRunId={{params.id}}"
+            "url": "/f/production-run-post-input?productionInputId={id}&productionRunId={{params.id}}",
+            "showWhen": "row.postedToInventory == false",
+            "permission": "Production.Create"
           }
         ],
         "buttonsWidth": 180,

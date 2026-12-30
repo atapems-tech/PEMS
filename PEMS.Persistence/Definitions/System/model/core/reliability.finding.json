@@ -52,7 +52,13 @@
           { "key": "condition", "width": 115, "type": "badge" },
           { "key": "description", "width": 300 },
           { "key": "recommendedAction", "width": 240 },
-          { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 115, "type": "badge", "tones": { "Open": "warning", "Linked": "info", "Closed": "success" } },
+          {
+            "key": "statusText",
+            "header": { "en": "Status", "fa": "وضعیت" },
+            "width": 115,
+            "type": "badge",
+            "tones": { "Open": "warning", "Linked": "info", "Closed": "success" }
+          },
           { "key": "failureMode", "width": 150 },
           { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
           { "key": "source", "width": 115 },
@@ -64,10 +70,25 @@
             "key": "wr",
             "label": { "en": "Raise work request", "fa": "ایجاد درخواست کار" },
             "url": "/f/finding-raise-work-request?findingId={id}&equipmentId={raw.equipmentId}",
-            "method": null
+            "method": null,
+            "showWhen": "isEmpty(row.workRequestId)",
+            "permission": "WorkRequest.Create"
           },
-          { "key": "close", "label": { "en": "Close", "fa": "بستن" }, "url": "/f/finding-close?id={id}&equipmentId={raw.equipmentId}", "method": null },
-          { "key": "open", "label": { "en": "Work request", "fa": "درخواست کار" }, "url": "/p/work-request-details?id={raw.workRequestId}", "method": null }
+          {
+            "key": "close",
+            "label": { "en": "Close", "fa": "بستن" },
+            "url": "/f/finding-close?id={id}&equipmentId={raw.equipmentId}",
+            "method": null,
+            "showWhen": "row.status != 'Closed'",
+            "permission": "CMFinding.Create"
+          },
+          {
+            "key": "open",
+            "label": { "en": "Work request", "fa": "درخواست کار" },
+            "url": "/p/work-request-details?id={raw.workRequestId}",
+            "method": null,
+            "showWhen": "!isEmpty(row.workRequestId)"
+          }
         ],
         "buttonsWidth": 320,
         "args": { "url": "/d/finding-list?f.equipmentId=opt:{{params.equipmentId|url}}&f.status=opt:{{params.status|url}}", "idField": "findingId" },

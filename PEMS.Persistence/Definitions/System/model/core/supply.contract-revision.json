@@ -61,7 +61,14 @@
           { "key": "status", "width": 100 }
         ],
         "width": 110,
-        "buttons": [{ "key": "approve", "url": "/f/contract-approve-revision?contractId={{params.id}}&contractRevisionId={id}" }],
+        "buttons": [
+          {
+            "key": "approve",
+            "url": "/f/contract-approve-revision?contractId={{params.id}}&contractRevisionId={id}",
+            "showWhen": "row.status == 'Pending'",
+            "permission": "Contracts.Approve"
+          }
+        ],
         "buttonsWidth": 120,
         "args": { "id": "revisions" },
         "rows": {

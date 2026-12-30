@@ -924,7 +924,6 @@
                 "expression": "row.state == 'submitted' && !isEmpty(row['approver-role']) && !(row.ruleActive == true && lower(coalesce(row.ruleRole, '')) == lower(row['approver-role']))"
               },
               { "name": "returnedBecause", "expression": "row.state == 'draft' ? coalesce(row['rejection-reason'], '') : ''" },
-              { "name": "canEditLines", "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit')" },
               { "name": "canAddFromMr", "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit')" },
               { "name": "canSubmit", "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit') && coalesce(row.lineCount, 0) > 0" },
               { "name": "canRoute", "expression": "(row.responsibleNotSet == true || row.routeInvalid == true) && hasPermission('PurchaseOrder.Edit')" },
@@ -956,11 +955,12 @@
               { "name": "material-item", "hidden": true },
               { "name": "catalogue-request", "hidden": true },
               { "name": "commodity-group-id", "hidden": true },
-              { "name": "warehouse-id", "hidden": true }
+              { "name": "warehouse-id", "hidden": true },
+              { "name": "order", "hidden": true }
             ],
             "where": { "order": "param:id" },
             "sort": ["line-no", "id"],
-            "lookups": { "commodityGroup": "commodity-group-id.{code} - {description}", "warehouse": "warehouse-id.code" },
+            "lookups": { "commodityGroup": "commodity-group-id.{code} - {description}", "warehouse": "warehouse-id.code", "orderState": "order.state" },
             "computed": [
               { "name": "inCatalogue", "expression": "row['material-item'] != null || row['catalogue-request'] != null" },
               { "name": "lineAmount", "expression": "coalesce(row.quantity, 0) * coalesce(row['unit-price'], 0)" }
