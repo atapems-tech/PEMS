@@ -15,17 +15,6 @@ public static partial class DefinitionSections
         return true;
     }
 
-    /// <summary>The (kind, key) that two sources hold, each with both sources (the light test and the converter's self-check read the same rule as the
-    /// loader).</summary>
-    public static IReadOnlyList<(string Kind, string Key, string First, string Second)> Duplicates(IEnumerable<(string Source, string Kind, string Key)> items)
-    {
-        var owners = new Dictionary<(string Kind, string Key), string>();
-        var duplicates = new List<(string, string, string, string)>();
-        foreach (var (source, kind, key) in items)
-            if (!Claim(owners, kind, key, source, out var other)) duplicates.Add((kind, key, other!, source));
-        return duplicates;
-    }
-
     /// <summary>The head of a stored payload as the engines read it, or null.</summary>
     public static string? HeadOf(string kind, string key, string payloadJson)
         => JsonNode.Parse(payloadJson) is JsonObject payload ? Head(kind, key, WrittenOut(payload, []))?.PayloadJson : null;

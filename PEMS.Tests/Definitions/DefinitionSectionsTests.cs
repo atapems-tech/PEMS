@@ -187,11 +187,13 @@ public sealed class DefinitionSectionsTests : IDisposable
         => Assert.Contains(DefinitionSections.Expand(kind, "m.x", O(payload)).Problems, p => p.Pointer == pointer);
 
     [Fact]
-    public void A_key_held_twice_is_reported_with_both_sources()
+    public void A_key_another_source_holds_is_refused_with_that_source()
     {
-        var duplicates = DefinitionSections.Duplicates([("model/core/a.x.json", "page", "kpi"), ("screen/core/kpi.json", "page", "kpi"), ("model/core/a.x.json", "form", "kpi"), ("model/core/a.x.json", "page", "other")]);
-        var duplicate = Assert.Single(duplicates);
-        Assert.Equal(("page", "kpi", "model/core/a.x.json", "screen/core/kpi.json"), duplicate);
+        var owners = new Dictionary<(string Kind, string Key), string>();
+        Assert.True(DefinitionSections.Claim(owners, "page", "kpi", "model/core/a.x.json", out _));
+        Assert.False(DefinitionSections.Claim(owners, "page", "kpi", "screen/core/kpi.json", out var other));
+        Assert.Equal("model/core/a.x.json", other);
+        Assert.True(DefinitionSections.Claim(owners, "form", "kpi", "screen/core/kpi.json", out _));   // another kind
     }
 
     // ---- the shipped package: every head goes into its sections and comes back unchanged ----
