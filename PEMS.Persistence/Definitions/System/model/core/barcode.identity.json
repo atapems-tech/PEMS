@@ -153,7 +153,7 @@
           { "key": "symbology", "width": 115 },
           { "key": "targetType", "header": { "en": "Target", "fa": "هدف" }, "width": 130 },
           { "key": "targetId", "width": 90, "type": "number" },
-          { "key": "status", "width": 115, "type": "badge", "tones": { "Active": "success", "Retired": "neutral", "Damaged": "danger" } },
+          { "key": "status", "width": 115, "type": "badge", "tones": { "Active": "success", "Disabled": "neutral", "Revoked": "danger", "Replaced": "info" } },
           { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 140, "type": "date" },
           { "key": "printCount", "header": { "en": "Prints", "fa": "تعداد چاپ" }, "width": 90, "type": "number" }
         ],

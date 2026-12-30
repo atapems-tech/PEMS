@@ -128,7 +128,7 @@
           { "key": "rank", "header": { "fa": "رتبه", "en": "Rank" }, "width": 90 },
           { "key": "categoryLabel", "header": { "fa": "دسته", "en": "Category" }, "width": 200 }
         ],
-        "buttons": [{ "key": "score", "label": { "fa": "امتیاز دادن", "en": "Score" }, "url": "/f/km-lesson-score" }],
+        "buttons": [{ "key": "score", "label": { "fa": "امتیاز دادن", "en": "Score" }, "url": "/f/km-lesson-score?lesson={id}" }],
         "buttonsWidth": 180,
         "rows": {
           "title": { "fa": "درس‌آموخته‌های منتظر ارزیابی خبرگان", "en": "Lessons waiting for expert review" },
@@ -311,8 +311,8 @@
       "km.lesson": {
         "title": { "fa": "ارزیابی درس‌آموخته", "en": "Lesson learned review" },
         "description": {
-          "fa": "بررسی کامل‌بودن ظرف ۵ روز کاری، ارزیابی بی‌نام خبرگان، انتشار و اقدام‌های پیگیری.",
-          "en": "Completeness check within 5 working days, anonymous expert review, publication and follow-up actions."
+          "fa": "بررسی کامل‌بودن، ارزیابی بی‌نام خبرگان، انتشار و اقدام‌های پیگیری.",
+          "en": "Completeness check, anonymous expert review, publication and follow-up actions."
         },
         "payload": {
           "flow": { "slug": "approval" },

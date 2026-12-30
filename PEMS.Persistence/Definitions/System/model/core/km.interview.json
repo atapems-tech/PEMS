@@ -126,8 +126,8 @@
       "km.interview": {
         "title": { "fa": "مصاحبه‌ی دانش ضمنی", "en": "Tacit knowledge interview" },
         "description": {
-          "fa": "پیش‌نویس ظرف ۱۰ روز کاری آماده و توسط مدیر کارمند کلیدی تأیید می‌شود.",
-          "en": "The draft is ready within 10 working days and is approved by the key employee's manager."
+          "fa": "پیش‌نویس در مهلت این گام آماده و توسط مدیر کارمند کلیدی تأیید می‌شود.",
+          "en": "The draft is ready within the time of its step and is approved by the key employee's manager."
         },
         "payload": {
           "flow": { "slug": "approval" },

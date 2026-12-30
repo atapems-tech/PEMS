@@ -50,7 +50,7 @@
       {
         "slug": "success",
         "type": "bool",
-        "title": { "en": "Target reached (80 % or more)", "fa": "هدف محقق شد (۸۰٪ یا بیشتر)" },
+        "title": { "en": "Target reached", "fa": "هدف محقق شد" },
         "formula": "values.attainment >= settings['success-pct']",
         "settings": "productivity.settings"
       },

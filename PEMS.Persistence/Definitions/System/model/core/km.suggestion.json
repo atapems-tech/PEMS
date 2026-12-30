@@ -183,7 +183,7 @@
           "netSaving",
           "adjustedSaving",
           "paybackMonths",
-          { "key": "horizonSaving", "header": { "fa": "صرفه‌ی سه‌ساله", "en": "Saving over 3 years" } },
+          "horizonSaving",
           "savingScore",
           { "key": "decision", "width": 150 },
           { "key": "rejectionReasonLabel", "width": 200 },
@@ -337,7 +337,7 @@
                 { "key": "net-saving", "type": null },
                 { "key": "adjusted-saving", "type": null },
                 { "key": "payback-months", "type": null },
-                { "key": "horizon-saving", "label": { "fa": "صرفه‌ی سه‌ساله", "en": "Saving over 3 years" }, "type": null },
+                { "key": "horizon-saving", "type": null },
                 { "key": "saving-score", "type": null },
                 "decision",
                 "rejectionReasonLabel",
@@ -396,8 +396,8 @@
       "km.suggestion": {
         "title": { "fa": "بررسی پیشنهاد و انتقاد", "en": "Suggestion and critique review" },
         "description": {
-          "fa": "وصول ظرف ۳ روز کاری و پاسخ ظرف ۳۰ روز؛ پیشنهاد پذیرفته اجرا و توسط منابع انسانی پاداش داده می‌شود.",
-          "en": "Acknowledged within 3 working days, answered within 30 days; accepted suggestions are implemented and rewarded by HR."
+          "fa": "وصول و پاسخ در مهلت هر گام؛ پیشنهاد پذیرفته اجرا و توسط منابع انسانی پاداش داده می‌شود.",
+          "en": "Acknowledged and answered within the time of each step; accepted suggestions are implemented and rewarded by HR."
         },
         "payload": {
           "flow": { "slug": "approval" },

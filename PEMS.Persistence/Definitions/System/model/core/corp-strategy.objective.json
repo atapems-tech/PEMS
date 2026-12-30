@@ -275,8 +275,8 @@
               "blocks": [
                 {
                   "text": {
-                    "fa": "وزن محاسبه‌شده = α × سهم اهمیت SWOT + (۱ − α) × سهم اهمیت واحدها؛ α در تنظیمات استراتژی ثبت می‌شود (پیش‌فرض ۵۰٪). وزن‌های مصوب عدد صحیح با جمع ۱۰۰ هستند.",
-                    "en": "Computed weight = α × SWOT importance share + (1 − α) × unit importance share; α is kept in the strategy settings (default 50%). Approved weights are whole numbers summing to 100."
+                    "fa": "وزن محاسبه‌شده = α × سهم اهمیت SWOT + (۱ − α) × سهم اهمیت واحدها؛ α در تنظیمات استراتژی ثبت می‌شود. وزن‌های مصوب عدد صحیح با جمع ۱۰۰ هستند.",
+                    "en": "Computed weight = α × SWOT importance share + (1 − α) × unit importance share; α is kept in the strategy settings. Approved weights are whole numbers summing to 100."
                   }
                 }
               ]
