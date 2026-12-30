@@ -58,7 +58,8 @@
             "type": "bool",
             "width": null
           },
-          { "key": "reason", "width": 320, "sortable": false, "filterable": false }
+          { "key": "reason", "width": 320, "sortable": false, "filterable": false },
+          { "key": "bypassed", "header": { "en": "Conditions bypassed", "fa": "شرط‌های نادیده‌گرفته‌شده" }, "width": 320, "sortable": false, "filterable": false }
         ],
         "width": 110,
         "args": { "id": "gate-decisions" }
@@ -84,9 +85,18 @@
         "lookups": [{ "name": "actorName", "field": "actor", "label": "{first-name} {last-name}", "labelAccess": "grid" }],
         "computed": [
           { "name": "reasonText", "expression": "coalesce(if(row['is-override'] == true, row['override-reason'], row.reasons), '')" },
+          { "name": "bypassed", "expression": "if(row['is-override'] == true, row.reasons, '')" },
           { "name": "fromStatusText", "expression": "row['from-status']", "texts": "permits.permit.state" },
           { "name": "toStatusText", "expression": "row['to-status']", "texts": "permits.permit.state" },
-          { "name": "resultText", "expression": "row.result", "texts": "permits.gate-decision.result" }
+          {
+            "name": "resultText",
+            "expression": "if(row['is-override'] == true, 'Override', row.result)",
+            "texts": {
+              "Eligible": { "en": "Eligible", "fa": "مجاز" },
+              "Blocked": { "en": "Blocked", "fa": "مسدود" },
+              "Override": { "en": "Allowed by emergency override", "fa": "مجاز با عبور اضطراری" }
+            }
+          }
         ],
         "as": { "actor": "actorName", "isEmergencyOverride": "is-override", "reason": "reasonText" }
       }

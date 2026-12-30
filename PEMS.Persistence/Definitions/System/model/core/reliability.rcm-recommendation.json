@@ -15,16 +15,17 @@
         "permission": "Reliability.Approve",
         "redirect": "/p/reliability-rcm-feedback",
         "steps": [
-          { "as": "r", "handler": "record.read", "missing": { "en": "The recommendation was not found.", "fa": "توصیه یافت نشد." }, "permission": "Reliability.Approve" },
+          {
+            "as": "r",
+            "handler": "record.read",
+            "id": "field:recommendationId",
+            "missing": { "en": "The recommendation was not found.", "fa": "توصیه یافت نشد." },
+            "permission": "Reliability.Approve"
+          },
           {
             "as": "c",
             "handler": "values.compute",
-            "refuse": [
-              {
-                "when": "values.status != 'PENDING'",
-                "message": { "en": "This recommendation was already reviewed (current status: {status}).", "fa": "این توصیه از قبل بازبینی شده (وضعیت فعلی: {status})." }
-              }
-            ],
+            "refuse": [{ "when": "values.status != 'PENDING'", "message": { "en": "This recommendation was already reviewed.", "fa": "این توصیه از قبل بازبینی شده است." } }],
             "compute": { "status": "'{verdict}'", "now": "now()" },
             "values": { "status": "step:r.status" }
           },
@@ -35,10 +36,15 @@
             "gate": "review",
             "permission": "Reliability.Approve",
             "map": { "status": "status", "by": "reviewed-by", "at": "reviewed-at" },
-            "values": { "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now" }
+            "values": { "status": "step:c.status", "by": "context:userName", "at": "step:c.now" },
+            "writes": ["review-notes"]
           }
         ]
-      }
+      },
+      "with-the-gap": [
+        { "window": { "by": ["equipmentId", "{column}"], "order": ["failureDate"], "columns": { "previousDate": { "calc": "previous", "of": "failureDate" } } } },
+        { "compute": { "gapDays": { "calc": "days", "from": "previousDate", "to": "failureDate" } } }
+      ]
     },
     "storage": {
       "adopt": {
@@ -114,18 +120,10 @@
           {
             "key": "accept",
             "label": { "en": "Accept", "fa": "پذیرش" },
-            "url": "/a/reliability-rcm-recommendation-accept",
-            "confirm": { "en": "Accept this recommendation?", "fa": "این توصیه پذیرفته شود؟" },
-            "showWhen": "row.status == 'PENDING'",
-            "method": "post"
+            "url": "/f/reliability-rcm-recommendation-accept?recommendationId={id}",
+            "showWhen": "row.status == 'PENDING'"
           },
-          {
-            "key": "reject",
-            "url": "/a/reliability-rcm-recommendation-reject",
-            "confirm": { "en": "Reject this recommendation?", "fa": "این توصیه رد شود؟" },
-            "showWhen": "row.status == 'PENDING'",
-            "method": "post"
-          }
+          { "key": "reject", "url": "/f/reliability-rcm-recommendation-reject?recommendationId={id}", "showWhen": "row.status == 'PENDING'" }
         ],
         "buttonsWidth": 220,
         "args": { "url": "/d/rel-recommendations", "idField": "rcmReviewRecommendationId", "filtered": true },
@@ -199,7 +197,7 @@
                 "join": {
                   "source": "rcm-window-by-equipment",
                   "match": { "equipmentId": "equipmentId" },
-                  "columns": { "allFailures": "failures", "allDowntime": "downtime" },
+                  "columns": { "allFailures": "failures", "allDowntime": "downtime", "allClose": "close" },
                   "default": 0
                 }
               },
@@ -207,25 +205,32 @@
                 "join": {
                   "source": "rcm-window-by-mode",
                   "match": { "equipmentId": "equipmentId", "code": "code" },
-                  "columns": { "modeFailures": "failures", "modeDowntime": "downtime" },
+                  "columns": { "modeFailures": "failures", "modeDowntime": "downtime", "modeClose": "close" },
                   "default": 0
                 }
               },
               {
                 "compute": {
                   "let": {
-                    "repeated": "if(row.failures >= settings['reliability.settings']['repeat-failures-min'], 'RepeatFailure,', '')",
+                    "repeated": "if(row.close > 0 and row.failures >= settings['reliability.settings']['repeat-failures-min'], 'RepeatFailure,', '')",
                     "frequent": "if(row.failures >= settings['reliability.settings']['frequent-failures-min'], 'HighFailureFrequency,', '')",
                     "long": "if(row.failures > 0 and row.downtime >= settings['reliability.settings']['downtime-hours-high'], 'HighDowntime', '')"
                   },
                   "failures": "if(isEmpty(text(row.code)), row.allFailures, row.modeFailures)",
                   "downtime": "if(isEmpty(text(row.code)), row.allDowntime, row.modeDowntime)",
+                  "close": "if(isEmpty(text(row.code)), row.allClose, row.modeClose)",
                   "reasons": "let.repeated + let.frequent + let.long"
                 }
               },
               { "split": { "column": "reasons", "as": "reason" } },
               { "where": "not isEmpty(row.reason)" },
-              { "join": { "source": "rcm-pending-reasons", "match": { "strategyId": "strategyId", "reason": "reason" }, "columns": { "pending": "id" } } },
+              {
+                "join": {
+                  "source": "rcm-pending-reasons",
+                  "match": { "strategyId": "strategyId", "equipmentId": "equipmentId", "reason": "reason" },
+                  "columns": { "pending": "id" }
+                }
+              },
               { "where": "isEmpty(row.pending)" },
               {
                 "compute": {
@@ -242,8 +247,8 @@
                     "of": "reason",
                     "texts": {
                       "RepeatFailure": {
-                        "fa": "این مد خرابی در {windowDays} روز گذشته {failures} بار رخ داده و دست‌کم دو رخداد {gapDays} روز یا کمتر از هم فاصله دارند.",
-                        "en": "{failures} occurrences of this failure mode within {windowDays} days, including at least one pair {gapDays} days or less apart."
+                        "en": "{failures} failures within {windowDays} days; at least two of the same failure mode are {gapDays} days or less apart.",
+                        "fa": "{failures} خرابی در {windowDays} روز گذشته؛ دست‌کم دو رخداد از یک حالت خرابی {gapDays} روز یا کمتر از هم فاصله دارند."
                       },
                       "HighFailureFrequency": {
                         "fa": "{failures} خرابی در {windowDays} روز گذشته ثبت شده است (آستانه: {frequent}).",
@@ -264,10 +269,23 @@
             "permission": "Reliability.View",
             "source": "rcm-window-failures",
             "maxRows": 50000,
-            "stages": [{ "group": { "by": ["equipmentId"], "measures": { "failures": { "calc": "count" }, "downtime": { "calc": "sum", "of": "downtimeHours" } } } }]
+            "stages": [
+              { "compute": { "mode": "given(row.modeName, row.failureMode, 'Unspecified')" } },
+              { "use": "with-the-gap", "with": { "column": "mode" } },
+              {
+                "group": {
+                  "by": ["equipmentId"],
+                  "measures": {
+                    "failures": { "calc": "count" },
+                    "downtime": { "calc": "sum", "of": "downtimeHours" },
+                    "close": { "calc": "count", "when": "not isEmpty(row.gapDays) and row.gapDays <= settings['reliability.settings']['repeat-gap-days']" }
+                  }
+                }
+              }
+            ]
           },
           "rcm-window-by-mode": {
-            "title": { "fa": "خرابی‌های بازه‌ی شواهد به تفکیک تجهیز و مد خرابی", "en": "Failures of the evidence window per equipment and failure mode" },
+            "title": { "fa": "خرابی‌های بازه‌ی شواهد به تفکیک تجهیز و حالت خرابی", "en": "Failures of the evidence window per equipment and failure mode" },
             "permission": "Reliability.View",
             "source": "rcm-window-failures",
             "maxRows": 50000,
@@ -279,13 +297,23 @@
               },
               { "where": "not isEmpty(row.codes)" },
               { "split": { "column": "codes", "as": "code", "separator": "||" } },
-              { "group": { "by": ["equipmentId", "code"], "measures": { "failures": { "calc": "count" }, "downtime": { "calc": "sum", "of": "downtimeHours" } } } }
+              { "use": "with-the-gap", "with": { "column": "code" } },
+              {
+                "group": {
+                  "by": ["equipmentId", "code"],
+                  "measures": {
+                    "failures": { "calc": "count" },
+                    "downtime": { "calc": "sum", "of": "downtimeHours" },
+                    "close": { "calc": "count", "when": "not isEmpty(row.gapDays) and row.gapDays <= settings['reliability.settings']['repeat-gap-days']" }
+                  }
+                }
+              }
             ]
           },
           "rcm-pending-reasons": {
             "title": { "en": "Reasons that already wait for review", "fa": "دلیل‌هایی که اکنون در انتظار بازبینی‌اند" },
             "permission": "Reliability.View",
-            "fields": ["reason", { "name": "strategyId", "hidden": true }],
+            "fields": ["reason", { "name": "equipmentId", "hidden": true }, { "name": "strategyId", "hidden": true }],
             "where": { "status": "PENDING" }
           },
           "rcm-window-failures": {
@@ -316,7 +344,7 @@
                     "strategy": "row.strategyId",
                     "reason": "row.reason",
                     "evidence": "row.evidence",
-                    "repeat-failure-count": "if(row.failures >= settings['reliability.settings']['repeat-failures-min'], row.failures, null)",
+                    "repeat-failure-count": "if(row.close > 0 and row.failures >= settings['reliability.settings']['repeat-failures-min'], row.failures, null)",
                     "failure-count": "row.failures",
                     "downtime-hours": "row.downtime",
                     "window-days": "row.windowDays",
@@ -327,20 +355,36 @@
                 "values": {}
               }
             ]
-          },
-          "reliability-rcm-recommendation-accept": {
-            "use": "review",
-            "with": { "verdict": "ACCEPTED" },
-            "title": { "en": "The recommendation was accepted.", "fa": "توصیه پذیرفته شد." },
-            "success": { "en": "The recommendation was accepted.", "fa": "توصیه پذیرفته شد." }
-          },
-          "reliability-rcm-recommendation-reject": {
-            "use": "review",
-            "with": { "verdict": "REJECTED" },
-            "title": { "en": "The recommendation was rejected.", "fa": "توصیه رد شد." },
-            "success": { "en": "The recommendation was rejected.", "fa": "توصیه رد شد." }
           }
         }
+      }
+    },
+    "form": {
+      "reliability-rcm-recommendation-accept": {
+        "title": { "en": "Accept the recommendation", "fa": "پذیرش توصیه" },
+        "openIn": "dialog",
+        "columns": 1,
+        "save": {
+          "use": "review",
+          "with": { "verdict": "ACCEPTED" },
+          "title": { "en": "Accept the recommendation", "fa": "پذیرش توصیه" },
+          "success": { "en": "The recommendation was accepted.", "fa": "توصیه پذیرفته شد." }
+        },
+        "record": "recommendationId",
+        "fields": [{ "field": "review-notes", "label": { "en": "Notes (optional)", "fa": "یادداشت (اختیاری)" }, "span": null }]
+      },
+      "reliability-rcm-recommendation-reject": {
+        "title": { "en": "Reject the recommendation", "fa": "رد توصیه" },
+        "openIn": "dialog",
+        "columns": 1,
+        "save": {
+          "use": "review",
+          "with": { "verdict": "REJECTED" },
+          "title": { "en": "Reject the recommendation", "fa": "رد توصیه" },
+          "success": { "en": "The recommendation was rejected.", "fa": "توصیه رد شد." }
+        },
+        "record": "recommendationId",
+        "fields": [{ "field": "review-notes", "label": { "en": "Notes (optional)", "fa": "یادداشت (اختیاری)" }, "span": null }]
       }
     },
     "sources": {

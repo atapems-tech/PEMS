@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using PEMS.Application.Expressions;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
@@ -178,6 +179,17 @@ public sealed class PermitModelsShippedTests
         Assert.Equal("values.compute", refusal["handler"]!.GetValue<string>());
         Assert.Equal("step:authority.failed", refusal["values"]!["failed"]!.GetValue<string>());
         Assert.All(steps.Take(steps.IndexOf(check)), s => Assert.Equal("values.compute", s!["handler"]!.GetValue<string>()));
+    }
+
+    [Fact]
+    public void An_emergency_override_is_shown_as_one_with_the_conditions_it_bypassed()
+    {
+        var shown = ShippedDefinitions.Payload("data-source", "permit-gate-decisions")["parameters"]!["computed"]!.AsArray().ToDictionary(c => (string)c!["name"]!, c => (string)c!["expression"]!);
+        object? Of(string name, bool over) => ExpressionCompiler.Compile(shown[name]).Evaluate(new ExpressionContext(new Dictionary<string, object?>
+            { ["row"] = ShippedRows.Row(("is-override", over), ("result", "Eligible"), ("reasons", "No gas test"), ("override-reason", "Fire")) }, new DateTime(2026, 12, 23)));
+
+        Assert.Equal(("Override", "No gas test", "Fire"), (Of("resultText", true), Of("bypassed", true), Of("reasonText", true)));
+        Assert.Equal(("Eligible", "", "No gas test"), (Of("resultText", false), Of("bypassed", false), Of("reasonText", false)));
     }
 
     [Fact]

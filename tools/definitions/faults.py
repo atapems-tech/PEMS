@@ -43,9 +43,11 @@ ACCEPTED = {
     (2, "the reason or note of this step, written once with it"): [
         "forms/letter-complete-referral", "forms/letter-sign", "forms/eng-doc-freeze", "forms/eng-doc-unfreeze", "forms/transmittal-acknowledge",
         "forms/transmittal-cancel", "forms/transmittal-record-response", "forms/production-batch-block", "forms/production-batch-reject",
-        "forms/production-order-hold", "forms/production-order-cancel", "forms/production-run-hold", "forms/production-run-cancel"],
+        "forms/production-order-hold", "forms/production-order-cancel", "forms/production-run-hold", "forms/production-run-cancel",
+        "forms/reliability-rcm-recommendation-accept", "forms/reliability-rcm-recommendation-reject"],
     (2, "the first text or number of this step, which runs once"): [
-        "forms/mdb-hard-copy-shipped", "forms/moc-assess-risk", "forms/moc-record-implementation", "forms/po-add-lines"],
+        "forms/mdb-hard-copy-shipped", "forms/moc-assess-risk", "forms/moc-record-implementation", "forms/po-add-lines",
+        "forms/production-run-close-stop"],
     (2, "the answer of the other side, given once"): [
         "forms/eng-doc-comment-reply", "forms/vdr-comment-reply", "forms/eng-intel-comment-response"],
     (2, "one value is chosen anew, the page beside it shows the old one"): [

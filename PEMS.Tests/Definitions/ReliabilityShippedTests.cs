@@ -104,6 +104,35 @@ public sealed class ReliabilityShippedTests
     }
 
     [Fact]
+    public void A_failure_is_repeated_only_when_the_same_mode_came_back_within_the_set_gap()
+    {
+        List<Dictionary<string, object?>> Due(string code, List<Dictionary<string, object?>> pending, params Dictionary<string, object?>[] failures)
+            => Rows(("rcm-strategy-equipment", [Row(("strategyId", 9), ("equipmentId", 1), ("code", code))]), ("rcm-pending-reasons", pending), ("failure-rows", [.. failures])).Read("rcm-evidence-due");
+        Dictionary<string, object?> At(int id, int days, string mode)
+        {
+            var failure = Failure(id, 1, Now.AddDays(-days), mode);
+            failure["modeCode"] = mode;
+            return failure;
+        }
+
+        Assert.Equal(["RepeatFailure"], Due("Leak", [], At(1, 38, "Leak"), At(2, 10, "Leak")).Select(r => r["reason"]));
+        Assert.Empty(Due("", [], At(1, 38, "Leak"), At(2, 10, "Wear")));       // two modes
+        Dictionary<string, object?> Waits(int equipment) => Row(("id", 5), ("strategyId", 9), ("equipmentId", equipment), ("reason", "RepeatFailure"));
+        Assert.Single(Due("Leak", [Waits(2)], At(1, 38, "Leak"), At(2, 10, "Leak")));   // the one that waits is about another equipment
+        Assert.Empty(Due("Leak", [Waits(1)], At(1, 38, "Leak"), At(2, 10, "Leak")));
+    }
+
+    [Theory]
+    [InlineData("accept", "ACCEPTED")]
+    [InlineData("reject", "REJECTED")]
+    public void A_review_of_a_recommendation_keeps_its_note(string verdict, string status)
+    {
+        var steps = ShippedDefinitions.Payload("action", "reliability-rcm-recommendation-" + verdict)["parameters"]!["steps"]!.AsArray();
+        Assert.Contains(status, (string)steps.Single(s => (string?)s!["as"] == "c")!["parameters"]!["values"]!["status"]!);
+        Assert.Contains("review-notes", steps.Single(s => (string?)s!["as"] == "save")!["parameters"]!["map"]!.ToJsonString());
+    }
+
+    [Fact]
     public void A_simulation_gives_the_same_numbers_again_and_none_without_a_fit()
     {
         var unit = Unit(Spaced(140, 180, 220, 260, 300, 340, 380));
