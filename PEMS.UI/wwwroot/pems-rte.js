@@ -1,7 +1,7 @@
 // PEMS.UI rich-text editor. Loaded once by the layout. The one editor of PEMS: form fields of kind RichText and the Letter pages.
 //
 // Every <textarea data-pems-rte> becomes a Quill editor (vendored Quill 1.3.7, BSD-3-Clause, PEMS.Web/wwwroot/lib/quill). Quill is loaded
-// only when such a field is on the page. The textarea stays the form value: it is updated on every change and on submit, so the form posts
+// only when such a field is on the page. The textarea stays the form value: it is updated on every change, so the form posts
 // and validates as before, and without JavaScript it is a plain textarea.
 // The HTML the editor produces is NOT trusted: the server sanitizes it (IRichTextSanitizerService, FormValueSanitizer for form fields).
 //   data-pems-rte                     the field
@@ -19,12 +19,15 @@
     'use strict';
     if (window.PemsRte) return;
 
+    var Dom = window.PemsDom;
+
     var FONTS = [
         'vazirmatn', 'iransans', 'iran-yekan',
         'b-nazanin', 'b-mitra', 'b-titr', 'b-zar', 'b-roya', 'b-yekan', 'sahel',
         'tahoma', 'sans-serif', 'serif', 'monospace', 'arial', 'times-new-roman'
     ];
     var SIZES = ['10px', '12px', '14px', '16px', '18px', '20px', '24px', '32px', '40px'];
+    var KEPT = ['table', 'hr'];   // what the server allows and Quill has no format for
     var texts = null;
     var loading = null;
     var registered = false;
@@ -74,12 +77,34 @@
         var Size = Quill.import('attributors/style/size');
         Size.whitelist = SIZES;
         Quill.register(Size, true);
+        KEPT.forEach(function (tag) { Quill.register(keptPart(Quill.import('blots/block/embed'), tag)); });
+    }
+
+    function parsed(html) { return new DOMParser().parseFromString(html, 'text/html'); }
+
+    /** A part of a stored text the editor cannot write itself: it stands there whole, can be moved or removed, and is stored as it was. A part pasted from
+        elsewhere has no mark (contenteditable, which the server takes off again) and becomes text, as before. */
+    function keptPart(BlockEmbed, tag) {
+        class KeptPart extends BlockEmbed {
+            static create(html) { return document.importNode(parsed(html).querySelector(tag), true); }
+            static value(node) { return node.getAttribute('contenteditable') === 'false' ? node.outerHTML : null; }
+        }
+        KeptPart.blotName = tag;
+        KeptPart.tagName = tag.toUpperCase();
+        return KeptPart;
+    }
+
+    /** Puts the stored text into the editor; the server sanitized it. */
+    function openText(quill, html) {
+        var doc = parsed(html);
+        doc.querySelectorAll(KEPT.join()).forEach(function (part) { part.setAttribute('contenteditable', 'false'); });
+        quill.clipboard.dangerouslyPasteHTML(doc.body.innerHTML);
     }
 
     function toolbar(withImage) {
         var media = withImage ? ['blockquote', 'link', 'image'] : ['blockquote', 'link'];
         return [
-            [{ font: FONTS }, { size: SIZES }],
+            [{ font: [false].concat(FONTS) }, { size: [false].concat(SIZES) }],   // false: the usual one, which the closed box shows again
             ['bold', 'italic', 'underline', 'strike'],
             [{ color: [] }, { background: [] }],
             [{ script: 'sub' }, { script: 'super' }],
@@ -108,6 +133,12 @@
         return t('editor');
     }
 
+    /** The word of an entry of the font, size or heading list; an entry without a value is the usual one. */
+    function pickerWord(kind, value) {
+        if (!value) return t(kind + '.usual');
+        return t(kind + '.' + value) || Dom.fmt(t(kind + '.of'), parseInt(value, 10));
+    }
+
     // Quill builds an icon-only toolbar: name every control (localised) and expose the editing area as a labelled textbox.
     function nameToolbar(quill, name, describedBy) {
         var tb = quill.getModule('toolbar').container;
@@ -127,6 +158,8 @@
             var lab = p.querySelector('.ql-picker-label');
             if (lab) { lab.setAttribute('aria-label', t(cls)); lab.setAttribute('title', t(cls)); }
             p.querySelectorAll('.ql-picker-item').forEach(function (it) {
+                if (t(cls + '.usual')) it.setAttribute('data-label', pickerWord(cls, it.getAttribute('data-value')));   // Quill shows it, in the closed box too
+                if (lab && it.classList.contains('ql-selected')) lab.setAttribute('data-label', it.getAttribute('data-label') || '');
                 var value = it.getAttribute('data-label') || it.getAttribute('data-value') || '';
                 if (!it.getAttribute('aria-label')) it.setAttribute('aria-label', t(cls) + ' ' + value);
             });
@@ -165,11 +198,11 @@
         };
     }
 
-    function isEmpty(quill) { return quill.getText().trim().length === 0 && !quill.root.querySelector('img'); }
+    function isEmpty(quill) { return quill.getText().trim().length === 0 && !quill.root.querySelector('img, ' + KEPT.join()); }
 
-    function countText(quill, isRtl) {
+    function countText(quill) {
         var raw = quill.getText().replace(/\u00a0/g, ' ').trim(), chars = raw.length, words = raw ? raw.split(/\s+/).length : 0;
-        function counted(n, one, more) { return (isRtl ? n.toLocaleString('fa-IR') : n) + ' ' + t(n === 1 ? one : more); }
+        function counted(n, one, more) { return Dom.number(n) + ' ' + t(n === 1 ? one : more); }
         return counted(words, 'word', 'words') + ' · ' + counted(chars, 'char', 'chars');
     }
 
@@ -187,27 +220,34 @@
         return quill;
     }
 
-    /** Keeps the textarea, the form value, equal to what the editor shows; a required field is checked here, because its textarea is hidden. */
+    /** Writes what the user changes into the textarea, the form value (an untouched text stays as it is stored); a required field is checked here, because its
+        textarea is hidden. */
     function followEditor(quill, textarea, holder, changed) {
-        var required = textarea.required, form = textarea.form || textarea.closest('form');
+        var needed = holder.querySelector('[data-slot="needed"]'), required = textarea.required, form = textarea.form || textarea.closest('form');
         textarea.required = false;            // a hidden required control blocks the submit without showing why
         textarea.pemsRequire = function (on) { required = on; };   // the rules of the form ask the editor
-        function syncText() { textarea.value = isEmpty(quill) ? '' : quill.root.innerHTML; }
+        function showNeeded(on) {
+            holder.classList.toggle('pems-rte-box--invalid', on);
+            quill.root.setAttribute('aria-invalid', String(on));
+            needed.textContent = on ? t('required') : '';
+        }
         quill.on('text-change', function () {
-            syncText();
+            textarea.value = isEmpty(quill) ? '' : quill.root.innerHTML;
             changed();
-            holder.classList.remove('pems-rte-box--invalid');
+            showNeeded(false);
             // the value changes from code, so input/change do not fire; pages that track edits (draft autosave) listen to this
             textarea.dispatchEvent(new Event('rte-change', { bubbles: true }));
         });
+        // capture phase: before the leave guard and the background save, which count a submit that goes on as saved
         if (form) form.addEventListener('submit', function (e) {
-            syncText();
-            if (!required || textarea.value) return;
+            quill.update();                   // what was typed last
+            if (!required || !isEmpty(quill)) return;
+            showNeeded(true);
+            if (e.defaultPrevented) return;   // an empty field before this one has the focus
             e.preventDefault();
-            holder.classList.add('pems-rte-box--invalid');
-            quill.root.setAttribute('aria-invalid', 'true');
+            textarea.dispatchEvent(new Event('invalid'));   // a closed tab opens, as for a field the browser checks (pems-form.js)
             quill.focus();
-        });
+        }, true);
     }
 
     function buildEditor(Quill, textarea, source) {
@@ -225,11 +265,11 @@
         if (textarea.getAttribute('aria-invalid') === 'true') holder.classList.add('pems-rte-box--invalid');
 
         var quill = createEditor(Quill, holder.querySelector('.pems-rte-box__area'), textarea, source, readOnly);
-        if (textarea.value) quill.clipboard.dangerouslyPasteHTML(textarea.value);   // the stored value was sanitized by the server
+        if (textarea.value) openText(quill, textarea.value);
         else if (isRtl) quill.formatLine(0, 1, { direction: 'rtl', align: 'right' });
         quill.history.clear();
 
-        function showCount() { if (!readOnly) count.textContent = countText(quill, isRtl); }
+        function showCount() { if (!readOnly) count.textContent = countText(quill); }
         showCount();
         followEditor(quill, textarea, holder, showCount);
         textarea.quillEditor = quill;

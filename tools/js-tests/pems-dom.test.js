@@ -19,7 +19,7 @@ const context = page.run({
 });
 const Dom = context.window.PemsDom;
 
-assert.strictEqual(Dom.fmt('{0} of {1}, {0}', 3, 7), '3 of 7, 3');
+assert.strictEqual(Dom.fmt('{0} of {1}, {0}', 3, '7'), '۳ of 7, ۳');   // a number in the digits of the page, a text as it is
 assert.strictEqual(Dom.fmt(null, 3), '');
 assert.strictEqual(Dom.text(0), '0');
 assert.strictEqual(Dom.text(undefined), '');

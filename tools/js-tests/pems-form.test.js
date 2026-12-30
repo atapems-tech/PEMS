@@ -28,5 +28,9 @@ const saved = async (what) => { answer = what; form.changed(); save(); await new
     assert.deepStrictEqual(await saved(formOf('letter', '/f/letter?id=7')), ['Saved', '/f/letter?id=7', false]);
     redirected = true;   // the save leads to another page: saved, and this form stays as it is
     assert.deepStrictEqual(await saved(formOf('', '/f/search')), ['Saved', '/f/letter?id=7', false]);
+    // a submit a field of the form refused leaves the leave guard on
+    form.changed();
+    runs.submit.forEach((run) => run({ defaultPrevented: true }));
+    assert.strictEqual(window.PemsForm.isDirty(), true);
     console.log('pems-form: ok');
 })().catch((e) => { console.error(e); process.exit(1); });

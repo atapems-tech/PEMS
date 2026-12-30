@@ -138,6 +138,7 @@
         }
 
         form.addEventListener('submit', function (e) {
+            if (e.defaultPrevented) return;   // a field of the form refused it
             if (!state.busy) { state.saved = state.changes; return; }
             e.preventDefault();
             waiting = { button: e.submitter };

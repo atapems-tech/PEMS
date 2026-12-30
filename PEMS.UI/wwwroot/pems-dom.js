@@ -17,12 +17,15 @@
         return el.matches(selector) ? el : el.querySelector(selector);
     }
 
+    /** A number in the digits of the page. */
+    function number(n) { return n.toLocaleString(isFa() ? 'fa-IR' : 'en'); }
+
     function text(v) { return v === null || v === undefined ? '' : String(v); }
 
-    /** The text with {0}, {1}... replaced by the values after it. */
+    /** The text with {0}, {1}... replaced by the values after it; a number (not a text of digits) in the digits of the page. */
     function fmt(template) {
         var out = String(template || '');
-        for (var i = 1; i < arguments.length; i++) out = out.split('{' + (i - 1) + '}').join(String(arguments[i]));
+        for (var i = 1; i < arguments.length; i++) out = out.split('{' + (i - 1) + '}').join(typeof arguments[i] === 'number' ? number(arguments[i]) : String(arguments[i]));
         return out;
     }
 
@@ -161,8 +164,8 @@
     }
 
     window.PemsDom = {
-        tpl: tpl, slot: slot, text: text, fmt: fmt, normalize: normalize, linkLabel: linkLabel, markBadge: markBadge, isFa: isFa, isRtl: isRtl,
-        valueOf: valueOf, isLocal: isLocal, withQuery: withQuery, token: token, getJson: getJson, getItems: getItems, getPage: getPage,
+        tpl: tpl, slot: slot, text: text, number: number, fmt: fmt, normalize: normalize, linkLabel: linkLabel, markBadge: markBadge, isFa: isFa,
+        isRtl: isRtl, valueOf: valueOf, isLocal: isLocal, withQuery: withQuery, token: token, getJson: getJson, getItems: getItems, getPage: getPage,
         getAll: getAll, postJson: postJson, control: control, controls: controls, ready: ready, mount: mount
     };
 })();

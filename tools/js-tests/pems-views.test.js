@@ -71,7 +71,7 @@ async function readsAllRows() {
 
     v = loading(6000);
     assert.strictEqual((await v.read).length, 5000);
-    assert.strictEqual(v.el.status.textContent, '5000 of 6000');
+    assert.strictEqual(v.el.status.textContent, '5,000 of 6,000');
 
     // a view that shows something else by now stops reading and draws nothing
     v = loading(1200);
