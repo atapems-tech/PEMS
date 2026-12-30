@@ -93,7 +93,7 @@
               "idField": "request",
               "columns": [
                 { "key": "workers", "header": { "fa": "کارگران", "en": "Workers" }, "width": 90, "type": "number" },
-                { "key": "days-worked", "header": { "fa": "روزهای کارکرد", "en": "Days worked" }, "width": 120, "type": "number" },
+                { "key": "daysWorked", "header": { "fa": "روزهای کارکرد", "en": "Days worked" }, "width": 120, "type": "number" },
                 { "key": "amount", "type": "number" }
               ]
             },

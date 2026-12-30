@@ -69,6 +69,15 @@ public sealed class AskedByChoiceShippedTests
         => Assert.Equal(["report", "code"], ShippedDefinitions.Payload("action", action)["parameters"]!["unique"]![0]!["fields"]!.AsArray().Select(f => (string?)f));
 
     [Fact]
+    public void A_score_added_by_hand_takes_the_weight_of_its_criterion()
+    {
+        var steps = ShippedDefinitions.Payload("action", "services.staff-evaluation-line.create")["parameters"]!["steps"]!.AsArray();
+        Assert.Equal(["record.read", "record.create"], steps.Select(s => (string?)s!["handler"]));
+        Assert.Equal("step:criterion.max-score", (string?)steps[1]!["values"]!["max-score"]);
+        Assert.Contains("max-score", steps[1]!["parameters"]!["map"]!.ToJsonString());
+    }
+
+    [Fact]
     public void The_disposition_of_a_receipt_asks_no_numbers_of_its_lines()
         => Assert.DoesNotContain(ShippedDefinitions.Payload("form", "irn-disposition-lines")["fields"]!.AsArray(), f => (string?)f!["name"] == "lines");
 

@@ -61,13 +61,14 @@
               "columns": [
                 { "key": "units", "header": { "fa": "واحدها", "en": "Units" }, "width": 90, "type": "number" },
                 { "key": "headcount", "header": { "fa": "نفرات", "en": "Headcount" }, "width": 100, "type": "number" },
-                { "key": "site-breakfast", "header": { "fa": "صبحانه‌ی سایت", "en": "Site breakfast" }, "width": 110, "type": "number" },
-                { "key": "site-lunch", "header": { "fa": "ناهار سایت", "en": "Site lunch" }, "width": 110, "type": "number" },
-                { "key": "site-dinner", "header": { "fa": "شام سایت", "en": "Site dinner" }, "width": 110, "type": "number" },
-                { "key": "site-night", "header": { "fa": "وعده‌ی شب سایت", "en": "Site night meal" }, "width": 110, "type": "number" },
-                { "key": "acc-breakfast", "header": { "fa": "صبحانه‌ی اسکان", "en": "Accommodation breakfast" }, "width": 110, "type": "number" },
-                { "key": "acc-lunch", "header": { "fa": "ناهار اسکان", "en": "Accommodation lunch" }, "width": 110, "type": "number" },
-                { "key": "meals-total", "header": { "fa": "جمع وعده‌ها", "en": "Meals in total" }, "width": 130, "type": "number" }
+                { "key": "siteBreakfast", "header": { "fa": "صبحانه‌ی سایت", "en": "Site breakfast" }, "width": 110, "type": "number" },
+                { "key": "siteLunch", "header": { "fa": "ناهار سایت", "en": "Site lunch" }, "width": 110, "type": "number" },
+                { "key": "siteDinner", "header": { "fa": "شام سایت", "en": "Site dinner" }, "width": 110, "type": "number" },
+                { "key": "siteNight", "header": { "fa": "وعده‌ی شب سایت", "en": "Site night meal" }, "width": 110, "type": "number" },
+                { "key": "accBreakfast", "header": { "fa": "صبحانه‌ی اسکان", "en": "Accommodation breakfast" }, "width": 110, "type": "number" },
+                { "key": "accLunch", "header": { "fa": "ناهار اسکان", "en": "Accommodation lunch" }, "width": 110, "type": "number" },
+                { "key": "accDinner", "header": { "fa": "شام اسکان", "en": "Accommodation dinner" }, "width": 110, "type": "number" },
+                { "key": "mealsTotal", "header": { "fa": "جمع وعده‌ها", "en": "Meals in total" }, "width": 130, "type": "number" }
               ]
             },
             {

@@ -116,6 +116,9 @@ class Shipped:
             if doc["kind"] == "model":
                 for s, k, d, _ in ms.expand(doc["key"], doc):
                     self.held.setdefault((s, k), Member(path, s, k, d["payload"]))
+                for k, e in (doc["payload"].get("detail") or {}).items():   # the page of a record of the model's own screens, as it is written
+                    if isinstance(e, dict) and ms.gives_screen(doc["payload"], "detail", k):
+                        self.held["pages", k] = Member(path, "pages", k, e)
         for (section, key), m in self.held.items():
             if section == "actions" and m.payload.get("kind") == "convention":   # the save of the model by itself, as a step like any other
                 word = CONVENTIONS.get(re.split(r"[.-]", key)[-1], "record.update")
@@ -149,6 +152,9 @@ class Shipped:
         if provider != "rows-pipeline" and not provider.startswith("record"):
             return None
         said_ = source.get("parameters") or {}
+        if provider == "record-aggregate":   # a row is a group with its measures: the field a measure adds up is no name of it
+            named = {k: [x.get("name") for x in said_[k]] for k in ("measures", "lookups") if isinstance(said_.get(k), list)}
+            return frozenset(words({**{k: v for k, v in said_.items() if k not in ("model", "where", "filterable", "sort", "permission")}, **named}))
         names = words(said_, hidden=False) | {"id"} | ({"treeLabel"} if "tree" in said_ else set())
         for stage in said_.get("stages") or []:   # the ending many lists share
             if isinstance(stage, dict) and isinstance(stage.get("stages"), str):
@@ -253,8 +259,8 @@ class Shipped:
 
 def rows_of(node: dict) -> str | None:
     """The address of the rows of a table, or of the record a part shows."""
-    if isinstance(node.get("columns"), list) and isinstance(node.get("url"), str):
-        return node["url"]
+    if isinstance(node.get("columns"), list) and isinstance(rows := node.get("url", node.get("table")), str):
+        return rows
     bindings = node.get("bindings")
     record = bindings.get("record") if isinstance(bindings, dict) else None
     return record["source"] if isinstance(record, dict) and isinstance(record.get("source"), str) else None

@@ -100,6 +100,10 @@ class ClassTests(unittest.TestCase):
 
     def test_9_the_rows_have_the_name(self):
         self.assertIn("reads 'lines', no name of /d/orders", found(9, shop(button={"showWhen": "row.lines > 0"})))
+        rows = {"provider": "record-aggregate", "measures": [{"name": "sumDays", "fn": "sum", "field": "sum-days"}], "groupBy": "status"}
+        own = {"shop.order.detail": {"parts": {"content": [{"table": "/d/orders", "columns": [{"key": "sum-days"}, {"key": "sumDays"}]}]}}}
+        source = {"orders": held({"provider": "record-aggregate", "parameters": rows})}
+        self.assertEqual(1, found(9, shop(detail=own, sources=source, pages={})).count("no name of /d/orders"))
 
     def test_10_what_is_due_today_is_not_late(self):
         def late(text):
