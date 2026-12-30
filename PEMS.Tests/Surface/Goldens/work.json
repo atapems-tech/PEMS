@@ -9788,7 +9788,7 @@
         "actionType": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Action",
@@ -10253,7 +10253,7 @@
         "actionType": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Action",
@@ -11008,7 +11008,7 @@
         "actionType": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Action",
@@ -11128,7 +11128,7 @@
         "actionType": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Action",
@@ -11247,7 +11247,7 @@
         "actionType": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Action",
@@ -11338,7 +11338,7 @@
         "actionType": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Action",
@@ -11685,7 +11685,7 @@
         "actionType": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Action",
@@ -11904,7 +11904,7 @@
         "actionType": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Action",
@@ -13225,7 +13225,7 @@
         "actionType": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Action",
@@ -13316,7 +13316,7 @@
         "actionType": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Action",
@@ -13407,7 +13407,7 @@
         "actionType": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Action",
@@ -13498,7 +13498,7 @@
         "actionType": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Action",
@@ -14829,7 +14829,7 @@
         "actionType": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Action",
@@ -14920,7 +14920,7 @@
         "actionType": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Action",

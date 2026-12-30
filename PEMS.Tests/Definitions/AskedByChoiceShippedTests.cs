@@ -16,10 +16,18 @@ public sealed class AskedByChoiceShippedTests
     [InlineData("procurement-package-advance", "newStage", "supply.procurement-package.stage")]
     [InlineData("pc-admin-add-approver", "stepKey", "pc-admin-pool-step-choices")]
     [InlineData("pc-admin-add-commodity-responsible", "responsibilityKey", "pc-admin-commodity-responsibility-choices")]
+    [InlineData("mrs-import-commit", "status", "warehouse.import-row.match-status")]
+    [InlineData("mrs-import-reject", "status", "warehouse.import-row.match-status")]
     public void A_field_with_a_list_is_chosen_from_it(string form, string field, string list)
     {
         var line = Line(form, field);
         Assert.Contains((string?)line["kind"], new[] { "select", "multiSelect" });
         Assert.Equal(list, (string?)line["optionsFrom"] ?? (string?)line["options"]?["of"]);
     }
+
+    [Theory]
+    [InlineData("work-order-workflow-action", "actionType")]
+    [InlineData("work-order-complete", "actionType")]
+    [InlineData("work-request-workflow-action", "actionType")]
+    public void What_the_button_gives_is_not_asked_again(string form, string field) => Assert.True((bool?)Line(form, field)["hidden"]);
 }

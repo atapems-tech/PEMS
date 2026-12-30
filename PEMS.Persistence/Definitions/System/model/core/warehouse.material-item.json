@@ -332,8 +332,9 @@
           { "name": "rows", "kind": "multiSelect", "label": { "en": "Rows", "fa": "ردیف‌ها" }, "optionsFrom": "staged-import-row-choices", "searched": true },
           {
             "name": "status",
-            "label": { "fa": "یا وضعیت ردیف‌ها (جدید، MatchedExisting یا DuplicateInBatch)", "en": "Or the status of the rows (New, MatchedExisting or DuplicateInBatch)" },
-            "maxLength": 60
+            "kind": "select",
+            "label": { "en": "Or all rows with this status", "fa": "یا همه‌ی ردیف‌های این وضعیت" },
+            "options": { "of": "warehouse.import-row.match-status", "only": ["new", "matched-existing", "duplicate-in-batch"] }
           }
         ]
       },
@@ -354,11 +355,9 @@
           { "name": "rows", "kind": "multiSelect", "label": { "en": "Rows", "fa": "ردیف‌ها" }, "optionsFrom": "staged-import-row-choices", "searched": true },
           {
             "name": "status",
-            "label": {
-              "fa": "یا وضعیت ردیف‌ها (جدید، MatchedExisting، DuplicateInBatch یا نامعتبر)",
-              "en": "Or the status of the rows (New, MatchedExisting, DuplicateInBatch or Invalid)"
-            },
-            "maxLength": 60
+            "kind": "select",
+            "label": { "en": "Or all rows with this status", "fa": "یا همه‌ی ردیف‌های این وضعیت" },
+            "options": { "of": "warehouse.import-row.match-status" }
           }
         ]
       }

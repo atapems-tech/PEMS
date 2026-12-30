@@ -7,7 +7,7 @@
   "payload": {
     "module": { "slug": "work", "enabled": true },
     "shared": {
-      "asked-action": { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "required": true, "maxLength": 100 },
+      "asked-action": { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "required": true, "maxLength": 100, "hidden": true },
       "action-and-comment": [{ "use": "work.asked-action" }, { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }],
       "criticality-of-equipment": [
         {

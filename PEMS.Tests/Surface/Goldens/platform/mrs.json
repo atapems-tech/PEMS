@@ -640,29 +640,20 @@
           "slugFrozen": false
         },
         "status": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Or the status of the rows (New, MatchedExisting or DuplicateInBatch)",
-            "fa": "یا وضعیت ردیف‌ها (جدید، MatchedExisting یا DuplicateInBatch)"
+            "en": "Or all rows with this status",
+            "fa": "یا همه‌ی ردیف‌های این وضعیت"
           },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
           "name": "status",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "warehouse.import-row.match-status",
+            "only": [
+              "new",
+              "matched-existing",
+              "duplicate-in-batch"
+            ]
+          }
         }
       },
       "key": "mrs-import-commit",
@@ -731,29 +722,20 @@
           "slugFrozen": false
         },
         "status": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Or the status of the rows (New, MatchedExisting or DuplicateInBatch)",
-            "fa": "یا وضعیت ردیف‌ها (جدید، MatchedExisting یا DuplicateInBatch)"
+            "en": "Or all rows with this status",
+            "fa": "یا همه‌ی ردیف‌های این وضعیت"
           },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
           "name": "status",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "warehouse.import-row.match-status",
+            "only": [
+              "new",
+              "matched-existing",
+              "duplicate-in-batch"
+            ]
+          }
         }
       },
       "key": "mrs-import-commit",
@@ -900,29 +882,15 @@
           "slugFrozen": false
         },
         "status": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Or the status of the rows (New, MatchedExisting, DuplicateInBatch or Invalid)",
-            "fa": "یا وضعیت ردیف‌ها (جدید، MatchedExisting، DuplicateInBatch یا نامعتبر)"
+            "en": "Or all rows with this status",
+            "fa": "یا همه‌ی ردیف‌های این وضعیت"
           },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
           "name": "status",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "warehouse.import-row.match-status"
+          }
         }
       },
       "key": "mrs-import-reject",
@@ -991,29 +959,15 @@
           "slugFrozen": false
         },
         "status": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Or the status of the rows (New, MatchedExisting, DuplicateInBatch or Invalid)",
-            "fa": "یا وضعیت ردیف‌ها (جدید، MatchedExisting، DuplicateInBatch یا نامعتبر)"
+            "en": "Or all rows with this status",
+            "fa": "یا همه‌ی ردیف‌های این وضعیت"
           },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
           "name": "status",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "warehouse.import-row.match-status"
+          }
         }
       },
       "key": "mrs-import-reject",
