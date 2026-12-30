@@ -18,6 +18,7 @@ public static partial class RecordLookups
         const string word = ":word";
         var field = type.Field(name);
         var rows = values.Distinct(StringComparer.Ordinal).Select(v => new Dictionary<string, object?>(StringComparer.Ordinal) { [name ?? ""] = v }).ToList();
+        if (rows.Count == 0) return new Dictionary<string, string>();
         if (field?.Choices is not null)
         {
             var titles = await TitlesAsync(services, db, type, field, "", rows, roles, culture, ct);
@@ -28,7 +29,8 @@ public static partial class RecordLookups
             var lookup = new JsonObject { ["name"] = word, ["field"] = field.Name };
             if (field.Type == "lookup")
             {
-                if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(field.Target, ct) is not { } target) return new Dictionary<string, string>();
+                var target = await services.GetRequiredService<RecordModelRegistry>().GetAsync(field.Target, ct);
+                if (target is null) return new Dictionary<string, string>();
                 lookup["label"] = field.TargetLabel ?? target.TitleField ?? "id";
             }
             await ApplyOneAsync(services, db, type, lookup, rows, roles, userName, culture, ct);

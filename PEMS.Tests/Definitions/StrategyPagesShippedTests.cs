@@ -212,4 +212,19 @@ public sealed class StrategyPagesShippedTests
         Assert.False(type.RowAccessDefaultAll);
         Assert.Equal(new[] { View }, type.RowAccess!.Where(r => r.Permission is not null).Select(r => r.Permission!));
     }
+
+    [Fact]
+    public async Task The_changes_the_history_keeps_are_said_with_the_titles_of_the_strategy()
+    {
+        Assert.Equal("maintenance.strategy", Type("strategy-history").Field("changes-summary")!.ChangesOf);
+        var strategy = Type("strategy");
+        var steps = ShippedDefinitions.Payload("action", "strategy-save")["parameters"]!["steps"];
+        var logged = Objects(steps).Select(o => (o["changes"] as JsonObject)?["fields"]).OfType<JsonObject>().First();
+        foreach (var (field, name) in logged)
+        {
+            var row = new Dictionary<string, object?> { ["summary"] = $"{name}: [changed]" };
+            await RecordChangeTexts.ApplyAsync(null!, null!, strategy, [row], "summary", "summary", [], "sara", "fa", CancellationToken.None);
+            Assert.Equal($"{RecordFields.Label(strategy, field).Texts["fa"]}: تغییر کرد", row["summary"]);
+        }
+    }
 }

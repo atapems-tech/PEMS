@@ -6758,7 +6758,7 @@
               "columns": {
                 "action": "action",
                 "actor": "userName",
-                "note": "changes",
+                "note": "changesText",
                 "when": "timestamp"
               },
               "source": "letter-events-audit"

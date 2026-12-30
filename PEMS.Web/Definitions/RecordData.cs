@@ -162,7 +162,8 @@ public static class RecordFields
             : RecordSql.Column(type, name);
 
     private static Dictionary<string, RecordField> Columns(params (string Name, string Type)[] columns)
-        => columns.ToDictionary(c => c.Name, c => new RecordField(c.Name, c.Type), StringComparer.Ordinal);
+        => columns.ToDictionary(c => c.Name, c => new RecordField(c.Name, c.Type)
+            { Title = ModelInfo.SystemField(c.Name)?.Label ?? DefaultTexts.Json(DefaultTexts.Text("basics." + c.Name)) }, StringComparer.Ordinal);
 
     private static readonly Dictionary<string, RecordField> SystemFields = Columns(("id", "number"), ("record-key", "choice"), ("is-active", "bool"),
         ("created-at", "datetime"), ("created-by", "user"), ("updated-at", "datetime"), ("updated-by", "user"));

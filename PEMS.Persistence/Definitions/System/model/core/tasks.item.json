@@ -814,7 +814,7 @@
           { "key": "timestamp", "type": "datetime", "header": { "en": "When", "fa": "زمان" } },
           { "key": "userName", "header": { "en": "Who", "fa": "چه کسی" } },
           "action",
-          { "key": "changes", "width": 480, "header": { "en": "Changes", "fa": "تغییرات" } }
+          { "key": "changesText", "width": 480, "header": { "en": "Changes", "fa": "تغییرات" } }
         ],
         "width": 160,
         "args": { "id": "task-history", "title": null },

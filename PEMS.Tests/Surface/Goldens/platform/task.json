@@ -5849,7 +5849,7 @@
             "timestamp",
             "userName",
             "action",
-            "changes"
+            "changesText"
           ],
           "columns": {
             "action": {
@@ -5869,7 +5869,7 @@
               "type": "text",
               "width": 160
             },
-            "changes": {
+            "changesText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -5879,7 +5879,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "changes",
+              "key": "changesText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5931,7 +5931,7 @@
             "timestamp",
             "userName",
             "action",
-            "changes"
+            "changesText"
           ],
           "columns": {
             "action": {
@@ -5951,7 +5951,7 @@
               "type": "text",
               "width": 160
             },
-            "changes": {
+            "changesText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -5961,7 +5961,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "changes",
+              "key": "changesText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

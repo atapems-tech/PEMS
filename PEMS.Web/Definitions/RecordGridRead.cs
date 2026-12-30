@@ -301,6 +301,11 @@ internal sealed class RecordGridRead
     /// <summary>A hidden field was read empty, so nothing of it reaches a label, a template or an expression.</summary>
     private async Task FillAsync(List<Dictionary<string, object?>> rows)
     {
+        // kept changes in the words of the reader
+        foreach (var field in _open.Select(f => _type.Field(f)).OfType<RecordField>().Where(f => _shownIn is not null && f.ChangesOf is not null).Distinct())
+            if (await _services.GetRequiredService<RecordModelRegistry>().GetAsync(field.ChangesOf, _ct) is { } changed)
+                await RecordChangeTexts.ApplyAsync(_services, _db, changed, rows, field.Name, field.Name, _request.Roles, _request.UserName,
+                    _request.Culture, _ct);
         // the other side and the direction of a two-sided link row, before the lookups (one lookup labels the other side)
         var lookupType = RecordOtherSide.Apply(_type, rows, Text(RecordOtherSide.Parameter), Asked);
         await RecordLookups.ApplyAsync(_services, _db, lookupType, rows, Text("lookups"), _request.Roles, _request.UserName, _request.Culture, _ct);

@@ -129,6 +129,10 @@ public sealed record RecordField(string Name, string Type, int? MaxLength = null
     /// <summary>The Persian twin a model's text field names (<c>"twin": "name-fa"</c>, <see cref="RecordModel.Twin"/>); null when it names none.</summary>
     public string? TwinField { get; init; }
 
+    /// <summary>The model whose changes a text field keeps (<c>"changesOf": "m.x"</c>), shown in the words of the reader (<see cref="RecordChangeTexts"/>);
+    /// null for every other field.</summary>
+    public string? ChangesOf { get; init; }
+
     /// <summary>The steps a posted text goes through before its size is checked (<see cref="FieldNormalize"/>); null = stored as posted.</summary>
     public IReadOnlyList<NormalizeStep>? Normalize { get; init; }
 

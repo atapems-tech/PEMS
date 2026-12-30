@@ -6209,7 +6209,7 @@
             "union": {
               "source": "letter-events-audit",
               "args": { "id": "param:id" },
-              "columns": { "when": "timestamp", "actor": "userName", "action": "action", "note": "changes" }
+              "columns": { "when": "timestamp", "actor": "userName", "action": "action", "note": "changesText" }
             }
           },
           {

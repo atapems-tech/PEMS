@@ -75,6 +75,32 @@ public sealed class RecordAuditProviderTests
     }
 
     [Theory]
+    [InlineData("en", "Code: A -> -", "Kind: New item -> Used item | Ready: No -> Yes | Active: Yes -> No\nSecret: changed | Title: x -> y")]
+    [InlineData("fa", "کد: A -> -", "نوع: نو -> کارکرده | آماده: خیر -> بله | فعال: بله -> خیر\nراز: تغییر کرد | عنوان: x -> y")]
+    public async Task Kept_changes_are_said_with_the_titles_and_labels_of_the_reader(string culture, string adopted, string own)
+    {
+        static async Task<object?> SaidAsync(RecordModel type, string kept, string culture)
+        {
+            var row = new Dictionary<string, object?> { ["changes"] = kept };
+            await RecordChangeTexts.ApplyAsync(null!, null!, type, [row], "changes", "changesText", [], "sara", culture, CancellationToken.None);
+            Assert.Equal(kept, row["changes"]);   // what is kept stays as it is
+            return row["changesText"];
+        }
+        var item = ModelRecords.Parse("wq", "item", """
+            { "fields": [
+                { "slug": "kind", "type": "choice", "title": { "fa": "نوع", "en": "Kind" }, "choices": [
+                    { "slug": "new", "title": { "fa": "نو", "en": "New item" } }, { "slug": "used", "title": { "fa": "کارکرده", "en": "Used item" } } ] },
+                { "slug": "ready", "type": "bool", "title": { "fa": "آماده", "en": "Ready" } },
+                { "slug": "secret", "type": "text", "title": { "fa": "راز", "en": "Secret" } } ] }
+            """);
+
+        Assert.Equal(adopted, await SaidAsync(ModelRecords.Parse("help", "article", Article), "Code: A -> null", culture));
+        // the title of a side table's column is the standard one
+        Assert.Equal(own, await SaidAsync(item, "kind: new -> used | ready: False -> True | is-active: True -> False\nsecret: [changed] | Title: x -> y", culture));
+        Assert.Equal("2 tag(s): P-1, P-2", await SaidAsync(item, "2 tag(s): P-1, P-2", culture));   // no list of changes: as it is
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("abc")]

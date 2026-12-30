@@ -63,7 +63,7 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
         return parts.Count == 0 ? null : string.Join(" | ", parts);
     }
 
-    /// <summary>The most rows the source gives on all its pages (<c>limit</c>), for a pipeline that reads them together; every row when it names none.</summary>
+    /// <summary>The most rows the source gives on all its pages (<c>limit</c>), for a pipeline that reads them together; else every row.</summary>
     public static int Limit(string? limit) => RecordLookups.Id(limit) is { } cap && cap is >= 1 and <= MaxLimit ? cap : int.MaxValue;
 
     /// <summary>The audit rows of the record <paramref name="id"/>, of <paramref name="fields"/> only those that changed one of them; the values go into
@@ -119,6 +119,7 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
             foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);
             row["id"] = id;
         }
+        await RecordChangeTexts.ApplyAsync(services, db, type, rows, "changes", "changesText", request.Roles, request.UserName, request.Culture, ct);
         return (rows.Cast<object>().ToList(), total);
     }
 }

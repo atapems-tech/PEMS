@@ -94,7 +94,7 @@
       { "slug": "action", "required": true, "maxLength": 30 },
       { "slug": "from-status", "choices": "maintenance.strategy.status" },
       { "slug": "to-status", "choices": "maintenance.strategy.status", "maxLength": 20 },
-      { "slug": "changes-summary", "title": { "fa": "خلاصه", "en": "Summary" }, "multiline": true },
+      { "slug": "changes-summary", "title": { "fa": "خلاصه", "en": "Summary" }, "multiline": true, "changesOf": "maintenance.strategy" },
       { "slug": "comment", "maxLength": 1000, "multiline": true },
       { "slug": "actor-name", "title": { "fa": "چه کسی", "en": "Who" }, "default": "$user", "maxLength": 200 },
       { "slug": "timestamp", "type": "datetime", "title": { "fa": "زمان", "en": "When" }, "default": "$now" },
