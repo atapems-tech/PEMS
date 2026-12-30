@@ -149,7 +149,7 @@
         },
         "reads": {
           "qc-package-options": {
-            "title": { "fa": "بسته‌های خرید", "en": "Procurement packages" },
+            "title": { "fa": "بسته‌های تدارکات", "en": "Procurement packages" },
             "kind": "provider",
             "provider": "record-options",
             "model": "supply.procurement-package",
@@ -242,7 +242,7 @@
           "qc-itp-head": {
             "title": { "fa": "سرصفحه ITP", "en": "ITP head" },
             "description": {
-              "fa": "یک برنامه با نام دیسیپلین، تجهیز، بسته خرید و قرارداد آن.",
+              "fa": "یک برنامه با نام دیسیپلین، تجهیز، بسته‌ی تدارکات و قرارداد آن.",
               "en": "One plan with the names of its discipline, equipment, procurement package and contract."
             },
             "permission": "Inspection.View",

@@ -59,18 +59,10 @@
       "shift-handover-items": {
         "title": { "en": "Carried items", "fa": "اقلام منتقل‌شده" },
         "table": "def:related-table",
-        "columns": [
-          "itemType",
-          { "key": "referenceType", "header": { "en": "Reference", "fa": "مرجع" } },
-          { "key": "referenceId", "header": { "en": "Id", "fa": "شناسه" }, "width": 80 },
-          { "key": "description", "width": 400 }
-        ],
+        "columns": ["itemType", { "key": "referenceType", "header": { "en": "Reference", "fa": "مرجع" } }, { "key": "description", "width": 400 }],
         "width": 120,
         "args": { "id": "items", "idField": "shiftHandoverItemId" },
-        "rows": {
-          "fields": ["handover", "itemType", "referenceType", "reference", "description"],
-          "as": { "shiftHandoverId": "handover", "referenceId": "reference", "shiftHandoverItemId": "id" }
-        }
+        "rows": { "fields": ["handover", "itemType", "referenceType", "description"], "as": { "shiftHandoverId": "handover", "shiftHandoverItemId": "id" } }
       }
     }
   }

@@ -678,11 +678,7 @@
                     "modal": true,
                     "permission": "Equipment.Edit"
                   },
-                  {
-                    "label": { "en": "Relationships", "fa": "روابط تجهیز" },
-                    "href": "/p/relationship-explorer?kind=equipment&id={{equipmentId}}",
-                    "icon": "bi-diagram-3"
-                  },
+                  { "label": { "en": "Relationships", "fa": "روابط تجهیز" }, "href": "/p/relationship-explorer?equipment={{equipmentId}}", "icon": "bi-diagram-3" },
                   {
                     "label": { "en": "Edit Equipment", "fa": "ویرایش تجهیز" },
                     "href": "/f/equipment/{{equipmentId}}",

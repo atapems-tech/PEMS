@@ -552,7 +552,7 @@
                   }
                 ],
                 "actions": [
-                  { "label": { "en": "Relationships", "fa": "روابط" }, "href": "/p/relationship-explorer?kind=contract&id={{contractId}}", "icon": "bi-diagram-3" },
+                  { "label": { "en": "Relationships", "fa": "روابط" }, "href": "/p/relationship-explorer?contract={{contractId}}", "icon": "bi-diagram-3" },
                   {
                     "label": { "en": "Submit for multi-discipline review", "fa": "ارسال برای بررسی چنددیسیپلینی" },
                     "href": "/f/contract-submit-for-review?contractId={{contractId}}",

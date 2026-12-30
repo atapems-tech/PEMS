@@ -1534,7 +1534,7 @@
                   {
                     "id": "new-maintenance-types",
                     "tab": { "key": "maintenance-types" },
-                    "blocks": [{ "href": "/f/mmd-create-maintenance-type", "text": { "en": "Create maintenance type", "fa": "ایجاد نوع تعمیرات" } }]
+                    "blocks": [{ "href": "/f/mmd-create-maintenance-type", "text": { "en": "Create maintenance type", "fa": "ایجاد نوع نگهداری" } }]
                   },
                   { "id": "g-maintenance-types", "component": "def:mmd-maintenance-types", "tab": { "key": "maintenance-types" } },
                   {
@@ -1545,7 +1545,7 @@
                   {
                     "id": "new-strategy-types",
                     "tab": { "key": "strategy-types" },
-                    "blocks": [{ "href": "/f/mmd-create-maintenance-strategy-type", "text": { "en": "Create maintenance strategy type", "fa": "ایجاد نوع استراتژی تعمیرات" } }]
+                    "blocks": [{ "href": "/f/mmd-create-maintenance-strategy-type", "text": { "en": "Create maintenance strategy type", "fa": "ایجاد نوع استراتژی نگهداری" } }]
                   },
                   { "id": "g-strategy-types", "component": "def:mmd-strategy-types", "tab": { "key": "strategy-types" } },
                   {
@@ -1625,7 +1625,7 @@
                   {
                     "id": "h-evaluation-limits",
                     "tab": { "key": "evaluation-profiles" },
-                    "blocks": [{ "text": { "en": "Evaluation limits", "fa": "حدود ارزیابی" }, "level": 3 }]
+                    "blocks": [{ "text": { "en": "Evaluation limits", "fa": "آستانه‌های ارزیابی" }, "level": 3 }]
                   },
                   { "id": "g-evaluation-limits", "component": "def:mmd-evaluation-limits", "tab": { "key": "evaluation-profiles", "countInTab": false } },
                   {

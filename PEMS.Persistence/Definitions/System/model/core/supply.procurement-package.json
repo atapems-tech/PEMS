@@ -137,7 +137,7 @@
     },
     "list": {
       "procurement-packages": {
-        "title": { "en": "Procurement packages", "fa": "بسته‌های خرید" },
+        "title": { "en": "Procurement packages", "fa": "بسته‌های تدارکات" },
         "description": { "en": "MR, MRQ, vendor inquiries, clarifications and approvals in one package", "fa": "MR، MRQ، استعلام فروشنده، شفاف‌سازی و تأییدها در یک بسته" },
         "permission": "ProcurementPackage.View",
         "columns": [
@@ -449,11 +449,7 @@
                   { "key": "stage", "tone": "info", "labels": "supply.procurement-package.stage" }
                 ],
                 "actions": [
-                  {
-                    "label": { "en": "Relationships", "fa": "روابط" },
-                    "href": "/p/relationship-explorer?kind=package&id={{procurementPackageId}}",
-                    "icon": "bi-diagram-3"
-                  },
+                  { "label": { "en": "Relationships", "fa": "روابط" }, "href": "/p/relationship-explorer?package={{procurementPackageId}}", "icon": "bi-diagram-3" },
                   { "label": { "en": "Tenders", "fa": "مناقصه‌ها" }, "href": "/p/tenders?procurementPackageId={{procurementPackageId}}", "icon": "bi-list-ul" },
                   {
                     "label": { "en": "New tender", "fa": "مناقصه‌ی جدید" },

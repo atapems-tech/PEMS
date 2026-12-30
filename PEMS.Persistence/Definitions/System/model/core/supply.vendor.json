@@ -383,11 +383,7 @@
                 ],
                 "actions": [
                   { "label": { "en": "View VDR items", "fa": "مشاهده‌ی اقلام VDR" }, "href": "/p/vdr?vendorId={{vendorId}}", "icon": "bi-list" },
-                  {
-                    "label": { "en": "Explore relationships", "fa": "کاوش روابط" },
-                    "href": "/p/relationship-explorer?kind=vendor&id={{vendorId}}",
-                    "icon": "bi-diagram-3"
-                  },
+                  { "label": { "en": "Explore relationships", "fa": "کاوش روابط" }, "href": "/p/relationship-explorer?vendor={{vendorId}}", "icon": "bi-diagram-3" },
                   {
                     "label": { "en": "Recalculate risk", "fa": "محاسبه‌ی دوباره‌ی ریسک" },
                     "href": "/f/vendor-recalculate-risk?id={{vendorId}}",

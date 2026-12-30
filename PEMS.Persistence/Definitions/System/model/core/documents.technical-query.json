@@ -176,7 +176,7 @@
       "equipment-tqs": {
         "title": { "en": "Technical queries", "fa": "پرسش‌های فنی" },
         "table": "def:related-table",
-        "columns": [{ "use": "ai.columns-of-a-relationship" }],
+        "columns": [{ "use": "ai.columns-of-a-relationship", "with": { "dated": { "en": "Due", "fa": "سررسید" } } }],
         "width": 100,
         "args": { "idField": "nodeId", "id": "tqs" },
         "rows": {

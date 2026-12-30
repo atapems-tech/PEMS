@@ -54,6 +54,16 @@ public sealed class MasterDataRulesShippedTests
     public void A_list_without_a_column_for_the_Persian_name_shows_it_to_a_Persian_reader(string source)
         => Assert.Null(ShippedDefinitions.Payload("data-source", source)["parameters"]!["asStored"]);
 
+    [Fact]
+    public void A_control_loop_is_taken_off_with_the_right_that_adds_it()
+        => Assert.Equal((string?)ShippedDefinitions.Payload("action", "instrument-assign-control-loop")["permission"],
+            (string?)ShippedDefinitions.Payload("action", "instrument-remove-control-loop")["permission"]);
+
+    [Fact]
+    public void A_row_of_a_table_is_linked_to_a_chosen_equipment()
+        => Assert.Equal(("equipment-options", true), ((string?)Field("table-extraction-confirm-row-manual", "equipmentId")["optionsFrom"],
+            (bool)Field("table-extraction-confirm-row-manual", "equipmentId")["searched"]!));
+
     private static JsonNode Field(string form, string name)
         => ShippedDefinitions.Payload("form", form)["fields"]!.AsArray().Single(f => (string?)f!["name"] == name)!;
 

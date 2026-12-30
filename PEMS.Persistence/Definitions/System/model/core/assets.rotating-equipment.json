@@ -80,7 +80,7 @@
     "form": {
       "mechanical-equipment-classify-rotating": {
         "use": "assets.classify",
-        "with": { "kind": "rotating", "Kind": "Rotating" },
+        "with": { "kind": "rotating", "Kind": "Rotating", "kindFa": "دوار" },
         "reads": {
           "mechanical-equipment-rotating-for-edit": {
             "title": { "en": "The rotating part of an equipment for its form", "fa": "بخش دوار یک تجهیز برای فرم آن" },

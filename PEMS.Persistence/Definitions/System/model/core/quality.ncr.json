@@ -209,7 +209,7 @@
       "equipment-ncrs": {
         "title": { "en": "Non-conformance reports", "fa": "گزارش‌های عدم انطباق" },
         "table": "def:related-table",
-        "columns": [{ "use": "ai.columns-of-a-relationship" }],
+        "columns": [{ "use": "ai.columns-of-a-relationship", "with": { "dated": { "en": "Raised on", "fa": "تاریخ ثبت" } } }],
         "width": 100,
         "args": { "id": "ncrs", "idField": "nodeId" },
         "rows": {

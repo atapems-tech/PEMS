@@ -71,7 +71,7 @@
     "form": {
       "mechanical-equipment-classify-static": {
         "use": "assets.classify",
-        "with": { "kind": "static", "Kind": "Static" },
+        "with": { "kind": "static", "Kind": "Static", "kindFa": "ثابت" },
         "reads": {
           "mechanical-equipment-static-for-edit": {
             "title": { "en": "The static part of an equipment for its form", "fa": "بخش ثابت یک تجهیز برای فرم آن" },

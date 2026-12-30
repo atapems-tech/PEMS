@@ -358,7 +358,7 @@
         },
         "reads": {
           "tender-package-options": {
-            "title": { "fa": "بسته‌های خرید", "en": "Procurement packages" },
+            "title": { "fa": "بسته‌های تدارکات", "en": "Procurement packages" },
             "kind": "provider",
             "provider": "record-options",
             "model": "supply.procurement-package",

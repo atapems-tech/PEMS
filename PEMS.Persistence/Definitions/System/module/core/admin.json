@@ -101,7 +101,7 @@
               "title": { "en": "Contract Manager", "fa": "مدیر قراردادها" },
               "description": {
                 "en": "Manages contracts, procurement packages and tenders, including their approval.",
-                "fa": "مدیریت قراردادها، بسته‌های خرید و مناقصه‌ها، همراه با تأیید آن‌ها."
+                "fa": "مدیریت قراردادها، بسته‌های تدارکات و مناقصه‌ها، همراه با تأیید آن‌ها."
               },
               "system": true,
               "domain": "Contracts",

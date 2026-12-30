@@ -200,7 +200,7 @@
       "equipment-mocs": {
         "title": { "en": "Management of change", "fa": "مدیریت تغییر" },
         "table": "def:related-table",
-        "columns": [{ "use": "ai.columns-of-a-relationship" }],
+        "columns": [{ "use": "ai.columns-of-a-relationship", "with": { "dated": { "en": "Requested on", "fa": "تاریخ درخواست" } } }],
         "width": 100,
         "args": { "idField": "nodeId", "id": "mocs" },
         "rows": {

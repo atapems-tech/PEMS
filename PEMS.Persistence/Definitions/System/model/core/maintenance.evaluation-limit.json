@@ -3,7 +3,7 @@
   "key": "maintenance.evaluation-limit",
   "appKey": "core",
   "version": 1,
-  "title": { "en": "Evaluation limit", "fa": "حد ارزیابی" },
+  "title": { "en": "Evaluation limit", "fa": "آستانه‌ی ارزیابی" },
   "description": {
     "en": "The range of values that gives a status in an evaluation profile, on the EvaluationLimits table.",
     "fa": "بازه‌ی مقداری که در یک پروفایل ارزیابی یک وضعیت را می‌دهد، روی جدول EvaluationLimits."
@@ -31,7 +31,7 @@
       "mmd-evaluation-limits": {
         "use": "maintenance.tab-list",
         "with": { "toggle": "evaluation-limit", "tab": "evaluation-limits", "id": "evaluationLimitId" },
-        "title": { "en": "Evaluation limits", "fa": "حدود ارزیابی" },
+        "title": { "en": "Evaluation limits", "fa": "آستانه‌های ارزیابی" },
         "columns": [
           "evaluationProfile",
           { "key": "status" },
