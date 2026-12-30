@@ -44,6 +44,9 @@ What no file says is derived from the model: lists, forms and pages by `ModelDef
 | Who may do what | `ModelPermissions.cs`; a page, form or action names a permission |
 | Not there, or only switched off | `SwitchedOff.cs` (`store.IsOff...`): both read as null from the store |
 | A value that is refused | `rules` of the model, read by `RecordRules.cs` |
+| Two limits of one model that must stand in order | the piece `core.in-order`; a new pair is one more use of it |
+| A code typed in one model and looked up in another | a rule that counts the rows of the other model, asked only when the code changed (`text(values.x) != text(row.x)`), so an old row can still be saved |
+| An action that writes nothing (row gone, already there, value not found) | `refuse` or `missing` of the step, with the reason in words: 0 changed rows is a success otherwise |
 | The text of a stored value | `RecordLookups.Texts.cs` for rows (`WordsAsync` for one value outside a list), `StandardTexts.cs` for a common word |
 | The words of a kept change ("Name: old -> new") | `RecordChangeTexts.cs`: column `changesText` of `record-audit`, `changesOf` on a text field; `changes` stays as kept, definitions read it |
 | What a message calls a field | `RecordFields.Label`, or `Named()` of the field: its title in both languages, never the slug |
