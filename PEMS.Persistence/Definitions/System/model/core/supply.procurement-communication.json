@@ -165,7 +165,7 @@
       "procurement-package-communication-status": {
         "title": { "en": "Set the status of a clarification", "fa": "تعیین وضعیت شفاف‌سازی" },
         "record": ["packageId", "communicationId"],
-        "fields": [{ "name": "actionStatus", "label": { "en": "Status (Open, Responded, Closed)", "fa": "وضعیت (باز، پاسخ‌داده‌شده، بسته‌شده)" }, "required": true }],
+        "fields": [{ "field": "action-status", "required": true }],
         "columns": 1,
         "actions": {
           "procurement-package-communication-status": {

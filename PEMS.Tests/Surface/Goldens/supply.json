@@ -42991,7 +42991,16 @@
             ]
           },
           "stage": {
-            "default": "MR"
+            "choices": [
+              "approval",
+              "closeout",
+              "mr",
+              "mrq",
+              "response",
+              "technical-clarification",
+              "vendor-inquiry"
+            ],
+            "default": "mr"
           },
           "title": {}
         },

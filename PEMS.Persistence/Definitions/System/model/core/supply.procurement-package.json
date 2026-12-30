@@ -67,7 +67,20 @@
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model" },
       { "slug": "title", "required": true, "maxLength": 300 },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "multiline": true, "maxLength": 1000 },
-      { "slug": "stage", "maxLength": 50, "default": "MR" },
+      {
+        "slug": "stage",
+        "maxLength": 50,
+        "default": "MR",
+        "choices": [
+          { "slug": "mr", "value": "MR", "title": { "fa": "درخواست کالا (MR)", "en": "Material requisition (MR)" } },
+          { "slug": "vendor-inquiry", "value": "VendorInquiry", "title": { "fa": "استعلام از فروشنده", "en": "Vendor inquiry" } },
+          { "slug": "technical-clarification", "value": "TechnicalClarification", "title": { "fa": "شفاف‌سازی فنی", "en": "Technical clarification" } },
+          { "slug": "mrq", "value": "MRQ", "title": { "fa": "درخواست استعلام بها (MRQ)", "en": "Quotation request (MRQ)" } },
+          { "slug": "response", "value": "Response", "title": { "fa": "پاسخ فروشنده", "en": "Vendor response" } },
+          { "slug": "approval", "value": "Approval", "title": { "fa": "تأیید", "en": "Approval" } },
+          { "slug": "closeout", "value": "Closeout", "title": { "fa": "خاتمه", "en": "Closeout" } }
+        ]
+      },
       {
         "slug": "package-status",
         "title": { "fa": "وضعیت", "en": "Status" },
@@ -132,7 +145,7 @@
           { "key": "project", "width": 180 },
           { "key": "discipline" },
           { "key": "title", "width": 280 },
-          { "key": "stage", "width": 120 },
+          { "key": "stage", "width": 180, "labels": "supply.procurement-package.stage" },
           { "key": "status", "width": 110, "type": "badge", "tones": { "Closed": "success", "Open": "neutral", "InProgress": "warning", "Cancelled": "danger" } },
           { "key": "mrs", "header": { "en": "MRs", "fa": "MR" }, "width": 80, "type": "number" },
           { "key": "mrqs", "header": { "en": "MRQs", "fa": "درخواست استعلام بها" }, "width": 80, "type": "number" },
@@ -280,7 +293,7 @@
               "gate": "edit",
               "deny": [
                 {
-                  "when": "not (values.newStage in ['MR', 'VendorInquiry', 'TechnicalClarification', 'MRQ', 'Response', 'Approval', 'Closeout'])",
+                  "when": "not (values.newStage in choices['supply.procurement-package.stage'])",
                   "message": { "fa": "مرحله‌ی نامعتبر.", "en": "The stage is not valid." }
                 },
                 {
@@ -299,7 +312,14 @@
           ]
         },
         "record": "packageId",
-        "fields": [{ "field": "stage", "name": "newStage", "required": true }]
+        "fields": [
+          {
+            "field": "stage",
+            "name": "newStage",
+            "required": true,
+            "options": { "of": "supply.procurement-package.stage", "only": ["mr", "vendor-inquiry", "technical-clarification", "mrq", "response", "approval"] }
+          }
+        ]
       },
       "procurement-package-approve": {
         "columns": 1,
@@ -413,7 +433,7 @@
                 { "key": "title", "wide": true },
                 "project",
                 "discipline",
-                "stage",
+                { "key": "stage", "labels": "supply.procurement-package.stage" },
                 { "key": "status", "type": "badge" },
                 { "key": "mrs", "label": { "en": "MRs", "fa": "MR" }, "type": "number" },
                 { "key": "mrqs", "label": { "en": "MRQs", "fa": "درخواست استعلام بها" }, "type": "number" },
@@ -424,7 +444,10 @@
                 "titleKey": "packageNumber",
                 "subtitleKey": "title",
                 "metaTemplate": "{{project}} · {{discipline}}",
-                "badges": [{ "key": "status", "tone": "warning", "tones": { "Closed": "success", "Cancelled": "neutral" } }, { "key": "stage", "tone": "info" }],
+                "badges": [
+                  { "key": "status", "tone": "warning", "tones": { "Closed": "success", "Cancelled": "neutral" } },
+                  { "key": "stage", "tone": "info", "labels": "supply.procurement-package.stage" }
+                ],
                 "actions": [
                   {
                     "label": { "en": "Relationships", "fa": "روابط" },
@@ -520,7 +543,8 @@
                   "held": "len(before(row.steps, ',' + coalesce(row.stage, '') + ','))",
                   "state": "if(row['package-status'] == 'Closed', 'done', row.own == row.held, 'current', row.own < row.held and row.held < len(row.steps), 'done', 'upcoming')"
                 }
-              }
+              },
+              { "texts": { "label": { "of": "label", "texts": "supply.procurement-package.stage" } } }
             ]
           },
           "procurement-package-mrs": {

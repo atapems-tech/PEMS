@@ -113,7 +113,7 @@
                     "en": "The stage is not valid.",
                     "fa": "مرحله‌ی نامعتبر."
                   },
-                  "when": "not (values.newStage in ['MR', 'VendorInquiry', 'TechnicalClarification', 'MRQ', 'Response', 'Approval', 'Closeout'])"
+                  "when": "not (values.newStage in choices['supply.procurement-package.stage'])"
                 },
                 {
                   "message": {
@@ -768,6 +768,14 @@
               "own": "len(before(row.steps, ',' + row.label + ','))",
               "state": "if(row['package-status'] == 'Closed', 'done', row.own == row.held, 'current', row.own < row.held and row.held < len(row.steps), 'done', 'upcoming')"
             }
+          },
+          {
+            "texts": {
+              "label": {
+                "of": "label",
+                "texts": "supply.procurement-package.stage"
+              }
+            }
           }
         ]
       },
@@ -1214,29 +1222,25 @@
       ],
       "fields": {
         "newStage": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Stage",
             "fa": "مرحله"
           },
-          "labelHidden": false,
           "maxLength": 50,
-          "multiple": false,
           "name": "newStage",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "supply.procurement-package.stage",
+            "only": [
+              "mr",
+              "vendor-inquiry",
+              "technical-clarification",
+              "mrq",
+              "response",
+              "approval"
+            ]
+          },
+          "required": true
         },
         "packageId": {
           "autoFocus": false,
@@ -1279,29 +1283,25 @@
       ],
       "fields": {
         "newStage": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Stage",
             "fa": "مرحله"
           },
-          "labelHidden": false,
           "maxLength": 50,
-          "multiple": false,
           "name": "newStage",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "supply.procurement-package.stage",
+            "only": [
+              "mr",
+              "vendor-inquiry",
+              "technical-clarification",
+              "mrq",
+              "response",
+              "approval"
+            ]
+          },
+          "required": true
         },
         "packageId": {
           "autoFocus": false,
@@ -1608,14 +1608,16 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Status (Open, Responded, Closed)",
-            "fa": "وضعیت (باز، پاسخ‌داده‌شده، بسته‌شده)"
+            "en": "Status",
+            "fa": "وضعیت"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "actionStatus",
+          "optionsFrom": "supply.procurement-communication.action-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1697,14 +1699,16 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Status (Open, Responded, Closed)",
-            "fa": "وضعیت (باز، پاسخ‌داده‌شده، بسته‌شده)"
+            "en": "Status",
+            "fa": "وضعیت"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "actionStatus",
+          "optionsFrom": "supply.procurement-communication.action-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3798,7 +3802,8 @@
               "label": {
                 "en": "Stage",
                 "fa": "مرحله"
-              }
+              },
+              "labels": "supply.procurement-package.stage"
             },
             "status": {
               "key": "status",
@@ -4039,11 +4044,12 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "stage",
+              "labels": "supply.procurement-package.stage",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 120
+              "width": 180
             },
             "status": {
               "actions": [],
@@ -4268,11 +4274,12 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "stage",
+              "labels": "supply.procurement-package.stage",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 120
+              "width": 180
             },
             "status": {
               "actions": [],

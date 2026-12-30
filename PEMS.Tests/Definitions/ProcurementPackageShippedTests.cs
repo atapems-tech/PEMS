@@ -11,7 +11,7 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class ProcurementPackageShippedTests
 {
-    private static JsonArray Steps(string action) => ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]!.AsArray();
+    private static JsonArray Steps(string action) => (JsonArray)ShippedSettings.Filled(ShippedDefinitions.Payload("action", action))["parameters"]!["steps"]!;
 
     [Theory]
     [InlineData("supply.procurement-package", "ProcurementPackage")]
@@ -33,7 +33,7 @@ public sealed class ProcurementPackageShippedTests
         var rows = new ShippedRows(new DateTime(2026, 5, 1), new() { ["supply.procurement-package"] =
             [ShippedRows.Row(("id", 7), ("stage", stage), ("package-status", status))] }).Read("procurement-package-stages", ("id", "7"));
 
-        Assert.Equal(["MR", "VendorInquiry", "TechnicalClarification", "MRQ", "Response", "Approval", "Closeout"], rows.Select(r => (string?)r["label"]));
+        Assert.Equal(["Material requisition (MR)", "Vendor inquiry", "Technical clarification", "Quotation request (MRQ)", "Vendor response", "Approval", "Closeout"], rows.Select(r => (string?)r["label"]));
         Assert.Equal(states.Split(' '), rows.Select(r => (string?)r["state"]));
     }
 
