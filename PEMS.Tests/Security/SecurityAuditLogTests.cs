@@ -7,8 +7,8 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Security;
 
 /// <summary>
-/// E24: ممیزی عمومی (AuditLog) هرگز راز نمی‌نویسد (هش رمز قبل→بعد پیش‌تر در ChangedFieldsSummary می‌ماند) و ایجاد/حذف موجودیت‌های امنیتی (کاربر، تخصیص نقش) مقدار
-/// فیلدهای غیرمحرمانه را ثبت می‌کند؛ تغییر فیلدها قبل→بعد و کاربر/زمان همیشه ثبت می‌شود.
+/// E24: the general audit log never writes a secret (no password hash, before or after); making and deleting a user or a role assignment writes the fields
+/// that are not secret; a change writes before and after, the user and the time.
 /// </summary>
 public class SecurityAuditLogTests
 {
@@ -28,8 +28,8 @@ public class SecurityAuditLogTests
         Assert.Equal(new[] { "Insert", "Update" }, logs.Select(l => l.Action).ToArray());
         Assert.All(logs, l => { Assert.Equal("admin", l.UserName); Assert.DoesNotContain("HASH-", l.ChangedFieldsSummary ?? ""); Assert.DoesNotContain("stamp", l.ChangedFieldsSummary ?? "", StringComparison.OrdinalIgnoreCase); });
         Assert.Contains("PasswordHash: [changed]", logs[1].ChangedFieldsSummary);
-        Assert.Contains("FullName: Alice -> Alice B", logs[1].ChangedFieldsSummary);          // قبل → بعد
-        Assert.Contains("UserName=alice", logs[0].ChangedFieldsSummary);                     // مقدار ایجادشده (بدون راز)
+        Assert.Contains("FullName: Alice -> Alice B", logs[1].ChangedFieldsSummary);          // before -> after
+        Assert.Contains("UserName=alice", logs[0].ChangedFieldsSummary);                     // the value it was made with, no secret
     }
 
     /// <summary>SCRUM-1398: every property marked as a secret is masked, not only the password hash; who, when and that it changed stay.</summary>

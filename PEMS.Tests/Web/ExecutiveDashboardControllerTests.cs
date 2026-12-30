@@ -6,7 +6,7 @@ using PEMS.Web.Navigation;
 
 namespace PEMS.Tests.Web;
 
-/// <summary>داشبورد مدیریتی (وب): مجوز هر بخش، قاعده‌ی دیسیپلین، آدرس‌ها/متن‌های راه‌انداز، میزبان Razor، سایدبار و پوشش ترجمه‌ی رابط React.</summary>
+/// <summary>The dashboard of the managers: the right of each part, the discipline rule, its addresses and texts, the Razor host, the sidebar and the translations.</summary>
 public class ExecutiveDashboardControllerTests
 {
     private static string RepoRoot()

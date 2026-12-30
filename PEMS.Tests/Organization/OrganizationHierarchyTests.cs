@@ -10,7 +10,7 @@ using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Organization;
 
-/// <summary>Organization Hierarchy Phase 1: اعتبارسنجی ساختار، سرویس سلسله‌مراتب، Resolver مدیر مستقیم، Import، امنیت.</summary>
+/// <summary>The organization tree: the check of its structure, its service, the direct manager, the import and the security.</summary>
 public class OrganizationHierarchyTests
 {
     private static PEMSDbContext NewDb() => PemsDbContextFactory.CreateInMemory("org_" + Guid.NewGuid().ToString("N"));
@@ -114,7 +114,7 @@ public class OrganizationHierarchyTests
         var other = new Position { Title = "Other", IsActive = true }; db.Positions.Add(other); await db.SaveChangesAsync();
         db.EmployeeAssignments.Add(new EmployeeAssignment { PositionId = other.PositionId, EmployeeId = 1, IsActive = true, IsPrimary = false, AssignmentType = "Secondary", StartDate = DateTime.Now.AddDays(-2) });
         await db.SaveChangesAsync();
-        Assert.Equal(2, Assert.Single((await ResolveManager(db, 1)).SelectedEmployeeIds));   // مدیر از سمت اصلی
+        Assert.Equal(2, Assert.Single((await ResolveManager(db, 1)).SelectedEmployeeIds));   // the manager comes from the main position
     }
 
     [Fact]

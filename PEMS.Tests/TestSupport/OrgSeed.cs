@@ -3,10 +3,10 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Tests.TestSupport;
 
-/// <summary>داده‌ی ساختار سازمانیِ تست (فقط در Context تست؛ هرگز در دیتابیس واقعی). سلسله‌مراتب صریح: employees[0] ← مدیر مستقیم ← ... ← ریشه.</summary>
+/// <summary>The organization of the tests, only in the test context. An explicit chain: employees[0], the direct manager, and so on up to the root.</summary>
 public static class OrgSeed
 {
-    /// <summary>برای هر کارمند یک سمت می‌سازد و هر سمت را به سمت بعدی (مافوق) وصل می‌کند؛ هر کارمند دارنده‌ی اصلی سمت خودش است. شناسه‌ی سمت‌ها را برمی‌گرداند.</summary>
+    /// <summary>Makes a position for each employee under the next one; each employee is the main holder of the own position. Returns the ids of the positions.</summary>
     public static async Task<List<int>> ChainAsync(PEMSDbContext db, params int[] employees)
     {
         var positions = new List<Position>();

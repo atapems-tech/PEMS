@@ -6,8 +6,8 @@ using System.Xml.Linq;
 namespace PEMS.Tests.Web;
 
 /// <summary>
-/// D21: تشخیص کلید ترجمه‌ی گمشده. هر <c>Localizer["..."]</c> ثابت در View/Controller باید در SharedResource.fa.resx باشد (وگرنه صفحه‌ی فارسی انگلیسی می‌شود و صفحه‌ها
-/// «نیمه فارسی/نیمه انگلیسی» می‌مانند)؛ کلیدهای تکراری در resx هم نادیده گرفته می‌شوند و باید نباشند. بدون Baseline: صفر.
+/// D21: every fixed <c>Localizer["..."]</c> of a view or controller is in SharedResource.fa.resx, else a Persian page shows English; no key stands there
+/// twice. No baseline: zero.
 /// </summary>
 public class LocalizationKeyCoverageTests
 {

@@ -8,8 +8,8 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Rcm;
 
 /// <summary>
-/// تخصیص نسخه‌ی استراتژی به تگ‌ها (RCM کلاس‌محور): تکی و دسته‌جمعی، تعارض، قاعده‌ی بحرانی‌بودن، اتمیک‌بودن
-/// (Rollback)، Override مستند با تایید مستقل، و نمای دوطرفه‌ی تگ/استراتژی.
+/// Assigning a version of a strategy to tags: one or many, conflicts, the rule of criticality, all or nothing (rollback), an override with its reason
+/// and an independent approval, and the view from both sides.
 /// </summary>
 public class RcmAssignmentTests
 {
@@ -85,7 +85,7 @@ public class RcmAssignmentTests
 
         Assert.Equal("Tag BAD-1 is outside the equipment class of this strategy. | Tag BAD-2 is outside the equipment class of this strategy.", result.Error);
         Assert.Equal(0, result.Assigned);
-        Assert.Empty(env.Ctx.Set<MaintenanceStrategyAssignment>()); // حتی تگ سالم هم ثبت نشد
+        Assert.Empty(env.Ctx.Set<MaintenanceStrategyAssignment>()); // not even the good tag was written
     }
 
     [Fact]
@@ -199,10 +199,10 @@ public class RcmAssignmentTests
         var asked = (await env.HistoryAsync(id)).First();
         Assert.Equal(("OverrideRequested", "OV-1: interval=14", (int?)5, (int?)assignmentId), (asked.Action, asked.ChangesSummary, asked.ActorEmployeeId, asked.MaintenanceStrategyAssignmentId));
 
-        // درخواست‌دهنده نمی‌تواند تاییدکننده‌ی خودش باشد
+        // the requester may not approve the own request
         Assert.StartsWith("Separation of duties", await env.DecideOverrideAsync(assignmentId, true, null, RcmTestFactory.Actor(5)));
 
-        // پیش از تایید، Plan از Override استفاده نمی‌کند
+        // before the approval the plan does not use the override
         // (the plan form takes the override interval only when it is approved: PmPlanCreateShippedTests)
         Assert.Equal("Pending", env.Ctx.Set<MaintenanceStrategyAssignment>().AsNoTracking().Single().OverrideStatus);
 

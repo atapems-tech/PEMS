@@ -96,11 +96,11 @@ public class AccessControlParityTests
         var (_, _, permissionService) = await SeedAsync(
             nameof(SystemAdmin_BypassesEveryModuleAction_ExceptExecutionGateEmergencyOverride));
 
-        // یک ماژول/اکشن دلخواه که SystemAdmin برایش Grant صریح ندارد - Bypass عمومی باید کار کند
+        // a module and an action without a grant for SystemAdmin: the general bypass applies
         var allowed = await permissionService.HasPermissionAsync(new[] { SystemRoles.SystemAdmin }, "EngineeringDocuments", "Delete");
         Assert.True(allowed);
 
-        // طبق سند PEMS-SEC-PERMIT-AUTH-001 بند ۱۲: این یکی استثنای عمدی است - نباید Bypass شود
+        // this one is a deliberate exception: no bypass
         var breakGlass = await permissionService.HasPermissionAsync(new[] { SystemRoles.SystemAdmin }, "ExecutionGate", "EmergencyOverride");
         Assert.False(breakGlass);
     }

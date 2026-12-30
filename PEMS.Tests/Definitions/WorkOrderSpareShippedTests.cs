@@ -10,7 +10,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// Phase 2 / P4 (Audit B) - برگشت قطعه‌ی Work Order فقط به انبار/محل مبدأ ثبت‌شده در تراکنش Issue؛ بدون حدس «بیشترین موجودی».
+/// A part of a work order goes back only to the store and place written in its Issue; the place with the largest stock is never guessed.
 /// </summary>
 public class WorkOrderSpareShippedTests
 {
@@ -73,7 +73,7 @@ public class WorkOrderSpareShippedTests
     private static MaterialStock Stock(Env e, int wh, int? loc, decimal onHand) =>
         new() { MaterialItemId = e.Item, WarehouseId = wh, StorageLocationId = loc, OnHandQuantity = onHand, IsActive = true };
 
-    /// <summary>همان ثبتی که AddSpareUsage می‌کند: Usage + Issue(ReferenceType=WorkOrder, WorkOrderId) از یک کلید مشخص.</summary>
+    /// <summary>What AddSpareUsage writes: a usage and an Issue (ReferenceType=WorkOrder, WorkOrderId) from one given stock row.</summary>
     private static async Task<int> IssueAsync(Env e, int wo, int wh, int? loc, decimal qty, decimal? unitCost = 10)
     {
         var usage = new MaintenanceSpareUsage { WorkOrderId = wo, MaterialItemId = e.Item, Quantity = qty, UnitCost = unitCost, TotalCost = unitCost * qty, IsActive = true };
@@ -91,8 +91,8 @@ public class WorkOrderSpareShippedTests
     public async Task Return_GoesToTheOriginalWarehouseAndLocation_NotToTheRowWithTheHighestOnHand()
     {
         var e = await NewAsync();
-        var origin = Stock(e, e.WhB, e.Loc, 2);          // مبدأ: کم‌موجودی
-        var richer = Stock(e, e.WhA, null, 500);          // ردیف دیگر با موجودی بیشتر (هدف رفتار قبلی)
+        var origin = Stock(e, e.WhB, e.Loc, 2);          // where it came from: little stock
+        var richer = Stock(e, e.WhA, null, 500);          // another row with more stock
         e.Db.Set<MaterialStock>().AddRange(origin, richer);
         await e.Db.SaveChangesAsync();
         var usageId = await IssueAsync(e, e.Wo1, e.WhB, e.Loc, 5);
@@ -177,7 +177,7 @@ public class WorkOrderSpareShippedTests
         e.Db.Set<MaterialStock>().AddRange(Stock(e, e.WhA, null, 10), Stock(e, e.WhB, e.Loc, 10));
         await e.Db.SaveChangesAsync();
         var usageWo1 = await IssueAsync(e, e.Wo1, e.WhA, null, 4);
-        await IssueAsync(e, e.Wo2, e.WhB, e.Loc, 4);      // Issue مربوط به WO دیگر نباید ابهام بسازد
+        await IssueAsync(e, e.Wo2, e.WhB, e.Loc, 4);      // an Issue of another order must not make it unclear
 
         var wrong = await ReturnAsync(e.Db, usageWo1, e.Wo2, 1);
         Assert.Equal((false, "The spare usage was not found."), (wrong.Success, wrong.Error));

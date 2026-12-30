@@ -8,7 +8,7 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Authorization;
 
 /// <summary>
-/// طبق «PEMS Phase 2B»: ایجاد تجهیز مجوز Equipment.Create می‌خواهد (از نقش‌های پیش‌فرض فقط MaintenanceEngineer)؛ دیدن فهرست و جزئیات برای همه‌ی نقش‌ها باز می‌ماند.
+/// Creating equipment needs Equipment.Create (of the default roles only MaintenanceEngineer); every role may see the list and the details.
 /// </summary>
 public class EquipmentControllerAuthorizationTests
 {

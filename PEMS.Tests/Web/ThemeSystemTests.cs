@@ -5,11 +5,8 @@ using PEMS.Web.Controllers;
 namespace PEMS.Tests.Web;
 
 /// <summary>
-/// طبق «PEMS Global Three-Theme Design System»: محصول اکنون دقیقاً سه تم قابل‌انتخاب دارد -
-/// Light/Dark/Persian Turquoise. این تست‌ها تضمین می‌کنند: (۱) ThemeController دقیقاً همین سه
-/// مقدار را می‌پذیرد و هر مقدار نامعتبر/قدیمی (ocean/warm/midnight یا هر رشته‌ی دیگر) بی‌صدا
-/// به Light برمی‌گردد - نه خطا می‌دهد و نه چیزی می‌شکند؛ (۲) توکن‌های تم در tokens.css برای هر سه
-/// تم تعریف شده‌اند؛ (۳) کلید محلی‌سازی تم تازه در هر دو زبان وجود دارد.
+/// Three themes to choose: Light, Dark and Persian Turquoise. ThemeController accepts exactly these and turns any other value into Light without an error;
+/// tokens.css has the tokens of all three; the text of the new theme is in both languages.
 /// </summary>
 public class ThemeSystemTests
 {
@@ -81,7 +78,7 @@ public class ThemeSystemTests
         Assert.Contains("[data-theme=\"dark\"]", css);
         Assert.Contains("[data-theme=\"turquoise\"]", css);
 
-        // --pems-primary باید در هر سه محل override/تعریف شود، نه فقط یک‌بار
+        // --pems-primary is set in all three places, not once
         var primaryCount = System.Text.RegularExpressions.Regex.Matches(css, "--pems-primary:").Count;
         Assert.True(primaryCount >= 3, $"Expected --pems-primary to be set for root/dark/turquoise, found {primaryCount} occurrences.");
     }

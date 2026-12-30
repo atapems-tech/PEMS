@@ -9,7 +9,7 @@ using PEMS.Web.Models;
 
 namespace PEMS.Tests.Web;
 
-/// <summary>نمودارهای Bklit در صفحه‌های گزارش و KPI نگهداری/هزینه: توصیف نمودار (BkChartSpec)، Partial میزبان، رندر واقعی صفحه‌ها و نبودِ Chart.js.</summary>
+/// <summary>The Bklit charts on the report and KPI pages of maintenance and cost: BkChartSpec, the host partial, the really drawn pages, and no Chart.js.</summary>
 public class BkChartPagesTests
 {
     private static readonly IPemsComponentRenderer ChartRenderer = new ServiceCollection().AddPemsUi().BuildServiceProvider().CreateScope().ServiceProvider.GetRequiredService<IPemsComponentRenderer>();

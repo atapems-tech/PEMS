@@ -4,11 +4,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace PEMS.Tests.Security;
 
 /// <summary>
-/// طبق ممیزی امنیتی (P0 - Engineering File Security Containment): دو سناریویی که فقط با یک
-/// Pipeline واقعی HTTP قابل اثبات‌اند (نه با فراخوانی مستقیم Controller، چون فیلتر سراسری
-/// RequireAuthenticatedUser و Middleware مسدودکننده‌ی /uploads هر دو بخشی از خودِ Pipeline
-/// هستند، نه منطق داخل یک اکشن): درخواست کاملاً ناشناس، و دسترسی مستقیم به مسیر استاتیک قدیمی.
-/// اولین تست‌های سطح Controller/HTTP در کل این پروژه - قبلاً چنین زیرساختی وجود نداشت.
+/// What only a real HTTP pipeline can show, because the global filter RequireAuthenticatedUser and the block of /uploads are part of it: an anonymous
+/// request, and the old static address.
 /// </summary>
 public class FileSecurityHttpTests : IClassFixture<WebApplicationFactory<Program>>
 {
@@ -29,9 +26,7 @@ public class FileSecurityHttpTests : IClassFixture<WebApplicationFactory<Program
     [Fact]
     public async Task AnonymousRequest_ToFilesDownload_IsDeniedNotServedDirectly()
     {
-        // BaseAddress باید https باشد - در غیر این صورت UseHttpsRedirection (که قبل از هر
-        // Middleware امنیتی دیگری در Program.cs اجرا می‌شود) خودش یک ۳۰۷ برمی‌گرداند و تست
-        // هرگز واقعاً به Middleware/Controller مورد آزمایش نمی‌رسد
+        // the BaseAddress is https; otherwise UseHttpsRedirection answers 307 and the test never reaches the part it checks
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
         {
             AllowAutoRedirect = false,
@@ -40,8 +35,7 @@ public class FileSecurityHttpTests : IClassFixture<WebApplicationFactory<Program
 
         var response = await client.GetAsync("/Files/Download/1");
 
-        // طبق فیلتر سراسری RequireAuthenticatedUser (Program.cs) - کاربر ناشناس هرگز نباید
-        // مستقیم به بایت‌های فایل برسد؛ یا ۳۰۲ به صفحه‌ی ورود یا ۴۰۱/۴۰۳ - هرگز ۲۰۰
+        // an anonymous user never gets the bytes: 302 to the sign-in, 401 or 403, never 200
         Assert.NotEqual(System.Net.HttpStatusCode.OK, response.StatusCode);
         Assert.True(
             response.StatusCode == System.Net.HttpStatusCode.Redirect ||

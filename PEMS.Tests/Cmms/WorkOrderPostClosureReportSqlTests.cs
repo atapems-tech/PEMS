@@ -7,8 +7,8 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Cmms;
 
 /// <summary>
-/// روی دیتابیس SQL یک‌بارمصرف (PEMS_TEST_P03_*، با Migrationهای واقعی - پس Migration جدید WorkOrderChangeLogs هم اینجا اجرا و تأیید می‌شود):
-/// گزارش dry-run بند H30 فقط رکوردهای فرزندِ ساخته‌شده «پس از» بسته‌شدن را برمی‌گرداند و هیچ چیزی را تغییر نمی‌دهد. به PEMSDB هیچ‌چیز نوشته نمی‌شود.
+/// On a throw-away SQL database (PEMS_TEST_P03_*, with the real migrations): the dry-run report H30 lists only child records made after the closing and
+/// changes nothing.
 /// </summary>
 public class WorkOrderPostClosureReportSqlTests
 {
@@ -27,7 +27,7 @@ public class WorkOrderPostClosureReportSqlTests
     {
         await using var db = await DisposableSqlDatabase.CreateAsync();
 
-        // 1) Migration: جدول و ایندکس‌های ممیزی وجود دارند و قابل‌نوشتن‌اند
+        // 1) the migration: the audit table and its indexes are there and can be written
         Assert.Equal(1, await db.ScalarIntAsync("SELECT COUNT(*) FROM sys.tables WHERE name = 'WorkOrderChangeLogs'"));
         Assert.Equal(2, await db.ScalarIntAsync("SELECT COUNT(*) FROM sys.indexes WHERE object_id = OBJECT_ID('WorkOrderChangeLogs') AND name LIKE 'IX_WorkOrderChangeLogs_%'"));
 
@@ -61,7 +61,7 @@ public class WorkOrderPostClosureReportSqlTests
             await ctx.SaveChangesAsync();
         }
 
-        // تاریخ‌ها صریحاً تنظیم می‌شوند (CreatedDate را EF/ممیزی ممکن است عوض کند) - فقط در همین دیتابیس یک‌بارمصرف
+        // the dates are set by hand, because the save may change CreatedDate
         await using (var conn = new SqlConnection(db.ConnectionString))
         {
             await conn.OpenAsync();
@@ -73,7 +73,7 @@ public class WorkOrderPostClosureReportSqlTests
 
         var before = await db.ScalarIntAsync("SELECT CHECKSUM_AGG(CHECKSUM(CrewId, Code, IsActive, CreatedDate)) FROM Crews");
 
-        // 2) گزارش dry-run
+        // 2) the dry-run report
         var details = new List<string>(); var summaryRows = 0;
         await using (var conn = new SqlConnection(db.ConnectionString))
         {
@@ -87,10 +87,10 @@ public class WorkOrderPostClosureReportSqlTests
         }
 
         var only = Assert.Single(details);
-        Assert.Equal("WO-CLOSED|Crew|POST / after close", only);       // نه PRE (قبل از بسته‌شدن)، نه غیرفعال، نه WO باز، نه Crew مستقل
+        Assert.Equal("WO-CLOSED|Crew|POST / after close", only);       // not PRE (before the closing), not an inactive one, not an open order, not a crew of its own
         Assert.Equal(1, summaryRows);
 
-        // 3) فقط‌خواندنی: هیچ داده‌ای تغییر نکرده
+        // 3) it only reads: no data changed
         Assert.Equal(before, await db.ScalarIntAsync("SELECT CHECKSUM_AGG(CHECKSUM(CrewId, Code, IsActive, CreatedDate)) FROM Crews"));
         Assert.Equal(1, await db.ScalarIntAsync("SELECT COUNT(*) FROM WorkOrderChangeLogs WHERE IsSecurityEvent = 1"));
     }

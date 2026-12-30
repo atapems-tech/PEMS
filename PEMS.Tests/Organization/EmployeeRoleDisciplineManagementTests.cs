@@ -246,7 +246,7 @@ public class EmployeeRoleDisciplineManagementTests
         Assert.Equal("The user could not be saved: {0}", result.Error);                  // the Identity policy message, the password is never echoed
         Assert.Empty(e.Ctx.Employees); Assert.Empty(e.Ctx.Users);                         // before: an employee was created, and a duplicate on every resubmit
 
-        // ارسال دوباره با رمز معتبر: دقیقاً یک کارمند و یک کاربر
+        // sent again with a valid password: exactly one employee and one user
         var again = await NewUsersController(e).Create(new UserForm { UserName = "weak", Email = "w@t.io", FullName = "Weak User", Password = "Abc@123456", DepartmentId = dept, DisciplineId = disc, SelectedRoles = new() { "RoleX" } });
         UsersFacade.Saved(again);
         Assert.Equal(1, await e.Ctx.Employees.CountAsync()); Assert.Equal(1, await e.Ctx.Users.CountAsync());

@@ -6,11 +6,8 @@ using PEMS.Persistence.Services;
 namespace PEMS.Tests.FileStorage;
 
 /// <summary>
-/// طبق «PEMS — Enterprise File Storage Management» بند ۲۹: تست‌های FTP/SFTP نباید به یک سرور
-/// واقعی نیاز داشته باشند (CI استاندارد نباید به آن وابسته باشد) - این تست‌ها عمداً یک هاست
-/// غیرقابل‌حل (Unresolvable) هدف قرار می‌دهند تا رفتار "خطای شبکه به StorageException تبدیل
-/// می‌شود، هرگز یک استثنای خام کتابخانه‌ی FluentFTP/SSH.NET به بیرون نشت نمی‌کند" را اثبات کنند -
-/// بدون وابستگی به دسترس‌پذیری اینترنت یا سرور واقعی.
+/// A network error of FTP or SFTP becomes a StorageException; no exception of the library comes out. The tests aim at a host that cannot be resolved, so
+/// they need no server and no internet.
 /// </summary>
 public class RemoteStorageProviderClientTests
 {

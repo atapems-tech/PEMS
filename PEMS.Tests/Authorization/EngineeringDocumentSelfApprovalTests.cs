@@ -10,13 +10,8 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Authorization;
 
 /// <summary>
-/// طبق «PEMS EDMS Phase 4 Audit» یافته P4-02: AccessControlService.AuthorizeAsync و
-/// SoDPolicy («EngineeringDocuments.Create/Edit در تعارض با Approve») از فاز ۱ RBAC-ABAC ساخته
-/// و تست شده بودند (AccessControlScopeAndSoDTests با یک مثال دستی روی "MaterialRequisition")
-/// اما هیچ‌جای پروژه واقعاً فراخوانی نمی‌شدند - این تست‌ها دقیقاً همان سیاست واقعیِ Seed‌شده‌ی
-/// AccessControlSeeder.SeedPhase5GovernanceAsync را برای ماژول واقعی "EngineeringDocuments"
-/// اجرا می‌کنند (نه یک معادل دستی)، تا ثابت شود سیاست تولید واقعی درست کار می‌کند - نه فقط
-/// این‌که مکانیزم عمومی درست است.
+/// Who made or edited an engineering document may not approve it. The tests run the policy the program really seeds
+/// (AccessControlSeeder.SeedPhase5GovernanceAsync), not a copy made by hand.
 /// </summary>
 public class EngineeringDocumentSelfApprovalTests
 {
@@ -32,7 +27,7 @@ public class EngineeringDocumentSelfApprovalTests
         services.AddSingleton(ctx);
         var provider = services.BuildServiceProvider();
 
-        // همان سیاست واقعی تولید - نه یک نسخه‌ی دستی ساخته‌شده برای تست
+        // the real policy, not a copy made for the test
         await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlPolicies);   // SCRUM-1150: was AccessControlSeeder phase 5
 
         return (ctx, new AccessControlService(ctx));
@@ -147,7 +142,7 @@ public class EngineeringDocumentSelfApprovalTests
             UserId = user.Id, ResourceName = "EngineeringDocuments", ActionName = "Create", ResourceId = "100"
         });
 
-        // مدرک ۱۰۱ کاملاً متفاوت است - نباید تحت‌تاثیر SoD روی مدرک ۱۰۰ قرار بگیرد
+        // document 101 is another one: the separation of duties on document 100 does not touch it
         var approveDecision = await accessControl.AuthorizeAsync(new AccessControlRequest
         {
             UserId = user.Id, ResourceName = "EngineeringDocuments", ActionName = "Approve", ResourceId = "101"

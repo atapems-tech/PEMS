@@ -5,8 +5,8 @@ using System.Xml.Linq;
 namespace PEMS.Tests.Web;
 
 /// <summary>
-/// لایه‌ی یکپارچه‌ی UI: یک استایل/اسکریپت سراسری (نه ده‌ها Patch صفحه‌ای). این تست‌ها تضمین می‌کنند لایه در Layout بارگذاری می‌شود،
-/// قراردادهای کلیدی (وضعیت با آیکون، سایدبار موبایل، تک‌پیاده‌سازی) حذف نشده‌اند و کلیدهای جدید در هر دو زبان هستند.
+/// One shared layer of the UI, one style and script for all pages: it is loaded in the layout, its main agreements (state with an icon, mobile sidebar, one
+/// implementation) are there, and its texts are in both languages.
 /// </summary>
 public class SiteWideUiSystemTests
 {

@@ -12,9 +12,8 @@ using PEMS.Web.Security;
 namespace PEMS.Tests.Authorization;
 
 /// <summary>
-/// Role Catalog (docs/audits/role-catalog-audit.md; SCRUM-1151: مجموعه‌ی platform-roles به‌جای کاتالوگ C#): Seeding Idempotent و فقط-افزودنی، حفظ داده‌ی موجود،
-/// نبود ارتقای دسترسی بین‌دامنه‌ای، و ردیابی Role → Permission → Navigation برای نقش‌های تازه.
-/// الگوی تست هم‌سو با NavigationVisibilityTests: Seed واقعی روی PEMSDbContext درون‌حافظه‌ای.
+/// The set platform-roles (SCRUM-1151): the seed runs twice without harm and only adds, stored data stays, no role gains rights in another domain, and
+/// a new role leads to its permissions and its menu. A real seed on a database in memory, as in NavigationVisibilityTests.
 /// </summary>
 public class RoleCatalogTests
 {
@@ -36,7 +35,7 @@ public class RoleCatalogTests
         return (ctx, perm, access);
     }
 
-    // ---------------- کاتالوگ ----------------
+    // ---------------- The catalog ----------------
 
     [Fact]
     public void Catalog_Invariants_UniqueNamesAndValidMetadata()
@@ -53,7 +52,7 @@ public class RoleCatalogTests
             foreach (var text in new[] { "title", "description" })
                 foreach (var language in new[] { "fa", "en" }) Assert.False(string.IsNullOrWhiteSpace((string?)d[text]![language]));
         });
-        // همه‌ی نقش‌های SystemRoles و MNT/OPS در کاتالوگ هستند
+        // every role of SystemRoles and the roles of maintenance and operation are in the catalog
         var workOrderRoles = ((System.Text.Json.Nodes.JsonArray)ShippedDefinitions.Payload("permission-set", "work-order-access")["grants"]!).SelectMany(g => (System.Text.Json.Nodes.JsonArray)g!["roles"]!)
             .Select(r => (string)r!).Where(r => r.StartsWith("MNT.", StringComparison.Ordinal) || r.StartsWith("OPS.", StringComparison.Ordinal)).Distinct().ToList();
         Assert.Equal(7, workOrderRoles.Count);
@@ -79,7 +78,7 @@ public class RoleCatalogTests
         Assert.DoesNotContain(NewRoleRights(), r => forbidden.Contains(r.Key.Resource));
     }
 
-    // ---------------- Seeding: تازه / دوباره / موجود ----------------
+    // ---------------- The seed: new, again, existing ----------------
 
     [Fact]
     public async Task FreshDatabase_CreatesAllBaselineRoles_WithMetadata()
@@ -124,7 +123,7 @@ public class RoleCatalogTests
     {
         var ctx = PemsDbContextFactory.CreateInMemory("RoleCatalog_existing");
         ctx.Roles.Add(new ApplicationRole(SystemRoles.QAManager) { NormalizedName = "QAMANAGER", DisplayName = "مدیر کیفیت (ویرایش مدیر)", Description = "admin wrote this" });
-        ctx.Roles.Add(new ApplicationRole("MNT.Manager") { NormalizedName = "MNT.MANAGER" }); // مثل DB زنده: DisplayName/Description خالی
+        ctx.Roles.Add(new ApplicationRole("MNT.Manager") { NormalizedName = "MNT.MANAGER" }); // as in a live database: DisplayName and Description are empty
         await ctx.SaveChangesAsync();
 
         await BaseRoles.ApplyAsync(ctx);
@@ -132,12 +131,12 @@ public class RoleCatalogTests
         Assert.Equal(BaselineCount, (await NamesAsync(ctx)).Count);
 
         var qa = await ctx.Roles.SingleAsync(r => r.Name == SystemRoles.QAManager);
-        Assert.Equal("مدیر کیفیت (ویرایش مدیر)", qa.DisplayName);     // ویرایش مدیر بازنویسی نشد
+        Assert.Equal("مدیر کیفیت (ویرایش مدیر)", qa.DisplayName);     // what an administrator wrote stays
         Assert.Equal("admin wrote this", qa.Description);
-        Assert.Equal("Quality", qa.Domain);          // فقط خالی‌ها پر شد
+        Assert.Equal("Quality", qa.Domain);          // only the empty ones are filled
 
         var mnt = await ctx.Roles.SingleAsync(r => r.Name == "MNT.Manager");
-        Assert.Equal("Maintenance Manager", mnt.DisplayName);          // قبلاً null بود
+        Assert.Equal("Maintenance Manager", mnt.DisplayName);          // it was null
         Assert.True(mnt.IsSystemRole);
     }
 
@@ -156,7 +155,7 @@ public class RoleCatalogTests
         Assert.False(plant.IsSystemRole);
         Assert.Null(plant.Domain);
         Assert.Null(plant.Description);
-        Assert.Equal(3, await ctx.Roles.CountAsync(r => !r.IsSystemRole));   // هیچ نقش سفارشی تبدیل/ادغام نشد
+        Assert.Equal(3, await ctx.Roles.CountAsync(r => !r.IsSystemRole));   // no role of the customer is changed or merged
 
         Assert.Contains(told, t => t.Contains("'Maintenance Manager'") && t.Contains("'MNT.Manager'"));
         Assert.Contains(told, t => t.Contains("'ENGINEERING_MANAGER'") && t.Contains($"'{SystemRoles.EngineeringManager}'"));
@@ -170,7 +169,7 @@ public class RoleCatalogTests
     [InlineData("ops.issueauthority", "OPS.ISSUEAUTHORITY", "OPS.IssueAuthority")]
     public async Task CaseVariantCustomRole_IsAdoptedNotDuplicated(string existingName, string normalized, string baseline)
     {
-        // AspNetRoles دارای ایندکس یکتا روی NormalizedName است؛ INSERT تکراری باعث شکست Startup می‌شد
+        // AspNetRoles has a unique index on NormalizedName: a second INSERT would stop the start
         var ctx = PemsDbContextFactory.CreateInMemory($"RoleCatalog_case_{existingName}");
         ctx.Roles.Add(new ApplicationRole(existingName) { NormalizedName = normalized });
         await ctx.SaveChangesAsync();
@@ -178,11 +177,11 @@ public class RoleCatalogTests
         for (var run = 0; run < 2; run++) await ShippedPermissionSets.ApplyAsync(ctx, [.. ShippedPermissionSets.NewRoleDefaults, BaseRoles.Set]);
 
         Assert.DoesNotContain(baseline, await NamesAsync(ctx));
-        Assert.Equal(1, await ctx.Roles.CountAsync(r => r.NormalizedName == normalized));      // نقش تکراری ساخته نشد
+        Assert.Equal(1, await ctx.Roles.CountAsync(r => r.NormalizedName == normalized));      // no second role is made
         Assert.Equal(BaselineCount, await ctx.Roles.CountAsync());
         var adoptedId = (await ctx.Roles.SingleAsync(r => r.NormalizedName == normalized)).Id;
         Assert.Empty(await ctx.NavigationVisibilityOverrides.Where(o => o.RoleId == adoptedId).ToListAsync());
-        Assert.True((await ctx.Roles.SingleAsync(r => r.Id == adoptedId)).IsSystemRole);          // نقش پایه محسوب و محافظت می‌شود
+        Assert.True((await ctx.Roles.SingleAsync(r => r.Id == adoptedId)).IsSystemRole);          // it counts as a basic role and is protected
     }
 
     [Fact]
@@ -235,7 +234,7 @@ public class RoleCatalogTests
         Assert.Equal(["View"], await StoredRights.HeldAsync(ctx, store, "StoreRequisition"));
     }
 
-    // ---------------- Authorization واقعی (Allow/Deny) ----------------
+    // ---------------- The rights as they work: allowed and refused ----------------
 
     [Fact]
     public async Task SCRUM547_The_warehouse_manager_resolves_holds_and_the_buyer_opens_the_IRN_but_neither_approves_QA()
@@ -272,19 +271,19 @@ public class RoleCatalogTests
         var keeper = new[] { BaseRoles.WarehouseStorekeeper };
         var manager = new[] { BaseRoles.WarehouseManager };
 
-        // Storekeeper: ایجاد/ویرایش بله، تأیید خیر
+        // the storekeeper creates and edits but does not approve
         Assert.True(await perm.HasPermissionAsync(keeper, "StoreRequisition", "Create"));
         Assert.True(await perm.HasPermissionAsync(keeper, "MaterialItem", "Create"));
         Assert.True(await perm.HasPermissionAsync(keeper, "IRN", "Create"));
         Assert.False(await perm.HasPermissionAsync(keeper, "StoreRequisition", "Approve"));
-        Assert.False(await perm.HasPermissionAsync(keeper, "IRN", "Approve"));   // QC جداست
+        Assert.False(await perm.HasPermissionAsync(keeper, "IRN", "Approve"));   // quality control is separate
 
-        // Manager: تأیید بله، ایجاد خیر
+        // the manager approves but does not create
         Assert.True(await perm.HasPermissionAsync(manager, "StoreRequisition", "Approve"));
         Assert.True(await perm.HasPermissionAsync(manager, "StoreRequisition", "Create"));   // SCRUM-1348: from the action rows, which the start always added and this test left out before
         Assert.False(await perm.HasPermissionAsync(manager, "IRN", "Approve"));
 
-        // هیچ‌کدام: Work Order، Permit، مدیریت گردش‌کار، Setup، Contracts
+        // neither has work orders, permits, the workflows, the setup or contracts
         foreach (var role in new[] { keeper, manager })
         {
             Assert.False(await perm.HasPermissionAsync(role, "WorkOrder", "FinalApprove"));
@@ -307,7 +306,7 @@ public class RoleCatalogTests
                                select r.Name).Distinct().ToListAsync();
         Assert.DoesNotContain(wfHolders, n => n != SystemRoles.SystemAdmin);
 
-        // مدیران دامنه هرگز نقش SystemAdmin نیستند و بایپس ندارند
+        // the managers of a domain are never SystemAdmin and have no bypass
         foreach (var manager in new[] { "MNT.Manager", SystemRoles.EngineeringManager, SystemRoles.ContractManager, BaseRoles.WarehouseManager })
             Assert.False(await perm.HasPermissionAsync(new[] { manager }, "Definitions", "Publish"));
     }

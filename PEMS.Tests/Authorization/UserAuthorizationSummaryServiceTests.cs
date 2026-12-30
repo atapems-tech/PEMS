@@ -8,13 +8,8 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Authorization;
 
 /// <summary>
-/// طبق «PEMS — Enterprise User-Centric Authorization Workspace Consolidation»: پوشش سرویس تازه‌ی
-/// این فاز. GetEffectivePermissionsForRolesAsync باید دقیقاً همان نتیجه‌ای را بدهد که قبلاً منطق
-/// خصوصی AuthorizationController.BuildRoleRowsAsync می‌داد (اثبات Regression = صفر، طبق §30 سند) -
-/// اکنون هر دو صفحه‌ی قدیمی (Admin/Authorization) و صفحه‌ی تازه (Admin/Users/Details) از همین یک
-/// متد می‌خوانند. GetSoDExposureForRolesAsync ترکیب دو منبع موجود است (SoDPolicies فعال +
-/// AuthorizeForRolesAsync) - نه یک موتور SoD تازه؛ نباید «Conflict» قطعی گزارش کند (طبق DTO -
-/// فقط «Exposure»).
+/// The summary of the rights of a user. GetEffectivePermissionsForRolesAsync is the one source for the pages that show them.
+/// GetSoDExposureForRolesAsync joins the active SoD policies with AuthorizeForRolesAsync; it tells an exposure, never a certain conflict.
 /// </summary>
 public class UserAuthorizationSummaryServiceTests
 {
@@ -79,8 +74,7 @@ public class UserAuthorizationSummaryServiceTests
     {
         var (ctx, summary, _) = await SeedAsync(nameof(GetSoDExposureForRolesAsync_FlagsExposure_WhenRoleGrantsBothSidesOfAnActivePolicy));
 
-        // یک سیاست SoD واقعی روی دو Permission واقعی موجود (WorkOrder.View / WorkOrder.Approve)،
-        // هر دو به EngineeringManager Grant شده (طبق SeedDefaultsAsync) - دقیقاً حالت Exposure
+        // a real SoD policy on two real permissions (WorkOrder.View and WorkOrder.Approve), both granted to EngineeringManager: an exposure
         var permView = await ctx.Permissions.SingleAsync(p => p.ResourceName == "WorkOrder" && p.ActionName == "View");
         var permApprove = await ctx.Permissions.SingleAsync(p => p.ResourceName == "WorkOrder" && p.ActionName == "Approve");
         ctx.SoDPolicies.Add(new SoDPolicy { PermissionAId = permView.PermissionId, PermissionBId = permApprove.PermissionId, IsActive = true, Description = "test policy", CreatedDate = DateTime.Now });
@@ -102,8 +96,7 @@ public class UserAuthorizationSummaryServiceTests
         ctx.SoDPolicies.Add(new SoDPolicy { PermissionAId = permView.PermissionId, PermissionBId = permApprove.PermissionId, IsActive = true, CreatedDate = DateTime.Now });
         await ctx.SaveChangesAsync();
 
-        // طبق SeedDefaultsAsync: DisciplineEngineer فقط View و Approve را روی WorkOrder دارد؟
-        // در واقع Viewer فقط View دارد، نه Approve - دقیقاً «یک طرف فقط»
+        // the role Viewer has only View and not Approve: one side alone
         var exposure = await summary.GetSoDExposureForRolesAsync(new[] { SystemRoles.Viewer });
 
         var row = Assert.Single(exposure);

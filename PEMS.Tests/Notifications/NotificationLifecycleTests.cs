@@ -18,8 +18,8 @@ using PEMS.Web.Hubs;
 namespace PEMS.Tests.Notifications;
 
 /// <summary>
-/// چرخه‌ی عمر اعلان (Unread → Read → Dismissed/Resolved)، مالکیت کاربر، هویت SignalR و Hook های
-/// تولیدکننده (Task/Letter). دیتابیس InMemory؛ پخش زنده با Fake ضبط‌کننده.
+/// The life of a notification (unread, read, dismissed or resolved), its owner, the SignalR identity and the hooks that make one (task, letter).
+/// Database in memory; a fake records the live messages.
 /// </summary>
 public class NotificationLifecycleTests
 {
@@ -42,7 +42,7 @@ public class NotificationLifecycleTests
         return (new NotificationService(ctx, bc), ctx, bc);
     }
 
-    // ---------------- چرخه‌ی عمر ----------------
+    // ---------------- The life of a notification ----------------
 
     private static async Task<List<NotificationDto>> ActiveAsync(NotificationService svc, int userId) => (await svc.GetInboxAsync(userId, "all", 1, 25)).Items;
 
@@ -105,7 +105,7 @@ public class NotificationLifecycleTests
 
         Assert.Empty(await ActiveAsync(svc, 1));
         Assert.Equal(0, await svc.GetUnreadCountAsync(1));
-        Assert.Equal(1, await ctx.Notifications.CountAsync());           // soft: هرگز حذف فیزیکی
+        Assert.Equal(1, await ctx.Notifications.CountAsync());           // soft: never deleted from the table
         var inbox = await svc.GetInboxAsync(1, "dismissed", 1, 25);
         Assert.Single(inbox.Items);
         Assert.Empty((await svc.GetInboxAsync(1, "all", 1, 25)).Items);
@@ -166,7 +166,7 @@ public class NotificationLifecycleTests
         Assert.Equal(30, page.TotalCount);
     }
 
-    // ---------------- مالکیت (Cross-user) ----------------
+    // ---------------- The owner (another user) ----------------
 
     [Fact]
     public async Task CrossUser_MarkRead_Dismiss_Open_AreRejected_AndNothingChanges()
@@ -185,7 +185,7 @@ public class NotificationLifecycleTests
         Assert.Empty(await ActiveAsync(svc, 1));
     }
 
-    // ---------------- ناوبری (Open) ----------------
+    // ---------------- Opening ----------------
 
     [Fact]
     public async Task Open_MarksReadAndReturnsLink()
@@ -198,7 +198,7 @@ public class NotificationLifecycleTests
 
         Assert.Equal("/Letter/Details/9", link);
         Assert.Equal(0, await svc.GetUnreadCountAsync(1));
-        Assert.Equal("/Letter/Details/9", await svc.OpenAsync(1, id)); // اعلان خوانده‌شده هم ناوبری می‌کند
+        Assert.Equal("/Letter/Details/9", await svc.OpenAsync(1, id)); // a read notification opens its page too
     }
 
     // GET /x/notification-open: the shipped definition over the provider link-to (SCRUM-1087)
@@ -237,13 +237,13 @@ public class NotificationLifecycleTests
     public async Task UnreadCount_IsAuthoritativeAfterReconnect()
     {
         var (svc, _, _) = Create(nameof(UnreadCount_IsAuthoritativeAfterReconnect));
-        await svc.CreateAsync(1, "missed while disconnected", "m");   // اعلانی که حین قطع بودن SignalR رسید
+        await svc.CreateAsync(1, "missed while disconnected", "m");   // it came while SignalR was disconnected
         await svc.CreateAsync(1, "second", "m");
 
         Assert.Equal(2, await svc.GetUnreadCountAsync(1));
     }
 
-    // ---------------- Resolve / Hook تولیدکننده‌ها ----------------
+    // ---------------- Resolve, and the hooks that make one ----------------
 
     [Fact]
     public async Task MarkRelatedRead_DoesNotDismiss_AndIsScopedToUser()
@@ -254,7 +254,7 @@ public class NotificationLifecycleTests
 
         await svc.MarkRelatedReadAsync(1, "Letter", 7);
 
-        Assert.True((await ActiveAsync(svc, 1)).Single().IsRead);   // هنوز در صندوق فعال
+        Assert.True((await ActiveAsync(svc, 1)).Single().IsRead);   // still in the active box
         Assert.Equal(1, await svc.GetUnreadCountAsync(2));
     }
 
