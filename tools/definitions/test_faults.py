@@ -145,6 +145,36 @@ class ClassTests(unittest.TestCase):
         self.assertIn("unit in English only", found(16, shop(columns=[column("توقف")])))
         self.assertEqual("", found(16, shop(columns=[column("توقف (ساعت)")])))
 
+    def test_17_one_of_few_words_is_chosen(self):
+        step = lambda **more: steps({"handler": "record.update", "values": {"id": "field:id"}, "parameters": {"model": "shop.order", **more}})
+        asks = lambda **field: {"form": {"fields": [{"name": "id", "hidden": True}, {"name": "to", "kind": "text", **field}]}}
+        self.assertIn("asks one of", found(17, shop(action=step(map={"to": "status"}), **asks())))
+        self.assertEqual("", found(17, shop(action=step(map={"to": "status"}), **asks(kind="select", options=[]))))
+        compares = step(map={"to": "name"}, deny=[{"when": "values.to in ['Yes', 'No']"}])
+        self.assertIn("the action compares", found(17, shop(action=compares, **asks())))
+
+    def test_18_a_search_looks_in_a_text(self):
+        self.assertIn("searches only due-date, owner", found(18, shop(rows={"search": ["due-date", "owner"]})))
+        self.assertEqual("", found(18, shop(rows={"search": ["due-date", "owner.name"]})))
+
+    def test_19_nobody_types_a_user_or_the_numbers_of_records(self):
+        asks = lambda **field: {"fields": [{"name": "id", "hidden": True}, {"name": "name", "kind": "text", "maxLength": 20, **field}]}
+        self.assertIn("asks 'ids' to be typed", found(19, shop(form=asks(label={"en": "Row ids"}))))
+        self.assertEqual("", found(19, shop(form=asks(label={"en": "Rows"}))))
+        user = steps({"handler": "record.update", "values": {"id": "field:id"}, "parameters": {"model": "shop.order", "map": {"name": "buyer"}}})
+        self.assertIn("a user", found(19, shop([{"slug": "buyer", "type": "user", "title": {"en": "Buyer"}}], action=user)))
+
+    def test_20_a_form_may_not_empty_what_it_does_not_show(self):
+        self.assertIn("order-do name", found(20, shop(form={"load": None})))
+        self.assertEqual("", found(20, shop()))
+        self.assertEqual("", found(20, shop(form={"load": None}, button={"showWhen": "isEmpty(row.name)"})))
+
+    def test_21_a_list_is_told_whose_it_is(self):
+        asks = lambda **more: {"fields": [{"name": "id", "hidden": True}, {"name": "name", "kind": "select", "optionsFrom": "orders", **more}]}
+        rows = {"where": {"owner": "param:owner", "name": "param:name?"}}
+        self.assertIn("asks 'owner'", found(21, shop(rows=rows, form=asks())))
+        self.assertEqual("", found(21, shop(rows=rows, form=asks(optionsArgs={"owner": "id"}))))
+
 
 class AcceptedTests(unittest.TestCase):
     def test_a_reason_counts_for_its_own_place_and_class_only(self):

@@ -258,6 +258,32 @@ def edits_without_load(s: Shipped):
                 yield place(m), f"writes {', '.join(sorted(lost))} of a stored record and does not show what is stored"
 
 
+def empties_what_is_stored(s: Shipped):
+    """20. Such a form (class 2) that may also be saved with the field left empty, and can be opened a second time: its button is always there, and its action
+    refuses no state of the record."""
+    for m in s.of("forms"):
+        may = {f["name"] for f in m.payload.get("fields") or [] if isinstance(f, dict) and "name" in f and not f.get("required")}
+        opened = [o for o in s.offers if (o.section, o.key) == ("forms", m.key) and ROUTE not in o.given and not o.shown]
+        refused = {r.posted for a in saves(s, m.payload).values() for r in refusals(s, a)}
+        for way in ways(m.payload):
+            fields = {} if way.get("load") or m.payload.get("fieldsFrom") else {f["name"]: f for f in way["fields"]}
+            for n, (_, _, record) in written(s, m._replace(payload=way)).items() if fields else ():
+                shown = n in may and not fields[n].get("hidden")
+                if shown and record not in refused and any("{" in o.given.get(record or "", "") and n not in o.given for o in opened):
+                    yield f"{place(m)} {n}", "opens empty over a stored value, and a save without it empties the record"
+
+
+def lists_not_told(s: Shipped):
+    """21. A field takes its choices from a source that asks which record they belong to, and its optionsArgs do not say it: the list stays empty."""
+    for m in s.of("forms"):
+        for f in m.payload.get("fields") or []:
+            source = s.get("sources", f["optionsFrom"]) if isinstance(f, dict) and isinstance(f.get("optionsFrom"), str) else None
+            where = ((source or {}).get("parameters") or {}).get("where")
+            for name in sorted({v.removeprefix("param:") for v in where.values() if isinstance(v, str) and v.startswith("param:") and not v.endswith("?")}
+                    - {*(f.get("optionsArgs") or {})}) if isinstance(where, dict) else ():
+                yield f"{place(m)} {f['name']}", f"its list {f['optionsFrom']} asks '{name}', which optionsArgs do not give"
+
+
 def values_nobody_sends(s: Shipped):
     """6. An action reads a posted value that no form and no button that leads to it sends (a field no step reads: tools/unify/lost_parts.py)."""
     sent: dict[str, set[str]] = {}

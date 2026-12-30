@@ -36,6 +36,11 @@ CLASSES = {
     14: ("rows of the customer without a place", shown.rows_without_a_place),
     15: ("a select nobody fills", shown.choices_nobody_fills),
     16: ("a unit said in one language", shown.units_in_one_language),
+    17: ("one of few words asked as a text", shown.sets_typed),
+    18: ("a search that finds nothing", shown.searches_nothing),
+    19: ("what nobody knows by heart to be typed", shown.typed_by_heart),
+    20: ("a form that empties what is stored", opened.empties_what_is_stored),
+    21: ("a list that is not told whose it is", opened.lists_not_told),
 }
 
 # (class, the reason): the address of each accepted hit, without its file when no other file has it. The reason counts for these places only.
@@ -73,6 +78,19 @@ ACCEPTED = {
     (14, "no right exists yet for who may keep these rows: a question to the owner"): [
         "seed/permits-execution-requirement", "seed/permits-gas-limit", "seed/permits-gas-validity", "seed/permits-simops-rule"],
     (14, "the steps of a process that is fixed; the rows only give each step its name and who may be added to it"): ["seed/part-catalogue-reference-data"],
+    (17, "read documents and imports store words of their own here; the choices only give the usual ones a title"): [
+        "forms/eng-doc-issue issuePurpose", "forms/intake-route issuePurpose", "forms/eng-doc-edit documentType"],
+    (19, "a record of any kind may be meant, so no one list can offer it"): ["forms/barcode-generate targetId"],
+    (19, "only the vendor's own installation signs a package, every other one refuses"): [
+        "forms/packager-definitions", "forms/packager-feed", "forms/packager-feed-preview", "forms/packager-install", "forms/packager-update"],
+    (19, "a new name that is made up here, or handed over by the vendor"): [
+        "forms/definition-create key", "forms/tm-create-space key", "forms/designer-module-create license", "forms/designer-module-settings license"],
+    (19, "the editor of the definitions hands it over, and any definition may be meant"): ["forms/designer-set-value ref"],
+    (19, "free words of a help text or an import file, no record stands behind them"): [
+        "forms/help-article helpKey", "forms/help-visual relatedHelpKey", "forms/help-visual manualDefinitionText", "forms/disciplines importAliases"],
+    (19, "the names of the roles are not shown to everyone who writes a help text"): ["forms/help-article relevantRoles"],
+    (19, "still to do: the list depends on the kind chosen in the same form, and no source can follow it yet"): [
+        "forms/definition-grant-create definitionKey", "forms/pc-admin-save-responsibility scopeValue"],
 }
 
 

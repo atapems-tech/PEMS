@@ -15,6 +15,8 @@ TYPES = {"bool": "a switch", "number": "a number box", "decimal": "a number box"
 CODE = re.compile(r"\btrue\b|\bfalse\b|YYYY-MM", re.I)
 DUE = re.compile(r"due|deadline|expir|until|finish|valid-?to|end-?date", re.I)
 SETTING = re.compile(r"settings\[?'([\w-]+\.[\w.-]+)'")
+TEXTUAL = ("text", "choice", "status", "user", "multichoice")
+BY_HEART = re.compile(r"(?<!&)\bids?\b|comma separated|separated by commas|\bkeys?\b", re.I)
 FEW = 5   # below it a number is a count of things, no limit
 COMMON = set("from days number least most above below after before first score weight maximum minimum count that with percent".split())
 UNIT = re.compile(r"\((h|hours|hrs|min|minutes|d|days|%)\)")
@@ -327,6 +329,45 @@ def units_in_one_language(s: Shipped):
             en, fa = o.get("en"), o.get("fa")
             if isinstance(en, str) and isinstance(fa, str) and UNIT.search(en) and not UNIT_FA.search(fa):
                 yield f"{name.split('/')[-1]} {at}", f"{en} has its unit in English only"
+
+
+def sets_typed(s: Shipped):
+    """17. A text box for a value that is one of few words: its field has choices, or the action compares it with written words."""
+    for m in s.of("forms"):
+        to, acts = written(s, m), " ".join(t for a in saves(s, m.payload).values() for t in texts(a))
+        for f in m.payload.get("fields") or []:
+            if not isinstance(f, dict) or not typed(f) or f.get("kind") == "number":
+                continue
+            field = to.get(f["name"])
+            if field and (held := s.held_words(*field[:2])):
+                yield f"{place(m)} {f['name']}", f"asks one of {', '.join(sorted(held)[:4])} as a text"
+            elif hit := re.search(rf"(?:values|posted)\.{re.escape(f['name'])}\s*(?:in\s*\[[^\]]*'|[!=]=\s*'[^']+')", acts):
+                yield f"{place(m)} {f['name']}", f"asks as a text what the action compares: {hit[0]}"
+
+
+def searches_nothing(s: Shipped):
+    """18. The search box of a list looks only in numbers, days and links, so a typed word finds no row."""
+    for m in s.of("sources"):
+        of = m.payload.get("parameters") or {}
+        fields = s.fields.get(of.get("model") or "")
+        if m.payload.get("provider") == "record" and fields and of.get("search") \
+                and not any("." in n or (fields.get(n) or {}).get("type", "text") in TEXTUAL for n in of["search"]):
+            yield place(m), f"searches only {', '.join(of['search'])}"
+
+
+def typed_by_heart(s: Shipped):
+    """19. A text box for what a person cannot know: a user, or by its own label the numbers or keys of records."""
+    for m in s.of("forms"):
+        to = written(s, m)
+        for f in m.payload.get("fields") or []:
+            if not isinstance(f, dict) or not typed(f):
+                continue
+            field = to.get(f["name"])
+            if field and s.fields[field[0]][field[1]].get("type") == "user":
+                yield f"{place(m)} {f['name']}", "asks a user as a text"
+            said = " ".join(t.get("en") or "" if isinstance(t, dict) else str(t or "") for t in (f.get("label"), f.get("placeholder"), f.get("helpText")))
+            if hit := BY_HEART.search(said):
+                yield f"{place(m)} {f['name']}", f"asks '{hit[0]}' to be typed"
 
 
 def doc_table(model: dict):
