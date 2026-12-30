@@ -22,7 +22,7 @@ The entry point for every AI agent and every developer in PEMS. The rules live i
 
 ## The order of every task
 
-1. **READ** the [reading map](docs/guidelines/README.md), the chapters it names for your task, and the Jira issue with its neighbours. Say in your first message that you did.
+1. **READ** the [reading map](docs/guidelines/README.md), the chapters it names for your task, and the Jira issue with its neighbours. Say in your first message that you did. Where a thing is in the code: [find your way](docs/how-to/find-your-way.md), `python tools/definitions/where.py <words>`; do not search the folders again.
 2. **PLAN.** Pull `main`, choose the batch, state the plan; the go-ahead approves it ([chapter 00](docs/guidelines/00-task-lifecycle.md) section 0). For a module, definition, engine or component first run `python tools/module-guard/plan_check.py <plan or module key>` and give its answer per need: fits, or generic extension.
 3. **START in Jira** before any code: the issue In Progress, assigned, in the open sprint, with a start comment. Never touch an issue that another person or agent holds.
 4. **WORK** on one branch per job from fresh `main`. Reuse and modify what exists. Every file you edit ends better (chapter 10 sections 0.2c to 0.2e), with less and simple code. Before an edit `python tools/module-guard/file_audit.py <files>`; before the push:
