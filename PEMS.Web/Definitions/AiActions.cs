@@ -95,12 +95,6 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
         => hasContext && Str(answer["back"]) is { } back ? Slot.Replace(back, m => Uri.EscapeDataString(values.GetValueOrDefault(m.Groups[1].Value) ?? ""))
             : Str(answer["backNone"]) ?? Str(answer["back"]);
 
-    private static string? Text(JsonNode? node, string culture)
-    {
-        var fa = culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
-        return node is JsonObject o ? Str(o[fa ? "fa" : "en"]) ?? Str(o[fa ? "en" : "fa"]) : null;
-    }
-
     /// <summary>The answer shown to the user: the part's answer, else the definition's text for "no answer" or for an engine that cannot be reached (with
     /// <c>{detail}</c>).</summary>
     public static string Shown(AiPartResult result, JsonObject p, string culture)
@@ -108,8 +102,8 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
         var fa = culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         if (result.Answer is { } answer) return answer;
         return result.Unreachable
-            ? (Text(p["failure"], culture) ?? Say(fa, "operation.aiUnreachable")).Replace("{detail}", result.FailureDetail, StringComparison.Ordinal)
-            : Text(p["noAnswer"], culture) ?? Say(fa, "operation.aiNoAnswer");
+            ? (TextIn(p["failure"], culture) ?? Say(fa, "operation.aiUnreachable")).Replace("{detail}", result.FailureDetail, StringComparison.Ordinal)
+            : TextIn(p["noAnswer"], culture) ?? Say(fa, "operation.aiNoAnswer");
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)

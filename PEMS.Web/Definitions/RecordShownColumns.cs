@@ -84,7 +84,7 @@ public static class RecordShownColumns
         string? userName, string culture, List<object?> sqlParameters, CancellationToken ct)
     {
         var field = Str(lookup["field"]);
-        var label = RecordLookups.LabelFor(lookup["label"], culture);
+        var label = TextIn(lookup["label"], culture) ?? "";
         if (field is null || field != "id" && !readable.Contains(field) || await RecordLookupPaths.TargetAsync(services, type, field, ct) is not { } target
             || RecordLookupPaths.ParentOf(target) is not { } parent || label is not { Length: > 0 }
                 || RecordFields.Of(target, label) is not { } shown) return null;

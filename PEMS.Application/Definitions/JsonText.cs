@@ -31,4 +31,13 @@ public static class JsonText
 
     /// <summary>The text of the node when it says something; null for an empty one too.</summary>
     public static string? Word(JsonNode? node) => Str(node) is { } text && !string.IsNullOrWhiteSpace(text) ? text : null;
+
+    /// <summary>The text of <c>{ fa, en }</c> for the reader: Persian for a Persian culture, else English, and the other one when it is missing. A plain text
+    /// is itself; null when there is none.</summary>
+    public static string? TextIn(JsonNode? node, string? culture)
+    {
+        if (node is not JsonObject both) return Str(node);
+        var fa = DefinitionChanges.IsPersian(culture);
+        return Str(both[fa ? "fa" : "en"]) ?? Str(both[fa ? "en" : "fa"]);
+    }
 }

@@ -10,7 +10,7 @@ public static class EffectTexts
     public static Dictionary<string, object?> Of(JsonObject? texts, string culture)
         => (texts ?? []).ToDictionary(p => p.Key, p => ListOf(p.Value) switch
         {
-            null => (object?)ValuesComputeStep.TextIn(p.Value, culture),
+            null => (object?)(TextIn(p.Value, culture) ?? ""),
             JsonObject list => Of(list, culture),
             _ => null,   // the name of a field without choices
         }, StringComparer.Ordinal);

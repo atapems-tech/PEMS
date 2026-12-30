@@ -25,8 +25,6 @@ public static partial class RecordLookups
         return await ChoiceLabelsAsync(services, db, source, label, values.Distinct(StringComparer.Ordinal).ToList(), roles, culture, ct);
     }
 
-    private static bool IsPersian(string? culture) => culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
-
     private static async Task<Dictionary<string, object?>> ChoiceLabelsAsync(IServiceProvider services, PEMSDbContext db, RecordField source, string label,
         IReadOnlyList<string> values,
         IReadOnlyCollection<string> roles, string culture, CancellationToken ct)
@@ -40,7 +38,7 @@ public static partial class RecordLookups
                 var (sql, p) = ListSql(options, name, shown, part);
                 return RecordDb.RowsAsync(db, sql, p, ["code", "en", "fa"], ct);
             }))
-            labels.TryAdd(EntityJson.Show(f["code"]), RecordValues.Shown(f[IsPersian(culture) ? "fa" : "en"]));
+            labels.TryAdd(EntityJson.Show(f["code"]), RecordValues.Shown(f[DefinitionChanges.IsPersian(culture) ? "fa" : "en"]));
         return labels;
     }
 

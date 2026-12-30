@@ -148,15 +148,15 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
         {
             var kept = Kept(Str(text?["where"]));
             var shown = WholeNumber(text?["limit"]) is { } limit ? kept.Take(limit).ToList() : kept;
-            var line = ValuesComputeStep.TextIn(text?["row"], culture);
+            var line = TextIn(text?["row"], culture) ?? "";
             returned[name] = string.Join(Separator(text, culture), shown.Select(row => Fill(line, row)))
-                + (shown.Count < kept.Count ? ValuesComputeStep.TextIn(text?["more"], culture)
+                + (shown.Count < kept.Count ? (TextIn(text?["more"], culture) ?? "")
                     .Replace("{more}", (kept.Count - shown.Count).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal) : "");
         }
         return returned;
     }
 
-    private static string Separator(JsonNode? text, string? culture) => text?["separator"] is { } said ? ValuesComputeStep.TextIn(said, culture) : "; ";
+    private static string Separator(JsonNode? text, string? culture) => text?["separator"] is { } said ? TextIn(said, culture) ?? "" : "; ";
 
     /// <summary>What two batches of rows return together: the numbers added, the texts one after the other, the first row of the first batch. Pure.</summary>
     public static Dictionary<string, string?> Together(JsonObject parameters, Dictionary<string, string?> sum, IReadOnlyDictionary<string, string?> part,

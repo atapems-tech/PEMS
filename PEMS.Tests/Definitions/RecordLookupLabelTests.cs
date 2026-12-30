@@ -60,11 +60,11 @@ public sealed class RecordLookupLabelTests
     public void A_label_per_language_follows_the_reader()
     {
         var label = JsonNode.Parse("""{ "fa": "{NameFa}", "en": "{NameEn}" }""");
-        Assert.Equal("{NameFa}", RecordLookups.LabelFor(label, "fa-IR"));
-        Assert.Equal("{NameEn}", RecordLookups.LabelFor(label, "en"));
-        Assert.Equal("{NameFa}", RecordLookups.LabelFor(JsonNode.Parse("""{ "fa": "{NameFa}" }"""), "en"));   // the other one when a language is missing
-        Assert.Equal("Name", RecordLookups.LabelFor(JsonValue.Create("Name"), "fa"));
-        Assert.Equal("", RecordLookups.LabelFor(null, "fa"));
+        Assert.Equal("{NameFa}", JsonText.TextIn(label, "fa-IR"));
+        Assert.Equal("{NameEn}", JsonText.TextIn(label, "en"));
+        Assert.Equal("{NameFa}", JsonText.TextIn(JsonNode.Parse("""{ "fa": "{NameFa}" }"""), "en"));   // the other one when a language is missing
+        Assert.Equal("Name", JsonText.TextIn(JsonValue.Create("Name"), "fa"));
+        Assert.Null(JsonText.TextIn(null, "fa"));
     }
 
     // ---------- SCRUM-1250 (ERP round 1): labelAccess, from and target ----------

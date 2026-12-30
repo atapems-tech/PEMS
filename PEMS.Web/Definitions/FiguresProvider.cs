@@ -149,7 +149,7 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
 
     /// <summary>The text in the reader's language with each {figure} replaced by its value (nothing for an empty one). Pure.</summary>
     public static string Text(JsonObject text, IReadOnlyDictionary<string, object?> figures, string? culture)
-        => Placeholder.Replace(RecordLookups.LabelFor(text, culture),
+        => Placeholder.Replace(TextIn(text, culture) ?? "",
             m => Convert.ToString(figures.GetValueOrDefault(m.Groups[1].Value), CultureInfo.InvariantCulture) ?? "");
 
     private async Task<object?> ReadAsync(DataSourceExecutor executor, Dictionary<string, IReadOnlyList<Dictionary<string, object?>>> done, string name,

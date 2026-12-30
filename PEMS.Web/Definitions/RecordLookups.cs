@@ -57,13 +57,6 @@ public static partial class RecordLookups
             : label.Length <= 200 && Part.IsMatch(label) && Part.Matches(label).All(m => IsName(m.Groups[1].Value))
                 && !Part.Replace(label, "").Any(c => c is '{' or '}'));
 
-    /// <summary>The label of a lookup for the reader: the text, or the one of the reader's language of <c>{ fa, en }</c> (the other when that one is
-    /// missing).</summary>
-    public static string LabelFor(JsonNode? label, string? culture)
-        => label is JsonObject byLanguage
-            ? (IsPersian(culture) ? Str(byLanguage["fa"]) ?? Str(byLanguage["en"]) : Str(byLanguage["en"]) ?? Str(byLanguage["fa"])) ?? ""
-            : Str(label) ?? "";
-
     /// <summary>The text of a template label over the values of a target row (the rule of <see cref="EntityLabel.Format"/>: an empty part drops itself and its
     /// joining text).</summary>
     public static string? Compose(string label, Func<string, object?> value)
@@ -240,7 +233,7 @@ public static partial class RecordLookups
             { await RecordLookupVia.ApplyAsync(services, db, type, l, rows, roles, userName, culture, ct); return; }
         var column = Str(l["name"])!;
         var source = SourceOf(type, l);   // or the value an earlier lookup gave
-        var label = LabelFor(l["label"], culture);   // one per language
+        var label = TextIn(l["label"], culture) ?? "";   // one per language
         if (RecordLookupPaths.IsPath(l[RecordLookupPaths.Property]))
         {
             // the label of the target row and of its ancestors, root first (a tree model; field id = the grid's own rows)

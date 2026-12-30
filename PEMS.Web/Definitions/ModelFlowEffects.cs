@@ -226,8 +226,7 @@ public static partial class ModelFlows
         var fa = invocation.Culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         RecordSql.IsModelKey(type.Key, out var module, out var model);
         var title = transition.Title(invocation.Culture);
-        var message = (effect.Text is { } text ? Str(text[fa ? "fa" : "en"]) ?? Str(text[fa ? "en" : "fa"]) : null)
-            ?? Say(fa, "notification.record", type.Key, id, title);
+        var message = TextIn(effect.Text, invocation.Culture) ?? Say(fa, "notification.record", type.Key, id, title);
         var notifications = services.GetRequiredService<INotificationService>();
         await notifications.CreateManyAsync(users.Select(u => u.Id).ToList(), title, message, $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}",
             "model:" + type.Key, id);

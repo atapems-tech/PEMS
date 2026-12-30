@@ -35,7 +35,7 @@ public sealed partial class ParameterSettings
         {
             if (texts[m.Groups["name"].Value] is not { } text) return m.Value;
             read.Add(m.Groups["name"].Value);
-            return Quoted(ValuesComputeStep.TextIn(text, culture));
+            return Quoted(TextIn(text, culture) ?? "");
         }));
         foreach (var name in read) texts.Remove(name);   // one that nothing reads stays, for the check of the handler
         if (texts.Count == 0) holder.Remove(OwnTexts);

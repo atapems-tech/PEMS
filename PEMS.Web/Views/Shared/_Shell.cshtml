@@ -29,7 +29,7 @@
     var contextTexts = new PEMS.UI.Components.ContextTexts(
         (contextSettings?["texts"] as System.Text.Json.Nodes.JsonObject ?? new System.Text.Json.Nodes.JsonObject())
         .ToDictionary(t => t.Key, t => PEMS.UI.Abstractions.TranslatableText.Of(
-            ("fa", ModuleSettings.Text(t.Value, "fa")), ("en", ModuleSettings.Text(t.Value, "en")))));
+            ("fa", JsonText.TextIn(t.Value, "fa") ?? ""), ("en", JsonText.TextIn(t.Value, "en") ?? ""))));
 
     // the badge starts with the real number of unread notifications; the live events of SignalR only add to it
     var unreadCount = CurrentUser.IsAuthenticated && CurrentUser.UserId.HasValue
@@ -98,8 +98,8 @@
             @foreach (var topbarLink in await ModuleSettings.ListAsync(DefinitionStore, ModuleSettings.TopbarLinks))
             {
                 <pems-link href="@((string?)topbarLink["url"])" class="text-secondary"
-                      title="@ModuleSettings.Text(topbarLink["title"], isRtl ? "fa" : "en")"
-                      aria-label="@ModuleSettings.Text(topbarLink["title"], isRtl ? "fa" : "en")">
+                      title="@JsonText.TextIn(topbarLink["title"], isRtl ? "fa" : "en")"
+                      aria-label="@JsonText.TextIn(topbarLink["title"], isRtl ? "fa" : "en")">
                     <pems-icon name="@((string?)topbarLink["icon"])" css="fs-5" />
                 </pems-link>
             }
@@ -134,7 +134,7 @@
                         .Where(l => (string?)l["role"] is not { } role || User.IsInRole(role)))
                     {
                         <pems-bullet><pems-link class="dropdown-item" href="@(Context.Request.PathBase + (string?)link["url"])"><pems-icon
-                              name="@((string?)link["icon"])" /> @ModuleSettings.Text(link["title"], isRtl ? "fa" : "en")</pems-link></pems-bullet>
+                              name="@((string?)link["icon"])" /> @JsonText.TextIn(link["title"], isRtl ? "fa" : "en")</pems-link></pems-bullet>
                     }
                     <pems-bullet><pems-divider class="dropdown-divider" /></pems-bullet>
                     <pems-bullet>

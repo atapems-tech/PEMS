@@ -36,11 +36,6 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
 
     private static JsonObject Texts(JsonObject? parameters) => parameters?["texts"] as JsonObject ?? [];
 
-    /// <summary>The text of a <c>texts</c> entry in the language of the user (Persian for a Persian page, else English; the other one when it has
-    /// none).</summary>
-    public static string TextIn(JsonNode? text, string? culture)
-        => ModuleSettings.Text(text, culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? "fa" : "en");
-
     private static JsonObject Values(JsonObject? parameters) => parameters?["values"] as JsonObject ?? [];
 
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters)
@@ -104,7 +99,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
         var expressions = Values(invocation.Parameters).Select(v => Str(v.Value))
             .Concat((invocation.Parameters?["refuse"] as JsonArray ?? []).OfType<JsonObject>().Select(r => Str(r["when"]))).OfType<string>().ToList();
         var (user, permissions) = await UserAsync(expressions, invocation, ct);
-        var returned = Texts(invocation.Parameters).ToDictionary(t => t.Key, t => (string?)TextIn(t.Value, invocation.Culture), StringComparer.Ordinal);
+        var returned = Texts(invocation.Parameters).ToDictionary(t => t.Key, t => (string?)(TextIn(t.Value, invocation.Culture) ?? ""), StringComparer.Ordinal);
         var values = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal);
         foreach (var (name, text) in returned) values[name] = text;   // the conditions and values of the step may choose one of its texts
         var roots = new Dictionary<string, object?>(StringComparer.Ordinal)

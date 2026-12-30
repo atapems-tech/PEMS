@@ -14,7 +14,7 @@ public static class RecordLabelTemplates
     public static (JsonObject Lookup, string Field, string Label)? Of(JsonArray? lookups, string name, string culture)
         => (lookups ?? []).OfType<JsonObject>().FirstOrDefault(l => string.Equals(Str(l["name"]), name, StringComparison.OrdinalIgnoreCase)) is { } found
            && Str(found["field"]) is { } field && !RecordLookupPaths.IsPath(found[RecordLookupPaths.Property]) && found[RecordLookupVia.Property] is null
-           && RecordLookups.LabelFor(found["label"], culture) is { Length: > 0 } label && EntityLabel.IsTemplate(label) && RecordLookups.IsLabel(label)
+           && TextIn(found["label"], culture) is { Length: > 0 } label && EntityLabel.IsTemplate(label) && RecordLookups.IsLabel(label)
                && !RecordLookups.Names(label).Any(RecordLookups.IsPath)
             ? (found, field, label) : null;
 
