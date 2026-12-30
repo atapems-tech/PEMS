@@ -172,11 +172,12 @@
         }, 0);
     }, true);
 
-    // a field the browser finds invalid in a closed tab of a form opens that tab first, so the browser can show its message there
+    // a field the browser finds invalid in a closed tab or a folded part of a form opens it first, so the browser can show its message there
     document.addEventListener('invalid', function (e) {
         var panel = e.target && e.target.closest ? e.target.closest('[role="tabpanel"][hidden]') : null;
         var tab = panel && document.getElementById(panel.getAttribute('aria-labelledby'));
         if (tab) tab.click();
+        for (var folded; e.target.closest && (folded = e.target.closest('details:not([open])'));) folded.open = true;
     }, true);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initForms(); });
     else initForms();
