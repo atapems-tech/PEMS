@@ -55,6 +55,32 @@
               "missing": { "en": "The selected equipment was not found.", "fa": "تجهیز انتخاب‌شده پیدا نشد." }
             },
             {
+              "as": "found",
+              "handler": "record.read",
+              "permission": "AIExtraction.Approve",
+              "match": { "tag-number": "tagNumber" },
+              "where": { "is-active": true },
+              "optional": true,
+              "values": { "tagNumber": "step:t.tag-number" }
+            },
+            {
+              "handler": "record.read",
+              "when": "steps.found.found == 'true' and text(steps.found.equipment) != text(values.equipmentId)",
+              "model": "assets.equipment",
+              "id": "step:found.equipment",
+              "permission": "AIExtraction.Approve",
+              "deny": [
+                {
+                  "when": "not isEmpty(row['tag-number'])",
+                  "message": {
+                    "en": "The tag {values.tagNumber} already belongs to the equipment {row.tag-number}. Choose that equipment, or reject the tag if it was read wrongly.",
+                    "fa": "تگ {values.tagNumber} از قبل به تجهیز {row.tag-number} تعلق دارد. همان تجهیز را انتخاب کنید، یا اگر تگ اشتباه خوانده شده آن را رد کنید."
+                  }
+                }
+              ],
+              "values": { "tagNumber": "step:t.tag-number" }
+            },
+            {
               "as": "tag",
               "handler": "record.save",
               "key": ["tag-number"],

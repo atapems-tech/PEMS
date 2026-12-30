@@ -103,7 +103,7 @@
                     },
                     "title": "fillTokens(step.texts.title, 'tag', let.tag, 'equipment', coalesce(values.equipmentTag, text(values.equipment)))",
                     "condition": "fillTokens(step.texts.alarm, 'tag', let.tag, 'type', let.type, 'cause', coalesce(values.cause, ''), 'effect', coalesce(values.effect, '')) + let.action + let.signal + '.'",
-                    "priority": "(values.alarmPriority == 'Critical' or values.alarmPriority == 'High') ? values.alarmPriority : 'High'"
+                    "priority": "values.alarmPriority == 'Critical' ? 'Urgent' : 'High'"
                   }
                 }
               },

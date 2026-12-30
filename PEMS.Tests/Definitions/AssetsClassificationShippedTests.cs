@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Interfaces;
 using PEMS.Tests.TestSupport;
+using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -144,12 +145,14 @@ public sealed class AssetsClassificationShippedTests
     }
 
     [Fact]
-    public void An_accepted_suggestion_does_not_overwrite_a_class_given_in_the_meantime()
+    public void An_accepted_suggestion_is_refused_when_the_equipment_got_a_class_in_the_meantime()
     {
-        var where = ShippedDefinitions.Payload("action", "classification-accept")["parameters"]!["steps"]![1]!["parameters"]!["where"]!.AsObject();
+        var parameters = ShippedDefinitions.Payload("action", "classification-accept")["parameters"]!["steps"]![1]!["parameters"]!.AsObject();
+        TranslatableText? Refusal(object? held) => RecordRowFind.Refused(parameters, new Dictionary<string, object?>(),
+            new Dictionary<string, object?> { ["equipment-class"] = held }, new Dictionary<string, object?>(), new DateTime(2026, 12, 30));
 
-        Assert.True(where.ContainsKey("equipment-class"));
-        Assert.Null(where["equipment-class"]);   // only an equipment without a class is filled
+        Assert.Null(Refusal(null));
+        Assert.NotNull(Refusal(4));
     }
 
     [Fact]
