@@ -11,6 +11,8 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
 {
     private readonly IDefinitionStore inner = new BorrowedPartsStore(stored);
 
+    public ModuleSwitch? Switch => inner.Switch;
+
     private readonly OfferCache _offers = offers ?? OfferCache.Shared;
 
     /// <summary>The entity catalog the options of a lookup to a platform entity are read from (<paramref name="catalog"/>, else the platform's own,

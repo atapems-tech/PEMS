@@ -221,6 +221,7 @@ public static partial class RecordReadColumns
             var measure = Str(c["measure"]) ?? "count";
             var on = Str(c["on"]);   // the parent lookup is matched to this field of the row instead of its id
             var keys = on is null ? ids : Ids(on);
+            if (registry.IsOff(Str(c["model"]))) { FillCount(rows, name, measure, null, measure == Running ? null : on); continue; }
             var child = await registry.GetAsync(Str(c["model"]), ct) ?? throw new GridQueryException($"The count '{name}' is not set up.");
             // a tree count reads the rows' own type too, under the reader's access to it
             var own = c["tree"] is not null && await registry.GetAsync(parameters.GetValueOrDefault("model"), ct) is { } rowType

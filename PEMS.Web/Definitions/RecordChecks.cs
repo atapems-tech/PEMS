@@ -227,7 +227,9 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
                 request.Culture, request.Roles, request.UserName, ct);
             return count ? (object)rows.Count : rows.FirstOrDefault();
         }
-        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(fact["model"]), ct) is not { } found)
+        var registry = services.GetRequiredService<RecordModelRegistry>();
+        if (registry.IsOff(Str(fact["model"]))) return count ? 0 : null;
+        if (await registry.GetAsync(Str(fact["model"]), ct) is not { } found)
             throw new GridQueryException("A fact of the checks names an unknown model.");
         if (found.Fixed && !await RecordAccess.CanReadAsync(services, found, request.Roles, ct)) return count ? 0 : null;
         var (type, db, parameters) = (RecordAccess.EveryRow(found), services.GetRequiredService<PEMSDbContext>(), new List<object?>());

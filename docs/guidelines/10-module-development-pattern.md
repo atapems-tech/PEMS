@@ -222,6 +222,7 @@ Section 0.5. The guard and the lock refuse these files (sections 4a and 6).
 
 - The switch is data of the module: `module.enabled` in its definition; missing means on. `enabledFrom` may name an existing feature switch, for an installation that had it; no new use. `admin` is never switched off.
 - Off hides every definition whose key is the module key or starts with it and a dot or a hyphen: pages, forms, actions and sources answer 404; menu, search and rights leave them out. Nothing is deleted. It works within 30 seconds, both ways.
+- What a live module names of it is no fault (SCRUM-1469): a source, lookup, count or condition over it has no rows; a part, tab, button and link is not drawn; an optional field with its choices is hidden, a required one says that the module is off. A name that is nowhere stays an error.
 - Never switch a module off by deleting or renaming its files. Data that must not survive is removed by a migration, not by the switch.
 
 ## 6. Checks before the push (SCRUM-998)

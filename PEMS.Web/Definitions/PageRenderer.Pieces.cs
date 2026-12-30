@@ -22,7 +22,7 @@ public sealed partial class PageRenderer
         var definition = await store.GetPublishedAsync("component", key, render.AppKey, render.Ct);
         if (definition is null) { render.Problem($"the component definition \"{key}\" does not exist."); return; }
         var children = ComponentTemplate.ExpandInstances(await PieceAsync(definition, render.Request.Roles, render.Ct), ComponentSettings.Options(instance), render.Id);
-        foreach (var child in children.OfType<JsonObject>()) await WriteInstanceAsync(child, render, html, depth + 1);
+        foreach (var child in await LiveAsync(children, render.Ct)) await WriteInstanceAsync(child, render, html, depth + 1);
     }
 
     /// <summary>A template or a shared list a page draws, with the choices it names by a field read (<see cref="ChoicesHydrator"/> reads those of the page
@@ -64,7 +64,7 @@ public sealed partial class PageRenderer
         if (!await _bindings.ApplyAsync(render, bindings, options, searches: depth == 0)) yield break;
         if (bindings["each"] is not JsonObject each)
         {
-            yield return await MarkupAsync(component, manifest, options, render);
+            if (KeepLive(options)) yield return await MarkupAsync(component, manifest, options, render);
             yield break;
         }
         if (await _bindings.EachAsync(render, each) is not { } rows) yield break;
@@ -73,7 +73,7 @@ public sealed partial class PageRenderer
         {
             var own = (JsonObject)options.DeepClone();
             PageBindings.ApplyMap(own, map, PageBindings.AsText(row));   // as a record: every value is text, so it fits a text option
-            yield return await MarkupAsync(component, manifest, own, render);
+            if (KeepLive(own)) yield return await MarkupAsync(component, manifest, own, render);
         }
     }
 

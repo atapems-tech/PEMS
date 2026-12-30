@@ -40,6 +40,7 @@ public static partial class PageFilterChoices
             if (KeyOf(Str(binding["source"])) is not { } key || name is null || value is null)
                 return "a filter choice binding needs a /d/ source, a field and a valueField.";
             var field = fields.OfType<JsonObject>().FirstOrDefault(f => Str(f["name"]) == name) ?? [];
+            if (await data.IsOffAsync(key, ct)) { fields.Remove(field); continue; }
             var asked = searches && Searched(binding) ? new OptionSearch(null, Values: Str(field["value"]) is { Length: > 0 } chosen ? [chosen] : []) : null;
             var (decided, list) = lists is null ? (OptionsAccess.NotOptions, []) : await lists.OptionsAsync(key, request, ct, asked);
             if (decided == OptionsAccess.Allowed)

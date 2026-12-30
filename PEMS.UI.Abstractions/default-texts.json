@@ -1698,6 +1698,10 @@
       "en": "Leave empty for the automatic number, or enter your own unique number.",
       "fa": "برای شماره‌ی خودکار خالی بگذارید، یا شماره‌ی یکتای خود را وارد کنید."
     },
+    "form.moduleIsOff": {
+      "en": "The choices of this field come from a module that is switched off.",
+      "fa": "گزینه‌های این فیلد از ماژولی می‌آید که خاموش است."
+    },
     "form.noAction": { "en": "This form has no action.", "fa": "این فرم کنشی ندارد." },
     "page.unknownRegion": {
       "en": "The layout '{0}' has no region '{1}', so its parts are not shown. It has: {2}.",

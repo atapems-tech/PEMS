@@ -95,6 +95,8 @@ public static partial class BorrowedModelParts
 /// <summary>The read side in which every model has the parts it takes from other models (<see cref="BorrowedModelParts"/>).</summary>
 public sealed class BorrowedPartsStore(IDefinitionStore inner) : IDefinitionStore
 {
+    public ModuleSwitch? Switch => inner.Switch;
+
     public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
     {
         var stored = await inner.GetPublishedAsync(kind, key, appKey, ct);

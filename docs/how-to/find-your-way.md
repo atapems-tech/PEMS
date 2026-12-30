@@ -38,6 +38,7 @@ What no file says is derived from the model: lists, forms and pages by `ModelDef
 |---|---|
 | Who may read which row | `RecordRowAccess.cs`, said in `access` of the model |
 | Who may do what | `ModelPermissions.cs`; a page, form or action names a permission |
+| Not there, or only switched off | `SwitchedOff.cs` (`store.IsOff...`): both read as null from the store |
 | A value that is refused | `rules` of the model, read by `RecordRules.cs` |
 | The text of a stored value | `RecordLookups.Texts.cs` for rows, `StandardTexts.cs` for a common word |
 | What a list says about a column | `ModelFieldLines.cs`, from the field |

@@ -239,8 +239,10 @@ internal sealed class RecordGridRead
     {
         if (_open.Contains(lookup))
         {
+            var registry = _services.GetRequiredService<RecordModelRegistry>();
+            if (registry.IsOff(_type.Field(lookup)?.Target)) return null;
             if (_type.Field(lookup) is { Type: "lookup", Target: { } key } && RecordSql.IsModel(key)
-                && await _services.GetRequiredService<RecordModelRegistry>().GetAsync(key, _ct) is { } target && RecordFields.Of(target, field) is not null)
+                && await registry.GetAsync(key, _ct) is { } target && RecordFields.Of(target, field) is not null)
                 return target.HiddenFrom(_request.Roles).Contains(field) ? null
                     : RecordGridProvider.LabelOrderSql(_type, lookup, target, field, _request.Culture);
         }

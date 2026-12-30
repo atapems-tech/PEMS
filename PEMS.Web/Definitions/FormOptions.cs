@@ -31,6 +31,7 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
             // optionsSource is the same source written in the field, named after the form and the field
             var inline = field["optionsSource"] as JsonObject;
             if (name is null || (from is null && inline is null)) continue;
+            if (await store.IsOffSourceAsync(from, inline?["parameters"] as JsonObject, ct)) { TellOff(field); continue; }
             options[name] = oneField || On(field["searched"]) ? []
                 : await LoadAsync(from ?? InlineKey(definition.Source.Key, name), request,
                     QueryOf(field["optionsArgs"].Deserialize<Dictionary<string, string>>(), request), problems, ct, inline);
@@ -40,6 +41,16 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
         definition.Counts["optionLists"] = options.Count;
         definition.Counts["options"] = options.Values.Sum(o => o.Count);
         if (cache is not null) { definition.Counts["cacheHits"] = (int)cache.Hits; definition.Counts["cacheMisses"] = (int)cache.Misses; }   // running totals
+    }
+
+    /// <summary>A field whose choices belong to a module that is switched off is not drawn and keeps the value it holds; one that must be filled stays and says
+    /// why it has no choices.</summary>
+    private static void TellOff(JsonObject field)
+    {
+        foreach (var source in new[] { "optionsFrom", "optionsSource", "optionsArgs", "searched" }) field.Remove(source);
+        if (On(field["required"]) || field["requiredWhen"] is not null)
+            field["helpText"] = JsonSerializer.SerializeToNode(EngineText("form.moduleIsOff"), PemsJson.Options);
+        else field["hidden"] = true;
     }
 
     /// <summary>The options of a searched field the search finds, from its own source and with the rights of the user.</summary>

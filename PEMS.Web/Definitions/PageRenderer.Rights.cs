@@ -103,10 +103,13 @@ public sealed partial class PageRenderer
     /// <summary>The lists of a part that hold its buttons and links.</summary>
     private static readonly HashSet<string> Buttons = new(StringComparer.Ordinal) { "actions", "blocks", "bulkActions", "items", "keys", "links", "more" };
 
+    private static List<JsonArray> Filled(JsonObject options)
+        => new[] { options["blocks"], options["items"] }.OfType<JsonArray>().Where(list => list.Count > 0).ToList();
+
     /// <summary>Leaves out every button and link the reader may not use, at any depth; false when a part that is only a list of them has none left.</summary>
     private async Task<bool> KeepPermittedAsync(JsonObject options, PageRender render)
     {
-        var filled = new[] { options["blocks"], options["items"] }.OfType<JsonArray>().Where(list => list.Count > 0).ToList();
+        var filled = Filled(options);
         await KeepIn(options);
         return filled.All(list => list.Count > 0);
 

@@ -53,6 +53,8 @@ public sealed class DraftedDefinitions
 /// there.</summary>
 public sealed class DraftedDefinitionStore(IDefinitionStore inner, DraftedDefinitions drafts) : IDefinitionStore
 {
+    public ModuleSwitch? Switch => inner.Switch;
+
     public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
     {
         var stored = drafts.Removes(kind, key) ? null : await inner.GetPublishedAsync(kind, key, appKey, ct);

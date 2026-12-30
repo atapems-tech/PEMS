@@ -220,9 +220,21 @@ public static partial class RecordLookups
                 row[column] = id.ToString(CultureInfo.InvariantCulture);
     }
 
+    // whether the rows the lookup points to belong to a module that is switched off: its columns are empty then
+    private static bool IsOff(IServiceProvider services, RecordModel type, JsonObject l)
+        => (l[RecordLookupVia.Property] is { } via ? type.Field(Str(via)) : SourceOf(type, l)) is { } first
+            && (first.Target ?? RecordLinkTargets.Of(type, first.Name)?.Target) is { } target
+            && services.GetRequiredService<RecordModelRegistry>().IsOff(target);
+
     private static async Task ApplyOneAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject l,
         IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
+        if (IsOff(services, type, l))
+        {
+            Fill(rows, "", Str(l["name"])!, "", (l["columns"] as JsonObject)?.ToDictionary(c => c.Key, c => Str(c.Value)!, StringComparer.Ordinal) ?? [],
+                Str(l["visibleAs"]), null, null, null);
+            return;
+        }
         // a label two steps away
         if (l[RecordLookupVia.Property] is not null)
             { await RecordLookupVia.ApplyAsync(services, db, type, l, rows, roles, userName, culture, ct); return; }
