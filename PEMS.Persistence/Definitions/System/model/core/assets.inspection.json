@@ -55,18 +55,7 @@
         "recommendation",
         "description"
       ],
-      "raise-work-request": {
-        "key": "raise",
-        "url": "/a/inspection-raise-work-request",
-        "method": "post",
-        "showWhen": "row.conditionStatus == 'Alert'",
-        "values": {
-          "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}",
-          "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-          "reportedCondition": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-          "equipmentId": "{raw.equipmentId}"
-        }
-      }
+      "raise-work-request": { "key": "raise", "url": "/a/inspection-raise-work-request", "method": "post", "showWhen": "row.conditionStatus == 'Alert'", "permission": "WorkRequest.Create" }
     },
     "menu": { "in": "sec.cmms", "order": 200, "key": "cmms.inspection", "icon": "bi-clipboard-pulse" },
     "storage": {
@@ -173,11 +162,47 @@
             "permission": "WorkRequest.Create",
             "success": { "en": "The work request was created.", "fa": "درخواست کار ساخته شد." },
             "redirect": "/p/equipments",
-            "handler": "record.create",
-            "model": "work.work-request",
-            "map": ["title", "description", "reportedCondition", { "equipmentId": "equipment" }],
-            "required": ["title"],
-            "defaults": { "requested-priority": "High" }
+            "steps": [
+              { "as": "inspection", "handler": "record.read", "permission": "WorkRequest.Create" },
+              {
+                "as": "text",
+                "handler": "values.compute",
+                "texts": {
+                  "title": { "en": "Inspection Alert - {{type}} - Equipment #{{equipment}}", "fa": "هشدار بازرسی - {{type}} - تجهیز شماره {{equipment}}" },
+                  "finding": {
+                    "en": "Inspection {{type}} on {{date}}: measured {{value}} {{unit}}, outside the limits {{lower}} to {{upper}} {{unit}}.",
+                    "fa": "بازرسی {{type}} در تاریخ {{date}}: مقدار {{value}} {{unit}}، بیرون از حدود {{lower}} تا {{upper}} {{unit}}."
+                  }
+                },
+                "compute": {
+                  "let": {
+                    "value": "isEmpty(values.value) ? '' : text(round(number(values.value), 4))",
+                    "lower": "isEmpty(values.lower) ? '' : text(round(number(values.lower), 4))",
+                    "upper": "isEmpty(values.upper) ? '' : text(round(number(values.upper), 4))",
+                    "type": "coalesce(values.type, '')",
+                    "unit": "coalesce(values.unit, '')"
+                  },
+                  "title": "fillTokens(step.texts.title, 'type', let.type, 'equipment', text(values.equipment))",
+                  "finding": "fillTokens(step.texts.finding, 'type', let.type, 'date', dateOf(values.date), 'value', let.value, 'unit', let.unit, 'lower', let.lower, 'upper', let.upper)"
+                },
+                "values": {
+                  "type": "step:inspection.inspection-type",
+                  "date": "step:inspection.inspection-date",
+                  "value": "step:inspection.measurement-value",
+                  "unit": "step:inspection.measurement-unit",
+                  "lower": "step:inspection.lower-limit",
+                  "upper": "step:inspection.upper-limit",
+                  "equipment": "step:inspection.equipment"
+                }
+              },
+              {
+                "handler": "record.create",
+                "model": "work.work-request",
+                "map": ["title", "description", "reportedCondition", { "equipmentId": "equipment" }],
+                "values": { "title": "step:text.title", "description": "step:text.finding", "reportedCondition": "step:text.finding", "equipmentId": "step:inspection.equipment" },
+                "defaults": { "requested-priority": "High" }
+              }
+            ]
           }
         }
       },

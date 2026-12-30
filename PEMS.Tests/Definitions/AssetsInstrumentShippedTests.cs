@@ -134,4 +134,19 @@ public sealed class AssetsInstrumentShippedTests
         // a user without an employee is refused before anything is written
         Assert.False((await step.ExecuteAsync(Invocation(text, ("employee", null), ("alarmTag", "PAH-101")), default)).Ok);
     }
+
+    [Theory]
+    [InlineData("en", "Inspection Alert - Vibration - Equipment #12", "Inspection Vibration on 2026-01-10: measured 12.5 mm/s, outside the limits  to 10 mm/s.")]
+    [InlineData("fa", "هشدار بازرسی - Vibration - تجهیز شماره 12", "بازرسی Vibration در تاریخ 2026-01-10: مقدار 12.5 mm/s، بیرون از حدود  تا 10 mm/s.")]
+    public async Task A_work_request_raised_from_an_inspection_speaks_the_language_of_the_user(string culture, string title, string finding)
+    {
+        var action = (JsonObject)ParameterSettings.WithOwnTexts(ShippedDefinitions.Load("action", "inspection-raise-work-request")["payload"], culture)!;
+        var text = (JsonObject)action["parameters"]!["steps"]!.AsArray().Single(s => (string?)s!["as"] == "text")!["parameters"]!;
+
+        var outcome = await new ValuesComputeStep().ExecuteAsync(Invocation(text, ("type", "Vibration"), ("date", "2026-01-10T08:30:00"), ("value", "12.5000"), ("unit", "mm/s"),
+            ("lower", null), ("upper", "10.0000"), ("equipment", "12")), default);
+
+        Assert.True(outcome.Ok);
+        Assert.Equal((title, finding), (outcome.Returned!["title"], outcome.Returned["finding"]));
+    }
 }

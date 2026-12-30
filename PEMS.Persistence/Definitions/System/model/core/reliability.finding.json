@@ -131,7 +131,11 @@
           "computed": [
             {
               "name": "source",
-              "expression": "if(isEmpty(row['condition-reading']), if(isEmpty(row['inspection-record']), \"\", \"Inspection #\" + text(row['inspection-record'])), \"Reading #\" + text(row['condition-reading']))"
+              "expression": "isEmpty(row['condition-reading']) ? (isEmpty(row['inspection-record']) ? '' : 'inspection') : 'reading'",
+              "texts": {
+                "inspection": { "en": "Inspection #{inspection-record}", "fa": "بازرسی شماره {inspection-record}" },
+                "reading": { "en": "Reading #{condition-reading}", "fa": "قرائت شماره {condition-reading}" }
+              }
             },
             { "name": "statusText", "expression": "row.status", "texts": "reliability.finding.status" }
           ],
