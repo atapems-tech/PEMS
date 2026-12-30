@@ -68,6 +68,22 @@ public sealed class PageBlocksTests
     }
 
     [Fact]
+    public void A_step_the_workflow_beside_the_page_does_not_have_is_told_at_its_place()
+    {
+        SectionedDefinition Given(string kind, string key, string payload) => new(kind, key, payload, null, null, null, "/pages/order-one/payload");
+        var page = Given("page", "order-one", """
+            { "regions": { "content": [ { "bindings": { "openSteps": { "source": "/d/shop.order.workflow?f.id=1" } }, "inputs": { "blocks": [ { "step": "close" }, { "step": "close, cloze" } ] } } ] } }
+            """);
+        var flow = Given("flow", "shop.order", """{ "transitions": [ { "slug": "close" } ] }""");
+
+        var error = Assert.Single(StepNames.Problems([page, flow]));
+
+        Assert.Equal("/pages/order-one/payload/regions/content/0/inputs/blocks/1/step", error.Pointer);
+        Assert.Contains("'cloze'", error.Message);
+        Assert.Empty(StepNames.Problems([page]));   // a workflow that stands elsewhere is not known here; the page tells it in the log
+    }
+
+    [Fact]
     public void A_wrong_condition_is_refused_when_the_definition_is_loaded()
     {
         var errors = new List<DefinitionFieldError>();

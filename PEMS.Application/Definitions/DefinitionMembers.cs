@@ -210,6 +210,7 @@ public static class DefinitionMembers
                 { errors.Add(new(held.Place, "too-large", "Def_Err_TooLarge", $"The payload is larger than {limits.MaxPayloadBytes} bytes.")); continue; }
             errors.AddRange(handler.Validate(held.PayloadJson, limits).Select(e => e with { Pointer = held.At(e.Pointer) }));
         }
+        errors.AddRange(StepNames.Problems(container.Definitions));
         return errors;
     }
 

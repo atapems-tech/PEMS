@@ -58,6 +58,7 @@ public sealed partial class PageRenderer
             ApplyRecord(options, record, row, manifest, render.Culture);
         }
         var openSteps = bindings["openSteps"] is JsonObject flow ? await _bindings.OpenStepsAsync(render, flow) : null;
+        await TellUnknownStepsAsync(bindings, options, render);
         if (!await PageBlocks.KeepShownAsync(options, seen, (permission, address) => GrantedAsync(permission, address, render), openSteps)) yield break;
         if (!await _bindings.ApplyAsync(render, bindings, options, searches: depth == 0)) yield break;
         if (bindings["each"] is not JsonObject each)
@@ -73,6 +74,14 @@ public sealed partial class PageRenderer
             PageBindings.ApplyMap(own, map, PageBindings.AsText(row));   // as a record: every value is text, so it fits a text option
             yield return await MarkupAsync(component, manifest, own, render);
         }
+    }
+
+    /// <summary>A step the workflow does not have is told in the log: the check of a definition knows only the workflows that stand beside the
+    /// page.</summary>
+    private async Task TellUnknownStepsAsync(JsonObject bindings, JsonObject options, PageRender render)
+    {
+        if (StepNames.FlowOf(bindings) is not { } key || await store.GetPublishedAsync(SlugKinds.Flow, key, render.AppKey, render.Ct) is not { } flow) return;
+        foreach (var (_, step) in StepNames.Unknown(options["blocks"], flow.PayloadJson)) render.Problem($"the workflow of \"{key}\" has no step \"{step}\".");
     }
 
     /// <summary>Gives a part the values of its record: what <c>map</c> says, else the whole row to a part that shows <c>values</c>, the row's <c>value</c> to

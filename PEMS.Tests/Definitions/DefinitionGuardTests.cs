@@ -105,6 +105,23 @@ public class DefinitionGuardTests
         Assert.True(broken.Count == 0, "Links to a definition that does not exist: " + string.Join(", ", broken.Distinct()));
     }
 
+    /// <summary>SCRUM-1469: a link with a step the workflow does not have is shown to nobody.</summary>
+    [Fact]
+    public void Every_step_a_link_names_is_a_step_of_the_workflow_it_reads()
+    {
+        List<SectionedDefinition> Held(string kind) => All().Where(x => x.Kind == kind)
+            .Select(x => new SectionedDefinition(kind, x.Key, JsonNode.Parse(x.Text)!["payload"]!.ToJsonString(), null, null, null, "")).ToList();
+        var (flows, pages) = (Held("flow"), Held("page").Where(p => p.PayloadJson.Contains("\"openSteps\"")).ToList());
+
+        Assert.NotEmpty(pages);
+        Assert.All(pages, page =>
+        {
+            Assert.Empty(StepNames.Problems([page, .. flows]).Select(e => e.Message));
+            // the same page with other names is refused, so its source does name a shipped workflow
+            Assert.NotEmpty(StepNames.Problems([page with { PayloadJson = page.PayloadJson.Replace("\"step\":\"", "\"step\":\"no-") }, .. flows]));
+        });
+    }
+
     /// <summary>The shipped definition files as a store (payload and title of each file), for the model engine's derived definitions.</summary>
     /// <summary>The model a form or a page stands in.</summary>
     private static readonly Lazy<Dictionary<(string, string), string>> ModelOf = new(() => PEMS.Tests.TestSupport.ShippedDefinitions.All(DefinitionSections.Model)
