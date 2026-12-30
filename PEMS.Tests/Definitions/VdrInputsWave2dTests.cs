@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using PEMS.Application.Interfaces;
 using PEMS.Application.Uploads;
 using PEMS.Web.Definitions;
@@ -87,10 +88,20 @@ public sealed class VdrInputsWave2dTests
     [Fact]
     public void FileFtp_AServerThatFails_GivesTheNamedRefusal_NotAnError()
     {
-        var action = new FtpUploadAction(new Guard(), Scopes(new Ftp(fail: true)));
+        var log = new Kept();
+        var action = new FtpUploadAction(new Guard(), Scopes(new Ftp(fail: true)), log);
         var failed = action.ExecuteAsync(Invocation("""{ "field": "file", "failed": { "en": "Not sent.", "fa": "ارسال نشد." } }""", [File("file", "doc.pdf", 7)], ("folder", "F")), default).Result;
         Assert.False(failed.Ok);
         Assert.Contains("Not sent.", failed.FormError!.ToString());
+        Assert.NotNull(log.Fault);   // the reason stands in the log
+    }
+
+    private sealed class Kept : ILogger<FtpUploadAction>
+    {
+        public Exception? Fault { get; private set; }
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel level) => true;
+        public void Log<TState>(LogLevel level, EventId id, TState state, Exception? fault, Func<TState, Exception?, string> text) => Fault = fault;
     }
 
     [Fact]

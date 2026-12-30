@@ -1,6 +1,8 @@
-using Microsoft.Extensions.Logging;
 using PEMS.Application.Expressions;
 using PEMS.Web.Definitions;
+using Serilog;
+using Serilog.Core;
+using Serilog.Events;
 
 namespace PEMS.Tests.Definitions;
 
@@ -12,11 +14,13 @@ public sealed class BrokenExpressionLogTests
     {
         const string source = "values.brokenOnce * 2 > 1";
         var lines = new Lines();
-        var log = new BrokenExpressionLog(lines);
+        var (log, before) = (new BrokenExpressionLog(), Log.Logger);
+        Log.Logger = new LoggerConfiguration().WriteTo.Sink(lines).CreateLogger();
         await log.StartAsync(default);
         for (var run = 0; run < 3; run++)
-            Assert.Throws<ExpressionException>(() => ExpressionCompiler.Compile(source).EvaluateCondition(new(new Dictionary<string, object?> { ["values"] = new Dictionary<string, object?> { ["brokenOnce"] = "x" } }, default)));
+            BrokenConditions.Told(Assert.Throws<ExpressionException>(() => ExpressionCompiler.Compile(source).EvaluateCondition(new(new Dictionary<string, object?> { ["values"] = new Dictionary<string, object?> { ["brokenOnce"] = "x" } }, default))));   // the caller tells it too
         await log.StopAsync(default);
+        Log.Logger = before;
         Assert.Single(lines.Told, line => line.Contains(source, StringComparison.Ordinal));
     }
 
@@ -27,14 +31,12 @@ public sealed class BrokenExpressionLogTests
         Assert.True(await SideWork.TryAsync(null, "A test", () => Task.CompletedTask));
     }
 
-    private sealed class Lines : ILogger<BrokenExpressionLog>
+    private sealed class Lines : ILogEventSink
     {
         public List<string> Told { get; } = [];
-        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
-        public bool IsEnabled(LogLevel level) => true;
-        public void Log<TState>(LogLevel level, EventId id, TState state, Exception? fault, Func<TState, Exception?, string> text)
+        public void Emit(LogEvent line)
         {
-            lock (Told) Told.Add(text(state, fault));
+            lock (Told) Told.Add(line.RenderMessage());
         }
     }
 }
