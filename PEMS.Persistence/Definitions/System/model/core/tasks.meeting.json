@@ -254,6 +254,19 @@
           }
         }
       }
+    },
+    "sources": {
+      "km-meeting-options": {
+        "title": { "fa": "انتخاب جلسه", "en": "Meeting choices" },
+        "description": { "fa": "جلسه‌های فعال برای پیوند جلسه‌ی تسهیم دانش.", "en": "Active meetings a knowledge-sharing session links to." },
+        "kind": "provider",
+        "provider": "record-options",
+        "model": "tasks.meeting",
+        "value": "id",
+        "label": "title",
+        "order": "title",
+        "where": { "is-active": true }
+      }
     }
   }
 }

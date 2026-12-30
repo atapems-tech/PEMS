@@ -183,6 +183,13 @@
         "description": { "en": "How many notifications of the signed-in user are not read", "fa": "شمار اعلان‌های خوانده‌نشده کاربر" },
         "provider": "notifications",
         "count": true
+      },
+      "erm-user-options": {
+        "title": { "fa": "کاربران", "en": "Users" },
+        "description": { "fa": "کاربران فعال برای فیلدهای شخص در همه‌ی فرم‌ها.", "en": "Active users for the person fields of every form." },
+        "kind": "provider",
+        "provider": "user-options",
+        "activeOnly": true
       }
     },
     "actions": {
