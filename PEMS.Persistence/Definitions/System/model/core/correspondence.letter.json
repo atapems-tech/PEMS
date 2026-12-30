@@ -3161,14 +3161,13 @@
           },
           "letter-compose-thread": {
             "title": { "fa": "گردش پیام‌های قبلی", "en": "Previous messages" },
-            "description": { "fa": "متن حداکثر ده نامه‌ی قبلی رشته، پشت سر هم.", "en": "The texts of at most ten earlier letters of the thread, one after the other." },
+            "description": { "fa": "متن همه‌ی نامه‌های قبلی رشته، پشت سر هم.", "en": "The texts of all earlier letters of the thread, one after the other." },
             "permission": "Correspondence.Create",
             "source": "letter-compose-above",
             "args": { "of": "param:of" },
             "stages": [
               { "where": "isEmpty(param.id) or text(row.id) != param.id" },
               { "sort": ["-id"] },
-              { "limit": 10 },
               {
                 "compute": {
                   "let": { "head": "'<p><strong>{{Subject}}</strong> — <span>{{Number}}</span> · <span>{{From}}</span> · <span>{{Date}}</span></p>'" },

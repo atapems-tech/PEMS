@@ -87,6 +87,20 @@ public sealed class LetterReadPartsTests
     }
 
     [Fact]
+    public async Task A_long_thread_is_read_from_its_first_row_to_its_last()
+    {
+        Task<IReadOnlyDictionary<int, int?>> Parents(IReadOnlyCollection<int> ids)
+            => Task.FromResult<IReadOnlyDictionary<int, int?>>(ids.ToDictionary(i => i, i => i > 1 ? i - 1 : (int?)null));
+        var all = Enumerable.Range(1, 40);
+
+        var threads = await RecordThreads.WalkAsync([40], Parents,
+            ids => Task.FromResult<IReadOnlyList<(int, int)>>(ids.Where(i => i < 40).Select(i => (i + 1, i)).ToList()));
+
+        Assert.Equal(all, threads[40].Order());
+        Assert.Equal(all, (await RecordThreads.UpAsync(40, Parents)).Order());
+    }
+
+    [Fact]
     public void The_action_on_opening_runs_for_one_row_only()
     {
         static object Row(int id) => new Dictionary<string, object?> { ["id"] = id };
