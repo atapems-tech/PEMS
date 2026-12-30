@@ -87,6 +87,17 @@ public sealed class FileAnalysisTests
     }
 
     [Fact]
+    public void A_document_read_only_in_its_first_part_says_so()
+    {
+        Assert.True(FileAsk.IsCut("ab\ncd\nef", FileAsk.Pieces("ab\ncd\nef", 6, all: false)));
+        Assert.False(FileAsk.IsCut("ab\ncd\nef", FileAsk.Pieces("ab\ncd\nef", 6, all: true)));
+        Assert.False(FileAsk.IsCut("short\n", FileAsk.Pieces("short\n", 6, all: false)));
+        var read = Answered(Document, """{ "documentInfo": { "title": "Pump list" } }""");
+        Assert.Equal("Pump list", Head(Document, read)["summary"]);
+        Assert.StartsWith("Pump list (", (string)Head(Document, read with { Cut = true })["summary"]!);
+    }
+
+    [Fact]
     public void The_prompt_asks_for_the_fields_of_the_answer_and_names_a_hint_only_when_there_is_one()
     {
         var asked = (string)Table["ask"]!["prompt"]!;

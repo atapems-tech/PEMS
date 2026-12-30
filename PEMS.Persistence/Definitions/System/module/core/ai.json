@@ -218,8 +218,8 @@
             "readAsText": "if(row.usedOcr, 0, settings['ai.settings']['confidence-text'])"
           },
           "summary": {
-            "en": "isEmpty(row.title) ? 'The document holds ' + text(row.equipmentTagsCount) + ' equipment tags and ' + text(row.specificationsCount) + ' specifications' : row.title",
-            "fa": "isEmpty(row.title) ? 'مدرک شامل ' + text(row.equipmentTagsCount) + ' تگ تجهیز و ' + text(row.specificationsCount) + ' مشخصه فنی استخراج‌شده' : row.title"
+            "en": "(isEmpty(row.title) ? 'The document holds ' + text(row.equipmentTagsCount) + ' equipment tags and ' + text(row.specificationsCount) + ' specifications' : row.title) + if(row.cut, ' (only the first part of the document was read)', '')",
+            "fa": "(isEmpty(row.title) ? 'مدرک شامل ' + text(row.equipmentTagsCount) + ' تگ تجهیز و ' + text(row.specificationsCount) + ' مشخصه فنی استخراج‌شده' : row.title) + if(row.cut, ' (فقط بخش نخست مدرک خوانده شد)', '')"
           },
           "words": "if(isEmpty(row.discipline), '', row.discipline + ', ') + if(isEmpty(row.documentType), '', row.documentType + ', ') + if(isEmpty(row.equipmentTagsKeys), '', row.equipmentTagsKeys + ', ')",
           "keywords": "if(isEmpty(row.words), null, left(row.words, len(row.words) - 2))",

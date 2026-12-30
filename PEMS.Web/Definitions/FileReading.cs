@@ -53,6 +53,7 @@ public sealed record FileReading(bool Success, string? Error = null)
     private static readonly string[] Roots = ["row"];
 
     public bool UsedOcr { get; init; }
+    public bool Cut { get; init; }   // the text is longer than what was read of it
     public int Pieces { get; init; }
     public int Understood { get; init; }
     public Dictionary<string, object?>? About { get; init; }
@@ -67,7 +68,7 @@ public sealed record FileReading(bool Success, string? Error = null)
         => column is not null && Convert.ToString(row.GetValueOrDefault(column), CultureInfo.InvariantCulture) is { } text && !string.IsNullOrWhiteSpace(text)
             ? text : null;
 
-    /// <summary>The one row about the reading: success, error, described, read, usedOcr, pieces, understood, warningCount, the fields about the file, for each
+    /// <summary>The one row about the reading: success, error, described, read, usedOcr, cut, pieces, understood, warningCount, the fields about the file, for each
     /// list its Count, Keys (each key once) and First, and then the columns of <paramref name="own"/>, each an expression over the ones before it.
     /// Pure.</summary>
     public Dictionary<string, object?> Head(FileAnswer answer, JsonObject? own, string read)
@@ -81,7 +82,7 @@ public sealed record FileReading(bool Success, string? Error = null)
                 : null, keys.FirstOrDefault());
         }
         (head["success"], head["error"], head["described"], head["read"]) = (Success, Error, About is not null, read);
-        (head["usedOcr"], head["pieces"], head["understood"], head["warningCount"]) = (UsedOcr, Pieces, Understood, Warnings.Count);
+        (head["usedOcr"], head["cut"], head["pieces"], head["understood"], head["warningCount"]) = (UsedOcr, Cut, Pieces, Understood, Warnings.Count);
         foreach (var (name, value) in own ?? []) head[name] = Success ? Worked(Expression(value), head) : null;
         return head;
     }
