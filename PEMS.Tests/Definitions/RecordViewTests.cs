@@ -470,4 +470,13 @@ public sealed class RecordViewTests
         Assert.Empty(none.Problems);
         Assert.DoesNotContain("instanceId", none.Html);
     }
+
+    [Theory]
+    [InlineData("[]", "/bindings")]
+    [InlineData("\"/d/things-grid\"", "/bindings")]
+    [InlineData("{\"each\":\"/d/things-grid\"}", "/bindings/each")]
+    [InlineData("{\"openSteps\":[]}", "/bindings/openSteps")]
+    public void Bindings_that_are_no_object_are_a_finding(string bindings, string at)
+        => Assert.Contains(_pageKind.Validate("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"t\",\"component\":\"kpi-tile\",\"bindings\":" + bindings + "}]}}", new DefinitionLimits()),
+            e => e.Pointer == "/regions/content/0" + at);
 }
