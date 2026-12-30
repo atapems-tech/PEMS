@@ -177,6 +177,11 @@ public sealed class FileActionsTests
         Assert.Empty(text.MissingLanguages(["en", "fa"]));
         Assert.Contains("run.exe", text.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
         Assert.Empty(storage.Saved);
+        // the limit that refused is told, not the one of the definition; a scan that could not run is told as such
+        async Task<string> Told(UploadCheckResult answer) => (await new FileUploadAction(new Guard(answer), Scopes(storage))
+            .ExecuteAsync(Invocation(P(UploadJson), [File("attachment", "a.pdf", 100)]), default)).FieldErrors!["attachment"].Resolve(System.Globalization.CultureInfo.GetCultureInfo("en"));
+        Assert.Equal("File a.pdf is larger than 25 MB.", await Told(UploadCheckResult.Reject(UploadErrors.TooLarge, "a.pdf", 25)));
+        Assert.Equal("File a.pdf could not be checked and was refused.", await Told(UploadCheckResult.Reject(UploadErrors.ScanFailed, "a.pdf")));
     }
 
     [Fact]

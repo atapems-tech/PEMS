@@ -66,10 +66,11 @@ public static class UploadErrors
     public const string NoPolicy = "NoPolicy";
 }
 
-public sealed record UploadCheckResult(bool Ok, string? Error, string? FileName)
+/// <summary>The answer of the guard; <paramref name="LimitMb"/> is the limit that refused a file as too large.</summary>
+public sealed record UploadCheckResult(bool Ok, string? Error, string? FileName, int LimitMb = 0)
 {
     public static UploadCheckResult Accept(string fileName) => new(true, null, fileName);
-    public static UploadCheckResult Reject(string error, string? fileName) => new(false, error, fileName);
+    public static UploadCheckResult Reject(string error, string? fileName, int limitMb = 0) => new(false, error, fileName, limitMb);
 }
 
 /// <summary>The one check every uploaded file passes before an action sees it: extension allowlist of the action's profile, size limit, declared content type,
@@ -99,7 +100,7 @@ public sealed class UploadGuard : IUploadGuard
 
         var ext = UploadPolicy.ExtensionOf(name);
         if (!UploadPolicy.IsAllowed(profile, ext)) return UploadCheckResult.Reject(UploadErrors.TypeNotAllowed, name);
-        if (length > _options.MaxFileBytes) return UploadCheckResult.Reject(UploadErrors.TooLarge, name);
+        if (length > _options.MaxFileBytes) return UploadCheckResult.Reject(UploadErrors.TooLarge, name, _options.MaxFileSizeMb);
         if (!UploadPolicy.DeclaredTypeMatches(ext, declaredContentType)) return UploadCheckResult.Reject(UploadErrors.ContentMismatch, name);
 
         await using (var stream = openRead())

@@ -962,7 +962,6 @@
     "engine.atMostItemsCanChosen": { "en": "At most {0} items can be chosen.", "fa": "حداکثر {0} مورد را می‌توان انتخاب کرد." },
     "engine.chooseFile": { "en": "Choose a file.", "fa": "یک فایل انتخاب کنید." },
     "engine.fileLargerThanMb": { "en": "File {0} is larger than {1} MB.", "fa": "حجم فایل {0} بیش از {1} مگابایت است." },
-    "engine.fileRefused": { "en": "File {0} was refused ({1}).", "fa": "فایل {0} رد شد ({1})." },
     "duties.designAndPublish": { "en": "one person can design and publish", "fa": "یک نفر هم طراحی و هم منتشر می‌کند" },
     "duties.designOnly": { "en": "designs only", "fa": "فقط طراحی می‌کند" },
     "duties.publishOnly": { "en": "publishes only", "fa": "فقط منتشر می‌کند" },
@@ -1019,10 +1018,6 @@
     "file.fileRefusedByVirusScan": { "en": "File {0} was refused by the virus scan.", "fa": "فایل {0} توسط ضدویروس رد شد." },
     "file.fileTooLargeDownloadHere": { "en": "The file is too large to download here.", "fa": "حجم فایل برای دریافت از اینجا بیش از حد است." },
     "file.imageLargerThanMb": { "en": "The image is larger than {0} MB.", "fa": "حجم تصویر بیش از {0} مگابایت است." },
-    "file.imageTypeNotSupportedOr": {
-      "en": "This image type is not supported or its content does not match.",
-      "fa": "نوع این تصویر پشتیبانی نمی‌شود یا محتوای آن مطابقت ندارد."
-    },
     "file.noPageTableKnownHeading": { "en": "No page has a table with a known heading.", "fa": "هیچ صفحه‌ای جدولی با سرستون شناخته‌شده ندارد." },
     "file.noRecordYoursFoundSave": { "en": "No record of yours was found to save the image on.", "fa": "رکوردی از شما برای ذخیره‌ی تصویر یافت نشد." },
     "file.part": { "en": "Part {0} of {1}: ", "fa": "بخش {0} از {1}: " },
@@ -1593,10 +1588,6 @@
     },
     "stagedImport.status": "columns.status",
     "stagedImport.uploadedFileContainsNoData": { "en": "The uploaded file contains no data rows.", "fa": "فایل بارگذاری‌شده هیچ ردیف داده‌ای ندارد." },
-    "stagedImport.uploadedFileFailedSecurityValidation": {
-      "en": "The uploaded file failed security validation.",
-      "fa": "فایل بارگذاری‌شده در بررسی امنیتی رد شد."
-    },
     "stagedImport.valueCouldNotWorkedOut": { "en": "The value of '{0}' could not be worked out.", "fa": "مقدار «{0}» به دست نیامد." },
     "stagedImport.valueDoesNotFit": { "en": "The value of '{0}' does not fit.", "fa": "مقدار «{0}» معتبر نیست." },
     "stagedImport.valueWorkedOutDoesNot": {

@@ -229,12 +229,9 @@ public static class ModelAttachments
         => FileUploadAction.ProfileNames.Contains(profile, StringComparer.Ordinal) && Enum.TryParse<UploadProfile>(profile, ignoreCase: true, out var p) ? p
             : null;
 
-    // the refusals of the old upload path (operation.invoke with "upload"), word for word
     public static TranslatableText ChooseFile => EngineText("engine.chooseFile");
     public static TranslatableText TooLarge(string fileName, int mb)
         => EngineText("engine.fileLargerThanMb", fileName, mb);
-    public static TranslatableText Refused(string fileName, string? error)
-        => EngineText("engine.fileRefused", fileName, error);
 
     /// <summary>The stored name of an upload: the name typed in the definition's name field (its last path part), else the name the upload guard gave the
     /// chosen file.</summary>

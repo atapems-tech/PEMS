@@ -142,8 +142,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
         Func<IReadOnlyList<string>, string, List<object?>, Task<List<Dictionary<string, object?>>>> read, CancellationToken ct)
     {
         if (file.Length > MaxFileBytes)
-            return ([], ActionOutcome.Refused(file.Field,
-                FileUploadAction.Reason(PEMS.Application.Uploads.UploadErrors.TooLarge, file.FileName, MaxFileBytes / (1024 * 1024))));
+            return ([], ActionOutcome.Refused(file.Field, ModelAttachments.TooLarge(file.FileName, MaxFileBytes / (1024 * 1024))));
         string text;
         using (var reader = new StreamReader(file.Open(), Encoding.UTF8)) text = await reader.ReadToEndAsync(ct);
         var names = TypedNames(text).Take(MaxNames).ToList();

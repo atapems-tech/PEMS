@@ -164,8 +164,9 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         if (file is null || file.Length == 0) return No(EngineText("record.chooseFileImport"));
         var maxMb = Number(p, "maxFileMb", 0);
         if (maxMb > 0 && file.Length > maxMb * 1024L * 1024L) return No(EngineText("record.fileLargerThanMb", maxMb));
-        if (!(await guard.CheckAsync(UploadProfile.Spreadsheet, file.FileName, file.ContentType, file.Length, file.Open, ct)).Ok)
-            return No(EngineText("record.fileNotAcceptedChooseXlsx"));
+        var check = await guard.CheckAsync(UploadProfile.Spreadsheet, file.FileName, file.ContentType, file.Length, file.Open, ct);
+        if (!check.Ok)
+            return No(check.Error == UploadErrors.TypeNotAllowed ? EngineText("record.fileNotAcceptedChooseXlsx") : FileUploadAction.Reason(check, file.FileName));
         var maxRows = Number(p, "maxRows", DefaultMaxRows);
         try
         {

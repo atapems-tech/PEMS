@@ -113,7 +113,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
         {
             if (maxFileMb is { } limitMb && file.Length > limitMb * 1024L * 1024L) return (null, ModelAttachments.TooLarge(file.FileName, limitMb));
             var check = await guard.CheckAsync(profile, file.FileName, file.ContentType, file.Length, file.Open, ct);
-            if (!check.Ok) return (null, ModelAttachments.Refused(file.FileName, check.Error));
+            if (!check.Ok) return (null, FileUploadAction.Reason(check, file.FileName));
             names.Add(check.FileName ?? file.FileName);
         }
         return (names, null);
