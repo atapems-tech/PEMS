@@ -1136,7 +1136,21 @@
           { "field": "type", "required": true, "optionsFrom": "tm-item-type-options-opts", "optionsArgs": { "id": "parentId" } },
           { "field": "sprint", "optionsFrom": "tm-sprint-options-of-a-task", "optionsArgs": { "id": "parentId" } },
           { "name": "title", "span": 2 }
-        ]
+        ],
+        "reads": {
+          "tm-sprint-options-of-a-task": {
+            "title": { "fa": "اسپرینت‌های باز فضای یک وظیفه", "en": "Open sprints of the space of a task" },
+            "permission": "Task.Create",
+            "kind": "provider",
+            "provider": "record-options",
+            "label": "{name}",
+            "order": "start-date",
+            "first": [{ "value": "", "label": { "fa": "بک‌لاگ", "en": "Backlog" } }],
+            "where": { "status": { "ne": "closed" }, "exists": { "model": "tasks.item", "match": { "work-space": "work-space" }, "where": { "id": "param:id" } } },
+            "keepCurrent": { "id": "param:id", "model": "tasks.item", "field": "sprint", "suffix": { "fa": "بسته", "en": "closed" } },
+            "model": "tasks.sprint"
+          }
+        }
       },
       "tm-update-item": {
         "title": { "en": "Edit the task", "fa": "ویرایش وظیفه" },

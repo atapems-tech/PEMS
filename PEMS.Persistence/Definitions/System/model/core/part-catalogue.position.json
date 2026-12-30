@@ -16,6 +16,16 @@
       { "slug": "title", "maxLength": 200 },
       { "slug": "team", "type": "lookup", "target": "organization.team", "targetLabel": "name", "labelWith": "model" }
     ],
-    "access": { "everyone": ["read"], "rowAccess": { "default": "none", "rules": [{ "permission": "PartCatalogue.Admin" }] }, "derived": "none" }
+    "access": { "everyone": ["read"], "rowAccess": { "default": "none", "rules": [{ "permission": "PartCatalogue.Admin" }] }, "derived": "none" },
+    "sources": {
+      "pc-admin-position-choices": {
+        "title": { "en": "Positions", "fa": "پست‌ها" },
+        "permission": "PartCatalogue.Admin",
+        "kind": "provider",
+        "provider": "record-options",
+        "label": "{position-no} - {title}",
+        "order": "title"
+      }
+    }
   }
 }

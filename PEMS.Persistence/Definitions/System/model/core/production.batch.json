@@ -240,6 +240,16 @@
         }
       }
     },
+    "sources": {
+      "production-batches": {
+        "title": { "en": "Batches", "fa": "بچ‌ها" },
+        "permission": "Production.Create",
+        "kind": "provider",
+        "provider": "record-options",
+        "label": "batch-number",
+        "order": "-id"
+      }
+    },
     "workflows": {
       "production.batch": {
         "title": { "fa": "گردش‌کار کیفیت بچ", "en": "Batch quality workflow" },

@@ -300,15 +300,6 @@
       }
     },
     "sources": {
-      "production-batches": {
-        "title": { "en": "Batches", "fa": "بچ‌ها" },
-        "permission": "Production.Create",
-        "kind": "provider",
-        "provider": "record-options",
-        "model": "production.batch",
-        "label": "batch-number",
-        "order": "-id"
-      },
       "production-employees": {
         "title": { "en": "People", "fa": "افراد" },
         "kind": "provider",

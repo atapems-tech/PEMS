@@ -286,7 +286,18 @@
           { "field": "equipment", "optionsFrom": "qc-equipment-options", "searched": true },
           { "field": "itp-line", "name": "itpLineItemId", "optionsFrom": "qc-itp-line-options", "searched": true },
           { "field": "description", "kind": "textArea", "span": null }
-        ]
+        ],
+        "reads": {
+          "qc-itp-line-options": {
+            "title": { "en": "ITP line items", "fa": "ردیف‌های ITP" },
+            "permission": "Inspection.Create",
+            "kind": "provider",
+            "provider": "record-options",
+            "model": "quality.itp-line",
+            "label": "{itp.itp-number} - {sequence-no} {activity}",
+            "order": ["itp", "sequence-no"]
+          }
+        }
       },
       "qc-ncr-approve": {
         "title": { "en": "Approve or reject the NCR disposition", "fa": "تأیید یا رد تعیین تکلیف" },

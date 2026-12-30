@@ -277,15 +277,6 @@
         "label": "{itp-number} - {title}",
         "order": "itp-number"
       },
-      "qc-itp-line-options": {
-        "title": { "en": "ITP line items", "fa": "ردیف‌های ITP" },
-        "permission": "Inspection.Create",
-        "kind": "provider",
-        "provider": "record-options",
-        "model": "quality.itp-line",
-        "label": "{itp.itp-number} - {sequence-no} {activity}",
-        "order": ["itp", "sequence-no"]
-      },
       "qc-project-options": {
         "title": { "fa": "پروژه‌ها", "en": "Projects" },
         "permission": "Inspection.View",
