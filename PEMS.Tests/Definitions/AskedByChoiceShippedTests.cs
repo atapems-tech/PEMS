@@ -47,7 +47,12 @@ public sealed class AskedByChoiceShippedTests
     [InlineData("tm-all-bulk-status")]
     [InlineData("tm-all-bulk-assign")]
     [InlineData("tm-all-bulk-sprint")]
-    public void The_space_of_the_selected_tasks_is_chosen_where_no_filter_gave_it(string form) => Assert.Equal("select", (string?)Line(form, "spaceKey")["kind"]);
+    public void The_space_of_the_selected_tasks_is_chosen_where_no_filter_gave_it(string form)
+    {
+        var space = Line(form, "spaceKey");
+        Assert.Equal("select", (string?)space["kind"]);
+        Assert.True((bool?)space["reload"]);   // what may be chosen next belongs to the space
+    }
 
     [Theory]
     [InlineData("services.pantry-checklist.form", "1404-01", "1404-13")]

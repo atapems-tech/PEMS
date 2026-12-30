@@ -177,6 +177,7 @@
         "name": "spaceKey",
         "label": { "en": "Space of the tasks", "fa": "فضای وظایف" },
         "kind": "select",
+        "reload": true,
         "optionsSource": {
           "kind": "provider",
           "provider": "record-options",
