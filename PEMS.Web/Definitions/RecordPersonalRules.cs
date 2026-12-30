@@ -113,7 +113,8 @@ public static class RecordPersonalRules
 
             var roles = await FlowUser.RolesAsync(db, personId, ct);
             var seenBy = new List<object?>();
-            if (await SeenSqlAsync(services, type, id, name, roles, seenBy, ct) is not { } seen || await RecordDb.CountAsync(db, seen, seenBy, ct) == 0) continue;
+            if (await SeenSqlAsync(services, type, id, name, roles, seenBy, ct) is not { } seen
+                || await RecordDb.CountAsync(db, seen, seenBy, ct) == 0) continue;
 
             var person = await FlowUser.WithNameAsync(db, await FlowUser.OfAsync(db, name, roles, ct), ct);
             IReadOnlySet<int>? staff = null;
