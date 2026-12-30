@@ -41,7 +41,7 @@ public sealed class PlatformModelsShippedTests
     public void Every_table_they_keep_exists_and_no_other_shipped_model_adopts_one()
     {
         var tables = Database.GetEntityTypes().Select(t => $"{t.GetSchema() ?? "dbo"}.{t.GetTableName()}").ToHashSet(StringComparer.OrdinalIgnoreCase);
-        string[] kept = ["dbo.EmployeeAreaScopes", "dbo.RoleModuleActions", "dbo.RolePermissions", "dbo.WorkflowConfigAudits"];   // SCRUM-1429, SCRUM-1491: no class reads them any more, their tables and rows stay
+        string[] kept = ["dbo.EmployeeAreaScopes", "dbo.RoleModuleActions", "dbo.RolePermissions", "dbo.WorkflowConfigAudits"];   // SCRUM-1429, SCRUM-1491: no class reads them, their tables and rows stay
         Assert.Equal(kept, Package.Owners.Keys.Where(t => !tables.Contains(t)).Order(StringComparer.Ordinal));
         // what decides rights or keeps the audit trail without a page of its own
         Assert.All(new[] { "RolePermissions", "RoleModuleActions", "RoleAssignments", "NavigationVisibilityOverrides", "WorkflowConfigAudits", "WorkflowHistories", "WorkflowInstances", "WorkflowStages", "LicenseEvent" }, t => Assert.NotNull(Package.OwnerOf(null, t)));
@@ -125,7 +125,7 @@ public sealed class PlatformModelsShippedTests
         Assert.Equal("This role already has a grant for this definition.", (string?)grant["unique"]![0]!["message"]!["en"]);
         Assert.Empty(new RecordDeleteAction(null!).ValidateParameters(Parameters("action", "definition-grant-delete")));
 
-        // the audit log names the tables as before
+        // the audit log names the tables
         foreach (var (key, entity) in new[] { ("core.sod-policy", "SoDPolicy"), ("core.definition-grant", "DefinitionGrant") })
             Assert.Equal(entity, RecordAudit.EntityOf(ModelRecords.Parse("core", key["core.".Length..], Package.Of(key)!.ToJsonString())));
     }

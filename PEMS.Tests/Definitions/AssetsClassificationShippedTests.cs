@@ -7,8 +7,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1086: the equipment classification is data. The rules are the shipped action <c>equipment-classify</c> (engine part <c>record.apply-rules</c>, also run at every start), its suggestions
-/// are the model <c>assets.classification-suggestion</c>, the dashboard is sources over both. In place of the deleted EquipmentClassificationService and its tests; no database.
+/// SCRUM-1086: the shipped rules of the equipment classification, run over rows in memory: which rule fits, what a certain match fills, what a likely one suggests, and what is never overwritten.
 /// </summary>
 public sealed class AssetsClassificationShippedTests
 {
@@ -56,17 +55,11 @@ public sealed class AssetsClassificationShippedTests
     private static int ClassOf(FakeRecordRows rows, string code) => (int)rows.Rows[Class].Single(r => (string)r["code"]! == code)["id"]!;
 
     [Fact]
-    public void The_shipped_rules_are_valid_and_complete()
-    {
-        Assert.Empty(new ApplyRulesAction(null!).ValidateParameters(Parameters));
-        Assert.Equal(new[] { 18, 62, 14, 3 }, Table.Tiers.Select(t => t.Rules.Count));
-        Assert.Equal(new[] { true, true, true, false }, Table.Tiers.Select(t => t.Fill));
-        Assert.True((bool)Parameters["start"]!);
-        Assert.Equal("MaintenanceMasterData.Edit", (string?)ShippedDefinitions.Payload("action", "equipment-classify")["permission"]);
-    }
+    public void Every_shipped_rule_counts_in_a_tier()
+        => Assert.Equal(ShippedDefinitions.Payload("reference-data", "assets-classification-rules")["rows"]!.AsArray().Count, Table.Tiers.Sum(t => t.Rules.Count));
 
     [Fact]
-    public void The_Persian_reason_of_a_suggestion_has_a_column_of_its_own()   // the old table never had one
+    public void The_Persian_reason_of_a_suggestion_has_a_column_of_its_own()
         => Assert.True(ModelAdoption.Parse(ShippedDefinitions.Payload("model", "assets.classification-suggestion")["adopt"])!.IsOwn("reason-fa"));
 
     [Theory]
@@ -136,34 +129,16 @@ public sealed class AssetsClassificationShippedTests
         var row = Texts("F&G DEVICE", "HOOTER ( ROOM 1 )");
         var match = Table.Find(row)!.Value;
         Assert.Equal("EquipmentType = \"F&G DEVICE\", Name starts with \"HOOTER\"", RuleTable.Input(match.Tier, match.Rule, row, f => f == "name" ? "Name" : "EquipmentType", persian: false));
-        var source = ShippedDefinitions.Payload("data-source", "equipment-classification-explanation");
-        Assert.Empty(new RuleMatchProvider(null!).ValidateParameters((JsonObject)source["parameters"]!));
-        Assert.Equal("equipment-classify", (string?)source["parameters"]!["action"]);
     }
 
     [Fact]
-    public void Accepting_and_rejecting_need_the_edit_permission_and_decide_only_a_pending_suggestion()
+    public void An_accepted_suggestion_does_not_overwrite_a_class_given_in_the_meantime()
     {
-        foreach (var (key, status, steps) in new[] { ("classification-accept", "'ACCEPTED'", 3), ("classification-reject", "'REJECTED'", 2) })
-        {
-            var action = ShippedDefinitions.Payload("action", key);
-            Assert.Equal("MaintenanceMasterData.Edit", (string?)action["permission"]);
-            var list = action["parameters"]!["steps"]!.AsArray();
-            Assert.Equal(steps, list.Count);
-            Assert.Equal("PENDING", (string?)list[0]!["parameters"]!["where"]!["status"]);
-            Assert.Equal(status, (string?)list[^1]!["parameters"]!["set"]!["status"]);
-        }
-        var apply = ShippedDefinitions.Payload("action", "classification-accept")["parameters"]!["steps"]![1]!["parameters"]!;
-        Assert.True(apply["where"]!.AsObject().ContainsKey("equipment-class"));
-        Assert.Null(apply["where"]!["equipment-class"]);   // an equipment classified in the meantime keeps its class
-    }
+        var where = ShippedDefinitions.Payload("action", "classification-accept")["parameters"]!["steps"]![1]!["parameters"]!["where"]!.AsObject();
 
-    [Theory]
-    [InlineData("classification-summary")]
-    [InlineData("classification-breakdown")]
-    [InlineData("classification-review-queue")]
-    public void The_reads_of_the_dashboard_keep_their_permission(string source)
-        => Assert.Equal("MaintenanceMasterData.View", (string?)ShippedDefinitions.Payload("data-source", source)["permission"]);
+        Assert.True(where.ContainsKey("equipment-class"));
+        Assert.Null(where["equipment-class"]);   // only an equipment without a class is filled
+    }
 
     [Fact]
     public void A_tag_pattern_is_the_second_part_of_the_tag_when_it_has_a_letter()

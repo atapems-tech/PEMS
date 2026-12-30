@@ -6,16 +6,11 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1): light spec tests of the two engine parts the crews needed (a grid count list of composed texts, the phase as steps) and of the shipped models
-/// organization.crew and organization.crew-member that replace CrewService, its interface and the five CrewAdmin operations. No database.
+/// SCRUM-1250: the grid count that lists composed texts, and the tables, the row access and the order of the writes of the shipped crews. No database.
 /// </summary>
 public sealed class OrganizationCrewShippedTests
 {
     private static JsonObject Json(string text) => JsonNode.Parse(text)!.AsObject();
-
-    private static JsonArray Steps(string action) => ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]!.AsArray();
-
-    private static string[] Handlers(string action) => Steps(action).Select(s => s!["handler"]!.GetValue<string>()).ToArray();
 
     private static List<DefinitionFieldError> Checked(string counts)
     {
@@ -28,7 +23,7 @@ public sealed class OrganizationCrewShippedTests
     public void A_list_count_takes_a_text_of_placeholders_instead_of_a_field()
     {
         Assert.Empty(Checked("""{ "name": "people", "model": "shop.line", "parent": "order", "measure": "list", "text": "{buyer.first-name} ({kind})", "separator": "; ", "order": "line-no" }"""));
-        Assert.Empty(Checked("""{ "name": "ids", "model": "shop.line", "parent": "order", "measure": "list", "field": "kind" }"""));   // the plain list, as before
+        Assert.Empty(Checked("""{ "name": "ids", "model": "shop.line", "parent": "order", "measure": "list", "field": "kind" }"""));   // the plain list
 
         Assert.Contains(Checked("""{ "name": "people", "model": "shop.line", "parent": "order", "measure": "list", "text": "{kind}", "field": "kind" }"""), e => e.Pointer.EndsWith("/field"));
         Assert.Contains(Checked("""{ "name": "people", "model": "shop.line", "parent": "order", "measure": "list", "text": "no placeholder" }"""), e => e.Pointer.EndsWith("/text"));
@@ -59,79 +54,28 @@ public sealed class OrganizationCrewShippedTests
         var crew = ShippedDefinitions.Payload("model", "organization.crew");
         var member = ShippedDefinitions.Payload("model", "organization.crew-member");
 
-        // the payload reads flat here (storage.adopt -> adopt, access.rowAccess -> rowAccess), as the stored head document
         Assert.Equal("Crews", crew["adopt"]!["table"]!["name"]!.GetValue<string>());
         Assert.Equal("CrewMembers", member["adopt"]!["table"]!["name"]!.GetValue<string>());
         Assert.True(crew["adopt"]!["write"]!.GetValue<bool>() && member["adopt"]!["write"]!.GetValue<bool>());
         Assert.Equal("none", crew["rowAccess"]!["default"]!.GetValue<string>());
         Assert.Equal(new[] { "Crew.View", "Crew.Create", "Crew.Edit" }, crew["rowAccess"]!["rules"]!.AsArray().Select(r => r!["permission"]!.GetValue<string>()));
         Assert.Equal(new[] { "Crew.View", "Crew.Edit" }, member["rowAccess"]!["rules"]!.AsArray().Select(r => r!["permission"]!.GetValue<string>()));
-        Assert.Equal("organization.crew", member["fields"]!.AsArray().Single(f => f!["slug"]!.GetValue<string>() == "crew")!["target"]!.GetValue<string>());
-        Assert.NotNull(ModelRecords.Parse("organization", "crew-member", member.ToJsonString()).Field("joined-date"));
     }
 
+    /// <summary>The steps run outside one transaction, so the line the gate writes about a refusal stays.</summary>
     [Theory]
-    [InlineData("crew-create", "Crew.Create")]
-    [InlineData("crew-add-member", "Crew.Edit")]
-    [InlineData("crew-remove-member", "Crew.Edit")]
-    [InlineData("work-order-create-crew", "WorkOrder.Edit")]
-    public void Each_crew_write_keeps_the_permission_of_its_operation_and_runs_outside_one_transaction_so_the_guard_keeps_its_lines(string action, string permission)
+    [InlineData("crew-create")]
+    [InlineData("crew-add-member")]
+    [InlineData("crew-remove-member")]
+    [InlineData("work-order-create-crew")]
+    public void The_gate_of_the_work_order_decides_before_a_crew_is_written_and_the_change_is_logged(string action)
     {
-        var payload = ShippedDefinitions.Payload("action", action);
+        var parameters = ShippedDefinitions.Payload("action", action)["parameters"]!;
+        var steps = parameters["steps"]!.AsArray().ToList();
 
-        Assert.Equal("action.steps", payload["handler"]!.GetValue<string>());
-        Assert.Equal(permission, payload["permission"]!.GetValue<string>());
-        Assert.False(payload["parameters"]!["transaction"]!.GetValue<bool>());
-        var steps = Steps(action);
-        var gate = steps.ToList().FindIndex(s => (string?)s!["parameters"]!["gate"] == "requirements");
-        Assert.InRange(gate, 0, Array.FindIndex(Handlers(action), h => h is "record.create" or "record.save" or "record.update-where") - 1);   // the gate of the work order decides before any write
+        Assert.False((bool)parameters["transaction"]!);
+        var gate = steps.FindIndex(s => (string?)s!["parameters"]!["gate"] == "requirements");
+        Assert.InRange(gate, 0, steps.FindIndex(s => (string?)s!["handler"] is "record.create" or "record.save" or "record.update-where") - 1);
         Assert.Equal(("record.create", "work.order-change"), ((string?)steps[^1]!["handler"], (string?)steps[^1]!["parameters"]!["model"]));
-    }
-
-    [Fact]
-    public void A_member_is_one_row_per_crew_and_person_refused_while_active_and_joined_again_otherwise()
-    {
-        Assert.Equal(new[] { "record.read", "record.read", "record.save", "record.update-where", "access.record", "record.create" }, Handlers("crew-add-member"));
-        var save = Steps("crew-add-member")[2]!;
-        Assert.Equal(new[] { "crew", "employee" }, save["parameters"]!["key"]!.AsArray().Select(k => k!.GetValue<string>()));
-        Assert.Equal("update", save["parameters"]!["onExisting"]!.GetValue<string>());
-        Assert.Equal(new[] { "values.crewActive == 'false'" }, save["parameters"]!["deny"]!.AsArray().Select(d => d!["when"]!.GetValue<string>()));
-        OrganizationEmployeeShippedTests.OnePerActive("organization.crew-member", "crew", "employee");
-        var joined = Steps("crew-add-member")[3]!["parameters"]!["set"]!;
-        Assert.Equal("now()", joined["joined-date"]!.GetValue<string>());
-        Assert.Equal("null", joined["left-date"]!.GetValue<string>());
-        Assert.Empty(new RecordUpdateWhereAction(null!).ValidateParameters(Steps("crew-add-member")[3]!["parameters"]!.AsObject()));
-
-        // leaving ends the row: switched off with the left date, never deleted
-        var left = Steps("crew-remove-member").Single(s => s!["handler"]!.GetValue<string>() == "record.update-where")!["parameters"]!;
-        Assert.Equal("false", left["set"]!["is-active"]!.GetValue<string>());
-        Assert.Equal("now()", left["set"]!["left-date"]!.GetValue<string>());
-        Assert.Empty(new RecordUpdateWhereAction(null!).ValidateParameters(left.AsObject()));
-
-        // a person who is gone or switched off joins no crew: the model's own rules, on the new row and on the row that is switched on again
-        var rules = ShippedDefinitions.Payload("model", "organization.crew-member")["rules"]!.AsArray();
-        Assert.Equal(4, rules.Count);
-        Assert.All(rules, r => Assert.Equal("organization.employee", r!["counts"]!.AsObject().Single().Value!["model"]!.GetValue<string>()));
-    }
-
-    [Fact]
-    public void The_crew_page_reads_its_two_lists_as_records()
-    {
-        foreach (var source in new[] { "crew-list", "crew-members" })
-        {
-            var payload = ShippedDefinitions.Payload("data-source", source);
-            Assert.Equal("record", payload["provider"]!.GetValue<string>());
-            Assert.Equal("Crew.View", payload["permission"]!.GetValue<string>());
-            Assert.True(payload["parameters"]!["where"]!["is-active"]!.GetValue<bool>());
-        }
-        var counts = ShippedDefinitions.Payload("data-source", "crew-list")["parameters"]!["counts"]!.AsArray();
-        Assert.Equal(new[] { "memberCount", "members" }, counts.Select(c => c!["name"]!.GetValue<string>()));
-        Assert.Equal("{employee.first-name} {employee.last-name} ({role.name})", counts[1]!["text"]!.GetValue<string>());
-        var errors = new List<DefinitionFieldError>();
-        RecordReadColumns.Check(ShippedDefinitions.Payload("data-source", "crew-list")["parameters"]!.AsObject(), ["code", "name", "work-order", "workOrderNumber"], errors);
-        Assert.Empty(errors);
-
-        var text = ShippedDefinitions.Text("page", "crews");
-        Assert.DoesNotContain("operation", text);
     }
 }

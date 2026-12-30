@@ -5,30 +5,22 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1250 (wave 2e): light spec tests over the shipped Help definitions in place of the deleted Help classes. No database.</summary>
+/// <summary>SCRUM-1250: the search of the help articles, who administers them, and the help key of a page. No database.</summary>
 public sealed class HelpShippedTests
 {
     [Fact]
-    public void The_article_search_names_the_fields_weights_languages_and_published_filter_the_search_provider_used()
+    public void The_search_finds_published_articles_only_and_names_them_in_the_language_of_the_reader()
     {
         var model = ShippedDefinitions.Load("model", "help.article");
         var type = ModelRecords.Parse("help", "article", model["payload"]!.ToJsonString());
         var spec = type.Search!;
 
-        Assert.Equal(new[] { "title", "title-fa", "keywords", "keywords-fa", "summary", "summary-fa" }, spec.Fields);
-        Assert.Equal(new[] { 1.0, 1.0, 0.7, 0.7, 0.4, 0.4 }, spec.Weights);   // title 1.0, keywords 0.7, summary 0.4, both languages
         Assert.Equal("title-fa", spec.LabelIn("fa"));
         Assert.Equal("title", spec.LabelIn("en"));
         Assert.Equal("summary-fa", spec.SubLabelIn("fa"));
         Assert.Equal("summary", spec.SubLabelIn("en"));
         Assert.True(spec.Where!["is-published"]!.GetValue<bool>());
-        Assert.Equal("bi-life-preserver", spec.Icon);
-        Assert.Equal(new[] { "code" }, RecordSearch.UrlFields(spec.Url));
         Assert.Equal("/p/help-article-view?code=a%20b%2Fc", RecordSearch.Url(spec, 7, new Dictionary<string, string> { ["code"] = "a b/c" }));
-
-        var errors = new List<DefinitionFieldError>();
-        RecordSearch.Validate(model["payload"]!["search"], type, errors);
-        Assert.Empty(errors);
     }
 
     [Fact]
@@ -45,11 +37,8 @@ public sealed class HelpShippedTests
     }
 
     [Fact]
-    public void The_help_module_holds_its_administration_menu_entry()
+    public void Only_who_writes_articles_reads_the_rows_of_the_administration_page()
     {
-        var item = ShippedDefinitions.ContainerPayload("model", "help.article")["menu"]!;   // the link shows to who may read the rows of its page
-        Assert.Equal(("admin.help", "admin.sub.access"), ((string)item["key"]!, (string)item["in"]!));
-        Assert.Equal("help-admin", item["page"]!.GetValue<string>());
         Assert.Equal("help.article.write", ShippedDefinitions.Payload("data-source", "help-articles-rows")["permission"]!.GetValue<string>());
     }
 

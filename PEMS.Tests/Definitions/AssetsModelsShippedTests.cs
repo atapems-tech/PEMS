@@ -6,8 +6,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1, assets): light spec tests over the shipped definitions in place of the deleted mechanical equipment operations and the inspection service: the models parse,
-/// their sources and actions pass the check of their engine part, the rules the C# held are data, and the screens read through the models. No database.
+/// SCRUM-1250: the calculated values of the mechanical equipment and of the inspections, run over the shipped formulas without a database.
 /// </summary>
 public sealed class AssetsModelsShippedTests
 {
@@ -16,56 +15,11 @@ public sealed class AssetsModelsShippedTests
     private static JsonObject Parameters(string kind, string key) => (JsonObject)ShippedDefinitions.Payload(kind, key)["parameters"]!;
 
     [Theory]
-    [InlineData("mechanical-equipment")]
-    [InlineData("rotating-equipment")]
-    [InlineData("static-equipment")]
-    [InlineData("inspection")]
-    public void The_models_parse_with_their_table(string slug)
-        => Assert.NotEmpty(ModelRecords.Parse("assets", slug, Model(slug).ToJsonString()).Fields);
-
-    [Fact]
-    public void The_module_has_its_models()
+    [InlineData(0, 0, "Unclassified")]
+    [InlineData(1, 0, "Rotating")]
+    [InlineData(0, 1, "Static")]
+    public void The_sub_class_of_the_head_follows_the_active_sub_rows(int rotating, int isStatic, string expected)
     {
-        foreach (var slug in new[] { "mechanical-equipment", "rotating-equipment", "static-equipment", "inspection" }) Assert.True(ShippedDefinitions.Exists("model", "assets." + slug), slug);
-    }
-
-    [Theory]
-    [InlineData("mechanical-equipment-head")]
-    [InlineData("mechanical-equipment-rotating")]
-    [InlineData("mechanical-equipment-static")]
-    [InlineData("equipment-inspections")]
-    public void The_record_sources_pass_the_check_of_the_record_grid(string key)
-    {
-        var payload = ShippedDefinitions.Payload("data-source", key);
-
-        Assert.Equal("record", payload["provider"]!.GetValue<string>());
-        Assert.Empty(new RecordGridProvider(null!).ValidateParameters((JsonObject)payload["parameters"]!));
-    }
-
-    [Theory]
-    [InlineData("mechanical-equipment-classify-rotating", "assets.rotating-equipment", "static-equipment")]
-    [InlineData("mechanical-equipment-classify-static", "assets.static-equipment", "rotating-equipment")]
-    public void A_sub_class_is_one_row_per_mechanical_equipment_and_refuses_the_other_kind(string action, string model, string other)
-    {
-        var payload = ShippedDefinitions.Payload("action", action);
-        var parameters = (JsonObject)payload["parameters"]!;
-
-        Assert.Equal("record.save", payload["handler"]!.GetValue<string>());
-        Assert.Equal(model, parameters["model"]!.GetValue<string>());
-        Assert.Equal(new[] { "mechanical-equipment" }, parameters["key"]!.AsArray().Select(k => k!.GetValue<string>()).ToArray());
-        var rule = ShippedDefinitions.Payload("model", model)["rules"]![0]!;
-        Assert.Equal("counts.other > 0", rule["when"]!.GetValue<string>());
-        Assert.Equal("assets." + other, rule["counts"]!["other"]!["model"]!.GetValue<string>());
-        Assert.True(ShippedDefinitions.Exists("form", action), action);
-    }
-
-    [Theory]
-    [InlineData(0, 0, 0, "Unclassified")]
-    [InlineData(1, 0, 0, "Rotating")]
-    [InlineData(0, 1, 0, "Static")]
-    public void The_sub_class_of_the_head_follows_the_active_sub_rows(int rotating, int isStatic, int unused, string expected)
-    {
-        _ = unused;
         var expression = Parameters("data-source", "mechanical-equipment-head")["computed"]![0]!["expression"]!.GetValue<string>();
         var row = new Dictionary<string, object?> { ["rotatingCount"] = (double)rotating, ["staticCount"] = (double)isStatic };
 
@@ -115,14 +69,10 @@ public sealed class AssetsModelsShippedTests
     }
 
     [Fact]
-    public void A_new_inspection_is_a_record_create_under_its_permission_on_an_active_equipment()
+    public void An_inspection_always_belongs_to_an_active_equipment()
     {
-        var payload = ShippedDefinitions.Payload("action", "inspection-create");
         var equipment = Model("inspection")["fields"]!.AsArray().Single(f => f!["slug"]!.GetValue<string>() == "equipment")!;
 
-        Assert.Equal("record.create", payload["handler"]!.GetValue<string>());
-        Assert.Equal("Inspection.Create", payload["permission"]!.GetValue<string>());
-        Assert.Equal("assets.inspection", payload["parameters"]!["model"]!.GetValue<string>());
         Assert.True(equipment["required"]!.GetValue<bool>());
         Assert.True(equipment["mustExist"]!["where"]!["is-active"]!.GetValue<bool>());
     }

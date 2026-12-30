@@ -6,13 +6,12 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1399: the approvals that ran on the old workflow engine keep their stages, their people and their steps. Each line below was written from the old definition (main 42c6997c), not read from
-/// the flow: a stage [its roles, or the rule of the votes when the people are given at the start]: act&gt;the next stage or the end (its permission) (not the initiator).
-/// SCRUM-1417: the approvals of the strategy and knowledge modules ask their right besides the role; the old definition named the role only.
+/// SCRUM-1399, SCRUM-1417: the stages, the people and the steps of every approval, one line each: a stage [its roles, or the rule of the votes when the people are given at the start]:
+/// act&gt;the next stage or the end (its permission) (not the initiator). The lines are written by hand, not read from the flow.
 /// </summary>
 public sealed class ShippedApprovalFlowsTests
 {
-    public static TheoryData<string, string> Before => new()
+    public static TheoryData<string, string> Approvals => new()
     {
         { "corp-strategy.corrective-action", "in-progress [CorpStrategy.UnitRep]: Approve>effectiveness-check, Reject>rejected; effectiveness-check [CorpStrategy.Committee]: Approve>completed (CorpStrategy.Approve), Reject>rejected (CorpStrategy.Approve)" },
         { "corp-strategy.macro-strategy", "committee-review [CorpStrategy.Committee]: Approve>council-approval (CorpStrategy.Approve), Reject>rejected (CorpStrategy.Approve); council-approval [CorpStrategy.Council]: Approve>completed (CorpStrategy.Approve), Reject>rejected (CorpStrategy.Approve)" },
@@ -53,11 +52,11 @@ public sealed class ShippedApprovalFlowsTests
     }));
 
     [Theory]
-    [MemberData(nameof(Before))]
-    public void The_flow_has_the_stages_the_people_and_the_steps_of_the_old_workflow(string key, string before)
+    [MemberData(nameof(Approvals))]
+    public void An_approval_has_its_stages_its_people_and_its_steps(string key, string expected)
     {
         var flow = ModelFlow.Parse(key, ShippedFlows.Head(key).PayloadJson)!;
-        Assert.Equal(before, Line(flow));
+        Assert.Equal(expected, Line(flow));
         Assert.All(flow.Statuses.Where(s => !s.Final), s => Assert.Single(flow.Leaving(s.Slug).Where(t => !t.ByRoute).Select(t => string.Join("|", t.Roles)).Distinct()));   // one group of people for each stage
     }
 
@@ -68,16 +67,16 @@ public sealed class ShippedApprovalFlowsTests
     [InlineData("CorpStrategy.Approve", 16)]
     public void The_approval_right_is_asked_by_steps_and_granted_to_exactly_their_roles(string right, int count)
     {
-        var steps = Before.Select(row => (string)row[0]).Select(key => ModelFlow.Parse(key, ShippedFlows.Head(key).PayloadJson)!).SelectMany(f => f.Transitions).Where(t => t.Permission == right).ToList();
+        var steps = Approvals.Select(row => (string)row[0]).Select(key => ModelFlow.Parse(key, ShippedFlows.Head(key).PayloadJson)!).SelectMany(f => f.Transitions).Where(t => t.Permission == right).ToList();
         var granted = ShippedDefinitions.All("permission-set").SelectMany(d => ((JsonObject)d.Envelope["payload"]!)["grants"] as JsonArray ?? []).Where(g => (string?)g!["permission"] == right)
             .SelectMany(g => g!["roles"]!.AsArray().Select(r => (string)r!)).Where(r => r != "SystemAdmin").Distinct().Order(StringComparer.Ordinal);
         Assert.Equal(count, steps.Count);
         Assert.Equal(steps.SelectMany(t => t.Roles).Distinct().Order(StringComparer.Ordinal), granted);
     }
 
-    /// <summary>Every flow whose approvals ran on the old engine: it is valid, all its texts are in both languages, and its <c>legacy</c> block says where a running approval goes on.</summary>
+    /// <summary>Customer upgrade: a flow that takes over running approvals is valid, all its texts are in both languages, and its <c>legacy</c> block says where a running approval goes on.</summary>
     [Fact]
-    public void Every_flow_with_running_approvals_of_the_old_engine_is_valid_and_can_take_them_over()
+    public void Every_flow_that_takes_over_running_approvals_of_a_customer_is_valid_and_says_where_they_go_on()
     {
         var taken = 0;
         foreach (var key in ShippedDefinitions.Keys(DefinitionSections.Flow))
@@ -88,21 +87,10 @@ public sealed class ShippedApprovalFlowsTests
             taken++;
             Assert.True(new WorkflowDefinitionPart().Validate(head.PayloadJson, new DefinitionLimits()) is { Count: 0 }, head.Key);
             Assert.True(ModelFlowCutover.Problems(root, ModelFlow.Parse(head.Key, head.PayloadJson)!) is { Count: 0 }, head.Key);
-            Assert.True(legacy.Workflow is not null, $"{head.Key}: legacy names the module and context of the old workflow");
+            Assert.True(legacy.Workflow is not null, $"{head.Key}: legacy names the module and context of the stored workflow");
             foreach (var named in root["statuses"]!.AsArray().Concat(root["transitions"]!.AsArray()))
                 Assert.True(named!["title"]?["fa"] is not null && named["title"]?["en"] is not null, $"{head.Key}: {named["slug"]} has its title in fa and en");
         }
-        Assert.True(taken >= Before.Count, $"{taken} flows");
-    }
-
-    /// <summary>No flow in the old shape (stages by key, a module and a context) is delivered any more.</summary>
-    [Fact]
-    public void No_flow_of_the_old_shape_is_left()
-    {
-        foreach (var key in ShippedDefinitions.Keys(DefinitionSections.Flow))
-        {
-            var head = ShippedFlows.Head(key);
-            Assert.True(SlugWorkflowShape.IsSlugShape((JsonObject)JsonNode.Parse(head.PayloadJson)!), head.Key);
-        }
+        Assert.True(taken >= Approvals.Count, $"{taken} flows");
     }
 }

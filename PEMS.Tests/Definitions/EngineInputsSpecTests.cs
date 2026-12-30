@@ -7,7 +7,7 @@ using C = PEMS.Web.Definitions.StagedImportClassifier;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (review of wave 2, guideline 15): focused spec tests for the engine inputs <c>addMissing</c> (seed list), <c>ifMade</c> (import link) and <c>transient</c> (import profile); <c>rowKey</c> (adopted
+/// SCRUM-1250 (review of wave 2): focused spec tests for the engine inputs <c>addMissing</c> (seed list), <c>ifMade</c> (import link) and <c>transient</c> (import profile); <c>rowKey</c> (adopted
 /// side table) is in ModelAdoptionTableTests and <c>numberingScope</c> in ModelNumberingTests. Pure: no database. Synthetic data only.
 /// </summary>
 public sealed class EngineInputsSpecTests

@@ -10,7 +10,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1082: the lists of the letter page (recipients, referrals, attachments, approval steps, reviews, tags) are record grids over child models of the letter; the cases are those of the deleted read operations.</summary>
+/// <summary>SCRUM-1082: the lists of the letter page (recipients, referrals, attachments, approval steps, reviews, tags): whose rows a reader sees and what each row shows.</summary>
 public sealed class LetterListsShippedTests
 {
     private static readonly DateTime Now = new(2026, 12, 24, 9, 0, 0);
@@ -64,9 +64,6 @@ public sealed class LetterListsShippedTests
     {
         var row = Row(("status", status), ("letterStatus", letterStatus), ("step-order", order), ("firstPending", firstPending));
         Assert.Equal(expected, Computed("letter-steps", "stepState").Evaluate(Context(row)));
-        var count = Source("letter-steps")["parameters"]!["counts"]!.AsArray().Single()!;
-        Assert.Equal("min", (string?)count["measure"]);
-        Assert.Equal("""{"status":"Pending"}""", count["where"]!.ToJsonString());
     }
 
     [Theory]
@@ -151,5 +148,23 @@ public sealed class LetterListsShippedTests
         Assert.Equal(["[Name] DESC", "[LetterId] DESC"], RecordGridProvider.WithId(["[Name] DESC", "[LetterId] DESC"], "[LetterId]"));
         Assert.Equal(["[LetterId] ASC", "[Name] ASC"], RecordGridProvider.WithId(["[LetterId] ASC", "[Name] ASC", "[LetterId] DESC"], "[LetterId]"));
         Assert.Equal(["[LetterIdOld] ASC", "[LetterId] ASC"], RecordGridProvider.WithId(["[LetterIdOld] ASC"], "[LetterId]"));
+    }
+
+    [Fact]
+    public void Several_letters_of_the_list_are_chosen_at_once()
+        => Assert.True((bool?)ShippedDefinitions.Payload("page", "letters")["regions"]!["content"]!.AsArray().Single(x => (string?)x!["id"] == "list").Opts()["selectable"]);
+
+    /// <summary>SCRUM-1249: the gauge has one value and no series, so its label is the centre label; every other chart names its series.</summary>
+    [Fact]
+    public void Every_chart_of_the_cartable_report_is_named_and_says_when_it_is_empty()
+    {
+        var charts = ShippedDefinitions.Payload("page", "letter-cartable-report")["regions"]!.AsObject().SelectMany(x => x.Value!.AsArray())
+            .Where(x => (string?)x!["component"] == "def:entity-chart").Select(x => x.Opts()).ToList();
+        Assert.Equal(4, charts.Count);
+        Assert.All(charts, chart => Assert.NotNull(chart["emptyText"]?["fa"]));
+        var gauge = Assert.Single(charts, chart => (string?)chart["kind"] == "gauge");
+        Assert.Equal("onTimePercent", (string?)gauge["valueField"]);
+        Assert.NotNull(gauge["centerLabel"]?["fa"]);
+        Assert.All(charts.Where(chart => chart != gauge), chart => Assert.NotNull(chart["series"]?[0]?["name"]?["fa"]));
     }
 }

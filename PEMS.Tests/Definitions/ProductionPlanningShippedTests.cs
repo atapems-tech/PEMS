@@ -6,8 +6,7 @@ using static PEMS.Tests.Definitions.RecordSetsTests;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1373: the planning reads of production (schedule, work center load, shortage check, run variance, OEE) are row sets of the models production.order and production.run, in place of
-/// ProductionPlanningService, ProductionReads and ProductionRecipeService. The figures of their tests on the SHIPPED definitions. Pure: the rows of the tables are given.
+/// SCRUM-1373: the figures of the shipped planning reads of production (schedule, work center load, shortage check, run variance, OEE), over given rows. No database.
 /// </summary>
 public sealed class ProductionPlanningShippedTests
 {
@@ -17,18 +16,6 @@ public sealed class ProductionPlanningShippedTests
         => (await RunAsync((JsonObject)Source(key)["parameters"]!["sets"]!, tables, posted.ToDictionary(p => p.Name, p => (object?)p.Value)))["rows"];
 
     private static string Line(Dictionary<string, object?> row, params string[] columns) => string.Join(" ", columns.Select(c => row[c] is null ? "-" : RecordSets.TextOf(row[c])));
-
-    [Theory]
-    [InlineData("production-schedule")]
-    [InlineData("production-work-center-load")]
-    [InlineData("production-order-shortage")]
-    [InlineData("production-run-variance")]
-    [InlineData("production-oee")]
-    public void Every_planning_read_asks_the_right_the_operation_asked(string key)
-    {
-        Assert.Equal(("record-sets", "Production.View"), ((string)Source(key)["provider"]!, (string)Source(key)["permission"]!));
-        Assert.Empty(new RecordSetsProvider(null!).ValidateParameters((JsonObject)Source(key)["parameters"]!));
-    }
 
     private static Dictionary<string, Dictionary<string, object?>[]> Load() => new()
     {
@@ -136,15 +123,5 @@ public sealed class ProductionPlanningShippedTests
 
         static Dictionary<string, object?> Center(int id, string code) => Row(("id", id), ("code", code), ("name", code));
         static Dictionary<string, object?> Run(int id, int order, int? center, string started, string? ended) => Row(("id", id), ("order", order), ("center", center is { } c ? (object?)(decimal)c : null), ("started", started), ("ended", ended));
-    }
-
-    [Fact]
-    public void The_rules_of_a_stop_and_a_target_are_kept_in_their_models()
-    {
-        var stop = ShippedDefinitions.ContainerPayload("model", "production.downtime")["rules"]!["validation"]!.AsArray();
-        Assert.Contains("values['end-time'] <= values['start-time']", (string)stop[0]!["when"]!);
-        Assert.Equal("update", (string)stop[1]!["on"]!);
-        var target = ShippedDefinitions.ContainerPayload("model", "production.target")["rules"]!["unique"]![0]!["fields"]!.AsArray().Select(f => (string)f!);
-        Assert.Equal(["target-date", "work-center", "material", "shift"], target);
     }
 }

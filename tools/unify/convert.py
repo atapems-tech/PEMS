@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The containers of the definitions on disk: reads them, unpacks the old documents each holds, and checks them (docs/guidelines/14-four-kinds-structure.md).
 
-    python tools/unify/convert.py --check   # every key held once, known sections, every container of one module, sound menus, no file too large
+    python tools/unify/convert.py --check   # every key held once, known sections, workflows and screens inside too, sound menus, no file too large
     python tools/unify/test_convert.py      # the self-test
 
 The conversion of 14 December 2026 that made the containers is done; its code stands in the history of this file. Standard library only.
@@ -21,6 +21,7 @@ import seed_rows
 import shared_pieces
 import grant_shapes
 import model_sections
+import nested
 import step_shapes
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -290,12 +291,25 @@ def button_problems(path: str, node) -> list[str]:
         + [p for one in node.values() for p in button_problems(path, one)]
 
 
+def apart(files: dict[str, str]) -> tuple[dict[str, str], list[str]]:
+    """The files with each held workflow and screen as a container beside the one that holds it, and the keys two of them hold."""
+    out, twice = {}, []
+    for path, text in files.items():
+        try:
+            held = nested.apart({path: json.loads(text)})
+        except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
+            held = None   # check_containers says what is wrong with it
+        twice += [f"{p}: held by 2 files, one of them {path}" for p in (held or {}) if p in out]
+        out |= {path: text} if held is None else {p: text if p == path and len(held) == 1 else dump(doc) for p, doc in held.items()}
+    return out, twice
+
+
 def check_containers(files: dict[str, str]) -> list[str]:
     """What is wrong with the containers (path relative to the definitions folder -> text): each file is a container of the four kinds at its path, with known
     sections; each
     (kind, key) is held by exactly one container; each menu is well formed; no file is over the size guard."""
-    problems, held = [], defaultdict(list)
-    for path, text in sorted(files.items()):
+    (parts, problems), held = apart(files), defaultdict(list)
+    for path, text in sorted(parts.items()):
         try:
             doc = json.loads(text)
         except json.JSONDecodeError as ex:
@@ -336,9 +350,9 @@ def check_containers(files: dict[str, str]) -> list[str]:
     for (kind, key), paths in sorted(held.items()):
         if len(paths) > 1:
             problems.append(f"{kind} {key}: held by {len(paths)} containers {paths}")
-    problems += contents_problems(files)
+    problems += contents_problems(parts)
     pages = {key for (kind, key) in held if kind == "page"}
-    placed = menus_of(files)
+    placed = menus_of(parts)
     submenus, used = set(), {}
     for path, doc in placed.items():
         if path.startswith("module/"):
@@ -363,7 +377,7 @@ def main(argv=None) -> int:
     ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
     files = read_containers(ROOT)
-    problems = check_containers(files)
+    problems = [f"{p}: a workflow stands in its model and a screen in its module" for p in files if p.startswith(("flow/", "screen/"))] + check_containers(files)
     for p in problems:
         print("PROBLEM " + p)
     print(f"{len(files)} containers checked, {len(problems)} problems")

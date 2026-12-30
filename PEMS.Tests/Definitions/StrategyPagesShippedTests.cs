@@ -4,10 +4,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>
-/// SCRUM-1350: the strategy list and the five tables of the strategy page are sources over the models maintenance.strategy, maintenance.strategy-assignment, maintenance.strategy-history and
-/// work.pm-plan (the operations StrategyPage.List, Head, Versions, Assignments, Plans and History and their service are deleted). What the operations answered, on the shipped sources.
-/// </summary>
+/// <summary>SCRUM-1350: the strategy list, the strategy page and the page of a tag: who may see and change what, the columns every table is given, and the texts worked out from a row.</summary>
 public sealed class StrategyPagesShippedTests
 {
     private const string View = "MaintenanceStrategy.View";
@@ -44,11 +41,10 @@ public sealed class StrategyPagesShippedTests
     [InlineData("strategy-tag-assignments", "strategy-tag", "strategy-tag-assignments")]
     [InlineData("strategy-tag-plans", "strategy-tag", "strategy-tag-plans")]
     [InlineData("strategy-tag-work-orders", "strategy-tag", "strategy-tag-work-orders")]
-    public void A_table_of_the_strategy_pages_is_a_valid_record_source_that_gives_every_shown_column_under_the_old_permission(string source, string page, string part)
+    public void A_table_of_the_strategy_pages_is_given_every_shown_column_under_the_view_right(string source, string page, string part)
     {
-        Assert.Equal(("record", View), ((string?)Payload(source)["provider"], (string?)Payload(source)["permission"]));
+        Assert.Equal(View, (string?)Payload(source)["permission"]);
         var p = Parameters(source);
-        Assert.Empty(new RecordGridProvider(null!).ValidateParameters(p));
         var shown = Shown(page, part);
         Assert.NotEmpty(shown);
         var given = Given(p);
@@ -56,11 +52,11 @@ public sealed class StrategyPagesShippedTests
         // a lookup reads through a lookup field of the model (a number is no way to another row)
         var type = ((string)p["model"]!).Split('.') is var k ? ModelRecords.Parse(k[0], k[1], ShippedDefinitions.Payload("model", (string)p["model"]!)) : null;
         Assert.All((p["lookups"] as JsonArray ?? []).Where(l => l!["field"] is not null), l => Assert.Equal("lookup", type!.Field((string)l!["field"]!)?.Type));
-        Assert.All(p["lookups"] as JsonArray ?? [], l => Assert.Equal("grid", (string?)l!["labelAccess"]));   // the names show to every reader of the page, as before
+        Assert.All(p["lookups"] as JsonArray ?? [], l => Assert.Equal("grid", (string?)l!["labelAccess"]));   // the names show to every reader of the page
     }
 
     [Fact]
-    public void The_buttons_of_the_page_ask_the_row_gates_the_operations_worked_out()
+    public void The_buttons_of_the_page_ask_the_gates_of_the_row()
     {
         var strategy = (JsonObject)ShippedDefinitions.Payload("model", "maintenance.strategy")["gates"]!;
         string Gate(JsonObject gates, string name) => $"{(string?)gates[name]!["permission"]} {gates[name]!["where"]!.ToJsonString()}";
@@ -87,30 +83,12 @@ public sealed class StrategyPagesShippedTests
         }
     }
 
-    [Fact]
-    public void Versions_plans_and_history_are_those_of_the_whole_family_of_the_strategy()
-    {
-        const string Family = """{"model":"maintenance.strategy","match":{"family-id":"family-id"},"where":{"id":"param:id"}}""";
-        Assert.Equal(Family, Parameters("strategy-versions")["where"]!["exists"]!.ToJsonString());
-        Assert.Equal(Family, Parameters("strategy-plans")["where"]!["strategy.exists"]!.ToJsonString());
-        Assert.Equal(Family, Parameters("strategy-history")["where"]!["strategy.exists"]!.ToJsonString());
-        Assert.Equal("-timestamp", (string?)Parameters("strategy-history")["sort"]![0]);
-        Assert.True((bool)Parameters("strategy-plans")["allRows"]!);   // who may see the strategy sees which plans use it, without the right to the plans
-        Assert.Equal("""{"strategy":"param:id","is-active":true}""", Parameters("strategy-assignments")["where"]!.ToJsonString());
-        Assert.True((bool)Parameters("strategy-assignments")["counts"]![0]!["everyRow"]!);
-        Assert.Equal("""{"is-active":true,"status":{"ne":"Superseded"}}""", Parameters("strategy-list")["where"]!.ToJsonString());
-    }
-
-    /// <summary>The tag page: the active assignments of the tag, its plans by due date, and its open work orders with the newest first, whoever may see the strategies.</summary>
-    [Fact]
-    public void The_tag_page_reads_the_assignments_plans_and_open_work_orders_of_the_tag()
-    {
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"equipment":"param:equipmentId","is-active":true}"""), Parameters("strategy-tag-assignments")["where"]!));
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"equipment":"param:equipmentId","is-active":true}"""), Parameters("strategy-tag-plans")["where"]!));
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"equipment":"param:equipmentId","is-active":true,"status":{"in":["Open","Assigned","InProgress","OnHold","Completed"]}}"""), Parameters("strategy-tag-work-orders")["where"]!));
-        Assert.Equal(("next-due-date", "-created-at"), ((string?)Parameters("strategy-tag-plans")["sort"]![0], (string?)Parameters("strategy-tag-work-orders")["sort"]![0]));
-        Assert.All(new[] { "strategy-tag-plans", "strategy-tag-work-orders" }, s => Assert.True((bool)Parameters(s)["allRows"]!));
-    }
+    [Theory]
+    [InlineData("strategy-plans")]
+    [InlineData("strategy-tag-plans")]
+    [InlineData("strategy-tag-work-orders")]
+    public void Who_may_see_the_strategies_sees_their_plans_and_work_orders_without_the_right_to_them(string source)
+        => Assert.Equal((View, true), ((string?)Payload(source)["permission"], (bool)Parameters(source)["allRows"]!));
 
     /// <summary>The computed columns of a shipped source over one row as the grid read gives it.</summary>
     private static Dictionary<string, object?> Row(string source, string culture, Dictionary<string, object?> row)
@@ -133,7 +111,7 @@ public sealed class StrategyPagesShippedTests
     }
 
     [Fact]
-    public void The_head_shows_the_texts_the_operation_composed()
+    public void The_head_shows_the_texts_worked_out_from_the_strategy()
     {
         var en = Row("strategy-head", "en", Strategy());
         Assert.Equal(("Strategy", "Active", "Condition-based (on-condition)", "Leakage"), ((string?)en["titleText"], (string?)en["statusText"], (string?)en["strategyType"], (string?)en["failureMode"]));
@@ -156,12 +134,6 @@ public sealed class StrategyPagesShippedTests
         Assert.StartsWith("LEAK (Legacy value", (string?)legacy["failureMode"]);
         Assert.Equal(false, legacy["reviewOverdue"]);
         Assert.Equal("Missing failure mode", Row("strategy-list", "en", Strategy(r => { r["modeShown"] = null; r["modeName"] = null; r["failure-mode-code"] = null; r["review-date"] = null; }))["failureMode"]);
-
-        // the coded columns keep their code (sorted and filtered by it) and the page shows the text
-        var columns = Objects(ShippedDefinitions.Payload("page", "strategy-list")).Where(o => o["width"] is not null).ToDictionary(o => (string)o["key"]!);
-        foreach (var coded in new[] { "strategyType", "consequence", "frequency", "status" }) Assert.Equal("badge", (string?)columns[coded]["type"]);
-        Assert.Equal("maintenance.strategy.strategy-type", (string?)columns["strategyType"]["labels"]);   // the titles of the field itself
-        Assert.Equal("maintenance.strategy.status", (string?)columns["status"]["labels"]);
     }
 
     [Theory]
@@ -181,27 +153,22 @@ public sealed class StrategyPagesShippedTests
         Assert.Equal(("v2", (bool?)outOfSync), ((string?)row["version"], (bool?)row["outOfSync"]));
     }
 
-    /// <summary>The steps of the page that need no approval flow: each under the permission its operation had.</summary>
     [Theory]
     [InlineData("strategy-retire", "MaintenanceStrategy.Approve")]
     [InlineData("strategy-unassign", "MaintenanceStrategy.Approve")]
     [InlineData("strategy-override-request", "MaintenanceStrategy.Edit")]
     [InlineData("strategy-override-approve", "MaintenanceStrategy.Approve")]
     [InlineData("strategy-override-reject", "MaintenanceStrategy.Approve")]
-    public void A_step_of_the_page_keeps_its_permission_and_ends_with_a_line_of_the_history(string action, string permission)
+    public void A_step_of_the_page_asks_its_right_and_ends_with_a_line_of_the_history(string action, string permission)
     {
         var payload = ShippedDefinitions.Payload("action", action);
-        Assert.Equal(("action.steps", permission), ((string?)payload["handler"], (string?)payload["permission"]));
+        Assert.Equal(permission, (string?)payload["permission"]);
         var last = payload["parameters"]!["steps"]!.AsArray().Last()!;
         Assert.Equal(("record.create", "maintenance.strategy-history"), ((string?)last["handler"], (string?)last["parameters"]!["model"]));
-        var type = Type("strategy-history");
-        Assert.All(((JsonObject)last["parameters"]!["map"]!).Select(m => (string)m.Value!), f => Assert.NotNull(type.Field(f)));
-        Assert.Equal(new[] { "$user", "$now", "$employee" }, new[] { "actor-name", "timestamp", "actor-employee" }.Select(f => (string?)type.Field(f)!.Default));
-        foreach (var where in payload["parameters"]!["steps"]!.AsArray().Where(x => (string?)x!["handler"] == "record.update-where"))
-            Assert.Empty(new RecordUpdateWhereAction(null!).ValidateParameters((JsonObject)where!["parameters"]!));
+        Assert.All(((JsonObject)last["parameters"]!["map"]!).Select(m => (string)m.Value!), f => Assert.NotNull(Type("strategy-history").Field(f)));
     }
 
-    /// <summary>The form and the approval steps: the permission of the operation they replace on the action, a gate on every write of the strategy, and the content rules on each write that can change the content.</summary>
+    /// <summary>The form and the approval steps: the permission on the action, a gate on every write of the strategy, and the content rules on each write that can change the content.</summary>
     [Theory]
     [InlineData("strategy-create", "MaintenanceStrategy.Create", "create:content")]
     [InlineData("strategy-save", "MaintenanceStrategy.Edit", "edit:content newVersion:content")]

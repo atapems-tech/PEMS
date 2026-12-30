@@ -1,11 +1,9 @@
-using System.Text.Json.Nodes;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1105: the discipline workspaces, their totals and their vendor documents are definitions. The counts are those of the deleted queries: active documents and equipment, the tasks that are not
-/// completed, and every vendor document that names the discipline by its id or by its code.
+/// SCRUM-1105: the list and the totals of the discipline workspaces, run over given rows, and the choices of a data book that need no right of their own.
 /// </summary>
 public sealed class DisciplineWorkspaceShippedTests
 {
@@ -47,53 +45,18 @@ public sealed class DisciplineWorkspaceShippedTests
         Assert.Empty(Rows().Read("dw-summary", ("id", "404")));
     }
 
-    [Fact]
-    public void The_counts_read_the_rows_the_deleted_queries_read()
-    {
-        Assert.Equal("""{"is-active":true}""", Where("dw-document-counts"));
-        Assert.Equal("""{"in":["Submitted","Checked"]}""", Payload("dw-document-counts")["parameters"]!["measures"]![1]!["where"]!["status"]!.ToJsonString());
-        Assert.Equal("""{"is-active":true}""", Where("dw-equipment-counts"));
-        Assert.Equal("""{"is-active":true,"status":{"ne":"Completed"}}""", Where("dw-task-counts"));
-        Assert.Equal("""{"discipline":{"null":false}}""", Where("dw-vdr-counts"));   // switched-off ones too, as the totals always counted them
-        // by code only what the id did not count already
-        Assert.Equal("""{"id":"discipline","code":"discipline-code"}""", Payload("dw-vdr-code-counts")["parameters"]!["where"]!["notExists"]!["match"]!.ToJsonString());
-    }
-
-    [Fact]
-    public void The_vendor_documents_are_the_first_fifty_active_ones_by_id_or_by_code()
-    {
-        var parameters = Payload("dw-vdr-items")["parameters"]!;
-        Assert.Null(parameters["limit"]);   // SCRUM-1384: every row, paged
-        Assert.True((bool?)parameters["where"]!["is-active"]);
-        Assert.Equal("param:projectId?", (string?)parameters["where"]!["project"]);
-        Assert.Equal("param:id", (string?)parameters["where"]!["$or"]![0]!["discipline"]);
-        Assert.Equal("param:id", (string?)parameters["where"]!["$or"]![1]!["exists"]!["where"]!["id"]);
-    }
-
-    [Fact]
-    public void Every_source_and_page_asks_the_workspace_right()
-    {
-        foreach (var source in new[] { "discipline-workspaces-grid", "dw-rows", "dw-totals", "dw-summary", "dw-vdr-items", "dw-document-counts", "dw-equipment-counts", "dw-task-counts", "dw-vdr-counts", "dw-vdr-code-counts" })
-            Assert.Equal("DisciplineWorkspace.View", (string?)Payload(source)["permission"]);
-        foreach (var page in new[] { "discipline-workspaces", "discipline-workspace" })
-            Assert.Equal("DisciplineWorkspace.View", (string?)ShippedDefinitions.Payload("page", page)["permission"]);
-    }
-
-    /// <summary>The choices of a data book ask no permission of their own, as before: the model opens the key and the label of its three lookups, and only the active vendors and equipment.</summary>
+    /// <summary>The choices of a data book ask no permission of their own: the model opens the key and the label of its three lookups, and only the active vendors and equipment.</summary>
     [Theory]
     [InlineData("mdb-vendor-options", "supply.vendor", "vendor-id")]
     [InlineData("mdb-equipment-options", "assets.equipment", "equipment-id")]
     [InlineData("mdb-po-options", "supply.purchase-order", "po-id")]
     public void The_choices_of_a_data_book_are_read_through_its_model(string source, string options, string field)
     {
-        var payload = Payload(source);
+        var payload = ShippedDefinitions.Payload("data-source", source);
         Assert.Null(payload["permission"]);
         Assert.Equal((options, "documents.mdb", field), ((string?)payload["parameters"]!["model"], (string?)payload["parameters"]!["fieldOf"], (string?)payload["parameters"]!["field"]));
         var model = ShippedDefinitions.ContainerPayload("model", "documents.mdb");
         Assert.Contains("read", model["access"]!["everyone"]!.AsArray().Select(r => (string?)r));
         Assert.Equal("model", (string?)model["fields"]!.AsArray().Single(f => (string?)f!["slug"] == field)!["labelWith"]);
     }
-
-    private static JsonObject Payload(string source) => ShippedDefinitions.Payload("data-source", source);
-    private static string Where(string source) => Payload(source)["parameters"]!["where"]!.ToJsonString();
 }

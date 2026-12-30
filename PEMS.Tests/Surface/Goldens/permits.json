@@ -1003,11 +1003,22 @@
       "kind": "page",
       "layout": "detail-page",
       "partOrder": [
+        "btn-new-permit",
         "filters",
         "new",
         "permits"
       ],
       "parts": {
+        "btn-new-permit": {
+          "component": "button",
+          "label": {
+            "en": "New permit",
+            "fa": "مجوز جدید"
+          },
+          "links": {
+            "href": "/f/permit-create"
+          }
+        },
         "filters": {
           "component": "page-filters",
           "fieldOrder": [
@@ -1041,7 +1052,7 @@
         "new": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/permit-create",
+            "blocks[0].href": "/p/permits",
             "blocks[1].href": "/p/permits?pendingMyApproval=true"
           }
         },
@@ -1059,40 +1070,9 @@
             "issuer",
             "receiver",
             "validFrom",
-            "validTo",
-            "_actions"
+            "validTo"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/permit-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "currentStage": {
               "actions": [],
               "filterable": true,
@@ -1108,7 +1088,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 150
+              "width": 120
             },
             "equipment": {
               "actions": [],
@@ -1125,7 +1105,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 130
+              "width": 120
             },
             "issuer": {
               "actions": [],
@@ -1142,7 +1122,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 150
+              "width": 130
             },
             "permitNumber": {
               "actions": [],
@@ -1153,13 +1133,14 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/permit-details?id={id}",
               "inlineActions": 1,
               "key": "permitNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 140
+              "width": 145
             },
             "permitTypeText": {
               "actions": [],
@@ -1175,8 +1156,17 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 130
+              "toneField": "permitType",
+              "tones": {
+                "ConfinedSpace": "warning",
+                "Electrical": "warning",
+                "Excavation": "info",
+                "General": "neutral",
+                "HotWork": "danger",
+                "WorkingAtHeight": "warning"
+              },
+              "type": "badge",
+              "width": 120
             },
             "priorityText": {
               "actions": [],
@@ -1192,8 +1182,15 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 90
+              "toneField": "priority",
+              "tones": {
+                "Critical": "danger",
+                "High": "warning",
+                "Low": "neutral",
+                "Medium": "info"
+              },
+              "type": "badge",
+              "width": 95
             },
             "receiver": {
               "actions": [],
@@ -1210,7 +1207,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 150
+              "width": 130
             },
             "statusText": {
               "actions": [],
@@ -1258,7 +1255,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 280
+              "width": 200
             },
             "validFrom": {
               "actions": [],
@@ -1275,7 +1272,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "date",
-              "width": 130
+              "width": 105
             },
             "validTo": {
               "actions": [],
@@ -1292,7 +1289,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "date",
-              "width": 130
+              "width": 105
             },
             "waitingSince": {
               "actions": [],
@@ -1309,7 +1306,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "datetime",
-              "width": 170
+              "width": 145
             },
             "workOrder": {
               "actions": [],
@@ -1326,7 +1323,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 130
+              "width": 115
             }
           },
           "component": "data-grid",
@@ -11789,11 +11786,10 @@
       },
       "shows": {
         "/p/permits": {
+          "btn-new-permit": true,
           "filters": true,
           "new": true,
-          "permits": {
-            "open": true
-          }
+          "permits": true
         },
         "/p/permits.competency-requirement": {
           "grid": {
@@ -12101,11 +12097,10 @@
       },
       "shows": {
         "/p/permits": {
+          "btn-new-permit": true,
           "filters": true,
           "new": true,
-          "permits": {
-            "open": true
-          }
+          "permits": true
         },
         "/p/permits.competency-requirement": {
           "grid": {
@@ -19963,11 +19958,10 @@
       },
       "shows": {
         "/p/permits": {
+          "btn-new-permit": true,
           "filters": true,
           "new": true,
-          "permits": {
-            "open": true
-          }
+          "permits": true
         },
         "/p/permits.competency-requirement": {
           "grid": {
@@ -23899,11 +23893,10 @@
       },
       "shows": {
         "/p/permits": {
+          "btn-new-permit": true,
           "filters": true,
           "new": true,
-          "permits": {
-            "open": true
-          }
+          "permits": true
         },
         "/p/permits.competency-requirement": {
           "grid": {
@@ -31157,11 +31150,10 @@
       },
       "shows": {
         "/p/permits": {
+          "btn-new-permit": true,
           "filters": true,
           "new": true,
-          "permits": {
-            "open": true
-          }
+          "permits": true
         },
         "/p/permits.competency-requirement": {
           "grid": {
@@ -31469,11 +31461,10 @@
       },
       "shows": {
         "/p/permits": {
+          "btn-new-permit": true,
           "filters": true,
           "new": true,
-          "permits": {
-            "open": true
-          }
+          "permits": true
         },
         "/p/permits.competency-requirement": {
           "grid": {

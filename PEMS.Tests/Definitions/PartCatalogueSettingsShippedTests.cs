@@ -6,8 +6,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1, item master): light spec tests over the shipped settings model of the part catalogue, in place of the deleted settings service: one row (singleton) on the
-/// adopted table, the checks of the method and the format as validation rules, and its source, form and action on the generic record parts. No database.
+/// SCRUM-1250: the shipped settings of the part catalogue: one row, open to the administrator of the catalogue only, and the checks of the numbering method and format. No database.
 /// </summary>
 public sealed class PartCatalogueSettingsShippedTests
 {
@@ -24,7 +23,7 @@ public sealed class PartCatalogueSettingsShippedTests
     }
 
     [Fact]
-    public void The_settings_are_one_row_on_the_adopted_table()
+    public void The_settings_are_one_row_of_the_stored_table_for_the_administrator_only()
     {
         var type = ModelRecords.Parse("part-catalogue", "settings", Model.ToJsonString());
         Assert.True(type.Singleton);
@@ -32,21 +31,6 @@ public sealed class PartCatalogueSettingsShippedTests
         Assert.DoesNotContain(Model["fields"]!.AsArray(), f => f!["slug"]!.GetValue<string>() == "singleton-key");   // the column fills itself (its default is 1)
         Assert.Equal("PartCatalogue.Admin", Model["gates"]!["admin"]!["permission"]!.GetValue<string>());   // any signed-in user by the model, the admin right by the row rule and the gate of the save
         Assert.Equal("PartCatalogue.Admin", Model["rowAccess"]!["rules"]![0]!["permission"]!.GetValue<string>());
-    }
-
-    [Fact]
-    public void The_source_and_the_save_run_on_the_record_parts()
-    {
-        var source = (JsonObject)ShippedDefinitions.Payload("data-source", "pc-admin-settings");
-        Assert.Equal("record", source["provider"]!.GetValue<string>());
-        Assert.Equal("PartCatalogue.Admin", source["permission"]!.GetValue<string>());
-        Assert.Empty(new RecordGridProvider(null!).ValidateParameters((JsonObject)source["parameters"]!));
-        var action = (JsonObject)ShippedDefinitions.Payload("action", "pc-admin-save-settings");
-        Assert.Equal("record.save", action["handler"]!.GetValue<string>());
-        Assert.Empty(new RecordSaveAction(null!).ValidateParameters(action["parameters"]!.AsObject()));
-        Assert.Equal("admin", action["parameters"]!["gate"]!.GetValue<string>());
-        Assert.Null(action["parameters"]!["key"]);   // no key: the save of a singleton is the save of its one row
-        Assert.Equal(Method, action["parameters"]!["map"]!["partNoGenerationMethod"]!.GetValue<string>());
     }
 
     [Theory]

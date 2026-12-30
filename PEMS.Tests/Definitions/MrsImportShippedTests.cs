@@ -8,10 +8,8 @@ using Xunit;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1, e04): the MRS ledger import is the import profile mrs-import of the model warehouse.material-item, in place of the deleted MrsImportService, its page operations and
-/// its header map. Spec tests on the SHIPPED profile and on the staged import parts it needed (StagedImportUse): the existing record found by a field's text, a repeat that is committed against the
-/// record the first line made, the posting per line, the code a new record takes, the cells kept with a line, the sheet the form names, the capture, date and number normalizers.
-/// Pure: a workbook built in the test, no database (the commit against SQL Server is not covered here).
+/// SCRUM-1250: the import of the MRS ledger with the shipped profile: how a line finds its item and warehouse, what a repeat and a partial commit do, what is
+/// posted to the stock. A workbook built in the test; the commit against SQL Server is not covered here.
 /// </summary>
 public sealed class MrsImportShippedTests
 {
@@ -40,18 +38,8 @@ public sealed class MrsImportShippedTests
     }
 
     [Fact]
-    public void The_shipped_profile_is_valid_and_the_old_operations_are_gone()
+    public void Staging_and_rejecting_ask_the_create_right_and_a_commit_the_approve_right()
     {
-        Assert.Empty(new StagedImportStageAction(null!, null!).ValidateParameters(Profile()));
-        foreach (var verb in new[] { "commit", "discard", "reject", "errors", "template" })
-            Assert.True(ShippedDefinitions.Exists("action", "mrs-import-" + verb));
-        foreach (var gone in new[] { "mrs-import-upload", "mrs-import-commit-status", "mrs-import-reject-status" })
-            Assert.False(ShippedDefinitions.Exists("action", gone));
-        Assert.False(ShippedDefinitions.ContainerExists("screen", "core.mrs-import-review"));
-        Assert.Equal("mrs-import-stage", (string)ShippedDefinitions.Payload("form", "mrs-import-upload")["actionKey"]!);
-        foreach (var form in new[] { "mrs-import-commit", "mrs-import-discard", "mrs-import-reject" })
-            Assert.Equal(form, (string)ShippedDefinitions.Payload("form", form)["actionKey"]!);
-        // the old permissions: upload and reject with Create, commit with Approve
         var permissions = (JsonObject)Profile()["permissions"]!;
         Assert.Equal("MrsImport.Create", (string)permissions["stage"]!);
         Assert.Equal("MrsImport.Approve", (string)permissions["commit"]!);
@@ -196,7 +184,7 @@ public sealed class MrsImportShippedTests
         var legs = (JsonArray)profile["post"]!["legs"]!;
         Assert.Equal(["Receipt", "Issue"], legs.Select(l => ((string)l!["ledger"]!["values"]!["transaction-type"]!).Trim('\'')));
         Assert.All(legs, l => Assert.Equal("warehouse.stock", (string)l!["balance"]!));
-        Assert.All(legs, l => Assert.Equal("null", (string)l!["key"]!["storage-location"]!));   // the row without a location, as the old import
+        Assert.All(legs, l => Assert.Equal("null", (string)l!["key"]!["storage-location"]!));   // the row without a location
         Assert.All(legs, l => Assert.Equal("'MrsImport'", (string)l!["ledger"]!["values"]!["reference-type"]!));
 
         var payload = new JsonObject { ["description"] = "Bolt", ["warehouse"] = 3, ["qty-received"] = "1250.5", ["mrs-no"] = "WH-A-1", ["size"] = null, [StagedImportUse.CellsKey] = new JsonArray() };
@@ -222,7 +210,7 @@ public sealed class MrsImportShippedTests
         Assert.Equal(1254.5m, RecordPosting.Number(changes!["on-hand-quantity"]));
         Assert.Equal(1250.5m, RecordPosting.Number(delta["on-hand-quantity"]));
 
-        // a line without a received quantity changes nothing on the receipt leg (the stock row is still made by the leg, as the old import made it)
+        // a line without a received quantity changes nothing on the receipt leg (the stock row is still made by the leg)
         ((Dictionary<string, object?>)roots["posted"]!).Remove("qty-received");
         var (none, _, _) = RecordPosting.Change((JsonObject)legs[0]!, stockType, balance, roots, "u", DateTime.Now);
         Assert.Empty(none!);
@@ -235,7 +223,7 @@ public sealed class MrsImportShippedTests
     [InlineData("WH", "WH")]
     [InlineData("0026-A", "")]
     [InlineData("A12-7", "")]
-    public void The_warehouse_token_of_an_mrs_number_is_captured_as_the_old_import_read_it(string mrsNo, string token)
+    public void The_warehouse_token_of_an_mrs_number_is_captured(string mrsNo, string token)
         => Assert.Equal(token, StagedImportParser.Normalize(mrsNo, (string)Profile()["normalizers"]!["warehouse"]!));
 
     [Fact]

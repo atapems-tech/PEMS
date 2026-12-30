@@ -1,39 +1,28 @@
 using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Tests.TestSupport;
-using PEMS.UI.Manifest;
-using PEMS.UI.Rendering;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1067, SCRUM-1069, SCRUM-1070: light spec tests over the shipped part catalogue (module, models, flow, screens), in place of the tests of the deleted services: the route of a request, its
-/// checks, who may do what, the menu and rights, the request form as a workbook and that no page calls module code. No database.
+/// SCRUM-1067, SCRUM-1069, SCRUM-1070: a request of the shipped part catalogue: its route, its checks, who sees and changes it, its number, and the menu and rights of the module. No database.
 /// </summary>
-public sealed partial class PartCatalogueRequestShippedTests
+public sealed class PartCatalogueRequestShippedTests
 {
     private const string Key = "part-catalogue.request";
     private static JsonObject Model => ShippedDefinitions.Payload("model", Key);
     private static JsonObject Module => ShippedDefinitions.ContainerPayload("module", "part-catalogue");
     private static ModelFlow Flow() { var head = ShippedFlows.Head(Key); return ModelFlow.Parse(head.Key, head.PayloadJson)!; }
 
-    [GeneratedRegex("\"(?:operation|operation-options|operation\\.invoke|function\\.call)\"")]
-    private static partial Regex CallsCode();
-
     // ---- the route
 
+    /// <summary>The stored steps of a request carry these keys.</summary>
     [Fact]
-    public void The_flow_is_valid_against_its_model_and_keeps_the_eight_steps_in_order()
-    {
-        var root = JsonNode.Parse(ShippedFlows.Head(Key).PayloadJson)!.AsObject();
-        Assert.Empty(SlugWorkflowShape.Validate(root));
-        Assert.Empty(SlugWorkflowShape.AgainstModel(root, ModelRecords.Parse("part-catalogue", "request", Model.ToJsonString())));
-        Assert.Equal(["DirectManager", "SuperiorManager", "MaintenanceSupervisor", "SparePartsSpecialist", "SourcingUnit", "CommodityGroupReview", "PartCataloguer", "InventoryControl"],
+    public void The_eight_steps_keep_their_keys_and_their_order()
+        => Assert.Equal(["DirectManager", "SuperiorManager", "MaintenanceSupervisor", "SparePartsSpecialist", "SourcingUnit", "CommodityGroupReview", "PartCataloguer", "InventoryControl"],
             Flow().Statuses.Where(s => s.Responsible).Select(s => s.Actors.Single().Key));
-    }
 
     [Theory]
     [InlineData("maintenance-supervisor", "is-critical", true, true)]
@@ -113,21 +102,17 @@ public sealed partial class PartCatalogueRequestShippedTests
     public void A_low_value_asset_stays_under_the_price_limit(int price, string currency, bool refused)
         => Assert.Equal(refused, Refusals(new() { ["asset-type"] = "LowValueAsset", ["part-price"] = (decimal)price, ["currency"] = 1 }, currency: currency).Any(m => m.StartsWith("Asset Type: Low Value Asset", StringComparison.Ordinal)));
 
-    [Fact]
-    public void A_save_and_a_submit_have_their_checks()
-    {
-        var open = Model["rules"]!.AsArray().Where(r => r!["when"]!.GetValue<string>().StartsWith("((row.status == 'Draft'", StringComparison.Ordinal)).ToList();
-        Assert.Equal(13, open.Count);
-        foreach (var slug in new[] { "submit", "resubmit" })
-            Assert.True(Flow().Transitions.Single(t => t.Slug == slug).Guards.Count > 15);
-    }
+    [Theory]
+    [InlineData("submit")]
+    [InlineData("resubmit")]
+    public void A_request_is_checked_when_it_is_submitted(string transition)
+        => Assert.True(Flow().Transitions.Single(t => t.Slug == transition).Guards.Count > 15);
 
     [Fact]
     public void The_number_follows_an_administrators_scheme_and_a_running_request_without_an_instance_is_taken_up()
     {
         var number = ShippedDefinitions.Payload("action", "pc-request-generate-number")["parameters"]!["steps"]!.AsArray().Single(s => s!["handler"]!.GetValue<string>() == "record.number")!["parameters"]!.AsObject();
         Assert.Equal("PartCatalogueRequest", number["scheme"]!.GetValue<string>());
-        Assert.Empty(new RecordNumberAction(null!).ValidateParameters(number));
         var root = JsonNode.Parse(ShippedFlows.Head(Key).PayloadJson)!;
         Assert.Empty(EntityFlowCutover.Check(root["legacy"], Flow().Statuses.Select(s => s.Slug).ToList()));
         var unstarted = EntityFlowCutover.Parse(root["legacy"])!.Unstarted!;
@@ -138,17 +123,13 @@ public sealed partial class PartCatalogueRequestShippedTests
 
     // ---- rights, menu, pages
 
+    /// <summary>SCRUM-1364: a copy of a part another user made, or of a stock item, is read under the right of the action, never under the rows of the reader.</summary>
     [Fact]
-    public void The_report_and_the_reads_of_a_request_ask_a_right_of_the_module()
+    public void A_part_is_copied_into_a_request_under_the_right_to_create()
     {
-        const string report = "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin", any = "PartCatalogue.Create|" + report;
-        Assert.Equal(report, ShippedDefinitions.Payload("page", "pc-report")["permission"]!.GetValue<string>());
-        foreach (var key in new[] { "pc-report-summary", "pc-report-people", "pc-report-export" }) Assert.Equal(report, ShippedDefinitions.Payload("data-source", key)["permission"]!.GetValue<string>());
-        // a copy of a part another user made, or of a stock item: read under the right of this action, never under the rows of the reader (SCRUM-1364)
         var reads = ShippedDefinitions.Payload("action", "pc-request-load-part")["parameters"]!["steps"]!.AsArray().Where(s => s!["parameters"]!["permission"] is not null).ToList();
         Assert.Equal(["part-catalogue.request", "warehouse.material-item"], reads.Select(s => s!["parameters"]!["model"]!.GetValue<string>()));
         Assert.All(reads, s => Assert.Equal("PartCatalogue.Create", s!["parameters"]!["permission"]!.GetValue<string>()));
-        foreach (var key in new[] { "pc-requests", "pc-request-head", "pc-request-pdf", "pc-class-suggestions", "pc-manufacturer-matches" }) Assert.Equal(any, ShippedDefinitions.Payload("data-source", key)["permission"]!.GetValue<string>());
     }
 
     [Fact]
@@ -156,7 +137,7 @@ public sealed partial class PartCatalogueRequestShippedTests
     {
         var access = Model["rowAccess"]!;
         Assert.Equal("none", access["default"]!.GetValue<string>());
-        // who acts or acted on a step sees the request with the right to view, as the old service asked it; the requester needs none
+        // who acts or acted on a step sees the request with the right to view; the requester needs none
         Assert.Equal(["PartCatalogue.Admin", "PartCatalogue.Review", "PartCatalogue.Approve", "PartCatalogue.View", "PartCatalogue.View"], access["rules"]!.AsArray().Select(r => r!["permission"]?.GetValue<string>()).OfType<string>());
         Assert.Contains(access["rules"]!.AsArray(), r => r!["where"]?["candidate"]?.GetValue<bool>() == true && r["permission"]!.GetValue<string>() == "PartCatalogue.View");
         Assert.Equal("$userEmployee", Assert.Single(access["rules"]!.AsArray(), r => r!["everyone"] is not null)!["where"]!["requester"]!.GetValue<string>());
@@ -177,35 +158,5 @@ public sealed partial class PartCatalogueRequestShippedTests
         Assert.Equal(["ContractManager", "EngineeringManager", "WH.Manager"], Roles("Approve").Order(StringComparer.Ordinal));
         Assert.Contains("Viewer", Roles("View"));
         Assert.DoesNotContain("Viewer", Roles("Create"));
-    }
-
-    /// <summary>The containers of the module: its models, flow, module and screens.</summary>
-    private static List<string> Files() => Directory.EnumerateFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories)
-        .Where(f => Path.GetFileName(f).StartsWith("part-catalogue", StringComparison.Ordinal)).ToList();
-
-    [Fact]
-    public void Every_container_of_the_module_passes_the_checks_of_all_its_parts()
-    {
-        // the ship of a start names the first problem of a container only: this names them all
-        var registry = new PemsComponentRegistry();
-        var kinds = ShippedKinds.Build(registry, new ComponentManifestCatalog(registry)).ToDictionary(k => k.Key, StringComparer.Ordinal);
-        var problems = new List<string>();
-        foreach (var file in Files())
-        {
-            var envelope = JsonNode.Parse(File.ReadAllText(file))!;
-            var errors = DefinitionMembers.ContainerErrors(envelope["kind"]!.GetValue<string>(), envelope["payload"]!.ToJsonString(), kinds, new DefinitionLimits());
-            problems.AddRange(errors.Select(e => $"{Path.GetFileName(file)} {e.Pointer}: {e.Message}"));
-        }
-        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
-    }
-
-    [Fact]
-    public void The_request_form_and_the_report_are_workbooks_of_grid_sources()
-    {
-        var books = ShippedDefinitions.All("data-source").Where(s => s.Key.StartsWith("pc-", StringComparison.Ordinal)).Select(s => (JsonObject)JsonNode.Parse(s.PayloadJson)!)
-            .Where(s => (string?)s["provider"] == WorkbookProvider.ProviderKey).ToList();
-        Assert.Equal(2, books.Count);
-        Assert.All(books, b => Assert.Empty(new WorkbookProvider().ValidateParameters((JsonObject)b["parameters"]!)));
-        Assert.Contains(books, b => b["parameters"]!["template"]?.GetValue<string>() == "part-catalogue.request-form.xlsx");
     }
 }

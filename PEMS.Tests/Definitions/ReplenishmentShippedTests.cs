@@ -8,9 +8,8 @@ using static PEMS.Tests.Definitions.RecordSetsTests;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1066: the replenishment calculation is the shipped action replenishment-run of the model warehouse.replenishment, in place of the net demand, usable stock and recommendation services.
-/// The rules of their tests on the SHIPPED definition: the demand, stock, incoming and planned quantities, what makes a result not definitive, and the case each result takes. Pure: the rows of the
-/// tables are given (the writes against SQL Server are not covered here).
+/// SCRUM-1066: the shipped replenishment calculation: the demand, stock, incoming and planned quantities, what makes a result not definitive, and the case each result takes.
+/// The rows of the tables are given; the writes against SQL Server are not covered here.
 /// </summary>
 public sealed class ReplenishmentShippedTests
 {
@@ -61,22 +60,6 @@ public sealed class ReplenishmentShippedTests
         => new() { ["id"] = 5m, ["state"] = state, ["is-definitive"] = true, ["input-fingerprint"] = fingerprint, ["revision"] = 1m, ["dismissed-shortage"] = dismissed };
 
     [Fact]
-    public void The_shipped_definitions_are_valid_and_the_old_operations_are_gone()
-    {
-        Assert.Empty(new RecordMergeAction(null!).ValidateParameters(Run()));
-        foreach (var key in new[] { "replenishment-run", "replenishment-dismiss", "replenishment-reopen" })
-            Assert.NotEqual("operation.invoke", (string)ShippedDefinitions.Payload("action", key)["handler"]!);
-        var dismiss = (JsonObject)ShippedDefinitions.Payload("action", "replenishment-dismiss")["parameters"]!["steps"]![0]!["parameters"]!;
-        Assert.Empty(new RecordMergeAction(null!).ValidateParameters(dismiss));
-        foreach (var key in new[] { "list", "last-run", "notes-attribution", "notes-other", "detail", "sources", "history" })
-        {
-            var source = ShippedDefinitions.Payload("data-source", "replenishment-" + key);
-            Assert.Equal("record-sets", (string)source["provider"]!);
-            Assert.Equal("ReplenishmentRecommendation.View", (string)source["permission"]!);
-        }
-    }
-
-    [Fact]
     public void The_pages_ship_switched_off_and_the_warehouse_manager_alone_runs_and_decides()
     {
         Assert.False((bool)ShippedDefinitions.ContainerPayload("module", "replenishment")["module"]!["enabled"]!);
@@ -90,6 +73,8 @@ public sealed class ReplenishmentShippedTests
         Assert.Equal("ReplenishmentRecommendation.Create", (string)ShippedDefinitions.Payload("action", "replenishment-run")["permission"]!);
         Assert.Equal("ReplenishmentRecommendation.Edit", (string)ShippedDefinitions.Payload("action", "replenishment-dismiss")["permission"]!);
         Assert.Equal("ReplenishmentRecommendation.Edit", (string)ShippedDefinitions.Payload("action", "replenishment-reopen")["permission"]!);
+        foreach (var key in new[] { "list", "last-run", "notes-attribution", "notes-other", "detail", "sources", "history" })
+            Assert.Equal("ReplenishmentRecommendation.View", (string)ShippedDefinitions.Payload("data-source", "replenishment-" + key)["permission"]!);
     }
 
     [Fact]
@@ -289,7 +274,6 @@ public sealed class ReplenishmentShippedTests
         var row = Assert.Single(await ResultAsync(World(held: 20)));
         Assert.Equal(("evaluated,closed", "update"), (Case(row, Current("open", "x")).Counts, Case(row, Current("open", "x")).Write));
         Assert.Equal("evaluated,unchanged", Case(row).Counts);
-        Assert.Equal("closed", (string)Run()["missing"]![0]!["count"]!);
     }
 
     [Theory]

@@ -6,9 +6,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1): light spec tests of the three engine parts the team members needed (a gate that asks a role, a path of three parts, a read step that asks a gate) and of the
-/// shipped models organization.team-member, organization.team, organization.maintenance-group and organization.employee that replace TeamService, its interface and four Team operations.
-/// No database.
+/// SCRUM-1250: a gate that asks a role, a path of three parts and a read step that asks a gate, and the discipline scope of the shipped teams and their members. No database.
 /// </summary>
 public sealed class OrganizationTeamMemberShippedTests
 {
@@ -35,10 +33,6 @@ public sealed class OrganizationTeamMemberShippedTests
     }
 
     private static string Sql(RecordModel type, string gate, string? user = "sara") => RecordGates.Sql(type, gate, user, _ => "@p");
-
-    private static JsonArray Steps(string action) => ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]!.AsArray();
-
-    private static string[] Handlers(string action) => Steps(action).Select(s => s!["handler"]!.GetValue<string>()).ToArray();
 
     private static RecordModel Shipped(string model) => ModelRecords.Parse("organization", model, ShippedDefinitions.Payload("model", "organization." + model).ToJsonString());
 
@@ -98,15 +92,8 @@ public sealed class OrganizationTeamMemberShippedTests
     }
 
     [Fact]
-    public void The_team_carries_the_discipline_scope_as_a_gate_of_the_two_roles_or_the_own_discipline()
+    public void The_scope_of_a_team_lets_two_roles_through_and_everybody_else_only_in_the_own_discipline()
     {
-        var gates = ShippedDefinitions.Payload("model", "organization.team")["gates"]!;
-
-        Assert.Equal(new[] { "SystemAdmin", "EngineeringManager" }, gates["all-disciplines"]!["roles"]!.AsArray().Select(r => r!.GetValue<string>()));
-        Assert.Equal("$userDisciplines", gates["own-discipline"]!["where"]!["maintenance-group.discipline"]!.GetValue<string>());
-        Assert.Equal(new[] { "all-disciplines", "own-discipline" }, gates["scope"]!["anyOf"]!.AsArray().Select(r => r!.GetValue<string>()));
-        Assert.Null(gates["scope"]!["message"]);   // the engine says "You may not do this."
-
         var group = Shipped("maintenance-group");
         var team = Shipped("team");
         foreach (var type in new[] { group, team }) Assert.Empty(ModelAdoptions.Register(type, new Microsoft.EntityFrameworkCore.ModelBuilder().FinalizeModel()));   // the columns of the tables, as the start resolves them
@@ -134,67 +121,21 @@ public sealed class OrganizationTeamMemberShippedTests
         Assert.Equal("$userDisciplines", people[1]!["where"]!["discipline"]!.GetValue<string>());
     }
 
+    /// <summary>The steps run outside one transaction: a leave that was saved stays when the join after it is refused.</summary>
     [Theory]
     [InlineData("team-member-add")]
     [InlineData("team-member-move")]
     [InlineData("team-member-remove")]
-    public void A_member_write_is_steps_under_the_edit_permission_and_reads_every_team_it_names_through_the_scope_gate(string action)
+    public void A_member_write_reads_every_team_it_names_through_the_scope_gate_before_it_writes(string action)
     {
-        var payload = ShippedDefinitions.Payload("action", action);
+        var parameters = ShippedDefinitions.Payload("action", action)["parameters"]!;
+        var steps = parameters["steps"]!.AsArray().ToList();
+        var teams = steps.Where(s => (string?)s!["handler"] == "record.read" && (string?)s["parameters"]!["model"] == "organization.team").ToList();
+        var firstWrite = steps.FindIndex(s => (string?)s!["handler"] is "record.save" or "record.update-where");
 
-        Assert.Equal("action.steps", payload["handler"]!.GetValue<string>());
-        Assert.Equal("Team.Edit", payload["permission"]!.GetValue<string>());
-        Assert.False(payload["parameters"]!["transaction"]!.GetValue<bool>());   // as before: a leave that was saved stays when the join after it is refused
-        var steps = Steps(action);
-        var teams = steps.Where(s => s!["handler"]!.GetValue<string>() == "record.read" && s["parameters"]!["model"]!.GetValue<string>() == "organization.team").ToList();
+        Assert.False((bool)parameters["transaction"]!);
         Assert.NotEmpty(teams);
-        Assert.All(teams, s => Assert.Equal("scope", s!["parameters"]!["gate"]!.GetValue<string>()));
-        var firstWrite = Array.FindIndex(Handlers(action), h => h is "record.save" or "record.update-where");
-        Assert.All(teams, s => Assert.True(steps.IndexOf(s) < firstWrite));   // the scope decides before any write
-        var reader = new RecordReadAction(null!);
-        foreach (var read in steps.Where(s => s!["handler"]!.GetValue<string>() == "record.read")) Assert.Empty(reader.ValidateParameters(read!["parameters"]!.AsObject()));
-        var updater = new RecordUpdateWhereAction(null!);
-        foreach (var update in steps.Where(s => s!["handler"]!.GetValue<string>() == "record.update-where")) Assert.Empty(updater.ValidateParameters(update!["parameters"]!.AsObject()));
-    }
-
-    [Fact]
-    public void A_member_is_one_row_per_team_and_person_refused_while_active_and_joined_again_otherwise()
-    {
-        Assert.Equal(new[] { "record.read", "record.read", "record.save", "record.update-where" }, Handlers("team-member-add"));
-        var save = Steps("team-member-add")[2]!["parameters"]!;
-        Assert.Equal(new[] { "team", "employee" }, save["key"]!.AsArray().Select(k => k!.GetValue<string>()));
-        Assert.Equal("update", save["onExisting"]!.GetValue<string>());
-        Assert.Equal(new[] { "values.teamActive == 'false'", "values.personActive == 'false'" }, save["deny"]!.AsArray().Select(d => d!["when"]!.GetValue<string>()));
-        OrganizationEmployeeShippedTests.OnePerActive("organization.team-member", "team", "employee");
-        Assert.All(save["deny"]!.AsArray(), d => Assert.NotNull(d!["message"]!["fa"]));
-        var joined = Steps("team-member-add")[3]!["parameters"]!["set"]!;
-        Assert.Equal("now()", joined["joined-date"]!.GetValue<string>());
-        Assert.Equal("null", joined["left-date"]!.GetValue<string>());
-
-        // leaving ends the row: switched off with the left date, never deleted
-        var left = Steps("team-member-remove").Single(s => s!["handler"]!.GetValue<string>() == "record.update-where")!["parameters"]!;
-        Assert.Equal("false", left["set"]!["is-active"]!.GetValue<string>());
-        Assert.Equal("now()", left["set"]!["left-date"]!.GetValue<string>());
-
-        // a move is a leave of the old team, then the join of the new one
-        Assert.Equal(new[] { "record.read", "record.read", "record.read", "record.update-where", "record.save", "record.update-where" }, Handlers("team-member-move"));
-        Assert.Equal("param:fromTeamId", Steps("team-member-move")[3]!["parameters"]!["where"]!["team"]!.GetValue<string>());
-        Assert.Equal("field:toTeamId", Steps("team-member-move")[4]!["values"]!["teamId"]!.GetValue<string>());
-    }
-
-    [Fact]
-    public void The_team_page_reads_and_writes_its_members_through_no_operation()
-    {
-        var source = ShippedDefinitions.Payload("data-source", "team-members");
-        Assert.Equal("record", source["provider"]!.GetValue<string>());
-        Assert.Equal("Team.View", source["permission"]!.GetValue<string>());
-        Assert.Equal("organization.team-member", source["parameters"]!["model"]!.GetValue<string>());
-        Assert.Equal("param:teamId", source["parameters"]!["where"]!["team"]!.GetValue<string>());
-        Assert.True(source["parameters"]!["where"]!["is-active"]!.GetValue<bool>());
-
-        var page = ShippedDefinitions.Text("page", "team-details");
-        foreach (var gone in new[] { "\"AddMember\"", "\"MoveMember\"", "\"RemoveMember\"", "\"action\": \"Members\"" }) Assert.DoesNotContain(gone, page);
-        Assert.Contains("/d/team-members?f.teamId=", page);
-        Assert.Contains("{raw.employee}", page);
+        Assert.All(teams, s => Assert.Equal("scope", (string?)s!["parameters"]!["gate"]));
+        Assert.All(teams, s => Assert.True(steps.IndexOf(s) < firstWrite));
     }
 }

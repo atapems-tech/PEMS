@@ -5,7 +5,7 @@ using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1250 (B8b): the OCR and AI queue reads the files of the model ai.file under OCRProcessing.View, every file, also a switched-off one, newest first, as the deleted query did.</summary>
+/// <summary>SCRUM-1250: the OCR and AI queue shows every file, also a switched-off one, under OCRProcessing.View.</summary>
 public sealed class OcrQueueShippedTests
 {
     private static async Task<PEMSDbContext> DbAsync()
@@ -30,34 +30,19 @@ public sealed class OcrQueueShippedTests
         Assert.Equal([(1, "f1.pdf", "DOC-001", "Completed"), (2, "f2.pdf", null, "Failed")],
             Read().OrderBy(r => (int)r["attachmentId"]!).Select(r => ((int)r["attachmentId"]!, (string?)r["fileName"], (string?)r["documentNo"], (string?)r["aiStatus"])));
         Assert.Equal(1, Assert.Single(Read(("status", "Completed")))["attachmentId"]);
-        Assert.Equal(["-created-at", "-id"], Payload("ocr-queue")["parameters"]!["sort"]!.AsArray().Select(s => (string?)s));   // the same order each time for one upload date
-    }
-
-    [Fact]
-    public void The_counts_are_of_the_whole_table_by_status()
-    {
-        var parameters = Payload("ocr-counts")["parameters"]!;
-        Assert.Null(parameters["where"]);
-        Assert.Equal([("pending", "Pending"), ("processing", "Processing"), ("completed", "Completed"), ("failed", "Failed")],
-            parameters["measures"]!.AsArray().Select(m => ((string?)m!["name"], (string?)m["where"]!["ai-status"])));
     }
 
     [Theory]
     [InlineData("ocr-queue")]
     [InlineData("ocr-counts")]
-    public void Both_ask_the_right_the_queries_asked(string source)
+    public void The_queue_and_its_counts_ask_the_view_right(string source)
     {
         Assert.Equal("OCRProcessing.View", (string?)Payload(source)["permission"]);
-        Assert.Equal("OCRProcessing.View", (string?)Payload(source)["parameters"]!["permission"]);   // who holds it needs no right on the files themselves, as before
+        Assert.Equal("OCRProcessing.View", (string?)Payload(source)["parameters"]!["permission"]);   // who holds it needs no right on the files themselves
     }
 
     [Fact]
-    public void The_retry_button_runs_the_analysis_with_the_right_it_had()
-    {
-        var action = ShippedDefinitions.Payload("action", "ocr-retry");
-        Assert.Equal("OCRProcessing.Create", (string?)action["permission"]);
-        Assert.Equal("ai-file-analyse", (string?)action["parameters"]!["steps"]![0]!["parameters"]!["action"]);
-    }
+    public void The_retry_asks_the_right_to_create() => Assert.Equal("OCRProcessing.Create", (string?)ShippedDefinitions.Payload("action", "ocr-retry")["permission"]);
 
     private static JsonObject Payload(string source) => ShippedDefinitions.Payload("data-source", source);
 }

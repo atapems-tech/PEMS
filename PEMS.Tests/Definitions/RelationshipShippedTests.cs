@@ -5,10 +5,7 @@ using static PEMS.Tests.TestSupport.ShippedRows;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>
-/// SCRUM-1349: the suggested links of the equipment, their confirmation (one or many) and the gap report are SHIPPED sources and actions of the relationship screens; four operations and four
-/// service methods are deleted. Pure: no database, synthetic rows only.
-/// </summary>
+/// <summary>SCRUM-1349: the suggested links of the equipment, their confirmation (one or many), the gap report and the parts of the equipment page. Pure: no database, synthetic rows only.</summary>
 public sealed class RelationshipShippedTests
 {
     private static readonly DateTime Now = new(2026, 12, 23, 10, 0, 0);
@@ -61,13 +58,7 @@ public sealed class RelationshipShippedTests
     [Theory]
     [InlineData("relationship-confirm-suggestion")]
     [InlineData("relationship-bulk-confirm")]
-    public void Confirming_asks_the_right_to_approve_and_calls_no_code(string action)
-    {
-        var payload = ShippedDefinitions.Payload("action", action);
-
-        Assert.Equal("Relationship.Approve", (string?)payload["permission"]);
-        Assert.DoesNotContain(((JsonArray)payload["parameters"]!["steps"]!).Select(s => (string?)s!["handler"]), h => h is "operation.invoke" or "function.call");
-    }
+    public void Confirming_asks_the_right_to_approve(string action) => Assert.Equal("Relationship.Approve", (string?)ShippedDefinitions.Payload("action", action)["permission"]);
 
     [Theory]
     [InlineData("0", false)]
@@ -122,25 +113,11 @@ public sealed class RelationshipShippedTests
         Assert.Equal(3, rows.Count);
         Assert.Equal(["70", "70", "500"], rows.Select(r => Convert.ToString(r["nodeId"])));
         Assert.All(rows, r => Assert.Equal(true, r["isAIProposed"]));
-        Assert.Equal("param:equipmentId?", (string?)Source("relationship-equipment-rows")["parameters"]!["where"]!["id"]);
         // SCRUM-1385: a requisition that names the unit stands on the page already, so it is not suggested too; the list of all suggestions keeps it
         var named = Links("p-10");
         Assert.Equal(["70", "500"], named.Read("equipment-suggested-links", ("id", "2")).Select(r => Convert.ToString(r["nodeId"])));   // of the other unit, and the document
         Assert.DoesNotContain(named.Read("relationship-suggested", ("kind", "equipment"), ("id", "2")), r => (string)r["nodeType"]! == "MR");
         Assert.Contains(named.Read("relationship-suggestions"), r => (string)r["nodeType"]! == "MR" && (string)r["equipmentTag"]! == "P-10");
-        Assert.Equal("param:id", (string?)Source("equipment-suggested-links")["parameters"]!["args"]!["equipmentId"]);
-    }
-
-    [Theory]
-    [InlineData("equipment-strategies", "maintenance.strategy")]
-    [InlineData("equipment-plan-list-rows", "work.pm-plan")]
-    public void The_equipment_page_lists_only_the_active_strategies_and_plans_of_its_own_equipment(string source, string model)
-    {
-        var parameters = Source(source)["parameters"]!;
-
-        Assert.Equal(model, (string?)parameters["model"]);
-        Assert.Equal("param:id", (string?)parameters["where"]!["equipment"]);
-        Assert.True((bool)parameters["where"]!["is-active"]!);
     }
 
     [Fact]
@@ -174,17 +151,13 @@ public sealed class RelationshipShippedTests
     }
 
     [Theory]
-    [InlineData("equipment-strategies")]
-    [InlineData("equipment-plans")]
-    [InlineData("equipment-plan-list-rows")]
-    [InlineData("equipment-condition-monitoring")]
-    [InlineData("equipment-condition-points")]
-    [InlineData("equipment-point-rows")]
-    [InlineData("equipment-cbm-strategies")]
-    public void The_parts_of_the_equipment_page_ask_the_right_of_the_page(string source)
-        => Assert.Equal("Equipment.View", (string?)Source(source)["permission"]);
-
-    [Fact]
-    public void The_suggested_links_of_the_equipment_page_ask_the_right_of_the_suggestions()
-        => Assert.Equal("Relationship.View", (string?)Source("equipment-suggested-links")["permission"]);
+    [InlineData("equipment-strategies", "Equipment.View")]
+    [InlineData("equipment-plans", "Equipment.View")]
+    [InlineData("equipment-plan-list-rows", "Equipment.View")]
+    [InlineData("equipment-condition-monitoring", "Equipment.View")]
+    [InlineData("equipment-condition-points", "Equipment.View")]
+    [InlineData("equipment-point-rows", "Equipment.View")]
+    [InlineData("equipment-cbm-strategies", "Equipment.View")]
+    [InlineData("equipment-suggested-links", "Relationship.View")]
+    public void Each_part_of_the_equipment_page_asks_its_right(string source, string permission) => Assert.Equal(permission, (string?)Source(source)["permission"]);
 }

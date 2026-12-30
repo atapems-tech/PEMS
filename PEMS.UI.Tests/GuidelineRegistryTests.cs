@@ -6,8 +6,8 @@ using PEMS.UI.Rendering;
 namespace PEMS.UI.Tests;
 
 /// <summary>
-/// Library-first protocol (owner decision 2026-11-02): an agent finds a component by reading chapter 02 of the guideline, so a tag helper or a registered
-/// component that is missing there is a defect. The chapter may group a family with a wildcard (<c>pems-list-*</c>).
+/// An agent finds a component in section 7 of chapter 02 of the guideline (library first, owner 2026-11-02), so a tag helper or a registered component that is
+/// missing there is a defect. The chapter may group a family with a wildcard (<c>pems-list-*</c>).
 /// </summary>
 public sealed class GuidelineRegistryTests
 {
@@ -36,7 +36,7 @@ public sealed class GuidelineRegistryTests
             .Distinct().OrderBy(n => n, StringComparer.Ordinal).ToList();
         Assert.NotEmpty(names);
         var missing = names.Where(n => !Mentioned(chapter, n)).ToList();
-        Assert.True(missing.Count == 0, "Add these tag helpers to the component registry of docs/guidelines/02-ui-and-components.md: " + string.Join(", ", missing));
+        Assert.True(missing.Count == 0, "Add these tag helpers to section 7 of docs/guidelines/02-ui-and-components.md: " + string.Join(", ", missing));
     }
 
     [Fact]
@@ -45,10 +45,6 @@ public sealed class GuidelineRegistryTests
         using var provider = new ServiceCollection().AddPemsUi().BuildServiceProvider();
         var chapter = Chapter();
         var missing = provider.GetRequiredService<IPemsComponentRegistry>().Keys.Where(k => !chapter.Contains($"`{k}`", StringComparison.Ordinal)).OrderBy(k => k, StringComparer.Ordinal).ToList();
-        Assert.True(missing.Count == 0, "Add these component keys to the component registry of docs/guidelines/02-ui-and-components.md: " + string.Join(", ", missing));
+        Assert.True(missing.Count == 0, "Add these component keys to section 7 of docs/guidelines/02-ui-and-components.md: " + string.Join(", ", missing));
     }
-
-    [Fact]
-    public void The_chapter_states_the_library_first_protocol()
-        => Assert.Contains("Library-first protocol for agents", Chapter(), StringComparison.Ordinal);
 }

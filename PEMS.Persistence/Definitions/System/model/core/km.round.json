@@ -33,7 +33,7 @@
         "rows": {
           "key": "km-round-grid",
           "title": { "fa": "ردیف‌های دور شناسایی دانش", "en": "Identification round rows" },
-          "fields": ["code", "unit", "roundYear", "reviewer", "reviewDate", "status", "isActive"],
+          "fields": ["code", "unit", "roundYear", "reviewer", "reviewDate", "notes", "status", "isActive"],
           "search": ["code", "unit"],
           "sort": ["-code"]
         }

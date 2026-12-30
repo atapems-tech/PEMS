@@ -93,7 +93,7 @@
           "sort": ["id"],
           "lookups": { "ackBy": "acknowledged-by.{first-name} {last-name}" },
           "computed": [
-            { "name": "responseRequiredText", "expression": "if(row['response-required'] == true, 'x', null)", "texts": { "x": { "fa": "بله", "en": "Yes" } } },
+            { "name": "responseRequired", "expression": "if(row['response-required'] == true, 'x', null)", "texts": { "x": { "fa": "بله", "en": "Yes" } } },
             {
               "name": "acknowledgement",
               "expression": "if(row['acknowledged-at'] != null, 'done', 'pending')",

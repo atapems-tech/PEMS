@@ -3,14 +3,13 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Tests.TestSupport;
-using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1119: a new transmittal is made by the steps of the model documents.transmittal, with the refusals, the snapshot of the official file of each document and the recipients of the deleted
-/// service call, under the same permission.
+/// SCRUM-1119: a new transmittal with its refusals, the snapshot of the official file of each document and its recipients, under Transmittal.Create,
+/// and what sending and reissuing one writes.
 /// </summary>
 public sealed class TransmittalShippedTests
 {
@@ -110,7 +109,7 @@ public sealed class TransmittalShippedTests
 
     /// <summary>The right to make one is Transmittal.Create alone, on the action and on every source it reads; the lists stay under Transmittal.View.</summary>
     [Fact]
-    public void The_rights_are_those_of_the_deleted_call()
+    public void Making_a_transmittal_asks_the_create_right_and_reading_the_view_right()
     {
         Assert.Equal("Transmittal.Create", (string?)ShippedDefinitions.Payload("action", Create)["permission"]);
         foreach (var source in new[] { "chosen-documents", "chosen-revisions", "chosen-files", "chosen-snapshot", "documents-opts", "projects-opts" })
@@ -119,6 +118,20 @@ public sealed class TransmittalShippedTests
             Assert.Equal("Transmittal.View", (string?)ShippedDefinitions.Payload("page", page)["permission"]);
         Assert.Equal("Transmittal.View", (string?)ShippedDefinitions.ContainerPayload("model", "documents.transmittal")["access"]!["rowAccess"]!["rules"]![0]!["permission"]);
     }
+
+    [Fact]
+    public void Sending_works_out_the_day_the_answer_is_due() => Assert.Contains("addWorkingDays", Effects("send").ToJsonString());
+
+    [Fact]
+    public void A_reissue_copies_the_transmittal_with_its_documents_and_recipients_and_links_it_to_the_old_one()
+    {
+        var clone = Effects("reissue")[0]!;
+        Assert.Equal(("clone-record", "supersedes"), ((string?)clone["kind"], (string?)clone["link"]));
+        Assert.Equal(2, clone["children"]!.AsArray().Count);
+    }
+
+    private static JsonArray Effects(string transition)
+        => ShippedDefinitions.Load("flow", "documents.transmittal")["payload"]!["transitions"]!.AsArray().Single(t => (string?)t!["slug"] == transition)!["effects"]!.AsArray();
 
     private static JsonObject Source(string key) => ShippedDefinitions.Payload("data-source", key);
 }

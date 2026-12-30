@@ -193,7 +193,7 @@ public sealed class ModelAttachmentsTests
     }
 
     [Fact]
-    public async Task The_upload_is_refused_in_the_old_order_and_words_before_anything_is_stored()
+    public async Task The_upload_is_refused_in_order_before_anything_is_stored()
     {
         await using var services = Services(allow: true, Model());
         var scopes = services.GetRequiredService<IServiceScopeFactory>();

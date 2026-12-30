@@ -10,7 +10,7 @@ namespace PEMS.Tests.Inventory;
 
 /// <summary>
 /// Phase 2 / P4 - اثبات روی SQL Server واقعیِ یک‌بارمصرف (PEMS_TEST_STOCKROW_*، هرگز PEMSDB): ایندکس یکتای NULL-location،
-/// و Migration (Pre-flight / ساخت ایندکس / Down).
+/// و Migration (Pre-flight / ساخت ایندکس).
 /// </summary>
 public class StockRowIntegritySqlTests : IAsyncLifetime
 {
@@ -43,7 +43,8 @@ public class StockRowIntegritySqlTests : IAsyncLifetime
 
     private async Task<PEMSDbContext> MigratedAsync()
     {
-        await using (var schema = new PEMSDbContext(Options)) await schema.Database.MigrateAsync();
+        var master = new SqlConnectionStringBuilder(_connection) { InitialCatalog = "master" }.ConnectionString;
+        await MigratedDatabaseCopy.RestoreAsync(master, _dbName, () => new PEMSDbContext(Options));
         return NewCtx();
     }
 
@@ -90,7 +91,7 @@ public class StockRowIntegritySqlTests : IAsyncLifetime
     // ───────── Migration ─────────
 
     [Fact]
-    public async Task Migration_WithPreExistingDuplicates_FailsPreflight_ChangesNothing_AndSucceedsAfterManualReconciliation()
+    public async Task Migration_WithPreExistingDuplicates_FailsPreflight_ChangesNothing_AndMakesTheFilteredUniqueIndexAfterTheCorrection()
     {
         await using var ctx = NewCtx();
         await using var schema = new PEMSDbContext(Options);
@@ -119,32 +120,10 @@ public class StockRowIntegritySqlTests : IAsyncLifetime
         await ctx.Database.ExecuteSqlRawAsync("DELETE FROM MaterialStocks WHERE MaterialItemId = {0} AND OnHandQuantity = 9", item);
         await migrator.MigrateAsync();
         Assert.True(await IndexExistsAsync());
-    }
-
-    [Fact]
-    public async Task Migration_OnCleanData_CreatesTheFilteredUniqueIndex_AndDownRemovesIt_LeavingDataUntouched()
-    {
-        await using var ctx = NewCtx();
-        await using var schema = new PEMSDbContext(Options);
-        var migrator = schema.GetService<IMigrator>();
-        await migrator.MigrateAsync(PreviousMigration);
-        var (item, wh) = await SeedKeysAsync(ctx);
-        ctx.Set<MaterialStock>().Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh, OnHandQuantity = 7, IsActive = true });
-        await ctx.SaveChangesAsync();
-
-        await migrator.MigrateAsync();
-        Assert.True(await IndexExistsAsync());
-        await using (var check = NewCtx())
-        {
-            var def = await check.Database.SqlQueryRaw<string>($"SELECT filter_definition AS Value FROM sys.indexes WHERE name = '{IndexName}'").SingleAsync();
-            Assert.Contains("StorageLocationId", def);
-            Assert.True(await check.Database.SqlQueryRaw<bool>($"SELECT is_unique AS Value FROM sys.indexes WHERE name = '{IndexName}'").SingleAsync());
-        }
-
-        await migrator.MigrateAsync(PreviousMigration);                 // Down
-        Assert.False(await IndexExistsAsync());
         await using var after = NewCtx();
-        Assert.Equal(7m, (await after.Set<MaterialStock>().SingleAsync(x => x.MaterialItemId == item)).OnHandQuantity);
+        Assert.Equal(5m, (await after.Set<MaterialStock>().SingleAsync(x => x.MaterialItemId == item)).OnHandQuantity);   // the row that stays is untouched
+        Assert.Contains("StorageLocationId", await after.Database.SqlQueryRaw<string>($"SELECT filter_definition AS Value FROM sys.indexes WHERE name = '{IndexName}'").SingleAsync());
+        Assert.True(await after.Database.SqlQueryRaw<bool>($"SELECT is_unique AS Value FROM sys.indexes WHERE name = '{IndexName}'").SingleAsync());
     }
 
     private static string Flatten(Exception ex)

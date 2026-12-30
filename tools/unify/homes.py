@@ -26,6 +26,12 @@ KINDS = {"sources": "data-source", "actions": "action"}
 ONE, MODEL, MODULE, NOBODY = "only its user", "the model it reads", "its module", "nobody names it"
 
 
+def of_program() -> set[tuple[str, str]]:
+    """The members the program asks for by their address, in a script or a component (the saved views of a grid, the bell); they stay where they stand."""
+    found = cv.git("grep", "-h", "-o", "-I", "-E", "/(d|x|a)/[a-z][a-z0-9.-]+", "--", "PEMS.UI", "PEMS.Web", "PEMS.Application", ":!*.min.js")
+    return set().union(*(mu.named(line) for line in found.split()))
+
+
 class Homes:
     """Where the members of the containers stand, who uses them and what they read."""
 
@@ -48,11 +54,11 @@ class Homes:
 
     def wrong(self) -> list[tuple[tuple[str, str], str, str, str]]:
         """Each member of `sources` and `actions` outside its home: what, where it stands, the reason, its home (empty when nobody names it)."""
-        out = []
+        out, program = [], of_program()
         for path, doc in self.docs.items():
             for what in ((s, k) for s in KINDS for k in doc["payload"].get(s) or {}):
                 by = {self.held[u][0] if isinstance(u, tuple) else u for u in self.users.get(what, ()) if not isinstance(u, tuple) or u in self.held}
-                if by == {path}:
+                if by == {path} or what in program:
                     continue
                 reads = {t for t in mu.texts(self.held[what][1]) if t in self.path}
                 model = self.path[next(iter(reads))] if len(reads) == 1 else None

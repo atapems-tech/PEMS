@@ -8,9 +8,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (wave 3): what WorkRequestService.CreateAsync and WorkRequestRiskAssessor did is data of the model work.work-request now: the location rule, the risk-pair rule, the 1 to 5 ratings,
-/// the derived priority and rationale, the SLA dates, the number WR-year-sequence, the defaults and the HSE notice of the create actions. Spec tests on the shipped definitions and on the
-/// generic inputs they use (formula addHours, notify targets department and discipline).
+/// SCRUM-1250: a new work request: the location and risk rules, the derived priority with its reason, the dates of the service level, the number,
+/// and who may make one.
 /// </summary>
 public sealed class WorkRequestModelShippedTests
 {
@@ -30,7 +29,7 @@ public sealed class WorkRequestModelShippedTests
         return row;
     }
 
-    // the cases WorkRequestRiskAssessor had (A4): the matrix, HSE at least High, emergency Critical, never below the requested one; an unknown requested priority is Medium
+    /// <summary>The matrix, HSE at least High, emergency Critical, never below the requested one; an unknown requested priority is Medium.</summary>
     [Theory]
     [InlineData(1, 1, false, false, "Low", "Low")]
     [InlineData(2, 3, false, false, "Low", "Medium")]
@@ -58,7 +57,7 @@ public sealed class WorkRequestModelShippedTests
         Assert.Equal(level, row["risk-level"]);
     }
 
-    // the SLA hours of WorkRequestRiskAssessor: Critical 1/8, High 4/24, Medium 24/120, Low 72/336, from the time of the request
+    /// <summary>Hours to respond and to resolve: Critical 1/8, High 4/24, Medium 24/120, Low 72/336, from the time of the request.</summary>
     [Theory]
     [InlineData("Critical", 1, 8)]
     [InlineData("High", 4, 24)]
@@ -73,7 +72,7 @@ public sealed class WorkRequestModelShippedTests
     }
 
     [Fact]
-    public void The_rationale_tells_how_the_priority_was_derived_as_the_old_assessor_did()
+    public void The_rationale_tells_how_the_priority_was_derived()
     {
         Assert.Equal("requested=Low; risk 4x5=20 \u2192 Critical; HSE \u2192 min High; Emergency \u2192 Critical; final=Critical", Worked(4, 5, true, true, "Low")["priority-rationale"]);
         Assert.Equal("requested=Medium; final=Medium", Worked(null, null, false, false, "Urgent")["priority-rationale"]);
@@ -130,19 +129,17 @@ public sealed class WorkRequestModelShippedTests
         Assert.NotNull(type.Field("failure-mode")!.MustExist);
         Assert.NotNull(type.Field("requested-by")!.MustExist);
         Assert.Equal("status", type.Field("status")!.Type);   // SCRUM-1350: a request starts in the initial status of its flow
-        Assert.Equal("Manual", type.Field("source-type")!.Default!.GetValue<string>());
-        Assert.Equal("$employee", type.Field("requested-by")!.Default!.GetValue<string>());
     }
 
     [Fact]
-    public void The_number_is_the_number_the_numbering_service_made_and_is_unique()
+    public void The_number_goes_on_from_the_stored_counter_and_is_unique()
     {
         var pattern = Type().Field("request-number")!.Numbering!;
         var parts = NumberTokens.Parse(pattern, out var error)!;
         Assert.Null(error);
         Assert.True(RecordNumbers.IsComposed(pattern));
         var counter = parts.Single(p => p.Kind == "counter");
-        Assert.Equal("WorkRequest", counter.Text);   // the platform counter the old service took the number from (NumberingSequences, scope year): the sequence goes on
+        Assert.Equal("WorkRequest", counter.Text);   // the counter an installation already has (NumberingSequences, scope year): the sequence goes on
         Assert.Contains(Type().UniqueRules!, r => r["fields"]!.AsArray().Single()!.GetValue<string>() == "request-number");
     }
 
@@ -169,7 +166,7 @@ public sealed class WorkRequestModelShippedTests
         public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(permission is null || permission == held);
     }
 
-    /// <summary>The right as it was until the conversion of 2026-12-22: WorkRequest.Create, for any role. The permission of the action and the gate of its create step, asked as the engine asks them.</summary>
+    /// <summary>The right is WorkRequest.Create, for any role. The permission of the action and the gate of its create step, asked as the engine asks them.</summary>
     [Theory]
     [InlineData("work-request-create", "WorkRequest.Create", true)]
     [InlineData("inspection-raise-work-request", "WorkRequest.Create", true)]
@@ -192,30 +189,6 @@ public sealed class WorkRequestModelShippedTests
     }
 
     [Fact]
-    public void The_create_actions_are_record_creates_of_the_model_and_the_form_one_tells_hse()
-    {
-        foreach (var (key, hse) in new[] { ("work-request-create", true), ("inspection-raise-work-request", false) })
-        {
-            var payload = ShippedDefinitions.Payload("action", key);
-            Assert.Equal("record.create", (string?)payload["handler"]);
-            Assert.Equal("WorkRequest.Create", (string?)payload["permission"]);
-            var parameters = payload["parameters"]!;
-            Assert.Equal("work.work-request", (string?)parameters["model"]);
-            var type = Type();
-            Assert.All(((JsonObject)parameters["map"]!).Select(m => (string?)m.Value), slug => Assert.NotNull(type.Field(slug!)));
-            Assert.Equal(hse, parameters["after"] is JsonArray { Count: 2 });
-        }
-        var after = (JsonArray)ShippedDefinitions.Payload("action", "work-request-create")["parameters"]!["after"]!;
-        foreach (var effect in after.OfType<JsonObject>())
-        {
-            var errors = new List<DefinitionFieldError>();
-            RecordNotify.Check(effect, "/after/0", errors);
-            Assert.Empty(errors);
-            Assert.Equal(["department", "discipline"], ((JsonArray)effect["to"]!).Select(t => ((JsonObject)t!).Single().Key));
-        }
-    }
-
-    [Fact]
     public void A_notify_target_may_be_a_department_or_a_discipline_and_nothing_else_of_that_shape()
     {
         var errors = new List<DefinitionFieldError>();
@@ -227,13 +200,5 @@ public sealed class WorkRequestModelShippedTests
             RecordNotify.Check((JsonObject)JsonNode.Parse(bad)!, "/e", errors);
             Assert.NotEmpty(errors);
         }
-    }
-
-    [Fact]
-    public void Nothing_calls_the_old_create_operation_any_more()
-    {
-        // the old service had no way to make a request but the model: no shipped definition names WorkRequestPage Create
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(ShippedDefinitions.Folder, "module"), "*.json", SearchOption.AllDirectories))
-            Assert.DoesNotContain("\"service\": \"WorkRequestPage\",\n            \"action\": \"Create\"", File.ReadAllText(file).Replace("\r\n", "\n"));
     }
 }

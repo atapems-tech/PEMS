@@ -16,6 +16,15 @@ class NestedTests(unittest.TestCase):
                 self.assertEqual(json.dumps(nested.put(holder, doc)), json.dumps(holder), f"{path}: {doc['key']}")
         self.assertGreater(held, 100)
 
+    def test_the_check_reads_the_held_ones_and_finds_nothing_wrong_on_disk(self):
+        files = cv.read_containers(cv.ROOT)
+        self.assertEqual(cv.check_containers(files), [])
+        parts, twice = cv.apart(files)
+        self.assertGreater(len(parts), len(files) + 100)
+        self.assertEqual(twice, [])
+        holder = next(p for p, text in files.items() if len(nested.apart({p: json.loads(text)})) > 1)
+        self.assertTrue(cv.apart({holder: files[holder], "again": files[holder]})[1], "a workflow or screen two files hold")
+
     def test_a_change_of_a_held_one_leaves_what_stands_beside_it(self):
         flow = {"title": {"en": "Life"}, "payload": {"statuses": []}}
         holder = {"kind": "model", "key": "shop.order", "payload": {"fields": [], "workflows": {"shop.order": flow, "shop.check": flow}}}

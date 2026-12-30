@@ -1,5 +1,5 @@
 {
-  "note": "Baseline of PEMS.Tests/Definitions/DefinitionRatchetTests (SCRUM-611): every Razor view and the action count of every controller. Only lower it by converting to definitions; raise it with PEMS_WRITE_RATCHET=1 and a reason in the pull request.",
+  "note": "Baseline of PEMS.Tests/Definitions/DefinitionRatchetTests (SCRUM-611): every Razor view and the action count of every controller. Only lower it by converting to definitions; raising it needs the owner.",
   "views": [
     "PEMS.Web/Views/PageHost/Index.cshtml",
     "PEMS.Web/Views/Shared/_AuthLayout.cshtml",

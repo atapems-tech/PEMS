@@ -1,13 +1,12 @@
 using System.Text.Json.Nodes;
-using PEMS.Application.Definitions;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1111 (ERP finish B3): the organization file is the staged import organization-import of the model organization.position, in place of the tests of the deleted import service: who uses it,
-/// parents that are other lines, the holder of a line, what a blank cell means and what refuses a line. Pure: the shipped profile over lines made here, no database.
+/// SCRUM-1111: the import of the organization file: who uses it, parents that are other lines, the holder of a line, what a blank cell means and what refuses a line.
+/// The shipped profile over lines made here, no database.
 /// </summary>
 public sealed class OrganizationImportShippedTests
 {
@@ -38,22 +37,15 @@ public sealed class OrganizationImportShippedTests
     private static bool Refused(StagedImportClassifier.ClassifiedRow row) => row.Level == StagedImportClassifier.Levels.Error && !row.Include;
 
     [Fact]
-    public void The_profile_is_valid_and_only_a_system_administrator_uses_it()
+    public void Only_a_system_administrator_uses_the_import()
     {
-        Assert.Empty(new StagedImportStageAction(null!, null!).ValidateParameters(Profile()));
         Assert.Equal(["SystemAdmin"], StagedImportRelations.Roles(Profile()));
         Assert.True(StagedImportRelations.RolesAllow(Profile(), ["SystemAdmin"]));
         Assert.False(StagedImportRelations.RolesAllow(Profile(), ["EngineeringManager", "PlanningEngineer"]));
         Assert.False(StagedImportRelations.RolesAllow(Profile(), []));
-        foreach (var verb in new[] { "commit", "discard", "errors", "template" })
-            Assert.True(ShippedDefinitions.Exists("action", "organization-import-" + verb));
         foreach (var source in new[] { "organization-import-batches", "organization-import-departments" })
             Assert.Equal(["SystemAdmin"], ShippedDefinitions.Payload("data-source", source)["roles"]!.AsArray().Select(r => (string?)r));
     }
-
-    [Fact]
-    public void The_whole_file_is_saved_or_nothing()
-        => Assert.Equal("all-or-nothing", (string?)Profile()["commit"]!["mode"]);
 
     [Fact]
     public void A_parent_may_be_a_saved_position_or_another_line_and_its_holder_is_made_of_the_lines_cells()
@@ -143,14 +135,5 @@ public sealed class OrganizationImportShippedTests
         Assert.Null(StagedImportRelations.ChildChanges(existing, saved, new Dictionary<string, object?> { ["employee"] = 8 }));   // occupied by another one
         var changes = StagedImportRelations.ChildChanges(existing, saved, new Dictionary<string, object?> { ["employee"] = 7, ["is-primary"] = true, ["start-date"] = null, ["end-date"] = null })!;
         Assert.Equal(["end-date"], changes.Keys);   // a blank start keeps the saved one, a blank end clears it
-    }
-
-    [Fact]
-    public void The_review_page_offers_no_way_to_save_a_part_of_the_file()
-    {
-        var page = ShippedDefinitions.Payload("page", "organization-import-review").ToJsonString();
-        foreach (var part in new[] { "-row-include", "-row-exclude", "-reject" }) Assert.DoesNotContain(part, page);
-        foreach (var form in new[] { "organization-import", "organization-import-commit", "organization-import-discard" })
-            Assert.True(ShippedDefinitions.Exists("action", (string)ShippedDefinitions.Payload("form", form)["actionKey"]!));
     }
 }

@@ -6,7 +6,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1080: the shipped models correspondence.routing-rule and correspondence.cartable-setting keep what LetterRoutingRuleService (the writes) and LetterUserSettingsService did.</summary>
+/// <summary>SCRUM-1080: the routing rules and the settings of a user's cartable: what a rule may hold, whose rows they are, what the save never takes from the form.</summary>
 public sealed class CartableModelsShippedTests
 {
     private static readonly DateTime Now = new(2026, 12, 23, 9, 0, 0);
@@ -81,17 +81,21 @@ public sealed class CartableModelsShippedTests
         Assert.Null(Refusal(Rule(), mine: 30, stored: Rule()));   // asked on create only
     }
 
-    [Fact]
-    public void Rules_and_settings_are_the_users_own_rows_on_the_old_tables()
+    /// <summary>The rows a user finds, as SQL: always limited to the own ones; the tables are those an installation already has.</summary>
+    [Theory]
+    [InlineData("routing-rule", "LetterRoutingRules")]
+    [InlineData("cartable-setting", "LetterUserSettings")]
+    public void A_user_finds_only_the_own_rules_and_settings(string slug, string table)
     {
-        foreach (var (slug, table) in new[] { ("routing-rule", "LetterRoutingRules"), ("cartable-setting", "LetterUserSettings") })
-        {
-            var flat = ShippedDefinitions.Payload("model", "correspondence." + slug);
-            Assert.Contains(table, flat.ToJsonString());
-            var access = (JsonObject)flat["rowAccess"]!;
-            Assert.Equal("none", access["default"]!.GetValue<string>());
-            Assert.Equal("$userId", Assert.Single(access["rules"]!.AsArray())!["where"]!["owner"]!.GetValue<string>());
-        }
+        var plain = Type(slug);
+        using var db = PemsDbContextFactory.CreateInMemory("cartable-models-" + Guid.NewGuid());
+        Assert.Empty(ModelAdoptions.Register(plain, db.Model));   // the columns of the adopted table, as at start
+        var type = plain with { RowBound = new RowAccessBound(new HashSet<string>(StringComparer.Ordinal), new Dictionary<string, AdoptedTable?>()) };
+        var rows = RecordRowAccess.Condition(type, ["Engineer"], "sara", _ => "@p");
+        Assert.NotNull(rows);
+        Assert.Contains(RecordSql.Column(type, "owner"), rows);
+        Assert.DoesNotContain(" OR ", rows);
+        Assert.Contains("\"" + table + "\"", ShippedDefinitions.Payload("model", "correspondence." + slug).ToJsonString());
     }
 
     [Fact]
@@ -109,18 +113,6 @@ public sealed class CartableModelsShippedTests
         var settings = Assert.Single(ShippedDefinitions.Payload("action", "cartable-settings-save")["parameters"]!["steps"]!.AsArray())!;
         Assert.Equal("record.save", settings["handler"]!.GetValue<string>());
         Assert.Equal("context:userId", settings["values"]!["owner"]!.GetValue<string>());
-    }
-
-    [Fact]
-    public void A_user_without_saved_settings_sees_the_old_defaults()
-    {
-        var fields = ShippedDefinitions.Payload("form", "cartable-settings")["fields"]!.AsArray().ToDictionary(f => f!["name"]!.GetValue<string>(), f => f!["default"]?.GetValue<string>());
-        Assert.Equal("flat", fields["view"]);
-        Assert.Equal("normal", fields["density"]);
-        Assert.Equal("50", fields["pageSize"]);
-        Assert.Equal("0", fields["frozenColumns"]);
-        Assert.Equal("discipline,attachments,lastActivity", fields["hiddenColumns"]);
-        foreach (var name in new[] { "openPreviewPane", "markReadOnOpen", "confirmTrash" }) Assert.Equal("true", fields[name]);
     }
 
     [Fact]

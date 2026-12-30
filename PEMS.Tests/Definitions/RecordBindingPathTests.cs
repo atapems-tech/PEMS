@@ -8,7 +8,7 @@ namespace PEMS.Tests.Definitions;
 public class RecordBindingPathTests
 {
     [Fact]
-    public void A_plain_name_sets_the_option_as_before()
+    public void A_plain_name_sets_the_option()
     {
         var options = new JsonObject();
         PageRenderer.SetOption(options, "value", JsonValue.Create(5));

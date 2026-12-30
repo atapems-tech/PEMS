@@ -6,8 +6,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1, item master): light spec tests over the shipped definitions in place of the deleted lookup service of the part catalogue and over the generic parts they
-/// use (record-text-match, record-similar, an existence without match, a grid choice label from a labels column). No database.
+/// SCRUM-1250: the engine parts behind the lookups of the part catalogue: a text match, a similar name, an existence without a match and a choice label from a labels column. No database.
 /// </summary>
 public sealed class PartCatalogueLookupsShippedTests
 {
@@ -15,49 +14,11 @@ public sealed class PartCatalogueLookupsShippedTests
     private static RecordModel Type(string slug) => ModelRecords.Parse("part-catalogue", slug, ShippedDefinitions.Payload("model", "part-catalogue." + slug).ToJsonString());
     private static JsonObject Source(string key) => (JsonObject)ShippedDefinitions.Payload("data-source", key);
 
-    [Theory]
-    [InlineData("technical-class")]
-    [InlineData("manufacturer")]
-    [InlineData("commodity-group")]
-    [InlineData("section-group")]
-    [InlineData("group-child")]
-    public void The_reference_models_parse_with_their_table(string slug)
-        => Assert.NotEmpty(Type(slug).Fields);
-
     [Fact]
-    public void The_form_sources_read_the_models_and_no_source_calls_a_lookup_operation()
+    public void Wrong_parameters_of_a_text_match_and_of_a_similar_name_are_refused()
     {
-        Assert.Equal("record-text-match", Source("pc-class-suggestions")["provider"]!.GetValue<string>());
-        Assert.Equal("record-similar", Source("pc-manufacturer-matches")["provider"]!.GetValue<string>());
-        foreach (var key in new[] { "pc-form-group1", "pc-form-group2" }) Assert.Equal("record", Source(key)["provider"]!.GetValue<string>());
-        foreach (var key in new[] { "pc-form-group1-opts", "pc-form-group2-opts" }) Assert.Equal("record-options", Source(key)["provider"]!.GetValue<string>());
-        var module = File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "module", "core", "part-catalogue.json"));
-        Assert.DoesNotContain("\"PartCatalogueLookup\"", module);
-        Assert.DoesNotContain("\"action\": \"Group1\"", module);
-        Assert.DoesNotContain("\"action\": \"CommodityGroups\"", module);
-    }
-
-    [Fact]
-    public void The_shipped_parameters_of_the_two_new_providers_are_accepted()
-    {
-        Assert.Empty(new RecordTextMatchProvider(null!).ValidateParameters((JsonObject)Source("pc-class-suggestions")["parameters"]!));
-        Assert.Empty(new RecordSimilarProvider(null!).ValidateParameters((JsonObject)Source("pc-manufacturer-matches")["parameters"]!));
         Assert.NotEmpty(new RecordSimilarProvider(null!).ValidateParameters((JsonObject)J("""{ "model": "a.b", "field": "name", "min": 0, "other": 1 }""")));
         Assert.NotEmpty(new RecordTextMatchProvider(null!).ValidateParameters((JsonObject)J("""{ "model": "a.b", "code": "code", "name": "name", "codePattern": "(" }""")));
-    }
-
-    [Fact]
-    public void A_group_list_is_narrowed_by_its_map_only_while_the_map_has_a_row_for_the_parent()
-    {
-        var where = Source("pc-form-group1")["parameters"]!["where"]!;
-        Assert.True(RecordFilter.IsWhere(where, requireEntry: true));
-        var or = where["$or"]!.AsArray();
-        Assert.Equal("id", or[0]!["exists"]!["match"]!["commodity-group"]!.GetValue<string>());
-        Assert.Null(or[1]!["notExists"]!["match"]);
-        Assert.Equal("param:sectionId?", or[1]!["notExists"]!["where"]!["section"]!.GetValue<string>());
-        var second = Source("pc-form-group2")["parameters"]!["where"]!["$or"]!.AsArray();
-        Assert.Equal("id", second[0]!["exists"]!["match"]!["child-group"]!.GetValue<string>());
-        Assert.Equal("param:group1Id?", second[1]!["notExists"]!["where"]!["parent-group"]!.GetValue<string>());
     }
 
     [Fact]

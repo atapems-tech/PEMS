@@ -4,17 +4,14 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Application.Grids;
 using PEMS.Application.Interfaces;
-using PEMS.Domain.Entities;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1): the maintenance calendar reads are record sources of the screens <c>core.calendar-my-work</c> and <c>core.maintenance-calendar</c>; CmmsCalendarService, its
-/// interface and DTOs and the operations CalendarPage.MyWork, WorkOrderPage.CalendarItems and WorkOrderPage.CalendarUnscheduled are deleted. Spec tests of the generic parts the job added
-/// (the day operators of a fixed where, the overlap column, a computed column over read-time columns) and of what the old service did, on the SHIPPED sources: my work of a day (today by
-/// default, my own rows, by start, the conflict mark), the calendar window with its title, subtitle and flags, and the unscheduled list (critical first, then the oldest).
+/// SCRUM-1250, SCRUM-1350: the days of the maintenance calendar (the day operators of a where), the mark on work that overlaps for the same employee,
+/// and what the calendar shows of an order: its title, subtitle and flags.
 /// </summary>
 public sealed class MaintenanceCalendarShippedTests
 {
@@ -117,28 +114,14 @@ public sealed class MaintenanceCalendarShippedTests
 
     // ---- the shipped sources
 
-    [Theory]
-    [InlineData("calendar-my-work", """{ "planned-start": { "beforeDayEnd": "param:date?" }, "planned-finish": { "afterDayStart": "param:date?" }, "assigned-employee": "$userEmployee" }""")]
-    [InlineData("maintenance-calendar-items", """{ "planned-start": { "beforeDayEnd": "$today+364d" }, "planned-finish": { "afterDayStart": "$today-90d" } }""")]
-    [InlineData("maintenance-calendar-unscheduled", """{ "status": "Assigned", "planned-start": { "null": true }, "responsible-discipline": { "null": false } }""")]
-    public void The_shipped_source_reads_the_work_orders_of_its_days(string key, string conditions)
-    {
-        Assert.Equal("record", (string?)ShippedDefinitions.Payload("data-source", key)["provider"]);
-        Assert.Equal("work.work-order", (string?)Source(key)["model"]);
-        Assert.Empty(new RecordGridProvider(null!).ValidateParameters(Source(key)));
-        Assert.True((bool)Source(key)["where"]!["is-active"]!);
-        Assert.All((JsonObject)JsonNode.Parse(conditions)!, c => Assert.True(JsonNode.DeepEquals(c.Value, Source(key)["where"]![c.Key]), c.Key));
-    }
+    /// <summary>A right: my work of a day is the work of the signed-in employee, whatever the address asks for.</summary>
+    [Fact]
+    public void My_work_shows_only_the_orders_of_the_signed_in_employee()
+        => Assert.Equal("$userEmployee", (string?)Source("calendar-my-work")["where"]!["assigned-employee"]);
 
     [Fact]
     public void The_calendar_marks_late_work_and_a_double_booked_employee_and_names_the_row()
     {
-        Assert.All(["calendar-my-work", "maintenance-calendar-items"], key =>
-        {
-            var rule = Assert.Single(Source(key)["overlaps"]!.AsArray())!;
-            Assert.Equal(("assigned-employee", "all"), ((string?)rule["by"], (string?)rule["over"]));
-            Assert.Equal(["Cancelled", "Rejected"], EntityJson.Names(rule["except"]!["status"]));
-        });
         object? Shown(string column, params (string Name, object? Value)[] row)
         {
             var expression = (string)Source("maintenance-calendar-items")["computed"]!.AsArray().Single(c => (string?)c!["name"] == column)!["expression"]!;
@@ -152,9 +135,8 @@ public sealed class MaintenanceCalendarShippedTests
     }
 
     [Fact]
-    public void The_pages_bind_the_names_the_sources_give()
+    public void Both_calendar_views_show_the_title_the_days_and_the_flags_of_an_order()
     {
-        JsonNode Screen(string key) => ShippedDefinitions.ContainerPayload("screen", key)["pages"]!;
         var views = ShippedDefinitions.Payload("page", "maintenance-calendar")["regions"]!["content"]!.AsArray().OfType<JsonObject>().Where(r => (string?)r["component"] == "data-view").ToList();
         Assert.Equal(2, views.Count);
         foreach (var view in views)

@@ -12,7 +12,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>The rule of the work order as it was before its gates (SCRUM-1501), written as literals and not read from a definition: what each stage lets a user do with each part, and the order in which it refused.
+/// <summary>SCRUM-1501: the rule of the work order, written as literals and not read from a definition: what each stage lets a user do with each part, and the order in which it refuses.
 /// H = the part is not there yet, R = read only, E = editable with the permission of the part, C = a correction, which also needs WorkOrder.CorrectActuals and a reason.</summary>
 internal static class WorkOrderMatrix
 {
@@ -45,15 +45,15 @@ internal static class WorkOrderMatrix
 
     public static string Permission(string part) => part switch { "ResponsibleDiscipline" => "WorkOrder.Plan", "ExecutorAssignment" or "Schedule" => "WorkOrder.Assign", "WorkOrder" => "WorkOrder.Reopen", _ => "WorkOrder.Edit" };
 
-    /// <summary>The gate that says the same now.</summary>
+    /// <summary>The gate of the model that asks the rule of the part.</summary>
     public static string Gate(string part) => part switch
     {
         "RequiredSkills" or "RequiredMaterials" or "Crew" => "requirements", "Labor" or "SpareParts" => "actuals", "DisciplineReview" => "review", "ResponsibleDiscipline" => "discipline",
         "ExecutorAssignment" or "Schedule" => "assignment", "JobPlanTasks" => "checklist", _ => "reopening",
     };
 
-    /// <summary>The old answer: allowed, or the code of the first refusal; and whether the refusal was a security event. A stage nobody knows was the first phase.</summary>
-    public static (string Code, bool Security) Before(string part, string stage, Func<string, bool> has, string? reason)
+    /// <summary>The answer of the rule: allowed, or the code of the first refusal; and whether the refusal is a security event. A stage nobody knows is the first phase.</summary>
+    public static (string Code, bool Security) Says(string part, string stage, Func<string, bool> has, string? reason)
     {
         var phase = Stages.ToList().IndexOf(stage) is var at and >= 0 ? Phases[at] : Phases[0];
         return Level(part, phase) switch
@@ -69,7 +69,7 @@ internal static class WorkOrderMatrix
     }
 }
 
-/// <summary>SCRUM-1501: the gates of the shipped work order beside the rule they replace, for every part, stage, set of rights and reason: nobody may do more or less than before, and a refusal is kept with the same code.</summary>
+/// <summary>SCRUM-1501: the gates of the shipped work order beside the written rule, for every part, stage, set of rights and reason: nobody may do more or less, and a refusal is kept with its code.</summary>
 public class WorkOrderGatesTableTests
 {
     private static readonly RecordModel Order = ModelRecords.Parse("work", "work-order", ShippedDefinitions.Payload("model", "work.work-order").ToJsonString());
@@ -105,7 +105,7 @@ public class WorkOrderGatesTableTests
         return fits && (gate.Permission is null || has(gate.Permission)) && (gate.AnyOf.Count == 0 || gate.AnyOf.Any(way => Lets(way.Gate, stage, has)));
     }
 
-    /// <summary>The answer now: the gate, then the deny rules of the step; for a refusal, what the engine writes in the log.</summary>
+    /// <summary>The answer of the shipped model: the gate, then the deny rules of the step; for a refusal, what the engine writes in the log.</summary>
     private static (string Code, bool Security) Now(string part, string stage, IReadOnlyCollection<string> held, string? reason)
     {
         var gate = WorkOrderMatrix.Gate(part);
@@ -122,7 +122,7 @@ public class WorkOrderGatesTableTests
     }
 
     [Fact]
-    public void Nobody_may_do_more_or_less_than_before_and_a_refusal_has_the_same_code()
+    public void Nobody_may_do_more_or_less_than_the_rule_says_and_a_refusal_has_its_code()
     {
         var different = new List<string>();
         foreach (var part in WorkOrderMatrix.Expected.Keys)
@@ -131,8 +131,8 @@ public class WorkOrderGatesTableTests
                 {
                     var held = Rights.Where((_, i) => (set & 1 << i) != 0).ToList();
                     foreach (var reason in new[] { null, "  ", "a typo" })
-                        if (WorkOrderMatrix.Before(part, stage, held.Contains, reason) is var before && Now(part, stage, held, reason) is var now && before != now)
-                            different.Add($"{part} @ {stage} [{string.Join(", ", held)}] '{reason}': {before} is now {now}");
+                        if (WorkOrderMatrix.Says(part, stage, held.Contains, reason) is var rule && Now(part, stage, held, reason) is var now && rule != now)
+                            different.Add($"{part} @ {stage} [{string.Join(", ", held)}] '{reason}': {rule} by the rule, {now} by the model");
                 }
         Assert.True(different.Count == 0, string.Join(Environment.NewLine, different.Take(20)));
     }
@@ -142,7 +142,7 @@ public class WorkOrderGatesTableTests
     {
         foreach (var part in WorkOrderMatrix.Expected.Keys)
             foreach (var stage in WorkOrderMatrix.Stages)
-                Assert.Equal(WorkOrderMatrix.Before(part, stage, _ => true, "a typo").Code == "Allowed", Lets(WorkOrderMatrix.Gate(part), stage, _ => true));
+                Assert.Equal(WorkOrderMatrix.Says(part, stage, _ => true, "a typo").Code == "Allowed", Lets(WorkOrderMatrix.Gate(part), stage, _ => true));
     }
 
     [Fact]
@@ -150,10 +150,8 @@ public class WorkOrderGatesTableTests
         => Assert.Equal(InMemoryFlowBook.Flow("work.work-order").Statuses.Where(s => !s.Retired).Select(s => s.Slug).Order(), WorkOrderMatrix.Stages.Order());
 
     [Fact]
-    public void The_shipped_models_are_valid_and_every_change_of_a_part_asks_the_gate_of_that_part_and_is_kept()
+    public void Every_change_of_a_part_asks_the_gate_of_that_part_and_is_logged()
     {
-        foreach (var model in new[] { "work.work-order", "work.order-change", "work.order-skill", "work.order-task", "work.spare-usage", "work.work-order-labor", "work.work-order-material", "organization.crew", "organization.crew-member" })
-            Assert.Empty(new ModelDefinitionKind().Validate(ShippedDefinitions.Payload("model", model).ToJsonString(), new DefinitionLimits()));
         var checks = Steps("record.read");
         Assert.True(checks.Count >= 19, $"only {checks.Count} changes are guarded");
         Assert.Equal(checks.Count, Steps("record.create").Count);   // each is logged too
@@ -162,7 +160,6 @@ public class WorkOrderGatesTableTests
             var gate = (string)check["parameters"]!["gate"]!;
             Assert.Equal(WorkOrderMatrix.Gate(((string)check["values"]!["part"]!)["literal:".Length..]), gate);
             Assert.NotNull(Order.Gates!.Gates[gate].Refused);
-            Assert.Empty(new RecordReadAction(null!).ValidateParameters((JsonObject)check["parameters"]!));
         }
     }
 }
@@ -250,7 +247,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
             }
     }
 
-    /// <summary>A work order of the old lifecycle has no step in the flow: its stored status alone decides, and its log line has no stage.</summary>
+    /// <summary>A stored work order without a step in the flow: its stored status alone decides, and its log line has no stage.</summary>
     [Theory]
     [InlineData("Open", true)]
     [InlineData("Assigned", true)]

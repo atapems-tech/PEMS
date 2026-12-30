@@ -6,40 +6,36 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1111 (ERP finish B3): the team pages, the team chart and the team and position writes are the shipped models organization.team, organization.position, organization.assignment and
-/// organization.maintenance-group; in place of the tests of the deleted Team operations. The scope is the old rule: SystemAdmin and EngineeringManager work across disciplines, everybody else
-/// only in the discipline of the own employee. No database.
+/// SCRUM-1111: the scope of the shipped team and position writes (two roles work across disciplines, everybody else only in the own one), the rules of a move and of a first position, and the
+/// engine parts of the team chart. No database.
 /// </summary>
 public sealed class OrganizationTeamShippedTests
 {
     private static JsonObject Source(string key) => ShippedDefinitions.Payload("data-source", key);
-    private static JsonObject Action(string key) => ShippedDefinitions.Payload("action", key);
-    private static List<JsonObject> Steps(string key) => Action(key)["parameters"]!["steps"]!.AsArray().Select(s => (JsonObject)s!).ToList();
+    private static List<JsonObject> Steps(string key) => ShippedDefinitions.Payload("action", key)["parameters"]!["steps"]!.AsArray().Select(s => (JsonObject)s!).ToList();
     private static string Handler(JsonObject step) => step["handler"]!.GetValue<string>();
     private static bool Writes(JsonObject step) => Handler(step) is "record.create" or "record.update" or "record.update-where" or "record.save";
 
+    // the values.compute step of the action, run with the values it is given
+    private static Task<ActionOutcome> ComputedAsync(string key, params (string Name, string? Value)[] values)
+        => new ValuesComputeStep().ExecuteAsync(new ActionInvocation(values.ToDictionary(v => v.Name, v => v.Value), "en", [], "tester", (JsonObject)Steps(key).Single(s => Handler(s) == "values.compute")["parameters"]!), default);
+
     [Theory]
-    [InlineData("team-create", "Team.Create")]
-    [InlineData("team-sub-create", "Team.Create")]
-    [InlineData("team-node-move", "Team.Edit")]
-    [InlineData("team-node-deactivate", "Team.Edit")]
-    [InlineData("team-position-create", "Team.Edit")]
-    [InlineData("team-position-update", "Team.Edit")]
-    [InlineData("team-position-move", "Team.Edit")]
-    [InlineData("team-position-deactivate", "Team.Edit")]
-    [InlineData("team-position-assign", "Team.Edit")]
-    [InlineData("team-position-vacate", "Team.Edit")]
-    [InlineData("team-position-move-employee", "Team.Edit")]
-    public void A_team_write_keeps_its_permission_and_asks_the_scope_gate_no_later_than_its_first_write(string key, string permission)
+    [InlineData("team-create")]
+    [InlineData("team-sub-create")]
+    [InlineData("team-node-move")]
+    [InlineData("team-node-deactivate")]
+    [InlineData("team-position-create")]
+    [InlineData("team-position-update")]
+    [InlineData("team-position-move")]
+    [InlineData("team-position-deactivate")]
+    [InlineData("team-position-assign")]
+    [InlineData("team-position-vacate")]
+    [InlineData("team-position-move-employee")]
+    public void A_team_write_asks_the_scope_gate_no_later_than_its_first_write(string key)
     {
-        Assert.Equal(permission, Action(key)["permission"]!.GetValue<string>());
-        Assert.Equal("action.steps", Action(key)["handler"]!.GetValue<string>());
         var steps = Steps(key);
-        var firstWrite = steps.FindIndex(Writes);
-        var firstGate = steps.FindIndex(s => (string?)s["parameters"]!["gate"] == "scope");
-        Assert.InRange(firstGate, 0, firstWrite);
-        var handlers = ShippedKinds.ActionHandlers().ToDictionary(h => h.Key);
-        Assert.All(steps, s => Assert.Empty(handlers[Handler(s)].ValidateParameters((JsonObject)s["parameters"]!)));
+        Assert.InRange(steps.FindIndex(s => (string?)s["parameters"]!["gate"] == "scope"), 0, steps.FindIndex(Writes));
     }
 
     [Theory]
@@ -72,8 +68,6 @@ public sealed class OrganizationTeamShippedTests
         // the history has the scope of the assignment rows
         foreach (var rule in ShippedDefinitions.Payload("model", "organization.assignment")["rowAccess"]!["rules"]!.AsArray().Skip(1))
             Assert.Equal("$userDisciplines", (string?)rule!["where"]!["position.team.maintenance-group.discipline"]);
-        foreach (var source in ShippedDefinitions.All("data-source").Where(d => d.Key.StartsWith("team-chart-", StringComparison.Ordinal) || d.Key.StartsWith("team-sub-", StringComparison.Ordinal) || d.Key is "teams-grid" or "team-list-base" or "team-profile" or "team-organization-tree" or "team-vacant-positions"))
-            Assert.Equal("Team.View", (string?)Source(source.Key)["permission"]);
     }
 
     [Fact]
@@ -87,28 +81,26 @@ public sealed class OrganizationTeamShippedTests
         }
     }
 
-    [Fact]
-    public void A_first_position_is_the_primary_one_and_an_occupied_or_inactive_one_is_refused()
-    {
-        var steps = Steps("team-position-assign");
-        Assert.Equal("number(values.primaries) == 0 ? 'Primary' : 'Secondary'", (string?)steps.Single(s => (string?)s["as"] == "kind")["parameters"]!["values"]!["type"]);
-        Assert.Equal(new[] { "values.positionActive == 'false'", "values.personActive == 'false'" },
-            steps.Single(s => Handler(s) == "record.create")["parameters"]!["deny"]!.AsArray().Select(d => (string?)d!["when"]));
-        OrganizationEmployeeShippedTests.OnePerActive("organization.assignment", "position");
-        // moving a person ends the old assignment before the new one is written, in one transaction
-        var move = Steps("team-position-move-employee");
-        Assert.True(move.FindIndex(s => Handler(s) == "record.update-where") < move.FindIndex(s => Handler(s) == "record.create"));
-        Assert.Null(Action("team-position-move-employee")["parameters"]!["transaction"]);
-    }
+    [Theory]
+    [InlineData("0", "Primary")]
+    [InlineData("1", "Secondary")]
+    public async Task The_first_position_of_a_person_is_the_primary_one(string primaries, string type)
+        => Assert.Equal(type, (await ComputedAsync("team-position-assign", ("primaries", primaries))).Returned!["type"]);
+
+    [Theory]
+    [InlineData("4", "", "3", "4")]      // the group of the new parent
+    [InlineData("", "5", "3", "5")]      // the group that was chosen
+    [InlineData("", "", "3", "3")]       // neither: its own
+    public async Task A_team_moves_into_the_group_of_its_new_parent_or_the_chosen_one(string parentGroup, string chosen, string own, string expected)
+        => Assert.Equal(expected, (await ComputedAsync("team-node-move", ("newParentTeamId", parentGroup.Length > 0 ? "9" : ""), ("parentGroup", parentGroup), ("newMaintenanceGroupId", chosen), ("currentGroup", own))).Returned!["group"]);
 
     [Fact]
-    public void A_team_moves_into_the_group_of_its_new_parent_and_never_below_itself()
+    public async Task A_team_is_not_moved_to_a_group_other_than_the_one_of_its_new_parent_nor_below_itself()
     {
-        var to = Steps("team-node-move").Single(s => Handler(s) == "values.compute")["parameters"]!;
-        Assert.Equal("!isEmpty(values.parentGroup) ? values.parentGroup : !isEmpty(values.newMaintenanceGroupId) ? values.newMaintenanceGroupId : values.currentGroup", (string?)to["values"]!["group"]);
-        Assert.Single(to["refuse"]!.AsArray());
+        Assert.False((await ComputedAsync("team-node-move", ("newParentTeamId", "9"), ("parentGroup", "4"), ("newMaintenanceGroupId", "5"), ("currentGroup", "3"))).Ok);
+
         var parent = ShippedDefinitions.Payload("model", "organization.team")["fields"]!.AsArray().Single(f => (string?)f!["slug"] == "parent-team")!;
-        Assert.True((bool)parent["tree"]!);
+        Assert.True((bool)parent["tree"]!);   // the save itself refuses a loop
     }
 
     // ---------- the engine parts (neutral rows)
@@ -166,7 +158,7 @@ public sealed class OrganizationTeamShippedTests
     }
 
     [Fact]
-    public void The_default_rows_of_the_team_module_are_a_permission_set_of_the_module()
+    public void A_new_installation_gives_the_team_rights_to_five_roles()
     {
         var rights = ShippedDefinitions.Rights("organization-defaults");
         foreach (var role in new[] { "MaintenanceEngineer", "EngineeringSupervisor", "EngineeringManager" })

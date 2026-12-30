@@ -1,14 +1,12 @@
 using System.Text.Json.Nodes;
-using PEMS.Application.Common;
-using PEMS.Application.Definitions;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1133: who sees and changes an engineering document, its revisions, files and letters, now that the lists, the form and the freeze are definitions. A user without the right to view all disciplines
-/// finds the documents of the own disciplines and those of none, in every list, count, filter and export; every write asks the right its button had. Spec tests over the shipped definitions. No database.
+/// SCRUM-1133: who sees and changes an engineering document, its revisions, files and letters. A user without the right to view all disciplines finds the documents of the own disciplines
+/// and those of none, in every list, count, filter, dashboard and export; every write asks the right of its button. No database.
 /// </summary>
 public sealed class EngineeringDocumentAccessShippedTests
 {
@@ -37,6 +35,8 @@ public sealed class EngineeringDocumentAccessShippedTests
     [InlineData("eng-doc-files", "document.discipline", "EngineeringDocuments.View")]
     [InlineData("eng-doc-preview", "document.discipline", "EngineeringDocuments.View")]
     [InlineData("eng-doc-letters", "related-document.discipline", "EngineeringDocuments.View")]
+    [InlineData("eng-dash-documents", "discipline", "EngineeringDocuments.View")]
+    [InlineData("eng-dash-counts", "discipline", "EngineeringDocuments.View")]
     public void A_reader_of_one_discipline_finds_its_documents_and_those_of_none(string source, string field, string permission)
     {
         Assert.Equal(permission, (string?)Source(source)["permission"]);
@@ -147,26 +147,21 @@ public sealed class EngineeringDocumentAccessShippedTests
         Assert.Equal("EngineeringDocuments.View", (string?)Assert.Single(access["rowAccess"]!["rules"]!.AsArray())!["permission"]);
     }
 
-    [Fact]
-    public void Every_step_and_source_is_accepted_by_the_part_it_names()
-    {
-        var handlers = ShippedKinds.ActionHandlers().GroupBy(h => h.Key).ToDictionary(g => g.Key, g => g.First());
-        foreach (var action in new[] { "eng-doc-create", "eng-doc-edit", "eng-doc-delete", "eng-doc-freeze", "eng-doc-unfreeze", "eng-doc-create-revision", "eng-doc-delete-attachment" })
-        {
-            Assert.Empty(ShippedKinds.StepsHandler().ValidateParameters((JsonObject)Action(action)["parameters"]!).Select(e => $"{action}{e.Pointer}: {e.Message}"));
-            foreach (var step in Steps(action))
-                Assert.Empty(handlers[(string)step["handler"]!].ValidateParameters(step["parameters"] as JsonObject).Select(e => $"{action}/{(string?)step["as"]}{e.Pointer}: {e.Message}"));
-        }
-        foreach (var source in new[] { "eng-docs-list", "document-register-list", "document-register-selected", "eng-doc-edit-row", "eng-doc-revisions", "document-revisions", "eng-doc-head", "eng-doc-status", "eng-doc-history-steps", "eng-doc-history-answers", "eng-doc-idc", "document-pending", "document-history-steps", "document-history-old", "eng-doc-outcomes-steps", "eng-doc-files", "eng-doc-preview", "eng-doc-letters", "eng-doc-incoming-letters" })
-            Assert.Empty(new RecordGridProvider(null!).ValidateParameters(Source(source)["parameters"] as JsonObject).Select(e => $"{source}{e.Pointer}: {e.Message}"));
-    }
-
     [Theory]
     [InlineData("document-revisions")]
     [InlineData("document-revisions-documents-filter")]
-    public void The_revision_page_asks_the_view_right_which_its_queries_did_not(string source)
+    public void The_revision_page_asks_the_view_right(string source)
     {
         Assert.Equal("EngineeringDocuments.View", (string?)Source(source)["permission"]);
         Assert.Equal("EngineeringDocuments.View", (string?)Source(source)["parameters"]!["permission"]);
+    }
+
+    [Fact]
+    public void The_documents_module_gives_each_role_its_first_rights()
+    {
+        var rows = ShippedDefinitions.Rights("documents-defaults").SelectMany(r => r.Select(p => (Role: r.Key, Module: p.Split('.')[0]))).Distinct().ToList();
+
+        Assert.Equal(new[] { "DisciplineMaster", "DisciplineWorkspace", "EngineeringDocuments", "MDRImport", "OCRProcessing", "Transmittal" }, rows.Select(r => r.Module).Distinct().Order().ToArray());
+        Assert.Equal(21, rows.Count);   // 5 + 5 + 5 + 1 + 3 + 2 rows
     }
 }

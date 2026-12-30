@@ -6,7 +6,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (wave 2, last part), the generic engine inputs G1 to G8 of guideline 15 (section "Wave 2b as built"). Pure parts; synthetic slugs only.
+/// SCRUM-1250 (wave 2, last part): generic engine inputs. Pure parts; synthetic slugs only.
 /// </summary>
 public sealed class EngineGapsWave2bTests
 {

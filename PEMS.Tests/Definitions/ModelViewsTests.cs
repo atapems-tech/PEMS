@@ -277,7 +277,7 @@ public sealed class ModelViewsTests
     // ---- 12: the order of the move checks (ruling 2 of the re-review)
 
     [Fact]
-    public async Task The_move_checks_run_in_the_old_order_and_the_first_refusal_wins()
+    public async Task The_move_checks_run_in_order_and_the_first_refusal_wins()
     {
         // finish after start, the row, the refusals, then the write. A day move reads the row first (MoveDay's "Not found"), because its new finish comes from the row; a lane move has no span to check.
         Assert.Equal(new[] { "duration", "row", "deny", "write" }, ModelViews.MoveSteps("span"));

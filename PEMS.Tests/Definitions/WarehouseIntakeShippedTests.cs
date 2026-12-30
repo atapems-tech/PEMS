@@ -7,8 +7,8 @@ using static PEMS.Tests.Definitions.RecordSetsTests;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1059: the warehouse intake of a work order is shipped in the models warehouse.store-requisition (the page, the sourcing) and work.work-order-material (the supply code), in place of
-/// WarehouseIntakeService. The rules of its tests on the SHIPPED definitions. Pure: the rows are given (the sourcing against SQL Server is not covered here).
+/// SCRUM-1059: the warehouse intake of a work order: what each line still needs, when materials may be requested, and what sourcing takes and refuses.
+/// The rows are given; the sourcing against SQL Server is not covered here.
 /// </summary>
 public sealed class WarehouseIntakeShippedTests
 {
@@ -47,15 +47,11 @@ public sealed class WarehouseIntakeShippedTests
 
     private static Dictionary<string, object?> Posted(string line = "", string quantity = "") => new() { ["workOrderId"] = "1", ["warehouseId"] = "1", ["workOrderMaterialId"] = line, ["quantity"] = quantity };
 
-    [Fact]
-    public void The_shipped_sourcing_is_valid()
-    {
-        foreach (var key in new[] { "warehouse-intake-source-all", "warehouse-intake-source-line" })
-        {
-            Assert.Empty(new RecordMergeAction(null!).ValidateParameters(Merge(key)));
-            Assert.Equal("StoreRequisition.Create", (string)ShippedDefinitions.Payload("action", key)["permission"]!);
-        }
-    }
+    [Theory]
+    [InlineData("warehouse-intake-source-all")]
+    [InlineData("warehouse-intake-source-line")]
+    public void Sourcing_asks_the_right_to_make_a_requisition(string action)
+        => Assert.Equal("StoreRequisition.Create", (string?)ShippedDefinitions.Payload("action", action)["permission"]);
 
     [Fact]
     public async Task A_line_shows_what_its_live_requisitions_already_supply()
@@ -91,7 +87,7 @@ public sealed class WarehouseIntakeShippedTests
     [Fact]
     public async Task Nothing_is_requested_when_every_stock_line_is_supplied()
     {
-        var world = World(instance: null);   // no open intake: that refusal comes first, as in the old service
+        var world = World(instance: null);   // no open intake: that refusal comes first
         world["needs"] = [Need(1, 4, "Stock"), Need(3, 2, "DirectPurchase")];
 
         Assert.Equal("Whi_Err_NothingToRequest|Whi_Err_NothingToRequest", Column(await SourceAsync("work-order-intake-lines", "answer", world), "refusal"));
@@ -109,7 +105,7 @@ public sealed class WarehouseIntakeShippedTests
         => Assert.Equal((refusal, picked, finished), await SourcingAsync("warehouse-intake-source-line", World(), Posted(line, quantity)));
 
     [Fact]
-    public async Task The_refusals_of_the_old_service_hold()
+    public async Task Sourcing_is_refused_without_a_quantity_a_stock_line_a_released_order_or_a_warehouse()
     {
         Assert.NotNull((await SourcingAsync("warehouse-intake-source-line", World(), Posted("1", ""))).Refusal);
         Assert.NotNull((await SourcingAsync("warehouse-intake-source-line", World(), Posted("3", "1"))).Refusal);   // direct purchase

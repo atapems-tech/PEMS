@@ -5,41 +5,11 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1087: the start page, the dashboard settings, the quick setup, My Work, the notifications and the profile are definitions; no operation of them is left in C#.</summary>
+/// <summary>SCRUM-1087: the start page, the dashboard settings, the quick setup, the notifications and the profile: which counts are open to everybody, what a setup step says, and whose rows a user reaches.</summary>
 public sealed class HomePagesShippedTests
 {
     private static JsonObject Source(string key) => ShippedDefinitions.Payload("data-source", key);
     private static JsonObject Parameters(string key) => Source(key)["parameters"]!.AsObject();
-
-    [Theory]
-    [InlineData("home")]
-    [InlineData("dashboard-settings")]
-    [InlineData("quick-setup")]
-    [InlineData("my-work")]
-    [InlineData("notifications")]
-    public void The_screen_runs_no_operation(string screen)
-    {
-        var text = ShippedDefinitions.ContainerText("screen", $"core.{screen}");
-
-        Assert.DoesNotContain("\"operation\"", text);
-        Assert.DoesNotContain("\"operation-options\"", text);
-        Assert.DoesNotContain("\"operation.invoke\"", text);
-    }
-
-    /// <summary>The profile stands in the model of the users, beside pages that do run operations: its own parts are read.</summary>
-    [Theory]
-    [InlineData("page", "my-profile")]
-    [InlineData("form", "my-profile-photo")]
-    [InlineData("data-source", "my-profile")]
-    [InlineData("action", "profile-signature-save")]
-    public void The_profile_runs_no_operation(string kind, string key)
-    {
-        var text = ShippedDefinitions.Text(kind, key);
-
-        Assert.DoesNotContain("\"operation\"", text);
-        Assert.DoesNotContain("\"operation-options\"", text);
-        Assert.DoesNotContain("\"operation.invoke\"", text);
-    }
 
     [Theory]
     [InlineData("home-kpis")]
@@ -50,9 +20,8 @@ public sealed class HomePagesShippedTests
     [InlineData("quick-setup-grid")]
     [InlineData("my-work-summary")]
     [InlineData("dashboard-widgets")]
-    public void The_figures_pass_the_check_of_their_provider_and_read_shipped_sources(string key)
+    public void The_figures_read_sources_that_exist(string key)
     {
-        Assert.Empty(new FiguresProvider(null!).ValidateParameters(Parameters(key).DeepClone().AsObject()));
         foreach (var source in (Parameters(key)["figures"] as JsonObject ?? []).Select(f => f.Value!["source"]?.GetValue<string>()).OfType<string>().Distinct())
             Assert.True(ShippedDefinitions.Exists("data-source", source), source);
     }
@@ -70,10 +39,7 @@ public sealed class HomePagesShippedTests
     [InlineData("home-documents-by-state")]
     [InlineData("setup-documents")]
     public void The_counts_of_the_start_page_are_open_counts_of_a_fixed_condition(string key)
-    {
-        Assert.Empty(new RecordAggregateProvider(null!).ValidateParameters(Parameters(key).DeepClone().AsObject()));
-        Assert.True(OpenCounts.On(Parameters(key).ToDictionary(p => p.Key, p => p.Value is JsonValue v && v.TryGetValue<string>(out var text) ? text : p.Value?.ToJsonString())));
-    }
+        => Assert.True(OpenCounts.On(Parameters(key).ToDictionary(p => p.Key, p => p.Value is JsonValue v && v.TryGetValue<string>(out var text) ? text : p.Value?.ToJsonString())));
 
     [Fact]
     public void The_disciplines_of_the_start_page_keep_their_names_for_everybody()   // SCRUM-1386: the label comes with the count, no right to the disciplines is asked

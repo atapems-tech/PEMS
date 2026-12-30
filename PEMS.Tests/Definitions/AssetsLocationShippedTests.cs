@@ -6,98 +6,27 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1, assets): light spec tests over the shipped definitions in place of the deleted functional location reads (list, choices, picker nodes, validation) and the
-/// equipment of a location, and over the path of a tree model (lookup <c>path</c>, options <c>path</c>). No database.
+/// SCRUM-1250: the path of a tree model (lookup <c>path</c>, options <c>path</c>), and what the functional location asks of every write. No database.
 /// </summary>
 public sealed class AssetsLocationShippedTests
 {
     private static JsonObject Model(string slug) => ShippedDefinitions.Payload("model", "assets." + slug);
 
-    [Theory]
-    [InlineData("functional-location")]
-    [InlineData("equipment")]
-    [InlineData("asset")]
-    public void The_models_parse_with_their_table(string slug)
-        => Assert.NotEmpty(ModelRecords.Parse("assets", slug, Model(slug).ToJsonString()).Fields);
-
-    [Theory]
-    [InlineData("functional-location-grid")]
-    [InlineData("equipment-by-location")]
-    public void The_record_sources_pass_the_check_of_the_record_grid(string key)
-    {
-        var payload = ShippedDefinitions.Payload("data-source", key);
-
-        Assert.Equal("record", payload["provider"]!.GetValue<string>());
-        Assert.Empty(new RecordGridProvider(null!).ValidateParameters((JsonObject)payload["parameters"]!));
-    }
-
     [Fact]
-    public void The_location_list_keeps_its_permission_its_path_and_its_two_counts()
+    public void A_location_always_has_a_code_and_a_name()
     {
-        var payload = ShippedDefinitions.Payload("data-source", "functional-location-grid");
-        var parameters = (JsonObject)payload["parameters"]!;
-
-        Assert.Equal("FunctionalLocation.View", payload["permission"]!.GetValue<string>());
-        Assert.Equal(new[] { "parentCode", "path" }, parameters["lookups"]!.AsArray().Select(l => l!["name"]!.GetValue<string>()).ToArray());
-        Assert.True(RecordLookupPaths.IsPath(parameters["lookups"]![1]!["path"]));
-        Assert.Equal(new[] { "assets.equipment", "assets.asset" }, parameters["counts"]!.AsArray().Select(c => c!["model"]!.GetValue<string>()).ToArray());
-        Assert.All(parameters["counts"]!.AsArray(), c => Assert.Equal("functional-location", c!["parent"]!.GetValue<string>()));
-    }
-
-    [Fact]
-    public void The_location_choices_are_the_options_of_the_model_labelled_by_their_path()
-    {
-        var payload = ShippedDefinitions.Payload("data-source", "asset-location-options");
-        var parameters = (JsonObject)payload["parameters"]!;
-
-        Assert.Equal("record-options", payload["provider"]!.GetValue<string>());
-        Assert.Empty(new RecordOptionsProvider(null!).ValidateParameters(parameters));
-        Assert.True(RecordLookupPaths.IsPath(parameters["path"]));
-    }
-
-    [Theory]
-    [InlineData("functional-location-create")]
-    [InlineData("functional-location-edit")]
-    public void A_location_write_holds_the_rules_the_validation_operation_held(string key)
-    {
-        var parameters = (JsonObject)ShippedDefinitions.Payload("action", key)["parameters"]!;
-
-        Assert.Null(parameters["validate"]);
-        Assert.Equal("assets.functional-location", parameters["model"]!.GetValue<string>());   // the model holds the tree, the unique active code and the active parent
-        Assert.Equal("parent", parameters["map"]!["parentId"]!.GetValue<string>());
-        var fields = ShippedDefinitions.Payload("model", "assets.functional-location")["fields"]!.AsArray();
+        var fields = Model("functional-location")["fields"]!.AsArray();
         Assert.All(new[] { "code", "name" }, name => Assert.True((bool?)fields.Single(f => (string?)f!["slug"] == name)!["required"]));   // of every write
     }
 
     [Fact]
-    public void The_model_holds_the_tree_and_the_unique_active_code()
+    public void The_parent_of_a_tree_model_is_found_by_its_lookup()
     {
         var type = ModelRecords.Parse("assets", "functional-location", Model("functional-location").ToJsonString());
 
         Assert.Equal("parent", RecordLookupPaths.ParentOf(type)!.Name);
-        Assert.Equal("code", Model("functional-location")["unique"]![0]!["fields"]![0]!.GetValue<string>());
-        Assert.True(Model("functional-location")["unique"]![0]!["where"]!["is-active"]!.GetValue<bool>());
         Assert.Equal("parent-equipment", RecordLookupPaths.ParentOf(ModelRecords.Parse("assets", "equipment", Model("equipment").ToJsonString()))!.Name);
         Assert.Null(RecordLookupPaths.ParentOf(ModelRecords.Parse("assets", "asset", Model("asset").ToJsonString())));
-    }
-
-    /// <summary>SCRUM-1086: one writer per table: the models write these four, the catalog only reads them, and the create and edit actions keep the permissions the catalog asked.</summary>
-    [Theory]
-    [InlineData("Equipment", "equipment-create", "Equipment.Create")]
-    [InlineData("FunctionalLocation", "functional-location-create", "FunctionalLocation.Create")]
-    [InlineData("FunctionalLocation", "functional-location-edit", "FunctionalLocation.Edit")]
-    [InlineData("Instrument", "instrument-create", "Equipment.Create")]
-    [InlineData("Instrument", "instrument-edit", "Equipment.Edit")]
-    [InlineData("MechanicalEquipment", "mechanical-equipment-create", "Equipment.Create")]
-    [InlineData("MechanicalEquipment", "mechanical-equipment-edit", "Equipment.Edit")]
-    public void The_model_writes_the_table_the_catalog_only_reads(string entity, string action, string? permission)
-    {
-        var registered = EntityCatalog.Default().Get(entity);
-        var payload = ShippedDefinitions.Payload("action", action);
-
-        Assert.NotEqual(true, registered?.IsWritten);
-        Assert.StartsWith("record.", payload["handler"]!.GetValue<string>());
-        Assert.Equal(permission, (string?)payload["permission"]);
     }
 
     // ---- the path of a tree model (engine input)

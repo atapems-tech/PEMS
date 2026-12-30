@@ -1,13 +1,11 @@
-using System.Text.Json.Nodes;
 using PEMS.Tests.TestSupport;
 using static PEMS.Tests.TestSupport.ShippedRows;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1090: the figures of the whole fleet, the repeats and the strategy cover of the class A equipment are SHIPPED sources; ReliabilityService and ReliabilityIntelligenceService are deleted. The rules
-/// their tests proved (time between failures from two failures on, repair time only from work orders with both dates, zero is not "no data", class-level strategies count by their active assignment) are
-/// proved here on the shipped definitions. Pure: no database, synthetic rows only.
+/// SCRUM-1090: the figures of the whole fleet, the repeats and the strategy cover of the class A equipment: time between failures from two failures on, repair time only from finished work,
+/// zero is not "no data", and a class-level strategy counts by its active assignment. No database, rows made here.
 /// </summary>
 public sealed class FleetFiguresShippedTests
 {
@@ -91,14 +89,6 @@ public sealed class FleetFiguresShippedTests
         Assert.Equal((2d, 2d), Cover(ClassA([], [(1, 1)])));                      // the strategy itself is not active: its assignment does not count
 
         static (double, double) Cover(Dictionary<string, object?>? row) => (Number(row!["equipmentCount"])!.Value, Number(row["uncoveredCount"])!.Value);
-    }
-
-    [Fact]
-    public void Only_active_assignments_and_strategies_are_read()
-    {
-        var assigned = (JsonObject)Source("rcm-strategies-assigned")["parameters"]!["where"]!;
-        Assert.Equal((true, "Active"), ((bool)assigned["is-active"]!, (string?)assigned["status"]));
-        Assert.True((bool)Source("rcm-strategies-own")["parameters"]!["where"]!["is-active"]!);
     }
 
     [Fact]

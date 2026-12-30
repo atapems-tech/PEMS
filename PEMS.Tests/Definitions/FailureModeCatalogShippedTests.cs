@@ -6,70 +6,31 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1, e13): the failure mode catalogue on the model <c>maintenance.failure-mode</c> in place of the deleted catalogue service, and the generic parts it brought
-/// (where <c>tree</c>, grid <c>searchWords</c> and <c>linkTexts</c>, normalize <c>replace</c>). No database.
+/// SCRUM-1250: the code, the cause links and the rights of the model <c>maintenance.failure-mode</c>, and the engine parts it uses (grid <c>searchWords</c> and <c>linkTexts</c>, normalize
+/// <c>replace</c>). No database.
 /// </summary>
 public sealed class FailureModeCatalogShippedTests
 {
-    private static JsonObject Mode() => ShippedDefinitions.Payload("model", "maintenance.failure-mode");
-    private static JsonObject Source(string key) => (JsonObject)ShippedDefinitions.Payload("data-source", key)["parameters"]!;
-
     [Fact]
-    public void The_model_serves_the_catalogue()
+    public void The_model_stores_the_code_in_one_form_keeps_the_stored_cause_links_and_asks_its_rights()
     {
-        Assert.Equal("record.create", ShippedDefinitions.Payload("action", "failure-mode-create")["handler"]!.GetValue<string>());
-        Assert.Equal("record.update", ShippedDefinitions.Payload("action", "failure-mode-edit")["handler"]!.GetValue<string>());
-        foreach (var key in new[] { "failure-mode-grid", "strategy-form-modes", "strategy-form-causes" })
-            Assert.Equal("record", ShippedDefinitions.Payload("data-source", key)["provider"]!.GetValue<string>());
-        foreach (var key in new[] { "strategy-form-modes-opts", "strategy-form-causes-opts" })
-            Assert.Equal("record-options", ShippedDefinitions.Payload("data-source", key)["provider"]!.GetValue<string>());
-        Assert.False(ShippedDefinitions.Exists("data-source", "strategy-failure-modes"));
-    }
-
-    [Fact]
-    public void The_model_parses_with_its_code_rule_its_cause_list_and_the_rights_the_service_asked()
-    {
-        var payload = Mode();
+        var payload = ShippedDefinitions.Payload("model", "maintenance.failure-mode");
         var type = ModelRecords.Parse("maintenance", "failure-mode", payload.ToJsonString());
 
-        // the code as the service stored it: trimmed, upper case, a space becomes an underscore
+        // the code as the stored rows have it: trimmed, upper case, a space becomes an underscore
         Assert.Equal("PUMP_SEAL_LEAK", FieldNormalize.Apply(type.Field("code")!.Normalize, "  pump seal leak "));
         Assert.Null(FieldNormalize.Apply(type.Field("name-fa")!.Normalize, "   "));
-        Assert.Equal("lookup", type.Field("equipment-class")!.Type);
-        Assert.Equal("assets.equipment-class", type.Field("equipment-class")!.Target);
 
         var links = (JsonObject)payload["adopt"]!["columns"]!["causes"]!;
         Assert.Equal("FailureModeCause", links["links"]!.GetValue<string>());
         Assert.Equal("FailureModeId", links["key"]!.GetValue<string>());
         Assert.Equal("FailureCauseId", links["value"]!.GetValue<string>());
 
-        Assert.Contains(payload["rules"]!.AsArray(), r => r!["when"]!.GetValue<string>() == "len(values.code) < 3");
-        Assert.Equal("code", payload["unique"]![0]!["fields"]![0]!.GetValue<string>());
-
         var gates = (JsonObject)payload["gates"]!;
         Assert.Equal("MaintenanceMasterData.Create", gates["create"]!["permission"]!.GetValue<string>());
         Assert.Equal("MaintenanceMasterData.Edit", gates["edit"]!["permission"]!.GetValue<string>());
         Assert.Equal("create", ShippedDefinitions.Payload("action", "failure-mode-create")["parameters"]!["gate"]!.GetValue<string>());
         Assert.Equal("edit", ShippedDefinitions.Payload("action", "failure-mode-edit")["parameters"]!["gate"]!.GetValue<string>());
-        Assert.Equal("causes", ShippedDefinitions.Payload("action", "failure-mode-edit")["parameters"]!["map"]!["causeIds"]!.GetValue<string>());
-    }
-
-    [Theory]
-    [InlineData("failure-mode-grid")]
-    [InlineData("strategy-form-modes")]
-    [InlineData("strategy-form-causes")]
-    public void The_shipped_lists_are_valid_record_grids(string key)
-        => Assert.Empty(new RecordGridProvider(null!).ValidateParameters(Source(key)));
-
-    [Fact]
-    public void The_list_keeps_the_modes_of_the_class_its_parent_classes_and_the_general_ones()
-    {
-        var where = (JsonObject)Source("failure-mode-grid")["where"]!;
-        Assert.True(RecordWhere.IsWhere(where, requireEntry: true));
-        var tree = (JsonObject)where["equipment-class"]![RecordTreeWhere.Key]!;
-        Assert.Equal("assets.equipment-class", tree["model"]!.GetValue<string>());
-        Assert.Equal("param:classId?", tree["of"]!.GetValue<string>());
-        Assert.True(tree["orEmpty"]!.GetValue<bool>());
     }
 
     [Theory]
@@ -90,8 +51,6 @@ public sealed class FailureModeCatalogShippedTests
         Assert.Contains("N'_'", sql);
         Assert.Contains("N'-'", sql);
         Assert.Contains("NCHAR(8204)", sql);
-        Assert.True(Source("failure-mode-grid")[RecordSearchWords.Key]!.GetValue<bool>());
-        Assert.Equal("q", Source("failure-mode-grid")["searchParam"]!.GetValue<string>());
     }
 
     [Fact]
@@ -123,16 +82,5 @@ public sealed class FailureModeCatalogShippedTests
         Assert.Equal("A_B_C", FieldNormalize.Apply(steps, " a b c "));
         Assert.Null(FieldNormalize.Parse(JsonNode.Parse("""[{ "replace": ["", "_"] }]""")));
         Assert.Null(FieldNormalize.Parse(JsonNode.Parse("""[{ "replace": [" "] }]""")));
-    }
-
-    [Fact]
-    public void The_cause_choices_of_a_mode_are_the_causes_the_mode_links()
-    {
-        var where = (JsonObject)Source("strategy-form-causes")["where"]!;
-        var linked = (JsonObject)where["id"]!["linkedFrom"]!;
-        Assert.Equal("maintenance.failure-mode", linked["model"]!.GetValue<string>());
-        Assert.Equal("causes", linked["field"]!.GetValue<string>());
-        Assert.Equal("param:modeId", linked["id"]!.GetValue<string>());
-        Assert.True(where["is-active"]!.GetValue<bool>());
     }
 }

@@ -127,7 +127,7 @@ public sealed class StagedImportGroupsTests
     }
 
     [Fact]
-    public void The_loose_match_and_the_star_value_map_are_the_old_discipline_and_multi_discipline_rules()
+    public void The_loose_match_and_the_star_value_map_find_one_or_several_disciplines()
     {
         var p = P("""{ "lookups": { "discipline": { "match": ["code", "aliases", "name", "loose"], "else": "first" } }, "values": { "multi": { "PM": "true", "*": "false" }, "discipline": { "PM": "" } } }""");
         var rows = new[]
@@ -145,7 +145,7 @@ public sealed class StagedImportGroupsTests
     }
 
     [Fact]
-    public void Child_rows_are_converted_and_the_derived_fields_come_from_them_as_the_old_after_commit_step_did()
+    public void Child_rows_are_converted_and_the_derived_fields_come_from_them()
     {
         var p = P("""
             { "lenient": ["grade"],

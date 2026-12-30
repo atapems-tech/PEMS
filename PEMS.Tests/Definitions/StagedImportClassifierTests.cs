@@ -265,7 +265,7 @@ public sealed class StagedImportClassifierTests
     [InlineData("history", "New,Duplicate,UnresolvedEquipment,ValidationError")]
     [InlineData("mrs", "New,MatchedExisting,DuplicateInBatch,Invalid")]
     [InlineData("avl", "Valid,Invalid,DuplicateInFile,DuplicateExisting")]
-    public void Each_old_pipeline_keeps_its_status_texts(string pipeline, string expected)
+    public void Each_pipeline_has_its_status_texts(string pipeline, string expected)
     {
         var equipment = new C.LookupCandidate[] { new(10, "P-101", "Pump A"), new(11, "P-102", "Pump B"), new(12, "P-X", "Twin 1"), new(13, "P-X", "Twin 2") };
         var locations = new C.LookupCandidate[] { new(20, "FL-1", "Loc 1"), new(21, "FL-2", "Loc 2"), new(22, "FL-X", "Twin 1"), new(23, "FL-X", "Twin 2") };

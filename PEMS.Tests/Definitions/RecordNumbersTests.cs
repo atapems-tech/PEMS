@@ -153,7 +153,7 @@ public sealed class RecordNumbersTests
         => new ModelDefinitionKind().Validate(Model(numbering), new DefinitionLimits());
 
     [Fact]
-    public void A_model_field_takes_a_composed_pattern_and_an_old_pattern_is_unchanged()
+    public void A_model_field_takes_a_composed_pattern_or_a_plain_one()
     {
         Assert.Empty(Validate("{field:work-space.key}-{counter:WorkItem:{field:work-space.key}}"));
         Assert.Empty(Validate("{field:owner.code}-{field:revision-no:int}-{counter:WorkItem:{field:owner.id}:4}"));   // a field of the row a lookup points to

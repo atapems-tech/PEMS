@@ -510,7 +510,7 @@ public sealed class FileActionsTests
     }
 
     [Fact]
-    public void The_letter_compliance_csv_is_a_link_export_of_the_letter_audit_rows_with_the_old_columns()
+    public void The_letter_compliance_csv_is_a_link_export_of_the_letter_audit_rows()
     {
         var action = ShippedDefinitions.Payload("action", "letter-compliance-csv");
         Assert.Equal(FileExportAction.HandlerKey, (string?)action["handler"]);

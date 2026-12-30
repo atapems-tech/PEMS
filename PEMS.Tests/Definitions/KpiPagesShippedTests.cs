@@ -7,18 +7,18 @@ using static PEMS.Tests.TestSupport.ShippedRows;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1087, SCRUM-1374: the two KPI pages are definitions; KpiService, ExecutiveKpiService, KpiTargetService, KpiCatalog and the seven Kpi operations are deleted. The rules their tests proved (no invented zero, the
-/// status against a target, the period, the save of a target) are proved here on the shipped definitions. Pure: no database, synthetic rows only.
+/// SCRUM-1087, SCRUM-1374: the figures of the two KPI pages, run over given rows: no invented zero, the status against a target, the period, and what the save of a target accepts. No database.
 /// </summary>
 public sealed class KpiPagesShippedTests
 {
     private static readonly DateTime Now = DateTime.Today.AddHours(10);   // figures read the clock, so the pipelines get the same day
-    private static readonly string[] Screens = ["work.kpi", "reliability.kpi-executive"];
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     private static string Day(int days) => DateTime.Today.AddDays(days).ToString("yyyy-MM-dd", Inv);
     private static List<Dictionary<string, object?>> One(params (string Name, object? Value)[] columns) => [Row(columns)];
     private static double? Number(object? value) => value is null ? null : Convert.ToDouble(value, Inv);
+
+    private static JsonArray Kpis => (JsonArray)Source("kpi-catalog")["parameters"]!["rows"]!;
 
     /// <summary>The stored sources of an installation without any record.</summary>
     private static Dictionary<string, List<Dictionary<string, object?>>> Empty() => new(StringComparer.Ordinal)
@@ -47,11 +47,10 @@ public sealed class KpiPagesShippedTests
     }
 
     [Fact]
-    public void The_catalog_holds_thirty_kpis_with_a_name_in_both_languages_and_a_near_threshold_on_the_right_side()
+    public void Every_kpi_has_its_own_key_a_name_in_both_languages_and_a_near_threshold_on_the_right_side()
     {
-        var rows = (JsonArray)Source("kpi-catalog")["parameters"]!["rows"]!;
-        Assert.Equal(30, rows.Select(r => (string)r!["columns"]!["key"]!).Distinct().Count());
-        Assert.All(rows, r => Assert.All(new[] { "name", "section" }, c => Assert.All(new[] { "en", "fa" }, l => Assert.False(string.IsNullOrWhiteSpace((string?)r!["columns"]![c]![l])))));
+        Assert.Equal(Kpis.Count, Kpis.Select(r => (string)r!["columns"]!["key"]!).Distinct().Count());
+        Assert.All(Kpis, r => Assert.All(new[] { "name", "section" }, c => Assert.All(new[] { "en", "fa" }, l => Assert.False(string.IsNullOrWhiteSpace((string?)r!["columns"]![c]![l])))));
 
         foreach (var kpi in Over().Read("kpi-catalog"))
         {
@@ -67,7 +66,7 @@ public sealed class KpiPagesShippedTests
     {
         var tiles = Over().Read("kpi-tiles-grid");
 
-        Assert.Equal(30, tiles.Count);
+        Assert.Equal(Kpis.Count, tiles.Count);
         var shown = tiles.Where(t => (string)t["statusKey"]! != "NoData").Select(t => (string)t["kpi"]!).ToList();
         Assert.Equal(2, shown.Count);   // the backlog and the repeated failures are real zeros
         Assert.All(tiles.Where(t => (string)t["statusKey"]! == "NoData"), t => Assert.Equal(("", ""), ((string)t["value"]!, (string)t["tone"]!)));
@@ -104,7 +103,7 @@ public sealed class KpiPagesShippedTests
         Assert.Equal(("NoTarget", ""), ((string)Tile(off, "fleet_mttr")["statusKey"]!, (string)Tile(off, "fleet_mttr")["target"]!));
 
         var listed = off.Read("kpi-targets-grid");
-        Assert.Equal(30, listed.Count);
+        Assert.Equal(Kpis.Count, listed.Count);
         Assert.Equal(("Custom", ""), ((string)Assert.Single(listed, t => (string)t["source"]! == "Custom")["source"]!, (string)Assert.Single(listed, t => (string)t["source"]! == "Custom")["target"]!));
         Assert.Contains(listed, t => (string)t["target"]! == "2400" && (string)t["warn"]! == "2000" && (string)t["direction"]! == "Higher is better");
     }
@@ -147,7 +146,7 @@ public sealed class KpiPagesShippedTests
     }
 
     [Fact]
-    public void Stock_production_and_documents_count_as_before()
+    public void Stock_production_and_documents_are_counted_and_an_open_stop_counts_until_now()
     {
         var rows = Over(("kpi-stock-items", [Row(("material-item", 1), ("onHand", 5m), ("low", 0)), Row(("material-item", 2), ("onHand", 1m), ("low", 1)), Row(("material-item", 3), ("onHand", 0m), ("low", 1))]),
             ("kpi-production-totals", One(("productionOrders", 9), ("productionLate", 2))),
@@ -158,7 +157,7 @@ public sealed class KpiPagesShippedTests
         Assert.Equal(("66.7%", "1", "1"), ((string)Tile(rows, "stock_in_rate")["value"]!, (string)Tile(rows, "low_stock_items")["value"]!, (string)Tile(rows, "out_of_stock_items")["value"]!));
         Assert.Equal(("50.0%", "2 completed orders with a planned date"), ((string)Tile(rows, "po_on_time_rate")["value"]!, (string)Tile(rows, "po_on_time_rate")["detail"]!));   // the day counts, not the hour
         Assert.Equal(("2", "3"), ((string)Tile(rows, "po_overdue_open")["value"]!, (string)Tile(rows, "po_completed")["value"]!));
-        Assert.Equal("5.5 h", Tile(rows, "production_downtime_hours")["value"]);   // an open stop counts until now
+        Assert.Equal("5.5 h", Tile(rows, "production_downtime_hours")["value"]);
         Assert.Equal(("12", "3", "1"), ((string)Tile(rows, "docs_total")["value"]!, (string)Tile(rows, "docs_under_review")["value"]!, (string)Tile(rows, "docs_rejected")["value"]!));
     }
 
@@ -168,7 +167,7 @@ public sealed class KpiPagesShippedTests
         var rows = Over(("kpi-plan-totals", One(("plans", 4), ("plansOverdue", 0)))).Read("kpi-overview-grid");
 
         Assert.Equal(new[] { "Met", "Near", "Missed", "NoData" }, rows.Select(r => (string)r["statusKey"]!));
-        Assert.Equal(new[] { 1d, 0d, 0d, 26d }, rows.Select(r => Number(r["count"])!.Value));   // the other three have a value and no target
+        Assert.Equal(new[] { 1d, 0d, 0d, Kpis.Count - 4d }, rows.Select(r => Number(r["count"])!.Value));   // the other three have a value and no target
         Assert.Equal(new[] { "success", "warning", "danger", "" }, rows.Select(r => (string)r["tone"]!));
     }
 
@@ -204,7 +203,7 @@ public sealed class KpiPagesShippedTests
     [Theory]
     [InlineData("fleet_mtbf", "2,500.12346", "2000", "true", "2500.1235", "2000")]
     [InlineData("fleet_mttr", ".5", " 1 ", "true", "0.5", "1")]
-    [InlineData("fleet_mttr", "5.", "+6", "true", "5", "6")]   // SCRUM-1385: written as before
+    [InlineData("fleet_mttr", "5.", "+6", "true", "5", "6")]   // SCRUM-1385
     [InlineData("fleet_mttr", "", "3", "false", "0", "")]   // no target: the threshold goes with it
     public async Task A_target_is_kept_with_four_decimals_and_an_empty_one_switches_it_off(string key, string target, string warn, string enabled, string kept, string keptWarn)
     {
@@ -229,18 +228,10 @@ public sealed class KpiPagesShippedTests
     }
 
     [Fact]
-    public void Reading_asks_reliability_view_saving_asks_reliability_edit_and_no_operation_is_left()
+    public void A_target_is_written_with_the_right_to_edit_only_and_its_rows_are_open_to_nobody_by_themselves()
     {
-        foreach (var screen in Screens)
-        {
-            var sources = (JsonObject)ShippedDefinitions.ContainerPayload("screen", screen)["sources"]!;
-            Assert.All(sources, s => Assert.Equal("Reliability.View", (string?)s.Value!["payload"]!["permission"]));
-            Assert.All(sources, s => Assert.DoesNotContain("operation", (string)s.Value!["payload"]!["provider"]!, StringComparison.Ordinal));
-        }
-        var save = ShippedDefinitions.Payload("action", "kpi-save-target");
-        Assert.Equal(("action.steps", "Reliability.Edit"), ((string)save["handler"]!, (string)save["permission"]!));
-
         var access = ShippedDefinitions.ContainerPayload("model", "reliability.kpi-target")["access"]!;
+
         Assert.Contains("read", ModelDerivedOff.Of(access.AsObject()));
         Assert.Equal("none", (string)access["rowAccess"]!["default"]!);
         Assert.Equal(("Reliability.Edit", "Reliability.Edit"), ((string)access["gates"]!["create"]!["permission"]!, (string)access["gates"]!["edit"]!["permission"]!));

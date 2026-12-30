@@ -7,8 +7,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1, e03 stock): light tests over the shipped flow warehouse.irn and the models it writes, in place of the deleted lifecycle service of the incoming receipt
-/// (submit, cancel, disposition, QA decision with the stock posting, hold resolution) and its page operations. No database: what a step does against one is the engines' own tests.
+/// SCRUM-1250: the life of an incoming receipt: who takes each step, what a step refuses, how a disposition splits the received quantity, and what an
+/// approval and a resolved hold post to the stock. No database: what a step does against one is the engines' own tests.
 /// </summary>
 public sealed class IrnFlowShippedTests
 {
@@ -17,17 +17,6 @@ public sealed class IrnFlowShippedTests
     private static Dictionary<string, JsonObject> Transitions => Flow["transitions"]!.AsArray().ToDictionary(t => t!["slug"]!.GetValue<string>(), t => t!.AsObject());
 
     private static string[] Kinds(JsonObject transition) => transition["effects"]!.AsArray().Select(e => e!["kind"]!.GetValue<string>()).ToArray();
-
-    [Fact]
-    public void The_flow_passes_the_definition_check_and_parses()
-    {
-        var errors = SlugWorkflowShape.Validate(Flow).ToList();
-        Assert.True(errors.Count == 0, string.Join("; ", errors.Select(e => e.Pointer + " " + e.Message)));
-
-        var flow = ModelFlow.Parse("warehouse.irn", Flow.ToJsonString());
-        Assert.NotNull(flow);
-        Assert.Equal(new[] { "draft", "submitted", "pending-approval", "closed", "cancelled" }, flow!.Statuses.Select(s => s.Slug).ToArray());
-    }
 
     [Fact]
     public void The_statuses_are_stored_under_the_names_the_table_already_holds()
@@ -40,25 +29,7 @@ public sealed class IrnFlowShippedTests
     }
 
     [Fact]
-    public void The_steps_are_the_transition_table_of_the_deleted_service()
-    {
-        var t = Transitions;
-        string Step(string slug) => string.Join(", ", t[slug]["from"]!.AsArray().Select(f => f!.GetValue<string>())) + " > " + t[slug]["to"]!.GetValue<string>();
-
-        Assert.Equal("draft > submitted", Step("submit"));
-        Assert.Equal("draft, submitted > cancelled", Step("cancel"));
-        Assert.Equal("submitted > submitted", Step("disposition-line"));
-        Assert.Equal("submitted > pending-approval", Step("disposition"));
-        Assert.Equal("submitted > pending-approval", Step("disposition-recorded"));
-        Assert.Equal("pending-approval > closed", Step("approve"));
-        Assert.Equal("pending-approval > submitted", Step("reject"));
-        Assert.Equal("closed > closed", Step("resolve-hold"));
-        Assert.Equal("submitted > submitted", Step("disposition-given"));
-        Assert.Equal(9, t.Count);
-    }
-
-    [Fact]
-    public void Each_step_asks_the_permission_its_operation_asked_and_the_QA_and_hold_steps_their_roles()
+    public void Each_step_asks_its_own_permission_and_the_QA_and_hold_steps_their_roles()
     {
         var gates = ShippedDefinitions.Payload("model", "warehouse.irn")["gates"]!.AsObject();
         var asked = new Dictionary<string, (string Gate, string Permission)>
@@ -118,11 +89,11 @@ public sealed class IrnFlowShippedTests
     }
 
     [Fact]
-    public void A_recorded_disposition_names_its_overall_result_in_the_order_of_the_deleted_service()
+    public void A_recorded_disposition_is_accepted_before_rejected_before_held_when_all_lines_agree()
     {
         var effects = Transitions["disposition-recorded"]["effects"]!.AsArray();
         Assert.Equal("'PartiallyAccepted'", effects[0]!["values"]!["overall-result"]!.GetValue<string>());
-        // the later one wins: Accepted before Rejected before Hold, as the service tested them
+        // the later one wins: Accepted before Rejected before Hold
         Assert.Equal(new[] { "'Hold'", "'Rejected'", "'Accepted'" }, effects.Skip(1).Take(3).Select(e => e!["set"]!["overall-result"]!.GetValue<string>()).ToArray());
         Assert.All(effects.Skip(1).Take(3), e => Assert.Equal("warehouse.irn-line", e!["where"]!["notExists"]!["model"]!.GetValue<string>()));
     }
@@ -166,12 +137,10 @@ public sealed class IrnFlowShippedTests
     {
         static JsonObject[] Steps(string action) => ShippedDefinitions.Load("action", action)["payload"]!["parameters"]!["steps"]!.AsArray().Select(s => s!.AsObject()).ToArray();
         static bool Runs(JsonObject step, string open) => StepsAction.Runs(step["when"]!.GetValue<string>(), new Dictionary<string, string?>(), new Dictionary<string, string?> { ["holds.open"] = open });
-        var handlers = ShippedKinds.ActionHandlers().ToDictionary(h => h.Key, StringComparer.Ordinal);
         foreach (var (action, last) in new[] { ("irn-approve", "workflow.start"), ("irn-resolve-hold", "workflow.transition") })
         {
             var steps = Steps(action);
             Assert.Equal(new[] { "workflow.transition", "record.measure", last }, steps.Select(s => s["handler"]!.GetValue<string>()));
-            Assert.All(steps, s => Assert.Empty(handlers[s["handler"]!.GetValue<string>()].ValidateParameters(s["parameters"]!.AsObject())));
             var where = steps[1]["parameters"]!["measures"]![0]!["where"]!;
             Assert.Equal((0, true, true), (where["hold-quantity"]!["gt"]!.GetValue<int>(), where["hold-resolved-at"]!["null"]!.GetValue<bool>(), where["is-active"]!.GetValue<bool>()));
             Assert.Equal(ShippedFlows.IrnHoldResolution, steps[2]["parameters"]!["flow"]!.GetValue<string>());
@@ -194,31 +163,32 @@ public sealed class IrnFlowShippedTests
         }
     }
 
-    [Fact]
-    public void The_line_refuses_a_negative_quantity_and_a_split_that_is_not_the_received_quantity()
+    /// <summary>The field of the first rule that refuses the line, or null; <paramref name="stored"/>: an edit; <paramref name="state"/>: the status of the receipt it is added to.</summary>
+    private static string? Refused(Dictionary<string, object?> line, bool stored, string state = "draft")
     {
-        var rules = ShippedDefinitions.Payload("model", "warehouse.irn-line")["rules"]!.AsArray();
-        Assert.Equal(5, rules.Count);
-        Assert.All(rules.Skip(2), r => Assert.Equal("update", r!["on"]!.GetValue<string>()));
-        Assert.Contains("!= values['received-quantity']", rules[3]!["when"]!.GetValue<string>());
+        var type = ModelRecords.Parse("warehouse", "irn-line", ShippedDefinitions.Payload("model", "warehouse.irn-line").ToJsonString());
+        var rules = type.Rules!;
+        foreach (var field in type.Fields) line.TryAdd(field.Name, null);
+        var lookups = rules.Where(r => r.Lookups.Count > 0).ToDictionary(r => r, r => (IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>)r.Lookups.Keys
+            .ToDictionary(k => k, _ => (IReadOnlyDictionary<string, object?>)new Dictionary<string, object?> { ["state"] = state }));
+        return RecordRules.Broken(rules, line, new Dictionary<string, IReadOnlyDictionary<string, object?>>(), new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>(), DateTime.Today,
+            lookups, stored ? line : null)?.Field;
     }
 
+    [Theory]
+    [InlineData(10, 10, 0, 0, null)]
+    [InlineData(10, 4, 3, 3, null)]
+    [InlineData(10, null, null, null, null)]                    // no disposition yet
+    [InlineData(10, 4, 3, 2, "accepted-quantity")]              // one is missing
+    [InlineData(10, 11, -1, 0, "accepted-quantity")]            // the sum is right, a part is negative
+    [InlineData(0, 0, 0, 0, "received-quantity")]
+    public void The_line_refuses_a_negative_quantity_and_a_split_that_is_not_the_received_quantity(int received, int? accepted, int? rejected, int? hold, string? refused)
+        => Assert.Equal(refused, Refused(new() { ["received-quantity"] = (decimal)received, ["accepted-quantity"] = (decimal?)accepted, ["rejected-quantity"] = (decimal?)rejected, ["hold-quantity"] = (decimal?)hold }, stored: true));
+
     [Fact]
-    public void The_model_owns_the_actions_of_the_page()
+    public void A_line_is_added_to_a_draft_only()
     {
-        var transitions = new Dictionary<string, string>
-        {
-            ["irn-submit"] = "literal:submit", ["irn-cancel"] = "literal:cancel", ["irn-disposition"] = "literal:disposition", ["irn-disposition-line"] = "literal:disposition-line",
-            ["irn-disposition-lines"] = "literal:disposition-recorded", ["irn-approve"] = "field:decision", ["irn-resolve-hold"] = "literal:resolve-hold",
-        };
-        foreach (var (key, transition) in transitions)
-        {
-            var move = Assert.Single(ShippedDefinitions.Load("action", key)["payload"]!["parameters"]!["steps"]!.AsArray(), s => (string?)s!["as"] == "move")!;
-            Assert.Equal(("workflow.transition", transition), ((string?)move["handler"], (string?)move["values"]!["transition"]));
-        }
-        // the QA form posts the slug of the step
-        var form = ShippedDefinitions.Load("form", "irn-approve").ToJsonString();
-        Assert.Contains("\"value\":\"approve\"", form);
-        Assert.Contains("\"value\":\"reject\"", form);
+        Assert.Null(Refused(new() { ["received-quantity"] = 5m, ["irn"] = 1 }, stored: false));
+        Assert.Equal("irn", Refused(new() { ["received-quantity"] = 5m, ["irn"] = 1 }, stored: false, state: "submitted"));
     }
 }

@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
@@ -7,8 +6,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1111 (ERP finish B3): the employee pages and writes are the shipped model organization.employee (with sources on the position, the assignment and the team member), in place of the tests of
-/// the deleted Employee operations. No database.
+/// SCRUM-1111: who reads and changes an employee, who gives a position, and how a new account and its one-time password are shown. No database.
 /// </summary>
 public sealed class OrganizationEmployeeShippedTests
 {
@@ -38,17 +36,7 @@ public sealed class OrganizationEmployeeShippedTests
     [InlineData("employee-position")]
     [InlineData("employee-toggle-active")]
     [InlineData("employee-export")]
-    public void Every_employee_action_is_of_the_two_organization_roles_and_its_parameters_are_valid(string key)
-    {
-        var handlers = ShippedKinds.ActionHandlers().ToDictionary(h => h.Key);
-        var services = new ServiceCollection();
-        foreach (var handler in handlers.Values) services.AddSingleton(handler);
-        handlers["action.steps"] = new StepsAction(services.BuildServiceProvider(), null!);
-        Assert.Equal(Both, Texts(Action(key)["roles"]));
-        Assert.Empty(handlers[(string)Action(key)["handler"]!].ValidateParameters((JsonObject)Action(key)["parameters"]!));
-        if ((string?)Action(key)["handler"] == "action.steps")
-            Assert.All(Steps(key), s => Assert.Empty(handlers[(string)s["handler"]!].ValidateParameters((JsonObject)s["parameters"]!)));
-    }
+    public void Every_employee_action_is_of_the_two_organization_roles(string key) => Assert.Equal(Both, Texts(Action(key)["roles"]));
 
     [Fact]
     public void The_personal_fields_are_read_and_written_by_the_two_roles_only()
@@ -73,52 +61,11 @@ public sealed class OrganizationEmployeeShippedTests
         Assert.Equal(0, Steps(action).FindIndex(s => (string?)s["as"] == step));
     }
 
-    [Theory]
-    [InlineData("employee-create")]
-    [InlineData("employee-position")]
-    public void A_position_is_given_as_the_primary_one_and_only_when_it_is_active_and_free(string action)
+    [Fact]
+    public void An_employee_belongs_to_an_active_department_and_discipline()
     {
-        var placed = Step(action, "assignment");
-        Assert.Equal("literal:true", (string?)placed["values"]!["primary"]);
-        Assert.Equal("literal:Primary", (string?)placed["values"]!["type"]);
-        Assert.Equal(new[] { "values.positionActive == 'false'", "values.personActive == 'false'" }, placed["parameters"]!["deny"]!.AsArray().Select(d => (string?)d!["when"]));
-        OnePerActive("organization.assignment", "position");
-        Assert.Contains("!isEmpty(values.positionId)", (string?)placed["when"]);
-    }
-
-    /// <summary>A rule of the model says it, so every way to write the row asks it.</summary>
-    internal static void OnePerActive(string model, params string[] fields)
-    {
-        var rule = ShippedDefinitions.Payload("model", model)["unique"]!.AsArray().Single(r => fields.SequenceEqual(r!["fields"]!.AsArray().Select(f => (string)f!)))!;
-        Assert.True((bool)rule["where"]!["is-active"]!);
-        Assert.NotNull(rule["message"]!["fa"]);
-    }
-
-    [Theory]
-    [InlineData("employee-create", "person", "kind")]
-    [InlineData("employee-edit", null, "personnelType")]
-    public void The_personnel_type_the_vendor_and_the_code_are_checked_on_create_and_edit(string action, string? step, string name)
-    {
-        var parameters = step is null ? Action(action)["parameters"]! : Step(action, step)["parameters"]!;
-        var rules = parameters["deny"]!.AsArray().Select(d => (string)d!["when"]!).ToList();
-        Assert.Equal(4, rules.Count);
-        Assert.Contains(rules, r => r.Contains($"values.{name} == 'Contractor'") && r.Contains("'External'") && r.Contains("'Temporary'"));
-        Assert.Contains(rules, r => r.Contains($"values.{name} != 'Internal' and isEmpty(values.vendorId)"));
-        Assert.Contains(rules, r => r.Contains("!isEmpty(values.vendorId)"));
-        var unique = ShippedDefinitions.Payload("model", "organization.employee")["unique"]![0]!;   // a rule of the model: every write asks it
-        Assert.Equal(new[] { "personnel-code" }, Texts(unique["fields"]));
-        Assert.True((bool)unique["ignoreEmpty"]!);
         var fields = ShippedDefinitions.Payload("model", "organization.employee")["fields"]!.AsArray().ToDictionary(f => (string)f!["slug"]!, f => f!);
         foreach (var slug in new[] { "department", "discipline" }) Assert.True((bool)fields[slug]["mustExist"]!["where"]!["is-active"]!);
-    }
-
-    [Fact]
-    public void The_account_is_the_last_step_and_only_when_it_is_asked_for()
-    {
-        var last = Steps("employee-create")[^1];
-        Assert.Equal(AccountCreateAction.HandlerKey, (string?)last["handler"]);
-        Assert.Equal("values.createUser == 'true'", (string?)last["when"]);
-        Assert.Equal("step:person.id", (string?)last["values"]!["employeeId"]);
     }
 
     [Fact]

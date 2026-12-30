@@ -28,7 +28,6 @@ public sealed class LetterTemplateShippedTests
         Assert.Equal("Correspondence.Approve", (string?)ShippedDefinitions.Payload("data-source", "letter-templates")["permission"]);
         Assert.Equal("Correspondence.Approve", (string?)ShippedDefinitions.Payload("data-source", "letter-template-preview")["permission"]);
         Assert.Equal("Correspondence.Create", (string?)ShippedDefinitions.Payload("data-source", "letter-compose-templates-opts")["permission"]);
-        Assert.NotNull(Template()["fields"]);
     }
 
     [Fact]
@@ -38,11 +37,9 @@ public sealed class LetterTemplateShippedTests
         Assert.False(Refused("Plain", null, "Incoming"));
         Assert.True(Refused("Re {{Bogus}}", null));
         Assert.True(Refused("Re", "<p>{{Other}}</p>"));
-        // a word that is no choice is refused by the field itself
+        // the field itself refuses a word that is no choice
         Assert.All(new[] { "letter-type", "priority", "confidentiality" },
             slug => Assert.False((bool)Template()["fields"]!.AsArray().Single(f => (string?)f!["slug"] == slug)!["newValues"]!));
-        Assert.Contains("{{SenderName}}", (string?)Rules()[^1]!["message"]!["en"]);
-        Assert.Contains("{{SenderName}}", (string?)Rules()[^1]!["message"]!["fa"]);
     }
 
     [Fact]

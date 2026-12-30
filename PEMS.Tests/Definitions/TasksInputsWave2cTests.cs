@@ -6,7 +6,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (wave 2c, Tasks): the generic engine inputs E1 to E5 of guideline 15 (section "Wave 2c, Tasks"). Pure parts; synthetic slugs only.
+/// SCRUM-1250 (wave 2c, Tasks): generic engine inputs. Pure parts; synthetic slugs only.
 /// </summary>
 public sealed class TasksInputsWave2cTests
 {

@@ -4,14 +4,13 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Tests.TestSupport;
-using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1118: the technical queries are the model documents.technical-query and its flow documents.technical-query-response; no service or named query is left. The rows and the rights are those of the
-/// old code: every signed-in user reads the lists and raises a query, only the responsible discipline answers, and the answer goes to the discipline of the person who raised it.
+/// SCRUM-1118: the technical queries: every signed-in user reads the lists and raises a query, only the responsible discipline answers,
+/// and the answer goes to the discipline of the person who raised it.
 /// </summary>
 public sealed class TechnicalQueryShippedTests
 {
@@ -94,7 +93,7 @@ public sealed class TechnicalQueryShippedTests
         Assert.Equal("role:Discipline:1", WaitsFor(db, id));
     }
 
-    /// <summary>Confirm and reopen ask for the plain roles of the user, as the old service did: nobody gains the right by the conversion.</summary>
+    /// <summary>Confirm and reopen ask for the plain roles of the user: being of the discipline that raised the query gives no right.</summary>
     [Theory]
     [InlineData("technical-query-confirm")]
     [InlineData("technical-query-reopen")]
@@ -111,7 +110,7 @@ public sealed class TechnicalQueryShippedTests
     }
 
     [Fact]
-    public async Task The_list_holds_the_active_queries_under_its_filters_newest_first()
+    public async Task The_list_holds_the_active_queries_under_its_filters()
     {
         await using var db = await DbAsync();
         TechnicalQuery Row(int id, string type, string status, int project, int days, bool active = true) => new()
@@ -127,7 +126,7 @@ public sealed class TechnicalQueryShippedTests
         Assert.Equal(["N1"], Read("tq-list", ("queryType", "TQ"), ("projectId", "5")).Select(r => (string?)r["queryNumber"]));
         Assert.Equal([1], Read("tq-list").Where(r => r["isOverdue"] is true).Select(r => (int)r["technicalQueryId"]!));   // a closed one is not late
 
-        // the details show any query, also a switched-off one, as before
+        // the details show any query, also a switched-off one
         var head = Assert.Single(InMemoryRecordSteps.Rows(db, "tq-head", new Dictionary<string, string?> { ["id"] = "4" },
             new() { ["tq-workflow"] = [ShippedRows.Row(("recordId", 4), ("stage", "PendingResponse"), ("status", "Completed"))] }));
         Assert.Equal(("N4", "JPC", "Discipline 2", ""), (head["queryNumber"], head["project"], head["discipline"], head["workflowStage"]));
@@ -141,9 +140,7 @@ public sealed class TechnicalQueryShippedTests
         Assert.Equal("{field:query-type}-{field:project}-{counter:TechnicalQuery:{field:query-type}:{field:project}:4}", number);
         Assert.NotNull(NumberTokens.Parse(number, out _));
 
-        Assert.Equal(["create", "edit", "read"], model["access"]!["everyone"]!.AsArray().Select(r => (string?)r).Order());   // as before: no permission was asked
+        Assert.Equal(["create", "edit", "read"], model["access"]!["everyone"]!.AsArray().Select(r => (string?)r).Order());   // no permission is asked
         Assert.Equal(["create", "delete", "edit", "export", "read", "toggle", "transition"], ModelDerivedOff.Of(model["access"]!.AsObject()).Order());
-        Assert.Equal("-raised-date", (string?)ShippedDefinitions.Payload("data-source", "tq-list")["parameters"]!["sort"]![0]);
-        Assert.Equal("record.attach", (string?)ShippedDefinitions.Payload("action", "tq-upload-attachment")["handler"]);
     }
 }

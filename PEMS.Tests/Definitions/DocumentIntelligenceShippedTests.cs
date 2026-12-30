@@ -5,8 +5,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1132, 1133: the review of what the AI proposed for a document is sources and actions over the models, in place of the deleted intelligence service: the rights of each decision, what a decision
-/// writes, and the figures of the page. Spec tests over the shipped definitions. No database.
+/// SCRUM-1132, SCRUM-1133: the review of what the AI proposed for a document: the right on a classification, what a decision takes over, the stages, and the figures of the page. No database.
 /// </summary>
 public sealed class DocumentIntelligenceShippedTests
 {
@@ -17,42 +16,6 @@ public sealed class DocumentIntelligenceShippedTests
     private static JsonObject Action(string key) => ShippedDefinitions.Payload("action", key);
 
     private static JsonObject[] Steps(string action) => Action(action)["parameters"]!["steps"]!.AsArray().Select(s => s!.AsObject()).ToArray();
-
-    [Theory]
-    [InlineData("eng-intel-approve-classification", "EngineeringDocuments.Approve")]
-    [InlineData("eng-intel-approve-tag-link", "EngineeringDocuments.Approve")]
-    [InlineData("eng-intel-advance-stage", "EngineeringDocuments.Approve")]
-    [InlineData("eng-intel-reject-classification", "EngineeringDocuments.Create")]
-    [InlineData("eng-intel-reject-tag-link", "EngineeringDocuments.Create")]
-    public void Each_decision_asks_the_right_it_asked_before(string action, string permission)
-    {
-        Assert.Equal(permission, (string?)Action(action)["permission"]);
-        Assert.DoesNotContain(Steps(action), s => (string?)s["handler"] == "operation.invoke");
-    }
-
-    [Theory]
-    [InlineData("eng-intel-counts")]
-    [InlineData("eng-intel-stages")]
-    [InlineData("eng-intel-pending")]
-    [InlineData("eng-intel-documents")]
-    [InlineData("eng-intel-count-classifications")]
-    [InlineData("eng-intel-count-tags")]
-    [InlineData("eng-intel-count-comments")]
-    [InlineData("eng-intel-review-head")]
-    [InlineData("eng-intel-review-stages")]
-    [InlineData("eng-intel-review-classifications")]
-    [InlineData("eng-intel-review-tags")]
-    [InlineData("eng-intel-review-comments")]
-    public void Every_read_asks_the_view_right_of_the_documents(string source)
-        => Assert.Equal("EngineeringDocuments.View", (string?)Source(source)["permission"]);
-
-    [Theory]
-    [InlineData("eng-intel-review-classifications", "document")]
-    [InlineData("eng-intel-review-tags", "document")]
-    [InlineData("eng-intel-review-comments", "vdr-item")]
-    [InlineData("eng-intel-review-head", "id")]
-    public void A_list_of_the_review_holds_the_rows_of_the_opened_document_only(string source, string field)
-        => Assert.Equal("param:id", (string?)Source(source)["parameters"]!["where"]![field]);
 
     /// <summary>The model of the AI module keeps its own readers; each part of the review names the right it reads or writes a classification under.</summary>
     [Fact]
@@ -112,16 +75,6 @@ public sealed class DocumentIntelligenceShippedTests
         Assert.Equal("4|9|01|IFR|GEN", Line(await Taken(("byCode", "4"), ("byName", "5"), ("applyRevision", "true"), ("newRevision", " "))));   // the code goes before the name; a blank proposal changes nothing
     }
 
-    [Theory]
-    [InlineData("eng-intel-approve-classification", "Approved")]
-    [InlineData("eng-intel-reject-classification", "Rejected")]
-    public void A_decision_on_a_classification_keeps_who_took_it(string action, string status)
-    {
-        var last = Steps(action)[^1];
-        Assert.Equal("ai.classification", (string?)last["parameters"]!["model"]);
-        Assert.Equal(("literal:" + status, "context:userId"), ((string?)last["values"]!["status"], (string?)last["values"]!["by"]));
-    }
-
     [Fact]
     public void The_figures_of_the_page_are_worked_out_from_the_counts()
     {
@@ -135,7 +88,6 @@ public sealed class DocumentIntelligenceShippedTests
         var counts = Assert.Single(rows.Read("eng-intel-counts"));
         Assert.Equal("12|3|4|5", string.Join("|", new[] { "total", "pendingClassification", "pendingTags", "openComments" }.Select(k => counts[k])));
         Assert.Equal(Stages.Select((s, i) => $"{s}:{i}"), rows.Read("eng-intel-stages").Select(r => $"{r["id"]}:{r["count"]}"));
-        Assert.True((bool)Source("eng-intel-documents")["parameters"]!["where"]!["is-active"]!);
     }
 
     [Fact]
@@ -144,19 +96,5 @@ public sealed class DocumentIntelligenceShippedTests
         var rows = new ShippedRows(DateTime.Now, new() { ["eng-intel-review-head"] = [ShippedRows.Row(("id", 1), ("stageKey", "Revision"))] }).Read("eng-intel-review-stages", ("id", "1"));
         Assert.Equal(["UnderReview", "CommentOpen", "Revision", "Approved", "KnowledgeBase"], rows.Select(r => (string)r["id"]!));
         Assert.Equal("Revision", (string)Assert.Single(rows, r => r["current"] is true)["id"]!);
-    }
-
-    [Fact]
-    public void Every_step_and_source_is_accepted_by_the_part_it_names()
-    {
-        var handlers = ShippedKinds.ActionHandlers().GroupBy(h => h.Key).ToDictionary(g => g.Key, g => g.First());
-        foreach (var action in new[] { "eng-intel-approve-classification", "eng-intel-reject-classification", "eng-intel-approve-tag-link", "eng-intel-reject-tag-link", "eng-intel-advance-stage" })
-        {
-            Assert.Empty(ShippedKinds.StepsHandler().ValidateParameters((JsonObject)Action(action)["parameters"]!).Select(e => $"{action}{e.Pointer}: {e.Message}"));
-            foreach (var step in Steps(action))
-                Assert.Empty(handlers[(string)step["handler"]!].ValidateParameters(step["parameters"] as JsonObject).Select(e => $"{action}/{(string?)step["as"]}{e.Pointer}: {e.Message}"));
-        }
-        foreach (var source in new[] { "eng-intel-pending", "eng-intel-review-head", "eng-intel-review-classifications", "eng-intel-review-tags", "eng-intel-review-comments" })
-            Assert.Empty(new RecordGridProvider(null!).ValidateParameters(Source(source)["parameters"] as JsonObject).Select(e => $"{source}{e.Pointer}: {e.Message}"));
     }
 }

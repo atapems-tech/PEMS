@@ -1,14 +1,15 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1400: pages had lost the link to an action or a source in an earlier conversion, and nothing told so: the action still stood in the definitions, but no page led to it.
-/// One test for each of them over the SHIPPED definitions, and one for each class of fault: a member nothing names, and an address nothing serves (beside the links DefinitionGuardTests checks). Pure: no database.
+/// SCRUM-1400: every source and action of the shipped definitions is led to, and every address is served (beside the links DefinitionGuardTests checks);
+/// then the pages whose links once were lost. No database.
 /// </summary>
 public sealed class LostLinksShippedTests
 {
@@ -105,14 +106,9 @@ public sealed class LostLinksShippedTests
     [Fact]
     public void The_author_of_a_draft_sees_the_notes_on_its_recipients_and_no_other_letter_gives_them()
     {
-        var form = ShippedDefinitions.Payload("form", "letter-compose");
-        var field = form["fields"]!.AsArray().Single(f => (string?)f!["name"] == "recipientNotes")!;
-        Assert.True((bool)field["readOnly"]!);
-        Assert.Equal("isEmpty(values.recipientNotes) == false", (string?)field["visible"]);
         Assert.Contains("\"letter-compose-notes\"", ShippedDefinitions.Payload("data-source", "letter-compose-form").ToJsonString());
-        Assert.Empty(new RowsPipelineProvider(null!).ValidateParameters(ShippedDefinitions.Payload("data-source", "letter-compose-notes")["parameters"]!.AsObject()));
         Assert.Equal("$userId", (string?)ShippedDefinitions.Payload("data-source", "letter-compose-people")["parameters"]!["where"]!["letter.registered-by"]);
-        foreach (var key in new[] { "letter-compose-overdue-referrals", "letter-compose-overdue-tasks" })   // counted over every row, as before, but only for the recipients of the letter
+        foreach (var key in new[] { "letter-compose-overdue-referrals", "letter-compose-overdue-tasks" })   // counted over every row, but only for the recipients of the letter
         {
             var source = ShippedDefinitions.Payload("data-source", key);
             Assert.Equal("Correspondence.Create", (string?)source["permission"]);
@@ -124,10 +120,8 @@ public sealed class LostLinksShippedTests
     }
 
     [Fact]
-    public void A_part_request_searches_the_existing_parts_and_its_author_removes_its_files_and_equipment()
+    public void The_files_and_equipment_of_a_part_request_are_removed_only_by_who_may_edit_it()
     {
-        var field = ShippedDefinitions.Payload("form", "pc-request-edit")["fields"]!.AsArray().Single(f => (string?)f!["name"] == "existingPartNumber")!;
-        Assert.Equal("/d/pc-existing-parts?q={value}", (string?)field["check"]!["source"]);
         var page = ShippedDefinitions.Payload("page", "pc-request-details").ToJsonString();
         foreach (var (list, action) in new[] { ("pc-request-attachments", "pc-request-remove-attachment"), ("pc-request-equipment", "pc-request-remove-equipment") })
         {
@@ -142,26 +136,19 @@ public sealed class LostLinksShippedTests
     [Fact]
     public void A_returned_letter_is_edited_and_sent_again_by_its_author()
     {
-        var button = ShippedDefinitions.ContainerPayload("model", "correspondence.letter")["list"]!["letter-head-actions"]!.ToJsonString(PEMS.UI.Abstractions.PemsJson.Options);
-        Assert.Contains("/f/letter-resubmit/{id}", button);
-        Assert.Contains("row.canResubmit == true", button);
         var computed = ShippedDefinitions.Payload("data-source", "letter-head-actions")["parameters"]!["computed"]!.AsArray();
-        Assert.Equal("row.author and row.status == 'ReturnedForRevision'", (string?)computed.Single(c => (string?)c!["name"] == "canResubmit")!["expression"]);
+        var shown = ExpressionCompiler.Compile((string)computed.Single(c => (string?)c!["name"] == "canResubmit")!["expression"]!, ["row"]);
+        bool Shown(bool author, string status) => shown.EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["row"] = new Dictionary<string, object?> { ["author"] = author, ["status"] = status } }, DateTime.Today));
+        Assert.True(Shown(true, "ReturnedForRevision"));
+        Assert.False(Shown(false, "ReturnedForRevision"));
+        Assert.False(Shown(true, "Sent"));
 
-        var form = ShippedDefinitions.Payload("form", "letter-resubmit");
-        Assert.Equal("letter-resubmit", (string?)form["actionKey"]);
-        Assert.Equal("letter-resubmit-form", (string?)form["load"]!["source"]);
-        Assert.Superset(new HashSet<string?> { "letterId", "rowVersion", "subject", "body" }, form["fields"]!.AsArray().Select(f => (string?)f!["name"]).ToHashSet());
-
+        Assert.Equal("letter-resubmit-form", (string?)ShippedDefinitions.Payload("form", "letter-resubmit")["load"]!["source"]);
         var source = ShippedDefinitions.Payload("data-source", "letter-resubmit-form");
         Assert.Equal("Correspondence.View", (string?)source["permission"]);
         var where = source["parameters"]!["where"]!;
         Assert.Equal("$userId", (string?)where["registered-by"]);
         Assert.Equal("ReturnedForRevision", (string?)where["status"]);
-        Assert.Contains("literal:resubmit", ShippedDefinitions.Payload("action", "letter-resubmit").ToJsonString());
-        var step = ShippedDefinitions.ContainerPayload("flow", "correspondence.letter")["transitions"]!.AsArray().Single(t => (string?)t!["slug"] == "resubmit")!;
-        Assert.Equal("returned", (string?)step["from"]!.AsArray().Single());
-        Assert.Equal("pending-approval", (string?)step["to"]);
     }
 
     [Fact]

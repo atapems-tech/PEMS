@@ -12,9 +12,8 @@ using C = PEMS.Web.Definitions.StagedImportClassifier;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1350 (e13): the workbooks of strategies and of tag assignments are the imports <c>strategy-import</c> and <c>strategy-assignment-import</c> of the SHIPPED models
-/// maintenance.strategy and maintenance.strategy-assignment on the generic staged import; the import service, its operations and its preview kinds are deleted. Their commit posts the rows
-/// to the actions of the pages (strategy-create, strategy-assign), so the rules, the history and the texts are the ones of a form. Spec tests on the shipped profiles, no database.
+/// SCRUM-1350: the workbooks of strategies and of tag assignments: who may stage and commit them, how a line is read, and why it is refused.
+/// The commit posts the rows to the actions of the pages, so the rules and the history are those of a form. No database.
 /// </summary>
 public sealed class StrategyImportShippedTests
 {
@@ -26,32 +25,20 @@ public sealed class StrategyImportShippedTests
     private static RecordModel Type(string slug) => ModelRecords.Parse("maintenance", slug, ShippedDefinitions.Payload("model", "maintenance." + slug));
 
     [Theory]
-    [InlineData(Strategies, "maintenance.strategy", "MaintenanceStrategy.Create", "strategy-create")]
-    [InlineData(Assignments, "maintenance.strategy-assignment", "MaintenanceStrategy.Approve", "strategy-assign")]
-    public void The_shipped_import_is_valid_has_its_parts_and_keeps_the_right_of_the_old_operation(string key, string model, string permission, string action)
+    [InlineData(Strategies, "MaintenanceStrategy.Create", "strategy-create")]
+    [InlineData(Assignments, "MaintenanceStrategy.Approve", "strategy-assign")]
+    public void Every_step_of_an_import_asks_the_right_of_the_form_it_stands_for(string key, string permission, string action)
     {
         var profile = Profile(key);
-        Assert.Empty(new StagedImportStageAction(null!, null!).ValidateParameters(profile));
-        Assert.Equal(model, (string?)profile["model"]);
         Assert.Equal(action, StagedImportRuns.ActionOf(profile)!.Key);
         Assert.Equal(permission, (string?)ShippedDefinitions.Payload("action", action)["permission"]);
         foreach (var gate in new[] { "stage", "commit", "discard", "reject" }) Assert.Equal(permission, (string?)profile["permissions"]![gate]);
-        foreach (var verb in new[] { "commit", "discard", "reject", "errors", "template", "row-include", "row-exclude" }) Assert.True(ShippedDefinitions.Exists("action", $"{key}-{verb}"), verb);
-        foreach (var form in new[] { "commit", "discard", "reject" }) Assert.True(ShippedDefinitions.Exists("form", $"{key}-{form}"), form);
-        Assert.True(ShippedDefinitions.Exists("data-source", key + "-batches-grid"));
-        Assert.Equal(model, (string?)ShippedDefinitions.Payload("data-source", key + "-batches-grid")["parameters"]!["where"]!["target-record-type"]);
     }
-
-    [Theory]
-    [InlineData("strategy-import-strategies", "strategy-import-stage")]
-    [InlineData("strategy-import-assignments", "strategy-assignment-import-stage")]
-    public void The_upload_forms_of_the_page_stage_the_file(string form, string action)
-        => Assert.Equal(action, (string?)ShippedDefinitions.Payload("form", form)["actionKey"]);
 
     [Theory]
     [InlineData(Strategies, "EquipmentClassCode", "ReviewDate", "PUMP_CENT", 23)]
     [InlineData(Assignments, "StrategyId", "Tag", "", 5)]
-    public void The_template_has_the_columns_and_the_example_of_the_old_one(string key, string first, string last, string example, int columns)
+    public void The_template_has_the_columns_and_the_example_of_the_profile(string key, string first, string last, string example, int columns)
     {
         using var wb = new XLWorkbook(new MemoryStream(StagedImportFiles.Template(Profile(key))!));
         var ws = Assert.Single(wb.Worksheets);

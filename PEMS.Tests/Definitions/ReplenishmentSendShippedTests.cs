@@ -6,7 +6,7 @@ using static PEMS.Tests.Definitions.RecordSetsTests;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1377: a recommendation goes to procurement by definitions: when it is refused, what the demand holds, the flow it starts and the step of the recommendation. Pure.</summary>
+/// <summary>SCRUM-1377: a recommendation goes to procurement: when it is refused, what the demand holds, the right and the history row. Pure.</summary>
 public sealed class ReplenishmentSendShippedTests
 {
     private const string Send = "pre-procurement-send-recommendation";
@@ -39,16 +39,10 @@ public sealed class ReplenishmentSendShippedTests
     public void An_unknown_recommendation_is_refused() => Assert.Equal("Item not found.", Refusal("0", null));
 
     [Fact]
-    public void The_demand_starts_its_flow_and_the_recommendation_is_converted_with_a_history_row()
+    public void Sending_asks_the_edit_right_and_leaves_a_history_row()
     {
-        var create = (JsonObject)Step(RecordCreateRowsAction.HandlerKey)["parameters"]!;
-        Assert.Empty(new RecordCreateRowsAction(null!).ValidateParameters(create));
-        Assert.Equal(("supply.demand", "supply.pre-procurement"), ((string?)create["model"], (string?)create["start"]!["flow"]));
         Assert.Equal("ReplenishmentRecommendation.Edit", (string?)ShippedDefinitions.Payload("action", Send)["permission"]);
-
-        Assert.Equal("literal:send", (string?)Step("workflow.transition")["values"]!["transition"]);
         var send = ((JsonArray)ShippedDefinitions.ContainerPayload("flow", "warehouse.replenishment")["transitions"]!).Single(t => (string?)t!["slug"] == "send")!;
-        Assert.Equal("converted", (string?)send["to"]);
         Assert.Equal("'SentToProcurement'", (string?)send["effects"]![0]!["values"]!["action"]);
     }
 

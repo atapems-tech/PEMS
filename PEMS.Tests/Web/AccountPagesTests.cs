@@ -222,7 +222,7 @@ public sealed class AccountPagesTests
     }
 
     [Fact]
-    public void The_same_actions_are_open_without_signing_in_as_before()
+    public void Only_these_actions_are_open_without_signing_in()
     {
         var open = typeof(AccountController).GetMethods().Where(m => m.IsDefined(typeof(AllowAnonymousAttribute), false)).Select(m => m.Name).Distinct().Order(StringComparer.Ordinal);
         Assert.Equal(["AccessDenied", "ForgotPassword", "Login", "Logout"], open);

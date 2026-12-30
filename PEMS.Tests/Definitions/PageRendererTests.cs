@@ -269,7 +269,7 @@ public sealed class PageRendererTests
     }
 
     [Fact]
-    public async Task An_instance_without_a_variant_renders_as_before_and_a_variant_only_adds_data_pems_variant_on_its_root()   // SCRUM-936, SCRUM-1024
+    public async Task A_variant_only_adds_data_pems_variant_on_its_root()   // SCRUM-936, SCRUM-1024
     {
         var plain = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x") + "]}"), Request(), En);
         var moded = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x", extra: ",\"variant\":\"outline\"") + "]}"), Request(), En);

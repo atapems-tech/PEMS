@@ -6,8 +6,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (wave 2d): the shipped Tasks definitions keep the old assignee rule: only active employees of the space's owner department or active members of the space, and (a task without a
-/// space) any active employee. The three pickers list only them and the task's current assignee stays in its picker marked; the save rule refuses the rest on create, assign and bulk assign.
+/// SCRUM-1250: a task of a space goes to an active employee of its owner department or an active member of it, a task without a space to any active employee:
+/// what the save refuses and what the three pickers list.
 /// </summary>
 public sealed class TasksAssigneeEligibilityShippedTests
 {

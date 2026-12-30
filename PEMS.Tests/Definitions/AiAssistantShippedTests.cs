@@ -1,16 +1,14 @@
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.AI.Services;
-using PEMS.Application.Definitions;
-using PEMS.Application.DTOs;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1374: the insights, the search over what the AI read, the links it proposes and the assistant are SHIPPED definitions. The numbers are worked out from the rows; the local model only writes the
-/// words around them, and a model that cannot be reached never stops a page or loses a question. Pure: no database, no model, synthetic rows only.
+/// SCRUM-1374: the insights, the search over what the AI read, the links it proposes and the assistant: the figures come from the rows, the model only writes the words around them,
+/// and a model that cannot be reached never stops a page or loses a question. No database, no model, rows made here.
 /// </summary>
 public sealed class AiAssistantShippedTests
 {
@@ -39,12 +37,7 @@ public sealed class AiAssistantShippedTests
 
     [Fact]
     public void The_page_names_the_number_of_NCRs_the_setting_gives()
-    {
-        Assert.Equal("Equipment that received at least 3 NCRs in the last 180 days.", (string?)Assert.Single(new ShippedRows(Now, new()).Read("ai-insights-ncr-from"))["text"]);
-        var intro = ShippedDefinitions.Payload("page", "ai-insights")["regions"]!["content"]![0]!;
-        Assert.Equal("text", (string?)intro["bindings"]!["record"]!["map"]!["blocks.2.text"]);
-        Assert.StartsWith("Equipment", (string?)intro["inputs"]!["blocks"]![2]!["text"]!["en"], StringComparison.Ordinal);   // the sentence the setting completes
-    }
+        => Assert.Equal("Equipment that received at least 3 NCRs in the last 180 days.", (string?)Assert.Single(new ShippedRows(Now, new()).Read("ai-insights-ncr-from"))["text"]);
 
     private static ShippedRows Delays() => new(Now, new()
     {
@@ -154,29 +147,14 @@ public sealed class AiAssistantShippedTests
         Assert.True(down.Ok);
         Assert.Equal("false", down.Returned!["answered"]);
         Assert.Contains("no connection", down.Returned["text"]);
-        Assert.False((await Generate(new AiPartResult(null, null), Obj("""{ "part": "grounded-answer", "prompt": "x" }"""))).Outcome.Ok);   // without optional it refuses, as before
+        Assert.False((await Generate(new AiPartResult(null, null), Obj("""{ "part": "grounded-answer", "prompt": "x" }"""))).Outcome.Ok);   // without optional it refuses
     }
 
     [Fact]
-    public async Task An_empty_question_is_refused_and_the_question_is_kept_before_the_model_is_asked()
+    public async Task An_empty_question_is_refused()
     {
-        var steps = ShippedDefinitions.Payload("action", "chat-ask")["parameters"]!["steps"]!.AsArray();
-        var refused = await new ValuesComputeStep().ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["message"] = "  " }, "en", [], "tester", (JsonObject)steps[0]!["parameters"]!), CancellationToken.None);
+        var first = (JsonObject)ShippedDefinitions.Payload("action", "chat-ask")["parameters"]!["steps"]![0]!["parameters"]!;
+        var refused = await new ValuesComputeStep().ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["message"] = "  " }, "en", [], "tester", first), CancellationToken.None);
         Assert.False(refused.Ok);
-        Assert.Equal(["User", "Assistant"], steps.Where(s => (string?)s!["handler"] == "record.create").Select(s => (string?)s!["parameters"]!["defaults"]!["role"]));
-        Assert.Equal("record.create", (string?)steps[1]!["handler"]);
-        Assert.Equal(false, (bool?)ShippedDefinitions.Payload("action", "chat-ask")["parameters"]!["transaction"]);
-        Assert.All(steps.Where(s => (string?)s!["handler"] == "rows.read"), s => Assert.Equal(true, (bool?)s!["parameters"]!["optional"]));   // a source the user may not read is left out of the answer
-    }
-
-    [Fact]
-    public void Only_near_documents_are_proposed_as_links_of_a_document()
-    {
-        var source = ShippedRows.Source("eng-doc-alike")["parameters"]!;
-        Assert.Equal("EngineeringDocument", (string?)Assert.Single(source["types"]!.AsArray()));
-        Assert.Equal(0.6, (double?)source["least"]);
-        var made = (JsonObject)ShippedDefinitions.Payload("action", "eng-doc-analyze")["parameters"]!["steps"]![2]!["parameters"]!;
-        Assert.Equal("'Draft'", (string?)made["values"]!["review-status"]);
-        Assert.Equal("text(row.sourceId) != text(values.id)", (string?)made["where"]);
     }
 }

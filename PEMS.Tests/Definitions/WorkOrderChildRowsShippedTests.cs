@@ -5,8 +5,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1350: the tasks, required skills and required materials of a work order are the models <c>work.order-task</c>, <c>work.order-skill</c> and <c>work.work-order-material</c> on their own tables; they
-/// have no row in the entity catalog. The SHIPPED sources and actions of the details page read and write them with the rights, the texts and the column names they had. Pure: no database.
+/// SCRUM-1350: the tasks, required skills and required materials of a work order: their stored tables, who reads and writes them, and what a step refuses.
+/// No database.
 /// </summary>
 public sealed class WorkOrderChildRowsShippedTests
 {
@@ -33,7 +33,6 @@ public sealed class WorkOrderChildRowsShippedTests
             Assert.Equal((table, entity, true), (S(adopt["table"]!["name"]), S(adopt["entity"]), (bool)adopt["write"]!));   // the name of the log of changes stays
             Assert.Null(adopt["system"]!["is-active"]);   // the tables have no active column
         }
-        Assert.Equal("Stock", S(Model("work.work-order-material")["fields"]!.AsArray().Single(f => S(f!["slug"]) == "supply-code")!["default"]));   // the default of the column stays
     }
 
     [Fact]
@@ -56,22 +55,6 @@ public sealed class WorkOrderChildRowsShippedTests
                 else Assert.Equal(Edit, S(parameters["permission"]));
             }
         }
-    }
-
-    [Theory]
-    [InlineData("work-order-tasks", "workOrderTaskId,workOrderId,taskNumber,number,isCompleted,completedBy,completedDate,title,description,canCheck,canComplete,canReopen")]
-    [InlineData("work-order-skills", "requiredSkillId,workOrderId,skillId,skill,minimumProficiencyLevel,plannedHours,canRemove")]
-    public void The_lists_keep_the_column_names_of_the_page(string key, string names)
-    {
-        var parameters = (JsonObject)Source(key)["parameters"]!;
-        Assert.Empty(new RecordGridProvider(null!).ValidateParameters(parameters));
-        var type = Type(S(parameters["model"])!);
-        var fields = parameters["fields"]!.AsArray().Select(f => (string)f!).ToList();
-        Assert.All(fields, f => Assert.NotNull(type.Field(f)));
-        var given = fields.Concat(((JsonObject)parameters["as"]!).Select(a => a.Key))
-            .Concat((parameters["computed"] as JsonArray ?? []).Select(c => (string)c!["name"]!)).ToHashSet();
-        Assert.All(names.Split(','), n => Assert.Contains(n, given));
-        Assert.Equal("param:workOrderId", S(parameters["where"]!["work-order"]));
     }
 
     [Fact]

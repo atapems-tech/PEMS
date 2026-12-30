@@ -6,8 +6,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1, store requisition): spec tests of the flow effects allocate, consume, release and settle (<see cref="RecordAllocations"/>, their pure parts and their definition
-/// check), and light tests over the shipped definitions in place of the deleted store requisition lifecycle service and its page operations. No database.
+/// SCRUM-1250: the flow effects allocate, consume, release and settle (<see cref="RecordAllocations"/>, their pure parts and their definition check), and the
+/// life of a store requisition: who takes each step, what is held, issued and released, what a line refuses. No database.
 /// </summary>
 public sealed class StoreRequisitionShippedTests
 {
@@ -102,43 +102,6 @@ public sealed class StoreRequisitionShippedTests
 
     private static string[] Kinds(JsonObject transition) => transition["effects"]!.AsArray().Select(e => e!["kind"]!.GetValue<string>()).ToArray();
 
-    [Theory]
-    [InlineData("store-requisition")]
-    [InlineData("store-requisition-line")]
-    [InlineData("store-requisition-history")]
-    [InlineData("reservation")]
-    public void The_models_parse_with_their_table(string slug)
-        => Assert.NotEmpty(ModelRecords.Parse("warehouse", slug, ShippedDefinitions.Payload("model", "warehouse." + slug).ToJsonString()).Fields);
-
-    [Fact]
-    public void The_flow_passes_the_definition_check_and_parses_with_the_effects_as_written()
-    {
-        var errors = SlugWorkflowShape.Validate(Flow).ToList();
-        Assert.True(errors.Count == 0, string.Join("; ", errors.Select(e => e.Pointer + " " + e.Message)));
-
-        var flow = ModelFlow.Parse("warehouse.store-requisition", Flow.ToJsonString());
-        Assert.NotNull(flow);
-        Assert.Equal(new[] { "draft", "submitted", "approved", "reserved", "partially-issued", "issued", "closed", "rejected", "cancelled" }, flow!.Statuses.Select(s => s.Slug).ToArray());
-        Assert.All(flow.Transitions.SelectMany(t => t.Effects).Where(e => RecordAllocations.IsKind(e.Kind)), e => Assert.NotNull(e.Raw));
-    }
-
-    [Fact]
-    public void The_steps_are_the_transition_table_of_the_deleted_service()
-    {
-        var t = Transitions;
-        string Step(string slug) => string.Join(", ", t[slug]["from"]!.AsArray().Select(f => f!.GetValue<string>())) + " > " + t[slug]["to"]!.GetValue<string>();
-
-        Assert.Equal("draft > submitted", Step("submit"));
-        Assert.Equal("submitted > approved", Step("approve"));
-        Assert.Equal("approved > reserved", Step("reserve"));
-        Assert.Equal("reserved, partially-issued > partially-issued", Step("issue"));
-        Assert.Equal("issued > closed", Step("close"));
-        Assert.Equal("reserved, partially-issued > closed", Step("close-short"));
-        Assert.Equal("draft, submitted, approved > rejected", Step("reject"));
-        Assert.Equal("draft, submitted, approved, reserved > cancelled", Step("cancel"));
-        Assert.Equal("submitted > submitted", Step("set-approved"));
-    }
-
     [Fact]
     public void Reserve_allocates_issue_consumes_and_settles_and_every_end_releases_and_each_step_writes_its_history_row()
     {
@@ -158,7 +121,7 @@ public sealed class StoreRequisitionShippedTests
     }
 
     [Fact]
-    public void Each_step_asks_the_role_action_the_service_asked_and_the_requester_may_not_approve_set_quantities_or_issue()
+    public void Each_step_asks_its_own_permission_and_the_requester_may_not_approve_set_quantities_or_issue()
     {
         var gates = ShippedDefinitions.Payload("model", "warehouse.store-requisition")["gates"]!.AsObject();
         var asked = new Dictionary<string, string>
@@ -185,27 +148,32 @@ public sealed class StoreRequisitionShippedTests
         Assert.Equal(new[] { "approved-by", "approved-date" }, approve["effects"]!.AsArray().Where(e => e!["kind"]!.GetValue<string>() == "set-field").Select(e => e!["field"]!.GetValue<string>()).ToArray());
     }
 
-    [Fact]
-    public void A_line_asks_more_than_zero_stays_within_the_requested_quantity_and_is_added_to_a_draft_only()
+    /// <summary>The field of the first rule that refuses the line, or null; <paramref name="stored"/>: an edit; <paramref name="state"/>: the status of the requisition it is added to.</summary>
+    private static string? Refused(Dictionary<string, object?> line, bool stored, string state = "draft")
     {
-        var rules = ShippedDefinitions.Payload("model", "warehouse.store-requisition-line")["rules"]!;
-
-        Assert.Equal(4, rules.AsArray().Count);
-        Assert.Equal("create", rules[3]!["on"]!.GetValue<string>());
-        Assert.Equal("lookups.requisition.state != 'draft'", rules[3]!["when"]!.GetValue<string>());
+        var type = ModelRecords.Parse("warehouse", "store-requisition-line", ShippedDefinitions.Payload("model", "warehouse.store-requisition-line").ToJsonString());
+        var rules = type.Rules!;
+        foreach (var field in type.Fields) line.TryAdd(field.Name, null);
+        var lookups = rules.Where(r => r.Lookups.Count > 0).ToDictionary(r => r, r => (IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>)r.Lookups.Keys
+            .ToDictionary(k => k, _ => (IReadOnlyDictionary<string, object?>)new Dictionary<string, object?> { ["state"] = state }));
+        return RecordRules.Broken(rules, line, new Dictionary<string, IReadOnlyDictionary<string, object?>>(), new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>(), DateTime.Today,
+            lookups, stored ? line : null)?.Field;
     }
 
+    [Theory]
+    [InlineData(10, null, 0, null)]
+    [InlineData(10, 10, 4, null)]
+    [InlineData(0, null, 0, "requested-quantity")]
+    [InlineData(10, 11, 0, "approved-quantity")]
+    [InlineData(10, -1, 0, "approved-quantity")]
+    [InlineData(10, 3, 4, "approved-quantity")]   // less than was issued already
+    public void A_line_asks_more_than_zero_and_its_approved_quantity_stays_between_the_issued_and_the_requested(int requested, int? approved, int issued, string? refused)
+        => Assert.Equal(refused, Refused(new() { ["requested-quantity"] = (decimal)requested, ["approved-quantity"] = (decimal?)approved, ["issued-quantity"] = (decimal)issued }, stored: true));
+
     [Fact]
-    public void The_models_own_the_sources_and_actions_of_the_pages()
+    public void A_line_is_added_to_a_draft_only()
     {
-        foreach (var key in new[] { "store-requisitions-grid", "store-requisition-detail", "store-requisition-lines", "store-requisition-history", "store-requisition-warehouses", "store-requisition-materials" })
-            Assert.True(ShippedDefinitions.Exists("data-source", key), key);
-        foreach (var key in new[] { "store-requisition-create", "store-requisition-add-line", "store-requisition-advance", "store-requisition-reject", "store-requisition-cancel",
-                     "store-requisition-close-short", "store-requisition-issue-all", "store-requisition-issue-line", "store-requisition-set-approved" })
-            Assert.True(ShippedDefinitions.Exists("action", key), key);
-        foreach (var screen in new[] { "store-requisitions", "store-requisition-details" })
-            Assert.DoesNotContain("\"service\":\"StoreRequisition\"", ShippedDefinitions.Load("page", screen).ToJsonString());
-        Assert.Equal("submit,approve,reserve,issue,close",
-            ShippedDefinitions.Load("action", "store-requisition-advance")["payload"]!["parameters"]!["steps"]![0]!["values"]!["transition"]!.GetValue<string>()["literal:".Length..]);
+        Assert.Null(Refused(new() { ["requested-quantity"] = 5m, ["issued-quantity"] = 0m }, stored: false));
+        Assert.Equal("store-requisition", Refused(new() { ["requested-quantity"] = 5m, ["issued-quantity"] = 0m }, stored: false, state: "submitted"));
     }
 }

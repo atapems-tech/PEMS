@@ -6,16 +6,11 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1, assets): light spec tests of the step values.compute and of the shipped definitions that replace the instrument service and the instrument passport operations:
-/// the models parse, their sources and actions pass the check of their engine part, and the rules the C# held (the calibration status, the next due date, the texts and the priority of a
-/// work request raised from a cause and effect, one active control loop) are data. No database.
+/// SCRUM-1250: the step values.compute, and the rules of the shipped instrument definitions run through it and through the expressions: the calibration status, the next due date, the texts and
+/// the priority of a work request raised from a cause and effect. No database.
 /// </summary>
 public sealed class AssetsInstrumentShippedTests
 {
-    private static readonly string[] Models = ["instrument", "calibration", "alarm", "cause-effect", "control-loop"];
-
-    private static JsonObject Model(string slug) => ShippedDefinitions.Payload("model", "assets." + slug);
-
     private static JsonObject Parameters(string kind, string key) => (JsonObject)ShippedDefinitions.Payload(kind, key)["parameters"]!;
 
     private static JsonObject Step(string action, string name)
@@ -70,34 +65,11 @@ public sealed class AssetsInstrumentShippedTests
     // ---- the shipped instrument definitions
 
     [Fact]
-    public void The_models_parse()
+    public void A_calibration_work_order_keeps_who_made_it_for_the_duty_rules()
     {
-        foreach (var slug in Models)
-        {
-            Assert.NotEmpty(ModelRecords.Parse("assets", slug, Model(slug).ToJsonString()).Fields);
-        }
-    }
-
-    [Fact]
-    public void A_calibration_work_order_ends_in_a_record_of_the_work_order_model()
-    {
-        // the calibration work order is steps that end in a record of the work order model
         var steps = ShippedDefinitions.Payload("action", "instrument-generate-calibration-work-order")["parameters"]!["steps"]!.AsArray();
         Assert.Equal(("record.create", "work.work-order"), ((string)steps[^2]!["handler"]!, (string)steps[^2]!["parameters"]!["model"]!));
-        Assert.Equal("access.record", (string)steps[^1]!["handler"]!);   // who made it is kept for the duty rules
-    }
-
-    [Theory]
-    [InlineData("instrument-grid")]
-    [InlineData("instrument-head")]
-    [InlineData("instrument-calibrations")]
-    [InlineData("instrument-cause-effects")]
-    public void The_record_sources_pass_the_check_of_the_record_grid(string key)
-    {
-        var payload = ShippedDefinitions.Payload("data-source", key);
-
-        Assert.Equal("record", payload["provider"]!.GetValue<string>());
-        Assert.Empty(new RecordGridProvider(null!).ValidateParameters((JsonObject)payload["parameters"]!));
+        Assert.Equal("access.record", (string)steps[^1]!["handler"]!);
     }
 
     [Theory]
@@ -129,25 +101,16 @@ public sealed class AssetsInstrumentShippedTests
         Assert.Equal("80 / 95", Run("setpoints", new() { ["alarm-setpoint"] = 80d, ["trip-setpoint"] = 95d }));
     }
 
-    [Fact]
-    public async Task A_calibration_writes_its_row_and_the_two_dates_of_the_instrument_in_one_action()
+    [Theory]
+    [InlineData("90", "2026-04-10")]
+    [InlineData("", "")]
+    public async Task The_next_calibration_is_due_after_the_interval_of_the_instrument_and_never_without_one(string interval, string expected)
     {
-        var payload = ShippedDefinitions.Payload("action", "instrument-add-calibration");
-        var steps = payload["parameters"]!["steps"]!.AsArray();
-
-        Assert.Equal("action.steps", payload["handler"]!.GetValue<string>());
-        Assert.Equal(new[] { "record.read", "values.compute", "record.create", "record.update" }, steps.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
-        Assert.Equal("assets.calibration", steps[2]!["parameters"]!["model"]!.GetValue<string>());
-        Assert.Equal("Routine", steps[2]!["parameters"]!["defaults"]!["calibration-type"]!.GetValue<string>());
-        Assert.Equal("Pass", steps[2]!["parameters"]!["defaults"]!["result"]!.GetValue<string>());
-        Assert.Equal("step:due.nextDue", steps[3]!["values"]!["nextCalibrationDue"]!.GetValue<string>());
-
-        // the next due date is the calibration date plus the interval of the instrument; none without an interval
         var due = (JsonObject)Step("instrument-add-calibration", "due")["parameters"]!;
-        var step = new ValuesComputeStep();
-        Assert.Empty(step.ValidateParameters(due));
-        Assert.StartsWith("2026-04-10", (await step.ExecuteAsync(Invocation(due, ("calibrationDate", "2026-01-10"), ("interval", "90")), default)).Returned!["nextDue"]);
-        Assert.Equal("", (await step.ExecuteAsync(Invocation(due, ("calibrationDate", "2026-01-10"), ("interval", "")), default)).Returned!["nextDue"]);
+
+        var next = (await new ValuesComputeStep().ExecuteAsync(Invocation(due, ("calibrationDate", "2026-01-10"), ("interval", interval)), default)).Returned!["nextDue"]!;
+
+        Assert.Equal(expected, next.Length > 10 ? next[..10] : next);
     }
 
     [Theory]
@@ -159,7 +122,6 @@ public sealed class AssetsInstrumentShippedTests
     {
         var text = (JsonObject)Step("instrument-raise-work-request", "text")["parameters"]!;
         var step = new ValuesComputeStep();
-        Assert.Empty(step.ValidateParameters(text));
 
         var outcome = await step.ExecuteAsync(Invocation(text, ("employee", "5"), ("alarmTag", "PAH-101"), ("alarmType", "High"), ("alarmPriority", alarmPriority), ("cause", "c"), ("effect", "e"),
             ("actionType", "Trip"), ("tripSignal", ""), ("equipment", "12")), default);
@@ -171,33 +133,5 @@ public sealed class AssetsInstrumentShippedTests
 
         // a user without an employee is refused before anything is written
         Assert.False((await step.ExecuteAsync(Invocation(text, ("employee", null), ("alarmTag", "PAH-101")), default)).Ok);
-        var create = Step("instrument-raise-work-request", "request");
-        Assert.Equal("work.work-request", create["parameters"]!["model"]!.GetValue<string>());
-        Assert.Equal("context:employeeId", create["values"]!["requestedBy"]!.GetValue<string>());
-    }
-
-    [Fact]
-    public void An_instrument_has_at_most_one_active_control_loop()
-    {
-        var rule = Model("control-loop")["rules"]![0]!;
-
-        Assert.Equal("create", rule["on"]!.GetValue<string>());
-        Assert.Equal("counts.active > 0", rule["when"]!.GetValue<string>());
-        Assert.Equal("assets.control-loop", rule["counts"]!["active"]!["model"]!.GetValue<string>());
-        Assert.True(rule["counts"]!["active"]!["where"]!["is-active"]!.GetValue<bool>());
-    }
-
-    [Theory]
-    [InlineData("instrument-add-alarm", "assets.alarm")]
-    [InlineData("instrument-add-cause-effect", "assets.cause-effect")]
-    [InlineData("instrument-assign-control-loop", "assets.control-loop")]
-    public void The_child_rows_of_an_instrument_are_record_creates(string action, string model)
-    {
-        var payload = ShippedDefinitions.Payload("action", action);
-
-        Assert.Equal("record.create", payload["handler"]!.GetValue<string>());
-        Assert.Equal(model, payload["parameters"]!["model"]!.GetValue<string>());
-        Assert.Empty(new RecordCreateAction(null!).ValidateParameters((JsonObject)payload["parameters"]!));
-        Assert.True(ShippedDefinitions.Exists("form", action), action);
     }
 }

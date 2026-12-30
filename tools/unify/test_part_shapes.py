@@ -3,7 +3,6 @@ import unittest
 
 import model_sections as ms
 import part_shapes as ps
-import shorten
 
 
 class PartShapes(unittest.TestCase):
@@ -49,9 +48,6 @@ class PartShapes(unittest.TestCase):
                 ({"parameters": {"measures": []}}, "record-aggregate"),
                                   ({"stages": [], "provider": "rows-union"}, "rows-union"), ({"fields": ["id"]}, "record")):
             self.assertEqual(provider, ms.provider_of(written))
-        doc = {"kind": "model", "key": "shop.order",
-            "payload": {"sources": {"a": {"provider": "record-aggregate", "measures": []}, "b": {"provider": "rows-union", "stages": []}}}}
-        self.assertEqual({"a": {"measures": []}, "b": {"provider": "rows-union", "stages": []}}, shorten.without_provider(doc)["payload"]["sources"])
 
     def test_null_takes_a_default_away(self):
         self.assertEqual({"id": "a", "component": "def:related-table", "inputs": {"id": "a", "url": "/d/a"}},

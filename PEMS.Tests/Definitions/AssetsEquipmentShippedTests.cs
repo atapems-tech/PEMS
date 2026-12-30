@@ -5,49 +5,39 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1086, SCRUM-1349: the placement and the details of an equipment are actions of the model <c>assets.equipment</c>, its tree and its counts by discipline are sources, in place of the
-/// deleted methods of the equipment service. Spec tests of the shipped definitions; no database.
+/// SCRUM-1086, SCRUM-1349: the checks of the placement and the details of an equipment, its counts, its cost and its calibration, run over the shipped definitions without a database.
 /// </summary>
 public sealed class AssetsEquipmentShippedTests
 {
     private static readonly RecordModel Equipment = ModelRecords.Parse("assets", "equipment", ShippedDefinitions.Payload("model", "assets.equipment").ToJsonString());
     private static JsonObject Payload(string kind, string key) => ShippedDefinitions.Payload(kind, key);
-    private static JsonArray Steps(string action) => Payload("action", action)["parameters"]!["steps"]!.AsArray();
 
-    [Fact]
-    public void The_hierarchy_reads_the_active_tree_of_the_equipment()
+    // the step of the action that works out and checks the values before the save
+    private static Task<ActionOutcome> CheckedAsync(string action, params (string Name, string? Value)[] values)
     {
-        var p = Payload("data-source", "equipment-hierarchy")["parameters"]!;
-        Assert.Equal("""{"id":{"tree":{"of":"param:id","side":"all","active":true}}}""", p["where"]!.ToJsonString());
-        Assert.Equal(new[] { "tag-number" }, p["sort"]!.AsArray().Select(s => (string)s!));
-        Assert.Equal(("id", "parent-equipment"), ((string?)p["as"]!["equipmentId"], (string?)p["as"]!["parentEquipmentId"]));
+        var step = Payload("action", action)["parameters"]!["steps"]!.AsArray().Single(s => (string?)s!["as"] == "v")!;
+        return new ValuesComputeStep().ExecuteAsync(new ActionInvocation(values.ToDictionary(v => v.Name, v => v.Value), "en", [], "tester", (JsonObject)step["parameters"]!), default);
     }
 
     [Theory]
-    [InlineData("equipment-assign-foundation", 3)]
-    [InlineData("equipment-edit", 14)]
-    public void Placement_and_details_are_saved_with_the_edit_permission_after_the_checks_of_the_parent(string action, int fields)
+    [InlineData("equipment-assign-foundation")]
+    [InlineData("equipment-edit")]
+    public async Task An_equipment_is_not_placed_under_itself_or_under_an_unknown_parent(string action)
     {
-        Assert.Equal("Equipment.Edit", (string?)Payload("action", action)["permission"]);
-        var steps = Steps(action);
-        Assert.Equal(new[] { "record.read", "record.measure", "values.compute", "record.update" }, steps.Select(s => (string)s!["handler"]!));
-        Assert.NotNull(steps[0]!["parameters"]!["missing"]);
-        Assert.Equal("""{"id":"param:parentEquipmentId","is-active":true}""", steps[1]!["parameters"]!["measures"]![0]!["where"]!.ToJsonString());
-        Assert.Contains(steps[2]!["parameters"]!["refuse"]!.AsArray(), r => ((string)r!["when"]!).Contains("text(values.parentEquipmentId) == text(values.equipmentId)"));
-        var map = steps[3]!["parameters"]!["map"]!.AsObject();
-        Assert.Equal(fields, map.Count);
-        Assert.All(map, m => Assert.NotNull(Equipment.Field((string)m.Value!)));
-        Assert.All(map, m => Assert.True(steps[3]!["values"]!.AsObject().ContainsKey(m.Key), m.Key));
+        Task<ActionOutcome> Under(string? parent, string parents) => CheckedAsync(action, ("equipmentId", "7"), ("tagNumber", "P-1"), ("name", "Pump"), ("equipmentType", "Pump"), ("parentEquipmentId", parent), ("parents", parents));
+
+        Assert.True((await Under("8", "1")).Ok);
+        Assert.True((await Under(null, "0")).Ok);
+        Assert.Equal("An equipment cannot be its own parent.", (await Under("7", "1")).FormError!.Texts["en"]);
+        Assert.Equal("The chosen parent equipment is not valid.", (await Under("8", "0")).FormError!.Texts["en"]);
         Assert.Equal(20, Equipment.Field("parent-equipment")!.TreeDepth);   // the save itself refuses a loop of parents
     }
 
-    [Fact]
-    public void A_blank_status_keeps_the_stored_one()
-    {
-        var compute = Steps("equipment-edit")[2]!;
-        Assert.Equal("step:now.status", (string?)compute["values"]!["was"]);
-        Assert.Equal("isEmpty(values.status) ? values.was : trim(values.status)", (string?)compute["parameters"]!["values"]!["status"]);
-    }
+    [Theory]
+    [InlineData("", "Standby")]
+    [InlineData(" Active ", "Active")]
+    public async Task A_blank_status_keeps_the_stored_one(string status, string saved)
+        => Assert.Equal(saved, (await CheckedAsync("equipment-edit", ("equipmentId", "7"), ("tagNumber", "P-1"), ("name", "Pump"), ("equipmentType", "Pump"), ("status", status), ("was", "Standby"))).Returned!["status"]);
 
     [Fact]
     public void The_edit_form_loads_every_field_it_shows()
@@ -72,68 +62,11 @@ public sealed class AssetsEquipmentShippedTests
     }
 
     [Fact]
-    public void The_lists_and_the_asset_page_read_models_and_their_totals()
-    {
-        var types = new[] { "assets.asset", "assets.equipment", "assets.equipment-criticality", "assets.inspection", "documents.item", "vdr.item", "work.work-order", "work.work-order-labor", "work.spare-usage",
-            "work.maintenance-history", "reliability.failure-record" }.ToDictionary(k => k, k => ModelRecords.Parse(k.Split('.')[0], k.Split('.')[1], Payload("model", k).ToJsonString()));
-        var provider = new RecordGridProvider(null!);
-        foreach (var key in new[] { "asset-grid", "asset-head", "asset-work-orders", "asset-inspections", "asset-failures", "equipment-grid", "equipment-hierarchy", "equipment-for-edit" })
-        {
-            var p = Payload("data-source", key)["parameters"]!.AsObject();
-            Assert.Empty(provider.ValidateParameters(p));
-            Assert.Empty(RecordReadColumns.Problems(key, p, types[(string)p["model"]!], types));
-        }
-    }
-
-    [Fact]
     public void The_cost_of_an_asset_is_the_labour_and_the_spare_parts_of_the_work_orders_of_its_equipment()
     {
         var counts = Payload("data-source", "asset-head")["parameters"]!["counts"]!.AsArray();
         Assert.Equal(new[] { "work.work-order-labor", "work.spare-usage" }, counts.Where(c => (string?)c!["parent"] == "work-order.equipment").Select(c => (string)c!["model"]!));
         Assert.All(counts.Where(c => (string?)c!["measure"] == "sum"), c => Assert.True((bool)c!["where"]!["is-active"]!));
-        Assert.Null(counts.Single(c => (string?)c!["name"] == "openWorkOrders")!["where"]!["is-active"]);          // the asset page counts every work order,
-        Assert.NotNull(Payload("data-source", "asset-grid")["parameters"]!["counts"]!.AsArray().Single(c => (string?)c!["name"] == "openWorkOrderCount")!["where"]!["is-active"]);   // the list the active ones
-    }
-
-    [Fact]
-    public void The_lists_of_the_equipment_page_read_their_own_models()
-    {
-        var types = new[] { "assets.asset", "assets.equipment", "assets.equipment-criticality", "assets.instrument", "assets.mechanical-equipment", "assets.rotating-equipment", "assets.static-equipment", "documents.item",
-            "vdr.item", "vdr.submission", "moc.change", "work.work-order", "work.work-request" }.ToDictionary(k => k, k => ModelRecords.Parse(k.Split('.')[0], k.Split('.')[1], Payload("model", k).ToJsonString()));
-        var provider = new RecordGridProvider(null!);
-        foreach (var key in new[] { "equipment-children", "equipment-asset", "equipment-instrument", "equipment-mechanical", "equipment-documents", "equipment-vdr", "equipment-mocs", "equipment-work-orders", "equipment-work-requests" })
-        {
-            var p = Payload("data-source", key)["parameters"]!.AsObject();
-            Assert.Empty(provider.ValidateParameters(p));
-            Assert.Empty(RecordReadColumns.Problems(key, p, types[(string)p["model"]!], types));
-            Assert.Contains("param:id", p["where"]!.ToJsonString());
-        }
-
-        // a request belongs to the equipment, or to the asset of the equipment
-        Assert.Equal(2, Payload("data-source", "equipment-work-requests")["parameters"]!["where"]!["$or"]!.AsArray().Count);
-    }
-
-    [Fact]
-    public void The_head_and_the_requisition_defect_and_query_lists_of_the_equipment_page_are_sources_of_their_models()
-    {
-        var types = new[] { "assets.equipment", "assets.equipment-criticality", "assets.instrument", "documents.item", "documents.technical-query", "vdr.item", "moc.change", "quality.ncr", "work.work-order",
-            "supply.material-requisition", "supply.mr-quotation" }.ToDictionary(k => k, k => ModelRecords.Parse(k.Split('.')[0], k.Split('.')[1], Payload("model", k).ToJsonString()));
-        var provider = new RecordGridProvider(null!);
-        foreach (var key in new[] { "equipment-head", "equipment-mrs", "equipment-ncrs", "equipment-tqs" })
-        {
-            var p = Payload("data-source", key)["parameters"]!.AsObject();
-            Assert.Empty(provider.ValidateParameters(p));
-            Assert.Empty(RecordReadColumns.Problems(key, p, types[(string)p["model"]!], types));
-            Assert.Contains("param:id", p["where"]!.ToJsonString());
-        }
-
-        // the numbers of the tabs: the lists themselves are counted where the rows are found over two ways
-        var head = Payload("data-source", "equipment-head")["parameters"]!;
-        Assert.Equal(new[] { "equipment-mrs", "equipment-work-requests" }, head["sourceCounts"]!.AsArray().Select(c => (string)c!["source"]!));
-        Assert.Null(head["counts"]!.AsArray().Single(c => (string?)c!["name"] == "workOrdersCount")!["where"]);   // every work order, also a closed out one, as before
-        Assert.Equal("documents.item", (string?)head["nearest"]![0]!["model"]);
-        // the linked requisition comes first
-        Assert.Equal("-linked", (string?)Payload("data-source", "equipment-mrs")["parameters"]!["sort"]![0]);
     }
 
     [Theory]

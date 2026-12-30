@@ -49,7 +49,7 @@ public sealed class Wave2gGenericPartsTests
     [InlineData("typology", "datasheet", "A01")]          // contains: the description holds the text
     [InlineData("typology", "A01.x", null)]               // no near step for this list
     [InlineData("nope", "MECH", null)]
-    public async Task The_shipped_matchers_find_the_row_the_old_matchers_found(string key, string raw, string? code)
+    public async Task The_shipped_matchers_find_their_row(string key, string raw, string? code)
         => Assert.Equal(code, (await (await MatcherAsync()).MatchAsync(key, raw))?.Code);
 
     [Fact]

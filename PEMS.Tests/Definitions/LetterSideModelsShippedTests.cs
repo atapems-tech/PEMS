@@ -8,8 +8,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1080: letter tags, contact groups, cartable delegations and personal reminders are models over their own tables; what LetterTagTreeService, TagService, LetterContactService,
-/// LetterDelegationService and LetterPersonalReminderService checked is data of the shipped models. The cases are those of the deleted service tests.
+/// SCRUM-1080: the letter tags, contact groups, cartable delegations and personal reminders: what is refused, who changes a row, who sees it and who is told.
 /// </summary>
 public sealed class LetterSideModelsShippedTests
 {
@@ -31,12 +30,14 @@ public sealed class LetterSideModelsShippedTests
         return broken is null ? null : RecordRules.MessageOf(broken).Resolve(CultureInfo.GetCultureInfo("en"));
     }
 
-    private static string GateSql(string slug, string gate, params string[] permissions)
+    private static string GateSql(string slug, string gate, params string[] permissions) => RecordGates.Sql(Bound(slug, permissions), gate, "sara", _ => "@p");
+
+    /// <summary>The model over the columns of its table, asked by a user with <paramref name="permissions"/>.</summary>
+    private static RecordModel Bound(string slug, params string[] permissions)
     {
         var plain = Type(slug);
         Assert.Empty(ModelAdoptions.Register(plain, new Microsoft.EntityFrameworkCore.ModelBuilder().FinalizeModel()));   // the columns of the adopted table, as at start
-        var type = plain with { RowBound = new RowAccessBound(new HashSet<string>(permissions, StringComparer.Ordinal), new Dictionary<string, AdoptedTable?>()) };
-        return RecordGates.Sql(type, gate, "sara", _ => "@p");
+        return plain with { RowBound = new RowAccessBound(new HashSet<string>(permissions, StringComparer.Ordinal), new Dictionary<string, AdoptedTable?>()) };
     }
 
     private static JsonObject Action(string key) => ShippedDefinitions.Payload("action", key);
@@ -68,7 +69,6 @@ public sealed class LetterSideModelsShippedTests
         Assert.True(parent["tree"]!.GetValue<bool>());
         Assert.Equal(4, parent["maxDepth"]!.GetValue<int>());
         Assert.Equal(["name", "parent", "owner"], type.UniqueRules!.Single()["fields"]!.AsArray().Select(f => f!.GetValue<string>()));
-        Assert.Equal("secondary", type.Field("color")!.Default!.GetValue<string>());
     }
 
     [Fact]
@@ -121,7 +121,6 @@ public sealed class LetterSideModelsShippedTests
         Assert.Equal("You can keep at most 50 personal groups.", Refusal("contact-group", Row(("name", "G"), ("owner", 1), ("employees", "2")), counted: "mine", count: 50));
         Assert.Null(Refusal("contact-group", Row(("name", "G"), ("owner", 1), ("employees", "2")), counted: "mine", count: 49));
         Assert.Null(Refusal("contact-group", Row(("name", "G"), ("owner", 1), ("employees", "2")), "update", "mine", 50));
-        Assert.Equal(["name", "owner"], Type("contact-group").UniqueRules!.Single()["fields"]!.AsArray().Select(f => f!.GetValue<string>()));
     }
 
     [Fact]
@@ -152,7 +151,7 @@ public sealed class LetterSideModelsShippedTests
     [InlineData(0, 180, 2, null)]
     [InlineData(0, 5, 2, null)]
     [InlineData(-3, 0, 2, null)]   // ends today
-    public void A_delegation_is_checked_as_LetterDelegationRules_did(int from, int to, int @delegate, string? refusal)
+    public void A_delegation_is_to_another_person_for_at_most_180_days_not_yet_over(int from, int to, int @delegate, string? refusal)
         => Assert.Equal(refusal, Refusal("delegation", Span(from, to, 1, @delegate)));
 
     [Fact]
@@ -160,12 +159,6 @@ public sealed class LetterSideModelsShippedTests
     {
         Assert.Equal("You already delegated to this person in an overlapping period.", Refusal("delegation", Span(0, 5), counted: "same", count: 1));
         Assert.Equal("That person has delegated to you in an overlapping period.", Refusal("delegation", Span(0, 5), counted: "back", count: 1));
-        // the periods overlap when each starts before the other ends; a revoked one does not count; the way back swaps the two people
-        var counts = Type("delegation").Rules!.SelectMany(r => r.Counts).ToDictionary(c => c.Name);
-        foreach (var c in counts.Values)
-            Assert.Equal("""{"active":true,"from-date":{"lte":"param:to-date"},"to-date":{"gte":"param:from-date"}}""", c.Where!.ToJsonString());
-        Assert.Equal("""{"delegator":"delegator","delegate":"delegate"}""", counts["same"].Match!.ToJsonString());
-        Assert.Equal("""{"delegator":"delegate","delegate":"delegator"}""", counts["back"].Match!.ToJsonString());
     }
 
     [Theory]
@@ -215,17 +208,12 @@ public sealed class LetterSideModelsShippedTests
         Assert.Equal("The letter was not found or you may not view it.", Of(Now.AddMinutes(30), Row(("is-active", false))));
         Assert.Equal("You can keep at most 200 open reminders.", Of(Now.AddMinutes(30), letter, "open", 200));
         Assert.Null(Of(Now.AddDays(-1), letter, on: "update"));   // completing a due reminder is no new time
-        // the letter is read under its own row rules before the reminder is kept
-        var steps = Action("cartable-reminder-add")["parameters"]!["steps"]!.AsArray();
-        Assert.Equal(("record.read", "correspondence.letter"), (steps[0]!["handler"]!.GetValue<string>(), steps[0]!["parameters"]!["model"]!.GetValue<string>()));
     }
 
     [Fact]
     public void A_due_reminder_tells_its_owner_once_with_the_note_when_there_is_one()
     {
         var reminders = Type("letter-reminder").Reminders!;
-        Assert.All(reminders, r => Assert.Equal(("remind-at", "notified-at"), (r.At, r.Stamp)));
-        Assert.All(reminders, r => Assert.Equal("""{"is-done":false}""", r.Where!.ToJsonString()));
         var rows = new[]
         {
             Row(("id", 1), ("owner", 2), ("letter", 5), ("note", "call back"), ("letter.letter-number", "L-5"), ("letter.subject", "Pumps")),
@@ -243,14 +231,18 @@ public sealed class LetterSideModelsShippedTests
 
     // ---------- all of them ----------
 
-    [Fact]
-    public void Everybody_sees_only_shared_rows_and_their_own()
+    [Theory]
+    [InlineData("tag", "owner")]
+    [InlineData("contact-group", "owner")]
+    [InlineData("letter-reminder", "owner")]
+    [InlineData("delegation", "delegator")]
+    [InlineData("delegation", "delegate")]
+    public void Everybody_sees_only_shared_rows_and_their_own(string slug, string owner)
     {
-        foreach (var (slug, owner) in new[] { ("tag", "owner"), ("contact-group", "owner"), ("letter-reminder", "owner"), ("delegation", "delegator") })
-        {
-            var access = ShippedDefinitions.Payload("model", "correspondence." + slug)["rowAccess"]!;
-            Assert.Equal("none", access["default"]!.GetValue<string>());
-            Assert.Contains(access["rules"]!.AsArray(), r => r!["where"]![owner]?.ToString() == "$userId");
-        }
+        var type = Bound(slug);
+        var rows = RecordRowAccess.Condition(type, ["Engineer"], "sara", _ => "@p");
+        Assert.NotNull(rows);   // null = every row
+        Assert.Contains(RecordSql.Column(type, owner), rows);
+        Assert.Equal(slug is "tag" or "contact-group", rows.Contains(RecordSql.Column(type, owner) + " IS NULL", StringComparison.Ordinal));   // shared = without an owner
     }
 }

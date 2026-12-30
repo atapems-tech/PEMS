@@ -1,7 +1,8 @@
 # 08 - REST API standard
 
-Status: **Accepted - 2026-10-28** (plan row #431, [ADR-0009](../../plan/adr/0009-rest-api-standard.md)). Read this chapter when you add or change anything under `/api` or any JSON endpoint.
-The ADR holds the reasons; this chapter holds the rules and one good and one bad example for each. The API quality gates (#436) will check what can be checked by machine.
+Accepted 2026-10-28; the reasons stand in [ADR-0009](../../plan/adr/0009-rest-api-standard.md). Read this chapter when you add or change anything under `/api` or any JSON endpoint.
+
+**Two APIs.** The data of a model is served by the one model API, `/api/{module}/{model}` (`ModelApiController`): list, one row, export, create, change, delete and the steps of the workflow, all from the definition. `/api/v1` is for the resources of the platform itself (definitions, disciplines). A resource of a module never gets a controller of its own. Rule 16 (the version in the path) is a rule of `/api/v1`.
 
 | # | Rule | Good | Bad |
 |---|---|---|---|
@@ -17,7 +18,7 @@ The ADR holds the reasons; this chapter holds the rules and one good and one bad
 | 10 | Human grids page by offset (total, jump to page; `pageSize ≤ 200`, first 10,000 rows); exports, sync and very large tables page by cursor (`limit`, opaque `cursor`, no total) | `GET /work-orders?limit=100&cursor=eyJ...` for an export | `page=5000` on a 500,000-row table |
 | 11 | JSON is camelCase; enum values are domain names as strings; instants are ISO 8601 UTC, dates `yyyy-MM-dd`; numbers are never formatted; decimals are plain JSON numbers (a field needing more than about 15 significant digits is declared a string in OpenAPI) | `{ "dueDate": "2026-10-28", "amount": 1250.50, "status": "Open" }` | `{ "DueDate": "۱۴۰۵/۰۸/۰۶", "amount": "1,250.50" }` (formatted text instead of a number) |
 | 12 | Stored translations are the `TranslatableText` map; message text follows `Accept-Language` | `"title": { "fa": "پمپ‌ها", "en": "Pumps" }` | a language-specific field per language |
-| 13 | Every endpoint has an authorization policy and applies row-level security to lists, counts and single reads | `[Authorize(Policy = "Definitions.Edit")]` | an endpoint with no attribute |
+| 13 | Every endpoint has a permission and applies row-level security to lists, counts and single reads | `[ApiPermission("Definitions", "Edit")]` | an endpoint with no attribute |
 | 14 | Browser calls: cookie plus antiforgery header on unsafe verbs; integrations: bearer token, no cookie; CORS deny by default | `X-CSRF-TOKEN` header on `PATCH` | `Access-Control-Allow-Origin: *` |
 | 15 | Single-resource responses carry `allowedActions` so a dynamic UI hides what the user may not do (the server still enforces) | `"allowedActions": ["edit", "approve"]` | the UI guesses from the role name |
 | 16 | Version in the path; adding optional fields is not breaking; a breaking change is a new major served next to the old with `Deprecation` and `Sunset` headers | `/api/v1` and `/api/v2` side by side | renaming a field in v1 |
@@ -27,13 +28,14 @@ Display is not data: digits and calendars shown to a user are formatted by the p
 
 When a rule does not fit, change the ADR first (a new ADR if it reverses a decision), then this chapter, then the code.
 
-## One trace id (SCRUM-464)
+## One trace id
 
-Every response carries `X-Trace-Id`, the W3C trace id of the request (the server request id when no trace is active), and every problem+json body carries the same value as `traceId`. The same value is the `TraceId` property of every log line of the request and the reference shown on the error pages and in client toasts, so a support request that quotes it finds the log entry. Code: `PEMS.Web.Diagnostics.PemsTrace` (`UsePemsTraceId` runs before the exception handler, `ProblemTraceIdFilter` fills the body). Never invent a second reference.
+- One value everywhere: the header `X-Trace-Id` of every response, `traceId` of every problem body, `TraceId` of every log line, and the reference on error pages and in messages. A support request that quotes it finds the log entry.
+- Code: `PEMS.Web.Diagnostics.PemsTrace` and `ProblemTraceIdFilter`. Never invent a second reference.
 
-## Error taxonomy and the one mapping table (SCRUM-464)
+## Error taxonomy and the one mapping table
 
-Refuse with an outcome of the engine or an `ApiProblem`, never with a bare `new Exception(...)`; the kinds of error are `PemsErrorKind` (`PEMS.Application.Exceptions`). `PemsErrorMapper.Describe(exception)` (PEMS.Web) maps any exception to one kind, status and stable code; the API controller filter, the exception handler and the error page all use it, so they agree.
+Refuse with an outcome of the engine or an `ApiProblem`, never with a bare `new Exception(...)`. The kinds are `PemsErrorKind` (`PEMS.Application.Exceptions`). `PemsErrorMapper.Describe(exception)` (PEMS.Web) maps any exception to one kind, status and stable code; the API controller filter, the exception handler and the error page all use it, so they agree.
 
 | Kind | Status | Codes today | Other exceptions mapped to it |
 |---|---|---|---|
@@ -46,22 +48,20 @@ Refuse with an outcome of the engine or an `ApiProblem`, never with a bare `new 
 
 The exception message is for the log only: no response, page or toast shows it (the problem title is the generic sentence of the kind, the pages show the localised text of the status plus the trace id).
 
-## Building an endpoint (the walking skeleton, SCRUM-435)
+## Building an endpoint of the platform
 
-The shared plumbing lives in `PEMS.Web/Api`; the pilot resource `DisciplinesApiController` (`/api/v1/disciplines`) is the example to copy.
+The plumbing lives in `PEMS.Web/Api`; `DisciplinesApiController` is the example to read.
 
-1. Derive from `ApiControllerBase` (it is `[ApiController]`, answers in `application/problem+json`) and give the class `[Route(Prefix + "/<plural-kebab-noun>")]`.
-2. Mark **every** action with `[ApiPermission("<Module>", "<Action>")]` (the permission matrix, `IPermissionService`); a test fails for an API action without it or with `[AllowAnonymous]`.
-3. Keep the controller thin: map HTTP to a service in `PEMS.Application`/`PEMS.Persistence` that the pages also use. Errors come from `ApiProblem` (never an ad hoc body); a field error needs a JSON Pointer and a message key.
-4. Lists use `ApiListQuery` (and `ApiFields` for `fields`); single reads set the `ETag` from the row version; PUT, PATCH and DELETE call `ApiETag.Evaluate` before writing and pass the row version to the service so the check is repeated on the database.
-5. A concurrency token needs a `[Timestamp] byte[] RowVersion` on the entity (new migration).
-6. Run `PEMS_GOLDEN_RECORD=1 dotnet test PEMS.Tests --filter OpenApiDocumentTests` and commit the changed `PEMS.Tests/Api/Snapshots/openapi-v1.json` in the same PR.
+1. Derive from `ApiControllerBase` and give the class `[Route(Prefix + "/<plural-kebab-noun>")]`.
+2. Mark **every** action with `[ApiPermission("<Module>", "<Action>")]`; a test fails for one without it or with `[AllowAnonymous]`.
+3. Keep the controller thin: it maps HTTP to the service the pages also use. Errors come from `ApiProblem`; a field error has a JSON Pointer and a message key.
+4. Lists use `ApiListQuery` (and `ApiFields` for `fields`). A single read sets the `ETag` from the row version; PUT, PATCH and DELETE call `ApiETag.Evaluate` before they write and pass the row version on, so that the database checks it again.
+5. A concurrency token needs `[Timestamp] byte[] RowVersion` on the entity (a new migration).
+6. Record the OpenAPI snapshot and commit it in the same pull request.
 
-Known gaps, tracked in other rows: the integration bearer token (issuing and validation, #195); the Idempotency-Key store is in memory and per server (durable store with #434); cursor paging (first export endpoint); HTTP-level tests of the real pipeline need SQL Server.
+## Quality gates
 
-## Quality gates (SCRUM-436)
-
-What fails, and where. Every API pull request runs all of it; a rule that is only a sentence in this chapter is not a rule.
+What fails, and where. A batch that changes the API runs all of it ([chapter 05](05-environment-and-commands.md), "Tests"); a rule that is only a sentence in this chapter is not a rule.
 
 | Gate | What it checks | Rules | Where |
 | --- | --- | --- | --- |
@@ -73,5 +73,4 @@ What fails, and where. Every API pull request runs all of it; a rule that is onl
 
 **Changing the API on purpose.** Change the code, run `PEMS_GOLDEN_RECORD=1 dotnet test PEMS.Tests --filter OpenApiDocumentTests`, read the diff of `openapi-v1.json`, run `tools/api-lint/lint.sh`, and commit the new snapshot in the same pull request. A snapshot diff that nobody can explain is a bug. Add the endpoint's budget to the performance document and the k6 script.
 
-**Run them.** `dotnet test PEMS.Tests --filter "FullyQualifiedName~PEMS.Tests.Api|FullyQualifiedName~PEMS.Tests.Definitions"` and `tools/api-lint/lint.sh` (Node 18+; Spectral 6.15 is fetched by `npx`, Apache-2.0, a development tool that never ships). The manual build workflow runs both.
-
+**Run them.** The test classes of `PEMS.Tests.Api`, and `tools/api-lint/lint.sh` (Node 18 or newer; Spectral is a development tool that never ships). `build.yml` runs both by hand.

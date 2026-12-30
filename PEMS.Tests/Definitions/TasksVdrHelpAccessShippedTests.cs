@@ -6,10 +6,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (wave 2d): light spec tests over the shipped Tasks, VDR and Help definitions in place of the deleted controller authorization and IDOR tests. No database: the gates are asked as
-/// <see cref="RecordGates.Possible"/> for a user who holds nothing (the pure answer a control and <c>RecordWriteAction.MayAsync</c> use), the write steps of every shipped tm-, task-, vdr- and
-/// help- action are read from the definitions, and the row scope of every model of the three modules is checked. A write that is open to everyone and has no gate is listed by name, so a new
-/// one fails here until it is decided.
+/// SCRUM-1250: every write and every row of the Tasks, VDR and Help modules asks a right: a user who holds nothing passes no gate, and a write open to
+/// everyone without a gate is listed here by name, so a new one fails until it is decided. No database.
 /// </summary>
 public sealed class TasksVdrHelpAccessShippedTests
 {
@@ -22,14 +20,14 @@ public sealed class TasksVdrHelpAccessShippedTests
         ["record.create"] = ["create"], ["record.update"] = ["edit"], ["record.delete"] = ["delete"], ["record.save"] = ["create", "edit"], ["record.toggle"] = ["edit"],
     };
 
-    /// <summary>The writes left open to every signed-in user by design (the old services let any viewer of the submission comment, reply and attach); their models are row scoped by VDR.View.</summary>
+    /// <summary>The writes left open to every signed-in user by design: any viewer of the submission comments, replies and attaches; their models are row scoped by VDR.View.</summary>
     private static readonly HashSet<string> OpenWrites = new(StringComparer.Ordinal)
     {
         "vdr-comment-action|record.update|vdr.comment", "vdr-comment-add|record.create|vdr.comment", "vdr-comment-add|record.create|vdr.file", "vdr-comment-reply|record.create|vdr.file",
         "vdr-comment-reply|record.update|vdr.comment", "vdr-comment-sheet|record.create|vdr.file", "vdr-comment-sheet|record.update|vdr.submission", "vdr-reply-sheet|record.create|vdr.file",
         "vdr-reply-sheet|record.update|vdr.submission", "vdr-submission-file|record.create|vdr.file",
         "vdr-import-row-exclude|record.update|core.staged-import-row", "vdr-import-row-include|record.update|core.staged-import-row",   // the row access of the import row decides, by its batch
-        "task-add-meeting-item|record.create|tasks.item",   // a meeting action item: no Task.Create gate, as before (TasksMeetingAccessShippedTests); the model is row scoped by Task.View
+        "task-add-meeting-item|record.create|tasks.item",   // a meeting action item: no Task.Create gate (TasksMeetingAccessShippedTests); the model is row scoped by Task.View
     };
 
     private static IEnumerable<string> ModelKeys() => ShippedDefinitions.All("model").Select(d => d.Key).Where(k => Modules.Any(m => k.StartsWith(m, StringComparison.Ordinal)));

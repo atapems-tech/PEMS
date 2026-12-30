@@ -36,6 +36,6 @@ public sealed class FlowVotesTests
     [InlineData("all", null, "Approve,Comment", "Approve")]
     [InlineData("all", null, "Approve,Reject", "Reject")]
     [InlineData(null, null, "Comment,Comment", "Approve")]
-    public void Decide_keeps_every_case_of_the_old_rule(string? strategy, int? minimum, string statuses, string? expected)
+    public void Decide_follows_the_strategy_and_the_minimum(string? strategy, int? minimum, string statuses, string? expected)
         => Assert.Equal(expected, FlowVotes.Decide(strategy, minimum, Votes(statuses)));
 }

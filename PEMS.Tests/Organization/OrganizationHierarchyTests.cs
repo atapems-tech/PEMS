@@ -157,7 +157,7 @@ public class OrganizationHierarchyTests
     // ------------------------------------------------------------------ Security / architecture
 
     [Fact]
-    public void Resolver_NoLongerReadsModuleLocalOrgLinksOrCeo()
+    public void Resolver_IgnoresModuleLocalOrgLinksAndCeo()
     {
         string src(string rel)
         {

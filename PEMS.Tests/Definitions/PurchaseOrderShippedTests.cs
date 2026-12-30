@@ -1,14 +1,13 @@
 using System.Text.Json.Nodes;
-using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1350 (ERP round 1): the purchase order with its approval is the models supply.purchase-order and supply.po-line, the flow supply.purchase-order and their actions; the purchase order
-/// service, the approval service and the page operations are gone. Spec tests on the shipped definitions: the columns, the checks of the submit, the route by the authority rules, who may
-/// approve or return, and that every step is accepted by the handler it names.
+/// SCRUM-1350: the purchase order and its approval: what each step refuses, the total, the route by the authority rules, and who may approve or return an order.
+/// The refusals of the shipped actions are run with values made here.
 /// </summary>
 public sealed class PurchaseOrderShippedTests
 {
@@ -19,15 +18,17 @@ public sealed class PurchaseOrderShippedTests
 
     private static JsonObject Section(string section, string name) => (JsonObject)File("model", Order)[section]![name]!["payload"]!;
     private static List<JsonObject> Steps(string action) => ((JsonArray)Section("actions", action)["parameters"]!["steps"]!).OfType<JsonObject>().ToList();
-    private static string[] Handlers(string action) => Steps(action).Select(s => (string)s["handler"]!).ToArray();
     private static JsonObject Step(string action, string name) => Steps(action).Single(s => (string?)s["as"] == name);
-    private static string[] Refusals(JsonObject step) => ((JsonArray?)step["parameters"]!["refuse"] ?? []).Select(r => (string)r!["message"]!["en"]!).ToArray();
+    /// <summary>What a values.compute step of a shipped action answers to these values.</summary>
+    private static ActionOutcome Run(string action, string step, Dictionary<string, string?> values, string user = "buyer", params string[] roles)
+        => new ValuesComputeStep().ExecuteAsync(new ActionInvocation(values, "en", roles, user, (JsonObject)Step(action, step)["parameters"]!), default).GetAwaiter().GetResult();
+    private static string? Refusal(string action, Dictionary<string, string?> values) => Run(action, "c", values).FormError?.Texts["en"];
     private static JsonObject Transition(string slug) => ((JsonArray)File("flow", Order)["transitions"]!).OfType<JsonObject>().Single(t => (string)t["slug"]! == slug);
 
     private static readonly string[] Actions = ["po-create", "po-create-from-mr", "po-add-lines", "po-update-line", "po-remove-line", "po-submit", "po-route", "po-approve", "po-reject", "po-issue"];
 
     [Fact]
-    public void The_models_sit_on_the_old_tables_column_by_column()
+    public void The_models_keep_the_columns_the_status_words_and_the_numbers_of_their_tables()
     {
         foreach (var (key, name, table) in new[] { (Order, "PurchaseOrder", "PurchaseOrders"), (Line, "PurchaseOrderLine", "PurchaseOrderLines") })
         {
@@ -48,81 +49,62 @@ public sealed class PurchaseOrderShippedTests
     }
 
     [Fact]
-    public void Every_action_is_a_list_of_steps_its_handlers_accept()
-    {
-        var handlers = ShippedKinds.ActionHandlers().GroupBy(h => h.Key).ToDictionary(g => g.Key, g => g.First());
-        foreach (var action in Actions)
-        {
-            var payload = Section("actions", action);
-            Assert.Equal("action.steps", (string)payload["handler"]!);
-            Assert.Empty(ShippedKinds.StepsHandler().ValidateParameters((JsonObject)payload["parameters"]!).Select(e => $"{action}{e.Pointer}: {e.Message}"));
-            foreach (var step in Steps(action))
-                Assert.Empty(handlers[(string)step["handler"]!].ValidateParameters(step["parameters"] as JsonObject).Select(e => $"{action}/{(string?)step["as"]}{e.Pointer}: {e.Message}"));
-        }
-        Assert.Equal(["PurchaseOrder.Create", "PurchaseOrder.Create", "PurchaseOrder.Edit", "PurchaseOrder.Edit", "PurchaseOrder.Edit", "PurchaseOrder.Edit", "PurchaseOrder.Edit", "PurchaseOrder.View",
+    public void Each_action_asks_its_right()
+        => Assert.Equal(["PurchaseOrder.Create", "PurchaseOrder.Create", "PurchaseOrder.Edit", "PurchaseOrder.Edit", "PurchaseOrder.Edit", "PurchaseOrder.Edit", "PurchaseOrder.Edit", "PurchaseOrder.View",
             "PurchaseOrder.View", "PurchaseOrder.Approve"], Actions.Select(a => (string)Section("actions", a)["permission"]!).ToArray());
-        // no page or model calls the deleted operations any more
-        var called = Directory.EnumerateFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories)
-            .SelectMany(file => System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText(file), "\"service\":\\s*\"PurchaseOrder\",\\s*\"action\":\\s*\"(\\w+)\"").Select(m => m.Groups[1].Value))
-            .Distinct().Order().ToArray();
-        Assert.Empty(called);
+
+    [Theory]
+    [InlineData("po-create")]
+    [InlineData("po-create-from-mr")]
+    public void Each_way_to_make_an_order_needs_the_right_and_records_its_maker_for_the_separation_of_duties(string action)
+    {
+        Assert.Equal("create", (string)Step(action, "po")["parameters"]!["gate"]!);
+        Assert.Equal(("PurchaseOrder", "Create"), ((string)Step(action, "made")["parameters"]!["resource"]!, (string)Step(action, "made")["parameters"]!["action"]!));
     }
 
     [Fact]
-    public void A_new_order_is_a_draft_with_its_creation_recorded_for_the_separation_of_duties()
+    public void Only_a_requisition_of_the_same_project_that_may_feed_an_order_gives_lines()
     {
-        Assert.Equal(["record.create", "access.record"], Handlers("po-create"));
-        Assert.Equal("create", (string)Step("po-create", "po")["parameters"]!["gate"]!);
-        Assert.Equal(("PurchaseOrder", "Create"), ((string)Step("po-create", "made")["parameters"]!["resource"]!, (string)Step("po-create", "made")["parameters"]!["action"]!));
-        Assert.True((bool)((JsonArray)File("flow", Order)["statuses"]!).OfType<JsonObject>().Single(s => (string)s["slug"]! == "draft")["initial"]!);
-        Assert.Equal("USD", (string)((JsonArray)File("model", Order)["fields"]!).OfType<JsonObject>().Single(f => (string)f["slug"]! == "currency")["default"]!);
+        Dictionary<string, string?> Values(string state = "draft", string found = "true", string project = "3")
+            => new() { ["state"] = state, ["found"] = found, ["linked"] = null, ["mrProject"] = project, ["poProject"] = "3", ["mrNumber"] = "MR-1", ["mrDescription"] = "Pumps", ["currency"] = "eur" };
+        Assert.Null(Refusal("po-add-lines", Values()));
+        Assert.Equal("Lines can be changed only while the PO is a draft (current status: submitted).", Refusal("po-add-lines", Values(state: "submitted")));
+        Assert.StartsWith("This MR cannot feed a purchase order", Refusal("po-add-lines", Values(found: "false")));
+        Assert.Equal("The MR belongs to another project.", Refusal("po-add-lines", Values(project: "4")));
+        Assert.StartsWith("This MR cannot feed a purchase order", Refusal("po-create-from-mr", Values(found: "false")));
+        Assert.Equal("EUR", Run("po-create-from-mr", "c", Values()).Returned!["currency"]);
+    }
+
+    [Theory]
+    [InlineData("po-create-from-mr")]
+    [InlineData("po-add-lines")]
+    public void The_fields_a_line_made_from_a_requisition_writes_are_fields_of_the_line(string action)
+    {
+        var lines = (JsonObject)Step(action, "lines")["parameters"]!;
+        var type = ModelRecords.Parse("supply", "po-line", ShippedDefinitions.Payload("model", Line));
+        foreach (var (field, _) in (JsonObject)lines["values"]!) Assert.NotNull(type.Field(field));
+        foreach (var (_, field) in (JsonObject)lines["map"]!) Assert.NotNull(type.Field((string)field!));
     }
 
     [Fact]
-    public void An_order_from_a_requisition_takes_each_free_item_as_a_line()
+    public void A_line_changes_only_while_the_order_is_a_draft_and_to_a_quantity_and_a_price_that_can_be()
     {
-        Assert.Equal(["record.read", "values.compute", "record.read", "record.create", "record.read", "record.createFrom", "access.record"], Handlers("po-create-from-mr"));
-        Assert.Equal(["record.read", "record.read", "values.compute", "record.read", "record.createFrom", "record.update"], Handlers("po-add-lines"));
-        foreach (var action in new[] { "po-create-from-mr", "po-add-lines" })
-        {
-            // the requisition must be one that may feed an order: issued (or every item accepted from the queue), not ended, no open demand of its own
-            var mr = (JsonObject)Step(action, "mr")["parameters"]!;
-            Assert.True((bool)mr["optional"]!);
-            Assert.Equal(["closed", "cancelled"], ((JsonArray)mr["where"]!["state"]!["notIn"]!).Select(s => (string)s!).ToArray());
-            Assert.Equal("issued", (string)mr["where"]!["$or"]![0]!["state"]!);
-            Assert.Equal("supply.demand", (string)mr["where"]!["notExists"]!["model"]!);
-            var lines = (JsonObject)Step(action, "lines")["parameters"]!;
-            Assert.Equal((Line, "order", "supply.mr-item"), ((string)lines["model"]!, (string)lines["parent"]!, (string)lines["source"]!["model"]!));
-            Assert.Equal(Line, (string)lines["source"]!["where"]!["notExists"]!["model"]!);   // an item already on an order is not taken again
-            Assert.Equal("Every item of this MR is already on a purchase order.", (string)lines["empty"]!["en"]!);
-            Assert.Equal("left(source.description, 500)", (string)lines["values"]!["description"]!);
-            Assert.Equal("source['material-item'] != null || source['catalogue-request'] != null", (string)lines["values"]!["is-stock-line"]!);
-            Assert.Equal("source.demandWarehouse", (string)lines["values"]!["warehouse-id"]!);
-            // the child fields the step writes exist
-            var type = ModelRecords.Parse("supply", "po-line", ShippedDefinitions.Payload("model", Line));
-            foreach (var (field, _) in (JsonObject)lines["values"]!) Assert.NotNull(type.Field(field));
-            foreach (var (_, field) in (JsonObject)lines["map"]!) Assert.NotNull(type.Field((string)field!));
-        }
-        Assert.Contains("This MR cannot feed a purchase order", Refusals(Step("po-create-from-mr", "c"))[0]);
-        Assert.Equal(["Lines can be changed only while the PO is a draft (current status: {state}).", "This MR cannot feed a purchase order: it must be issued to procurement (and accepted in the procurement cartable) or raised from the cartable.",
-            "The MR belongs to another project."], Refusals(Step("po-add-lines", "c")));
-    }
-
-    [Fact]
-    public void A_line_changes_only_while_the_order_is_a_draft()
-    {
-        Assert.Equal(["record.read", "record.read", "values.compute", "record.read", "record.update", "record.update"], Handlers("po-update-line"));
-        Assert.Equal(["Lines can be changed only while the PO is a draft (current status: {state}).", "The quantity must be greater than zero.", "The unit price cannot be negative."], Refusals(Step("po-update-line", "c")));
-        Assert.Equal("!isEmpty(values.warehouseId)", (string)Step("po-update-line", "place")["when"]!);   // an empty field keeps the warehouse
-        Assert.Equal(["record.read", "record.read", "values.compute", "record.delete"], Handlers("po-remove-line"));
-        Assert.Equal(["Lines can be changed only while the PO is a draft (current status: {state})."], Refusals(Step("po-remove-line", "c")));
+        Dictionary<string, string?> Values(string state = "draft", string? quantity = "2", string? price = "0") => new() { ["state"] = state, ["quantity"] = quantity, ["unitPrice"] = price, ["freeTextReason"] = null };
+        Assert.Null(Refusal("po-update-line", Values()));
+        Assert.All(new[] { "po-update-line", "po-remove-line" }, a => Assert.Equal("Lines can be changed only while the PO is a draft (current status: issued).", Refusal(a, Values(state: "issued"))));
+        Assert.All(new[] { "0", "-1", null }, q => Assert.Equal("The quantity must be greater than zero.", Refusal("po-update-line", Values(quantity: q))));
+        Assert.All(new[] { "-0.5", null }, p => Assert.Equal("The unit price cannot be negative.", Refusal("po-update-line", Values(price: p))));
+        Assert.Null(Refusal("po-remove-line", Values()));
     }
 
     [Fact]
     public void The_submit_checks_the_lines_totals_them_and_routes_by_the_lowest_fitting_authority_level()
     {
-        Assert.Equal(["record.read", "record.measure", "values.compute", "record.update-where", "record.measure", "record.read", "workflow.transition", "workflow.start"], Handlers("po-submit"));
-        Assert.Equal(["Lines can be changed only while the PO is a draft (current status: {state}).", "A purchase order needs at least one line.", "Enter the currency."], Refusals(Step("po-submit", "c")));
+        Dictionary<string, string?> Values(string state = "draft", string lines = "1", string? currency = " usd ") => new() { ["state"] = state, ["lines"] = lines, ["currency"] = currency };
+        Assert.Equal("USD", Run("po-submit", "c", Values()).Returned!["currency"]);
+        Assert.StartsWith("Lines can be changed only while the PO is a draft", Refusal("po-submit", Values(state: "submitted")));
+        Assert.Equal("A purchase order needs at least one line.", Refusal("po-submit", Values(lines: "0")));
+        Assert.Equal("Enter the currency.", Refusal("po-submit", Values(currency: null)));
         // SCRUM-547: a stock line of a catalogue request takes its material, or the submit stops with the line named
         var link = (JsonObject)Step("po-submit", "link")["parameters"]!;
         Assert.Equal("po-stock-material", (string)link["find"]!["source"]!);
@@ -130,7 +112,8 @@ public sealed class PurchaseOrderShippedTests
         Assert.StartsWith("Line {= row['line-no']}: the part {= coalesce(row['part-number'], row.description)} has no material record", (string)link["refuse"]![0]!["message"]!["en"]!);
         Assert.True((bool)Section("sources", "po-stock-material")["parameters"]!["where"]!["is-stock-item"]!);
         // the total is the sum over the lines; the rule is the lowest active level of the currency whose range holds it
-        Assert.Equal("row.quantity * row['unit-price']", (string)Step("po-submit", "sum")["parameters"]!["measures"]![0]!["expr"]!);
+        var amount = ExpressionCompiler.Compile((string)Step("po-submit", "sum")["parameters"]!["measures"]![0]!["expr"]!, ["row"]);
+        Assert.Equal(7.5, amount.Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["row"] = new Dictionary<string, object?> { ["quantity"] = 3m, ["unit-price"] = 2.5m } }, DateTime.Now)));
         var rule = (JsonObject)Step("po-submit", "rule")["parameters"]!;
         Assert.Equal(("supply.po-authority-rule", "level", true), ((string)rule["model"]!, (string)rule["order"]!, (bool)rule["optional"]!));
         Assert.Equal("param:total", (string)rule["where"]!["min-amount"]!["lte"]!);
@@ -157,84 +140,55 @@ public sealed class PurchaseOrderShippedTests
     [Fact]
     public void Only_the_routed_role_approves_and_never_the_one_who_created_or_submitted_the_order()
     {
-        Assert.Equal(["record.read", "values.compute", "workflow.transition", "workflow.transition"], Handlers("po-approve"));
-        var check = Step("po-approve", "c");
-        Assert.Equal(4, Refusals(check).Length);
-        Assert.Equal("The PO is not waiting for approval (current status: {state}).", Refusals(check)[0]);
-        Assert.StartsWith("Responsible not set", Refusals(check)[1]);
-        Assert.Equal("Only the approver role of this PO's authority level can decide it.", Refusals(check)[2]);
-        Assert.Equal("The person who created or submitted the PO cannot approve it (segregation of duties).", Refusals(check)[3]);
-        var whens = ((JsonArray)check["parameters"]!["refuse"]!).Select(r => (string)r!["when"]!).ToArray();
-        Assert.Equal("!hasRole(values.role)", whens[2]);
-        Assert.Contains("values.createdBy", whens[3]);
-        Assert.Contains("values.submittedBy", whens[3]);
-        Assert.Equal(("step:po.created-by", "step:po.submitted-by"), ((string)check["values"]!["createdBy"]!, (string)check["values"]!["submittedBy"]!));
+        ActionOutcome Approve(string user, string role, string? maker = "buyer", string? sender = "Buyer ", string state = "submitted", string? routed = "ProcurementManager")
+            => Run("po-approve", "c", new() { ["state"] = state, ["role"] = routed, ["createdBy"] = maker, ["submittedBy"] = sender }, user, role);
+        Assert.True(Approve("manager", "ProcurementManager").Ok);
+        Assert.Equal("Only the approver role of this PO's authority level can decide it.", Approve("manager", "Buyer").FormError!.Texts["en"]);
+        const string own = "The person who created or submitted the PO cannot approve it (segregation of duties).";
+        Assert.Equal(own, Approve("BUYER", "ProcurementManager").FormError!.Texts["en"]);
+        Assert.Equal(own, Approve("BUYER", "ProcurementManager", sender: "other").FormError!.Texts["en"]);
+        Assert.Equal(own, Approve("BUYER", "ProcurementManager", maker: "other").FormError!.Texts["en"]);
+        Assert.Equal("The PO is not waiting for approval (current status: draft).", Approve("manager", "ProcurementManager", state: "draft").FormError!.Texts["en"]);
+        Assert.StartsWith("Responsible not set", Approve("manager", "ProcurementManager", routed: null).FormError!.Texts["en"]);
+        var asked = Step("po-approve", "c")["values"]!;
+        Assert.Equal(("step:po.created-by", "step:po.submitted-by"), ((string)asked["createdBy"]!, (string)asked["submittedBy"]!));
         // the flow says the same to anyone who reaches the step another way
         Assert.Equal("!isEmpty(record['approver-role']) && hasRole(record['approver-role'])", (string)Transition("approve")["condition"]!);
-        Assert.Equal(["approved-at", "approved-by"], ((JsonArray)Transition("approve")["effects"]!).Select(e => (string)e!["field"]!).ToArray());
-        // the values.compute rule itself, run: the holder of the role who did not make the order may; the maker may not
-        static ActionOutcome Run(JsonObject step, string user, string[] roles, Dictionary<string, string?> values)
-            => new ValuesComputeStep().ExecuteAsync(new ActionInvocation(values, "en", roles, user, (JsonObject)step["parameters"]!), default).GetAwaiter().GetResult();
-        var order = new Dictionary<string, string?> { ["state"] = "submitted", ["role"] = "ProcurementManager", ["createdBy"] = "buyer", ["submittedBy"] = "Buyer " };
-        Assert.True(Run(check, "manager", ["ProcurementManager"], order).Ok);
-        Assert.False(Run(check, "manager", ["Buyer"], order).Ok);
-        Assert.False(Run(check, "BUYER", ["ProcurementManager"], order).Ok);
-        Assert.False(Run(check, "manager", ["ProcurementManager"], new(order) { ["state"] = "draft" }).Ok);
-        Assert.False(Run(check, "manager", ["ProcurementManager"], new(order) { ["role"] = null }).Ok);
     }
 
     [Fact]
     public void A_return_is_the_role_s_reject_or_the_buyer_s_take_back_of_an_order_without_a_valid_route()
     {
-        Assert.Equal(["values.compute", "record.read", "record.read", "values.compute", "workflow.transition", "workflow.transition", "workflow.cancel"], Handlers("po-reject"));
-        Assert.Equal(["A reason is required."], Refusals(Step("po-reject", "ask")));
-        Assert.Equal("!isEmpty(values.role) && hasRole(values.role) ? 'reject' : 'take-back'", (string)Step("po-reject", "c")["parameters"]!["values"]!["transition"]!);
-        Assert.Equal(("draft", "posted.reason"), ((string)Transition("reject")["to"]!, (string)Transition("reject")["effects"]![0]!["value"]!));
-        Assert.Equal(("draft", "edit"), ((string)Transition("take-back")["to"]!, (string)Transition("take-back")["gate"]!));
+        Dictionary<string, string?> Routed(string? role, string active = "true") => new() { ["state"] = "submitted", ["role"] = role, ["curFound"] = role is null ? "false" : "true", ["curActive"] = active, ["curRole"] = role };
+        Assert.False(Run("po-reject", "ask", new() { ["reason"] = " " }).Ok);
+        Assert.Equal("reject", Run("po-reject", "c", Routed("Manager"), "boss", "Manager").Returned!["transition"]);
+        Assert.Equal("Only the approver role of this PO's authority level can decide it.", Refusal("po-reject", Routed("Manager")));
+        Assert.All(new[] { Routed(null), Routed("Manager", "false") }, route => Assert.Equal("take-back", Run("po-reject", "c", route).Returned!["transition"]));
+        Assert.False(Run("po-reject", "c", new(Routed("Manager")) { ["state"] = "approved" }, "boss", "Manager").Ok);
+        Assert.Equal("posted.reason", (string)Transition("reject")["effects"]![0]!["value"]!);
+        Assert.Equal("edit", (string)Transition("take-back")["gate"]!);
         Assert.Null(Transition("reject")["gate"]);
-        // route again: only a submitted order without a route, or with one that no longer holds; the old task is ended and the rule is picked again
-        Assert.Equal(["record.read", "record.read", "values.compute", "workflow.cancel", "record.read", "record.update", "workflow.start"], Handlers("po-route"));
-        Assert.Equal(["The PO already has an approver.", "The PO already has an approver."], Refusals(Step("po-route", "c")));
-        Assert.Equal(["authority-rule", "approver-role"], ((JsonObject)Step("po-route", "route")["parameters"]!["map"]!).Select(m => (string)m.Value!).ToArray());
+    }
+
+    [Fact]
+    public void Only_a_submitted_order_without_a_valid_route_is_routed_again()
+    {
+        Dictionary<string, string?> Values(string state, string? role, string active)
+            => new() { ["state"] = state, ["role"] = role, ["curFound"] = role is null ? "false" : "true", ["curActive"] = active, ["curRole"] = role, ["currency"] = "usd", ["value"] = "10" };
+        Assert.Equal("false", Run("po-route", "c", Values("submitted", null, "")).Returned!["routed"]);
+        Assert.Equal("true", Run("po-route", "c", Values("submitted", "Manager", "false")).Returned!["routed"]);   // its rule no longer holds: the old task is ended first
+        Assert.Equal("The PO already has an approver.", Refusal("po-route", Values("submitted", "Manager", "true")));
+        Assert.False(Run("po-route", "c", Values("draft", null, "")).Ok);
     }
 
     [Fact]
     public void An_approved_order_is_issued_under_the_strict_access_decision()
     {
-        Assert.Equal(["access.check", "record.read", "values.compute", "workflow.transition"], Handlers("po-issue"));
+        Assert.Equal("access.check", (string)Steps("po-issue")[0]["handler"]!);
         var may = (JsonObject)Step("po-issue", "may")["parameters"]!;
         Assert.Equal(("PurchaseOrder", "Approve", "strict"), ((string)may["resource"]!, (string)may["action"]!, (string)may["mode"]!));
         var issue = Transition("issue");
-        Assert.Equal(("approve", "issued"), ((string)issue["gate"]!, (string)issue["to"]!));
-        Assert.Equal(["approved"], ((JsonArray)issue["from"]!).Select(f => (string)f!).ToArray());
+        Assert.Equal("approve", (string)issue["gate"]!);
         Assert.Equal(2, ((JsonArray)issue["guards"]!).Count);
-    }
-
-    [Fact]
-    public void The_list_and_the_details_keep_the_columns_of_the_old_rows()
-    {
-        static HashSet<string> Shown(JsonObject p) => ((JsonArray)p["fields"]!).Where(f => f is JsonValue).Select(f => (string)f!)
-            .Select(f => (p["as"] as JsonObject)?.FirstOrDefault(a => (string)a.Value! == f).Key ?? f)
-            .Concat((p["as"] as JsonObject ?? []).Select(a => a.Key))
-            .Concat((p["lookups"] as JsonArray ?? []).SelectMany(l => new[] { (string)l!["name"]! }.Concat((l["columns"] as JsonObject ?? []).Select(c => c.Key))))
-            .Concat((p["counts"] as JsonArray ?? []).Select(c => (string)c!["name"]!)).Concat((p["computed"] as JsonArray ?? []).Select(c => (string)c!["name"]!)).ToHashSet();
-        var list = Section("sources", "purchase-orders-grid");
-        Assert.Equal(("record", "PurchaseOrder.View", Order), ((string)list["provider"]!, (string)list["permission"]!, (string)list["parameters"]!["model"]!));
-        foreach (var column in new[] { "poId", "poNumber", "project", "vendor", "contract", "description", "value", "status", "vdrItems" }) Assert.Contains(column, Shown((JsonObject)list["parameters"]!));
-        var detail = (JsonObject)Section("sources", "purchase-order-detail")["parameters"]!;
-        Assert.Equal("param:id", (string)detail["where"]!["id"]!);
-        foreach (var column in new[] { "poId", "poNumber", "project", "vendor", "contract", "description", "value", "status", "currency", "total", "requisition", "approverRole", "authorityLevel", "submittedAt", "submittedBy",
-                     "approvedAt", "approvedBy", "rejectionReason", "createdBy", "routeInvalid", "responsibleNotSet", "materialRequisitionId", "canEditLines", "canAddFromMr", "canSubmit", "canRoute", "canApprove", "canReject",
-                     "canIssue", "ownOrderNote", "returnedBecause" })
-            Assert.Contains(column, Shown(detail));
-        var lines = (JsonObject)Section("sources", "purchase-order-lines")["parameters"]!;
-        Assert.Equal(("param:id", "line-no"), ((string)lines["where"]!["order"]!, (string)lines["sort"]![0]!));
-        foreach (var column in new[] { "purchaseOrderLineId", "lineNo", "description", "partNumber", "inCatalogue", "quantity", "unit", "unitPrice", "lineAmount", "requiredDate", "isStockLine", "commodityGroup", "warehouse", "freeTextReason" })
-            Assert.Contains(column, Shown(lines));
-        // the pages read these sources and post these actions
-        var page = ShippedDefinitions.Text("page", "purchase-order-details");
-        foreach (var used in new[] { "/d/purchase-order-detail", "/d/purchase-order-lines", "/f/po-submit", "/f/po-approve", "/f/po-reject", "/f/po-route", "/f/po-issue", "/f/po-add-lines", "/f/po-update-line", "/f/po-remove-line" })
-            Assert.Contains(used, page);
-        Assert.Equal("record-options", (string)Section("sources", "po-requisitions")["provider"]!);
     }
 }

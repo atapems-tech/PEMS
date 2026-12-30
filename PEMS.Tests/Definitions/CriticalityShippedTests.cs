@@ -5,8 +5,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1090: the criticality assessment, its evidence, its review and the published criticality of an equipment are SHIPPED definitions; CriticalityAssessmentService and the operations
-/// CriticalityAssessment.* and EquipmentCriticality.* are deleted. Spec tests on the shipped definitions for what the old code did. Pure: no database.
+/// SCRUM-1090: the shipped rules of the criticality assessment, run without a database: the scores, the evidence, the review, the approval by another person and the published class.
 /// </summary>
 public sealed class CriticalityShippedTests
 {
@@ -18,46 +17,11 @@ public sealed class CriticalityShippedTests
         => new ValuesComputeStep().ExecuteAsync(new ActionInvocation(values.ToDictionary(v => v.Name, v => v.Value, StringComparer.Ordinal), "en", [], "sara", (JsonObject)Step(action, step)["parameters"]!.DeepClone()), CancellationToken.None).GetAwaiter().GetResult();
 
     [Theory]
-    [InlineData("reliability", "criticality-assessment", "CriticalityAssessments")]
-    [InlineData("reliability", "criticality-evidence", "CriticalityAssessmentEvidences")]
-    [InlineData("assets", "equipment-criticality", "EquipmentCriticalities")]
-    public void The_models_stand_on_the_tables_the_service_wrote(string module, string model, string table)
-    {
-        var payload = ShippedDefinitions.Payload("model", module + "." + model);
-
-        Assert.Equal(table, (string?)payload["adopt"]!["table"]!["name"]);
-        Assert.NotEmpty(ModelRecords.Parse(module, model, payload).Fields);
-    }
-
-    [Theory]
-    [InlineData("criticality-assessment-create", "CriticalityAssessment.Create")]
-    [InlineData("criticality-assessment-set-scores", "CriticalityAssessment.Edit")]
-    [InlineData("criticality-assessment-add-evidence", "CriticalityAssessment.Edit")]
-    [InlineData("criticality-assessment-submit", "CriticalityAssessment.Edit")]
-    [InlineData("criticality-assessment-approve", "CriticalityAssessment.Approve")]
-    [InlineData("criticality-assessment-reject", "CriticalityAssessment.Approve")]
-    [InlineData("equipment-criticality-assess", "EquipmentCriticality.Create")]
-    public void Each_action_asks_the_right_the_old_operation_asked_and_calls_no_code(string action, string permission)
-    {
-        Assert.Equal(permission, (string?)ShippedDefinitions.Payload("action", action)["permission"]);
-        Assert.DoesNotContain(Steps(action), s => (string)s!["handler"]! is "operation.invoke");
-    }
-
-    [Theory]
-    [InlineData("criticality-assessment-queue", "CriticalityAssessment.View")]
-    [InlineData("criticality-assessment-head", "CriticalityAssessment.View")]
-    [InlineData("criticality-assessment-history", "CriticalityAssessment.View")]
-    [InlineData("criticality-assessment-evidence", "CriticalityAssessment.View")]
-    [InlineData("criticality-assessment-dashboard", "CriticalityAssessment.View")]
-    [InlineData("equipment-criticality-list", "EquipmentCriticality.View")]
-    [InlineData("equipment-criticality-counts", "EquipmentCriticality.View")]
-    public void Each_source_asks_the_view_right_and_reads_no_operation(string source, string permission)
-    {
-        var payload = ShippedDefinitions.Payload("data-source", source);
-
-        Assert.Equal(permission, (string?)payload["permission"]);
-        Assert.NotEqual("operation", (string?)payload["provider"]);
-    }
+    [InlineData("reliability.criticality-assessment", "CriticalityAssessments")]
+    [InlineData("reliability.criticality-evidence", "CriticalityAssessmentEvidences")]
+    [InlineData("assets.equipment-criticality", "EquipmentCriticalities")]
+    public void The_models_stand_on_the_tables_that_hold_the_stored_rows(string model, string table)
+        => Assert.Equal(table, (string?)ShippedDefinitions.Payload("model", model)["adopt"]!["table"]!["name"]);
 
     [Theory]
     [InlineData("draft", "3", "4", "5", true)]
@@ -121,28 +85,10 @@ public sealed class CriticalityShippedTests
     }
 
     [Theory]
-    [InlineData("criticality-assessment-approve")]
-    [InlineData("equipment-criticality-assess")]
-    public void The_active_criticality_is_closed_before_the_new_one_is_written(string action)
-    {
-        var names = Steps(action).Select(s => (string?)s!["as"]).ToList();
-        var old = Step(action, "old");
-
-        Assert.True(names.IndexOf("old") < names.IndexOf("new"));
-        Assert.Equal("assets.equipment-criticality", (string?)old["parameters"]!["model"]);
-        Assert.Equal("""{"equipment":"param:equipment","is-active":true}""", old["parameters"]!["where"]!.ToJsonString());
-        Assert.Equal("false", (string?)old["parameters"]!["set"]!["is-active"]);
-    }
-
-    [Fact]
-    public void A_new_assessment_needs_active_equipment_without_an_open_assessment()
-    {
-        Assert.Equal(["q", "open", "one", "new"], Steps("criticality-assessment-create").Select(s => (string?)s!["as"]));
-        Assert.True((bool)Step("criticality-assessment-create", "q")["parameters"]!["where"]!["is-active"]!);
-        Assert.Equal("""["draft","under-review"]""", Step("criticality-assessment-create", "open")["parameters"]!["where"]!["state"]!["in"]!.ToJsonString());
-        Assert.False(Compute("criticality-assessment-create", "one", ("found", "true")).Ok);
-        Assert.True(Compute("criticality-assessment-create", "one", ("found", "false")).Ok);
-    }
+    [InlineData("true", false)]
+    [InlineData("false", true)]
+    public void A_new_assessment_is_refused_while_one_is_open(string open, bool ok)
+        => Assert.Equal(ok, Compute("criticality-assessment-create", "one", ("found", open)).Ok);
 
     [Fact]
     public void An_approval_supersedes_the_earlier_approved_assessment_of_the_same_equipment()

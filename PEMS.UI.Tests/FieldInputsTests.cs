@@ -28,7 +28,7 @@ public class FieldInputsTests
     }
 
     [Fact]
-    public async Task A_field_without_the_inputs_renders_as_before()
+    public async Task A_field_without_the_inputs_renders_plain()
     {
         var html = await Render(Field(FieldKind.Text));
         Assert.DoesNotContain("autocomplete", html);
