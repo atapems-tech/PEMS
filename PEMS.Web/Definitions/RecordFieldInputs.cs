@@ -258,8 +258,8 @@ public sealed class NodeEdgeLinesCodec : IFieldCodec
                     new JsonObject { ["FromNodeId"] = parts[1].Trim(), ["ToNodeId"] = to, ["LabelEn"] = parts[3].Trim(), ["LabelFa"] = parts[4].Trim(),
                     ["Kind"] = parts[5].Trim() }));
             }
+            else return (null, EngineText("record.graphLineNotRead", line));   // left out it would be gone from the stored graph
         }
-        // the two refusals, word for word as the old parser gave them
         if (nodes.Count == 0)
             return (null, EngineText("record.atLeastOneValidNode"));
         foreach (var (from, to, _) in edges)

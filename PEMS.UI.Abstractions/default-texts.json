@@ -1247,6 +1247,10 @@
       "fa": "{done} انجام شد، {failed} ناموفق: {reasons}"
     },
     "record.earlierRequestKeyDidNot": { "en": "The earlier request with this key did not finish.", "fa": "درخواست قبلی با همین کلید کامل نشده است." },
+    "record.graphLineNotRead": {
+      "en": "This line cannot be read: \"{0}\". A line is NODE|id|labelEn|labelFa or EDGE|from|to|labelEn|labelFa|kind.",
+      "fa": "این خط خوانده نمی‌شود: «{0}». هر خط NODE|id|labelEn|labelFa یا EDGE|from|to|labelEn|labelFa|kind است."
+    },
     "record.edgeLineRefersInvalidNode": {
       "en": "An EDGE line refers to an invalid node: {0} -> {1}",
       "fa": "یک خط EDGE به گره‌ی نامعتبری ارجاع می‌دهد: {0} -> {1}"
