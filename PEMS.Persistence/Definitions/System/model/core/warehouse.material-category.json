@@ -12,7 +12,7 @@
         { "key": "code", "width": 140 },
         { "key": "name", "width": 240 },
         { "key": "description", "width": 300 },
-        { "key": "parentCategoryId", "header": { "en": "Parent", "fa": "والد" }, "type": "number" },
+        { "key": "parentCategory", "header": { "en": "Parent", "fa": "والد" }, "width": 200 },
         "isActive"
       ]
     },
@@ -37,8 +37,9 @@
         "args": { "idField": "materialCategoryId" },
         "rows": {
           "title": { "en": "Material categories rows", "fa": "ردیف‌های دسته‌بندی‌های مواد" },
-          "as": ["parentCategoryId", "isActive", { "materialCategoryId": "id" }],
-          "search": ["code", "name", "description"]
+          "as": ["isActive", { "materialCategoryId": "id" }],
+          "search": ["code", "name", "description"],
+          "lookups": { "parentCategory": "parent-category.name" }
         }
       },
       "material-categories-grid": {

@@ -62,7 +62,7 @@
           { "key": "failureMode", "width": 150 },
           { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
           { "key": "source", "width": 115 },
-          { "key": "workRequestId", "width": 110, "type": "number" }
+          { "key": "workRequest", "width": 140 }
         ],
         "width": 130,
         "buttons": [
@@ -126,7 +126,8 @@
           "lookups": [
             { "name": "equipmentText", "field": "equipment", "label": "tag-number", "byGrant": true },
             { "name": "failureMode", "field": "failure-mode", "label": "name" },
-            { "name": "failureCause", "field": "failure-cause", "label": "name" }
+            { "name": "failureCause", "field": "failure-cause", "label": "name" },
+            { "name": "workRequestNumber", "field": "work-request", "label": "request-number", "labelAccess": "grid" }
           ],
           "computed": [
             {
@@ -139,7 +140,7 @@
             },
             { "name": "statusText", "expression": "row.status", "texts": "reliability.finding.status" }
           ],
-          "as": { "equipment": "equipmentText", "findingId": "id" }
+          "as": { "equipment": "equipmentText", "findingId": "id", "workRequest": "workRequestNumber" }
         }
       }
     },

@@ -559,7 +559,10 @@
             "model": "supply.tender",
             "fields": ["tenderNumber", "title", "tender-status", "awarded-bid", "awardedDate", "contract", "package"],
             "where": { "package": "param:id" },
-            "lookups": { "awardedBid": "awarded-bid.bid-number" },
+            "lookups": [
+              { "name": "awardedBid", "field": "awarded-bid", "label": "bid-number" },
+              { "name": "contractNo", "field": "contract", "label": "contract-no", "labelAccess": "grid" }
+            ],
             "as": { "status": "tender-status", "awardedBidId": "awarded-bid", "contractId": "contract", "procurementPackageId": "package", "tenderId": "id" }
           }
         }

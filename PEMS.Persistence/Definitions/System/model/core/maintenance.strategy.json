@@ -582,12 +582,7 @@
             "tones": { "Safety": "danger", "Environmental": "warning", "Operational": "info" }
           },
           { "key": "frequency", "width": 110, "type": "badge" },
-          {
-            "key": "status",
-            "width": 120,
-            "type": "badge",
-            "tones": { "Active": "success", "Approved": "info", "InReview": "warning", "Draft": "info" }
-          },
+          { "key": "status", "width": 120, "type": "badge", "tones": { "Active": "success", "Approved": "info", "InReview": "warning", "Draft": "info" } },
           { "key": "version", "width": 80, "header": { "en": "Version", "fa": "نسخه" } },
           {
             "key": "assignedTags",
@@ -693,7 +688,6 @@
         "title": { "en": "Maintenance strategies", "fa": "استراتژی‌های نگهداری" },
         "table": "def:related-table",
         "columns": [
-          { "key": "maintenanceStrategyId", "header": { "en": "Id", "fa": "شناسه" }, "width": 70, "type": "number" },
           { "key": "strategyType", "header": { "en": "Type", "fa": "نوع" } },
           { "key": "recommendedTriggerType", "header": { "en": "Trigger", "fa": "محرک" } },
           { "key": "frequency", "width": 110 },
