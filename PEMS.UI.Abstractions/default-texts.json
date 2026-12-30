@@ -3305,7 +3305,6 @@
     "record.rowsWithProblem": { "en": " Rows with a problem: {0}", "fa": " ردیف‌های دارای اشکال: {0}" },
     "record.postingRefused": { "en": "The posting was refused.", "fa": "ثبت مقدار پذیرفته نشد." },
     "record.startsWith": { "en": "{0} starts with \"{1}\"", "fa": "{0} با این متن شروع می‌شود: \"{1}\"" },
-    "record.ofModules": { "en": "Module records", "fa": "رکوردهای ماژول‌ها" },
     "record.rowsNotRead": {
       "en": "The rows this action needs were not read; the request may ask for too many rows.",
       "fa": "ردیف‌های لازم برای این کنش خوانده نشدند؛ شاید درخواست ردیف‌های زیادی می‌خواهد."
