@@ -127,7 +127,8 @@ internal sealed partial class PageBindings
             var entry = new JsonObject { ["title"] = title, ["when"] = at.ToString("o", CultureInfo.InvariantCulture),
                 ["tone"] = Cell(row, "tone") is { Length: > 0 } tone ? tone : ToneOf(title + " " + Cell(row, "decision")) };
             var (from, to) = (Cell(row, "from"), Cell(row, "to"));
-            var move = from.Length + to.Length == 0 ? "" : $"{(from.Length == 0 ? "—" : from)} → {(to.Length == 0 ? "—" : to)}";
+            string Named(string status) => status.Length == 0 ? "—" : status;
+            var move = from.Length + to.Length == 0 ? "" : $"{Named(from)} {DefaultTexts.Arrow.Resolve(part.Culture)} {Named(to)}";
             Set(entry, "detail", Cell(row, "detail") is { Length: > 0 } detail ? detail : move);
             Set(entry, "actor", First("actor", "by"));
             Set(entry, "comment", Cell(row, "comment"));

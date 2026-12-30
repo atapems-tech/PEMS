@@ -59,6 +59,7 @@ public sealed class WorkflowHistoryTests
         Assert.Matches("value=\"Reject\"[^>]*data-pems-require=\"comment\"", html);
         Assert.Contains("Return: Not your stage", html);
         Assert.Contains("→ Review", html);
+        Assert.Contains("← Review", System.Net.WebUtility.HtmlDecode(RenderBar(Bar(), "fa")).Replace("\u200f", ""));   // the arrow points on, also right to left
         Assert.Matches("value=\"Return\"[^>]*disabled", html);
         Assert.Contains("title=\"Not your stage\"", html);
     }

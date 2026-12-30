@@ -330,7 +330,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         {
             ["part"] = "history", ["instanceId"] = id,
             ["title"] = title,
-            ["detail"] = from is null ? to : to is null ? from : from + " → " + to,
+            ["detail"] = from is null ? to : to is null ? from : $"{from} {DefaultTexts.Arrow.Resolve(ShownIn(culture))} {to}",
             ["actor"] = by is not null && actors is not null && actors.TryGetValue(by, out var name) && name.Length > 0 ? name : by,
             ["comment"] = h.GetValueOrDefault("comment") as string,
             ["when"] = Shown(h.GetValueOrDefault("created-at") as DateTime?),

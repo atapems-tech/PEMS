@@ -89,7 +89,7 @@
                 "parameters": {
                   "texts": {
                     "title": { "fa": "آلارم/تریپ ابزار دقیق - {{tag}} - تجهیز {{equipment}}", "en": "I&C Alarm/Trip - {{tag}} - Equipment {{equipment}}" },
-                    "alarm": { "fa": "آلارم {{tag}} ({{type}}): علت «{{cause}}» → نتیجه «{{effect}}»", "en": "Alarm {{tag}} ({{type}}): cause «{{cause}}» → effect «{{effect}}»" },
+                    "alarm": { "fa": "آلارم {{tag}} ({{type}}): علت «{{cause}}» ← نتیجه «{{effect}}»", "en": "Alarm {{tag}} ({{type}}): cause «{{cause}}» → effect «{{effect}}»" },
                     "action": { "fa": " - اقدام: {{action}}", "en": " - action: {{action}}" },
                     "signal": { "fa": " (سیگنال: {{signal}})", "en": " (signal: {{signal}})" }
                   },

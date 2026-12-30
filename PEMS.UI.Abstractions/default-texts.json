@@ -3319,6 +3319,7 @@
       "en": "'{0}' still names its old column in adopt.columns; take that entry away, so the field gets a column of its new type.",
       "fa": "«{0}» هنوز ستونِ پیشینش را در adopt.columns نام می‌برد؛ آن را بردارید تا فیلد ستونی از نوعِ تازه بگیرد."
     },
+    "ui.arrow": { "en": "→", "fa": "\u200f←\u200f" },
     "ui.cardList.earlier": {
       "en": "Move earlier",
       "fa": "بردن به پیش"
@@ -4008,7 +4009,6 @@
       "en": "Logout",
       "fa": "خروج"
     },
-    "shell.loading": "texts.ui.chatPanel.loading",
     "shell.toggleMenu": {
       "en": "Toggle menu",
       "fa": "نمایش/پنهان‌سازی منو"

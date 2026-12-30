@@ -657,8 +657,15 @@
             "source": "replenishment-history-rows",
             "args": { "id": "param:id" },
             "stages": [
-              { "texts": { "fromText": { "of": "from", "texts": "warehouse.replenishment.state" }, "toText": { "of": "to", "texts": "warehouse.replenishment.state" } } },
-              { "compute": { "status": "if(isEmpty(row.fromText), '', row.fromText + ' → ') + row.toText" } },
+              { "compute": { "arrow": "if(isEmpty(row.from), '', 'on')" } },
+              {
+                "texts": {
+                  "fromText": { "of": "from", "texts": "warehouse.replenishment.state" },
+                  "toText": { "of": "to", "texts": "warehouse.replenishment.state" },
+                  "arrow": { "of": "arrow", "texts": { "on": { "fa": " ← ", "en": " → " } } }
+                }
+              },
+              { "compute": { "status": "if(isEmpty(row.fromText), '', row.fromText + row.arrow) + row.toText" } },
               { "select": ["index", "date", "revision", "action", "status", "shortage", "usable", "by", "note"] }
             ]
           }

@@ -17,7 +17,8 @@ else
             {
                 <button type="submit" name="actionType" value="@a.ActionType" class="@("btn btn-" + (a.Tone == "secondary" ? "outline-secondary" : a.Tone))"
                     disabled="@(!a.Allowed)" title="@(a.Allowed ? null : a.DeniedReason)" data-pems-require="@(a.RequireComment ? "comment" : null)"
-                    data-pems-confirm="@a.Confirm">@a.Label@if (!string.IsNullOrWhiteSpace(a.Target)) { <span class="opacity-75"> → @a.Target</span> }</button>
+                    data-pems-confirm="@a.Confirm">@a.Label@if (!string.IsNullOrWhiteSpace(a.Target))
+                    { <span class="opacity-75"> @Locale.Text(DefaultTexts.Arrow) @a.Target</span> }</button>
             }
         </div>
         @foreach (var d in Options.Actions.Where(x => !x.Allowed && !string.IsNullOrWhiteSpace(x.DeniedReason)))

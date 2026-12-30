@@ -788,7 +788,7 @@
     },
     "workflows": {
       "supply.contract-finalization": {
-        "title": { "fa": "نهایی‌سازی قرارداد (بازبینی چنددیسیپلینه → تصویب نهایی)", "en": "Contract finalization" },
+        "title": { "fa": "نهایی‌سازی قرارداد (بازبینی چنددیسیپلینه ← تصویب نهایی)", "en": "Contract finalization" },
         "payload": {
           "flow": { "slug": "contract-finalization" },
           "statuses": [

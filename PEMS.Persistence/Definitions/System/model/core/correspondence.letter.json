@@ -4891,9 +4891,10 @@
               { "name": "kind", "expression": "row.kindText + ' · ' + row['letter-number'] + row.currentText" },
               { "name": "tone", "expression": "if(row.current, 'info', row['is-referral'] == true, 'warning', 'neutral')" },
               { "name": "to", "expression": "if(row['letter-type'] == 'Outgoing', row.receiver, row.toNames)" },
+              { "name": "arrow", "expression": "if(isEmpty(row.to), '', 'to')", "texts": { "to": { "fa": "← ", "en": "→ " } } },
               {
                 "name": "text",
-                "expression": "if(isEmpty(row.to), '', '→ ' + row.to + '\\n') + if(isEmpty(row.ccNames), '', 'Cc: ' + row.ccNames + '\\n') + plainText(row.body)"
+                "expression": "if(isEmpty(row.to), '', row.arrow + row.to + '\\n') + if(isEmpty(row.ccNames), '', 'Cc: ' + row.ccNames + '\\n') + plainText(row.body)"
               },
               { "name": "from", "expression": "given(row.senderName, row.sender)" }
             ],

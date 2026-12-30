@@ -179,7 +179,7 @@ public sealed class LetterReadsShippedTests
             ["toNames"] = "Ali، Reza", ["ccNames"] = null, ["body"] = "<p>Hello</p>",
         }, culture: culture, openId: open);
         Assert.Equal((kind, tone), ((string)row["kind"]!, (string)row["tone"]!));
-        Assert.Equal("→ Ali، Reza\nHello", row["text"]);
+        Assert.Equal((culture == "fa" ? "←" : "→") + " Ali، Reza\nHello", row["text"]);
         Assert.Equal("Sara Ahmadi", row["from"]);
     }
 }

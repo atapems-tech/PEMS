@@ -201,6 +201,7 @@
           "lookups": { "project": "project-id.project-name", "reissuedFrom": "supersedes.transmittal-no" },
           "computed": [
             { "name": "status", "expression": "row.state", "texts": "documents.transmittal.state" },
+            { "name": "arrow", "expression": "'to'", "texts": { "to": { "fa": "‏←‏", "en": "→" } } },
             { "name": "purpose", "expression": "row['purpose-code']", "texts": "documents.item.issue-purpose" },
             {
               "name": "responseOverdue",
@@ -512,7 +513,7 @@
               "fields": [],
               "hero": {
                 "titleKey": "no",
-                "metaTemplate": "{{project}} · {{from}} → {{to}} · {{purpose}}",
+                "metaTemplate": "{{project}} · {{from}} {{arrow}} {{to}} · {{purpose}}",
                 "badges": [
                   {
                     "key": "status",

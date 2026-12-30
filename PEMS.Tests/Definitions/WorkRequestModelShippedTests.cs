@@ -85,7 +85,7 @@ public sealed class WorkRequestModelShippedTests
         try
         {
             System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("fa-IR");
-            Assert.Equal("درخواستی=کم؛ ریسک 4x5=20 \u2192 بحرانی؛ مرتبط با HSE \u2192 دست‌کم زیاد؛ نهایی=بحرانی", Worked(4, 5, true, false, "Low")["priority-rationale"]);
+            Assert.Equal("درخواستی=کم؛ ریسک 4x5=20 \u2190 بحرانی؛ مرتبط با HSE \u2190 دست‌کم زیاد؛ نهایی=بحرانی", Worked(4, 5, true, false, "Low")["priority-rationale"]);
         }
         finally { System.Globalization.CultureInfo.CurrentUICulture = before; }
     }

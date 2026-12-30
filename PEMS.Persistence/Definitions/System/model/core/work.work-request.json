@@ -172,15 +172,16 @@
         "let": {
           "asked": "step.texts[pick(lower(trim(coalesce(values['requested-priority'], ''))), 'critical', 'Critical', 'high', 'High', 'low', 'Low', 'Medium')]",
           "score": "text(values['risk-likelihood']) + 'x' + text(values['risk-severity']) + '=' + text(values['risk-score'])",
-          "risk": "isEmpty(values['risk-score']) ? '' : step.texts.risk + let.score + ' → ' + coalesce(step.texts[values['risk-level']], values['risk-level'])",
+          "risk": "isEmpty(values['risk-score']) ? '' : step.texts.risk + let.score + step.texts.arrow + coalesce(step.texts[values['risk-level']], values['risk-level'])",
           "hse": "values['is-hse-related'] == true ? step.texts.hse : ''",
           "emergency": "values['is-emergency'] == true ? step.texts.emergency : ''"
         },
         "texts": {
           "asked": { "en": "requested=", "fa": "درخواستی=" },
           "risk": { "en": "; risk ", "fa": "؛ ریسک " },
-          "hse": { "en": "; HSE → min High", "fa": "؛ مرتبط با HSE → دست‌کم زیاد" },
-          "emergency": { "en": "; Emergency → Critical", "fa": "؛ اضطراری → بحرانی" },
+          "arrow": { "en": " → ", "fa": " ← " },
+          "hse": { "en": "; HSE → min High", "fa": "؛ مرتبط با HSE ← دست‌کم زیاد" },
+          "emergency": { "en": "; Emergency → Critical", "fa": "؛ اضطراری ← بحرانی" },
           "final": { "en": "; final=", "fa": "؛ نهایی=" },
           "Critical": { "en": "Critical", "fa": "بحرانی" },
           "High": { "en": "High", "fa": "زیاد" },
