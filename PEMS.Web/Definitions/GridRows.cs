@@ -34,6 +34,12 @@ public static class GridRows
         }
     }
 
+    /// <summary>The page of finished rows a provider answers: the search, the filters under the headers and the sort. <paramref name="taken"/> are the names
+    /// whose value (<c>eq</c>) the provider read itself.</summary>
+    public static (IReadOnlyList<object> Items, int Total) Answer(IEnumerable<IDictionary<string, object?>> rows, GridRequest grid, params string[] taken)
+        => Page(rows, grid with { Filters = grid.Filters.Where(f => f.Op != "eq" || !taken.Contains(f.Field, StringComparer.OrdinalIgnoreCase)).ToList() },
+            new HashSet<string>());
+
     public static (IReadOnlyList<object> Items, int Total) Page(IEnumerable<IDictionary<string, object?>> rows, GridRequest grid, IReadOnlySet<string> taken,
         bool search = true)
     {
@@ -42,8 +48,8 @@ public static class GridRows
         return (Page(kept, grid).Cast<object>().ToList(), kept.Count);
     }
 
-    /// <summary>The rows with a text that contains the quick search (case ignored) and whose columns meet the filters
-    /// (<see cref="GridFilterMatch"/>).</summary>
+    /// <summary>The rows with a text that contains the quick search (case ignored; the address of a button, a column named ...Url, is no text of the row) and
+    /// whose columns meet the filters (<see cref="GridFilterMatch"/>).</summary>
     public static IReadOnlyList<IReadOnlyDictionary<string, object?>> Narrow(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, string? search,
         IEnumerable<GridFilter> filters)
     {
@@ -51,7 +57,8 @@ public static class GridRows
         if (!string.IsNullOrWhiteSpace(search))
         {
             var q = search.Trim();
-            query = query.Where(r => r.Values.Any(v => v is string s && s.Contains(q, StringComparison.OrdinalIgnoreCase)));
+            query = query.Where(r => r.Any(c => c.Value is string s && !c.Key.EndsWith("Url", StringComparison.Ordinal)
+                && s.Contains(q, StringComparison.OrdinalIgnoreCase)));
         }
         foreach (var filter in filters) query = query.Where(r => GridFilterMatch.Holds(r.GetValueOrDefault(filter.Field), filter));
         return query.ToList();

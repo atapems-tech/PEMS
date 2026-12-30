@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -67,22 +68,24 @@ public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : Defin
             .ThenBy(f => f.Key.AppKey, StringComparer.Ordinal)
             .Select(f => f.Value).ToList();
 
-        var rows = new List<object>();
-        foreach (var served in matching.Skip((Math.Max(1, request.Grid.Page) - 1) * request.Grid.PageSize).Take(request.Grid.PageSize))
+        var (page, total) = GridRows.Answer(matching.Select(served =>
         {
             var d = served.Summary;
-            var customized = d.IsCustomized
-                && (!served.IsMember || await definitions.GetHeldUpstreamAsync(served.Held!, ct) is not { Success: true } own || own.Value!.Customized);
-            rows.Add(new Dictionary<string, object?>
+            return new Dictionary<string, object?>
             {
                 ["ref"] = $"{d.AppKey}:{d.Kind}:{d.Key}", ["key"] = d.Key, ["kind"] = d.Kind, ["appKey"] = d.AppKey,
                     ["title"] = WorkbenchRows.Title(d.TitleJson, request.Culture),
-                ["origin"] = d.Origin.ToString(), ["publishedVersion"] = d.PublishedVersion, ["hasDraft"] = d.HasDraft, ["isCustomized"] = customized,
+                ["origin"] = d.Origin.ToString(), ["publishedVersion"] = d.PublishedVersion, ["hasDraft"] = d.HasDraft, ["isCustomized"] = d.IsCustomized,
                     ["revision"] = d.Revision,
                 ["createdAt"] = Clock.Local(d.CreatedAtUtc).ToString("s", System.Globalization.CultureInfo.InvariantCulture)
-            });
-        }
-        return (rows, matching.Count);
+            };
+        }), request.Grid with { Search = null }, "kind", "appKey", "ref");
+        // a part of a changed definition may itself be as shipped; this reads the shipped one, so it is asked for the page only
+        var parts = matching.Where(s => s.IsMember && s.Summary.IsCustomized).ToDictionary(s => $"{s.Summary.AppKey}:{s.Summary.Kind}:{s.Summary.Key}");
+        foreach (var row in page.Cast<Dictionary<string, object?>>())
+            if (parts.TryGetValue((string)row["ref"]!, out var part) && await definitions.GetHeldUpstreamAsync(part.Held!, ct) is { Success: true } own)
+                row["isCustomized"] = own.Value!.Customized;
+        return (page, total);
     }
 
     private static int Order(string kind) => DefinitionSections.ContainerKinds.ToList().IndexOf(kind) is var at and >= 0 ? at : int.MaxValue;
@@ -126,13 +129,13 @@ public sealed class DefinitionKindsGridProvider(IServiceScopeFactory scopes) : D
         var rows = DefinitionSections.ContainerKinds.Select(k =>
         {
             var c = stored.FirstOrDefault(x => x.Kind == k); var v = versions.FirstOrDefault(x => x.Kind == k); var b = bytes.FirstOrDefault(x => x.Kind == k);
-            return (object)new Dictionary<string, object?>
+            return new Dictionary<string, object?>
             {
                 ["kind"] = k, ["definitions"] = c?.Definitions ?? 0, ["published"] = c?.Published ?? 0, ["parts"] = parts.GetValueOrDefault(k),
                 ["drafts"] = v?.Drafts ?? 0, ["versions"] = v?.Versions ?? 0, ["payloadBytes"] = b?.Bytes ?? 0
             };
-        }).ToList();
-        return (rows, rows.Count);
+        });
+        return GridRows.Answer(rows, request.Grid);
     }
 }
 
@@ -150,10 +153,8 @@ public sealed class DefinitionUsagesGridProvider(IServiceScopeFactory scopes) : 
         if (toKind.Length == 0 || toKey.Length == 0) return ([], 0);
         using var scope = scopes.CreateScope();
         var users = await scope.ServiceProvider.GetRequiredService<IDefinitionImpact>().UsedByAsync(toKind, toKey, ct);
-        var page = Math.Max(1, request.Grid.Page);
-        return (users.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize)
-            .Select(x => (object)new Dictionary<string, object?> { ["fromKind"] = x.Kind, ["fromKey"] = x.Key, ["role"] = x.Role,
-                ["ref"] = x.Kind + ":" + x.Key }).ToList(), users.Count);
+        return GridRows.Answer(users.Select(x => new Dictionary<string, object?> { ["fromKind"] = x.Kind, ["fromKey"] = x.Key, ["role"] = x.Role,
+            ["ref"] = x.Kind + ":" + x.Key }), request.Grid, "toKind", "toKey", "ref");
     }
 }
 
@@ -167,11 +168,10 @@ public sealed class DefinitionLargestGridProvider(IServiceScopeFactory scopes) :
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var rows = await db.DefinitionVersions.AsNoTracking().GroupBy(v => new { v.Definition!.Kind, v.Definition.Key, v.Definition.AppKey })
             .Select(g => new { g.Key.Kind, g.Key.Key, g.Key.AppKey, Versions = g.Count(), TotalBytes = g.Sum(v => v.PayloadJson.Length) })
-            .OrderByDescending(x => x.TotalBytes).Take(Math.Max(1, request.Grid.PageSize)).ToListAsync(ct);
-        IReadOnlyList<object> items = rows.Select(x => (object)new Dictionary<string, object?>
-            { ["ref"] = $"{x.AppKey}:{x.Kind}:{x.Key}", ["kind"] = x.Kind, ["key"] = x.Key, ["versions"] = x.Versions, ["totalBytes"] = x.TotalBytes })
-                .ToList();
-        return (items, items.Count);
+            .OrderByDescending(x => x.TotalBytes).ToListAsync(ct);
+        return GridRows.Answer(rows.Select(x => new Dictionary<string, object?>
+            { ["ref"] = $"{x.AppKey}:{x.Kind}:{x.Key}", ["kind"] = x.Kind, ["key"] = x.Key, ["versions"] = x.Versions, ["totalBytes"] = x.TotalBytes }),
+            request.Grid);
     }
 }
 
@@ -185,10 +185,9 @@ public sealed class DefinitionGrowthGridProvider(IServiceScopeFactory scopes) : 
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var rows = await db.DefinitionVersions.AsNoTracking().GroupBy(v => new { v.CreatedAtUtc.Year, v.CreatedAtUtc.Month })
             .Select(g => new { g.Key.Year, g.Key.Month, Versions = g.Count(), Bytes = g.Sum(v => v.PayloadJson.Length) })
-            .OrderByDescending(x => x.Year).ThenByDescending(x => x.Month).Take(Math.Max(1, request.Grid.PageSize)).ToListAsync(ct);
-        IReadOnlyList<object> items = rows.Select(x => (object)new Dictionary<string, object?>
-            { ["month"] = $"{x.Year:0000}-{x.Month:00}", ["versions"] = x.Versions, ["bytes"] = x.Bytes }).ToList();
-        return (items, items.Count);
+            .OrderByDescending(x => x.Year).ThenByDescending(x => x.Month).ToListAsync(ct);
+        return GridRows.Answer(rows.Select(x => new Dictionary<string, object?>
+            { ["month"] = $"{x.Year:0000}-{x.Month:00}", ["versions"] = x.Versions, ["bytes"] = x.Bytes }), request.Grid);
     }
 }
 
@@ -211,20 +210,20 @@ public sealed class DefinitionHealthGridProvider(IServiceScopeFactory scopes) : 
         var hits = PEMS.Persistence.Services.DefinitionCacheStats.Hits;
         var misses = PEMS.Persistence.Services.DefinitionCacheStats.Misses;
         var rate = hits + misses == 0 ? "" : $"{100.0 * hits / (hits + misses):0.0}%";
-        object Row(string metric, object? value, string note = "")
-            => new Dictionary<string, object?> { ["metric"] = metric, ["value"] = value?.ToString() ?? "", ["note"] = note };
-        IReadOnlyList<object> items =
+        string Said(string key, params object?[] args) => DefaultTexts.In(EngineText(key, args), request.Culture);
+        Dictionary<string, object?> Row(string metric, object? value, string note = "")
+            => new() { ["metric"] = metric, ["value"] = value?.ToString() ?? "", ["note"] = note };
+        List<Dictionary<string, object?>> items =
         [
-            Row("retainRetiredVersions", config["Definitions:RetainRetiredVersions"]
-                ?? "forever", "retired versions are kept forever; nothing deletes a version"),
-            Row("totalBytes", total, "payload size of every version"),
+            Row("retainRetiredVersions", config["Definitions:RetainRetiredVersions"] ?? Said("storeHealth.forever"), Said("storeHealth.kept")),
+            Row("totalBytes", total, Said("storeHealth.everyVersion")),
             Row("warnMb", warnMb, "Definitions:StorageWarnMb"),
-            Row("warning", exceeded ? "yes" : "no", exceeded ? $"the store is above {warnMb} MB: plan the archive decision (ADR-0010 section 5)" : ""),
-            Row("cacheHits", hits, "this process, since start"),
+            Row("warning", Said(exceeded ? "engine.yes" : "engine.no"), exceeded ? Said("storeHealth.above", warnMb) : ""),
+            Row("cacheHits", hits, Said("storeHealth.sinceStart")),
             Row("cacheMisses", misses, rate),
             Row("stampReads", PEMS.Persistence.Services.DefinitionCacheStats.StampReads),
-            Row("evictions", PEMS.Persistence.Services.DefinitionCacheStats.Evictions, "publishes seen by this process"),
+            Row("evictions", PEMS.Persistence.Services.DefinitionCacheStats.Evictions, Said("storeHealth.publishesSeen")),
         ];
-        return (items, items.Count);
+        return GridRows.Answer(items, request.Grid);
     }
 }

@@ -20,5 +20,5 @@ public sealed class DesignerEditorsTests
     [InlineData(false, true, "publishes only")]
     [InlineData(false, false, "")]
     public void A_role_that_holds_edit_and_approve_is_flagged_for_separation_of_duties(bool edit, bool approve, string note)
-        => Assert.Equal(note, DefinitionSodGridProvider.Separation(edit, approve));
+        => Assert.Equal(note, DefinitionSodGridProvider.Separation(edit, approve)?.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")) ?? "");
 }

@@ -30,7 +30,6 @@ public sealed class FlowStatusesProvider(IServiceScopeFactory scopes) : Definiti
         var published = await scope.ServiceProvider.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Flow, "core", ct);
         if (published.FirstOrDefault(p => p.Key == key) is not { } definition || ModelFlow.Parse(definition.Key, definition.PayloadJson) is not { } flow)
             return ([], 0);
-        var rows = Rows(flow, request.Parameters.GetValueOrDefault("responsible") is "true", request.Culture);
-        return (rows.Cast<object>().ToList(), rows.Count);
+        return GridRows.Answer(Rows(flow, request.Parameters.GetValueOrDefault("responsible") is "true", request.Culture), request.Grid);
     }
 }

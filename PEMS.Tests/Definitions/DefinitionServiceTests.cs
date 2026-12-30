@@ -644,6 +644,8 @@ public class DefinitionServiceTests
         var told = Assert.Single(back.Items, i => i.Severity == "warning");
         Assert.Equal("/forms/items.edit", told.Path);
         Assert.Contains("items.edit", told.MessageFa!, StringComparison.Ordinal);
+        var several = await ImpactOf(w).PrecheckRollbacksAsync(id, null, [1, 9]);   // read once, each version told as when it is asked alone
+        Assert.Equal((back.Verdict, back.Text(), "blocked"), (several[1].Verdict, several[1].Text(), several[9].Verdict));
 
         var (editor, _, _) = w.NewService();
         var draft = await editor.CreateDraftAsync(id, null, (await editor.GetAsync(id)).Value!.Summary.Revision, User);

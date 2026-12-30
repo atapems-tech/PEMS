@@ -68,7 +68,13 @@
           { "key": "at", "width": 170, "header": { "en": "Run (UTC)", "fa": "اجرا (UTC)" }, "type": "datetime" },
           { "key": "kind", "width": 90 },
           "version",
-          "result",
+          {
+            "key": "result",
+            "labels": {
+              "applied": { "en": "Applied", "fa": "اجرا شد" },
+              "failed": { "en": "Failed", "fa": "ناموفق" }
+            }
+          },
           { "key": "summary", "width": 420, "header": { "en": "What it did", "fa": "نتیجه کار" } },
           { "key": "backup", "width": 260, "header": { "en": "Backup point", "fa": "نقطه پشتیبان" } },
           { "key": "by", "width": 140 },

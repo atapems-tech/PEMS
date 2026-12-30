@@ -58,6 +58,17 @@ public interface IDefinitionImpact
     /// holds (<see cref="IDefinitionService.RollbackHeldAsync"/>).</summary>
     Task<ImpactReport> PrecheckHeldRollbackAsync(HeldDefinition held, int toVersion, CancellationToken ct = default)
         => Task.FromResult(ImpactReport.From([new ImpactItem("blocked", "/", "This definition cannot be rolled back on its own.")]));
+
+    /// <summary>The two checks above for several versions, by their number: the definition <paramref name="id"/>, or only <paramref name="held"/> of
+    /// it.</summary>
+    async Task<IReadOnlyDictionary<int, ImpactReport>> PrecheckRollbacksAsync(int id, HeldDefinition? held, IReadOnlyCollection<int> toVersions,
+        CancellationToken ct = default)
+    {
+        var reports = new Dictionary<int, ImpactReport>();
+        foreach (var version in toVersions)
+            reports[version] = held is null ? await PrecheckRollbackAsync(id, version, ct) : await PrecheckHeldRollbackAsync(held, version, ct);
+        return reports;
+    }
 }
 
 /// <summary>The compatibility rules between two payloads of one kind. Pure: JSON in, findings out, so every kind gets the rule without its own code.</summary>
