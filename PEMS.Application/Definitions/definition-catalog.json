@@ -359,6 +359,9 @@
       "href": { "type": "string", "description": { "en": "A path of this site; {field} is a value of the row.", "fa": "مسیری از همین سایت؛ {field} مقداری از ردیف است." } },
       "actionLabel": { "type": ["string", "object"], "description": { "en": "The text of the link of a row.", "fa": "متن پیوند ردیف." } }
     } },
+    "binding.openSteps": { "type": "object", "description": { "en": "The steps of the workflow the user may take on the record now; a link of the part names its own with step and shows only while it is open.", "fa": "گام‌هایی از گردش‌کار که کاربر اکنون روی رکورد می‌تواند بردارد؛ هر پیوند بخش گام خود را با step می‌نویسد و فقط وقتی آن گام باز است دیده می‌شود." }, "properties": {
+      "source": { "type": "string", "required": true, "description": { "en": "The address of the workflow of the record: /d/{model}.workflow?f.id={{params.id|url}}&f.part=actions.", "fa": "نشانی گردش‌کار رکورد: /d/{model}.workflow?f.id={{params.id|url}}&f.part=actions." } }
+    } },
     "binding.workflowHistory": { "type": "object", "description": { "en": "The timeline of a flow.", "fa": "خط زمانی یک گردش‌کار." }, "properties": {
       "source": { "type": "string", "description": { "en": "The key of the grid data source.", "fa": "کلید منبع داده‌ی جدولی." } }
     } },

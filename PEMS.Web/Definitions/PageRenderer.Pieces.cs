@@ -57,7 +57,8 @@ public sealed partial class PageRenderer
                 && !ExpressionCompiler.Compile(showWhen, RecordExpressionRoots).EvaluateCondition(seen)) yield break;
             ApplyRecord(options, record, row, manifest, render.Culture);
         }
-        if (!await PageBlocks.KeepShownAsync(options, seen, (permission, address) => GrantedAsync(permission, address, render))) yield break;
+        var openSteps = bindings["openSteps"] is JsonObject flow ? await _bindings.OpenStepsAsync(render, flow) : null;
+        if (!await PageBlocks.KeepShownAsync(options, seen, (permission, address) => GrantedAsync(permission, address, render), openSteps)) yield break;
         if (!await _bindings.ApplyAsync(render, bindings, options, searches: depth == 0)) yield break;
         if (bindings["each"] is not JsonObject each)
         {

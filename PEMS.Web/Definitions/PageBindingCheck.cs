@@ -21,14 +21,15 @@ internal static class PageBindingCheck
         "steps" => Steps,
         "navItems" => NavItems,
         "threadItems" => ThreadItems,
-        "workflowHistory" => WorkflowHistory,
+        "workflowHistory" => SourceOnly("workflowHistory"),
+        "openSteps" => SourceOnly("openSteps"),
         "filterOptions" => FilterOptions,
         "each" => Each,
         "chart" => Chart,
         "record" => Record,
         "fill" => Fill,
         _ => (_, at, errors) => errors.Unknown(at,
-            $"'{name}' is not a binding (record, chart, each, matrix, steps, filterOptions, navItems, threadItems, workflowHistory, fill)." )
+            $"'{name}' is not a binding (record, chart, each, matrix, steps, filterOptions, navItems, threadItems, workflowHistory, openSteps, fill)." )
     };
 
     private static void Source(JsonNode? source, string at, List<DefinitionFieldError> errors)
@@ -82,12 +83,12 @@ internal static class PageBindingCheck
         errors.ExpectOnly(ti, CatalogInputs.Of("binding.threadItems"), at, "a property of a threadItems binding");
     }
 
-    private static void WorkflowHistory(JsonNode? node, string at, List<DefinitionFieldError> errors)
+    private static Action<JsonNode?, string, List<DefinitionFieldError>> SourceOnly(string name) => (node, at, errors) =>
     {
-        if (node is not JsonObject wh) { errors.WrongType(at, "workflowHistory is an object (source)."); return; }
-        Source(wh["source"], at, errors);
-        errors.ExpectOnly(wh, CatalogInputs.Of("binding.workflowHistory"), at, "a property of a workflowHistory binding");
-    }
+        if (node is not JsonObject binding) { errors.WrongType(at, $"{name} is an object (source)."); return; }
+        Source(binding["source"], at, errors);
+        errors.ExpectOnly(binding, CatalogInputs.Of("binding." + name), at, $"a property of a {name} binding");
+    };
 
     private static void FilterOptions(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {

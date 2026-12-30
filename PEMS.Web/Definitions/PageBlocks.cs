@@ -8,25 +8,30 @@ namespace PEMS.Web.Definitions;
 // One list of blocks where each block stands for itself: a link is shown to who may open it, a line only when the record has it.
 public static class PageBlocks
 {
-    private const string Blocks = "blocks", ShowWhen = "showWhen", Permission = "permission";
+    private static readonly string[] Conditions = [ShowWhen, Permission, Step];
 
-    /// <summary>Takes the blocks the reader does not see out of <paramref name="options"/>; false when none is left.</summary>
-    public static async Task<bool> KeepShownAsync(JsonObject options, ExpressionContext context, Func<string, string?, Task<bool>> granted)
+    private const string Blocks = "blocks", ShowWhen = "showWhen", Permission = "permission", Step = "step";
+
+    /// <summary>Takes the blocks the reader does not see out of <paramref name="options"/>; false when none is left. A block with <c>step</c> stays while one
+    /// of its steps is in <paramref name="openSteps"/>, the steps the reader may take on the record now.</summary>
+    public static async Task<bool> KeepShownAsync(JsonObject options, ExpressionContext context, Func<string, string?, Task<bool>> granted,
+        IReadOnlySet<string>? openSteps = null)
     {
-        if (options[Blocks] is not JsonArray blocks || !blocks.OfType<JsonObject>().Any(b => b.ContainsKey(ShowWhen) || b.ContainsKey(Permission))) return true;
+        if (options[Blocks] is not JsonArray blocks || !blocks.OfType<JsonObject>().Any(b => Conditions.Any(b.ContainsKey))) return true;
         foreach (var block in blocks.OfType<JsonObject>().ToList())
         {
-            var shown = (Word(block[ShowWhen]) is not { } when
-                || ExpressionCompiler.Compile(when, PageRenderer.RecordExpressionRoots).EvaluateCondition(context))
+            var shown = (Word(block[Step]) is not { } step || openSteps?.Overlaps(ModelFlows.Listed(step)) == true)
+                && (Word(block[ShowWhen]) is not { } when
+                    || ExpressionCompiler.Compile(when, PageRenderer.RecordExpressionRoots).EvaluateCondition(context))
                 && (Word(block[Permission]) is not { } permission || await granted(permission, Word(block["href"])));
             if (!shown) { blocks.Remove(block); continue; }
-            block.Remove(ShowWhen);
-            block.Remove(Permission);
+            foreach (var condition in Conditions) block.Remove(condition);
         }
         return blocks.Count > 0;
     }
 
-    public static void Check(JsonNode? inputs, string at, List<DefinitionFieldError> errors)
+    /// <summary>The check of the blocks of a part; <paramref name="readsSteps"/>: the part has the binding <c>openSteps</c>.</summary>
+    public static void Check(JsonNode? inputs, string at, List<DefinitionFieldError> errors, bool readsSteps = false)
     {
         if ((inputs as JsonObject)?[Blocks] is not JsonArray blocks) return;
         for (var i = 0; i < blocks.Count; i++)
@@ -34,6 +39,8 @@ public static class PageBlocks
             if (blocks[i] is not JsonObject block) continue;
             if (block[Permission] is { } permission && Word(permission) is null)
                 errors.WrongType($"{at}/{i}/{Permission}", "The permission of a block is Module.Action.");
+            if (block[Step] is { } step && (!readsSteps || Word(step) is null))
+                errors.WrongType($"{at}/{i}/{Step}", "step names a step of the workflow, or several with commas; the part reads the open ones by its binding openSteps.");
             if (block[ShowWhen] is not { } when) continue;
             if (Word(when) is not { } expression) errors.WrongType($"{at}/{i}/{ShowWhen}", "showWhen is an expression (text).");
             else errors.CheckExpression(expression, PageRenderer.RecordExpressionRoots, $"{at}/{i}/{ShowWhen}");

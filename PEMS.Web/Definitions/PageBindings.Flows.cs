@@ -76,6 +76,12 @@ internal sealed partial class PageBindings
         return true;
     }
 
+    /// <summary>The steps the user may take on the record now, read from the workflow of its model (<c>openSteps</c>); a block of the part names its own with
+    /// <c>step</c>.</summary>
+    public async Task<IReadOnlySet<string>> OpenStepsAsync(PageRender part, JsonObject binding)
+        => (await RowsAsync(part, binding, "open steps", null) ?? []).Where(r => Cell(r, "part") == "action" && Cell(r, "allowed") is "true" or "True")
+            .Select(r => Cell(r, "actionType")).ToHashSet(StringComparer.Ordinal);
+
     private async Task<bool> WorkflowActionsAsync(PageRender part, JsonObject binding, JsonObject options)
     {
         if (await RowsAsync(part, binding, "workflow actions", Top(binding)) is not { } read) return false;

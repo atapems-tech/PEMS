@@ -251,7 +251,7 @@ public sealed partial class PageDefinitionPart : IDefinitionPart
         // visible is an expression (ADR-0015): it must parse and read only the variables a page offers; checked at load, not at run time
         if (Str(inst["visible"]) is { } visible) errors.CheckExpression(visible, PageExpressionRoots, at + "/visible");
         else errors.Expect(inst["visible"], IsWord, at + "/visible", "visible is an expression (text).");
-        PageBlocks.Check(inst["inputs"], at + "/inputs/blocks", errors);
+        PageBlocks.Check(inst["inputs"], at + "/inputs/blocks", errors, inst["bindings"]?["openSteps"] is not null);
         ValidatePlace(inst, at, errors);
         PageBindingCheck.Run(inst["bindings"], at + "/bindings", errors);
 
