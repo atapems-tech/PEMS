@@ -71,13 +71,20 @@ public sealed class BarcodeShippedTests
     }
 
     [Theory]
-    [InlineData("Equipment", "5", false)]
-    [InlineData("equipment", "5", false)]
-    [InlineData("Equipment", "6", true)]
-    [InlineData("MaterialItem", "5", true)]
-    [InlineData("MaterialItem", null, false)]
-    public void A_code_on_the_wrong_record_is_a_mismatch(string type, string? id, bool mismatch)
-        => Assert.Equal(mismatch, Assert.Single(Rows(Stored(1, "Equipment", 5)).Read("barcode-resolution", ("code", "PEMS-BR-1"), ("expectedTargetType", type), ("expectedTargetId", id)))["mismatch"]);
+    [InlineData("Equipment", "P-101", false)]
+    [InlineData("equipment", " p-101 ", false)]
+    [InlineData(null, "P-101 - Pump", false)]
+    [InlineData("Equipment", "P-10", true)]
+    [InlineData("Equipment", "P-102", true)]
+    [InlineData("MaterialItem", "P-101", true)]
+    [InlineData("MaterialItem", null, true)]
+    [InlineData("Equipment", null, false)]
+    public void A_code_on_the_wrong_record_is_a_mismatch(string? type, string? tag, bool mismatch)
+        => Assert.Equal(mismatch, Assert.Single(Rows(Stored(1, "Equipment", 5)).Read("barcode-resolution", ("code", "PEMS-BR-1"), ("expectedTargetType", type), ("expectedTarget", tag)))["mismatch"]);
+
+    [Fact]
+    public void Only_an_active_barcode_is_offered_for_print()
+        => Assert.Equal("row.status == 'Active'", (string?)ShippedDefinitions.ContainerPayload("model", "barcode.identity")["list"]!["barcodes"]!["buttons"]!.AsArray().Single(b => (string?)b!["key"] == "print")!["showWhen"]);
 
     [Fact]
     public void A_label_carries_the_record_the_type_and_the_day_and_a_sheet_one_label_per_id()
