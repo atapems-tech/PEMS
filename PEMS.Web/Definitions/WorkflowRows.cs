@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
 using PEMS.Persistence.Context;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -41,9 +42,10 @@ public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : Definiti
         {
             if (await ModelFlowActors.EmployeeOfAsync(db, request.UserName, ct) is not { } employee) return ([], 0);   // a task is an employee's
             var waiting = await ModelInbox.PendingAsync(services, [(type, flow)], employee, request.Roles, request.UserName, ct);
+            var persian = request.Culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
             return Page(waiting.OrderBy(t => t.AssignedDate).ThenBy(t => t.BusinessObjectId)
-                .Select(t => new Dictionary<string, object?>(StringComparer.Ordinal) { ["id"] = t.BusinessObjectId, ["stage"] = t.StageName,
-                ["since"] = t.AssignedDate }));
+                .Select(t => new Dictionary<string, object?>(StringComparer.Ordinal) { ["id"] = t.BusinessObjectId,
+                    ["stage"] = persian ? t.StageNameFa ?? t.StageName : t.StageName, ["since"] = t.AssignedDate }));
         }
 
         var asked = request.Grid.Filters.FirstOrDefault(f => string.Equals(f.Field, "id", StringComparison.OrdinalIgnoreCase))?.Value;
@@ -53,8 +55,8 @@ public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : Definiti
         if (request.Parameters.GetValueOrDefault("rows") == History) return Page(HistoryRows(flow, history, request.Culture), "id");
         if (await ModelFlowActors.OpenTaskAsync(db, type, id, ct) is not { } task) return ([], 0);
         var slots = flow.Status(task.Status)?.Vote is null ? null : await ModelFlowActors.SlotsAsync(db, type, id, task.Status, ct);
-        return Page([InstanceRow(flow, id, task, history.Count > 0 ? history[0].GetValueOrDefault("created-at") as DateTime? : null, slots, request.Roles, request.Culture)],
-            "id");
+        var started = history.Count > 0 ? history[0].GetValueOrDefault("created-at") as DateTime? : null;
+        return Page([InstanceRow(flow, id, task, started, slots, request.Roles, request.Culture)], "id");
     }
 
     private static DateTime? Local(DateTime? utc) => utc is { } at ? Clock.Local(at) : null;
@@ -74,7 +76,8 @@ public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : Definiti
         {
             ["id"] = id, ["recordId"] = id, ["stage"] = ended ? "" : Name(flow, task.Status, culture),
                 ["step"] = ended ? "" : task.Status, ["status"] = ended ? Name(flow, task.Status, "en") : Running,
-            ["statusText"] = ended ? Name(flow, task.Status, culture) : EngineText("workflow.running").Resolve(CultureInfo.GetCultureInfo(culture)), ["owner"] = string.Join(" / ", asked),
+            ["statusText"] = ended ? Name(flow, task.Status, culture) : EngineText("workflow.running").Resolve(CultureInfo.GetCultureInfo(culture)),
+            ["owner"] = string.Join(" / ", asked),
             ["started"] = Local(started), ["completed"] = ended ? Local(task.EnteredAt)
                 : null, ["mine"] = asked.Any(r => roles.Contains(r, StringComparer.Ordinal)),
         };
