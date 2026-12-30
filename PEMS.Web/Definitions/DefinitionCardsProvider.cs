@@ -5,10 +5,10 @@ using PEMS.Persistence.Services;
 namespace PEMS.Web.Definitions;
 
 /// <summary><c>definition-cards</c>: the items of a list of a definition as cards (<c>bindings.fill</c> into <c>items</c>): the fields of a model, the effects
-/// of a step, the rules of a model, the places of a menu. An object in place of a list is one card.</summary>
+/// of a step, the statuses of a workflow, the rules of a model, the places of a menu. An object in place of a list is one card.</summary>
 public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : StudioProvider(scopes, "definition-cards")
 {
-    protected override bool ReadsFlow(GridDataRequest request) => WorkbenchRows.FilterValue(request, "list") == "effects";
+    protected override bool ReadsFlow(GridDataRequest request) => WorkbenchRows.FilterValue(request, "list") is "statuses" or "transitions" or "effects";
 
     protected override async Task<IReadOnlyList<JsonObject>> RowsAsync(IServiceProvider services, StudioView view, GridDataRequest request,
         CancellationToken ct)
@@ -67,6 +67,8 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
         var marks = new JsonArray();
         if (On(item["required"])) marks.Add(StudioView.Mark(view.Say(EngineText("definition.mustFilled")), "primary"));
         if (item["formula"] is not null) marks.Add(StudioView.Mark(view.Say(EngineText("definition.workedOut")), "neutral"));
+        if (On(item["initial"])) marks.Add(StudioView.Mark(view.Say(EngineText("flow.recordsStartHere")), "primary"));
+        if (On(item["final"])) marks.Add(StudioView.Mark(view.Say(EngineText("flow.end")), "neutral"));
         if (On(item["retired"])) marks.Add(StudioView.Mark(view.Say(EngineText("definition.noLongerUsed")), "neutral"));
         if (view.ChangeMark(list, slug) is { } changed) marks.Add(changed);
         return marks;

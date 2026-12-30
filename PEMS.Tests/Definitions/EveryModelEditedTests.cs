@@ -72,13 +72,12 @@ public sealed class EveryModelEditedTests
             await TryAsync("new field", () => _designer.SaveModelFieldAsync(Reference, new ModelFieldInput(null, "trial-word", "Trial word", "واژه آزمایشی", Type: "text", MaxLength: "50"), User));
             foreach (var (list, _) in (before["list"] as JsonObject ?? []).Where(l => (l.Value as JsonObject)?["columns"] is JsonArray))
             {
-                var (added, error) = await _designer.AddLineAsync(_stored, $"/list/{list}/columns", "trial-word", User);
+                var (added, error) = await _designer.AddLineAsync(_stored, $"/list/{list}/columns", "trial-word", null, User);
                 if (error?.Contains("in a way of its own", StringComparison.Ordinal) != true) await TryAsync("column", () => Task.FromResult((added, error)));   // a report over several models
             }
             foreach (var (form, _) in (before["form"] as JsonObject ?? []).Where(f => (f.Value as JsonObject)?["fields"] is JsonArray))
             {
-                var (added, error) = await _designer.AddLineAsync(_stored, $"/form/{form}/fields", "trial-word", User);
-                if (error?.Contains("in a way of its own", StringComparison.Ordinal) != true) await TryAsync("form", () => Task.FromResult((added, error)));
+                if (new FormSaves(before, form, key).Refused is null) await TryAsync("form", () => _designer.AddLineAsync(_stored, $"/form/{form}/fields", "trial-word", FormSaves.Everywhere, User));
             }
             if (fields.FirstOrDefault(f => f["choices"] is JsonArray) is { } choice)
                 await TryAsync("option", () => SaveAgainAsync((string)choice["slug"]!, "\nTrial option | گزینه آزمایشی | trial-option" + ((string?)choice["type"] is "number" or "decimal" ? " | 987" : "")));

@@ -134,7 +134,17 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         if (served.IsMember)
             return served.Row.HasDraft ? ContainerDraft(served.Row)
                 : Answer(await definitions.RollbackHeldAsync(served.Held!, null, served.Row.Revision, actor));
-        return Answer(await definitions.ResetToShippedAsync(served.Row.Id, served.Row.Revision, actor));
+        return await ResetRowAsync(served.Row, actor);
+    }
+
+    // the whole row is the product's again: its open draft goes too, or it would bring the own changes back
+    private async Task<OperationAnswer> ResetRowAsync(DefinitionSummary row, string actor)
+    {
+        if (await definitions.GetUpstreamAsync(row.Id) is not { Success: true, Value: { } upstream }) return Told(false, "workbench.noProductVersion");
+        if (!upstream.Customized && !row.HasDraft) return Told(false, "workbench.alreadyShipped");
+        if (upstream.Customized && await definitions.ResetToShippedAsync(row.Id, row.Revision, actor) is { Success: false } refused) return Answer(refused);
+        return await definitions.GetDraftAsync(row.Id) is { Success: true, Value: { } draft }
+            ? Answer(await definitions.DiscardDraftAsync(row.Id, draft.Info.Revision, actor)) : new(true);
     }
 
     private static readonly JsonSerializerOptions IndentedJson = new() { WriteIndented = true,

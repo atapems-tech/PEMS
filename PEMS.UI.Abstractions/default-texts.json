@@ -464,6 +464,34 @@
       "en": "It reads or saves its values in a way of its own: change it in the general editor.",
       "fa": "این بخش مقدارهایش را به روش خودش می‌خواند یا ذخیره می‌کند؛ آن را در ویرایشگر عمومی تغییر دهید."
     },
+    "designer.savesStep": {
+      "en": "This form only takes a step of the workflow, and a step saves no field of its own. Let the step ask for it: Workflow, the step, what it does.",
+      "fa": "این فرم فقط یک گام گردش‌کار را انجام می‌دهد و گام خودش فیلدی ذخیره نمی‌کند. آن را در خود گام بپرسید: گردش‌کار، گام، کارهای آن."
+    },
+    "designer.savesByProgram": {
+      "en": "This form calls a function of the program, which saves only what it knows.",
+      "fa": "این فرم یک تابع برنامه را فرا می‌خواند که فقط آنچه را می‌شناسد ذخیره می‌کند."
+    },
+    "designer.savesOther": {
+      "en": "This form saves no record of this model as a whole, so nothing would keep the field.",
+      "fa": "این فرم رکورد کاملی از این مدل ذخیره نمی‌کند، پس چیزی این فیلد را نگه نمی‌دارد."
+    },
+    "designer.savesElsewhere": {
+      "en": "What this form saves is said in another place, which other pages use too: change it there.",
+      "fa": "آنچه این فرم ذخیره می‌کند در جای دیگری گفته شده که صفحه‌های دیگر هم به کار می‌برند؛ آن را همان‌جا تغییر دهید."
+    },
+    "designer.savedAlready": { "en": "The form already fills '{0}' in another way.", "fa": "فرم هم‌اکنون «{0}» را به شیوه‌ی دیگری پر می‌کند." },
+    "designer.chooseStep": { "en": "Choose which step of the form saves '{0}'.", "fa": "انتخاب کنید کدام گام فرم «{0}» را ذخیره کند." },
+    "designer.saveStep": { "en": "Step {0}: {1}{2}", "fa": "گام {0}: {1}{2}" },
+    "designer.stepMakes": { "en": "makes a new record", "fa": "رکورد تازه‌ای می‌سازد" },
+    "designer.stepChanges": { "en": "changes the record of the form", "fa": "رکورد همین فرم را تغییر می‌دهد" },
+    "designer.stepChangesFound": { "en": "changes another record that the form finds", "fa": "رکورد دیگری را که فرم می‌یابد تغییر می‌دهد" },
+    "designer.stepSometimes": { "en": ", only in some cases", "fa": "، فقط در برخی حالت‌ها" },
+    "designer.stepAll": { "en": "Each of these steps", "fa": "همه‌ی این گام‌ها" },
+    "designer.rowsOfOther": {
+      "en": "The rows of this table come from another source, which does not give '{0}'.",
+      "fa": "ردیف‌های این جدول از منبع دیگری می‌آیند که «{0}» را نمی‌دهد."
+    },
     "designer.noField": { "en": "The model has no field '{0}'.", "fa": "مدل فیلد «{0}» را ندارد." },
     "designer.alreadyShown": { "en": "'{0}' is already shown.", "fa": "«{0}» هم‌اکنون نمایش داده می‌شود." },
     "designer.lastLineStays": {
@@ -532,6 +560,11 @@
       "en": "The {0} {1} is already in the {2} {3}. A definition has one place: change it there, or take it out there in the same change set.",
       "fa": "{0} {1} از پیش در {2} {3} است. هر تعریف یک جا دارد: همان‌جا تغییرش دهید، یا در همین بستهٔ تغییر از آن‌جا بیرونش بیاورید."
     },
+    "workbench.noProductVersion": {
+      "en": "The product ships no version of this definition: it was made here.",
+      "fa": "محصول نسخه‌ای از این تعریف ندارد؛ این تعریف همین‌جا ساخته شده است."
+    },
+    "workbench.alreadyShipped": { "en": "It already is as the product ships it.", "fa": "هم‌اکنون همان نسخه‌ی محصول است." },
     "workbench.containerDraft": {
       "en": "The {0} {1} that holds this definition has an open draft; publish or discard it first.",
       "fa": "{0} {1} که این تعریف در آن است پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید."
@@ -876,6 +909,10 @@
     "definition.openPageUsers2": { "en": "Open the page of the users", "fa": "باز کردن صفحه‌ی کاربران" },
     "definition.packageLargerThanMb": { "en": "The package is larger than 5 MB.", "fa": "حجم بسته بیش از ۵ مگابایت است." },
     "definition.publishedUsersSeeFromNow": { "en": "Published. The users see it from now on.", "fa": "منتشر شد. کاربران از این پس همین را می‌بینند." },
+    "definition.rowsOfOther": {
+      "en": "The rows of this table come from another source: a column is added where that source is written.",
+      "fa": "ردیف‌های این جدول از منبع دیگری می‌آیند: ستون تازه همان‌جا افزوده می‌شود که آن منبع نوشته شده است."
+    },
     "definition.rowButtons": { "en": "Row buttons", "fa": "دکمه‌های ردیف" },
     "definition.securityKeyConfirmationRefused": { "en": "The security key confirmation was refused.", "fa": "تأیید با کلید امنیتی پذیرفته نشد." },
     "definition.value": { "en": "Value", "fa": "مقدار" },
@@ -1529,6 +1566,12 @@
     "stagedImport.youDoNotHavePermissionSee": { "en": "You do not have permission to see this import.", "fa": "اجازه‌ی دیدن این ایمپورت را ندارید." },
     "stagedImport.youMayNotFillSome": { "en": "You may not fill some of the imported fields.", "fa": "اجازه‌ی پر کردن برخی از فیلدهای ایمپورت را ندارید." },
     "stagedImport.youMayNotReadList": { "en": "You may not read the list of the field {0}.", "fa": "اجازه‌ی خواندن فهرست فیلد {0} را ندارید." },
+    "studio.productChanged": { "en": "New in the product", "fa": "تازه در محصول" },
+    "studio.productOnly": { "en": "Only in the product: {0}", "fa": "فقط در محصول: {0}" },
+    "studio.ownOnly": { "en": "Only here: {0}", "fa": "فقط اینجا: {0}" },
+    "studio.ownAndProduct": { "en": "Here: {0} · In the product: {1}", "fa": "اینجا: {0} · در محصول: {1}" },
+    "studio.productOrder": { "en": "The order is another one in the product.", "fa": "ترتیب در محصول فرق دارد." },
+    "studio.productUpdate": { "en": "Product update: {0} to look at", "fa": "به‌روزرسانی محصول: {0} مورد برای بررسی" },
     "studio.changedHere": { "en": "Changed here", "fa": "تغییر کرده" },
     "studio.newlyAdded": { "en": "Newly added", "fa": "تازه" },
     "studio.allModules": { "en": "All modules", "fa": "همه‌ی ماژول‌ها" },

@@ -707,7 +707,10 @@
                       "action": "definition-reset-shipped",
                       "label": { "en": "Reset to shipped", "fa": "بازگشت به نسخه عرضه‌شده" },
                       "values": { "id": "{{params.ref}}" },
-                      "confirm": { "en": "Replace your changes with the version the product ships?", "fa": "تغییرات شما با نسخه عرضه‌شده محصول جایگزین شود؟" }
+                      "confirm": {
+                        "en": "Replace your changes, with those of the open draft, by the version the product ships?",
+                        "fa": "تغییرات شما، همراه پیش‌نویس باز، با نسخه عرضه‌شده محصول جایگزین شود؟"
+                      }
                     }
                   },
                   {
@@ -1208,10 +1211,26 @@
                     "label": { "en": "Open in the definition editor", "fa": "باز کردن در ویرایشگر تعریف" },
                     "icon": "bi-braces",
                     "href": "/p/definition-editor?ref={shown}|url}}&pointer=%2F"
+                  },
+                  {
+                    "label": { "en": "Reset to the product's version", "fa": "بازگشت به نسخه‌ی محصول" },
+                    "icon": "bi-arrow-repeat",
+                    "href": "/f/designer-reset?ref={shown}|url}}@stored"
                   }
                 ]
               },
               "bindings": { "fill": { "source": "/d/{state}?f.ref=eq:{shown}|url}}@stored&f.done=eq:{{params.done|url}}" } }
+            },
+            "product": {
+              "id": "product",
+              "component": "card-list",
+              "settings": { "showHeader": true },
+              "inputs": {
+                "id": "studio-product",
+                "label": { "en": "What differs from the product", "fa": "آنچه با محصول فرق دارد" },
+                "empty": { "en": "Nothing: it is as the product ships it.", "fa": "هیچ: همان نسخه‌ی محصول است." }
+              },
+              "bindings": { "fill": { "source": "/d/designer-product?f.ref=eq:{shown}|url}}@stored", "into": "items" } }
             },
             "fixed": {
               "id": "fixed",
@@ -1521,6 +1540,12 @@
                   },
                   { "use": "rights", "id": "module-rights", "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'access'" },
                   {
+                    "use": "product",
+                    "id": "module-product",
+                    "with": { "shown": "core:module:{{params.module" },
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'"
+                  },
+                  {
                     "use": "fixed",
                     "id": "module-fixed",
                     "with": { "shown": "core:module:{{params.module" },
@@ -1594,7 +1619,7 @@
                     "visible": "!isEmpty(params.key) && params.part == 'views'",
                     "blocks": [
                       { "level": 2, "text": { "en": "What the lists show", "fa": "فهرست‌ها چه نشان می‌دهند" } },
-                      { "text": { "en": "The columns in the order the users see them.", "fa": "ستون‌ها به ترتیبی که کاربران می‌بینند." } }
+                      { "text": { "en": "The columns in the order the users see them, of each list and of each table inside a page.", "fa": "ستون‌ها به ترتیبی که کاربران می‌بینند، برای هر فهرست و هر جدول درون صفحه‌ها." } }
                     ]
                   },
                   {
@@ -1825,6 +1850,24 @@
                     "visible": "!isEmpty(params.key) && params.part == 'workflow'"
                   },
                   {
+                    "id": "statuses",
+                    "component": "card-list",
+                    "settings": { "layout": "row", "showHeader": true },
+                    "inputs": {
+                      "id": "studio-statuses",
+                      "label": { "en": "Order of the statuses", "fa": "ترتیب وضعیت‌ها" },
+                      "empty": { "en": "There is no status yet.", "fa": "هنوز وضعیتی نیست." },
+                      "moveUrl": "/a/designer-move-to"
+                    },
+                    "bindings": {
+                      "fill": {
+                        "source": "/d/designer-status-cards?f.ref=eq:core:model:{{params.key|url}}&f.flow=eq:{{params.flow|url}}&f.list=eq:statuses",
+                        "into": "items"
+                      }
+                    },
+                    "visible": "!isEmpty(params.key) && params.part == 'workflow' && isEmpty(params.step)"
+                  },
+                  {
                     "id": "rules-title",
                     "blocks": [
                       { "level": 2, "text": { "en": "What must be right before a record is saved", "fa": "پیش از ذخیره‌ی رکورد چه باید درست باشد" } },
@@ -1843,7 +1886,8 @@
                     "inputs": {
                       "id": "studio-rules",
                       "label": { "en": "Rules", "fa": "قاعده‌ها" },
-                      "empty": { "en": "No rule yet: only required fields and types are checked.", "fa": "هنوز قاعده‌ای نیست: فقط فیلدهای الزامی و نوع‌ها بررسی می‌شوند." }
+                      "empty": { "en": "No rule yet: only required fields and types are checked.", "fa": "هنوز قاعده‌ای نیست: فقط فیلدهای الزامی و نوع‌ها بررسی می‌شوند." },
+                      "moveUrl": "/a/designer-move-to"
                     },
                     "bindings": { "fill": { "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/rules/validation", "into": "items" } },
                     "visible": "!isEmpty(params.key) && params.part == 'rules'"
@@ -1866,7 +1910,8 @@
                     "inputs": {
                       "id": "studio-unique-rules",
                       "label": { "en": "What may not repeat", "fa": "آنچه نباید تکرار شود" },
-                      "empty": { "en": "Every value may repeat.", "fa": "هر مقداری می‌تواند تکرار شود." }
+                      "empty": { "en": "Every value may repeat.", "fa": "هر مقداری می‌تواند تکرار شود." },
+                      "moveUrl": "/a/designer-move-to"
                     },
                     "bindings": { "fill": { "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/rules/unique", "into": "items" } },
                     "visible": "!isEmpty(params.key) && params.part == 'rules'"
@@ -1918,6 +1963,18 @@
                       "empty": { "en": "The access of this model can be changed.", "fa": "دسترسی این مدل قابل تغییر است." }
                     },
                     "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/access", "into": "items" } },
+                    "visible": "!isEmpty(params.key) && params.part == 'rules'"
+                  },
+                  {
+                    "id": "rights-undo",
+                    "component": "action-button",
+                    "settings": { "tone": "neutral" },
+                    "inputs": {
+                      "action": "designer-undo",
+                      "label": { "en": "Undo the last change of the access", "fa": "واگرد آخرین تغییر دسترسی" },
+                      "icon": "bi-arrow-counterclockwise",
+                      "values": { "id": "core:module:{{params.module}}", "module": "{{params.module}}", "key": "{{params.key}}", "part": "rules" }
+                    },
                     "visible": "!isEmpty(params.key) && params.part == 'rules'"
                   },
                   { "use": "rights", "id": "model-rights", "visible": "!isEmpty(params.key) && params.part == 'rules'" },
@@ -1981,6 +2038,7 @@
                     "texts": { "empty": { "en": "Not used by another definition", "fa": "تعریف دیگری از آن استفاده نمی‌کند" } },
                     "visible": "!isEmpty(params.key) && params.part == 'advanced'"
                   },
+                  { "use": "product", "id": "model-product", "with": { "shown": "core:model:{{params.key" }, "visible": "!isEmpty(params.key) && params.part == 'advanced'" },
                   { "use": "fixed", "id": "model-fixed", "with": { "shown": "core:model:{{params.key" }, "visible": "!isEmpty(params.key) && params.part == 'advanced'" },
                   {
                     "id": "parts-title",
@@ -2038,12 +2096,14 @@
                       "stay": true,
                       "forms": [
                         "designer-publish",
+                        "designer-reset",
                         "designer-remove",
                         "designer-name",
                         "designer-model-field",
                         "designer-field-type",
                         "designer-field-type-values",
                         "designer-line",
+                        "designer-new-line",
                         "designer-part",
                         "designer-set-scalar",
                         "designer-set-text",
@@ -2065,12 +2125,14 @@
                         "studio-form-lines",
                         "studio-form-rest",
                         "studio-flow",
+                        "studio-statuses",
                         "studio-effects",
                         "studio-rules",
                         "studio-unique-rules",
                         "studio-rights",
                         "studio-name",
                         "studio-places",
+                        "studio-product",
                         "studio-settings",
                         "studio-menu-head",
                         "studio-menu-items",
@@ -2144,6 +2206,7 @@
               "permission": "Definitions.View",
               "provider": "definition-state",
               "problemsUrl": "/p/definition-studio?module={module}&part=advanced",
+              "productUrl": "/p/definition-studio?module={module}&part=advanced",
               "homeUrl": "/p/definition-studio"
             },
             "designer-model-state": {
@@ -2155,6 +2218,7 @@
               "permission": "Definitions.View",
               "provider": "definition-state",
               "problemsUrl": "/p/definition-studio?module={module}&key={module}.{model}&part=advanced",
+              "productUrl": "/p/definition-studio?module={module}&key={module}.{model}&part=advanced",
               "olderUrl": "/p/definition-editor?ref={ref}&pointer=%2F",
               "page": "core:model:{module}.{model}@stored",
               "homeUrl": "/p/definition-studio",
@@ -2179,6 +2243,16 @@
               "provider": "definition-cards",
               "url": "/f/designer-part?ref={ref}&pointer={pointer}&back=%2F",
               "icon": "bi-signpost"
+            },
+            "designer-product": {
+              "title": { "en": "Designer: what differs from the product", "fa": "طراح: آنچه با محصول فرق دارد" },
+              "description": {
+                "en": "The lines in which an own copy of a definition differs from the version the product ships, each to be taken over (f.ref=...@stored).",
+                "fa": "خط‌هایی که نسخه‌ی خودی یک تعریف با نسخه‌ی محصول فرق دارد؛ هرکدام را می‌توان گرفت (f.ref=...@stored)."
+              },
+              "permission": "Definitions.View",
+              "provider": "definition-product",
+              "buttons": [{ "label": { "en": "Take the product's", "fa": "گرفتن از محصول" }, "action": "designer-take-over", "icon": "bi-box-arrow-in-down" }]
             },
             "designer-read-only": {
               "title": { "en": "Designer: what cannot be changed", "fa": "طراح: آنچه تغییر نمی‌کند" },
@@ -2280,7 +2354,8 @@
                   "icon": "bi-plus-lg",
                   "values": { "reference": "{ref}", "pointer": "{lines}", "field": "{field}" }
                 }
-              ]
+              ],
+              "url": "/f/designer-new-line?ref={ref}&lines={lines}&field={field}&module={module}&model={model}&form={form}"
             },
             "designer-flows": {
               "title": { "en": "Designer: workflows of a model", "fa": "طراح: گردش‌کارهای یک مدل" },
@@ -2300,6 +2375,17 @@
               "action": "SlugOptions",
               "args": { "reference": "param:ref", "list": "literal:transitions", "culture": "context:culture" }
             },
+            "designer-status-cards": {
+              "title": { "en": "Designer: statuses of a workflow as cards", "fa": "طراح: وضعیت‌های گردش‌کار به‌صورت کارت" },
+              "description": {
+                "en": "The statuses of a workflow draft in their order (f.ref: the model, f.flow, f.list=statuses).",
+                "fa": "وضعیت‌های پیش‌نویس گردش‌کار به ترتیبشان (f.ref: مدل، f.flow، f.list=statuses)."
+              },
+              "permission": "Definitions.View",
+              "provider": "definition-cards",
+              "url": "/f/designer-workflow-status?ref={ref}&slug={slug}&formMode=edit",
+              "icon": "bi-circle"
+            },
             "designer-flow-diagram": {
               "title": { "en": "Designer: picture of a workflow", "fa": "طراح: تصویر یک گردش‌کار" },
               "description": {
@@ -2314,6 +2400,17 @@
               "joinUrl": "/f/designer-workflow-transition?ref={ref}&from={from}&to={to}",
               "firstUrl": "/f/designer-workflow-status?ref={ref}&initial=true",
               "missingUrl": "/f/designer-workflow-create?ref=core:model:{module}.{model}"
+            },
+            "designer-save-steps": {
+              "title": { "en": "Designer: steps of a form that could save a field", "fa": "طراح: گام‌های یک فرم که می‌توانند فیلدی را ذخیره کنند" },
+              "description": { "en": "The steps of a form as choices, in plain words (the form passes ref and lines).", "fa": "گام‌های یک فرم به‌عنوان گزینه، به زبان ساده (فرم ref و lines را می‌فرستد)." },
+              "kind": "provider",
+              "provider": "operation-options",
+              "service": "Designer",
+              "action": "SaveSteps",
+              "args": { "reference": "param:ref", "pointer": "param:lines", "culture": "context:culture" },
+              "value": "value",
+              "label": "label"
             },
             "designer-status-options": {
               "title": { "en": "Designer: statuses of a workflow", "fa": "طراح: وضعیت‌های یک گردش‌کار" },
@@ -2387,7 +2484,17 @@
               "handler": "operation.invoke",
               "service": "Designer",
               "action": "AddLine",
-              "args": { "reference": "field:reference", "pointer": "field:pointer", "field": "field:field", "actor": "context:userName" }
+              "args": { "reference": "field:reference", "pointer": "field:pointer", "field": "field:field", "step": "field:step", "actor": "context:userName" }
+            },
+            "designer-take-over": {
+              "title": { "en": "Take a line of the product over", "fa": "گرفتن یک خط از محصول" },
+              "description": { "en": "Put one line of the product's version into the draft of an own copy", "fa": "گذاشتن یک خط از نسخه‌ی محصول در پیش‌نویس نسخه‌ی خودی" },
+              "success": { "en": "The draft has the product's version of it now.", "fa": "پیش‌نویس اکنون نسخه‌ی محصول را از آن دارد." },
+              "redirect": "/p/definition-workbench",
+              "handler": "operation.invoke",
+              "service": "Designer",
+              "action": "TakeOver",
+              "args": { "rowId": "field:rowId", "actor": "context:userName" }
             },
             "designer-remove-line": {
               "title": { "en": "Hide a field of a list or form", "fa": "نشان ندادن فیلد در فهرست یا فرم" },

@@ -86,9 +86,10 @@ public sealed record DefinitionImportResult(int Created, int Updated, IReadOnlyL
 public sealed record DefinitionDiffEntry(string Pointer, string Change, string? Published, string? Shipped);
 
 /// <summary>What a product update did to a definition the customer changed: <see cref="UpstreamChanged"/> is true when the shipped version is newer than the
-/// one the customer's published version was made from.</summary>
+/// one the customer's published version was made from; <c>MadeFromVersion</c> is the shipped version their own changes were made on, also when a product
+/// update was merged into them since.</summary>
 public sealed record DefinitionUpstream(bool Customized, bool UpstreamChanged, int? ShippedVersion, int? BasedOnShippedVersion, int? PublishedVersion,
-    IReadOnlyList<DefinitionDiffEntry> Diff, bool Truncated);
+    IReadOnlyList<DefinitionDiffEntry> Diff, bool Truncated, int? MadeFromVersion = null);
 
 /// <summary>Write side (designers and integrations through the REST API).</summary>
 public interface IDefinitionService

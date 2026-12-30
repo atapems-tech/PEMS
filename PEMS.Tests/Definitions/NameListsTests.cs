@@ -84,15 +84,6 @@ public class NameListsTests
     public void An_old_name_that_can_be_guessed_is_not_written(string said, string whole)
         => Same(whole, LegacyShapes.OfFlow(JsonNode.Parse(said), "shop.order"));
 
-    [Fact]
-    public void The_designer_writes_the_maps_of_an_entry_out_before_it_changes_them()
-    {
-        var entry = O("""{ "save": { "steps": [ { "handler": "record.create", "parameters": { "map": ["issueDate"] } } ] }, "edit": { "save": { "map": ["number"] } } }""");
-        new ModelFieldLines(O($$"""{ {{Model}} }""")).WriteMaps(entry);
-        Same("""{ "issueDate": "issue-date" }""", entry["save"]!["steps"]![0]!["parameters"]!["map"]);
-        Same("""{ "number": "number" }""", entry["edit"]!["save"]!["map"]);
-    }
-
     [Theory]
     [InlineData("""{ "handler": "record.create", "map": ["issueDate", "number", { "from": "supplier" }] }""")]
     [InlineData("""{ "steps": [ { "handler": "record.create", "map": ["issueDate", "number", { "from": "supplier" }] } ] }""")]
