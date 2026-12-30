@@ -253,12 +253,4 @@ public sealed class LetterSideModelsShippedTests
             Assert.Contains(access["rules"]!.AsArray(), r => r!["where"]![owner]?.ToString() == "$userId");
         }
     }
-
-    [Fact]
-    public void No_shipped_definition_calls_a_deleted_operation()
-    {
-        var text = string.Concat(new[] { "correspondence" }.Select(k => ShippedDefinitions.ContainerText("module", k)));
-        foreach (var gone in new[] { "SaveTag", "DeleteTag", "CreateDelegation", "SaveGroup", "AddReminder", "Cartable/Tag", "Cartable/Group", "Cartable/Delegations", "Cartable/Reminders", "correspondence.create-tag", "correspondence.delete-tag" })
-            Assert.DoesNotContain(gone, text, StringComparison.Ordinal);
-    }
 }

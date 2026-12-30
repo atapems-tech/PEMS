@@ -323,7 +323,7 @@ def shape_files(short, what: str, about: str) -> int:
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
-    base, docs, long, before, after = cv.ROOT / cv.DEFS, rd.files(), [], 0, 0
+    docs, long, before, after = rd.files(), [], 0, 0
     of = modules(docs)
     for path, doc in sorted(docs.items()):
         if a.modules and of[path] not in a.modules:
@@ -334,7 +334,7 @@ def shape_files(short, what: str, about: str) -> int:
         if new != doc:
             long.append(path)
             if a.write:
-                (base / path).write_text(rd.as_before((base / path).read_text(encoding="utf-8-sig"), new), encoding="utf-8", newline="\n")
+                rd.write(new)
     print(f"{len(long)} containers with {what} that can be shorter: {before} -> {after} values", *(f"NOT SHORT {p}" for p in long if a.check), sep="\n")
     return 1 if a.check and long else 0
 
@@ -345,13 +345,13 @@ def main() -> int:
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
-    base, docs = cv.ROOT / cv.DEFS, rd.load()
+    docs, as_written = rd.load(), rd.files()
     of, used = modules(docs), rd.users(docs)
     done = set(json.loads(DONE.read_text(encoding="utf-8"))) if DONE.exists() else set()
     chosen, before, after, wrong = done if a.check else set(a.modules), 0, 0, []
     for path in sorted(p for p, m in of.items() if m in chosen and p in docs):
-        text = (base / path).read_text(encoding="utf-8-sig")
-        stands = json.loads(text)
+        stands = as_written[path]
+        text = rd.written(stands) + "\n"
         if shared_pieces.uses_pieces(stands["payload"]):
             continue   # written from the whole container it would lose the names of its pieces
         new = rd.written(shapes(kept_in_pages(shorten(shared_pieces.without_given(stands, docs[path]), used), stands))) + "\n"
@@ -361,7 +361,7 @@ def main() -> int:
         if new != text and a.check:
             wrong.append(path)
         elif new != text:
-            (base / path).write_text(new, encoding="utf-8", newline="\n")
+            rd.write(json.loads(new))
     if not a.check:
         DONE.write_text(json.dumps(sorted(done | chosen), indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"{len([p for p, m in of.items() if m in chosen])} containers of {len(chosen)} modules: {before} -> {after} lines",

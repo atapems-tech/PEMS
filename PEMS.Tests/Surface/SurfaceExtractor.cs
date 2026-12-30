@@ -36,7 +36,7 @@ namespace PEMS.Tests.Surface;
 /// and every address of the group that a resolved page, form or action names (followed until no new one is found). A derived
 /// candidate that resolves to nothing is left out; a named one that resolves to nothing is kept with <c>found: false</c> (a broken link).
 /// </summary>
-internal sealed class SurfaceExtractor(SurfaceWorld world)
+internal sealed partial class SurfaceExtractor(SurfaceWorld world)
 {
     public const string Nothing = "(nothing)";
     public const string PlatformPrefix = "platform/";
@@ -50,6 +50,7 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
     private readonly DefinitionPipeline _open = world.Pipeline(open: true);
     private readonly DefinitionPipeline _pipeline = world.Pipeline();
     private readonly PageRenderer _openRenderer = world.Renderer(open: true);
+    private readonly PageRenderer _choicesRenderer = world.Renderer(open: true, choices: true);
     private readonly PageRenderer _renderer = world.Renderer();
     private readonly ActionExecutor _actions = world.Actions();
     private readonly DataSourceExecutor _data = world.Data();
@@ -84,6 +85,53 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         entries.Add((trace, value));
         return value;
     }
+
+    private readonly Dictionary<string, List<(IReadOnlyList<SurfaceWorld.Asked> Asked, bool Read, bool Named, bool May)>> _may = new(StringComparer.Ordinal);
+    private HashSet<string>? _words;
+    private PEMS.Persistence.Definitions.RoleRights? _rights;
+
+    /// <summary>
+    /// Whether these roles may, run once per set of access answers. A run that also compared the roles itself is shared only between roles that nothing names: no definition (outside the grants
+    /// of the permission sets, which the access answers) and no handler, provider or table, so each such comparison says no for both.
+    /// </summary>
+    private async Task<bool> MayOnceAsync(string address, IReadOnlyCollection<string> roles, Func<IReadOnlyCollection<string>, Task<bool>> run, CancellationToken ct)
+    {
+        _words ??= await NamedWordsAsync(ct);
+        var named = roles.Count == 0 || roles.Any(r => _words.Contains(r) || !Word().IsMatch(r));
+        if (!_may.TryGetValue(address, out var entries)) _may[address] = entries = [];
+        foreach (var e in entries)
+            if ((!e.Read || !e.Named && !named) && await world.SameAnswersAsync(e.Asked, roles)) return e.May;
+        var trace = new List<SurfaceWorld.Asked>();
+        var asked = new SurfaceWorld.AskedRoles(roles);
+        bool may;
+        using (SurfaceWorld.Tracing(trace)) may = await run(asked);
+        entries.Add((trace, asked.Read, named, may));
+        return may;
+    }
+
+    [GeneratedRegex(@"^[\w.-]+$")]
+    private static partial Regex Word();
+
+    [GeneratedRegex(@"[\w.-]+")]
+    private static partial Regex Words();
+
+    /// <summary>Every word of the definitions outside the permission sets, and every role the code names.</summary>
+    private async Task<HashSet<string>> NamedWordsAsync(CancellationToken ct)
+    {
+        var words = new HashSet<string>(RolesOfTheCode(), StringComparer.OrdinalIgnoreCase);
+        foreach (var kind in SurfaceWorld.ShippedDefinitions().Select(d => d.Kind).Distinct().Where(k => k != "permission-set"))
+            foreach (var d in await world.Store.ListPublishedAsync(kind, SurfaceWorld.AppKey, ct))
+                foreach (Match m in Words().Matches(d.PayloadJson)) words.Add(m.Value.Trim('.', '-'));
+        return words;
+    }
+
+    /// <summary>The roles the handlers, the providers and the tables ask for.</summary>
+    private IEnumerable<string> RolesOfTheCode()
+        => new[] { PEMS.Persistence.Identity.SystemRoles.SystemAdmin }
+            .Concat(world.Handlers.Values.SelectMany(h => h.AllowedRoles ?? []))
+            .Concat(world.GridProviders.SelectMany(p => p.AllowedRoles ?? []))
+            .Concat(world.OptionsProviders.SelectMany(p => p.AllowedRoles ?? []))
+            .Concat(world.Entities.Names.Select(world.Entities.Get).OfType<EntityRegistration>().SelectMany(e => e.WriteRoles ?? []));
 
     // ------------------------------------------------------------------ groups
 
@@ -252,12 +300,16 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
             ["permission"] = Str(payload["permission"]), ["layout"] = Str(payload["layout"]), ["template"] = Str(payload["template"]), ["route"] = Str(payload["route"]),
         };
         var observer = new Observer();
-        var rendered = await _openRenderer.RenderAsync(result.Resolved, Request("page", key, []), CultureInfo.GetCultureInfo(SurfaceWorld.Culture), observer, ct);
+        var culture = CultureInfo.GetCultureInfo(SurfaceWorld.Culture);
+        var problems = (await _openRenderer.RenderAsync(result.Resolved, Request("page", key, []), culture, observer, ct)).Problems;
+        if (problems.Count > 0)   // the parts keep the names of the choices; what is wrong is told with their texts read, as the product shows the page
+            problems = (await _choicesRenderer.RenderAsync(new ResolvedDefinition(result.Resolved.Source, JsonNode.Parse(ParameterSettings.CheckedLists(payload.ToJsonString()))!),
+                Request("page", key, []), culture, null, ct)).Problems;
         var parts = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
         foreach (var (id, component, instance, _, _) in observer.Parts) parts[Unique(parts, id)] = Part(component, instance);
         entry["parts"] = Obj(parts);
         entry["partOrder"] = new JsonArray(observer.Parts.Select(p => (JsonNode?)p.Id).Distinct().ToArray());
-        if (rendered.Problems.Count > 0) entry["problems"] = Obj(rendered.Problems.Distinct().Order(StringComparer.Ordinal).Select(p => (p, (JsonNode?)true)));
+        if (problems.Count > 0) entry["problems"] = Obj(problems.Distinct().Order(StringComparer.Ordinal).Select(p => (p, (JsonNode?)true)));
         return entry;
     }
 
@@ -274,7 +326,15 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
     /// </summary>
     internal static JsonNode? Whole<T>(JsonObject item)
     {
-        try { return item.Deserialize<T>(PemsJson.Options) is { } typed ? JsonSerializer.SerializeToNode(typed, Described) : item.DeepClone(); }
+        var named = Str(item["labels"]);   // the choices of a field by name: their titles are read when the page is shown
+        try
+        {
+            var plain = named is null ? item : new JsonObject(item.Where(p => p.Key != "labels").Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
+            if (plain.Deserialize<T>(PemsJson.Options) is not { } typed) return item.DeepClone();
+            var whole = JsonSerializer.SerializeToNode(typed, Described);
+            if (named is not null) whole!["labels"] = named;
+            return whole;
+        }
         catch (Exception ex) when (ex is JsonException or NotSupportedException or InvalidOperationException or ArgumentException) { return item.DeepClone(); }
     }
 
@@ -527,11 +587,8 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         }
         foreach (var d in await world.Store.ListPublishedAsync(SlugKinds.Flow, SurfaceWorld.AppKey, ct))
             foreach (var t in ModelFlow.Parse(d.Key, d.PayloadJson)?.Transitions ?? []) AddAll(t.Roles);
-        foreach (var h in world.Handlers.Values) AddAll(h.AllowedRoles);
-        foreach (var p in world.GridProviders) AddAll(p.AllowedRoles);
-        foreach (var p in world.OptionsProviders) AddAll(p.AllowedRoles);
+        AddAll(RolesOfTheCode());
         foreach (var t in await world.Services.GetRequiredService<RecordModelRegistry>().ModelsAsync(ct)) { AddAll(t.ReadRoles); AddAll(t.WriteRoles); }
-        foreach (var e in world.Entities.Names.Select(world.Entities.Get).OfType<EntityRegistration>()) AddAll(e.WriteRoles);
         AddAll(world.Db.DefinitionGrants.Select(g => g.RoleName).ToList());
         return roles;
     }
@@ -542,7 +599,10 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         var registry = world.Services.GetRequiredService<RecordModelRegistry>();
         var flowTypes = new List<(string Key, ModelFlow Flow, RecordModel? Type)>();
         foreach (var (key, flow) in flows) flowTypes.Add((key, flow, await registry.GetAsync(flow.ModelKey, ct)));
-        foreach (var role in await KnownRolesAsync(ct))
+        var known = await KnownRolesAsync(ct);
+        _rights ??= await PEMS.Persistence.Definitions.RoleRights.ReadAsync(world.Db, known.Where(r => r != Nothing).ToList(), ct);
+        using var read = _rights.Use();   // the rights of every role read once, as the side menu of the product does
+        foreach (var role in known)
         {
             IReadOnlyCollection<string> roles = role == Nothing ? [] : [role];
             var may = new SortedDictionary<string, bool>(StringComparer.Ordinal);
@@ -593,12 +653,12 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
                 return await ByAnswersAsync("may " + address, roles, async () => (await _pipeline.RunAsync(Request("form", address[3..].Split('/', 2)[0], roles, parameters), ct)).Ok);
             }
             case "action":
-                return await _actions.AccessAsync(key, new ActionInvocation(new Dictionary<string, string?>(StringComparer.Ordinal) { ["id"] = "1" }, SurfaceWorld.Culture, roles, SurfaceWorld.Probe),
-                    SurfaceWorld.AppKey, ct) == ActionAccess.Allowed;
+                return await MayOnceAsync(address, roles, async asked => await _actions.AccessAsync(key, new ActionInvocation(new Dictionary<string, string?>(StringComparer.Ordinal) { ["id"] = "1" },
+                    SurfaceWorld.Culture, asked, SurfaceWorld.Probe), SurfaceWorld.AppKey, ct) == ActionAccess.Allowed, ct);
             case "data-source" when Str(entry["serves"]) == "grid":
-                return await _data.AccessAsync(key, SurfaceWorld.Culture, roles, SurfaceWorld.Probe, SurfaceWorld.AppKey, ct) == DataStatus.Ok;
+                return await MayOnceAsync(address, roles, async asked => await _data.AccessAsync(key, SurfaceWorld.Culture, asked, SurfaceWorld.Probe, SurfaceWorld.AppKey, ct) == DataStatus.Ok, ct);
             case "data-source":
-                return await _options.AccessAsync(key, Request("form", "surface-probe", roles), ct) == OptionsAccess.Allowed;
+                return await MayOnceAsync(address, roles, async asked => await _options.AccessAsync(key, Request("form", "surface-probe", asked), ct) == OptionsAccess.Allowed, ct);
             default:
                 return false;
         }

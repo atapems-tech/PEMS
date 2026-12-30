@@ -242,13 +242,16 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         options["items"] = List(rows.Select(row =>
         {
             int? Whole(string field) => int.TryParse(Cell(row, Text(nav, field)), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n : null;
+            bool Yes(string field) => Cell(row, Text(nav, field)).Equals("true", StringComparison.OrdinalIgnoreCase);
             var item = new JsonObject { ["label"] = Both(Cell(row, Text(nav, "labelField"))), ["href"] = Filled(Text(nav, "href")!, row) };
             if (Whole("countField") is { } count) item["count"] = count;
             if (Text(nav, "keyField") is { } keyField) item["key"] = Cell(row, keyField);
             Set(item, "dotColor", Cell(row, Text(nav, "dotField")));
             if (Whole("depthField") is { } depth and > 0) item["depth"] = depth;
-            if (Text(nav, "flagIcon") is { } icon && Cell(row, Text(nav, "flagField")).Equals("true", StringComparison.OrdinalIgnoreCase))
-                item["flagIcon"] = icon;
+            if (Yes("activeField")) item["active"] = true;
+            Set(item, "icon", Cell(row, Text(nav, "iconField")));
+            if (Text(nav, "flagIcon") is { } icon && Yes("flagField"))
+                (item["flagIcon"], item["flagLabel"]) = (icon, nav["flagLabel"]?.DeepClone());
             return item;
         }));
         return true;

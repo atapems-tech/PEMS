@@ -10,7 +10,7 @@
   },
   "payload": {
     "model": { "module": "reliability", "slug": "finding", "titleField": "description" },
-    "storage": { "adopt": { "table": { "name": "Findings", "key": "FindingId" }, "write": true, "system": { "use": "reliability.system-columns" } } },
+    "storage": { "adopt": { "table": { "name": "Findings", "key": "FindingId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] } },
     "fields": [
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "required": true },
       { "slug": "condition-reading", "type": "lookup", "title": { "en": "Condition reading", "fa": "قرائت" }, "target": "reliability.condition-reading" },
@@ -27,7 +27,7 @@
         "multiline": true,
         "default": "Open",
         "choices": [
-          { "slug": "open", "value": "Open", "title": { "fa": "باز", "en": "Open" } },
+          { "slug": "open", "value": "Open" },
           { "slug": "linked", "value": "Linked", "title": { "fa": "متصل", "en": "Linked" } },
           { "slug": "closed", "value": "Closed", "title": { "fa": "بسته", "en": "Closed" } }
         ]
@@ -52,7 +52,7 @@
           { "key": "condition", "width": 115, "type": "badge" },
           { "key": "description", "width": 300 },
           { "key": "recommendedAction", "width": 240 },
-          { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 115, "type": "badge" },
+          { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 115, "type": "badge", "tones": { "Open": "warning", "Linked": "info", "Closed": "success" } },
           { "key": "failureMode", "width": 150 },
           { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
           { "key": "source", "width": 115 },

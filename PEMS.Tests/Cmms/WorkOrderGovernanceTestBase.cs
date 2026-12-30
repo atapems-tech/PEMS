@@ -259,6 +259,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
             {
                 var scopes = sp.GetRequiredService<IServiceScopeFactory>();
                 return [new PEMS.Web.Definitions.ValuesComputeStep(null, scopes), new PEMS.Web.Definitions.PersonReadStep(scopes),
+                    new PEMS.Web.Definitions.AccessCheckAction(scopes), new PEMS.Web.Definitions.AccessRecordAction(scopes),
                     .. PEMS.Tests.TestSupport.InMemoryRecordSteps.All(scopes)];
             })
             .BuildServiceProvider();

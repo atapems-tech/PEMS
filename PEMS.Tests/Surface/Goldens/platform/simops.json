@@ -175,7 +175,7 @@
       "stepUp": true,
       "success": {
         "en": "The conflict was confirmed.",
-        "fa": "تعارض تایید شد."
+        "fa": "تعارض تأیید شد."
       }
     },
     "/a/simops-create": {

@@ -11,7 +11,7 @@
         "entity": "LetterRecipient",
         "table": { "name": "LetterRecipients", "key": "LetterRecipientId" },
         "columns": { "type": "RecipientType" },
-        "system": { "use": "correspondence.system-columns" },
+        "system": ["created-at"],
         "write": true
       }
     },
@@ -31,7 +31,7 @@
       { "slug": "employee", "type": "lookup", "use": "tasks.person" },
       { "slug": "department", "type": "lookup", "target": "organization.department", "targetLabel": "name", "labelWith": "model" },
       { "slug": "external-name", "title": { "fa": "نام بیرونی", "en": "External name" }, "maxLength": 200 },
-      { "slug": "is-read", "type": "bool", "title": { "fa": "خوانده‌شده", "en": "Read" } },
+      { "slug": "is-read", "type": "bool", "title": { "fa": "خوانده‌شده", "en": "Read" }, "default": false },
       { "slug": "read-date", "type": "datetime", "title": { "fa": "تاریخ خواندن", "en": "Read on" } }
     ],
     "access": {

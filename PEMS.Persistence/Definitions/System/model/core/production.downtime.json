@@ -16,7 +16,7 @@
         "table": { "name": "ProductionDowntimeEvents", "key": "ProductionDowntimeEventId" },
         "columns": { "run": "ProductionRunId", "work-center": "ProductionWorkCenterId", "cause": "CauseCategory" },
         "write": true,
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-at", "created-by", "updated-by"]
       }
     },
     "fields": [
@@ -32,17 +32,26 @@
       },
       { "slug": "start-time", "type": "datetime", "title": { "fa": "شروع", "en": "Start" }, "required": true },
       { "slug": "end-time", "type": "datetime", "title": { "fa": "پایان", "en": "End" } },
-      { "slug": "cause", "title": { "fa": "علت", "en": "Cause" }, "maxLength": 30, "required": true },
+      {
+        "slug": "cause",
+        "title": { "fa": "علت", "en": "Cause" },
+        "maxLength": 30,
+        "required": true,
+        "newValues": false,
+        "choices": [
+          { "slug": "equipment", "value": "Equipment", "title": { "fa": "تجهیز", "en": "Equipment" } },
+          { "slug": "process", "value": "Process", "title": { "fa": "فرایند", "en": "Process" } },
+          { "slug": "material", "value": "Material", "title": { "fa": "مواد", "en": "Material" } },
+          { "slug": "utility", "value": "Utility", "title": { "fa": "سرویس جانبی", "en": "Utility" } },
+          { "slug": "planned", "value": "Planned" },
+          { "slug": "other", "value": "Other" }
+        ]
+      },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 1000, "multiline": true },
       { "slug": "source-work-request", "type": "lookup", "title": { "fa": "درخواست کار", "en": "Work request" }, "target": "work.work-request" }
     ],
     "rules": {
       "validation": [
-        {
-          "when": "values.cause != 'Equipment' and values.cause != 'Process' and values.cause != 'Material' and values.cause != 'Utility' and values.cause != 'Planned' and values.cause != 'Other'",
-          "field": "cause",
-          "message": { "fa": "دسته‌بندی علت توقف نامعتبر است.", "en": "The cause of the stop is not valid." }
-        },
         {
           "when": "not isEmpty(values['end-time']) and values['end-time'] <= values['start-time']",
           "field": "end-time",

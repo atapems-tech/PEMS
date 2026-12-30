@@ -107,24 +107,24 @@ public sealed class DefinitionSectionsTests : IDisposable
 
     [Fact]
     public void A_flow_of_its_own_on_a_model_names_the_model()
-        => Same("""{ "slug": "approval", "of": "shop.order", "statuses": [ { "slug": "draft", "initial": true } ] }""", DefinitionSections.Head("flow", "shop.approval",
-            O("""{ "flow": { "slug": "approval", "of": "shop.order" }, "statuses": [ { "slug": "draft", "initial": true } ] }"""))!.PayloadJson);
+        => Same("""{ "slug": "approval", "of": "shop.order", "statuses": [ { "slug": "sketch", "initial": true } ] }""", DefinitionSections.Head("flow", "shop.approval",
+            O("""{ "flow": { "slug": "approval", "of": "shop.order" }, "statuses": [ { "slug": "sketch", "initial": true } ] }"""))!.PayloadJson);
 
     [Fact]
     public void A_model_flow_answers_under_its_key_with_its_statuses_and_legacy()
     {
         var payload = O("""
             { "flow": { "slug": "assessment", "model": "assessment" },
-              "statuses": [ { "slug": "draft", "initial": true } ], "transitions": [ { "slug": "send", "from": [ "draft" ], "to": "draft" } ],
-              "legacy": { "workflow": "maturity-assessment", "stages": { "a": "draft" } } }
+              "statuses": [ { "slug": "sketch", "initial": true } ], "transitions": [ { "slug": "send", "from": [ "sketch" ], "to": "sketch" } ],
+              "legacy": { "workflow": "maturity-assessment", "stages": { "a": "sketch" } } }
             """);
 
         var own = DefinitionSections.Head("flow", "maturity.assessment", payload);
 
         Assert.Equal(("flow", "maturity.assessment"), (own!.Kind, own.Key));
         Same("""
-            { "slug": "assessment", "model": "assessment", "statuses": [ { "slug": "draft", "initial": true } ], "transitions": [ { "slug": "send", "from": [ "draft" ], "to": "draft" } ],
-              "legacy": { "workflow": "maturity-assessment", "stages": { "a": "draft" }, "recordType": "maturity-assessment" } }
+            { "slug": "assessment", "model": "assessment", "statuses": [ { "slug": "sketch", "initial": true } ], "transitions": [ { "slug": "send", "from": [ "sketch" ], "to": "sketch" } ],
+              "legacy": { "workflow": "maturity-assessment", "stages": { "a": "sketch" }, "recordType": "maturity-assessment" } }
             """, own.PayloadJson);
     }
 
@@ -217,7 +217,7 @@ public sealed class DefinitionSectionsTests : IDisposable
 
     [Theory]
     [InlineData("model", "m.x", "{ \"fields\": [ { \"slug\": \"a\", \"type\": \"text\" } ], \"singleton\": true, \"reminders\": [ { \"field\": \"a\", \"days\": 3 } ], \"search\": { \"fields\": [ \"a\" ] } }")]
-    [InlineData("flow", "m.x", "{ \"slug\": \"x\", \"model\": \"x\", \"statuses\": [ { \"slug\": \"open\", \"initial\": true } ], \"transitions\": [], \"timers\": [ { \"where\": { \"a\": \"x\" }, \"age\": { \"setting\": \"S\", \"unit\": \"days\" }, \"transition\": \"t\" } ] }")]
+    [InlineData("flow", "m.x", "{ \"slug\": \"x\", \"model\": \"x\", \"statuses\": [ { \"slug\": \"fresh\", \"initial\": true } ], \"transitions\": [], \"timers\": [ { \"where\": { \"a\": \"x\" }, \"age\": { \"setting\": \"S\", \"unit\": \"days\" }, \"transition\": \"t\" } ] }")]
     public void The_new_rows_come_back_from_their_sections_and_an_edit_goes_back_in(string head, string key, string document)
     {
         var (kind, sectioned) = (head, Made(head, key, O(document)));
@@ -273,11 +273,9 @@ public sealed class DefinitionSectionsTests : IDisposable
         var count = 0;
         foreach (var kind in DefinitionSections.ContainerKinds)
         {
-            var dir = Path.Combine(ShippedDefinitions.Folder, kind);
-            if (!Directory.Exists(dir)) continue;
-            foreach (var file in Directory.EnumerateFiles(dir, "*.json", SearchOption.AllDirectories))
+            foreach (var file in ShippedDefinitions.Keys(kind))
             {
-                var payload = (JsonObject)JsonNode.Parse(File.ReadAllText(file))!["payload"]!;
+                var payload = (JsonObject)JsonNode.Parse(ShippedDefinitions.ContainerText(kind, file))!["payload"]!;
                 var places = DefinitionSections.Unread(kind, payload);
                 Assert.True(places.Count == 0, file + ": " + string.Join(", ", places.Select(p => p.Pointer)));
                 count++;

@@ -165,6 +165,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "tasks.meeting.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

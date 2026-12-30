@@ -15,7 +15,7 @@
         "entity": "WorkflowActorResponsibilityPosition",
         "table": { "name": "WorkflowActorResponsibilityPositions", "key": "WorkflowActorResponsibilityPositionId" },
         "columns": { "responsibility": "WorkflowActorResponsibilityId" },
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+        "system": []
       }
     },
     "fields": [

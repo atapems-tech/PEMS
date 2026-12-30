@@ -53,6 +53,24 @@ public sealed class ModelFlowCloneTests
         Assert.Equal(("Grow exports", 5), ((string?)copy["title"], (int?)copy["owner"]));
     }
 
+    [Theory]
+    [InlineData("T-1", 1, "T-1-R1")]
+    [InlineData("T-1-R1", 2, "T-1-R2")]
+    [InlineData("T-1-R48201733", 1, "T-1-R48201733-R1")]   // a number of before, taken from the clock, stays whole
+    [InlineData(null, 1, "")]
+    public void A_counted_field_goes_on_with_the_next_number(string? number, int count, string next)
+        => Assert.Equal(next, RecordNumbers.Counted(number, "-R", count));
+
+    [Fact]
+    public void counted_names_a_text_field_with_its_ending()
+    {
+        var workflow = Workflow.Replace("\"link\": \"previous-version\"", "\"link\": \"previous-version\", \"counted\": { \"title\": \"-R\" }");
+        Assert.Equal([("title", "-R")], ModelFlow.Parse("plan.strategy", workflow)!.Transitions.Single().Effects.Single().Counted);
+        Assert.Empty(SlugWorkflowShape.Validate(JsonNode.Parse(workflow)!.AsObject()));
+        Assert.Equal("/transitions/0/effects/0/counted",
+            Assert.Single(SlugWorkflowShape.Validate(JsonNode.Parse(workflow.Replace("\"-R\"", "1"))!.AsObject())).Pointer);
+    }
+
     [Fact]
     public void set_is_worked_out_over_the_source()
     {

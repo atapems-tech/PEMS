@@ -33,5 +33,4 @@
 @code {
     [Parameter, EditorRequired] public StatusPanelOptions Options { get; set; } = default!;
 
-    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 }

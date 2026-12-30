@@ -202,6 +202,8 @@ public sealed class ModelFieldLines
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var lookup in (asked["lookups"] as JsonArray ?? []).OfType<JsonObject>())
             if (Word(lookup["name"]) is { } name && Word(lookup["field"]) is { } field) names[name] = field;
+        foreach (var (name, path) in asked["lookups"] as JsonObject ?? new JsonObject())   // the short form: "discipline.name"
+            if (Word(path) is { } way) names[name] = way.Split('.')[0];
         foreach (var (name, field) in asked["as"] as JsonObject ?? new JsonObject())
             if (Word(field) is { } of) names[name] = of;
         return names;
@@ -249,6 +251,9 @@ public sealed class ModelFieldLines
     public JsonObject Labelled(string? name, IReadOnlyDictionary<string, string> names)
         => new() { ["key"] = name, ["label"] = Shown(name, names).Title ?? TextOf(name) };
 
+    /// <summary>What heads a column of a list that writes no title of its own.</summary>
+    public JsonNode? ColumnTitle(string name, JsonObject? rows) => ListColumn(name, NamesOf(rows ?? []), null)["header"] ?? StandardTexts.Of(name);
+
     public JsonObject Filter(string? name) => new() { ["name"] = name, ["label"] = TextOf(name) };
 
     /// <summary>A column of a list; the grid heads a system column and one with a standard text itself.</summary>
@@ -256,13 +261,20 @@ public sealed class ModelFieldLines
     {
         var (title, type, _) = Shown(name, names);
         return new() { ["key"] = name, ["header"] = name is not null && SystemColumns.ContainsKey(name) ? null
-            : title ?? (StandardTexts.Of(name) is null ? TextOf(name) : null), ["type"] = type, ["width"] = width?.DeepClone() };
+            : title ?? (StandardTexts.Of(name) is null ? TextOf(name) : null), ["type"] = type, ["width"] = width?.DeepClone(),
+            ["labels"] = ChoicesOf(name) };
     }
+
+    /// <summary>The titles a page shows for the values of a choice or a status, by the name of the field; null for any other name.</summary>
+    public string? ChoicesOf(string? name)
+        => name is not null && _record.Length > 0 && (_fields.ContainsKey(name) ? name : SlugOf(name, _record)) is var slug
+            && _fields.GetValueOrDefault(slug) is { } field && (field["choices"] is JsonArray || Word(field["type"]) == "status") ? $"{_record}.{slug}" : null;
 
     public JsonObject DetailField(string? name, IReadOnlyDictionary<string, string> names)
     {
         var (title, type, wide) = Shown(name, names);
-        return new() { ["key"] = name, ["label"] = title ?? TextOf(name), ["type"] = type, ["wide"] = wide ? true : null };
+        return new() { ["key"] = name, ["label"] = title ?? TextOf(name), ["type"] = type, ["wide"] = wide ? true : null,
+            ["labels"] = ChoicesOf(name) };
     }
 
     public JsonObject ExportColumn(string? name, IReadOnlyDictionary<string, string> names)
@@ -284,6 +296,7 @@ public sealed class ModelFieldLines
             MaxLength = f["maxLength"], Min = f["min"], Max = f["max"],
         }.Line(ofModel);
         if (Word(line["kind"]) == FieldInput.Long) line["span"] = 2;
+        if (Word(f["numberingScheme"]?["type"]) is { } scheme) line["numberedBy"] = scheme;
         return line;
     }
 

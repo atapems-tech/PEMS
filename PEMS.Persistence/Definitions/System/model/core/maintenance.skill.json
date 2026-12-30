@@ -7,24 +7,14 @@
   "description": { "en": "The skills employees have and jobs ask for, on the Skills table.", "fa": "مهارت‌هایی که کارکنان دارند و کارها لازم دارند، روی جدول Skills." },
   "payload": {
     "model": { "module": "maintenance", "slug": "skill", "titleField": "name" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "Skills", "key": "SkillId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
-    },
-    "fields": [
-      { "slug": "name", "maxLength": 150, "required": true },
-      { "slug": "discipline", "type": "lookup", "target": "organization.discipline" },
-      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
-    ],
+    "storage": { "adopt": { "table": { "name": "Skills", "key": "SkillId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] } },
+    "fields": { "use": "maintenance.fields-of-a-proof" },
     "rules": { "unique": [{ "fields": ["name"], "message": { "en": "A skill with this name already exists.", "fa": "مهارتی با همین نام از قبل وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
+      "gates": { "use": "maintenance.master-data-gates" },
       "grants": [
         { "permission": "JobPlan.View", "fields": ["name", "is-active"] },
         { "permission": "WorkOrder.View", "fields": ["name", "is-active"] },

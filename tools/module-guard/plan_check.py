@@ -159,13 +159,13 @@ def module_report(root: Path, key: str, patterns: dict) -> list[str]:
     out = [f"module {key}: {len(ops)} C# operations and {len(names)} named functions/queries in {HOME}/{pascal(key)} "
            f"({len(files)} files, {lines} lines). Each becomes a part of a definition; then delete it and its caller."]
     models = sorted(p.name for p in (root / DEFS / "model").glob(f"*/{key}.*.json"))
-    flows = sorted(p.name for p in (root / DEFS / "flow").glob(f"*/{key}.*.json"))
+    flows = [m for m in models for p in (root / DEFS / "model").glob(f"*/{m}") if '"workflows"' in p.read_text(encoding="utf-8")]
     if models:
-        out.append(f"definitions: {len(models)} model(s) ({', '.join(models[:6])}{' ...' if len(models) > 6 else ''}), {len(flows)} flow(s). "
+        out.append(f"definitions: {len(models)} model(s) ({', '.join(models[:6])}{' ...' if len(models) > 6 else ''}), {len(flows)} with a workflow. "
                    "Put each piece below into them.")
     else:
         out.append(f"no model definition yet: the first step is the model ({DEFS}/model/core/{key}.<entity>.json: fields, list, form, "
-                   "actions, rules; guideline 14 section 2), then its flow (flow/core/<same key>.json, section 3). Every piece below goes there.")
+                   "actions, rules; guideline 14 section 2), then its workflow (section workflows of the same file, section 3). Every piece below goes there.")
     other = other_code(root, key)
     if other:
         total = sum(n for _, n in other)

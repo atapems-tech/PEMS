@@ -23,7 +23,7 @@
           "approval": "ApprovalStatus"
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at", "is-active"]
       }
     },
     "fields": [
@@ -41,7 +41,7 @@
         "default": "Not Sent",
         "choices": [
           { "slug": "not-sent", "value": "Not Sent", "title": { "en": "Not sent", "fa": "ارسال‌نشده" } },
-          { "slug": "sent", "value": "Sent", "title": { "en": "Sent", "fa": "ارسال‌شده" } },
+          { "slug": "sent", "value": "Sent" },
           { "slug": "received", "value": "Received", "title": { "en": "Received", "fa": "دریافت‌شده" } },
           { "slug": "under-evaluation", "value": "Under Evaluation", "title": { "en": "Under evaluation", "fa": "در حال ارزیابی" } },
           { "slug": "evaluated", "value": "Evaluated", "title": { "en": "Evaluated", "fa": "ارزیابی‌شده" } }
@@ -53,7 +53,7 @@
         "maxLength": 50,
         "default": "Pending",
         "choices": [
-          { "slug": "pending", "value": "Pending", "title": { "en": "Pending", "fa": "در انتظار" } },
+          { "slug": "pending", "value": "Pending" },
           { "slug": "passed", "value": "Passed", "title": { "en": "Passed", "fa": "تأیید فنی" } },
           { "slug": "failed", "value": "Failed", "title": { "en": "Failed", "fa": "رد فنی" } }
         ]
@@ -64,7 +64,7 @@
         "maxLength": 50,
         "default": "Pending",
         "choices": [
-          { "slug": "pending", "value": "Pending", "title": { "en": "Pending", "fa": "در انتظار" } },
+          { "slug": "pending", "value": "Pending" },
           { "slug": "passed", "value": "Passed", "title": { "en": "Passed", "fa": "تأیید بازرگانی" } },
           { "slug": "failed", "value": "Failed", "title": { "en": "Failed", "fa": "رد بازرگانی" } }
         ]
@@ -74,11 +74,7 @@
         "title": { "en": "Approval", "fa": "تأیید" },
         "maxLength": 50,
         "default": "Pending",
-        "choices": [
-          { "slug": "pending", "value": "Pending", "title": { "en": "Pending", "fa": "در انتظار" } },
-          { "slug": "approved", "value": "Approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "en": "Rejected", "fa": "ردشده" } }
-        ]
+        "choices": [{ "slug": "pending", "value": "Pending" }, { "slug": "approved", "value": "Approved" }, { "slug": "rejected", "value": "Rejected" }]
       },
       { "slug": "notes", "maxLength": 500 }
     ],
@@ -205,9 +201,9 @@
         },
         "record": ["mrId", "mrqId"],
         "fields": [
-          { "field": "technical", "required": true, "maxLength": null },
-          { "field": "commercial", "required": true, "maxLength": null },
-          { "field": "approval", "label": { "en": "Approval status", "fa": "وضعیت تأیید" }, "required": true, "maxLength": null }
+          { "field": "technical", "required": true },
+          { "field": "commercial", "required": true },
+          { "field": "approval", "label": { "en": "Approval status", "fa": "وضعیت تأیید" }, "required": true }
         ]
       },
       "mr-add-quotation": {

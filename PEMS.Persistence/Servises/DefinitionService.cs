@@ -102,19 +102,12 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
     }
 
     public async Task<VersionOutcome> GetVersionAsync(int id, int versionNumber, CancellationToken ct = default)
-    {
-        var def = await LoadAsync(id, tracking: false, ct);
-        var v = def?.Versions.FirstOrDefault(x => x.VersionNumber == versionNumber);
-        return v == null ? VersionOutcome.NotFound() : VersionOutcome.Ok(Payload(def!, v));
-    }
+        => await OneAsync(id, v => v.VersionNumber == versionNumber, ct) is { } found ? VersionOutcome.Ok(found) : VersionOutcome.NotFound();
 
     public async Task<VersionOutcome> GetDraftAsync(int id, CancellationToken ct = default)
-    {
-        var def = await LoadAsync(id, tracking: false, ct);
-        if (def == null) return VersionOutcome.NotFound();
-        var draft = OpenDraft(def);
-        return draft == null ? VersionOutcome.Fail(DefinitionFailure.NotFound, "no-draft") : VersionOutcome.Ok(Payload(def, draft));
-    }
+        => await OneAsync(id, v => v.Status == DefinitionStatus.Draft || v.Status == DefinitionStatus.Validated, ct) is { } draft ? VersionOutcome.Ok(draft)
+            : await _db.Definitions.Where(OfFourKinds).AnyAsync(d => d.DefinitionId == id, ct)
+                ? VersionOutcome.Fail(DefinitionFailure.NotFound, "no-draft") : VersionOutcome.NotFound();
 
     public async Task<DetailOutcome> CreateAsync(CreateDefinition c, string actor, CancellationToken ct = default)
     {

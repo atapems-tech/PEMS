@@ -227,12 +227,12 @@ public class RoleCatalogTests
 
         var store = BaseRoles.WarehouseStorekeeper;
         Assert.Equal(5, (await StoredRights.RowsAsync(ctx)).Where(r => r.Role == store).Select(r => r.Resource).Distinct().Count());
-        await StoredRights.SetAsync(ctx, store, held: false, "Barcode.View", "Barcode.Create", "StoreRequisition.Edit");
+        await StoredRights.SetAsync(ctx, store, held: false, "Barcode.View", "Barcode.Create", "StoreRequisition.Create");
 
         await StartAsync();
 
         Assert.Empty(await StoredRights.HeldAsync(ctx, store, "Barcode"));
-        Assert.Equal(["Create", "View"], await StoredRights.HeldAsync(ctx, store, "StoreRequisition"));
+        Assert.Equal(["View"], await StoredRights.HeldAsync(ctx, store, "StoreRequisition"));
     }
 
     // ---------------- Authorization واقعی (Allow/Deny) ----------------

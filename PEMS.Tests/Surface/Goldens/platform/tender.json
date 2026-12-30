@@ -1252,7 +1252,7 @@
                 {
                   "message": {
                     "en": "The vendor of this bid is not confirmed as qualified and this tender requires qualification.",
-                    "fa": "فروشنده‌ی این پیشنهاد واجد صلاحیت تاییدشده نیست - این مناقصه نیازمند صلاحیت است."
+                    "fa": "فروشنده‌ی این پیشنهاد واجد صلاحیت تأییدشده نیست - این مناقصه نیازمند صلاحیت است."
                   },
                   "when": "values.requires == 'true' and values.confirmed == '0'"
                 }
@@ -1735,7 +1735,7 @@
                 {
                   "message": {
                     "en": "The vendor was not confirmed as qualified when invited and cannot submit a bid.",
-                    "fa": "فروشنده در لحظه‌ی دعوت واجد صلاحیت تایید نشده بود - نمی‌تواند پیشنهاد ثبت کند."
+                    "fa": "فروشنده در لحظه‌ی دعوت واجد صلاحیت تأیید نشده بود - نمی‌تواند پیشنهاد ثبت کند."
                   },
                   "when": "values.requires == 'true' and values.confirmed == '0'"
                 }
@@ -2682,6 +2682,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "contractNo",
+          "numberedBy": "Contract",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2797,6 +2798,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "contractNo",
+          "numberedBy": "Contract",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -4944,7 +4946,10 @@
       "parts": {
         "back": {
           "component": "button",
-          "label": "Back to the list",
+          "label": {
+            "en": "Back to list",
+            "fa": "بازگشت به فهرست"
+          },
           "links": {
             "href": "/p/tenders"
           }
@@ -5533,6 +5538,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "type",
+              "labels": "supply.procurement-communication.type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -5687,6 +5693,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "type",
+              "labels": "supply.procurement-communication.type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -5761,7 +5768,7 @@
                 "en": "Deadline",
                 "fa": "مهلت"
               },
-              "type": "datetime"
+              "type": "date"
             },
             "status": {
               "key": "status",

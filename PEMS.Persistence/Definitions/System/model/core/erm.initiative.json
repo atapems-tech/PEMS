@@ -25,12 +25,12 @@
       { "slug": "progress", "type": "number", "title": { "fa": "پیشرفت ٪", "en": "Progress %" }, "min": 0, "max": 100, "default": 0 },
       { "slug": "initiative-state", "type": "choice", "list": "erm.action-state", "title": { "fa": "وضعیت", "en": "State" }, "default": "PLANNED" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "list": {
       "erm-initiative": {
         "columns": ["code", "dimension", { "key": "title", "width": 280 }, "toLevel", "endOn", "progress", "initiativeState"],
         "buttons": ["edit", "toggle"],
-        "new": { "fa": "جدید: اقدام‌های ارتقای بلوغ", "en": "New: Maturity improvement initiatives" },
+        "new": { "fa": "جدید: اقدام ارتقای بلوغ", "en": "New: Maturity improvement initiative" },
         "rows": {
           "title": { "fa": "فهرست اقدام‌های ارتقای بلوغ", "en": "Maturity improvement initiatives list" },
           "search": ["code", "title", "title-fa"],
@@ -44,8 +44,8 @@
       "erm-initiative": {
         "openIn": "dialog",
         "warnOnLeave": true,
-        "create": { "title": { "fa": "جدید: اقدام‌های ارتقای بلوغ", "en": "New: Maturity improvement initiatives" } },
-        "edit": { "title": { "fa": "ویرایش: اقدام‌های ارتقای بلوغ", "en": "Edit: Maturity improvement initiatives" }, "actionKey": "erm-initiative-update" },
+        "create": { "title": { "fa": "جدید: اقدام ارتقای بلوغ", "en": "New: Maturity improvement initiative" } },
+        "edit": { "title": { "fa": "ویرایش: اقدام ارتقای بلوغ", "en": "Edit: Maturity improvement initiative" }, "actionKey": "erm-initiative-update" },
         "fields": [
           "code",
           "dimension",

@@ -11,8 +11,8 @@ namespace PEMS.Tests.Definitions;
 public sealed class ModuleContentsShippedTests
 {
     private static readonly IReadOnlyList<StoredContainer> Containers = new[] { DefinitionSections.Model, DefinitionSections.Flow, DefinitionSections.Screen, DefinitionSections.Module }
-        .SelectMany(kind => Directory.EnumerateFiles(Path.Combine(ShippedDefinitions.Folder, kind, "core"), "*.json").Select(Path.GetFileNameWithoutExtension)
-            .Select(key => new StoredContainer(kind, key!, "core", 1, ShippedDefinitions.ContainerPayload(kind, key!).ToJsonString(), null))).ToList();
+        .SelectMany(kind => ShippedDefinitions.Keys(kind)
+            .Select(key => new StoredContainer(kind, key, "core", 1, ShippedDefinitions.ContainerPayload(kind, key).ToJsonString(), null))).ToList();
 
     private static readonly DefinitionSectionIndex Package = DefinitionSectionIndex.Build(Containers);
 

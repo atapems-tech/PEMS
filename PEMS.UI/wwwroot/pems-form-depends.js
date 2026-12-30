@@ -13,6 +13,7 @@
         return '/d/' + encodeURIComponent(source) + '?pageSize=500&f.' + encodeURIComponent(arg) + '=' + encodeURIComponent(value);
     }
 
+    /** Puts the choices in the list; the page hears of it only when the chosen value is another one afterwards. */
     function setOptions(select, items, keep) {
         var blank = select.querySelector('option[value=""]');
         select.textContent = '';
@@ -24,7 +25,7 @@
         });
         if (keep && Array.prototype.some.call(select.options, function (o) { return o.value === keep; })) select.value = keep;
         else select.value = '';
-        select.dispatchEvent(new Event('change', { bubbles: true }));
+        if (select.value !== keep) select.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
     function attachDependent(select) {

@@ -80,13 +80,6 @@
               "deny": [
                 {
                   "message": {
-                    "en": "The qualification status is not valid.",
-                    "fa": "وضعیت صلاحیت نامعتبر است."
-                  },
-                  "when": "values.newStatus != 'NotQualified' and values.newStatus != 'Pending' and values.newStatus != 'Qualified' and values.newStatus != 'Suspended' and values.newStatus != 'Expired'"
-                },
-                {
-                  "message": {
                     "en": "The expiry date is before the effective date.",
                     "fa": "تاریخ انقضا پیش از تاریخ اعتبار است."
                   },
@@ -1775,7 +1768,8 @@
               "label": {
                 "en": "Risk level",
                 "fa": "سطح ریسک"
-              }
+              },
+              "labels": "supply.vendor.risk-level"
             },
             "riskScore": {
               "key": "riskScore",

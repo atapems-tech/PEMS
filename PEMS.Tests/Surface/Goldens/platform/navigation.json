@@ -216,10 +216,10 @@
       "kind": "data-source",
       "parameters": {
         "as": {
-          "displayName": "display-name",
-          "id": "id"
+          "displayName": "display-name"
         },
         "fields": [
+          "id",
           "name",
           "display-name",
           "domain",
@@ -1807,6 +1807,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "category",
+              "labels": "core.role.category",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1932,6 +1933,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "category",
+              "labels": "core.role.category",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

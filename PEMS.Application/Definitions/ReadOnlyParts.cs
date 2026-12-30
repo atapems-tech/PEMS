@@ -23,17 +23,32 @@ public static class ReadOnlyParts
     public static IReadOnlyList<ReadOnlyPart> All { get; } = (DefinitionCatalog.Root["readOnly"] as JsonArray ?? []).OfType<JsonObject>()
         .Select(p => new ReadOnlyPart(Str(p["kind"])!, Str(p["at"])!, p["platform"] is not null, Str(p["reason"]?["en"])!, Str(p["reason"]?["fa"])!)).ToList();
 
-    /// <summary>The same between two versions of one row.</summary>
+    /// <summary>The same between two versions of one row, with the definitions it holds.</summary>
     public static IEnumerable<DefinitionFieldError> Changed(string kind, string publishedJson, string draftJson)
     {
         return ServedDefinitions.Parse(publishedJson) is { } given && ServedDefinitions.Parse(draftJson) is { } draft
-            ? Changed(kind, given, draft, platform: false) : [];
+            ? ChangedInside(kind, given, draft) : [];
     }
 
+    private static IEnumerable<DefinitionFieldError> ChangedInside(string kind, JsonObject given, JsonObject draft)
+        => Changed(kind, given, draft, platform: false).Concat(
+            from held in NestedDefinitions.In(kind, given)
+            let now = NestedDefinitions.PayloadIn(draft, held.Nest)
+            where now is not null
+            from error in ChangedInside(held.Nest.Kind, held.Payload, now)
+            select error with { Pointer = held.Nest.At + error.Pointer });
+
     /// <summary>What <paramref name="draft"/> says otherwise than <paramref name="given"/> in a read-only place: the published version for a part of every
-    /// definition, the product's for the head of a platform model. A shared piece and what it means are the same.</summary>
+    /// definition, the product's for the head of a platform model. A shared piece or a short form and what it means are the same.</summary>
     public static IEnumerable<DefinitionFieldError> Changed(string kind, JsonObject given, JsonObject draft, bool platform)
-        => Differ(kind, SharedPieces.Whole(given, []), SharedPieces.Whole(draft, []), platform);
+        => Differ(kind, Whole(given), Whole(draft), platform);
+
+    private static JsonObject Whole(JsonObject document)
+    {
+        var whole = SharedPieces.Whole(document, []);
+        AdoptedColumns.WriteSystem((whole["storage"] as JsonObject)?["adopt"] as JsonObject);
+        return whole;
+    }
 
     private static IEnumerable<DefinitionFieldError> Differ(string kind, JsonObject given, JsonObject draft, bool platform)
         => from part in All

@@ -132,6 +132,7 @@ public static class ModelRecords
         {
             Title = ModelFieldLines.TitleOf(slug, f),
             Choices = ChoicesOf(f),
+            Closed = text && f["newValues"] is JsonValue open && !On(open),
             Searchable = text,
             // A formula is worked out by the engine on every write and stored in the field's column, so it is listed, sorted and exported like any field
             Compute = ModelDefinitionKind.CanCompute(type) ? Str(f["formula"]) : null,

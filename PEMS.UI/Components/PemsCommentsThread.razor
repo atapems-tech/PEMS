@@ -31,7 +31,6 @@ else
     private static TranslatableText ExpandAll => DefaultTexts.Text("ui.commentsThread.expandAll");
     private static TranslatableText CollapseAll => DefaultTexts.Text("ui.commentsThread.collapseAll");
     [Parameter, EditorRequired] public CommentsThreadOptions Options { get; set; } = default!;
-    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
     private readonly string _fallbackId = "thread-" + Guid.NewGuid().ToString("N")[..8];
     /// <summary>The element id the Expand all / Collapse all buttons aim at: the instance id, or one of its own.</summary>
     private string ThreadId => string.IsNullOrWhiteSpace(Options.Id) ? _fallbackId : Options.Id;

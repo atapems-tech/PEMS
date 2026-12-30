@@ -14,7 +14,7 @@
       "adopt": {
         "entity": "PartCatalogueSection",
         "table": { "name": "PartCatalogueSections", "key": "SectionId" },
-        "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-by", "is-active", "updated-by"],
         "write": true
       }
     },
@@ -78,14 +78,7 @@
       }
     },
     "sources": {
-      "pc-form-sections-opts": {
-        "title": { "en": "Sections", "fa": "بخش‌ها" },
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "id",
-        "label": "code",
-        "order": "sort-order"
-      },
+      "pc-form-sections-opts": { "title": { "en": "Sections", "fa": "بخش‌ها" }, "kind": "provider", "provider": "record-options", "value": "id", "label": "code", "order": "sort-order" },
       "pc-report-sections-filter": {
         "title": { "en": "Sections", "fa": "بخش‌ها" },
         "fields": ["code", { "name": "sort-order", "hidden": true }],

@@ -13,6 +13,13 @@
         { "slug": "advanced", "value": "Advanced", "title": { "fa": "پیشرفته", "en": "Advanced" } },
         { "slug": "expert", "value": "Expert", "title": { "fa": "خبره", "en": "Expert" } }
       ],
+      "not-own-request": {
+        "when": "user.employee != null and user.employee == row['requested-by']",
+        "message": {
+          "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند این گام را برای درخواست خودش انجام دهد.",
+          "en": "Separation of duties: the requester may not take this step on their own request."
+        }
+      },
       "engineering-managers-only": { "deny": [{ "use": "organization.not-an-engineering-manager" }] },
       "remove-from-employee": [
         {
@@ -96,6 +103,11 @@
         "match": { "position": "id" },
         "where": { "is-active": true },
         "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+      },
+      "held-now": {
+        "is-active": true,
+        "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+        "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
       }
     },
     "access": {
@@ -123,7 +135,10 @@
         }
       },
       "organization-entities": {
-        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
+        "title": {
+          "en": "Tables of the module: who may write which fields from a feed or an import",
+          "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد"
+        },
         "payload": {
           "module": "Organization",
           "entities": {
@@ -136,8 +151,19 @@
             "Employee": {
               "roles": ["SystemAdmin", "EngineeringManager"],
               "fields": [
-                "PersonnelCode", "FirstName", "LastName", "Email", "Phone", "DepartmentId", "DisciplineId", "PersonnelType", "VendorId", "HireDate",
-                "Location", "Shift", "HomeAddress"
+                "PersonnelCode",
+                "FirstName",
+                "LastName",
+                "Email",
+                "Phone",
+                "DepartmentId",
+                "DisciplineId",
+                "PersonnelType",
+                "VendorId",
+                "HireDate",
+                "Location",
+                "Shift",
+                "HomeAddress"
               ]
             },
             "MaintenanceGroup": {
@@ -210,6 +236,414 @@
             ["CORR", "Corrosion", "Corrosion management domain", "CORR, Corrosion Management, Corrosion Engineering"],
             ["REL", "Reliability", "Reliability engineering domain", "REL, RCM, Reliability Engineering"]
           ]
+        }
+      }
+    },
+    "screens": {
+      "organization.import": {
+        "title": { "en": "Organization Import", "fa": "ایمپورت ساختار سازمانی" },
+        "description": { "en": "Organization import start page", "fa": "صفحه‌ی شروع ایمپورت ساختار سازمانی" },
+        "payload": {
+          "screen": { "module": "organization", "slug": "import" },
+          "pages": {
+            "organization-import": {
+              "version": 2,
+              "parts": {
+                "content": [
+                  {
+                    "id": "intro",
+                    "blocks": [
+                      { "level": 5, "text": { "en": "Organization Import", "fa": "ایمپورت ساختار سازمانی" } },
+                      {
+                        "text": {
+                          "en": "Controlled import of the organization structure. The whole file is validated first; any error means nothing is saved. No manager, department or employee is ever guessed or created.",
+                          "fa": "ایمپورت کنترل‌شده‌ی ساختار سازمانی. کل فایل ابتدا اعتبارسنجی می‌شود؛ هر خطا یعنی هیچ چیز ذخیره نمی‌شود. هیچ مدیر، دپارتمان یا کارمندی حدس زده یا ساخته نمی‌شود."
+                        }
+                      },
+                      {
+                        "text": {
+                          "en": "Required columns: PositionCode and PositionTitle (or Position). Optional: Department (blank = no department; if given it must already exist), ParentPositionCode, EmployeePersonnelCode, IsPrimary, AssignmentType (Primary/Secondary), EffectiveFrom, EffectiveTo.",
+                          "fa": "ستون‌های الزامی: PositionCode و PositionTitle (یا سمت). اختیاری: واحد سازمانی (خالی = بدون دپارتمان؛ اگر پر باشد باید از قبل موجود باشد)، ParentPositionCode، EmployeePersonnelCode، IsPrimary، AssignmentType (Primary/Secondary)، EffectiveFrom، EffectiveTo."
+                        }
+                      },
+                      { "href": "/a/organization-import-template", "text": { "en": "Download template", "fa": "دانلود قالب" } },
+                      { "href": "/f/organization-import", "text": { "en": "Validate file", "fa": "اعتبارسنجی فایل" } },
+                      {
+                        "text": {
+                          "en": "Rejected: unknown parent/employee/department, duplicate codes, self-parent, cycles, inactive holders, invalid dates, duplicate primary positions, positions already held by someone else.",
+                          "fa": "رد می‌شود: مافوق/کارمند/دپارتمان ناشناخته، کد تکراری، والدِ خود، دور، دارنده‌ی غیرفعال، تاریخ نامعتبر، سمت اصلیِ تکراری، سمتی که دارنده‌ی دیگری دارد."
+                        }
+                      }
+                    ]
+                  },
+                  { "id": "batches", "component": "def:organization-import-batches" }
+                ]
+              },
+              "layout": "detail-page"
+            },
+            "organization-import-review": {
+              "title": { "en": "Review the organization import", "fa": "بازبینی ایمپورت ساختار سازمانی" },
+              "description": {
+                "en": "The checked rows of an organization file; the whole file is saved, or nothing.",
+                "fa": "ردیف‌های بررسی‌شده‌ی فایل ساختار سازمانی؛ یا کل فایل ذخیره می‌شود یا هیچ."
+              },
+              "parts": {
+                "content": [
+                  {
+                    "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+                    "tiles": [
+                      { "id": "t-file", "value": "fileName", "label": { "fa": "فایل منبع", "en": "Source file" }, "icon": "bi-file-earmark-spreadsheet" },
+                      { "id": "t-status", "value": "status", "label": { "fa": "وضعیت دسته", "en": "Batch status" }, "icon": "bi-flag" },
+                      { "id": "t-total", "value": "totalRows", "label": { "fa": "کل ردیف‌ها", "en": "All rows" }, "icon": "bi-list-ol" },
+                      { "id": "t-valid", "value": "validRows", "label": { "fa": "پذیرفته‌شده", "en": "Included" }, "icon": "bi-check-circle" },
+                      { "id": "t-invalid", "value": "invalidRows", "label": { "fa": "دارای خطا", "en": "With errors" }, "icon": "bi-exclamation-triangle" },
+                      { "id": "t-unresolved", "value": "unresolvedRows", "label": { "fa": "تطبیق‌نیافته", "en": "Unresolved" }, "icon": "bi-question-circle" },
+                      { "id": "t-created", "value": "createdRows", "label": { "fa": "ایجادشده", "en": "Created" }, "icon": "bi-plus-circle" },
+                      { "id": "t-updated", "value": "updatedRows", "label": { "fa": "به‌روزشده", "en": "Updated" }, "icon": "bi-arrow-repeat" },
+                      { "id": "t-committed", "value": "committedRows", "label": { "fa": "ثبت‌شده", "en": "Committed" }, "icon": "bi-check2-all" }
+                    ]
+                  },
+                  {
+                    "source": "/d/staged-import-group-counts?f.batch=eq:{{params.batchId|url}}",
+                    "tiles": [
+                      { "id": "t-holder-new", "value": "newRows", "label": { "fa": "تخصیص جدید", "en": "New assignments" }, "icon": "bi-person-plus" },
+                      { "id": "t-holder-changed", "value": "changedRows", "label": { "fa": "تخصیص تغییریافته", "en": "Changed assignments" }, "icon": "bi-person-gear" },
+                      { "id": "t-holder-same", "value": "sameRows", "label": { "fa": "تخصیص بدون تغییر", "en": "Unchanged assignments" }, "icon": "bi-person-check" }
+                    ]
+                  },
+                  {
+                    "id": "actions",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "organization-import-review-actions",
+                      "blocks": [
+                        {
+                          "href": "/f/organization-import-commit?id={{params.batchId|url}}",
+                          "text": { "fa": "ثبت نهایی ردیف‌های تأییدشده", "en": "Commit approved rows" }
+                        },
+                        { "href": "/a/organization-import-errors?id={{params.batchId|url}}", "text": { "fa": "دریافت گزارش خطا", "en": "Download the error report" } },
+                        { "href": "/f/organization-import-discard?id={{params.batchId|url}}", "text": { "fa": "لغو دسته", "en": "Discard batch" } },
+                        { "href": "/p/import-center", "text": { "fa": "بازگشت به مرکز ایمپورت", "en": "Back to the import center" } }
+                      ]
+                    }
+                  },
+                  { "id": "rows", "component": "def:staged-import-review-rows", "inputs": { "asked": "?f.batchId=eq:{{params.batchId|url}}" } }
+                ]
+              },
+              "layout": "detail-page",
+              "grant": "staged-import.read"
+            }
+          }
+        }
+      },
+      "organization.issues": {
+        "title": { "en": "Organization issues", "fa": "مشکلات ساختار سازمانی" },
+        "payload": {
+          "screen": { "module": "organization", "slug": "issues" },
+          "shared": {
+            "primary-now": {
+              "is-active": true,
+              "is-primary": true,
+              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+              "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
+            }
+          },
+          "pages": {
+            "organization-issues": {
+              "parts": {
+                "content": [
+                  {
+                    "id": "links",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "organization-issues-links",
+                      "blocks": [
+                        { "href": "/p/organization-positions", "text": { "en": "Organization structure", "fa": "ساختار سازمانی" } },
+                        { "href": "/p/organization-chart", "text": { "en": "Organization Chart", "fa": "نمودار سازمانی" } },
+                        { "href": "/p/organization-import", "text": { "en": "Organization Import", "fa": "ورود ساختار سازمانی" } }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "intro",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "organization-issues-intro",
+                      "blocks": [
+                        {
+                          "text": {
+                            "en": "Structural problems that prevent the Direct Manager from being resolved, and requests currently waiting for the structure to be completed. P1 blocks resolution, P2 is a warning, P3 is informational.",
+                            "fa": "مشکلات ساختاری که تعیین مدیر مستقیم را ناممکن می‌کنند و درخواست‌هایی که منتظر تکمیل ساختارند. P1 مانع تعیین است، P2 هشدار و P3 اطلاعاتی است."
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  { "id": "h-readiness", "blocks": [{ "level": 6, "text": { "en": "Master data readiness", "fa": "آمادگی داده‌های پایه" } }] },
+                  {
+                    "source": "/d/organization-readiness-rows",
+                    "tiles": [
+                      { "id": "k-active-positions", "value": "activePositions", "label": { "en": "Active positions", "fa": "سمت‌های فعال" } },
+                      { "id": "k-with-parent", "value": "positionsWithParent", "label": { "en": "Positions with a parent position", "fa": "سمت‌های دارای سمت مافوق" } },
+                      { "id": "k-roots", "value": "rootPositions", "label": { "en": "Root positions (no parent)", "fa": "سمت‌های ریشه (بدون مافوق)" } },
+                      {
+                        "id": "k-vacant",
+                        "value": "vacantPositions",
+                        "label": { "en": "Vacant active positions", "fa": "سمت‌های فعال بدون دارنده" },
+                        "icon": "bi-person-dash",
+                        "settings": { "tone": "warning" }
+                      },
+                      {
+                        "id": "k-no-dept",
+                        "value": "activePositionsWithoutDepartment",
+                        "label": { "en": "Active positions without department", "fa": "سمت‌های فعال بدون دپارتمان" },
+                        "icon": "bi-building-x",
+                        "settings": { "tone": "warning" }
+                      },
+                      { "id": "k-employees", "value": "activeEmployees", "label": { "en": "Active employees", "fa": "کارمندان فعال" } },
+                      {
+                        "id": "k-with-primary",
+                        "value": "activeEmployeesWithPrimaryPosition",
+                        "label": { "en": "Active employees with an effective primary position", "fa": "کارمندان فعال دارای سمت اصلی مؤثر" }
+                      },
+                      {
+                        "id": "k-no-code",
+                        "value": "activeEmployeesWithoutPersonnelCode",
+                        "label": { "en": "Active employees without a personnel code", "fa": "کارمندان فعال بدون کد پرسنلی" },
+                        "icon": "bi-person-x",
+                        "settings": { "tone": "warning" }
+                      },
+                      {
+                        "id": "k-users-no-primary",
+                        "value": "activeUsersWithoutPrimaryPosition",
+                        "label": { "en": "Active users without an effective primary position", "fa": "کاربران فعال بدون سمت اصلی مؤثر" },
+                        "icon": "bi-person-x",
+                        "settings": { "tone": "warning" }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "issues",
+                    "component": "def:entity-list",
+                    "inputs": {
+                      "id": "organization-issues",
+                      "url": "/d/organization-issues-rows",
+                      "idField": "code",
+                      "columns": [
+                        { "field": "severity", "width": 90 },
+                        { "key": "code", "width": 240 },
+                        { "field": "subject", "width": 240 },
+                        { "field": "message", "width": 480 }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "blocked",
+                    "table": "/d/organization-blocked-rows",
+                    "title": { "en": "Requests waiting for organization resolution", "fa": "درخواست‌های منتظر تعیین ساختار سازمانی" },
+                    "idField": "requestId",
+                    "columns": [
+                      { "key": "module" },
+                      { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 160 },
+                      { "field": "requesterName", "width": 220 },
+                      { "key": "reason", "width": 360 },
+                      { "key": "submittedDate", "header": { "en": "Submitted", "fa": "ثبت" }, "width": 150, "type": "datetime" }
+                    ]
+                  },
+                  {
+                    "id": "consistency",
+                    "table": "/d/organization-department-consistency-rows",
+                    "title": { "en": "Employee / Position consistency", "fa": "سازگاری کارمند و سمت" },
+                    "idField": "employeeId",
+                    "columns": [
+                      { "field": "employeeName", "width": 220 },
+                      { "key": "employeeDepartment", "header": { "en": "Employee department", "fa": "دپارتمان کارمند" }, "width": 200 },
+                      { "key": "primaryPositionTitle", "header": { "en": "Primary position", "fa": "سمت اصلی" }, "width": 220 },
+                      { "key": "positionDepartment", "header": { "en": "Position department", "fa": "دپارتمان سمت" }, "width": 200 },
+                      { "key": "status" }
+                    ]
+                  },
+                  {
+                    "id": "legacy",
+                    "table": "/d/organization-legacy-positions-rows",
+                    "title": { "en": "Position kept on the employee vs active primary assignment", "fa": "سمت ثبت‌شده روی کارمند در برابر انتصاب اصلی فعال" },
+                    "idField": "employeeId",
+                    "columns": [
+                      { "field": "employeeName", "width": 240 },
+                      { "key": "legacyPositionId", "header": { "en": "Legacy position", "fa": "سمت قدیمی" }, "type": "number" },
+                      { "key": "primaryPositionId", "header": { "en": "Primary position", "fa": "سمت اصلی" }, "type": "number" },
+                      { "key": "status", "width": 160 }
+                    ]
+                  }
+                ]
+              },
+              "layout": "list-page",
+              "reads": {
+                "organization-blocked-rows": {
+                  "title": { "en": "Blocked requests", "fa": "درخواست‌های متوقف‌شده" },
+                  "roles": ["SystemAdmin"],
+                  "model": "organization.blocked-request",
+                  "fields": ["id", "requestNumber", "requester", "reason", "submittedDate"],
+                  "where": { "is-active": true, "status": "OrgResolution" },
+                  "sort": ["submitted-date"],
+                  "lookups": { "requesterName": "requester.{first-name} {last-name}" },
+                  "computed": [{ "name": "module", "expression": "'PartCatalogue'" }],
+                  "as": { "requestId": "id" }
+                },
+                "organization-department-consistency-rows": {
+                  "title": { "en": "Department consistency", "fa": "سازگاری دپارتمان" },
+                  "roles": ["SystemAdmin"],
+                  "provider": "rows-union",
+                  "sources": ["organization-department-consistency-base"],
+                  "sort": ["settled", "employeeName"],
+                  "where": "!isEmpty(row.employeeId)"
+                },
+                "organization-department-consistency-base": {
+                  "title": { "en": "Department consistency, all positions", "fa": "سازگاری دپارتمان، همه‌ی سمت‌ها" },
+                  "roles": ["SystemAdmin"],
+                  "model": "organization.position",
+                  "fields": ["id", "title", "department"],
+                  "where": { "exists": { "use": "organization.held-now-by", "where": { "is-primary": true } } },
+                  "sort": ["id"],
+                  "lookups": { "positionDepartment": "department.name" },
+                  "counts": [
+                    {
+                      "name": "employeeId",
+                      "model": "organization.assignment",
+                      "parent": "position",
+                      "measure": "list",
+                      "text": "{employee}",
+                      "where": { "use": "primary-now" }
+                    },
+                    {
+                      "name": "employeeName",
+                      "model": "organization.assignment",
+                      "parent": "position",
+                      "measure": "list",
+                      "text": "{employee.first-name} {employee.last-name}",
+                      "where": { "use": "primary-now" }
+                    },
+                    {
+                      "name": "employeeDepartment",
+                      "model": "organization.assignment",
+                      "parent": "position",
+                      "measure": "list",
+                      "text": "{employee.department.name}",
+                      "labelAccess": "grid",
+                      "where": { "use": "primary-now" }
+                    }
+                  ],
+                  "computed": [
+                    {
+                      "let": { "without-employee": "isEmpty(row.positionDepartment) ? 'NO_DEPARTMENT' : 'POSITION_ONLY'" },
+                      "name": "status",
+                      "expression": "isEmpty(row.employeeDepartment) ? let.without-employee : isEmpty(row.positionDepartment) ? 'EMPLOYEE_ONLY' : row.employeeDepartment == row.positionDepartment ? 'CONSISTENT' : 'CONFLICT'"
+                    },
+                    { "name": "settled", "expression": "!isEmpty(row.employeeDepartment) and row.employeeDepartment == row.positionDepartment ? 1 : 0" }
+                  ],
+                  "as": { "primaryPositionId": "id", "primaryPositionTitle": "title" }
+                },
+                "organization-legacy-positions-rows": {
+                  "title": { "en": "Legacy positions", "fa": "سمت‌های قدیمی" },
+                  "roles": ["SystemAdmin"],
+                  "provider": "rows-union",
+                  "sources": ["organization-legacy-positions-base"],
+                  "sort": ["settled", "employeeName"]
+                },
+                "organization-legacy-positions-base": {
+                  "title": { "en": "Legacy positions, all", "fa": "سمت‌های قدیمی، پایه" },
+                  "roles": ["SystemAdmin"],
+                  "model": "organization.employee",
+                  "fields": ["id", "first-name", "last-name", "legacy-position"],
+                  "where": { "legacy-position": { "null": false } },
+                  "sort": ["id"],
+                  "lookups": [{ "name": "legacyTitle", "field": "legacy-position", "label": "title", "columns": { "legacyActive": "is-active" } }],
+                  "counts": [
+                    {
+                      "name": "primaryPositionId",
+                      "model": "organization.assignment",
+                      "parent": "employee",
+                      "on": "id",
+                      "measure": "list",
+                      "field": "position",
+                      "where": { "is-active": true, "is-primary": true, "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())" }
+                    }
+                  ],
+                  "computed": [
+                    { "name": "employeeName", "expression": "trim(row['first-name'] + ' ' + row['last-name'])" },
+                    {
+                      "name": "status",
+                      "expression": "text(row.legacyActive) != 'true' ? 'LEGACY_REFERENCE_INVALID' : text(row.primaryPositionId) == text(row['legacy-position']) ? 'LEGACY_MATCH' : 'LEGACY_CONFLICT'"
+                    },
+                    { "name": "settled", "expression": "text(row.legacyActive) == 'true' and text(row.primaryPositionId) == text(row['legacy-position']) ? 1 : 0" }
+                  ],
+                  "as": { "employeeId": "id", "legacyPositionId": "legacy-position" }
+                },
+                "organization-readiness-rows": {
+                  "title": { "en": "Organization readiness", "fa": "آمادگی ساختار سازمانی" },
+                  "roles": ["SystemAdmin"],
+                  "source": "organization-readiness-positions-rows",
+                  "stages": [
+                    {
+                      "join": {
+                        "source": "organization-readiness-employees-rows",
+                        "columns": ["activeEmployees", "activeEmployeesWithPrimaryPosition", "activeEmployeesWithoutPersonnelCode", "activeUsersWithoutPrimaryPosition"]
+                      }
+                    }
+                  ]
+                },
+                "organization-readiness-positions-rows": {
+                  "title": { "en": "Organization readiness: positions", "fa": "آمادگی سازمان: سمت‌ها" },
+                  "roles": ["SystemAdmin"],
+                  "where": { "is-active": true },
+                  "measures": [
+                    { "name": "activePositions", "fn": "count" },
+                    { "name": "positionsWithParent", "fn": "count", "where": { "parent-position": { "null": false } } },
+                    { "name": "rootPositions", "fn": "count", "where": { "parent-position": null } },
+                    { "name": "vacantPositions", "fn": "count", "where": { "notExists": { "use": "organization.held-now-by" } } },
+                    { "name": "activePositionsWithoutDepartment", "fn": "count", "where": { "department": null } }
+                  ],
+                  "model": "organization.position"
+                },
+                "organization-readiness-employees-rows": {
+                  "title": { "en": "Organization readiness: employees", "fa": "آمادگی سازمان: کارکنان" },
+                  "provider": "record-aggregate",
+                  "roles": ["SystemAdmin"],
+                  "model": "organization.employee",
+                  "where": { "is-active": true },
+                  "measures": [
+                    { "name": "activeEmployees", "fn": "count" },
+                    {
+                      "name": "activeEmployeesWithPrimaryPosition",
+                      "fn": "count",
+                      "where": {
+                        "exists": {
+                          "model": "organization.assignment",
+                          "match": { "employee": "id" },
+                          "where": { "is-active": true, "is-primary": true },
+                          "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+                        }
+                      }
+                    },
+                    { "name": "activeEmployeesWithoutPersonnelCode", "fn": "count", "where": { "$expr": "isEmpty(row['personnel-code'])" } },
+                    {
+                      "name": "activeUsersWithoutPrimaryPosition",
+                      "fn": "count",
+                      "where": {
+                        "exists": { "model": "core.user", "match": { "employee-id": "id" }, "where": { "is-active": true } },
+                        "notExists": {
+                          "model": "organization.assignment",
+                          "match": { "employee": "id" },
+                          "where": { "is-active": true, "is-primary": true },
+                          "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
         }
       }
     }

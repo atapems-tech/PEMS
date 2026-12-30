@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "مدرک مهندسی", "en": "Engineering document" },
   "description": {
-    "fa": "یک مدرک مهندسی (MDR) روی جدول‌های Documents و EngineeringDocuments؛ ویرایش‌ها، ردیف‌های گردش‌کار و ترنسمیتال‌های آن را ایمپورت مرحله‌ای MDR می‌نویسد.",
+    "fa": "یک مدرک مهندسی (MDR) روی جدول‌های Documents و EngineeringDocuments؛ بازنگری‌ها، ردیف‌های گردش‌کار و ترنسمیتال‌های آن را ایمپورت مرحله‌ای MDR می‌نویسد.",
     "en": "One engineering document (MDR) on the tables Documents and EngineeringDocuments; its revisions, workflow rows and transmittals are written by the staged MDR import."
   },
   "payload": {
@@ -158,7 +158,7 @@
         "DisciplineAssigned": { "fa": "دیسیپلین تعیین‌شده", "en": "Discipline assigned" },
         "UnderReview": { "fa": "در حال بازبینی", "en": "Under review" },
         "CommentOpen": { "fa": "نظر باز", "en": "Comment open" },
-        "Revision": { "fa": "ویرایش", "en": "Revision" },
+        "Revision": { "fa": "بازنگری", "en": "Revision" },
         "Approved": { "fa": "تأییدشده", "en": "Approved" },
         "KnowledgeBase": { "fa": "پایگاه دانش", "en": "Knowledge base" }
       },
@@ -169,7 +169,6 @@
         "Return": { "en": "Returned", "fa": "بازگشت" }
       },
       "asked": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
-      "of-the-period": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
       "a-step": [
         { "name": "when", "expression": "localTime(row['created-at'])" },
         {
@@ -184,7 +183,10 @@
           "name": "tone",
           "expression": "if(row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject', 'danger', row['to-status'] in ['approved', 'issued', 'client-approved'], 'success', 'info')"
         }
-      ]
+      ],
+      "late": {
+        "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < now()))"
+      }
     },
     "menu": {
       "links": [
@@ -308,7 +310,7 @@
           }
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy" }
+        "system": ["created-at", "created-by", "is-active", "updated-at", "updated-by"]
       },
       "attachments": {
         "link": "DocumentId",
@@ -334,7 +336,7 @@
       { "slug": "title", "maxLength": 1000 },
       { "slug": "document-type", "title": { "fa": "نوع مدرک", "en": "Document type" }, "maxLength": 100, "choices": [{ "use": "documents.types" }] },
       { "slug": "area", "maxLength": 200 },
-      { "slug": "revision-no", "title": { "fa": "ویرایش", "en": "Revision" }, "maxLength": 50 },
+      { "slug": "revision-no", "title": { "fa": "بازنگری", "en": "Revision" }, "maxLength": 50 },
       { "slug": "status", "maxLength": 50, "choices": "documents.item.state" },
       {
         "slug": "comment-status",
@@ -364,9 +366,9 @@
       { "slug": "description", "title": { "fa": "ملاحظات", "en": "Remark" }, "multiline": true, "maxLength": 4000 },
       { "slug": "actual-date", "type": "datetime", "title": { "fa": "تاریخ واقعی", "en": "Actual date" } },
       { "slug": "planned-date", "type": "datetime", "title": { "en": "Planned date", "fa": "تاریخ برنامه‌ریزی‌شده" } },
-      { "slug": "frozen", "type": "bool", "title": { "fa": "منجمد", "en": "Frozen" } },
+      { "slug": "frozen", "type": "bool", "title": { "fa": "منجمد", "en": "Frozen" }, "default": false },
       { "slug": "frozen-date", "type": "datetime", "title": { "fa": "تاریخ انجماد", "en": "Frozen on" } },
-      { "slug": "on-hold", "type": "bool", "title": { "fa": "نگه‌داشته", "en": "On hold" } },
+      { "slug": "on-hold", "type": "bool", "title": { "fa": "نگه‌داشته", "en": "On hold" }, "default": false },
       { "slug": "document-kind", "title": { "fa": "گونه مدرک", "en": "Document kind" }, "maxLength": 50, "choices": [{ "use": "documents.kinds" }] },
       { "slug": "ai-stage", "title": { "fa": "مرحله پردازش", "en": "Processing stage" }, "maxLength": 50 },
       {
@@ -598,7 +600,7 @@
               { "field": "documentType", "header": { "en": "Type", "fa": "نوع" } },
               { "field": "disciplineText", "header": { "en": "Discipline", "fa": "دیسیپلین" } },
               "projectName",
-              { "field": "revision", "header": { "en": "Revision", "fa": "رویژن" } },
+              { "field": "revision", "header": { "en": "Revision", "fa": "بازنگری" } },
               { "field": "statusText", "header": { "en": "Status", "fa": "وضعیت" } },
               { "field": "issuePurposeText", "header": { "en": "Issue Purpose", "fa": "هدف صدور" } },
               { "field": "created", "header": { "en": "Created Date", "fa": "تاریخ ایجاد" }, "format": "yyyy-MM-dd" }
@@ -671,7 +673,7 @@
                     "of": "documents.item.state",
                     "any": { "en": "All", "fa": "همه" },
                     "only": ["draft", "submitted", "idc-review", "checked", "approved", "issued", "rejected", "revise", "client-approved"],
-                    "also": [{ "value": "Frozen", "label": { "en": "Frozen", "fa": "منجمد" } }, { "value": "Overdue", "label": { "en": "Overdue", "fa": "دیرکرد" } }]
+                    "also": [{ "value": "Frozen", "label": { "en": "Frozen", "fa": "منجمد" } }, { "value": "Overdue", "label": { "en": "Overdue", "fa": "معوق" } }]
                   }
                 },
                 { "name": "area", "kind": "text" }
@@ -710,13 +712,7 @@
               { "use": "own-disciplines" },
               { "param": "status", "not": ["Frozen", "Overdue"], "where": { "status": "param:status?" } },
               { "param": "status", "equals": "Frozen", "where": { "frozen": true } },
-              {
-                "param": "status",
-                "equals": "Overdue",
-                "where": {
-                  "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < now()))"
-                }
-              }
+              { "param": "status", "equals": "Overdue", "where": { "use": "late" } }
             ]
           },
           "search": ["document-no", "title"],
@@ -836,17 +832,7 @@
         "parts": {
           "content": [
             { "use": "core.report-links" },
-            {
-              "id": "filters",
-              "filters": [
-                { "name": "projectId", "kind": "select", "source": "/d/report-projects", "labelField": "label" },
-                { "name": "disciplineId", "kind": "select", "source": "/d/report-disciplines", "labelField": "label" },
-                { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
-                { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
-              ],
-              "inputId": "report-engineering-filters",
-              "resetUrl": "/p/report-engineering"
-            },
+            { "id": "filters", "filters": { "use": "core.report-filters" }, "inputId": "report-engineering-filters", "resetUrl": "/p/report-engineering" },
             {
               "source": "/d/report-engineering-totals",
               "col": { "sm": 6, "md": 2 },
@@ -962,7 +948,7 @@
           "title": { "en": "Top projects", "fa": "پروژه‌های برتر" },
           "description": { "en": "The ten projects with the most active documents", "fa": "ده پروژه با بیشترین مدارک فعال" },
           "permission": "EngineeringDocuments.View",
-          "where": { "use": "of-the-period" },
+          "where": { "use": "core.of-the-period" },
           "measures": [{ "name": "number", "fn": "count" }],
           "sort": ["-number"],
           "groupBy": "project",
@@ -977,7 +963,7 @@
               "fa": "مدارک فعالی که فیلترها را می‌گذرانند: کل، تأییدشده، در انتظار، ردشده، معوق و میانگین روز تا تأیید"
             },
             "permission": "EngineeringDocuments.View",
-            "where": { "use": "of-the-period" },
+            "where": { "use": "core.of-the-period" },
             "measures": [
               { "name": "TotalDocuments", "fn": "count" },
               { "name": "ApprovedCount", "fn": "count", "where": { "status": { "in": ["Approved", "Issued"] } } },
@@ -1015,7 +1001,7 @@
           "report-engineering-status-counts": {
             "title": { "en": "Documents by status", "fa": "مدارک به تفکیک وضعیت" },
             "permission": "EngineeringDocuments.View",
-            "where": { "use": "of-the-period" },
+            "where": { "use": "core.of-the-period" },
             "groupBy": "status",
             "measures": [{ "name": "number", "fn": "count" }],
             "sort": ["-number"]
@@ -1039,7 +1025,7 @@
             "title": { "en": "Documents created by month", "fa": "مدارک ایجادشده در هر ماه" },
             "description": { "en": "The active documents created in each of the last 12 months", "fa": "مدارک فعال ایجادشده در هر یک از ۱۲ ماه اخیر" },
             "permission": "EngineeringDocuments.View",
-            "where": { "use": "of-the-period" },
+            "where": { "use": "core.of-the-period" },
             "measures": [{ "name": "number", "fn": "count" }],
             "groupBy": "created-at",
             "bucket": "month",
@@ -1089,13 +1075,7 @@
             { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
             { "name": "rejected", "fn": "count", "where": { "status": "Rejected" } },
             { "name": "frozen", "fn": "count", "where": { "frozen": true } },
-            {
-              "name": "overdue",
-              "fn": "count",
-              "where": {
-                "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < now()))"
-              }
-            },
+            { "name": "overdue", "fn": "count", "where": { "use": "late" } },
             { "name": "id", "fn": "expr", "expr": "1" }
           ]
         }
@@ -1157,7 +1137,7 @@
             "key": "new-revision",
             "url": "/f/eng-doc-create-revision?id={id}",
             "showWhen": "row.status == 'Approved' or row.status == 'Issued'",
-            "label": { "en": "New revision", "fa": "ویرایش جدید" },
+            "label": { "en": "New revision", "fa": "بازنگری جدید" },
             "method": null
           },
           { "key": "edit", "url": "/f/eng-doc-edit?id={id}", "showWhen": "row.frozen != true and row.status != 'Issued'", "method": null },
@@ -1282,12 +1262,12 @@
               "expression": "if(row.status == 'Issued' and not isEmpty(row['client-status']) or row.status in ['Client Approved', 'Archived', 'Superseded'], null, coalesce(row.status, 'Draft'))",
               "texts": {
                 "Draft": {
-                  "fa": "برای شروع مرحله‌ی بررسی، مدرک را برای بازبینی ارسال کنید. دیسیپلین‌هایی که در پنجره‌ی ارسال برای IDC انتخاب کنید، پیش از تایید مدرک را بررسی می‌کنند.",
+                  "fa": "برای شروع مرحله‌ی بررسی، مدرک را برای بازبینی ارسال کنید. دیسیپلین‌هایی که در پنجره‌ی ارسال برای IDC انتخاب کنید، پیش از تأیید مدرک را بررسی می‌کنند.",
                   "en": "Submit for review to start the Check stage. Any IDC disciplines you select in the submit dialog review the document before Approval."
                 },
                 "Submitted": { "fa": "منتظر بررسی توسط سرپرست / مدیر مهندسی.", "en": "Waiting for the Check by the Eng. Supervisor / Manager." },
                 "IDC Review": { "fa": "منتظر پایان بازبینی IDC توسط دیسیپلین‌ها.", "en": "Waiting for the disciplines to finish their IDC review." },
-                "Checked": { "fa": "منتظر تایید توسط مدیر مهندسی.", "en": "Waiting for Approval by the Eng. Manager." },
+                "Checked": { "fa": "منتظر تأیید توسط مدیر مهندسی.", "en": "Waiting for Approval by the Eng. Manager." },
                 "Approved": {
                   "fa": "آماده‌ی صدور است. کنترل مدارک آن را صادر و واحد دریافت‌کننده را انتخاب می‌کند.",
                   "en": "Ready to issue. The Document Controller issues it and picks the receiving unit."
@@ -1465,9 +1445,7 @@
         "rows": {
           "fields": ["documentNo", "title", "updated-at", "created-at"],
           "as": { "documentId": "id" },
-          "computed": [
-            { "name": "modifiedDate", "expression": "if(row['updated-at'] != null, row['updated-at'], row['created-at'])" }
-          ],
+          "computed": [{ "name": "modifiedDate", "expression": "if(row['updated-at'] != null, row['updated-at'], row['created-at'])" }],
           "sort": ["-updated-at"],
           "where": { "is-active": true, "status": "Approved" }
         }
@@ -1928,12 +1906,12 @@
         "fields": [
           { "name": "documentNo", "label": { "en": "Document no. (automatic unless you may type it)", "fa": "شماره مدرک (خودکار مگر اجازه‌ی ورود دستی دارید)" } },
           { "name": "useManualNumber", "kind": "checkbox", "label": { "en": "Use the number I typed", "fa": "استفاده از شماره‌ی واردشده" } },
-          { "field": "title", "required": true, "maxLength": null },
+          { "field": "title", "required": true },
           { "field": "document-type", "label": { "en": "Type", "fa": "نوع" }, "required": true, "maxLength": null },
-          { "field": "description", "label": { "en": "Description", "fa": "شرح" }, "kind": "textArea", "maxLength": null },
+          { "field": "description", "label": { "en": "Description", "fa": "شرح" }, "kind": "textArea" },
           { "field": "project", "optionsFrom": "eng-doc-form-projects-opts" },
           { "field": "discipline", "required": true, "optionsFrom": "eng-doc-form-disciplines-opts" },
-          { "field": "area", "label": { "en": "Area (optional)", "fa": "ناحیه (اختیاری)" }, "maxLength": null },
+          { "field": "area", "label": { "en": "Area (optional)", "fa": "ناحیه (اختیاری)" } },
           { "field": "equipment", "label": { "en": "Related equipment (optional)", "fa": "تجهیز مرتبط (اختیاری)" }, "searchSource": "Equipment" },
           {
             "field": "contract",
@@ -2147,7 +2125,7 @@
           {
             "name": "marksRevisionRequired",
             "kind": "checkbox",
-            "label": { "en": "Marks the document for revision", "fa": "مدرک را نیازمند ویرایش علامت می‌زند" },
+            "label": { "en": "Marks the document for revision", "fa": "مدرک را نیازمند بازنگری علامت می‌زند" },
             "span": 2
           },
           { "name": "attachment", "kind": "file", "label": { "en": "Attachment (optional)", "fa": "پیوست (اختیاری)" }, "span": 2, "upload": { "maxMb": 25 } }
@@ -2247,7 +2225,7 @@
                 {
                   "when": "row.status == 'Issued'",
                   "message": {
-                    "fa": "مدرک {document-no} صادر شده است - برای اصلاح، رویژن جدید بسازید نه تعلیق.",
+                    "fa": "مدرک {document-no} صادر شده است - برای اصلاح، بازنگری جدید بسازید نه تعلیق.",
                     "en": "The document {document-no} is issued: create a new revision to correct it, not a hold."
                   }
                 },
@@ -2359,9 +2337,9 @@
         "fields": [{ "name": "decision", "required": true, "hidden": true, "default": "Comment" }, { "name": "comment", "kind": "textArea", "required": true }]
       },
       "eng-doc-idc-reject": {
-        "title": { "en": "Revision required", "fa": "نیاز به ویرایش" },
+        "title": { "en": "Revision required", "fa": "نیاز به بازنگری" },
         "openIn": "dialog",
-        "submitLabel": { "en": "Revision required", "fa": "نیاز به ویرایش" },
+        "submitLabel": { "en": "Revision required", "fa": "نیاز به بازنگری" },
         "actionKey": "eng-doc-idc-respond",
         "columns": 1,
         "record": "id",
@@ -2421,11 +2399,8 @@
               "handler": "values.compute",
               "when": "steps.v.letter == 'yes'",
               "texts": { "issued": { "fa": "صدور مدرک {{number}}", "en": "Issue of the document {{number}}" } },
-              "compute": {
-                "number": "given(values.given, 'OUT-' + values.no + '-' + digits(dateOf(now())) + '-' + digits(right(now(), 8)))",
-                "subject": "given(values.subject, fillTokens(values.issued, 'number', values.no))"
-              },
-              "values": { "given": "field:letterNumber", "no": "step:d.document-no", "subject": "field:letterSubject" }
+              "compute": { "subject": "given(values.subject, fillTokens(values.issued, 'number', values.no))" },
+              "values": { "no": "step:d.document-no", "subject": "field:letterSubject" }
             },
             {
               "as": "l",
@@ -2440,7 +2415,7 @@
                 "id": "literal:",
                 "type": "step:v.type",
                 "state": "step:v.state",
-                "number": "step:n.number",
+                "number": "field:letterNumber",
                 "receiver": "step:v.receiver",
                 "subject": "step:n.subject",
                 "body": "field:letterBody",
@@ -2667,7 +2642,7 @@
               "id": "field:revisionId",
               "permission": "EngineeringDocuments.Edit",
               "match": { "id": "id", "document": "document" },
-              "missing": { "en": "The chosen revision does not belong to this document.", "fa": "رویژن انتخاب‌شده متعلق به این مدرک نیست." },
+              "missing": { "en": "The chosen revision does not belong to this document.", "fa": "بازنگری انتخاب‌شده متعلق به این مدرک نیست." },
               "values": { "document": "field:documentId" }
             },
             {
@@ -2724,7 +2699,7 @@
           { "name": "file", "kind": "file", "required": true, "upload": { "maxMb": 25 } },
           {
             "name": "revisionId",
-            "label": { "en": "Revision (optional: leave blank for a document-level attachment)", "fa": "ویرایش (اختیاری: خالی یعنی پیوست سطح مدرک)" },
+            "label": { "en": "Revision (optional: leave blank for a document-level attachment)", "fa": "بازنگری (اختیاری: خالی یعنی پیوست سطح مدرک)" },
             "kind": "select",
             "optionsFrom": "eng-doc-form-revisions-opts",
             "searched": true,
@@ -2737,7 +2712,7 @@
             "options": { "of": "ai.file.file-role" },
             "helpText": {
               "en": "If this revision has no official file yet, the first upload for it becomes official automatically.",
-              "fa": "اگر این ویرایش هنوز فایل رسمی ندارد، اولین فایل بارگذاری‌شده به‌طور خودکار رسمی می‌شود."
+              "fa": "اگر این بازنگری هنوز فایل رسمی ندارد، اولین فایل بارگذاری‌شده به‌طور خودکار رسمی می‌شود."
             }
           }
         ]
@@ -3017,8 +2992,8 @@
           { "field": "document-type", "kind": "text", "optionsFrom": null, "maxLength": null },
           { "field": "project", "optionsFrom": "report-projects", "required": null },
           { "field": "discipline", "name": "disciplineCode", "optionsFrom": "intake-disciplines" },
-          { "field": "area", "maxLength": null },
-          { "field": "revision-no", "maxLength": null },
+          { "field": "area" },
+          { "field": "revision-no" },
           "issuePurpose",
           "vendorName"
         ],
@@ -3123,13 +3098,13 @@
         },
         "record": "id",
         "fields": [
-          { "field": "document-no", "label": { "en": "Document no.", "fa": "شماره مدرک" }, "maxLength": null },
+          { "field": "document-no", "label": { "en": "Document no.", "fa": "شماره مدرک" } },
           { "field": "document-type", "label": { "en": "Type", "fa": "نوع" }, "kind": "text", "required": true, "optionsFrom": null, "maxLength": null },
-          { "field": "title", "required": true, "span": 2, "maxLength": null },
-          { "field": "description", "label": { "en": "Description", "fa": "شرح" }, "kind": "textArea", "maxLength": null },
+          { "field": "title", "required": true, "span": 2 },
+          { "field": "description", "label": { "en": "Description", "fa": "شرح" }, "kind": "textArea" },
           { "field": "project", "optionsFrom": "eng-doc-form-projects-opts" },
           { "field": "discipline", "required": true, "optionsFrom": "eng-doc-form-disciplines-opts" },
-          { "field": "area", "maxLength": null },
+          { "field": "area" },
           { "field": "issue-purpose", "label": { "en": "Issue purpose", "fa": "هدف صدور" }, "maxLength": null },
           "preparedBy",
           { "field": "checked-by-name", "name": "checkedBy" },
@@ -3247,7 +3222,7 @@
                     {
                       "icon": "bi-paperclip",
                       "title": { "en": "Files", "fa": "فایل‌ها" },
-                      "text": { "en": "Files attached to this document or to one of its revisions.", "fa": "فایل‌های پیوست این مدرک یا یکی از ویرایش‌های آن." },
+                      "text": { "en": "Files attached to this document or to one of its revisions.", "fa": "فایل‌های پیوست این مدرک یا یکی از بازنگری‌های آن." },
                       "links": [
                         { "href": "/f/eng-doc-upload-attachment?documentId={{params.id|url}}", "label": { "en": "Upload file", "fa": "بارگذاری فایل" } },
                         { "label": { "en": "View all", "fa": "مشاهده‌ی همه" }, "tab": "files" }
@@ -3268,8 +3243,8 @@
             { "id": "files", "tab": { "key": "files" }, "component": "def:eng-doc-files", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             {
               "id": "h-revisions",
-              "tab": { "key": "revisions", "label": { "en": "Revisions", "fa": "ویرایش‌ها" }, "icon": "bi-clock-history", "showCount": true },
-              "blocks": [{ "level": 6, "text": { "en": "Revision history", "fa": "تاریخچه ویرایش‌ها" } }]
+              "tab": { "key": "revisions", "label": { "en": "Revisions", "fa": "بازنگری‌ها" }, "icon": "bi-clock-history", "showCount": true },
+              "blocks": [{ "level": 6, "text": { "en": "Revision history", "fa": "تاریخچه بازنگری‌ها" } }]
             },
             { "id": "revisions", "tab": { "key": "revisions" }, "component": "def:eng-doc-revisions", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             {
@@ -3373,7 +3348,7 @@
                     "key": "frozenNote",
                     "tone": "info",
                     "icon": "bi-snow",
-                    "prefix": { "en": "Frozen, this revision cannot be changed:", "fa": "منجمد، این ویرایش تغییر نمی‌کند:" },
+                    "prefix": { "en": "Frozen, this revision cannot be changed:", "fa": "منجمد، این بازنگری تغییر نمی‌کند:" },
                     "actions": [
                       {
                         "label": { "en": "Unfreeze", "fa": "رفع انجماد" },
@@ -3653,7 +3628,7 @@
                     "texts": {
                       "UnderReview": { "fa": "در حال بازبینی", "en": "Under review" },
                       "CommentOpen": { "fa": "نظر باز", "en": "Comment open" },
-                      "Revision": { "fa": "ویرایش", "en": "Revision" },
+                      "Revision": { "fa": "بازنگری", "en": "Revision" },
                       "Approved": { "fa": "تأییدشده", "en": "Approved" },
                       "KnowledgeBase": { "fa": "پایگاه دانش", "en": "Knowledge base" }
                     }
@@ -3762,7 +3737,7 @@
                   "css": "text-muted small",
                   "text": {
                     "en": "Percentage of documents whose earliest review cycle was approved without rejection.",
-                    "fa": "درصد مدارکی که در اولین چرخه‌ی بازبینی، بدون رد شدن، تایید شده‌اند."
+                    "fa": "درصد مدارکی که در اولین چرخه‌ی بازبینی، بدون رد شدن، تأیید شده‌اند."
                   }
                 }
               ]
@@ -3793,12 +3768,12 @@
             {
               "id": "h-revision",
               "blocks": [
-                { "level": 6, "text": { "en": "Revision & Resubmission Pressure", "fa": "فشار رویژن و ارسال مجدد" } },
+                { "level": 6, "text": { "en": "Revision & Resubmission Pressure", "fa": "فشار بازنگری و ارسال مجدد" } },
                 {
                   "css": "text-muted small",
                   "text": {
                     "en": "Documents with the most revisions beyond the initial issue (Rev 00).",
-                    "fa": "مدارکی که بیشترین تعداد رویژن (بعد از صدور اولیه، رویژن ۰۰) را دارند."
+                    "fa": "مدارکی که بیشترین تعداد بازنگری (بعد از صدور اولیه، بازنگری ۰۰) را دارند."
                   }
                 }
               ]
@@ -3968,13 +3943,7 @@
               { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
               { "name": "rejected", "fn": "count", "where": { "status": "Rejected" } },
               { "name": "frozen", "fn": "count", "where": { "frozen": true } },
-              {
-                "name": "overdue",
-                "fn": "count",
-                "where": {
-                  "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < now()))"
-                }
-              }
+              { "name": "overdue", "fn": "count", "where": { "use": "late" } }
             ]
           },
           "eng-dash-quality-totals": {
@@ -4107,7 +4076,7 @@
       "near": true,
       "meaning": "EngineeringDocument",
       "pick": true,
-      "where": { "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }] }
+      "where": { "$when": { "use": "documents.of-own-disciplines" } }
     },
     "index": { "target": "knowledge-base", "type": "EngineeringDocument", "text": ["document-no", "title", "description"] },
     "import": {
@@ -4178,7 +4147,7 @@
               "group": "revisions",
               "count": 0,
               "message": {
-                "fa": "وضعیت نهایی صادرشده است اما هیچ رویژنی از ستون‌های Rev استخراج نشد؛ هدر ستون‌های رویژن را بررسی کنید.",
+                "fa": "وضعیت نهایی صادرشده است اما هیچ بازنگری‌ای از ستون‌های Rev استخراج نشد؛ هدر ستون‌های بازنگری را بررسی کنید.",
                 "en": "The final status is ISSUED but no revision was found in the Rev columns; check the revision headers."
               }
             }
@@ -4351,12 +4320,7 @@
               "model": "supply.mr-quotation",
               "when": "mrq-number",
               "unique": ["requisition", "mrq-number"],
-              "values": {
-                "mrq-number": "{mrq-number}",
-                "requisition": "{mr}",
-                "vendor-name": "Unknown (from import)",
-                "quotation-status": "Not Sent"
-              }
+              "values": { "mrq-number": "{mrq-number}", "requisition": "{mr}", "vendor-name": "Unknown (from import)", "quotation-status": "Not Sent" }
             }
           ],
           "permissions": { "stage": "MDRImport.Create", "commit": "MDRImport.Approve", "discard": "MDRImport.Delete", "reject": "MDRImport.Approve", "read": "MDRImport.View" }
@@ -4421,7 +4385,7 @@
           { "field": "disciplineName", "header": { "en": "Discipline", "fa": "دیسیپلین" } },
           "area",
           { "field": "projectName", "header": { "en": "Project", "fa": "پروژه" } },
-          { "field": "revision", "header": { "en": "Revision", "fa": "رویژن" } },
+          { "field": "revision", "header": { "en": "Revision", "fa": "بازنگری" } },
           { "field": "statusText", "header": { "en": "Status", "fa": "وضعیت" } },
           { "field": "commentStatus", "header": { "en": "Comment status", "fa": "وضعیت نظر" } },
           { "field": "frozenText", "header": { "en": "Frozen", "fa": "منجمد" } },
@@ -4444,12 +4408,327 @@
           { "field": "documentType", "header": { "en": "Type", "fa": "نوع" } },
           { "field": "disciplineText", "header": { "en": "Discipline", "fa": "دیسیپلین" } },
           { "field": "projectName", "header": { "en": "Project", "fa": "پروژه" } },
-          { "field": "revision", "header": { "en": "Revision", "fa": "رویژن" } },
+          { "field": "revision", "header": { "en": "Revision", "fa": "بازنگری" } },
           { "field": "statusText", "header": { "en": "Status", "fa": "وضعیت" } },
           { "field": "issuePurposeText", "header": { "en": "Issue Purpose", "fa": "هدف صدور" } },
           { "field": "created", "header": { "en": "Created Date", "fa": "تاریخ ایجاد" }, "format": "yyyy-MM-dd" }
         ],
         "dateFormat": "yyyyMMdd_HHmm"
+      }
+    },
+    "workflows": {
+      "documents.item": {
+        "title": { "fa": "تأیید مدرک مهندسی", "en": "Engineering document approval" },
+        "description": {
+          "fa": "مدرک ارسال، بررسی و توسط دیسیپلین‌های ارجاع‌شده بازبینی (IDC، مشورتی) می‌شود، سپس تأیید و صادر می‌شود؛ می‌توان آن را رد کرد یا برای اصلاح بازگرداند و پاسخ کارفرما آن را می‌بندد یا برمی‌گرداند.",
+          "en": "A document is submitted, checked, reviewed by the referred disciplines (IDC, advisory), approved and issued; it can be rejected or returned for revision, and the client's answer closes it or sends it back."
+        },
+        "payload": {
+          "flow": { "slug": "item", "start": "given" },
+          "shared": {
+            "client-answer": {
+              "kind": "update-records",
+              "model": "documents.revision",
+              "match": { "document": "id" },
+              "first": { "order": "created-at", "desc": true },
+              "set": {
+                "client-review-status": "posted.clientStatus",
+                "client-review-comment": "posted.clientComment",
+                "client-review-date": "now()",
+                "client-review-letter": "posted.letter"
+              }
+            },
+            "discipline-answer": [
+              {
+                "kind": "update-records",
+                "model": "documents.idc-referral",
+                "match": { "document": "id", "discipline": "param:discipline" },
+                "set": {
+                  "status": "if(posted.decision == 'approve', 'Approve', posted.decision == 'comment', 'Comment', 'Reject')",
+                  "comment": "step.comment",
+                  "responded-by": "user.employee",
+                  "responded-date": "now()"
+                }
+              }
+            ],
+            "rejection-letter": {
+              "letter-type": "'Internal'",
+              "subject": "fillTokens(step.texts.subject, 'number', record['document-no'])",
+              "body": "given(step.comment, step.texts.none)",
+              "priority": "'High'",
+              "state": "'sent'",
+              "letter-date": "now()",
+              "project": "record.project",
+              "discipline": "record.discipline",
+              "registered-by": "user.id"
+            },
+            "next-revision": [
+              { "kind": "set-field", "field": "checked-by" },
+              { "kind": "set-field", "field": "checked-date" },
+              { "kind": "set-field", "field": "checked-by-name" },
+              { "kind": "set-field", "field": "approved-by" },
+              { "kind": "set-field", "field": "approved-date" },
+              { "kind": "set-field", "field": "approved-by-name" },
+              {
+                "kind": "create-record",
+                "model": "correspondence.letter",
+                "field": "related-document",
+                "texts": {
+                  "subject": { "fa": "رد مدرک {{number}} در مرحله‌ی اصلاح و ارسال مجدد", "en": "Rejection of the document {{number}} at the stage Revise & Resubmit" },
+                  "none": { "fa": "بدون توضیح ثبت‌شده.", "en": "No comment was given." }
+                },
+                "values": { "use": "rejection-letter" }
+              }
+            ]
+          },
+          "statuses": [
+            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
+            { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
+            {
+              "slug": "idc-review",
+              "title": { "fa": "بازبینی IDC", "en": "IDC Review" },
+              "vote": {
+                "participants": {
+                  "each": "review-disciplines",
+                  "voters": { "entity": "Employee", "match": "DisciplineId", "active": "IsActive" },
+                  "title": { "entity": "Discipline", "label": "Name" },
+                  "legacyRole": "Discipline:{value}"
+                },
+                "strategy": "all",
+                "approve": "idc-approve",
+                "reject": "idc-reject",
+                "empty": "approve",
+                "choices": ["approve", "comment", "reject"],
+                "eachVote": true
+              }
+            },
+            { "slug": "checked", "title": { "fa": "بررسی‌شده", "en": "Checked" } },
+            { "slug": "approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
+            { "slug": "issued", "title": { "fa": "صادرشده", "en": "Issued" } },
+            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" } },
+            { "slug": "revise", "title": { "fa": "اصلاح و ارسال مجدد", "en": "Revise & resubmit" } },
+            { "slug": "client-approved", "title": { "fa": "تأیید کارفرما", "en": "Client Approved" }, "final": true },
+            { "slug": "archived", "title": { "fa": "بایگانی‌شده", "en": "Archived" }, "final": true },
+            { "slug": "superseded", "title": { "fa": "منسوخ‌شده", "en": "Superseded" }, "final": true }
+          ],
+          "transitions": [
+            {
+              "slug": "submit",
+              "title": { "fa": "ارسال برای بازبینی", "en": "Submit for review" },
+              "from": ["draft", "rejected", "revise"],
+              "to": "submitted",
+              "inbox": false
+            },
+            {
+              "slug": "check",
+              "title": { "fa": "بررسی", "en": "Check" },
+              "from": ["submitted"],
+              "to": "idc-review",
+              "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor"],
+              "effects": [
+                { "kind": "set-field", "field": "checked-by", "value": "user.employee" },
+                { "kind": "set-field", "field": "checked-date", "value": "now()" },
+                { "kind": "set-field", "field": "checked-by-name", "value": "posted.actorName", "when": "!isEmpty(posted.actorName)" }
+              ]
+            },
+            {
+              "slug": "idc-approve",
+              "title": { "fa": "پاسخ IDC", "en": "IDC answer" },
+              "from": ["idc-review"],
+              "to": "checked",
+              "effects": [{ "use": "discipline-answer" }]
+            },
+            {
+              "slug": "idc-reject",
+              "title": { "fa": "مخالفت IDC", "en": "IDC objection" },
+              "from": ["idc-review"],
+              "to": "checked",
+              "effects": [{ "use": "discipline-answer" }]
+            },
+            {
+              "slug": "approve",
+              "from": ["checked"],
+              "to": "approved",
+              "roles": ["SystemAdmin", "EngineeringManager"],
+              "gate": "approve",
+              "guards": [
+                {
+                  "when": "values['on-hold'] == true",
+                  "message": {
+                    "fa": "این مدرک {document-no} در وضعیت تعلیق است و قابل تأیید نیست - ابتدا تعلیق را رفع کنید.",
+                    "en": "This document {document-no} is on hold and cannot be approved. Release the hold first."
+                  }
+                }
+              ],
+              "effects": [
+                { "kind": "set-field", "field": "approved-by", "value": "user.employee" },
+                { "kind": "set-field", "field": "approved-date", "value": "now()" },
+                { "kind": "set-field", "field": "approved-by-name", "value": "posted.actorName", "when": "!isEmpty(posted.actorName)" }
+              ]
+            },
+            {
+              "slug": "reject-check",
+              "title": { "fa": "رد", "en": "Reject" },
+              "from": ["submitted"],
+              "to": "rejected",
+              "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor"],
+              "inbox": false,
+              "effects": [
+                { "kind": "set-field", "field": "checked-by" },
+                { "kind": "set-field", "field": "checked-date" },
+                { "kind": "set-field", "field": "checked-by-name" },
+                { "kind": "set-field", "field": "approved-by" },
+                { "kind": "set-field", "field": "approved-date" },
+                { "kind": "set-field", "field": "approved-by-name" },
+                {
+                  "kind": "create-record",
+                  "model": "correspondence.letter",
+                  "field": "related-document",
+                  "texts": {
+                    "subject": { "fa": "رد مدرک {{number}} در مرحله‌ی بررسی", "en": "Rejection of the document {{number}} at the stage Check" },
+                    "none": { "fa": "بدون توضیح ثبت‌شده.", "en": "No comment was given." }
+                  },
+                  "values": { "use": "rejection-letter" }
+                }
+              ]
+            },
+            {
+              "slug": "reject-final",
+              "title": { "fa": "رد", "en": "Reject" },
+              "from": ["checked"],
+              "to": "rejected",
+              "roles": ["SystemAdmin", "EngineeringManager"],
+              "inbox": false,
+              "effects": [
+                { "kind": "set-field", "field": "checked-by" },
+                { "kind": "set-field", "field": "checked-date" },
+                { "kind": "set-field", "field": "checked-by-name" },
+                { "kind": "set-field", "field": "approved-by" },
+                { "kind": "set-field", "field": "approved-date" },
+                { "kind": "set-field", "field": "approved-by-name" },
+                {
+                  "kind": "create-record",
+                  "model": "correspondence.letter",
+                  "field": "related-document",
+                  "texts": {
+                    "subject": { "fa": "رد مدرک {{number}} در مرحله‌ی تأیید", "en": "Rejection of the document {{number}} at the stage Approval" },
+                    "none": { "fa": "بدون توضیح ثبت‌شده.", "en": "No comment was given." }
+                  },
+                  "values": { "use": "rejection-letter" }
+                }
+              ]
+            },
+            {
+              "slug": "revise-check",
+              "title": { "fa": "بازگرداندن برای اصلاح", "en": "Return for revision" },
+              "from": ["submitted"],
+              "to": "revise",
+              "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor"],
+              "inbox": false,
+              "effects": [{ "use": "next-revision" }]
+            },
+            {
+              "slug": "revise-final",
+              "title": { "fa": "بازگرداندن برای اصلاح", "en": "Return for revision" },
+              "from": ["checked"],
+              "to": "revise",
+              "roles": ["SystemAdmin", "EngineeringManager"],
+              "inbox": false,
+              "effects": [{ "use": "next-revision" }]
+            },
+            {
+              "slug": "issue",
+              "from": ["approved"],
+              "to": "issued",
+              "roles": ["SystemAdmin", "EngineeringManager", "DocumentController"],
+              "guards": [
+                {
+                  "when": "values['on-hold'] == true",
+                  "message": {
+                    "fa": "این مدرک {document-no} در وضعیت تعلیق است و قابل صدور نیست - ابتدا تعلیق را رفع کنید.",
+                    "en": "This document {document-no} is on hold and cannot be issued. Release the hold first."
+                  }
+                }
+              ],
+              "effects": [
+                { "kind": "set-field", "field": "issue-purpose", "value": "posted.issuePurpose", "when": "!isEmpty(posted.issuePurpose)" },
+                {
+                  "kind": "update-records",
+                  "model": "documents.revision",
+                  "match": { "document": "id" },
+                  "first": { "order": "created-at", "desc": true },
+                  "set": { "issued-date": "now()" }
+                }
+              ]
+            },
+            {
+              "slug": "client-approve",
+              "title": { "fa": "تأیید کارفرما", "en": "Client approval" },
+              "from": ["issued"],
+              "to": "client-approved",
+              "gate": "client-response",
+              "inbox": false,
+              "effects": [
+                { "kind": "set-field", "field": "client-status", "value": "posted.clientStatus", "when": "!isEmpty(posted.clientStatus)" },
+                { "kind": "set-field", "field": "client-comment", "value": "posted.clientComment", "when": "!isEmpty(posted.clientComment)" },
+                { "kind": "set-field", "field": "client-response-date", "value": "now()" },
+                { "use": "client-answer" },
+                {
+                  "kind": "update-records",
+                  "model": "correspondence.letter",
+                  "match": { "id": "param:letter" },
+                  "where": { "related-document": null },
+                  "set": { "related-document": "record.id" }
+                }
+              ]
+            },
+            {
+              "slug": "client-return",
+              "title": { "fa": "نظر کارفرما", "en": "Client comments" },
+              "from": ["issued"],
+              "to": "rejected",
+              "gate": "client-response",
+              "inbox": false,
+              "effects": [
+                { "kind": "set-field", "field": "checked-by" },
+                { "kind": "set-field", "field": "checked-date" },
+                { "kind": "set-field", "field": "checked-by-name" },
+                { "kind": "set-field", "field": "approved-by" },
+                { "kind": "set-field", "field": "approved-date" },
+                { "kind": "set-field", "field": "approved-by-name" },
+                { "kind": "set-field", "field": "client-status", "value": "posted.clientStatus", "when": "!isEmpty(posted.clientStatus)" },
+                { "kind": "set-field", "field": "client-comment", "value": "posted.clientComment", "when": "!isEmpty(posted.clientComment)" },
+                { "kind": "set-field", "field": "client-response-date", "value": "now()" },
+                { "use": "client-answer" },
+                {
+                  "kind": "update-records",
+                  "model": "correspondence.letter",
+                  "match": { "id": "param:letter" },
+                  "where": { "related-document": null },
+                  "set": { "related-document": "record.id" }
+                }
+              ]
+            }
+          ],
+          "legacy": {
+            "entity": "EngineeringDocument",
+            "businessObjectType": "Document",
+            "stages": { "Check": "submitted", "IDC": "idc-review", "Approval": "checked", "Issue": "approved" },
+            "values": {
+              "draft": "draft",
+              "submitted": "submitted",
+              "idc-review": "idc-review",
+              "checked": "checked",
+              "approved": "approved",
+              "issued": "issued",
+              "rejected": "rejected",
+              "revise": "revise",
+              "client-approved": "client-approved",
+              "archived": "archived",
+              "superseded": "superseded"
+            }
+          }
+        }
       }
     }
   }

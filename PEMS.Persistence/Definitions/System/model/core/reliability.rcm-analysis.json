@@ -17,7 +17,7 @@
           "fmea-analysis": "FMEAAnalysisId",
           "state": { "column": "Status", "values": { "draft": "DRAFT", "under-review": "UNDER_REVIEW", "approved": "APPROVED", "superseded": "SUPERSEDED" } }
         },
-        "system": { "use": "reliability.system-columns" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
         "write": true
       }
     },
@@ -28,8 +28,8 @@
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
       { "slug": "prepared-by", "maxLength": 200 },
       { "slug": "reviewed-by", "maxLength": 200 },
-      { "slug": "approved-by", "title": { "en": "Approved by", "fa": "تاییدکننده" }, "maxLength": 200 },
-      { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تایید" } }
+      { "slug": "approved-by", "title": { "en": "Approved by", "fa": "تأییدکننده" }, "maxLength": 200 },
+      { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تأیید" } }
     ],
     "form": {
       "rcm-create-draft": {
@@ -45,7 +45,7 @@
         "fields": [
           {
             "field": "fmea-analysis",
-            "label": { "en": "Based on the approved FMEA", "fa": "بر اساس FMEA تاییدشده" },
+            "label": { "en": "Based on the approved FMEA", "fa": "بر اساس FMEA تأییدشده" },
             "optionsFrom": "rcm-approved-fmea-options",
             "optionsArgs": { "equipmentClassId": "equipmentClassId" }
           }
@@ -62,7 +62,7 @@
         "use": "reliability.analysis-approved",
         "with": { "record": "rcmAnalysisId" },
         "title": { "en": "Approve the RCM", "fa": "تأیید RCM" },
-        "success": { "en": "RCM approved.", "fa": "RCM تایید شد." },
+        "success": { "en": "RCM approved.", "fa": "RCM تأیید شد." },
         "record": "equipment-class",
         "fields": []
       },
@@ -101,6 +101,48 @@
           { "name": "approved", "fn": "count", "where": { "state": "approved" } },
           { "name": "draft", "fn": "count", "where": { "state": { "in": ["draft", "under-review"] } } }
         ]
+      }
+    },
+    "workflows": {
+      "reliability.rcm-analysis": {
+        "title": { "en": "RCM analysis lifecycle", "fa": "چرخه‌ی تحلیل RCM" },
+        "description": {
+          "en": "A draft is submitted for review, then approved or returned to draft; approving a revision supersedes the earlier approved one of the class.",
+          "fa": "پیش‌نویس برای بازبینی ارسال و سپس تأیید می‌شود یا به پیش‌نویس بازمی‌گردد؛ با تأیید یک بازنگری، بازنگری تأییدشده‌ی پیشین کلاس جایگزین‌شده می‌شود."
+        },
+        "payload": {
+          "flow": { "slug": "rcm-analysis" },
+          "statuses": { "use": "reliability.statuses-of-an-analysis" },
+          "transitions": [
+            { "use": "reliability.submitted-for-review" },
+            {
+              "slug": "approve",
+              "from": ["under-review"],
+              "to": "approved",
+              "gate": "approve",
+              "effects": [
+                { "kind": "set-field", "field": "approved-by", "value": "user.name" },
+                { "kind": "set-field", "field": "approved-at", "value": "now()" },
+                {
+                  "kind": "update-records",
+                  "model": "reliability.rcm-analysis",
+                  "match": { "equipment-class": "equipment-class" },
+                  "where": { "state": "approved" },
+                  "exceptSelf": true,
+                  "transition": "supersede"
+                }
+              ]
+            },
+            { "use": "reliability.returned-to-the-draft" },
+            {
+              "slug": "supersede",
+              "title": { "en": "Superseded by a newer revision", "fa": "جایگزین‌شده با بازنگری تازه‌تر" },
+              "from": ["approved"],
+              "to": "superseded",
+              "gate": "approve"
+            }
+          ]
+        }
       }
     }
   }

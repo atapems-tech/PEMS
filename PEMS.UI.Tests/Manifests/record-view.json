@@ -34,6 +34,12 @@
             "type": {
               "type": "string"
             },
+            "labels": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
             "wide": {
               "type": "boolean"
             },
@@ -267,6 +273,12 @@
                 "toneField": {
                   "type": [
                     "string",
+                    "null"
+                  ]
+                },
+                "labels": {
+                  "type": [
+                    "object",
                     "null"
                   ]
                 }

@@ -21,7 +21,7 @@
       "erm-checklist-item": {
         "columns": ["sortOrder", { "key": "area", "width": 280 }, "question", "isActive"],
         "buttons": ["edit", "toggle"],
-        "new": { "fa": "جدید: الگوی چک‌لیست ممیزی", "en": "New: Audit checklist template" },
+        "new": { "fa": "جدید: ردیف الگوی چک‌لیست ممیزی", "en": "New: Audit checklist template row" },
         "rows": {
           "title": { "fa": "فهرست الگوی چک‌لیست ممیزی", "en": "Audit checklist template list" },
           "search": ["area", "question", "guide", "area-fa"],
@@ -34,8 +34,8 @@
       "erm-checklist-item": {
         "openIn": "dialog",
         "warnOnLeave": true,
-        "create": { "title": { "fa": "جدید: الگوی چک‌لیست ممیزی", "en": "New: Audit checklist template" } },
-        "edit": { "title": { "fa": "ویرایش: الگوی چک‌لیست ممیزی", "en": "Edit: Audit checklist template" }, "actionKey": "erm-checklist-item-update" },
+        "create": { "title": { "fa": "جدید: ردیف الگوی چک‌لیست ممیزی", "en": "New: Audit checklist template row" } },
+        "edit": { "title": { "fa": "ویرایش: ردیف الگوی چک‌لیست ممیزی", "en": "Edit: Audit checklist template row" }, "actionKey": "erm-checklist-item-update" },
         "fields": ["sort-order", "area", "area-fa", "question", "question-fa", "guide", "guide-fa"]
       }
     }

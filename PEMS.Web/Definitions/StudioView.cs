@@ -54,7 +54,7 @@ public sealed partial class StudioView
 
     /// <summary>What is wrong with a part, all findings in it together; null when nothing is.</summary>
     public string? ProblemAt(string pointer)
-        => _problems.Where(p => p.Pointer == pointer || p.Pointer.StartsWith(pointer + "/", StringComparison.Ordinal)).Select(p => p.Message).Distinct().Take(3)
+        => _problems.Where(p => p.Pointer == pointer || p.Pointer.StartsWith(pointer + "/", StringComparison.Ordinal)).Select(p => p.In(Persian)).Distinct().Take(3)
             .ToList() is { Count: > 0 } wrong
             ? string.Join(" ", wrong) : null;
 
@@ -101,9 +101,22 @@ public abstract class StudioProvider(IServiceScopeFactory scopes, string key) : 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = scopes.CreateScope();
-        var rows = await StudioView.OpenAsync(scope.ServiceProvider, WorkbenchRows.FilterValue(request, "ref"), request.Culture, ct) is { } view
+        var reference = WorkbenchRows.FilterValue(request, "ref");
+        if (ReadsFlow(request)) reference = await FlowAsync(scope.ServiceProvider, reference, WorkbenchRows.FilterValue(request, "flow"), ct);
+        var rows = await StudioView.OpenAsync(scope.ServiceProvider, reference, request.Culture, ct) is { } view
             ? await RowsAsync(scope.ServiceProvider, view, request, ct) : Missing(request);
         return (rows.Skip((Math.Max(1, request.Grid.Page) - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
+    }
+
+    /// <summary>Whether the rows are of a workflow, so the reference of a model means its workflow (the one of the filter <c>flow</c>, else the first, else the
+    /// one it does not have yet).</summary>
+    protected virtual bool ReadsFlow(GridDataRequest request) => false;
+
+    private static async Task<string> FlowAsync(IServiceProvider services, string reference, string asked, CancellationToken ct)
+    {
+        if (ServedDefinitions.Plain(reference).Split(':', 3) is not [var app, SlugKinds.Model, var model]) return reference;
+        var flows = await FlowsOfModel.OfAsync(services.GetRequiredService<IDefinitionService>(), reference, ct);
+        return flows.Contains(asked) ? asked : flows.FirstOrDefault() ?? $"{app}:{SlugKinds.Flow}:{model}";
     }
 
     protected abstract Task<IReadOnlyList<JsonObject>> RowsAsync(IServiceProvider services, StudioView view, GridDataRequest request, CancellationToken ct);

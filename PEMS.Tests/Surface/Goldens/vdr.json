@@ -370,7 +370,6 @@
                 "on-hold": false,
                 "planned-date": "$field:planned-first-issue-date",
                 "sequence-no": 1,
-                "status": "Planned",
                 "title": "$field:document-description|document-number",
                 "workflow-status": "Planned"
               },
@@ -676,7 +675,7 @@
             "field": "revision",
             "header": {
               "en": "Revision",
-              "fa": "ویرایش"
+              "fa": "بازنگری"
             }
           },
           {
@@ -697,7 +696,7 @@
             "field": "overdueText",
             "header": {
               "en": "Overdue",
-              "fa": "تأخیر"
+              "fa": "معوق"
             }
           }
         ],
@@ -737,7 +736,7 @@
                 {
                   "message": {
                     "en": "The document {document-number} is issued: create a new revision to correct it, not a hold.",
-                    "fa": "مدرک {document-number} صادر شده است - برای اصلاح، رویژن جدید بسازید نه تعلیق."
+                    "fa": "مدرک {document-number} صادر شده است - برای اصلاح، بازنگری جدید بسازید نه تعلیق."
                   },
                   "when": "row.status == 'Issued'"
                 },
@@ -918,7 +917,6 @@
           "multi-discipline": false,
           "on-hold": false,
           "sequence-no": 1,
-          "status": "Planned",
           "workflow-status": "Planned"
         },
         "derive": [
@@ -961,10 +959,6 @@
             "else": "UnderReview",
             "field": "workflow-status",
             "from": "comment-status"
-          },
-          {
-            "copy": "workflow-status",
-            "field": "status"
           }
         ],
         "existing": "update",
@@ -1296,7 +1290,6 @@
                 "multi-discipline": false,
                 "on-hold": false,
                 "sequence-no": 0,
-                "status": "Submitted",
                 "title": "$field:document-number",
                 "workflow-status": "Submitted"
               },
@@ -2365,9 +2358,6 @@
           "description": "document-description",
           "discipline": "disciplineText",
           "documentNumber": "document-number",
-          "editDescription": "document-description",
-          "editDiscipline": "discipline-code",
-          "editEquipment": "equipmentTag",
           "equipment": "equipmentTag",
           "equipmentId": "equipment",
           "onHold": "on-hold",
@@ -2445,14 +2435,6 @@
           {
             "expression": "'/p/vendor-details?id=' + text(row.vendorId)",
             "name": "vendorHref"
-          },
-          {
-            "expression": "left(text(coalesce(row['planned-first-issue-date'], '')), 10)",
-            "name": "plannedIso"
-          },
-          {
-            "expression": "text(coalesce(row['document-class'], ''))",
-            "name": "editClass"
           }
         ],
         "counts": [
@@ -2596,6 +2578,45 @@
       "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/d/vdr-item-for-edit": {
+      "key": "vdr-item-for-edit",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "disciplineCodeRaw": "discipline-code",
+          "documentClass": "document-class",
+          "documentDescription": "document-description",
+          "plannedFirstIssueDate": "planned-first-issue-date",
+          "vdrItemId": "id",
+          "vendorFormatDocumentNumber": "vendor-format-number"
+        },
+        "fields": [
+          "id",
+          "document-description",
+          "document-class",
+          "planned-first-issue-date",
+          "discipline-code",
+          "vendor-format-number",
+          "equipment"
+        ],
+        "limit": 1,
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "tag-number",
+            "name": "equipmentTag"
+          }
+        ],
+        "model": "vdr.item",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "VDR.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/d/vdr-letters": {
       "key": "vdr-letters",
@@ -2914,7 +2935,7 @@
             "texts": {
               "x": {
                 "en": "(overdue)",
-                "fa": "(تاخیر)"
+                "fa": "(معوق)"
               }
             }
           },
@@ -3185,7 +3206,7 @@
         {
           "label": {
             "en": "Verified",
-            "fa": "تاییدشده"
+            "fa": "تأییدشده"
           },
           "value": "Verified"
         },
@@ -3776,6 +3797,7 @@
             "fa": "نظر"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "commentId",
           "ordered": false,
@@ -3866,6 +3888,7 @@
             "fa": "نظر"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "commentId",
           "ordered": false,
@@ -3993,6 +4016,7 @@
             "fa": "نظر"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "commentText",
           "ordered": false,
@@ -4138,6 +4162,7 @@
             "fa": "مرجع"
           },
           "labelHidden": false,
+          "maxLength": 200,
           "multiple": false,
           "name": "reference",
           "ordered": false,
@@ -4162,6 +4187,7 @@
             "fa": "اقدام لازم"
           },
           "labelHidden": false,
+          "maxLength": 1000,
           "multiple": false,
           "name": "requiredAction",
           "ordered": false,
@@ -4211,6 +4237,7 @@
             "fa": "شیت"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "sheet",
           "ordered": false,
@@ -4256,7 +4283,7 @@
           "kind": "select",
           "label": {
             "en": "Revision",
-            "fa": "ویرایش"
+            "fa": "بازنگری"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4287,6 +4314,7 @@
             "fa": "زون"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "zone",
           "ordered": false,
@@ -4390,6 +4418,7 @@
             "fa": "نظر"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "commentText",
           "ordered": false,
@@ -4535,6 +4564,7 @@
             "fa": "مرجع"
           },
           "labelHidden": false,
+          "maxLength": 200,
           "multiple": false,
           "name": "reference",
           "ordered": false,
@@ -4559,6 +4589,7 @@
             "fa": "اقدام لازم"
           },
           "labelHidden": false,
+          "maxLength": 1000,
           "multiple": false,
           "name": "requiredAction",
           "ordered": false,
@@ -4608,6 +4639,7 @@
             "fa": "شیت"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "sheet",
           "ordered": false,
@@ -4653,7 +4685,7 @@
           "kind": "select",
           "label": {
             "en": "Revision",
-            "fa": "ویرایش"
+            "fa": "بازنگری"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4684,6 +4716,7 @@
             "fa": "زون"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "zone",
           "ordered": false,
@@ -4726,6 +4759,7 @@
             "fa": "نظر"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "commentId",
           "ordered": false,
@@ -4842,6 +4876,7 @@
             "fa": "نظر"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "commentId",
           "ordered": false,
@@ -5200,6 +5235,7 @@
             "fa": "شرح مدرک"
           },
           "labelHidden": false,
+          "maxLength": 1000,
           "multiple": false,
           "name": "documentDescription",
           "ordered": false,
@@ -5225,6 +5261,7 @@
             "fa": "شماره مدرک"
           },
           "labelHidden": false,
+          "maxLength": 200,
           "multiple": false,
           "name": "documentNumber",
           "ordered": false,
@@ -5250,6 +5287,7 @@
             "fa": "نوع مدرک"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "documentTypeCode",
           "ordered": false,
@@ -5307,6 +5345,7 @@
             "fa": "کد متریال"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "materialCode",
           "ordered": false,
@@ -5335,6 +5374,7 @@
             "fa": "شماره MR"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "mrNumber",
           "ordered": false,
@@ -5600,6 +5640,7 @@
             "fa": "شرح مدرک"
           },
           "labelHidden": false,
+          "maxLength": 1000,
           "multiple": false,
           "name": "documentDescription",
           "ordered": false,
@@ -5625,6 +5666,7 @@
             "fa": "شماره مدرک"
           },
           "labelHidden": false,
+          "maxLength": 200,
           "multiple": false,
           "name": "documentNumber",
           "ordered": false,
@@ -5650,6 +5692,7 @@
             "fa": "نوع مدرک"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "documentTypeCode",
           "ordered": false,
@@ -5707,6 +5750,7 @@
             "fa": "کد متریال"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "materialCode",
           "ordered": false,
@@ -5735,6 +5779,7 @@
             "fa": "شماره MR"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "mrNumber",
           "ordered": false,
@@ -7754,7 +7799,7 @@
           "kind": "select",
           "label": {
             "en": "Revision",
-            "fa": "ویرایش"
+            "fa": "بازنگری"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7895,7 +7940,7 @@
           "kind": "select",
           "label": {
             "en": "Revision",
-            "fa": "ویرایش"
+            "fa": "بازنگری"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8018,7 +8063,7 @@
           "kind": "number",
           "label": {
             "en": "Revision (set by the system)",
-            "fa": "ویرایش (توسط سیستم)"
+            "fa": "بازنگری (توسط سیستم)"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8185,7 +8230,7 @@
           "kind": "number",
           "label": {
             "en": "Revision (set by the system)",
-            "fa": "ویرایش (توسط سیستم)"
+            "fa": "بازنگری (توسط سیستم)"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8305,6 +8350,7 @@
             "fa": "کد دیسیپلین"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "disciplineCodeRaw",
           "ordered": false,
@@ -8354,6 +8400,7 @@
             "fa": "شرح مدرک"
           },
           "labelHidden": false,
+          "maxLength": 1000,
           "multiple": false,
           "name": "documentDescription",
           "ordered": false,
@@ -8497,6 +8544,7 @@
             "fa": "کد دیسیپلین"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "disciplineCodeRaw",
           "ordered": false,
@@ -8546,6 +8594,7 @@
             "fa": "شرح مدرک"
           },
           "labelHidden": false,
+          "maxLength": 1000,
           "multiple": false,
           "name": "documentDescription",
           "ordered": false,
@@ -9177,7 +9226,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "تأخیر"
+                "fa": "معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -9401,7 +9450,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "تأخیر"
+                "fa": "معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -9557,7 +9606,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "عقب‌افتاده"
+                "fa": "معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -9574,7 +9623,7 @@
               "filterable": true,
               "header": {
                 "en": "SLA overdue",
-                "fa": "عقب‌افتاده از SLA"
+                "fa": "معوق نسبت به SLA"
               },
               "hidden": false,
               "hideZero": false,
@@ -9821,7 +9870,7 @@
                   "method": "get",
                   "showWhen": "row.canEdit == true",
                   "tone": "secondary",
-                  "url": "/f/vdr-update-details?vdrItemId={id}&documentDescription={raw.editDescription}&documentClass={raw.editClass}&plannedFirstIssueDate={raw.plannedIso}&equipmentTag={raw.editEquipment}&disciplineCodeRaw={raw.editDiscipline}",
+                  "url": "/f/vdr-update-details?vdrItemId={id}",
                   "values": {}
                 },
                 {
@@ -10242,7 +10291,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -10524,7 +10573,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -10671,7 +10720,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -10781,7 +10830,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -10866,7 +10915,7 @@
               "key": "overdue",
               "label": {
                 "en": "Overdue",
-                "fa": "دیرکرد"
+                "fa": "معوق"
               },
               "type": "bool"
             },
@@ -11792,7 +11841,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -12090,7 +12139,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -12316,6 +12365,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "core.staged-import-batch.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12605,7 +12655,7 @@
               "filterable": true,
               "header": {
                 "en": "Marks a revision as required",
-                "fa": "نیازمند رویژن"
+                "fa": "نیازمند بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -12792,7 +12842,7 @@
               "filterable": false,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -12809,7 +12859,7 @@
               "filterable": false,
               "header": {
                 "en": "Revision it triggered",
-                "fa": "رویژن ایجادشده"
+                "fa": "بازنگری ایجادشده"
               },
               "hidden": false,
               "hideZero": false,
@@ -12993,7 +13043,7 @@
               "key": "marks-revision-required",
               "label": {
                 "en": "Marks a revision as required",
-                "fa": "نیازمند رویژن"
+                "fa": "نیازمند بازنگری"
               },
               "type": "bool"
             },
@@ -13081,7 +13131,7 @@
               "key": "submission_label",
               "label": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "type": "text"
             },
@@ -13089,7 +13139,7 @@
               "key": "triggered-revision_label",
               "label": {
                 "en": "Revision it triggered",
-                "fa": "رویژن ایجادشده"
+                "fa": "بازنگری ایجادشده"
               },
               "type": "text"
             },
@@ -14323,7 +14373,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -14812,7 +14862,7 @@
               "key": "revision-no",
               "label": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "type": "text"
             },
@@ -15400,7 +15450,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -15625,7 +15675,7 @@
               "key": "revision-no",
               "label": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "type": "number"
             },
@@ -15875,6 +15925,7 @@
       "vdr-head",
       "vdr-import-batches-grid",
       "vdr-import-project-options-opts",
+      "vdr-item-for-edit",
       "vdr-letters",
       "vdr-list",
       "vdr-pins",
@@ -16257,13 +16308,19 @@
           "document-type-code": {},
           "engineering-expeditor-name": {},
           "equipment": {},
-          "frozen": {},
+          "frozen": {
+            "default": false
+          },
           "ftp-folder": {},
           "material-code": {},
           "mr": {},
           "mr-number": {},
-          "multi-discipline": {},
-          "on-hold": {},
+          "multi-discipline": {
+            "default": false
+          },
+          "on-hold": {
+            "default": false
+          },
           "package-description": {},
           "planned-date": {},
           "planned-first-issue-date": {},
@@ -16281,7 +16338,8 @@
               "planned",
               "submitted",
               "under-review"
-            ]
+            ],
+            "formula": "values['workflow-status']"
           },
           "title": {},
           "typology-code": {},
@@ -16433,7 +16491,7 @@
             ],
             "message": {
               "en": "This revision was already submitted for this document.",
-              "fa": "این ویرایش قبلاً برای این مدرک ثبت شده است."
+              "fa": "این بازنگری قبلاً برای این مدرک ثبت شده است."
             }
           }
         ],
@@ -17894,6 +17952,7 @@
         "/d/vdr-head": true,
         "/d/vdr-import-batches-grid": true,
         "/d/vdr-import-project-options-opts": true,
+        "/d/vdr-item-for-edit": true,
         "/d/vdr-letters": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
@@ -18136,6 +18195,7 @@
         "/d/vdr-head": true,
         "/d/vdr-import-batches-grid": true,
         "/d/vdr-import-project-options-opts": true,
+        "/d/vdr-item-for-edit": true,
         "/d/vdr-letters": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
@@ -18386,6 +18446,7 @@
         "/d/vdr-head": true,
         "/d/vdr-import-batches-grid": true,
         "/d/vdr-import-project-options-opts": true,
+        "/d/vdr-item-for-edit": true,
         "/d/vdr-letters": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
@@ -18627,6 +18688,7 @@
         "/d/vdr-head": true,
         "/d/vdr-import-batches-grid": true,
         "/d/vdr-import-project-options-opts": true,
+        "/d/vdr-item-for-edit": true,
         "/d/vdr-letters": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
@@ -25519,6 +25581,7 @@
         "/d/vdr-head": true,
         "/d/vdr-import-batches-grid": true,
         "/d/vdr-import-project-options-opts": true,
+        "/d/vdr-item-for-edit": true,
         "/d/vdr-letters": true,
         "/d/vdr-list": true,
         "/d/vdr-pins": true,
@@ -25841,6 +25904,7 @@
         "/d/vdr-head": true,
         "/d/vdr-import-batches-grid": true,
         "/d/vdr-import-project-options-opts": true,
+        "/d/vdr-item-for-edit": true,
         "/d/vdr-letters": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
@@ -26401,7 +26465,6 @@
           "condition": "record['comment-status'] != 'CO' and record['comment-status'] != 'RE'",
           "effects": [
             "set-field:workflow-status",
-            "set-field:status",
             "update-records:vdr.submission",
             "create-record:related-document"
           ],
@@ -26424,7 +26487,6 @@
           "condition": "record['comment-status'] == 'CO' or record['comment-status'] == 'RE'",
           "effects": [
             "set-field:workflow-status",
-            "set-field:status",
             "update-records:vdr.submission",
             "create-record:related-document"
           ],
@@ -26488,7 +26550,6 @@
             "set-field:revision-no",
             "set-field:actual-date",
             "set-field:workflow-status",
-            "set-field:status",
             "create-record:vdr-item"
           ],
           "from": [

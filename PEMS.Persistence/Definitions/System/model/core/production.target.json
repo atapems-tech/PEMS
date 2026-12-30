@@ -16,7 +16,7 @@
         "table": { "name": "ProductionTargets", "key": "ProductionTargetId" },
         "columns": { "order": "ProductionOrderId", "material": "MaterialItemId", "work-center": "ProductionWorkCenterId", "shift": "ShiftDefinitionId" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [

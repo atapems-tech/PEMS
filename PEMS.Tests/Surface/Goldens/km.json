@@ -5349,8 +5349,8 @@
       "mode": "create",
       "submits": "/a/km-category-create",
       "title": {
-        "en": "New knowledge categories",
-        "fa": "ثبت دسته‌های دانش"
+        "en": "New knowledge category",
+        "fa": "ثبت دسته‌ی دانش"
       }
     },
     "/f/km-category/{id}": {
@@ -5468,8 +5468,8 @@
       "mode": "edit",
       "submits": "/a/km-category-edit",
       "title": {
-        "en": "Edit knowledge categories",
-        "fa": "ویرایش دسته‌های دانش"
+        "en": "Edit knowledge category",
+        "fa": "ویرایش دسته‌ی دانش"
       }
     },
     "/f/km-criterion": {
@@ -5587,8 +5587,8 @@
       "mode": "create",
       "submits": "/a/km-criterion-create",
       "title": {
-        "en": "New suggestion scoring criteria",
-        "fa": "ثبت معیارهای امتیازدهی پیشنهاد"
+        "en": "New suggestion scoring criterion",
+        "fa": "ثبت معیار امتیازدهی پیشنهاد"
       }
     },
     "/f/km-criterion/{id}": {
@@ -5706,8 +5706,8 @@
       "mode": "edit",
       "submits": "/a/km-criterion-edit",
       "title": {
-        "en": "Edit suggestion scoring criteria",
-        "fa": "ویرایش معیارهای امتیازدهی پیشنهاد"
+        "en": "Edit suggestion scoring criterion",
+        "fa": "ویرایش معیار امتیازدهی پیشنهاد"
       }
     },
     "/f/km-critical-item": {
@@ -6461,8 +6461,8 @@
       "mode": "create",
       "submits": "/a/km-exit-check-create",
       "title": {
-        "en": "New exit checklist items",
-        "fa": "ثبت بندهای چک‌لیست خروج"
+        "en": "New exit checklist item",
+        "fa": "ثبت بند چک‌لیست خروج"
       }
     },
     "/f/km-exit-check/{id}": {
@@ -6578,8 +6578,8 @@
       "mode": "edit",
       "submits": "/a/km-exit-check-edit",
       "title": {
-        "en": "Edit exit checklist items",
-        "fa": "ویرایش بندهای چک‌لیست خروج"
+        "en": "Edit exit checklist item",
+        "fa": "ویرایش بند چک‌لیست خروج"
       }
     },
     "/f/km-exit-item": {
@@ -9271,8 +9271,8 @@
       "mode": "create",
       "submits": "/a/km-question-create",
       "title": {
-        "en": "New interview questions",
-        "fa": "ثبت پرسش‌های مصاحبه"
+        "en": "New interview question",
+        "fa": "ثبت پرسش مصاحبه"
       }
     },
     "/f/km-question/{id}": {
@@ -9388,8 +9388,8 @@
       "mode": "edit",
       "submits": "/a/km-question-edit",
       "title": {
-        "en": "Edit interview questions",
-        "fa": "ویرایش پرسش‌های مصاحبه"
+        "en": "Edit interview question",
+        "fa": "ویرایش پرسش مصاحبه"
       }
     },
     "/f/km-rejection-reason": {
@@ -9480,8 +9480,8 @@
       "mode": "create",
       "submits": "/a/km-rejection-reason-create",
       "title": {
-        "en": "New suggestion rejection reasons",
-        "fa": "ثبت دلایل رد پیشنهاد"
+        "en": "New suggestion rejection reason",
+        "fa": "ثبت دلیل رد پیشنهاد"
       }
     },
     "/f/km-rejection-reason/{id}": {
@@ -9572,8 +9572,8 @@
       "mode": "edit",
       "submits": "/a/km-rejection-reason-edit",
       "title": {
-        "en": "Edit suggestion rejection reasons",
-        "fa": "ویرایش دلایل رد پیشنهاد"
+        "en": "Edit suggestion rejection reason",
+        "fa": "ویرایش دلیل رد پیشنهاد"
       }
     },
     "/f/km-round": {
@@ -14800,6 +14800,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "accessLevel",
+              "labels": "km.bank-item.access-level",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -14885,6 +14886,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "itemKind",
+              "labels": "km.bank-item.item-kind",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -14902,6 +14904,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "itemStatus",
+              "labels": "km.bank-item.item-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -15092,6 +15095,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "accessLevel",
+              "labels": "km.bank-item.access-level",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -15126,6 +15130,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "itemStatus",
+              "labels": "km.bank-item.item-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -15217,7 +15222,8 @@
               "label": {
                 "en": "Access level",
                 "fa": "سطح دسترسی"
-              }
+              },
+              "labels": "km.bank-item.access-level"
             },
             "categoryLabel": {
               "key": "categoryLabel",
@@ -15245,14 +15251,16 @@
               "label": {
                 "en": "Kind",
                 "fa": "نوع"
-              }
+              },
+              "labels": "km.bank-item.item-kind"
             },
             "item-status": {
               "key": "item-status",
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "km.bank-item.item-status"
             },
             "item-version": {
               "key": "item-version",
@@ -15733,6 +15741,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "importance",
+              "labels": "km.critical-item.importance",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -15767,6 +15776,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "knowledgeType",
+              "labels": "km.critical-item.knowledge-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -15784,6 +15794,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "lossProbability",
+              "labels": "km.critical-item.loss-probability",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -15818,6 +15829,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "mapStatus",
+              "labels": "km.critical-item.map-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16282,6 +16294,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "km.lesson.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16350,6 +16363,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "km.lesson.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16417,6 +16431,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "km.suggestion.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16485,6 +16500,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "km.suggestion.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16554,6 +16570,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "transferStatus",
+              "labels": "km.key-employee.transfer-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16604,6 +16621,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "transferStatus",
+              "labels": "km.key-employee.transfer-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -17008,7 +17026,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "km.interview.status"
             }
           }
         },
@@ -17257,6 +17276,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "km.interview.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -17764,7 +17784,8 @@
               "label": {
                 "en": "Transfer status",
                 "fa": "وضعیت انتقال"
-              }
+              },
+              "labels": "km.key-employee.transfer-status"
             },
             "unit": {
               "key": "unit",
@@ -17977,6 +17998,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "transferStatus",
+              "labels": "km.key-employee.transfer-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18117,6 +18139,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "kind",
+              "labels": "km.lesson.kind",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18151,6 +18174,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "sourceKind",
+              "labels": "km.lesson.source-kind",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18428,7 +18452,8 @@
               "label": {
                 "en": "Impact",
                 "fa": "تأثیر"
-              }
+              },
+              "labels": "km.lesson.impact"
             },
             "is-group": {
               "key": "is-group",
@@ -18443,7 +18468,8 @@
               "label": {
                 "en": "Kind",
                 "fa": "نوع"
-              }
+              },
+              "labels": "km.lesson.kind"
             },
             "lesson": {
               "key": "lesson",
@@ -18464,28 +18490,32 @@
               "label": {
                 "en": "Repeatability",
                 "fa": "تکرارپذیری"
-              }
+              },
+              "labels": "km.lesson.repeatability"
             },
             "source-kind": {
               "key": "source-kind",
               "label": {
                 "en": "Source",
                 "fa": "منبع"
-              }
+              },
+              "labels": "km.lesson.source-kind"
             },
             "speed": {
               "key": "speed",
               "label": {
                 "en": "Implementation speed",
                 "fa": "سرعت پیاده‌سازی"
-              }
+              },
+              "labels": "km.lesson.speed"
             },
             "status": {
               "key": "status",
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "km.lesson.status"
             },
             "subject": {
               "key": "subject",
@@ -18682,6 +18712,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "impact",
+              "labels": "km.lesson.impact",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18733,6 +18764,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "kind",
+              "labels": "km.lesson.kind",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18767,6 +18799,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "repeatability",
+              "labels": "km.lesson.repeatability",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18784,6 +18817,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "sourceKind",
+              "labels": "km.lesson.source-kind",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18801,6 +18835,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "speed",
+              "labels": "km.lesson.speed",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18818,6 +18853,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "km.lesson.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18944,6 +18980,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "kind",
+              "labels": "km.suggestion.kind",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18961,6 +18998,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "km.suggestion.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -19371,7 +19409,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "km.round.status"
             },
             "unit": {
               "key": "unit",
@@ -19592,6 +19631,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "km.round.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -20483,7 +20523,8 @@
               "label": {
                 "en": "Channel",
                 "fa": "مجرا"
-              }
+              },
+              "labels": "km.suggestion.channel"
             },
             "code": {
               "key": "code",
@@ -20497,7 +20538,8 @@
               "label": {
                 "en": "Confidence factor",
                 "fa": "ضریب اطمینان"
-              }
+              },
+              "labels": "km.suggestion.confidence"
             },
             "cost-after": {
               "key": "cost-after",
@@ -20525,7 +20567,8 @@
               "label": {
                 "en": "Decision",
                 "fa": "تصمیم"
-              }
+              },
+              "labels": "km.suggestion.decision"
             },
             "due-date": {
               "key": "due-date",
@@ -20595,7 +20638,8 @@
               "label": {
                 "en": "Kind",
                 "fa": "نوع"
-              }
+              },
+              "labels": "km.suggestion.kind"
             },
             "net-saving": {
               "key": "net-saving",
@@ -20673,7 +20717,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "km.suggestion.status"
             },
             "title": {
               "key": "title",
@@ -20880,6 +20925,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "channel",
+              "labels": "km.suggestion.channel",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -20914,6 +20960,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "confidence",
+              "labels": "km.suggestion.confidence",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -20965,6 +21012,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "decision",
+              "labels": "km.suggestion.decision",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -21118,6 +21166,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "kind",
+              "labels": "km.suggestion.kind",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -21288,6 +21337,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "km.suggestion.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -21726,7 +21776,8 @@
               "label": {
                 "en": "Plan status",
                 "fa": "وضعیت برنامه"
-              }
+              },
+              "labels": "km.transfer-plan.plan-status"
             },
             "start-date": {
               "key": "start-date",
@@ -21893,6 +21944,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "planStatus",
+              "labels": "km.transfer-plan.plan-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

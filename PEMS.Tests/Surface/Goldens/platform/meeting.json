@@ -1239,7 +1239,7 @@
             "fa": "صورت‌جلسه"
           },
           "labelHidden": false,
-          "maxLength": 8000,
+          "maxLength": 4000,
           "multiple": false,
           "name": "minutesNotes",
           "ordered": false,
@@ -1330,7 +1330,7 @@
             "fa": "صورت‌جلسه"
           },
           "labelHidden": false,
-          "maxLength": 8000,
+          "maxLength": 4000,
           "multiple": false,
           "name": "minutesNotes",
           "ordered": false,
@@ -1658,7 +1658,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "دیرکرد"
+                "fa": "معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -1681,6 +1681,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": "tasks.item.priority",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1698,6 +1699,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "tasks.item.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1780,7 +1782,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "دیرکرد"
+                "fa": "معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -1803,6 +1805,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": "tasks.item.priority",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1820,6 +1823,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "tasks.item.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1915,7 +1919,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "tasks.meeting.status"
             },
             "title": {
               "key": "title",

@@ -11,7 +11,10 @@ namespace PEMS.Persistence.Services;
 public sealed partial class DefinitionService
 {
     public async Task<HeldDefinition?> HolderAsync(string appKey, string kind, string key, CancellationToken ct = default)
-        => (await _store.SectionsAsync(ct)).Find(kind, key, appKey);
+        => (await _store.SectionsAsync(ct)).Holder(kind, key, appKey);
+
+    public async Task<IReadOnlyList<HeldDefinition>> HeldAsync(string appKey, string kind, CancellationToken ct = default)
+        => (await _store.SectionsAsync(ct)).HeldOf(kind, appKey);
 
     private Task<Definition?> HolderRowAsync(HeldDefinition held, bool tracking, CancellationToken ct)
         => Rows(tracking).FirstOrDefaultAsync(d => d.AppKey == held.ContainerAppKey && d.Kind == held.ContainerKind && d.Key == held.ContainerKey, ct);
@@ -83,7 +86,7 @@ public sealed partial class DefinitionService
         // the member is customized when it differs from the shipped one; the update changed it when the shipped version its container descends from held
         // another document
         var customized = def.IsCustomized && !JsonNode.DeepEquals(JsonNode.Parse(mine), JsonNode.Parse(product));
-        var basedOn = BasedOnShipped(def, published);
+        var basedOn = ProductIn(def, published)?.VersionNumber;
         var upstreamChanged = customized && basedOn != null && basedOn != shipped.VersionNumber
             && !(def.Versions.FirstOrDefault(v => v.VersionNumber == basedOn) is { } origin && Located(held, origin)?.PayloadJson is { } was
                 && JsonNode.DeepEquals(JsonNode.Parse(was), JsonNode.Parse(product)));

@@ -31,7 +31,7 @@
           "state": { "column": "Status", "values": { "planned": "Planned", "index-submitted": "IndexSubmitted", "final-issued": "FinalIssued", "delivered": "Delivered" } }
         },
         "write": true,
-        "system": { "use": "documents.system-columns" }
+        "system": ["created-at", "is-active"]
       }
     },
     "fields": [
@@ -65,7 +65,7 @@
           "project",
           { "key": "plannedIssue", "header": { "en": "Planned final issue", "fa": "صدور برنامه‌ریزی‌شده" } },
           { "key": "indexDue", "width": 150, "type": "date", "header": { "en": "Index due", "fa": "سررسید اندیس" } },
-          { "key": "indexOverdue", "width": 110, "type": "bool", "header": { "en": "Index overdue", "fa": "اندیس عقب‌افتاده" } },
+          { "key": "indexOverdue", "width": 110, "type": "bool", "header": { "en": "Index overdue", "fa": "فهرست مطالب معوق" } },
           { "key": "status", "width": 110 },
           { "key": "hardCopy", "width": 100, "header": { "en": "Hard copy", "fa": "نسخه‌ی کاغذی" }, "type": "badge" },
           { "key": "softCopy", "width": 100, "header": { "en": "Soft copy", "fa": "نسخه‌ی نرم" }, "type": "badge" }
@@ -383,7 +383,7 @@
                 "status",
                 { "key": "plannedIssue", "label": { "en": "Planned final issue", "fa": "صدور نهایی برنامه‌ریزی‌شده" } },
                 { "key": "indexDue", "label": { "en": "Index of contents due", "fa": "سررسید فهرست مطالب" }, "type": "date" },
-                { "key": "indexOverdue", "label": { "en": "Index overdue", "fa": "فهرست مطالب دیرکرد دارد" }, "type": "bool" },
+                { "key": "indexOverdue", "label": { "en": "Index overdue", "fa": "فهرست مطالب معوق" }, "type": "bool" },
                 { "key": "indexSubmitted", "label": { "en": "Index submitted", "fa": "فهرست مطالب تحویل شد" }, "type": "date" },
                 { "key": "hardCopyShipped", "label": { "en": "Hard copy shipped", "fa": "ارسال نسخه‌ی کاغذی" }, "type": "date" },
                 { "key": "hardCopyCount", "type": "number" },
@@ -439,6 +439,29 @@
         "label": "name",
         "fieldOf": "documents.mdb",
         "field": "vendor-id"
+      }
+    },
+    "workflows": {
+      "documents.mdb": {
+        "title": { "fa": "چرخه‌ی کتاب اطلاعات سازنده", "en": "Manufacturer data book lifecycle" },
+        "description": {
+          "fa": "برنامه‌ریزی‌شده، فهرست محتوا ارسال‌شده، صدور نهایی، تحویل‌شده (صدور نهایی، یا نسخه‌ی نرم پس از ارسال نسخه‌ی کاغذی).",
+          "en": "Planned, index of contents submitted, final issued, delivered (the final issue, or the soft copy once the hard copy has shipped)."
+        },
+        "payload": {
+          "flow": { "slug": "mdb" },
+          "statuses": [
+            { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
+            { "slug": "index-submitted", "title": { "fa": "فهرست محتوا ارسال شد", "en": "Index submitted" } },
+            { "slug": "final-issued", "title": { "fa": "صدور نهایی", "en": "Final issued" } },
+            { "slug": "delivered", "title": { "fa": "تحویل‌شده", "en": "Delivered" }, "final": true }
+          ],
+          "transitions": [
+            { "slug": "submit-index", "title": { "fa": "ارسال فهرست محتوا", "en": "Index of contents submitted" }, "from": ["planned"], "to": "index-submitted" },
+            { "slug": "issue-final", "title": { "fa": "صدور نهایی", "en": "Final issued" }, "from": ["planned", "index-submitted"], "to": "final-issued" },
+            { "slug": "deliver", "title": { "fa": "تحویل", "en": "Delivered" }, "from": ["planned", "index-submitted", "final-issued"], "to": "delivered" }
+          ]
+        }
       }
     }
   }

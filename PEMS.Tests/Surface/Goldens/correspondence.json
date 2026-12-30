@@ -7864,7 +7864,7 @@
             "time": "07:30:00",
             "title": {
               "en": "Reminder: response overdue",
-              "fa": "یادآوری: پاسخ عقب‌افتاده"
+              "fa": "یادآوری: پاسخ معوق"
             },
             "to": [
               "registered-by"
@@ -8047,7 +8047,7 @@
             "lookups": {},
             "message": {
               "en": "One of the approvers is not allowed to approve correspondence.",
-              "fa": "یکی از تاییدکنندگان اجازه‌ی تایید مکاتبات را ندارد."
+              "fa": "یکی از تأییدکنندگان اجازه‌ی تأیید مکاتبات را ندارد."
             },
             "missing": false,
             "on": "create",
@@ -8068,7 +8068,7 @@
             "lookups": {},
             "message": {
               "en": "One of the approvers is not allowed to approve correspondence.",
-              "fa": "یکی از تاییدکنندگان اجازه‌ی تایید مکاتبات را ندارد."
+              "fa": "یکی از تأییدکنندگان اجازه‌ی تأیید مکاتبات را ندارد."
             },
             "missing": false,
             "on": "update",
@@ -8166,7 +8166,7 @@
             },
             "message": {
               "en": "Only a letter waiting for approval can be changed.",
-              "fa": "فقط نامه‌ی در انتظار تایید قابل تغییر است."
+              "fa": "فقط نامه‌ی در انتظار تأیید قابل تغییر است."
             },
             "missing": false,
             "on": "update",
@@ -8194,7 +8194,7 @@
             },
             "message": {
               "en": "The author cannot approve the letter.",
-              "fa": "نویسنده نمی‌تواند تاییدکننده‌ی نامه‌ی خودش باشد."
+              "fa": "نویسنده نمی‌تواند تأییدکننده‌ی نامه‌ی خودش باشد."
             },
             "missing": false,
             "on": "update",
@@ -8282,7 +8282,9 @@
           "department": {},
           "employee": {},
           "external-name": {},
-          "is-read": {},
+          "is-read": {
+            "default": false
+          },
           "letter": {},
           "read-date": {},
           "type": {
@@ -8346,7 +8348,9 @@
           "due-date": {},
           "employee": {},
           "instructions": {},
-          "is-read": {},
+          "is-read": {
+            "default": false
+          },
           "letter": {},
           "read-date": {},
           "referral-letter": {},
@@ -8375,7 +8379,7 @@
             "time": "07:30:00",
             "title": {
               "en": "Reminder: referral overdue",
-              "fa": "یادآوری: ارجاع عقب‌افتاده"
+              "fa": "یادآوری: ارجاع معوق"
             },
             "to": [
               "employee",
@@ -8696,45 +8700,6 @@
         "rules": [
           {
             "counts": [],
-            "field": "letter-type",
-            "holds": [],
-            "lookups": {},
-            "message": {
-              "en": "The letter type of the template is not valid.",
-              "fa": "نوع نامه‌ی قالب نامعتبر است."
-            },
-            "missing": false,
-            "show": {},
-            "when": "not isEmpty(values['letter-type']) and not (values['letter-type'] in ['Incoming', 'Outgoing', 'Internal'])"
-          },
-          {
-            "counts": [],
-            "field": "priority",
-            "holds": [],
-            "lookups": {},
-            "message": {
-              "en": "The priority of the template is not valid.",
-              "fa": "اولویت قالب نامعتبر است."
-            },
-            "missing": false,
-            "show": {},
-            "when": "not (values.priority in ['Low', 'Normal', 'High', 'Urgent'])"
-          },
-          {
-            "counts": [],
-            "field": "confidentiality",
-            "holds": [],
-            "lookups": {},
-            "message": {
-              "en": "The confidentiality level of the template is not valid.",
-              "fa": "سطح محرمانگی قالب نامعتبر است."
-            },
-            "missing": false,
-            "show": {},
-            "when": "not (values.confidentiality in ['Public', 'Internal', 'Confidential', 'Restricted', 'HighlyConfidential'])"
-          },
-          {
-            "counts": [],
             "holds": [],
             "lookups": {},
             "message": {
@@ -8887,7 +8852,9 @@
       "correspondence.party": {
         "fields": {
           "code": {},
-          "is-provisional": {},
+          "is-provisional": {
+            "default": false
+          },
           "name": {},
           "party-type": {
             "choices": [

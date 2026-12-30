@@ -263,7 +263,7 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
         if (outcome.Success) return null;
         var first = outcome.Errors?.FirstOrDefault();
         var reason = first is null ? outcome.Code ?? "refused" : $"{first.Pointer} {first.Message}".Trim();
-        var fa = first?.MessageFa is { } told ? $"{first.Pointer} {told}".Trim() : reason;
+        var fa = first is null ? reason : $"{first.Pointer} {first.In(persian: true)}".Trim();
         return ChangeSetOutcome.Refused(EngineText("changeSet.nothingChanged", item.Reference, Msg(reason, fa)));
     }
 

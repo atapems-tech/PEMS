@@ -18,6 +18,7 @@
         },
         "model": "assets.asset"
       },
+      "permission": "Equipment.Create",
       "redirect": "/p/assets",
       "success": {
         "en": "Asset created.",
@@ -44,6 +45,7 @@
           "asset-number"
         ]
       },
+      "permission": "Equipment.Edit",
       "redirect": "/p/assets",
       "success": {
         "en": "Asset updated.",
@@ -58,6 +60,7 @@
       "parameters": {
         "model": "assets.asset"
       },
+      "permission": "Equipment.Edit",
       "redirect": "/p/assets",
       "success": {
         "en": "Asset status updated",
@@ -1165,6 +1168,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "result",
+              "labels": "assets.inspection.result",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1251,6 +1255,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "result",
+              "labels": "assets.inspection.result",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1418,7 +1423,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "assets.asset.status"
             },
             "totalCost": {
               "key": "totalCost",
@@ -1485,6 +1491,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "work.work-order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1571,6 +1578,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "work.work-order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1649,9 +1657,6 @@
   "roles": {
     "(nothing)": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -1684,9 +1689,6 @@
     },
     "Admin": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -1719,9 +1721,6 @@
     },
     "Avl.Manager": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -1754,9 +1753,6 @@
     },
     "Avl.Specialist": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -1789,9 +1785,6 @@
     },
     "Avl.Viewer": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -1824,9 +1817,6 @@
     },
     "ContractManager": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -1859,9 +1849,6 @@
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -1894,9 +1881,6 @@
     },
     "CorpStrategy.Council": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -1929,9 +1913,6 @@
     },
     "CorpStrategy.Office": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -1964,9 +1945,6 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -1999,9 +1977,6 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2034,9 +2009,6 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2069,9 +2041,6 @@
     },
     "Definitions.Editor": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2104,9 +2073,6 @@
     },
     "DisciplineEngineer": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2139,9 +2105,6 @@
     },
     "DocumentController": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2174,9 +2137,6 @@
     },
     "EngineeringManager": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2209,9 +2169,6 @@
     },
     "EngineeringSupervisor": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2244,9 +2201,6 @@
     },
     "Erm.Auditor": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2279,9 +2233,6 @@
     },
     "Erm.Committee": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2314,9 +2265,6 @@
     },
     "Erm.RiskExpert": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2349,9 +2297,6 @@
     },
     "Erm.RiskManager": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2384,9 +2329,6 @@
     },
     "Erm.RiskOwner": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2419,9 +2361,6 @@
     },
     "Finance": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2454,9 +2393,6 @@
     },
     "HSE": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2489,9 +2425,6 @@
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2524,9 +2457,6 @@
     },
     "Indicators.Owner": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2559,9 +2489,6 @@
     },
     "Knowledge.Committee": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2594,9 +2521,6 @@
     },
     "Knowledge.Contributor": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2629,9 +2553,6 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2664,9 +2585,6 @@
     },
     "Knowledge.Hr": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2699,9 +2617,6 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2734,9 +2649,6 @@
     },
     "Knowledge.Specialist": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2769,9 +2681,6 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2804,9 +2713,6 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2839,9 +2745,6 @@
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2874,9 +2777,6 @@
     },
     "Legal": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2909,9 +2809,6 @@
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2944,9 +2841,6 @@
     },
     "MNT.Expert": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -2979,9 +2873,6 @@
     },
     "MNT.Manager": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3014,9 +2905,6 @@
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3049,9 +2937,6 @@
     },
     "MNT.PlanningHead": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3084,9 +2969,6 @@
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3154,9 +3036,6 @@
     },
     "Maturity.Assessor": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3189,9 +3068,6 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3224,9 +3100,6 @@
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3259,9 +3132,6 @@
     },
     "PRC.Buyer": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3294,9 +3164,6 @@
     },
     "PRC.Manager": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3329,9 +3196,6 @@
     },
     "Productivity.Assessor": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3364,9 +3228,6 @@
     },
     "Productivity.Committee": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3399,9 +3260,6 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3434,9 +3292,6 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3469,9 +3324,6 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3504,9 +3356,6 @@
     },
     "Productivity.Specialist": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3539,9 +3388,6 @@
     },
     "Productivity.UnitManager": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3574,9 +3420,6 @@
     },
     "QAManager": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3609,9 +3452,6 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3644,9 +3484,6 @@
     },
     "Services.Analyst": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3679,9 +3516,6 @@
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3714,9 +3548,6 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3749,9 +3580,6 @@
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3784,9 +3612,6 @@
     },
     "Services.Manager": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3819,9 +3644,6 @@
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3854,9 +3676,6 @@
     },
     "Services.Requester": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3889,9 +3708,6 @@
     },
     "Services.Security": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3924,9 +3740,6 @@
     },
     "Services.SportOfficer": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3959,9 +3772,6 @@
     },
     "Services.TravelOfficer": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -3994,9 +3804,6 @@
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -4029,9 +3836,6 @@
     },
     "Supply.Buyer": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -4064,9 +3868,6 @@
     },
     "Supply.Committee": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -4099,9 +3900,6 @@
     },
     "Supply.Evaluator": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -4134,9 +3932,6 @@
     },
     "Supply.Expeditor": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -4169,9 +3964,6 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -4204,9 +3996,6 @@
     },
     "Supply.Manager": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -4239,9 +4028,6 @@
     },
     "Supply.Planner": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -4274,9 +4060,6 @@
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -4309,9 +4092,6 @@
     },
     "Survey.Analyst": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -4344,9 +4124,6 @@
     },
     "Survey.Manager": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -4379,9 +4156,6 @@
     },
     "Survey.Respondent": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -4449,9 +4223,6 @@
     },
     "Viewer": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -4484,9 +4255,6 @@
     },
     "WH.Manager": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,
@@ -4519,9 +4287,6 @@
     },
     "WH.Storekeeper": {
       "may": {
-        "/a/asset-create": true,
-        "/a/asset-edit": true,
-        "/a/asset-toggle-active": true,
         "/d/asset-failures": true,
         "/d/asset-grid": true,
         "/d/asset-head": true,

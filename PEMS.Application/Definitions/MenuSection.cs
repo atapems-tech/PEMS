@@ -136,10 +136,10 @@ public static class MenuSection
     /// <summary>Puts the menu document <paramref name="flat"/> back into the section of its container; the reverse of <see cref="Read"/>.</summary>
     public static string? Replace(string kind, SectionedDefinition held, JsonObject container, JsonObject flat)
     {
-        if (container[Name] is not JsonObject section) return $"The menu '{held.Key}' is not in the {kind} any more.";
-        if (flat.Select(p => p.Key).FirstOrDefault(n => n != "items") is { } other) return $"'{other}' has no place in the menu of a {kind}.";
+        if (container[Name] is not JsonObject section) return Say("menuCheck.gone", held.Key);
+        if (flat.Select(p => p.Key).FirstOrDefault(n => n != "items") is { } other) return Say("menuCheck.noPlace", other);
         if (flat["items"] is not JsonArray items || items.Count == 0 || items.Any(i => i is not JsonObject))
-            return "A menu has items, and every item is an object.";
+            return Say("menuCheck.items");
         var entries = items.OfType<JsonObject>().ToList();
         var name = Word(section["servedAs"]) is null ? held.Key[..^Suffix(kind).Length] : Word((container[kind] as JsonObject)?["slug"]);
         var (next, problem) = kind == DefinitionSections.Module ? ModuleSection(name, held.Pointer == At, section, entries)
@@ -156,17 +156,17 @@ public static class MenuSection
         {
             var own = entries[0];
             if (Word(own["key"]) != module || Word(own["kind"]) != "section")
-                return (null, $"The first item of the menu is the section of its module: key '{module}', kind section.");
+                return (null, Say("menuCheck.first", module));
             if (own.Select(p => p.Key).FirstOrDefault(n => n is not ("key" or "kind")
                 && (Around.Contains(n) || !SectionProperties.Contains(n))) is { } misplaced)
-                return (null, $"'{misplaced}' is not a property of the section of a module.");
+                return (null, Say("menuCheck.section", misplaced));
             Copy(own, next, n => n is not ("key" or "kind") && !Hidden(n, own[n]));
         }
         var list = new JsonArray();
         foreach (var item in entries.Skip(titled ? 1 : 0))
         {
             if (titled && Word(item["parent"]) is null)
-                return (null, $"The item '{Word(item["key"])}' has no parent: in the menu of a module only the module's own section has none.");
+                return (null, Say("menuCheck.parent", Word(item["key"])));
             var brief = new JsonObject();
             Copy(item, brief, n => !(Hidden(n, item[n]) || n switch
             {
@@ -188,7 +188,7 @@ public static class MenuSection
         var places = new JsonArray();
         foreach (var item in entries)
         {
-            if (Word(item["kind"]) is not (null or "link")) return (null, $"A {kind} has links only; a submenu belongs to its module.");
+            if (Word(item["kind"]) is not (null or "link")) return (null, Say("menuCheck.linksOnly"));
             var place = new JsonObject();
             if (item["parent"] is { } submenu) place["in"] = submenu.DeepClone();
             var (target, opened) = OwnTarget(kind, key, container);

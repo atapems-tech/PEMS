@@ -7,13 +7,7 @@
   "description": { "en": "The tasks of a job plan, copied to a work order made from it.", "fa": "وظیفه‌های یک طرح کار که به دستور کار ساخته‌شده از آن کپی می‌شوند." },
   "payload": {
     "model": { "module": "work", "slug": "job-plan-task", "titleField": "title" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "MaintenanceTasks", "key": "MaintenanceTaskId" },
-        "system": { "is-active": "IsActive", "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "MaintenanceTasks", "key": "MaintenanceTaskId" }, "system": ["is-active"], "write": true } },
     "fields": [
       { "slug": "job-plan", "type": "lookup", "target": "work.job-plan", "required": true },
       { "slug": "task-number", "type": "number", "title": { "en": "Number", "fa": "شماره" }, "required": true },

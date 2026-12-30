@@ -73,7 +73,7 @@
         "table": { "name": "Tenders", "key": "TenderId" },
         "columns": { "package": "ProcurementPackageId", "tender-status": "Status", "contract": "ContractId" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -98,11 +98,11 @@
         "maxLength": 50,
         "default": "Draft",
         "choices": [
-          { "slug": "draft", "value": "Draft", "title": { "en": "Draft", "fa": "پیش‌نویس" } },
-          { "slug": "issued", "value": "Issued", "title": { "en": "Issued", "fa": "صادرشده" } },
-          { "slug": "open", "value": "Open", "title": { "en": "Open", "fa": "باز" } },
-          { "slug": "closed", "value": "Closed", "title": { "en": "Closed", "fa": "بسته‌شده" } },
-          { "slug": "cancelled", "value": "Cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" } },
+          { "slug": "draft", "value": "Draft" },
+          { "slug": "issued", "value": "Issued" },
+          { "slug": "open", "value": "Open" },
+          { "slug": "closed", "value": "Closed" },
+          { "slug": "cancelled", "value": "Cancelled" },
           { "slug": "awarded", "value": "Awarded", "title": { "en": "Awarded", "fa": "برنده تعیین شد" } }
         ]
       },
@@ -147,7 +147,7 @@
       "rowAccess": { "default": "none", "rules": [{ "permission": "Tender.View" }, { "permission": "Tender.Edit" }, { "permission": "Tender.Approve" }] },
       "gates": {
         "create": { "permission": "Tender.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "edit": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+        "edit": { "use": "supply.tender-editor" },
         "approve": { "permission": "Tender.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
       },
       "grants": [{ "permission": "ProcurementPackage.View", "fields": ["tender-number", "package", "title", "tender-status", "awarded-bid", "awarded-date", "contract"] }]
@@ -407,10 +407,7 @@
               "refuse": [
                 {
                   "when": "values.status != 'Awarded' or isEmpty(values.bid)",
-                  "message": {
-                    "fa": "پیش از ساخت قرارداد، مناقصه باید به یک برنده رسیده باشد.",
-                    "en": "The tender must be awarded to a winner before its contract is created."
-                  }
+                  "message": { "fa": "پیش از ساخت قرارداد، مناقصه باید به یک برنده رسیده باشد.", "en": "The tender must be awarded to a winner before its contract is created." }
                 },
                 {
                   "when": "!isEmpty(values.contract)",
@@ -457,7 +454,7 @@
         },
         "record": "tenderId",
         "fields": [
-          { "name": "contractNo", "label": { "en": "Contract number", "fa": "شماره قرارداد" }, "maxLength": 100, "required": true },
+          { "name": "contractNo", "label": { "en": "Contract number", "fa": "شماره قرارداد" }, "maxLength": 100, "required": true, "numberedBy": "Contract" },
           { "name": "startDate", "kind": "date" },
           { "name": "endDate", "kind": "date" }
         ]
@@ -714,14 +711,7 @@
             "map": ["evaluationType", "evaluator", "disciplineRole", "decision", "comment", { "bidId": "bid" }],
             "values": { "evaluator": "context:employeeId" }
           },
-          {
-            "handler": "record.update",
-            "model": "supply.bid",
-            "id": "field:bidId",
-            "gate": "edit",
-            "map": { "next": "bid-status" },
-            "values": { "next": "step:v.next" }
-          }
+          { "handler": "record.update", "model": "supply.bid", "id": "field:bidId", "gate": "edit", "map": { "next": "bid-status" }, "values": { "next": "step:v.next" } }
         ]
       },
       "tender-request-negotiation": {
@@ -909,7 +899,7 @@
               {
                 "when": "values.requires == 'true' and values.confirmed == '0'",
                 "message": {
-                  "fa": "فروشنده‌ی این پیشنهاد واجد صلاحیت تاییدشده نیست - این مناقصه نیازمند صلاحیت است.",
+                  "fa": "فروشنده‌ی این پیشنهاد واجد صلاحیت تأییدشده نیست - این مناقصه نیازمند صلاحیت است.",
                   "en": "The vendor of this bid is not confirmed as qualified and this tender requires qualification."
                 }
               }

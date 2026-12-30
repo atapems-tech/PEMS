@@ -30,7 +30,7 @@
           "production-batch": "ProductionBatchId"
         },
         "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+        "system": []
       }
     },
     "fields": [
@@ -70,14 +70,14 @@
         "title": { "fa": "نوع مرجع", "en": "Reference type" },
         "maxLength": 30,
         "choices": [
-          { "slug": "work-order", "value": "WorkOrder", "title": { "fa": "دستورکار", "en": "Work order" } },
+          { "slug": "work-order", "value": "WorkOrder", "title": { "fa": "دستور کار", "en": "Work order" } },
           { "slug": "store-requisition", "value": "StoreRequisition", "title": { "fa": "درخواست انبار", "en": "Store requisition" } },
           { "slug": "irn-receipt", "value": "IrnReceipt", "title": { "fa": "رسید ورودی", "en": "Incoming receipt" } },
           { "slug": "mrs-import", "value": "MrsImport", "title": { "fa": "ورود MRS", "en": "MRS import" } },
           { "slug": "production-input", "value": "ProductionInput", "title": { "fa": "ورودی تولید", "en": "Production input" } },
           { "slug": "production-output", "value": "ProductionOutput", "title": { "fa": "خروجی تولید", "en": "Production output" } },
           { "slug": "reservation", "value": "Reservation", "title": { "fa": "رزرو", "en": "Reservation" } },
-          { "slug": "manual", "value": "Manual", "title": { "fa": "دستی", "en": "Manual" } }
+          { "slug": "manual", "value": "Manual" }
         ]
       },
       { "slug": "reference-id", "type": "number" },

@@ -188,7 +188,8 @@ class Model:
         user = {"kind": "text", "maxLength": 256} if of_model and f["type"] == "user" else {}
         return over({"name": name, "label": f.get("title"), "kind": "select" if closed else "textarea" if long else INPUT.get(f["type"], "text"),
             "span": 2 if long else None, "optionsFrom": source + ".options" if source else None, "required": True if f.get("required") else None,
-            "maxLength": f.get("maxLength"), "min": f.get("min"), "max": f.get("max")}, user)
+            "maxLength": f.get("maxLength"), "min": f.get("min"), "max": f.get("max"),
+            "numberedBy": (f.get("numberingScheme") or {}).get("type")}, user)
 
     @property
     def record_page(self) -> str | None:

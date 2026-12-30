@@ -75,7 +75,7 @@
       "redirect": "/p/classification-review-queue",
       "success": {
         "en": "The classification was accepted and applied.",
-        "fa": "طبقه‌بندی تایید و اعمال شد."
+        "fa": "طبقه‌بندی تأیید و اعمال شد."
       }
     },
     "/a/classification-reject": {
@@ -1786,6 +1786,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "source",
+              "labels": "assets.classification-suggestion.source",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1803,6 +1804,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "assets.classification-suggestion.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

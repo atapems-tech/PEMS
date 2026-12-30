@@ -86,10 +86,10 @@ public sealed class AssetsLocationShippedTests
     [InlineData("Equipment", "equipment-create", "Equipment.Create")]
     [InlineData("FunctionalLocation", "functional-location-create", "FunctionalLocation.Create")]
     [InlineData("FunctionalLocation", "functional-location-edit", "FunctionalLocation.Edit")]
-    [InlineData("Instrument", "instrument-create", null)]
-    [InlineData("Instrument", "instrument-edit", null)]
-    [InlineData("MechanicalEquipment", "mechanical-equipment-create", null)]
-    [InlineData("MechanicalEquipment", "mechanical-equipment-edit", null)]
+    [InlineData("Instrument", "instrument-create", "Equipment.Create")]
+    [InlineData("Instrument", "instrument-edit", "Equipment.Edit")]
+    [InlineData("MechanicalEquipment", "mechanical-equipment-create", "Equipment.Create")]
+    [InlineData("MechanicalEquipment", "mechanical-equipment-edit", "Equipment.Edit")]
     public void The_model_writes_the_table_the_catalog_only_reads(string entity, string action, string? permission)
     {
         var registered = EntityCatalog.Default().Get(entity);

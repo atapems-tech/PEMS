@@ -175,33 +175,54 @@
       "kind": "page",
       "layout": "detail-page",
       "partOrder": [
-        "t-file",
-        "t-sheets",
-        "t-status",
+        "batch-summary",
         "t-total",
         "t-valid",
         "t-invalid",
         "t-dup",
         "t-conflict",
-        "t-unresolved",
-        "t-created",
-        "t-updated",
-        "t-skipped",
         "t-committed",
-        "actions",
         "rows",
         "rows.table"
       ],
       "parts": {
-        "actions": {
-          "component": "content-blocks",
+        "batch-summary": {
+          "component": "record-view",
+          "fieldOrder": [
+            "fileName",
+            "sheetName",
+            "status"
+          ],
+          "fields": {
+            "fileName": {
+              "key": "fileName",
+              "label": {
+                "en": "Source file",
+                "fa": "فایل منبع"
+              }
+            },
+            "sheetName": {
+              "key": "sheetName",
+              "label": {
+                "en": "Sheets",
+                "fa": "برگه‌ها"
+              }
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Batch status",
+                "fa": "وضعیت دسته"
+              }
+            }
+          },
           "links": {
-            "blocks[0].href": "/f/{{params.import|url}}-commit?id={{params.batchId|url}}",
-            "blocks[1].href": "/f/{{params.import|url}}-reject?id={{params.batchId|url}}",
-            "blocks[2].href": "/a/{{params.import|url}}-errors?id={{params.batchId|url}}",
-            "blocks[3].href": "/a/{{params.import|url}}-template",
-            "blocks[4].href": "/f/{{params.import|url}}-discard?id={{params.batchId|url}}",
-            "blocks[5].href": "/p/import-center"
+            "hero.actions[0].href": "/f/{{params.import|url}}-commit?id={{params.batchId|url}}",
+            "hero.actions[1].href": "/f/{{params.import|url}}-reject?id={{params.batchId|url}}",
+            "hero.actions[2].href": "/a/{{params.import|url}}-errors?id={{params.batchId|url}}",
+            "hero.actions[3].href": "/a/{{params.import|url}}-template",
+            "hero.actions[4].href": "/f/{{params.import|url}}-discard?id={{params.batchId|url}}",
+            "hero.actions[5].href": "/p/import-center"
           }
         },
         "rows": {
@@ -309,6 +330,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "decision",
+              "labels": "core.staged-import-row.decision",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -326,6 +348,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "level",
+              "labels": "core.staged-import-row.level",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -471,25 +494,11 @@
             "fa": "متعارض"
           }
         },
-        "t-created": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Created",
-            "fa": "ایجادشده"
-          }
-        },
         "t-dup": {
           "component": "kpi-tile",
           "label": {
-            "en": "Repeated or existing",
+            "en": "Repeated / existing",
             "fa": "تکراری یا موجود"
-          }
-        },
-        "t-file": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Source file",
-            "fa": "فایل منبع"
           }
         },
         "t-invalid": {
@@ -499,46 +508,11 @@
             "fa": "دارای خطا"
           }
         },
-        "t-sheets": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Sheets",
-            "fa": "برگه‌ها"
-          }
-        },
-        "t-skipped": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Skipped",
-            "fa": "ردشده"
-          }
-        },
-        "t-status": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Batch status",
-            "fa": "وضعیت دسته"
-          }
-        },
         "t-total": {
           "component": "kpi-tile",
           "label": {
             "en": "All rows",
             "fa": "کل ردیف‌ها"
-          }
-        },
-        "t-unresolved": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Unresolved",
-            "fa": "تطبیق‌نیافته"
-          }
-        },
-        "t-updated": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Updated",
-            "fa": "به‌روزشده"
           }
         },
         "t-valid": {
@@ -550,18 +524,12 @@
         }
       },
       "problems": {
+        "Instance \"batch-summary\": the record cannot be read here.": true,
         "Instance \"t-committed\": the record cannot be read here.": true,
         "Instance \"t-conflict\": the record cannot be read here.": true,
-        "Instance \"t-created\": the record cannot be read here.": true,
         "Instance \"t-dup\": the record cannot be read here.": true,
-        "Instance \"t-file\": the record cannot be read here.": true,
         "Instance \"t-invalid\": the record cannot be read here.": true,
-        "Instance \"t-sheets\": the record cannot be read here.": true,
-        "Instance \"t-skipped\": the record cannot be read here.": true,
-        "Instance \"t-status\": the record cannot be read here.": true,
         "Instance \"t-total\": the record cannot be read here.": true,
-        "Instance \"t-unresolved\": the record cannot be read here.": true,
-        "Instance \"t-updated\": the record cannot be read here.": true,
         "Instance \"t-valid\": the record cannot be read here.": true
       },
       "title": {
@@ -604,7 +572,7 @@
       "menu": {},
       "shows": {
         "/p/staged-import-review": {
-          "actions": true,
+          "batch-summary": true,
           "rows": true,
           "rows.table": {
             "exclude": true,
@@ -613,16 +581,9 @@
           },
           "t-committed": true,
           "t-conflict": true,
-          "t-created": true,
           "t-dup": true,
-          "t-file": true,
           "t-invalid": true,
-          "t-sheets": true,
-          "t-skipped": true,
-          "t-status": true,
           "t-total": true,
-          "t-unresolved": true,
-          "t-updated": true,
           "t-valid": true
         }
       }
@@ -638,7 +599,7 @@
       "menu": {},
       "shows": {
         "/p/staged-import-review": {
-          "actions": true,
+          "batch-summary": true,
           "rows": true,
           "rows.table": {
             "exclude": true,
@@ -647,16 +608,9 @@
           },
           "t-committed": true,
           "t-conflict": true,
-          "t-created": true,
           "t-dup": true,
-          "t-file": true,
           "t-invalid": true,
-          "t-sheets": true,
-          "t-skipped": true,
-          "t-status": true,
           "t-total": true,
-          "t-unresolved": true,
-          "t-updated": true,
           "t-valid": true
         }
       }
@@ -672,7 +626,7 @@
       "menu": {},
       "shows": {
         "/p/staged-import-review": {
-          "actions": true,
+          "batch-summary": true,
           "rows": true,
           "rows.table": {
             "exclude": true,
@@ -681,16 +635,9 @@
           },
           "t-committed": true,
           "t-conflict": true,
-          "t-created": true,
           "t-dup": true,
-          "t-file": true,
           "t-invalid": true,
-          "t-sheets": true,
-          "t-skipped": true,
-          "t-status": true,
           "t-total": true,
-          "t-unresolved": true,
-          "t-updated": true,
           "t-valid": true
         }
       }
@@ -706,7 +653,7 @@
       "menu": {},
       "shows": {
         "/p/staged-import-review": {
-          "actions": true,
+          "batch-summary": true,
           "rows": true,
           "rows.table": {
             "exclude": true,
@@ -715,16 +662,9 @@
           },
           "t-committed": true,
           "t-conflict": true,
-          "t-created": true,
           "t-dup": true,
-          "t-file": true,
           "t-invalid": true,
-          "t-sheets": true,
-          "t-skipped": true,
-          "t-status": true,
           "t-total": true,
-          "t-unresolved": true,
-          "t-updated": true,
           "t-valid": true
         }
       }
@@ -740,7 +680,7 @@
       "menu": {},
       "shows": {
         "/p/staged-import-review": {
-          "actions": true,
+          "batch-summary": true,
           "rows": true,
           "rows.table": {
             "exclude": true,
@@ -749,16 +689,9 @@
           },
           "t-committed": true,
           "t-conflict": true,
-          "t-created": true,
           "t-dup": true,
-          "t-file": true,
           "t-invalid": true,
-          "t-sheets": true,
-          "t-skipped": true,
-          "t-status": true,
           "t-total": true,
-          "t-unresolved": true,
-          "t-updated": true,
           "t-valid": true
         }
       }
@@ -774,7 +707,7 @@
       "menu": {},
       "shows": {
         "/p/staged-import-review": {
-          "actions": true,
+          "batch-summary": true,
           "rows": true,
           "rows.table": {
             "exclude": true,
@@ -783,16 +716,9 @@
           },
           "t-committed": true,
           "t-conflict": true,
-          "t-created": true,
           "t-dup": true,
-          "t-file": true,
           "t-invalid": true,
-          "t-sheets": true,
-          "t-skipped": true,
-          "t-status": true,
           "t-total": true,
-          "t-unresolved": true,
-          "t-updated": true,
           "t-valid": true
         }
       }
@@ -808,7 +734,7 @@
       "menu": {},
       "shows": {
         "/p/staged-import-review": {
-          "actions": true,
+          "batch-summary": true,
           "rows": true,
           "rows.table": {
             "exclude": true,
@@ -817,16 +743,9 @@
           },
           "t-committed": true,
           "t-conflict": true,
-          "t-created": true,
           "t-dup": true,
-          "t-file": true,
           "t-invalid": true,
-          "t-sheets": true,
-          "t-skipped": true,
-          "t-status": true,
           "t-total": true,
-          "t-unresolved": true,
-          "t-updated": true,
           "t-valid": true
         }
       }
@@ -842,7 +761,7 @@
       "menu": {},
       "shows": {
         "/p/staged-import-review": {
-          "actions": true,
+          "batch-summary": true,
           "rows": true,
           "rows.table": {
             "exclude": true,
@@ -851,16 +770,9 @@
           },
           "t-committed": true,
           "t-conflict": true,
-          "t-created": true,
           "t-dup": true,
-          "t-file": true,
           "t-invalid": true,
-          "t-sheets": true,
-          "t-skipped": true,
-          "t-status": true,
           "t-total": true,
-          "t-unresolved": true,
-          "t-updated": true,
           "t-valid": true
         }
       }
@@ -876,7 +788,7 @@
       "menu": {},
       "shows": {
         "/p/staged-import-review": {
-          "actions": true,
+          "batch-summary": true,
           "rows": true,
           "rows.table": {
             "exclude": true,
@@ -885,16 +797,9 @@
           },
           "t-committed": true,
           "t-conflict": true,
-          "t-created": true,
           "t-dup": true,
-          "t-file": true,
           "t-invalid": true,
-          "t-sheets": true,
-          "t-skipped": true,
-          "t-status": true,
           "t-total": true,
-          "t-unresolved": true,
-          "t-updated": true,
           "t-valid": true
         }
       }
@@ -910,7 +815,7 @@
       "menu": {},
       "shows": {
         "/p/staged-import-review": {
-          "actions": true,
+          "batch-summary": true,
           "rows": true,
           "rows.table": {
             "exclude": true,
@@ -919,16 +824,9 @@
           },
           "t-committed": true,
           "t-conflict": true,
-          "t-created": true,
           "t-dup": true,
-          "t-file": true,
           "t-invalid": true,
-          "t-sheets": true,
-          "t-skipped": true,
-          "t-status": true,
           "t-total": true,
-          "t-unresolved": true,
-          "t-updated": true,
           "t-valid": true
         }
       }

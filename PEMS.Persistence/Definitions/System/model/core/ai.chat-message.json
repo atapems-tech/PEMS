@@ -19,9 +19,7 @@
       "icon": "bi-chat-dots",
       "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"]
     },
-    "storage": {
-      "adopt": { "table": { "name": "ChatMessages", "key": "ChatMessageId" }, "columns": { "owner": "UserId" }, "system": { "use": "ai.system-columns" }, "write": true }
-    },
+    "storage": { "adopt": { "table": { "name": "ChatMessages", "key": "ChatMessageId" }, "columns": { "owner": "UserId" }, "system": ["created-at"], "write": true } },
     "fields": [
       { "slug": "owner", "type": "number", "title": { "en": "User", "fa": "کاربر" }, "required": true },
       { "slug": "role", "required": true, "maxLength": 20, "default": "User" },
@@ -271,7 +269,7 @@
                   "css": "text-muted small",
                   "text": {
                     "en": "Answers from the real data of the system (documents, statuses, projects, MRs ...). Example: how many documents are waiting for approval?",
-                    "fa": "بر اساس داده‌ی واقعی سیستم (مدارک، وضعیت‌ها، پروژه‌ها، MR ها و ...) پاسخ می‌دهد. مثال: چند مدرک در انتظار تایید داریم؟"
+                    "fa": "بر اساس داده‌ی واقعی سیستم (مدارک، وضعیت‌ها، پروژه‌ها، MR ها و ...) پاسخ می‌دهد. مثال: چند مدرک در انتظار تأیید داریم؟"
                   }
                 }
               ]

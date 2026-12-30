@@ -10,7 +10,7 @@
   },
   "payload": {
     "model": { "module": "correspondence", "slug": "letter-tag" },
-    "storage": { "adopt": { "entity": "LetterTag", "table": { "name": "LetterTags", "key": "LetterTagId" }, "system": { "use": "correspondence.system-columns" }, "write": true } },
+    "storage": { "adopt": { "entity": "LetterTag", "table": { "name": "LetterTags", "key": "LetterTagId" }, "system": ["created-at"], "write": true } },
     "fields": [
       { "slug": "letter", "type": "lookup", "target": "correspondence.letter", "required": true },
       { "slug": "tag", "type": "lookup", "title": { "fa": "برچسب", "en": "Tag" }, "target": "correspondence.tag", "required": true }

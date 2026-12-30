@@ -34,7 +34,7 @@
           "reviewed-by": "ReviewedById",
           "reviewed-at": "ReviewedDate"
         },
-        "system": { "use": "ai.system-columns" },
+        "system": ["created-at"],
         "write": true
       }
     },
@@ -64,7 +64,7 @@
           { "slug": "meeting-minutes", "value": "Meeting Minutes", "title": { "en": "Meeting minutes", "fa": "صورت‌جلسه" } },
           { "slug": "calculation", "value": "Calculation", "title": { "en": "Calculation", "fa": "محاسبات" } },
           { "slug": "specification", "value": "Specification", "title": { "en": "Specification", "fa": "مشخصات فنی" } },
-          { "slug": "other", "value": "Other", "title": { "en": "Other", "fa": "سایر" } }
+          { "slug": "other", "value": "Other" }
         ]
       },
       {
@@ -76,7 +76,7 @@
           { "slug": "procedure", "value": "Procedure", "title": { "en": "Procedure", "fa": "رویه" } },
           { "slug": "report", "value": "Report", "title": { "en": "Report", "fa": "گزارش" } },
           { "slug": "p-id", "value": "P&ID", "title": { "en": "P&ID", "fa": "نقشه P&ID" } },
-          { "slug": "other", "value": "Other", "title": { "en": "Other", "fa": "سایر" } }
+          { "slug": "other", "value": "Other" }
         ]
       },
       { "slug": "discipline-code", "title": { "en": "Discipline", "fa": "دیسیپلین" } },
@@ -96,11 +96,7 @@
         "title": { "en": "Confidence level", "fa": "سطح اطمینان" },
         "maxLength": 20,
         "default": "Low",
-        "choices": [
-          { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
-          { "slug": "medium", "value": "Medium", "title": { "fa": "متوسط", "en": "Medium" } },
-          { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } }
-        ]
+        "choices": [{ "slug": "low", "value": "Low" }, { "slug": "medium", "value": "Medium" }, { "slug": "high", "value": "High" }]
       },
       { "slug": "target-module", "title": { "en": "Suggested module", "fa": "ماژول پیشنهادی" }, "maxLength": 50 },
       { "slug": "review-status", "maxLength": 20, "default": "Draft", "choices": [{ "use": "ai.review-states" }] },
@@ -118,7 +114,7 @@
           "discipline",
           { "key": "vendor", "width": 160 },
           { "key": "mr", "header": { "en": "Mr", "fa": "MR" } },
-          { "key": "revision", "header": { "en": "Revision", "fa": "ویرایش" }, "width": 90 },
+          { "key": "revision", "width": 90 },
           { "key": "purpose", "header": { "en": "Purpose", "fa": "هدف" } },
           { "key": "type", "header": null, "width": null }
         ],
@@ -320,7 +316,7 @@
           { "name": "applyDiscipline", "kind": "checkbox", "label": { "en": "Apply the discipline", "fa": "اعمال دیسیپلین" } },
           { "name": "applyVendor", "kind": "checkbox", "label": { "en": "Apply the vendor", "fa": "اعمال فروشنده" } },
           { "name": "applyMR", "kind": "checkbox", "label": { "en": "Apply the related MR", "fa": "اعمال MR مرتبط" } },
-          { "name": "applyRevision", "kind": "checkbox", "label": { "en": "Apply the revision", "fa": "اعمال ویرایش" } },
+          { "name": "applyRevision", "kind": "checkbox", "label": { "en": "Apply the revision", "fa": "اعمال بازنگری" } },
           { "name": "applyIssuePurpose", "kind": "checkbox", "label": { "en": "Apply the issue purpose", "fa": "اعمال هدف صدور" } }
         ]
       }

@@ -430,7 +430,7 @@
               "key": "'wo_completion_rate'",
               "name": {
                 "en": "Work order completion rate",
-                "fa": "نرخ تکمیل دستورکار"
+                "fa": "نرخ تکمیل دستور کار"
               },
               "section": {
                 "en": "Maintenance",
@@ -450,7 +450,7 @@
               "key": "'backlog_count'",
               "name": {
                 "en": "Open backlog (work orders)",
-                "fa": "دستورکارهای باز"
+                "fa": "دستور کارهای باز"
               },
               "section": {
                 "en": "Maintenance",
@@ -530,7 +530,7 @@
               "key": "'emergency_share'",
               "name": {
                 "en": "Emergency work order share",
-                "fa": "سهم دستورکار اضطراری"
+                "fa": "سهم دستور کار اضطراری"
               },
               "section": {
                 "en": "Maintenance",
@@ -1641,7 +1641,7 @@
               "field": "'TotalWorkOrdersInPeriod'",
               "name": {
                 "en": "Work orders in the period",
-                "fa": "دستورکارهای این بازه"
+                "fa": "دستور کارهای این بازه"
               },
               "number": "figures.orders",
               "value": "text(figures.orders)"
@@ -1701,7 +1701,7 @@
               "field": "'WorkOrderAgingDays'",
               "name": {
                 "en": "WO Aging (avg days)",
-                "fa": "عمر دستورکار (میانگین روز)"
+                "fa": "عمر دستور کار (میانگین روز)"
               },
               "number": "figures.agingDays",
               "value": "grouped(figures.agingDays, 1)"
@@ -1770,12 +1770,7 @@
             "fn": "count",
             "name": "documentsInReview",
             "where": {
-              "status": {
-                "in": [
-                  "Submitted",
-                  "Under Review"
-                ]
-              }
+              "status": "Submitted"
             }
           },
           {
@@ -4099,14 +4094,14 @@
           "component": "kpi-tile",
           "label": {
             "en": "Work orders in the period",
-            "fa": "دستورکارهای این بازه"
+            "fa": "دستور کارهای این بازه"
           }
         },
         "kpi-WorkOrderAgingDays": {
           "component": "kpi-tile",
           "label": {
             "en": "WO Aging (avg days)",
-            "fa": "عمر دستورکار (میانگین روز)"
+            "fa": "عمر دستور کار (میانگین روز)"
           }
         },
         "links": {

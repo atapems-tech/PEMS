@@ -6,7 +6,7 @@
   "title": { "en": "FMEA analysis", "fa": "تحلیل FMEA" },
   "description": {
     "en": "A failure mode and effects analysis of an equipment class on the FMEAAnalyses table: a new analysis takes the next revision of its class; the approved one replaces the earlier approved one.",
-    "fa": "تحلیل حالت‌های خرابی و آثار آن برای یک کلاس تجهیز روی جدول FMEAAnalyses: تحلیل تازه ویرایش بعدی کلاس خود را می‌گیرد و تحلیل تاییدشده جای تاییدشده‌ی پیشین را می‌گیرد."
+    "fa": "تحلیل حالت‌های خرابی و آثار آن برای یک کلاس تجهیز روی جدول FMEAAnalyses: تحلیل تازه بازنگری بعدی کلاس خود را می‌گیرد و تحلیل تأییدشده جای تأییدشده‌ی پیشین را می‌گیرد."
   },
   "payload": {
     "model": { "module": "reliability", "slug": "fmea-analysis", "titleField": "title" },
@@ -28,7 +28,7 @@
           "state": { "column": "Status", "values": { "draft": "DRAFT", "under-review": "UNDER_REVIEW", "approved": "APPROVED", "superseded": "SUPERSEDED" } },
           "superseded-by": "SupersededByAnalysisId"
         },
-        "system": { "use": "reliability.system-columns" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
         "write": true
       }
     },
@@ -41,8 +41,8 @@
       { "slug": "analysis-date", "type": "date", "title": { "en": "Analysis date", "fa": "تاریخ تحلیل" } },
       { "slug": "prepared-by", "maxLength": 200 },
       { "slug": "reviewed-by", "maxLength": 200 },
-      { "slug": "approved-by", "title": { "en": "Approved by", "fa": "تاییدکننده" }, "maxLength": 200 },
-      { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تایید" } },
+      { "slug": "approved-by", "title": { "en": "Approved by", "fa": "تأییدکننده" }, "maxLength": 200 },
+      { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تأیید" } },
       { "slug": "superseded-by", "type": "number", "title": { "en": "Superseded by", "fa": "جایگزین‌شده با" } }
     ],
     "form": {
@@ -81,7 +81,7 @@
         "use": "reliability.analysis-approved",
         "with": { "record": "fmeaAnalysisId" },
         "title": { "en": "Approve the FMEA", "fa": "تأیید FMEA" },
-        "success": { "en": "FMEA approved.", "fa": "FMEA تایید شد." },
+        "success": { "en": "FMEA approved.", "fa": "FMEA تأیید شد." },
         "record": "equipment-class",
         "fields": []
       },
@@ -111,6 +111,56 @@
           { "name": "approved", "fn": "count", "where": { "state": "approved" } },
           { "name": "draft", "fn": "count", "where": { "state": { "in": ["draft", "under-review"] } } }
         ]
+      }
+    },
+    "workflows": {
+      "reliability.fmea-analysis": {
+        "title": { "en": "FMEA analysis lifecycle", "fa": "چرخه‌ی تحلیل FMEA" },
+        "description": {
+          "en": "A draft is submitted for review, then approved or returned to draft; approving a revision supersedes the earlier approved one of the class.",
+          "fa": "پیش‌نویس برای بازبینی ارسال و سپس تأیید می‌شود یا به پیش‌نویس بازمی‌گردد؛ با تأیید یک بازنگری، بازنگری تأییدشده‌ی پیشین کلاس جایگزین‌شده می‌شود."
+        },
+        "payload": {
+          "flow": { "slug": "fmea-analysis" },
+          "statuses": { "use": "reliability.statuses-of-an-analysis" },
+          "transitions": [
+            { "use": "reliability.submitted-for-review" },
+            {
+              "slug": "approve",
+              "from": ["under-review"],
+              "to": "approved",
+              "gate": "approve",
+              "effects": [
+                { "kind": "set-field", "field": "approved-by", "value": "user.name" },
+                { "kind": "set-field", "field": "approved-at", "value": "now()" },
+                {
+                  "kind": "update-records",
+                  "model": "reliability.fmea-analysis",
+                  "match": { "equipment-class": "equipment-class" },
+                  "where": { "state": "approved" },
+                  "exceptSelf": true,
+                  "set": { "superseded-by": "record.id" }
+                },
+                {
+                  "kind": "update-records",
+                  "model": "reliability.fmea-analysis",
+                  "match": { "equipment-class": "equipment-class" },
+                  "where": { "state": "approved" },
+                  "exceptSelf": true,
+                  "transition": "supersede"
+                }
+              ]
+            },
+            { "use": "reliability.returned-to-the-draft" },
+            {
+              "slug": "supersede",
+              "title": { "en": "Superseded by a newer revision", "fa": "جایگزین‌شده با بازنگری تازه‌تر" },
+              "from": ["approved"],
+              "to": "superseded",
+              "gate": "approve"
+            }
+          ]
+        }
       }
     }
   }

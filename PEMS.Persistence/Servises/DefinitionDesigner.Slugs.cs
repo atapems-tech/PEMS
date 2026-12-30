@@ -10,32 +10,11 @@ namespace PEMS.Persistence.Services;
 /// workflow.</summary>
 public sealed partial class DefinitionDesigner
 {
-    public async Task<List<SlugItemRow>> SlugItemsAsync(string reference, string list, string? item = null)
-    {
-        var (found, current, published) = await ReadAsync(reference);
-        if (found is null || current is null) return [];
-        var (pointer, items, _) = ListOf(current, list, item);
-        if (items is null) return [];
-        var (_, publishedItems, _) = published is null ? default : ListOf(published, list, item);
-        var publishedSlugs = Slug.SlugsIn(publishedItems).ToHashSet(StringComparer.Ordinal);
-        var rows = new List<SlugItemRow>();
-        for (var i = 0; i < items.Count; i++)
-        {
-            if (items[i] is not JsonObject o) continue;
-            var slug = Str(o["slug"]) ?? Str(o["kind"]) ?? "";   // an effect has no slug: its kind
-            var (en, fa) = Texts(o["title"] ?? o["text"]);
-            rows.Add(new SlugItemRow(reference + "|" + pointer + "|" + i.ToString(CultureInfo.InvariantCulture), i, slug, en, fa, On(o["retired"]),
-                publishedSlugs.Contains(slug)));
-        }
-        return rows;
-    }
-
     public async Task<List<SlugItemValues>> SlugItemAsync(string reference, string list, string? slug = null, string? item = null, string? culture = null)
     {
         var (found, current, publishedRoot) = await ReadAsync(reference);
         if (found is null || current is null) return [];
-        Slug.TryParseKey(found.Kind, found.Key, out var module, out var model, out var own);
-        var modelSlug = found.Kind == SlugKinds.Model ? own : model ?? "";
+        var (module, model) = Address(found.Kind == SlugKinds.Flow ? FlowsOfModel.ModelKey(found.Key, current) : found.Key);
         var (_, items, _) = ListOf(current, list, item);
         var (_, publishedItems, _) = publishedRoot is null ? default : ListOf(publishedRoot, list, item);
         var self = (slug ?? "").Trim();
@@ -45,7 +24,6 @@ public sealed partial class DefinitionDesigner
         SlugItemValues values = (list ?? "").Trim() switch
         {
             "fields" => await FieldValuesAsync(reference, items, o, culture),
-            "choices" => new ChoiceItemValues(Str(o?["value"]) ?? "", Word(IsNumber(FieldOf(current, Clean(item))))),
             "statuses" => new StatusItemValues(Word(On(o?["initial"])), Word(On(o?["final"])), Str(o?["tone"]) ?? "auto"),
             "transitions" => await TransitionValuesAsync(reference, o, culture),
             _ => new SlugItemValues(),
@@ -54,7 +32,7 @@ public sealed partial class DefinitionDesigner
         [
             values with
             {
-                Ref = reference, Module = module ?? "", Model = modelSlug, Item = (item ?? "").Trim(), Self = o is null ? "" : self,
+                Ref = reference, Module = module, Model = model, Item = (item ?? "").Trim(), Self = o is null ? "" : self,
                 Slug = o is null ? "" : self, TitleEn = en, TitleFa = fa, Taken = string.Join(",", siblings),
                 Published = Word(o is not null && Slug.SlugsIn(publishedItems).Contains(self, StringComparer.Ordinal)),
             },
@@ -72,7 +50,9 @@ public sealed partial class DefinitionDesigner
         {
             Type = Str(o?["type"]) ?? "", MaxLength = Show(o?["maxLength"]), Precision = Show(o?["precision"]), Scale = Show(o?["scale"]),
             Required = Word(On(o?["required"])), DefaultValue = Show(o?["default"]), Target = Str(o?["target"]) ?? "", Formula = Str(o?["formula"]) ?? "",
-            ReadRoles = Join(o?["read"]), WriteRoles = Join(o?["write"]), HelpEn = helpEn, HelpFa = helpFa, Choices = ChoiceLines(o?["choices"]),
+            ReadRoles = Join(o?["read"]), WriteRoles = Join(o?["write"]), HelpEn = helpEn, HelpFa = helpFa,
+            Choices = ChoiceLines(o?["choices"], retired: false),
+            RetiredChoices = ChoiceLines(o?["choices"], retired: true),
             Chosen = Word(o?["choices"] is not null), FixedType = reason is null ? "" : Str(o?["type"]) ?? "", FixedReason = reason ?? "",
             ChoicesOf = Str(o?["choices"]) ?? "", ChoicesModule = choicesModule, ChoicesModel = choicesModel, ChoicesField = choicesField,
         };
@@ -89,7 +69,7 @@ public sealed partial class DefinitionDesigner
 
     private async Task<string> EffectLinesAsync(string reference, JsonArray effects, string? culture)
     {
-        var (_, model, _) = await ReadAsync(ModelOf(reference));
+        var (_, model, _) = await ReadAsync(await FlowsOfModel.ModelOfAsync(definitions, reference));
         var words = new EffectWords(model, culture);
         return string.Join("\n", effects.OfType<JsonObject>().Select(words.Of));
     }
@@ -97,11 +77,19 @@ public sealed partial class DefinitionDesigner
     public async Task<List<SlugOption>> SlugOptionsAsync(string reference, string list, string? culture = null)
     {
         // the fields a workflow names are its model's, the statuses a model names its workflow's
-        reference = (list ?? "").Trim() == "fields" ? ModelOf(reference) : WorkflowOf(reference);
+        reference = (list ?? "").Trim() == "fields" ? await FlowsOfModel.ModelOfAsync(definitions, reference)
+            : (await FlowsOfModel.OfAsync(definitions, reference)).FirstOrDefault() ?? reference;
         var (_, current, _) = await ReadAsync(reference);
         var (_, items, _) = current is null ? default : ListOf(current, list, null);
         return (items ?? []).OfType<JsonObject>().Where(o => Slug.IsValid(Str(o["slug"])))
             .Select(o => new SlugOption(Str(o["slug"])!, Label(Str(o["slug"])!, o["title"], culture))).ToList();
+    }
+
+    public async Task<List<SlugOption>> FlowsAsync(string reference, string? culture = null)
+    {
+        var flows = await FlowsOfModel.OfAsync(definitions, reference);
+        return (await AllAsync(SlugKinds.Flow)).Select(f => new SlugOption($"{f.AppKey}:{SlugKinds.Flow}:{f.Key}",
+            TitleOr(f.Key, ParseOrNull(f.TitleJson), culture))).Where(f => flows.Contains(f.Value)).OrderBy(f => flows.IndexOf(f.Value)).ToList();
     }
 
     public async Task<List<SlugOption>> ModelOptionsAsync(string? culture = null)
@@ -140,17 +128,6 @@ public sealed partial class DefinitionDesigner
             if (from.Count == 0 || Str(step["to"]) == status) steps.Remove(step);
         }
     }
-
-    /// <summary>The model of a workflow reference (a workflow has its model's key); any other reference as it is.</summary>
-    public static string ModelOf(string reference)
-        => (reference ?? "").Split(':', 3) is [var app, SlugKinds.Flow, var key]
-            ? $"{app}:{SlugKinds.Model}:{key}" : reference ?? "";
-
-    /// <summary>The reference of the workflow of the model at <paramref name="reference"/> (its own for a workflow), so a part of the model
-    /// names its statuses.</summary>
-    internal static string WorkflowOf(string reference)
-        => (reference ?? "").Split(':', 3) is [var app, SlugKinds.Model, var key]
-            ? $"{app}:{SlugKinds.Flow}:{key.Replace(ServedDefinitions.StoredMark, "", StringComparison.Ordinal)}" : reference ?? "";
 
     /// <summary>
     /// Adds (<paramref name="self"/> empty) or renames an item of a slug list: the slug is made from the English name when it is not given, it must be free
@@ -229,11 +206,6 @@ public sealed partial class DefinitionDesigner
         {
             case "fields":
                 return ("/fields", root["fields"] as JsonArray, null);
-            case "choices":
-                var fields = root["fields"] as JsonArray ?? [];
-                for (var i = 0; i < fields.Count; i++)
-                    if (fields[i] is JsonObject f && Str(f["slug"]) == owner) return ($"/fields/{i}/choices", f["choices"] as JsonArray ?? [], null);
-                return ("", null, Say("designer.noField", owner));
             case "statuses" or "transitions":
                 return ("/" + name, root[name] as JsonArray, null);
             case "effects":
@@ -241,6 +213,9 @@ public sealed partial class DefinitionDesigner
                 for (var i = 0; i < transitions.Count; i++)
                     if (transitions[i] is JsonObject t && Str(t["slug"]) == owner) return ($"/transitions/{i}/effects", t["effects"] as JsonArray ?? [], null);
                 return ("", null, Say("designer.noTransition", owner));
+            case "menu":   // one place in the menu, or several
+                return root["menu"] is not JsonObject menu ? ("", null, null)
+                    : menu["links"] is JsonArray links ? ("/menu/links", links, null) : ("/menu", null, null);
             default:
                 return ("", null, Say("designer.notADesignerList", name));
         }

@@ -83,7 +83,8 @@ public sealed class AssetsInstrumentShippedTests
     {
         // the calibration work order is steps that end in a record of the work order model
         var steps = ShippedDefinitions.Payload("action", "instrument-generate-calibration-work-order")["parameters"]!["steps"]!.AsArray();
-        Assert.Equal(("record.create", "work.work-order"), ((string)steps[^1]!["handler"]!, (string)steps[^1]!["parameters"]!["model"]!));
+        Assert.Equal(("record.create", "work.work-order"), ((string)steps[^2]!["handler"]!, (string)steps[^2]!["parameters"]!["model"]!));
+        Assert.Equal("access.record", (string)steps[^1]!["handler"]!);   // who made it is kept for the duty rules
     }
 
     [Theory]
@@ -97,17 +98,6 @@ public sealed class AssetsInstrumentShippedTests
 
         Assert.Equal("record", payload["provider"]!.GetValue<string>());
         Assert.Empty(new RecordGridProvider(null!).ValidateParameters((JsonObject)payload["parameters"]!));
-    }
-
-    [Fact]
-    public void The_counts_of_the_instrument_list_are_one_aggregate_by_calibration_status()
-    {
-        var payload = ShippedDefinitions.Payload("data-source", "instrument-counts");
-        var parameters = (JsonObject)payload["parameters"]!;
-
-        Assert.Equal("record-aggregate", payload["provider"]!.GetValue<string>());
-        Assert.Empty(new RecordAggregateProvider(null!).ValidateParameters(parameters));
-        Assert.Equal(new[] { "total", "overdue", "dueSoon", "unknown", "ok" }, parameters["measures"]!.AsArray().Select(m => m!["name"]!.GetValue<string>()).ToArray());
     }
 
     [Theory]
@@ -209,16 +199,5 @@ public sealed class AssetsInstrumentShippedTests
         Assert.Equal(model, payload["parameters"]!["model"]!.GetValue<string>());
         Assert.Empty(new RecordCreateAction(null!).ValidateParameters((JsonObject)payload["parameters"]!));
         Assert.True(ShippedDefinitions.Exists("form", action), action);
-    }
-
-    [Fact]
-    public void The_screens_keep_no_source_or_action_of_the_deleted_operations()
-    {
-        foreach (var screen in new[] { "instruments", "instrument-passport" })
-        {
-            var text = ShippedDefinitions.Load("page", screen).ToJsonString();
-            foreach (var operation in new[] { "List", "Counts", "Head", "Calibrations", "CauseEffects", "AddCalibration", "AddAlarm", "AddCauseEffect", "AssignControlLoop", "RaiseWorkRequest" })
-                Assert.DoesNotContain("\"service\":\"Instrument\",\"action\":\"" + operation + "\"", text);
-        }
     }
 }

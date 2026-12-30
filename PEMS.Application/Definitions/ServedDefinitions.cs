@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -77,13 +76,41 @@ public static class ServedDefinitions
         // a part made on its own stands in a screen of its key (DefinitionSections.ScreenOf)
         var row = await definitions.FindAsync(appKey, kind, key, ct)
             ?? await definitions.FindAsync(appKey, DefinitionSections.Screen, key, ct);
-        if (row is null) return null;
+        if (row is null) return drafts ? await InDraftOfHomeAsync(definitions, appKey, kind, key, ct) : null;
         // before the first publish the head and the parts are found as the open draft has them
         if (drafts && row.PublishedVersion is null && await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft }
             && PartOf(row, draft.PayloadJson, kind, key) is { } part)
             return new(row, new(new(kind, key, appKey, draft.Info.Number, part, "", row.TitleJson), row.Kind, row.Key, row.AppKey, row.DescriptionJson));
         return row.Kind == kind ? new(row, null) : null;
     }
+
+    /// <summary>Every definition of a kind under its own key: the ones stored alone, the ones another definition holds, and the ones only an open draft
+    /// has.</summary>
+    public static async Task<IReadOnlyList<DefinitionSummary>> ListAsync(IDefinitionService definitions, string kind, string appKey = "core",
+        CancellationToken ct = default)
+    {
+        async Task<IReadOnlyList<DefinitionSummary>> Rows(string of) => (await definitions.ListAsync(new(of, appKey, null, null, [], 1, int.MaxValue), ct)).Items;
+        var rows = await Rows(kind);
+        if (NestedDefinitions.HomeOf(kind, "") is not { } home) return rows;
+        var found = rows.ToDictionary(r => r.Key, StringComparer.Ordinal);
+        var homes = (await Rows(home.Kind)).ToDictionary(h => h.Key, StringComparer.Ordinal);
+        foreach (var held in await definitions.HeldAsync(appKey, kind, ct))
+            if (homes.TryGetValue(held.ContainerKey, out var row)) found.TryAdd(held.Definition.Key, new ServedDefinition(row, held).Summary);
+        foreach (var row in homes.Values.Where(h => h.HasDraft))
+            if (await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft } && Parse(draft.PayloadJson) is { } root)
+                foreach (var (nest, entry, _) in NestedDefinitions.In(row.Kind, root))
+                    found.TryAdd(nest.Key, row with { Kind = kind, Key = nest.Key, TitleJson = entry["title"]!.ToJsonString(),
+                        DescriptionJson = entry["description"]?.ToJsonString(), PublishedVersion = null });
+        return found.Values.OrderBy(d => d.Key, StringComparer.Ordinal).ToList();
+    }
+
+    // a workflow or screen that only the open draft of its model or module has
+    private static async Task<ServedDefinition?> InDraftOfHomeAsync(IDefinitionService definitions, string appKey, string kind, string key, CancellationToken ct)
+        => NestedDefinitions.HomeOf(kind, key) is { } home && await definitions.FindAsync(appKey, home.Kind, home.Key, ct) is { HasDraft: true } row
+            && await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft } && Parse(draft.PayloadJson) is { } root
+            && DefinitionSections.Locate(row.Kind, row.Key, root, kind, key) is { } own
+            ? new(row, new(new(kind, key, appKey, draft.Info.Number, own.PayloadJson, "", own.TitleJson), row.Kind, row.Key, row.AppKey, own.DescriptionJson))
+            : null;
 
     private static string? PartOf(DefinitionSummary row, string payloadJson, string kind, string key)
         => row.Kind == kind ? DefinitionSections.HeadOf(row.Kind, row.Key, payloadJson)
@@ -125,19 +152,15 @@ public static class ServedDefinitions
     }
 
     public static string Missing(string? reference)
-        => Plain(reference).Split(':', 3) is [_, var kind, var key] ? $"The definition {kind}/{key} does not exist." : BadReference;
+        => Plain(reference).Split(':', 3) is [_, var kind, var key] ? Say("workbench.definitionDoesNotExist", kind, key) : BadReference;
 
     /// <summary>An outcome of the definition service as success and the text of its first problem.</summary>
     public static (bool Success, string? Error) Answer<T>(DefinitionOutcome<T> outcome)
     {
         if (outcome.Success) return (true, null);
         var first = outcome.Errors?.FirstOrDefault();
-        return (false, first is null ? outcome.Code ?? "The definition could not be saved." : $"{first.Pointer} {TextOf(first)}".Trim());
+        return (false, first is null ? outcome.Code ?? Say("workbench.notSaved") : $"{first.Pointer} {first.In(IsPersian)}".Trim());
     }
-
-    /// <summary>What a check found, in the language of the person who is signed in when it has a Persian text.</summary>
-    public static string TextOf(DefinitionFieldError error)
-        => error.MessageFa is { } persian && CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? persian : error.Message;
 
     public static JsonObject? Parse(string? payloadJson)
     {

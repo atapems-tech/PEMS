@@ -45,7 +45,7 @@
         "table": { "name": "EquipmentClasses", "key": "EquipmentClassId" },
         "columns": { "parent": "ParentEquipmentClassId" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at", "is-active"]
       }
     },
     "fields": [
@@ -62,7 +62,7 @@
       "everyone": ["read", "create", "edit"],
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
+      "gates": { "use": "maintenance.master-data-gates" },
       "grants": [
         { "permission": "JobPlan.View", "fields": ["code", "name", "is-active"] },
         { "permission": "MaintenanceStrategy.View", "fields": ["code", "name", "is-active"] },

@@ -386,8 +386,8 @@ public class AccessControlScopeAndSoDTests
             .ToListAsync();
 
         Assert.Contains(policies, x => x.PermissionA!.ResourceName == "EngineeringDocuments" && x.PermissionA.ActionName == "Create" && x.PermissionB!.ResourceName == "EngineeringDocuments" && x.PermissionB.ActionName == "Approve");
-        Assert.Contains(policies, x => x.PermissionA!.ResourceName == "WorkOrder" && x.PermissionA.ActionName == "Create" && x.PermissionB!.ResourceName == "WorkOrder" && x.PermissionB.ActionName == "Close");
-        Assert.Equal(11, policies.Count);
+        Assert.Contains(policies, x => x.PermissionA!.ResourceName == "WorkOrder" && x.PermissionA.ActionName == "Create" && x.PermissionB!.ResourceName == "WorkOrder" && x.PermissionB.ActionName == "FinalApprove");
+        Assert.Equal(13, policies.Count);
         Assert.All(policies, x => Assert.True(x.IsActive));
     }
 }

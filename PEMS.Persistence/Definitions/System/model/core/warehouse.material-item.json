@@ -40,7 +40,7 @@
         "entity": "MaterialItem",
         "table": { "name": "MaterialItems", "key": "MaterialItemId" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -66,7 +66,7 @@
       { "slug": "size", "multiline": true },
       { "slug": "material-grade", "title": { "fa": "گرید", "en": "Grade" }, "multiline": true },
       { "slug": "is-stock-item", "type": "bool", "title": { "fa": "قلم انباری", "en": "Stock item" }, "default": true },
-      { "slug": "is-critical", "type": "bool" }
+      { "slug": "is-critical", "type": "bool", "default": false }
     ],
     "rules": { "unique": [{ "fields": ["material-code"], "message": { "en": "This material code is already used.", "fa": "این کد ماده قبلاً استفاده شده است." } }] },
     "access": {
@@ -562,12 +562,7 @@
           "lookups": {
             "uom": { "match": ["code", "name"], "code": "code", "name": "name", "missing": "ignore", "permission": "MrsImport.Create" },
             "discipline": { "match": ["code", "aliases", "name", "loose"], "code": "code", "name": "name", "aliases": "import-aliases", "missing": "ignore" },
-            "vendor": {
-              "match": ["name"],
-              "name": "name",
-              "missing": "create",
-              "create": { "values": { "name": "{text}", "risk-level": "Unknown" } }
-            },
+            "vendor": { "match": ["name"], "name": "name", "missing": "create", "create": { "values": { "name": "{text}", "risk-level": "Unknown" } } },
             "warehouse": {
               "model": "warehouse.warehouse",
               "permission": "MrsImport.Create",

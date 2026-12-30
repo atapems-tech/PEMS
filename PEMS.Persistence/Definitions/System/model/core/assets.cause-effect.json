@@ -10,14 +10,7 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "cause-effect", "titleField": "cause" },
-    "storage": {
-      "adopt": {
-        "entity": "CauseEffect",
-        "table": { "name": "CauseEffects", "key": "CauseEffectId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "entity": "CauseEffect", "table": { "name": "CauseEffects", "key": "CauseEffectId" }, "write": true, "system": ["created-at", "is-active"] } },
     "fields": [
       { "slug": "alarm", "type": "lookup", "title": { "fa": "آلارم", "en": "Alarm" }, "target": "assets.alarm", "required": true },
       { "slug": "cause", "title": { "fa": "علت", "en": "Cause" }, "maxLength": 500, "required": true },
@@ -118,10 +111,7 @@
                   "equipmentId": "step:inst.equipment",
                   "requestedPriority": "step:text.priority"
                 },
-                "parameters": {
-                  "model": "work.work-request",
-                  "map": ["title", "description", "requestedBy", "reportedCondition", "requestedPriority", { "equipmentId": "equipment" }]
-                }
+                "parameters": { "model": "work.work-request", "map": ["title", "description", "requestedBy", "reportedCondition", "requestedPriority", { "equipmentId": "equipment" }] }
               }
             ]
           }
@@ -133,6 +123,7 @@
         "title": { "en": "Add cause and effect", "fa": "ثبت علت و معلول" },
         "success": { "en": "Cause and effect recorded.", "fa": "علت و معلول ثبت شد." },
         "redirect": "/p/instruments",
+        "permission": "Equipment.Create",
         "handler": "record.create",
         "map": ["alarmId", "cause", "effect", "actionType", "tripSignal", "description"]
       }

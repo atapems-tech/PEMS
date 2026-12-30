@@ -172,9 +172,8 @@ public sealed class CmmsOperationsShippedTests
         Assert.NotEmpty(asked);
         Assert.All(asked, key => Assert.True(sources.ContainsKey(key), key));
         Assert.All(sources, s => Assert.Contains(s.Key, asked));
-        var record = payload["pages"]!["cmms-operations"]!["payload"]!["regions"]!["content"]!.AsArray().OfType<JsonObject>()
-            .Single(r => (string?)r["id"] == "pm");
+        var record = payload["pages"]!["cmms-operations"]!["payload"]!["regions"]!.AsObject().SelectMany(r => r.Value!.AsArray()).OfType<JsonObject>().Single(r => (string?)r["id"] == "pm");
         var given = Measures("cmms-ops-pm").Select(m => (string?)m["name"]).ToList();
-        Assert.All(record["inputs"]!["fields"]!.AsArray(), f => Assert.Contains((string?)f!["key"], given));
+        Assert.All(record["inputs"]!["fields"]!.AsArray(), f => Assert.Contains(f is JsonObject field ? (string?)field["key"] : (string?)f, given));
     }
 }

@@ -11,7 +11,7 @@
         "entity": "LetterReview",
         "table": { "name": "LetterReviews", "key": "LetterReviewId" },
         "columns": { "reviewer": "ReviewerUserId", "previous-subject": "PreviousSubjectSnapshot", "previous-body": "PreviousBodySnapshot" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["created-at", "is-active"],
         "write": true
       }
     },
@@ -22,9 +22,9 @@
         "slug": "decision",
         "maxLength": 30,
         "choices": [
-          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
+          { "slug": "approved", "value": "Approved" },
           { "slug": "returned", "value": "Returned", "title": { "fa": "برگشت برای اصلاح", "en": "Returned" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } },
+          { "slug": "rejected", "value": "Rejected" },
           { "slug": "resubmitted", "value": "Resubmitted", "title": { "fa": "ارسال مجدد", "en": "Resubmitted" } }
         ]
       },

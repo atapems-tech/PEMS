@@ -100,8 +100,8 @@ public sealed class WorkOrderChildRowsShippedTests
     public void A_removed_row_belongs_to_the_order_and_its_values_go_to_the_log(string action, string before)
     {
         var steps = Steps(action);
-        var (read, delete, record) = (steps[^3], steps[^2], steps[^1]);
-        Assert.Equal(("record.read", "record.delete", "record.create"), (S(read["handler"]), S(delete["handler"]), S(record["handler"])));
+        var (read, delete, act, record) = (steps[^4], steps[^3], steps[^2], steps[^1]);
+        Assert.Equal(("record.read", "record.delete", "access.record", "record.create"), (S(read["handler"]), S(delete["handler"]), S(act["handler"]), S(record["handler"])));
         Assert.Empty(new RecordReadAction(null!).ValidateParameters((JsonObject)read["parameters"]!));
         Assert.Empty(new RecordDeleteAction(null!).ValidateParameters((JsonObject)delete["parameters"]!));
         Assert.Equal(S(read["values"]!["id"]), S(delete["values"]!["id"]));

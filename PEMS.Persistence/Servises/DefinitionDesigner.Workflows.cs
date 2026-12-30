@@ -15,19 +15,23 @@ public sealed partial class DefinitionDesigner
     {
         if (Unnamed(titleEn, titleFa) is { } unnamed) return (false, unnamed);
         var model = await FindAsync(reference);
-        if (model is null || model.Kind != SlugKinds.Model || !Slug.TryParseKey(SlugKinds.Model, model.Key, out _, out _, out var modelSlug))
+        if (model is null || model.Kind != SlugKinds.Model || !Slug.TryParseKey(SlugKinds.Model, model.Key, out _, out _, out _))
             return (false, Say("package.definitionDoesNotExist", reference));
         if (await ServedDefinitions.FindAsync(definitions, model.AppKey, SlugKinds.Flow, model.Key) is not null)
             return (false, Say("designer.modelHasWorkflow"));
         var s = Clean(slug) ?? Slug.FromName(titleEn);
         var check = Slug.Check(SlugKinds.Flow, s, []);
         if (!check.Available) return (false, Refusal(check));
-        var payload = new JsonObject
+        return await EditAsync($"{model.AppKey}:{model.Kind}:{model.Key}{ServedDefinitions.StoredMark}", actor, "Designer: workflow " + s, root =>
         {
-            [DefinitionSections.Flow] = new JsonObject { ["slug"] = s, ["model"] = modelSlug },
-            ["statuses"] = new JsonArray(), ["transitions"] = new JsonArray(),
-        };
-        return await CreateAsync(DefinitionSections.Flow, model.Key, model.AppKey, titleEn, titleFa, payload, "workflow " + s, actor);
+            var entry = NestedDefinitions.EntryIn(root, new(NestedDefinitions.SectionOf(SlugKinds.Model)!, SlugKinds.Flow, model.Key), make: true)!;
+            entry["title"] = InBoth(titleEn, titleFa);
+            entry["payload"] = new JsonObject
+            {
+                [DefinitionSections.Flow] = new JsonObject { ["slug"] = s }, ["statuses"] = new JsonArray(), ["transitions"] = new JsonArray(),
+            };
+            return null;
+        });
     }
 
     public Task<(bool Success, string? Error)> SaveWorkflowStatusAsync(string reference, WorkflowStatusInput input, string actor)
@@ -96,7 +100,7 @@ public sealed partial class DefinitionDesigner
         var written = Str(BySlug(Items(flow, "transitions"), Clean(self))?["condition"]);
         if (written is not null && ConditionRows.Read(written) is { } same && same.Rows.SequenceEqual(rows.Rows) && (same.Any == rows.Any
             || same.Rows.Count == 1)) return (written, null);
-        var (_, model, _) = await ReadAsync(ModelOf(reference));
+        var (_, model, _) = await ReadAsync(await FlowsOfModel.ModelOfAsync(definitions, reference));
         var types = Items(model, "fields").Where(f => Str(f["slug"]) is not null).DistinctBy(f => Str(f["slug"]))
             .ToDictionary(f => Str(f["slug"])!, f => Str(f["type"]) ?? "text");
         try { return (ConditionRows.Write(rows, field => types.GetValueOrDefault(field)), null); }
@@ -117,7 +121,7 @@ public sealed partial class DefinitionDesigner
         if (expression is not null)
         {
             try { ExpressionCompiler.Compile(expression, ConditionRoots); }
-            catch (ExpressionException e) { return (false, Say("designer.conditionNotValid", e.Message)); }
+            catch (ExpressionException e) { return (false, Say("designer.conditionNotValid", Finding(IsPersian, e.Code, e.Message))); }
         }
         return await EditAsync(reference, actor, "Designer: transition " + (Clean(input.Self) ?? Clean(input.Slug) ?? Slug.FromName(input.TitleEn)), (root, published) =>
         {
@@ -197,7 +201,7 @@ public sealed partial class DefinitionDesigner
         {
             if (value is null) continue;
             if (value.Length > MaxFormula) return ([], Say("designer.effectValueTooLong", field, MaxFormula));
-            if (!ExpressionCompiler.TryCompile(value, out _, out var error, ValueRows.Roots)) return ([], Say("designer.effectValueNotValid", field, error!.Message));
+            if (!ExpressionCompiler.TryCompile(value, out _, out var error, ValueRows.Roots)) return ([], Say("designer.effectValueNotValid", field, Finding(IsPersian, error!.Code, error.Message)));
         }
         return (rows, null);
     }

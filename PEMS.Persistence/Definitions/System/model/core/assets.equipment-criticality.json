@@ -6,7 +6,7 @@
   "title": { "fa": "بحرانیت تجهیز", "en": "Equipment criticality" },
   "description": {
     "en": "The published criticality class of an equipment on the EquipmentCriticalities table: one active row per equipment, written by the quick assessment and by an approved criticality assessment.",
-    "fa": "کلاس بحرانیت منتشرشده‌ی هر تجهیز روی جدول EquipmentCriticalities: برای هر تجهیز یک ردیف فعال، که ارزیابی سریع و ارزیابی تاییدشده آن را می‌نویسند."
+    "fa": "کلاس بحرانیت منتشرشده‌ی هر تجهیز روی جدول EquipmentCriticalities: برای هر تجهیز یک ردیف فعال، که ارزیابی سریع و ارزیابی تأییدشده آن را می‌نویسند."
   },
   "payload": {
     "model": { "module": "assets", "slug": "equipment-criticality", "titleField": "criticality-class" },
@@ -15,7 +15,7 @@
       "adopt": {
         "table": { "name": "EquipmentCriticalities", "key": "EquipmentCriticalityId" },
         "entity": "EquipmentCriticality",
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
         "write": true
       }
     },
@@ -99,12 +99,8 @@
             {
               "id": "btn-assess",
               "component": "button",
-              "settings": { "tone": "primary" },
-              "inputs": {
-                "label": { "en": "Assess an equipment", "fa": "ارزیابی بحرانی‌بودن تجهیز" },
-                "icon": "bi-plus-lg",
-                "href": "/f/equipment-criticality-assess"
-              }
+              "settings": {},
+              "inputs": { "label": { "en": "Assess an equipment", "fa": "ارزیابی بحرانی‌بودن تجهیز" }, "icon": "bi-plus-lg", "href": "/f/equipment-criticality-assess" }
             }
           ],
           "content": [
@@ -163,8 +159,20 @@
               "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 50 },
               "columns": [
                 { "key": "equipmentTag", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 170, "href": "/p/equipment-passport?id={raw.equipmentId}" },
-                { "key": "criticalityClass", "header": { "en": "Class", "fa": "کلاس" }, "width": 100, "type": "badge", "tones": { "A": "danger", "B": "warning", "C": "neutral" } },
-                { "key": "riskLevel", "header": { "en": "Risk", "fa": "ریسک" }, "width": 110, "type": "badge", "tones": { "High": "danger", "Medium": "warning", "Low": "success" } },
+                {
+                  "key": "criticalityClass",
+                  "header": { "en": "Class", "fa": "کلاس" },
+                  "width": 100,
+                  "type": "badge",
+                  "tones": { "A": "danger", "B": "warning", "C": "neutral" }
+                },
+                {
+                  "key": "riskLevel",
+                  "header": { "en": "Risk", "fa": "ریسک" },
+                  "width": 110,
+                  "type": "badge",
+                  "tones": { "High": "danger", "Medium": "warning", "Low": "success" }
+                },
                 { "key": "safetyImpact", "header": { "en": "Safety", "fa": "ایمنی" }, "width": 220 },
                 { "key": "productionImpact", "header": { "en": "Production", "fa": "تولید" }, "width": 220 },
                 { "key": "environmentImpact", "header": { "en": "Environment", "fa": "محیط‌زیست" }, "width": 220 }

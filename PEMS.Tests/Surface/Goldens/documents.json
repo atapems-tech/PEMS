@@ -60,7 +60,7 @@
             "field": "quality-revisions-from",
             "header": {
               "en": "Quality list from (revisions)",
-              "fa": "فهرست کیفیت: از چند رویژن"
+              "fa": "فهرست کیفیت: از چند بازنگری"
             }
           },
           {
@@ -74,7 +74,7 @@
             "field": "critical-revisions-from",
             "header": {
               "en": "Critical from (revisions)",
-              "fa": "بحرانی: از چند رویژن"
+              "fa": "بحرانی: از چند بازنگری"
             }
           },
           {
@@ -88,7 +88,7 @@
             "field": "risk-revisions-weight",
             "header": {
               "en": "Discipline risk: weight of revisions",
-              "fa": "ریسک دیسیپلین: وزن ویرایش‌ها"
+              "fa": "ریسک دیسیپلین: وزن بازنگری‌ها"
             }
           },
           {
@@ -851,7 +851,7 @@
           "kind": "number",
           "label": {
             "en": "Critical from (revisions)",
-            "fa": "بحرانی: از چند رویژن"
+            "fa": "بحرانی: از چند بازنگری"
           },
           "labelHidden": false,
           "max": 100,
@@ -1013,7 +1013,7 @@
           "kind": "number",
           "label": {
             "en": "Quality list from (revisions)",
-            "fa": "فهرست کیفیت: از چند رویژن"
+            "fa": "فهرست کیفیت: از چند بازنگری"
           },
           "labelHidden": false,
           "max": 100,
@@ -1067,7 +1067,7 @@
           "kind": "number",
           "label": {
             "en": "Discipline risk: weight of revisions",
-            "fa": "ریسک دیسیپلین: وزن ویرایش‌ها"
+            "fa": "ریسک دیسیپلین: وزن بازنگری‌ها"
           },
           "labelHidden": false,
           "max": 100,
@@ -1174,7 +1174,7 @@
           "kind": "number",
           "label": {
             "en": "Critical from (revisions)",
-            "fa": "بحرانی: از چند رویژن"
+            "fa": "بحرانی: از چند بازنگری"
           },
           "labelHidden": false,
           "max": 100,
@@ -1336,7 +1336,7 @@
           "kind": "number",
           "label": {
             "en": "Quality list from (revisions)",
-            "fa": "فهرست کیفیت: از چند رویژن"
+            "fa": "فهرست کیفیت: از چند بازنگری"
           },
           "labelHidden": false,
           "max": 100,
@@ -1390,7 +1390,7 @@
           "kind": "number",
           "label": {
             "en": "Discipline risk: weight of revisions",
-            "fa": "ریسک دیسیپلین: وزن ویرایش‌ها"
+            "fa": "ریسک دیسیپلین: وزن بازنگری‌ها"
           },
           "labelHidden": false,
           "max": 100,
@@ -2282,7 +2282,7 @@
               "filterable": true,
               "header": {
                 "en": "Critical from (revisions)",
-                "fa": "بحرانی: از چند رویژن"
+                "fa": "بحرانی: از چند بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -2384,7 +2384,7 @@
               "filterable": true,
               "header": {
                 "en": "Quality list from (revisions)",
-                "fa": "فهرست کیفیت: از چند رویژن"
+                "fa": "فهرست کیفیت: از چند بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -2418,7 +2418,7 @@
               "filterable": true,
               "header": {
                 "en": "Discipline risk: weight of revisions",
-                "fa": "ریسک دیسیپلین: وزن ویرایش‌ها"
+                "fa": "ریسک دیسیپلین: وزن بازنگری‌ها"
               },
               "hidden": false,
               "hideZero": false,
@@ -2523,7 +2523,7 @@
               "key": "critical-revisions-from",
               "label": {
                 "en": "Critical from (revisions)",
-                "fa": "بحرانی: از چند رویژن"
+                "fa": "بحرانی: از چند بازنگری"
               },
               "type": "number"
             },
@@ -2571,7 +2571,7 @@
               "key": "quality-revisions-from",
               "label": {
                 "en": "Quality list from (revisions)",
-                "fa": "فهرست کیفیت: از چند رویژن"
+                "fa": "فهرست کیفیت: از چند بازنگری"
               },
               "type": "number"
             },
@@ -2587,7 +2587,7 @@
               "key": "risk-revisions-weight",
               "label": {
                 "en": "Discipline risk: weight of revisions",
-                "fa": "ریسک دیسیپلین: وزن ویرایش‌ها"
+                "fa": "ریسک دیسیپلین: وزن بازنگری‌ها"
               },
               "type": "number"
             }
@@ -3036,7 +3036,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision record",
-                "fa": "رکورد ویرایش"
+                "fa": "رکورد بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -3053,7 +3053,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -3208,7 +3208,7 @@
               "key": "revision-id",
               "label": {
                 "en": "Revision record",
-                "fa": "رکورد ویرایش"
+                "fa": "رکورد بازنگری"
               },
               "type": "number"
             },
@@ -3216,7 +3216,7 @@
               "key": "revision-no",
               "label": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "type": "text"
             },
@@ -3319,7 +3319,7 @@
               "filterable": true,
               "header": {
                 "en": "Acknowledged",
-                "fa": "تایید دریافت"
+                "fa": "تأیید دریافت"
               },
               "hidden": false,
               "hideZero": false,
@@ -3336,7 +3336,7 @@
               "filterable": false,
               "header": {
                 "en": "Acknowledged by",
-                "fa": "تاییدکننده"
+                "fa": "تأییدکننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -3482,7 +3482,7 @@
               "key": "acknowledged-at",
               "label": {
                 "en": "Acknowledged",
-                "fa": "تایید دریافت"
+                "fa": "تأیید دریافت"
               },
               "type": "datetime"
             },
@@ -3490,7 +3490,7 @@
               "key": "acknowledged-by_label",
               "label": {
                 "en": "Acknowledged by",
-                "fa": "تاییدکننده"
+                "fa": "تأییدکننده"
               },
               "type": "text"
             },
@@ -3498,7 +3498,7 @@
               "key": "acknowledgement-note",
               "label": {
                 "en": "Acknowledgement note",
-                "fa": "یادداشت تایید"
+                "fa": "یادداشت تأیید"
               },
               "type": "text",
               "wide": true
@@ -4366,7 +4366,9 @@
           },
           "equipment": {},
           "freeze-reason": {},
-          "frozen": {},
+          "frozen": {
+            "default": false
+          },
           "frozen-by": {},
           "frozen-date": {},
           "issue-purpose": {
@@ -4381,7 +4383,9 @@
               "ifr"
             ]
           },
-          "on-hold": {},
+          "on-hold": {
+            "default": false
+          },
           "planned-date": {},
           "prepared-by": {},
           "prepared-by-name": {},
@@ -4732,7 +4736,9 @@
       },
       "documents.tag-link": {
         "fields": {
-          "ai-proposed": {},
+          "ai-proposed": {
+            "default": false
+          },
           "confidence": {},
           "document": {},
           "review-status": {
@@ -14497,7 +14503,7 @@
         "approved": {
           "title": {
             "en": "Approved",
-            "fa": "تاییدشده"
+            "fa": "تأییدشده"
           }
         },
         "archived": {
@@ -14517,7 +14523,7 @@
           "final": true,
           "title": {
             "en": "Client Approved",
-            "fa": "تایید کارفرما"
+            "fa": "تأیید کارفرما"
           }
         },
         "draft": {
@@ -14966,7 +14972,7 @@
         "acknowledged": {
           "title": {
             "en": "Acknowledged",
-            "fa": "تاییدشده"
+            "fa": "تأییدشده"
           }
         },
         "cancelled": {
@@ -14999,7 +15005,7 @@
           "roles": [],
           "title": {
             "en": "Every recipient acknowledged",
-            "fa": "همه‌ی گیرندگان تایید کردند"
+            "fa": "همه‌ی گیرندگان تأیید کردند"
           },
           "to": "acknowledged"
         },

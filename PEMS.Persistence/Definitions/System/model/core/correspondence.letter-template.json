@@ -15,7 +15,7 @@
         "entity": "LetterTemplate",
         "table": { "name": "LetterTemplates", "key": "LetterTemplateId" },
         "columns": { "confidentiality": "ConfidentialityLevel" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
         "write": true
       }
     },
@@ -26,30 +26,16 @@
         "title": { "fa": "نوع", "en": "Type" },
         "maxLength": 20,
         "normalize": ["trim", "emptyNull"],
-        "choices": "correspondence.letter.letter-type"
+        "choices": "correspondence.letter.letter-type",
+        "newValues": false
       },
       { "slug": "subject", "required": true, "maxLength": 300, "normalize": ["trim"] },
       { "slug": "body", "multiline": true, "sanitize": "rich-text" },
-      { "slug": "priority", "required": true, "maxLength": 20, "choices": "correspondence.letter.priority" },
-      { "slug": "confidentiality", "required": true, "maxLength": 30, "choices": "correspondence.letter.confidentiality" }
+      { "slug": "priority", "required": true, "maxLength": 20, "choices": "correspondence.letter.priority", "newValues": false },
+      { "slug": "confidentiality", "required": true, "maxLength": 30, "choices": "correspondence.letter.confidentiality", "newValues": false }
     ],
     "rules": {
       "validation": [
-        {
-          "when": "not isEmpty(values['letter-type']) and not (values['letter-type'] in ['Incoming', 'Outgoing', 'Internal'])",
-          "field": "letter-type",
-          "message": { "fa": "نوع نامه‌ی قالب نامعتبر است.", "en": "The letter type of the template is not valid." }
-        },
-        {
-          "when": "not (values.priority in ['Low', 'Normal', 'High', 'Urgent'])",
-          "field": "priority",
-          "message": { "fa": "اولویت قالب نامعتبر است.", "en": "The priority of the template is not valid." }
-        },
-        {
-          "when": "not (values.confidentiality in ['Public', 'Internal', 'Confidential', 'Restricted', 'HighlyConfidential'])",
-          "field": "confidentiality",
-          "message": { "fa": "سطح محرمانگی قالب نامعتبر است.", "en": "The confidentiality level of the template is not valid." }
-        },
         {
           "let": {
             "known": "['date', 'username', 'lettertype', 'sendername', 'sendertitle', 'senderdepartment', 'parentnumber', 'parentsubject', 'parentdate', 'counterparty', 'parentproject']",

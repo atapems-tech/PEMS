@@ -31,7 +31,7 @@
       "adopt": {
         "table": { "name": "AIExtractedSpecifications", "key": "ExtractedSpecificationId" },
         "columns": { "file": "AttachmentId", "related-tag": "RelatedTagNumber", "reviewed-at": "ReviewedDate" },
-        "system": { "use": "ai.system-columns" },
+        "system": ["created-at"],
         "write": true
       }
     },

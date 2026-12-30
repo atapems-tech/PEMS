@@ -6,16 +6,11 @@
   "title": { "en": "Strategy of a maintenance plan", "fa": "استراتژی یک برنامه‌ی نگهداری" },
   "description": {
     "en": "What the generation of a work order reads of the strategy of a maintenance plan (read only): its type, consequence, hidden failure, owner discipline and required skills.",
-    "fa": "آنچه ساخت دستورکار از استراتژی یک برنامه‌ی نگهداری می‌خواند (فقط خواندن): نوع، پیامد، خرابی پنهان، دیسیپلین مالک و مهارت‌های لازم."
+    "fa": "آنچه ساخت دستور کار از استراتژی یک برنامه‌ی نگهداری می‌خواند (فقط خواندن): نوع، پیامد، خرابی پنهان، دیسیپلین مالک و مهارت‌های لازم."
   },
   "payload": {
     "model": { "module": "work", "slug": "plan-strategy", "titleField": "strategy-type" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "MaintenanceStrategies", "key": "MaintenanceStrategyId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "MaintenanceStrategies", "key": "MaintenanceStrategyId" }, "system": ["created-at", "is-active"] } },
     "fields": [
       { "slug": "strategy-type", "title": { "en": "Type", "fa": "نوع" }, "choices": [{ "use": "maintenance.strategy-types" }] },
       { "slug": "consequence-category", "title": { "en": "Consequence", "fa": "پیامد" }, "choices": [{ "use": "maintenance.consequence-categories" }] },

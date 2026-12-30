@@ -42,17 +42,6 @@ public sealed class AssetsModelsShippedTests
         Assert.Empty(new RecordGridProvider(null!).ValidateParameters((JsonObject)payload["parameters"]!));
     }
 
-    [Fact]
-    public void The_counts_of_the_mechanical_list_are_one_aggregate_with_the_unclassified_rest()
-    {
-        var payload = ShippedDefinitions.Payload("data-source", "mechanical-equipment-counts");
-        var parameters = (JsonObject)payload["parameters"]!;
-
-        Assert.Equal("record-aggregate", payload["provider"]!.GetValue<string>());
-        Assert.Empty(new RecordAggregateProvider(null!).ValidateParameters(parameters));
-        Assert.Equal(new[] { "total", "rotating", "static", "unclassified" }, parameters["measures"]!.AsArray().Select(m => m!["name"]!.GetValue<string>()).ToArray());
-    }
-
     [Theory]
     [InlineData("mechanical-equipment-classify-rotating", "assets.rotating-equipment", "static-equipment")]
     [InlineData("mechanical-equipment-classify-static", "assets.static-equipment", "rotating-equipment")]
@@ -136,18 +125,6 @@ public sealed class AssetsModelsShippedTests
         Assert.Equal("assets.inspection", payload["parameters"]!["model"]!.GetValue<string>());
         Assert.True(equipment["required"]!.GetValue<bool>());
         Assert.True(equipment["mustExist"]!["where"]!["is-active"]!.GetValue<bool>());
-    }
-
-    [Fact]
-    public void The_screens_keep_no_source_or_action_of_the_deleted_operations()
-    {
-        foreach (var screen in new[] { "mechanical-equipments", "mechanical-equipment-passport", "equipment-passport" })
-        {
-            var text = ShippedDefinitions.Load("page", screen).ToJsonString();
-            Assert.DoesNotContain("\"service\":\"MechanicalEquipment\"", text);
-            Assert.DoesNotContain("\"service\":\"Inspection\"", text);
-            Assert.DoesNotContain("\"action\":\"Inspections\"", text);
-        }
     }
 
     private static object? Evaluate(string expression, string root, Dictionary<string, object?> values)

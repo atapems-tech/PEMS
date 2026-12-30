@@ -15,7 +15,7 @@
         "entity": "PartCatalogueRequestNote",
         "table": { "name": "PartCatalogueRequestNotes", "key": "RequestNoteId" },
         "columns": { "request": "PartCatalogueRequestId", "author": "AuthorEmployeeId" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-at", "created-by", "updated-by"],
         "write": true
       }
     },

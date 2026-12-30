@@ -33,8 +33,8 @@
       "km-category": {
         "openIn": "dialog",
         "warnOnLeave": true,
-        "create": { "title": { "fa": "ثبت دسته‌های دانش", "en": "New knowledge categories" } },
-        "edit": { "title": { "fa": "ویرایش دسته‌های دانش", "en": "Edit knowledge categories" } },
+        "create": { "title": { "fa": "ثبت دسته‌ی دانش", "en": "New knowledge category" } },
+        "edit": { "title": { "fa": "ویرایش دسته‌ی دانش", "en": "Edit knowledge category" } },
         "fields": ["code", "title", "title-fa", "priority"]
       }
     }

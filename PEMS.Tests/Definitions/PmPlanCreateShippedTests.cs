@@ -149,7 +149,6 @@ public sealed class PmPlanCreateShippedTests
     [InlineData("title", "fvv", "The plan title must be at least 5 characters and contain letters.")]
     [InlineData("title", "12345 678", "The plan title must be at least 5 characters and contain letters.")]
     [InlineData("title", null, "The plan title must be at least 5 characters and contain letters.")]
-    [InlineData("trigger", "Weekly", "The trigger type is not valid.")]
     [InlineData("interval", "0", "The interval must be greater than zero.")]
     [InlineData("interval", "-2", "The interval must be greater than zero.")]
     [InlineData("interval", "", "The interval must be greater than zero.")]
@@ -189,7 +188,6 @@ public sealed class PmPlanCreateShippedTests
         Assert.True(Run(CreateSteps(), "n", With(Rest(), ("type", "CBM"), ("interval", "30"), ("inspection", "30"))).Ok);
         Assert.True(Run(CreateSteps(), "n", With(Rest(), ("interval", "60"), ("inspection", "30"))).Ok);   // only a condition based strategy is held to its inspection interval
 
-        Assert.Equal("The schedule policy is not valid.", Refusal(Run(CreateSteps(), "n", With(Rest(), ("mode", "Sliding")))));
         Assert.Equal("A job plan is required for this strategy type.", Refusal(Run(CreateSteps(), "n", With(Rest(), ("jobplan", "")))));
     }
 

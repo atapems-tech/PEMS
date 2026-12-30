@@ -38,20 +38,6 @@
                     "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست."
                   },
                   "when": "isEmpty(user.employee)"
-                },
-                {
-                  "message": {
-                    "en": "Separation of duties: the requester cannot approve their own requisition.",
-                    "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند درخواست خودش را تأیید کند."
-                  },
-                  "when": "user.employee == row['requested-by'] and (row.state == 'submitted')"
-                },
-                {
-                  "message": {
-                    "en": "Separation of duties: the requester cannot issue the goods of their own requisition.",
-                    "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند کالای درخواست خودش را تحویل دهد."
-                  },
-                  "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')"
                 }
               ],
               "model": "warehouse.store-requisition"
@@ -214,13 +200,6 @@
                     "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست."
                   },
                   "when": "isEmpty(user.employee)"
-                },
-                {
-                  "message": {
-                    "en": "Separation of duties: the requester cannot issue the goods of their own requisition.",
-                    "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند کالای درخواست خودش را تحویل دهد."
-                  },
-                  "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')"
                 }
               ],
               "model": "warehouse.store-requisition"
@@ -259,13 +238,6 @@
                     "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست."
                   },
                   "when": "isEmpty(user.employee)"
-                },
-                {
-                  "message": {
-                    "en": "Separation of duties: the requester cannot issue the goods of their own requisition.",
-                    "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند کالای درخواست خودش را تحویل دهد."
-                  },
-                  "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')"
                 }
               ],
               "model": "warehouse.store-requisition"
@@ -351,13 +323,6 @@
                     "fa": "مقدار تأییدشده فقط در وضعیت ارسال‌شده قابل تعیین است و پس از تأیید تغییر نمی‌کند."
                   },
                   "when": "row.state != 'submitted'"
-                },
-                {
-                  "message": {
-                    "en": "Separation of duties: the requester cannot set the approved quantity of their own requisition.",
-                    "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند مقدار تأییدشده‌ی درخواست خودش را تعیین کند."
-                  },
-                  "when": "user.employee == row['requested-by']"
                 }
               ],
               "model": "warehouse.store-requisition"

@@ -173,7 +173,7 @@
           "dismissed-shortage": "DismissedShortageQuantity"
         },
         "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-by", "updated-by"]
       }
     },
     "fields": [
@@ -191,7 +191,7 @@
       { "scale": 3, "slug": "shortage-quantity", "type": "decimal", "title": { "fa": "کمبود", "en": "Shortage" } },
       { "scale": 3, "slug": "recommended-quantity", "type": "decimal", "title": { "fa": "مقدار پیشنهادی", "en": "Recommended quantity" } },
       { "slug": "notice-codes", "title": { "fa": "هشدارها", "en": "Notices" }, "maxLength": 500 },
-      { "slug": "is-definitive", "type": "bool", "title": { "fa": "قطعی", "en": "Definitive" } },
+      { "slug": "is-definitive", "type": "bool", "title": { "fa": "قطعی", "en": "Definitive" }, "default": false },
       { "slug": "blocking-codes", "title": { "fa": "علت غیرقطعی بودن", "en": "Why not definitive" }, "maxLength": 500 },
       { "slug": "input-fingerprint", "title": { "fa": "اثر ورودی‌ها", "en": "Input fingerprint" }, "maxLength": 64, "required": true },
       { "slug": "stock-last-updated-at", "type": "datetime", "title": { "fa": "به‌روزرسانی موجودی", "en": "Stock updated" } },
@@ -273,7 +273,7 @@
             "key": "sourceType",
             "header": { "en": "Type", "fa": "نوع" },
             "width": 140,
-            "labels": { "Store requisition": { "en": "Store requisition", "fa": "درخواست انبار" }, "Work order": { "en": "Work order", "fa": "دستورکار" } }
+            "labels": { "Store requisition": { "en": "Store requisition", "fa": "درخواست انبار" }, "Work order": { "en": "Work order", "fa": "دستور کار" } }
           },
           { "key": "number", "width": 160 },
           { "key": "gross", "header": { "en": "Gross demand", "fa": "تقاضای کل" }, "type": "number" },
@@ -1166,7 +1166,7 @@
                 "count": "attribution",
                 "texts": {
                   "noPlace": {
-                    "fa": "{{item}}: RequiresWarehouseAttribution (تقاضای دستورکار به مقدار {{gross}} انبار ندارد؛ انبار حدس زده نمی‌شود)",
+                    "fa": "{{item}}: RequiresWarehouseAttribution (تقاضای دستور کار به مقدار {{gross}} انبار ندارد؛ انبار حدس زده نمی‌شود)",
                     "en": "{{item}}: RequiresWarehouseAttribution (work-order demand {{gross}} has no warehouse; it is not assigned to one by inference)"
                   }
                 },
@@ -1271,10 +1271,7 @@
                     "use": "run-history",
                     "texts": {
                       "more": { "fa": "کمبود از {{before}} (هنگام رد) به {{now}} رسید", "en": "shortage increased from {{before}} (at dismissal) to {{now}}" },
-                      "newSource": {
-                        "fa": "منبع تقاضایی که هنگام رد نبود اکنون سهم دارد",
-                        "en": "a demand source that did not exist at dismissal now contributes"
-                      }
+                      "newSource": { "fa": "منبع تقاضایی که هنگام رد نبود اکنون سهم دارد", "en": "a demand source that did not exist at dismissal now contributes" }
                     },
                     "values": {
                       "let": { "dismissed": "coalesce(current['dismissed-shortage'], 0)" },
@@ -1360,6 +1357,100 @@
               }
             }
           }
+        }
+      }
+    },
+    "workflows": {
+      "warehouse.replenishment": {
+        "title": { "fa": "چرخه‌ی توصیه‌ی تأمین", "en": "Replenishment recommendation lifecycle" },
+        "description": {
+          "fa": "باز، ردشده (با دلیل، قابل بازگشایی)، تبدیل‌شده به تقاضای خرید، بسته. اجرای محاسبه توصیه را می‌بندد یا دوباره باز می‌کند؛ این دو گام برای کاربر نیست. هر گام یک ردیف تاریخچه دارد.",
+          "en": "Open, dismissed (with a reason, can be reopened), converted to a procurement demand, closed. The run closes a recommendation or opens it again; those two steps are not for a user. Every step has a history row."
+        },
+        "payload": {
+          "flow": { "slug": "replenishment" },
+          "shared": {
+            "history": {
+              "kind": "create-record",
+              "model": "warehouse.replenishment-history",
+              "field": "replenishment",
+              "values": {
+                "revision": "record.revision",
+                "from-status": "step.fromValue",
+                "to-status": "step.toValue",
+                "shortage-quantity": "record['shortage-quantity']",
+                "usable-quantity": "record['usable-quantity']",
+                "unreserved-demand": "record['unreserved-demand']",
+                "input-fingerprint": "record['input-fingerprint']",
+                "actor": "user.employee",
+                "occurred-at": "now()"
+              }
+            }
+          },
+          "statuses": [
+            { "slug": "open", "title": { "fa": "باز", "en": "Open" }, "initial": true },
+            { "slug": "dismissed", "title": { "fa": "ردشده", "en": "Dismissed" } },
+            { "slug": "converted", "title": { "fa": "تبدیل‌شده", "en": "Converted" }, "final": true },
+            { "slug": "superseded", "title": { "fa": "جایگزین‌شده", "en": "Superseded" }, "final": true },
+            { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" }, "final": true }
+          ],
+          "transitions": [
+            {
+              "slug": "dismiss",
+              "title": { "fa": "رد کردن", "en": "Dismiss" },
+              "from": ["open"],
+              "to": "dismissed",
+              "gate": "review",
+              "inbox": false,
+              "effects": [
+                { "kind": "set-field", "field": "dismissed-at", "value": "now()" },
+                { "kind": "set-field", "field": "dismissed-by", "value": "user.employee" },
+                { "kind": "set-field", "field": "dismissed-reason", "value": "posted.reason", "when": "!isEmpty(posted.reason)" },
+                { "use": "history", "values": { "action": "'Dismissed'", "note": "trim(posted.reason)" } }
+              ]
+            },
+            {
+              "slug": "send",
+              "title": { "fa": "ارسال به خرید", "en": "Send to procurement" },
+              "from": ["open"],
+              "to": "converted",
+              "gate": "review",
+              "inbox": false,
+              "effects": [{ "use": "history", "values": { "action": "'SentToProcurement'", "note": "'Sent to the pre-procurement queue'" } }]
+            },
+            {
+              "slug": "reopen",
+              "title": { "fa": "بازگشایی", "en": "Reopen" },
+              "from": ["dismissed"],
+              "to": "open",
+              "gate": "review",
+              "inbox": false,
+              "effects": [
+                { "kind": "set-field", "field": "dismissed-at", "value": null },
+                { "kind": "set-field", "field": "dismissed-by", "value": null },
+                { "kind": "set-field", "field": "dismissed-reason", "value": null },
+                { "kind": "set-field", "field": "dismissed-shortage", "value": null },
+                { "kind": "set-field", "field": "dismissed-source-keys", "value": null },
+                { "use": "history", "values": { "action": "'Reopened'", "note": "isEmpty(posted.note) ? null : trim(posted.note)" } }
+              ]
+            },
+            {
+              "slug": "auto-reopen",
+              "title": { "fa": "بازگشایی توسط محاسبه", "en": "Reopened by the run" },
+              "from": ["dismissed"],
+              "to": "open",
+              "condition": "false",
+              "inbox": false
+            },
+            {
+              "slug": "close",
+              "title": { "fa": "بستن توسط محاسبه", "en": "Closed by the run" },
+              "from": ["open", "dismissed"],
+              "to": "closed",
+              "condition": "false",
+              "inbox": false
+            }
+          ]
         }
       }
     }

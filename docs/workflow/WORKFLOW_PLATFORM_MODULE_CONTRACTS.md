@@ -21,7 +21,7 @@ Opening the whitelist alone would let an administrator break a module by renamin
 |---|---|
 | Contract types and registry (engine level, reusable by BPMS) | `PEMS.WorkflowPlatform/Interfaces/WorkflowModuleContracts.cs`, `Services/WorkflowModuleContractRegistry.cs` |
 | Contract check in the validator: `CONTRACT_ACTION_MISSING`, `CONTRACT_STAGE_MISSING`, `CONTRACT_STAGE_TYPE`, `CONTRACT_TRANSITION_MISSING`, `CONTRACT_BUSINESS_STATUS_MISSING` (errors, so Validate/Publish refuse) | `WorkflowVersionValidator.Contract` |
-| The contracts: the `contract` section of the shipped flow definitions, read by one class (since SCRUM-766) | `PEMS.Persistence/Definitions/System/flow/core/*.json`, `PEMS.Persistence/Workflow/PemsWorkflowContracts.cs` |
+| The contracts: the `contract` section of the shipped flow definitions, read by one class (since SCRUM-766) | `workflows` in `PEMS.Persistence/Definitions/System/model/core/*.json`, `PEMS.Persistence/Workflow/PemsWorkflowContracts.cs` |
 | Explicit, pinned binding for every module workflow | `PEMS.Persistence/Seed/WorkflowBindingBackfillSeeder.cs` (startup, after all workflow seeders) |
 | Edit policy: active definition + active binding (the whitelist is gone); the reason names the contract | `WorkflowAdministrationService.EditablePolicy`, designer shows it |
 
@@ -47,7 +47,7 @@ of their flow, which need none. A contract names only what the module relies on:
 
 `objectType` is the binding key, `actions` are the ones the definitions run, `stages` the ones they read by name, `transitions` the
 hand-overs that carry participants. `"businessStatus": true` asks a BusinessStatus on every stage, `ownActions` names actions beyond
-the core ones. `git grep -l '"contract"' -- PEMS.Persistence/Definitions/System/flow` lists the flows. The shipped file is read, not the
+the core ones. `git grep -l '"contract"' -- PEMS.Persistence/Definitions/System/model` lists the models of these flows. The shipped file is read, not the
 store, so an edit of the definition cannot loosen its own contract.
 
 Free to edit everywhere:

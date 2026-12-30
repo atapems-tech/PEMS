@@ -8,6 +8,8 @@ namespace PEMS.Web.Definitions;
 /// transitions) and <c>joinUrl</c>, with what is wrong at each.</summary>
 public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioProvider(scopes, "flow-diagram")
 {
+    protected override bool ReadsFlow(GridDataRequest request) => true;
+
     protected override Task<IReadOnlyList<JsonObject>> RowsAsync(IServiceProvider services, StudioView view, GridDataRequest request, CancellationToken ct)
         => Task.FromResult<IReadOnlyList<JsonObject>>([Row(view, request.Parameters)]);
 

@@ -7,13 +7,7 @@
   "description": { "en": "The tasks of a discipline in its workspace, on the DisciplineTasks table.", "fa": "وظیفه‌های یک دیسیپلین در فضای کاری آن، روی جدول DisciplineTasks." },
   "payload": {
     "model": { "module": "workspace", "slug": "discipline-task", "titleField": "title" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "DisciplineTasks", "key": "DisciplineTaskId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "DisciplineTasks", "key": "DisciplineTaskId" }, "write": true, "system": ["created-at", "is-active"] } },
     "fields": [
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "required": true },
       { "slug": "project", "type": "lookup", "target": "core.project" },
@@ -36,7 +30,7 @@
         "multiline": true,
         "default": "Open",
         "choices": [
-          { "slug": "open", "value": "Open", "title": { "en": "Open", "fa": "باز" } },
+          { "slug": "open", "value": "Open" },
           { "slug": "in-progress", "value": "InProgress", "title": { "en": "In progress", "fa": "در جریان" } },
           { "slug": "completed", "value": "Completed", "title": { "en": "Completed", "fa": "تکمیل" } }
         ]
@@ -62,7 +56,7 @@
           { "key": "responsible", "header": { "en": "Responsible", "fa": "مسئول" }, "width": 160 },
           { "key": "dueDate", "header": { "en": "Due", "fa": "سررسید" }, "type": "date" },
           { "key": "status", "type": "badge", "tones": { "Open": "info", "InProgress": "info", "Completed": "success" } },
-          { "key": "overdue", "header": { "en": "Overdue", "fa": "معوق" }, "width": 100 },
+          { "key": "overdue", "width": 100 },
           {
             "key": "_actions",
             "header": { "en": "Status", "fa": "وضعیت" },
@@ -119,15 +113,8 @@
     "sources": {
       "dw-tasks": {
         "title": { "en": "Discipline workspace tasks", "fa": "وظایف فضای کاری دیسیپلین" },
-        "fields": ["discipline", "project", "type", "title", "responsible-employee", "due-date", "status"],
-        "as": {
-          "project": "projectText",
-          "disciplineId": "discipline",
-          "projectId": "project",
-          "responsibleEmployeeId": "responsible-employee",
-          "dueDate": "due-date",
-          "disciplineTaskId": "id"
-        },
+        "fields": ["discipline", "project", "type", "title", "responsible-employee", "dueDate", "status"],
+        "as": { "project": "projectText", "disciplineId": "discipline", "projectId": "project", "responsibleEmployeeId": "responsible-employee", "disciplineTaskId": "id" },
         "sort": ["due-date"],
         "where": { "is-active": true },
         "lookups": { "projectText": "project.project-name", "responsible": "responsible-employee.{first-name} {last-name}" },

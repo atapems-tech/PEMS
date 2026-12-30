@@ -8,11 +8,7 @@
   "payload": {
     "model": { "module": "maintenance", "slug": "role", "titleField": "name" },
     "storage": {
-      "adopt": {
-        "table": { "name": "MaintenanceRoles", "key": "MaintenanceRoleId" },
-        "write": false,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
+      "adopt": { "table": { "name": "MaintenanceRoles", "key": "MaintenanceRoleId" }, "write": false, "system": ["created-at", "created-by", "is-active", "updated-by"] }
     },
     "fields": [
       { "slug": "name", "maxLength": 150, "required": true },

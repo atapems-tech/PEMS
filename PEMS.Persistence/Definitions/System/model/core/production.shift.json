@@ -8,11 +8,7 @@
   "payload": {
     "model": { "module": "production", "slug": "shift", "titleField": "name" },
     "storage": {
-      "adopt": {
-        "table": { "name": "ShiftDefinitions", "key": "ShiftDefinitionId" },
-        "write": false,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
+      "adopt": { "table": { "name": "ShiftDefinitions", "key": "ShiftDefinitionId" }, "write": false, "system": ["created-at", "created-by", "is-active", "updated-by"] }
     },
     "fields": [{ "slug": "code", "maxLength": 20, "required": true }, { "slug": "name", "maxLength": 100, "required": true }],
     "access": { "everyone": ["read"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] } }

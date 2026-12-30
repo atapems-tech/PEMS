@@ -71,6 +71,29 @@ public sealed class DefinitionDesignerRightsTests
     }
 
     [Fact]
+    public async Task The_rights_a_module_names_decide_for_the_models_that_name_them()   // SCRUM-1516
+    {
+        const string module = """
+            { "module": { "slug": "help-desk", "enabled": true }, "permissions": { "desk-access": { "payload": { "module": "HelpDesk",
+              "permissions": [ { "name": "Desk.View", "title": { "en": "See the desk", "fa": "دیدن میز" } } ] } } } }
+            """;
+        const string named = """{ "access": { "permissions": { "read": "Desk.View", "create": "Desk.View", "edit": "Desk.View", "delete": "Desk.View" } }, "fields": [] }""";
+        const string open = """{ "access": { "everyone": [ "read" ] }, "fields": [] }""";
+        var (designer, service, _) = await DefinitionDesignerTests.WorldAsync(("module", "help-desk", module), ("model", "help-desk.ticket", named),
+            ("flow", "help-desk.ticket", Flow), ("model", "help-desk.note", open));
+        var rows = await designer.ModuleRightsAsync("help-desk", culture: "en");
+        Assert.Equal(["Desk.View", "help-desk.note.read", "help-desk.note.write", "help-desk.note.delete"], rows.Select(r => r.Permission));
+        Assert.Equal("See the desk (Desk.View)", rows[0].Right);   // the title and the name of the right
+        Assert.Contains("open to everyone", rows[1].Right);
+        Assert.DoesNotContain("everyone", rows[2].Right);
+
+        var (saved, error) = await designer.SaveRightAsync("help-desk", "Desk.View", "Agent", User);
+        Assert.True(saved, error);
+        var set = (await DraftAsync(service))["permissions"]!["desk-access"]!["payload"]!;
+        Assert.Equal("Desk.View", (string?)set["grants"]![0]!["permission"]);   // given where it is named
+    }
+
+    [Fact]
     public async Task A_module_that_is_its_settings_alone_keeps_every_one_of_them_when_it_gets_a_right()   // SCRUM-1412
     {
         var (designer, service) = await WorldAsync("""{ "module": { "slug": "help-desk", "enabled": false, "enabledFrom": "Features:HelpDesk:Enabled", "order": 7, "license": "desk" } }""");

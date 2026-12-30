@@ -18,8 +18,7 @@ public sealed class DefinitionCatalogTests
     private static readonly HashSet<string> Unused = new(StringComparer.Ordinal) { "model/access/of", "model/access/derivedOff", "model/import/*/review", "model/import/*/back", "module/module/license", "model/storage/changed", "screen/screen/form", "screen/screen/openIn", "model/list/*/buttons/0/group", "model/list/*/buttons/0/inDialog" };   // SCRUM-1424: the product ships its forms in the model, a screen stored at a customer still has them; access.derivedOff: the word of customer definitions before access.derived; storage.changed: the editor writes it when a user changes a type (SCRUM-1418)
 
     private static IReadOnlyList<JsonObject> Shipped(string kind)
-        => Directory.EnumerateFiles(Path.Combine(ShippedDefinitions.Folder, kind), "*.json", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal)
-            .Select(f => JsonNode.Parse(File.ReadAllText(f))?["payload"] as JsonObject).OfType<JsonObject>().ToList();
+        => ShippedDefinitions.Keys(kind).Select(key => JsonNode.Parse(ShippedDefinitions.ContainerText(kind, key))?["payload"] as JsonObject).OfType<JsonObject>().ToList();
 
     private static HashSet<string> Names(IEnumerable<SchemaProperty> properties) => properties.Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
 
@@ -128,6 +127,7 @@ public sealed class DefinitionCatalogTests
             if (s["properties"] is JsonObject properties)
                 foreach (var (name, sub) in properties)
                 {
+                    if (depth == 0 && NestedDefinitions.IsSection(path, name)) continue;   // the workflows and screens of a container are visited as their own kind
                     var under = values.OfType<JsonObject>().Select(o => o[name]).OfType<JsonNode>().ToList();
                     if (depth > 0 && under.Count == 0 && !Unused.Contains($"{path}/{name}")) missing.Add($"{path}/{name}");   // depth 0: a section (reserved ones are empty)
                     Visit(sub, under, $"{path}/{name}", depth + 1);

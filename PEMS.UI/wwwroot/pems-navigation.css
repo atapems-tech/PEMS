@@ -1,13 +1,10 @@
-/* Tabs, side navigation, mailbox, content blocks, breadcrumb and the stepper. */
+/* Tabs, side navigation, mailbox, content blocks and the stepper. */
 .pems-tabs__list { display: flex; gap: .25rem; border-block-end: 1px solid var(--pems-surface-border); }
 .pems-tabs__tab { padding-block: .5rem; padding-inline: 1rem; border: 0; border-block-end: 2px solid transparent; background: transparent;
     color: var(--pems-text-muted); cursor: pointer; font: inherit; }
 .pems-tabs__tab[aria-selected="true"] { border-block-end-color: var(--pems-primary); color: var(--pems-text); font-weight: 600; }
 .pems-tabs__tab:focus-visible { outline: 2px solid var(--pems-focus); outline-offset: -2px; }
 .pems-tabs__panel { padding-block: 1rem; }
-.pems-breadcrumb__list { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; padding: 0; list-style: none; color: var(--pems-text-muted); }
-.pems-breadcrumb__item + .pems-breadcrumb__item::before { content: "/"; margin-inline-end: .25rem; }
-.pems-breadcrumb__item a { color: var(--pems-link, var(--pems-primary)); }
 .pems-stepper__list { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; list-style: none; }
 .pems-stepper__step { display: flex; align-items: center; gap: .5rem; color: var(--pems-text-muted); }
 .pems-stepper__mark { inline-size: .75rem; block-size: .75rem; border: 2px solid var(--pems-surface-border); border-radius: 50%; }
@@ -30,6 +27,10 @@
 .pems-sidenav__head-action { color: var(--pems-text-muted); text-decoration: none; line-height: 1; padding: .15rem; border-radius: .25rem; }
 .pems-sidenav__head-action:hover { color: var(--pems-text); }
 .pems-sidenav__empty { margin: 0; padding-block: .3rem; padding-inline: .75rem; font-size: .78rem; color: var(--pems-text-muted); }
+.pems-sidenav__search { margin-block-end: .4rem; }
+/* while something is searched the folded branches count too */
+.pems-sidenav--searched .pems-sidenav__list > li[hidden] { display: list-item; }
+.pems-sidenav__list > li.pems-sidenav__li--out, .pems-sidenav--searched .pems-sidenav__list > li.pems-sidenav__li--out { display: none; }
 .pems-sidenav__item { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-block: .42rem; padding-inline: .75rem;
     border-radius: .4rem; border-inline-start: 3px solid transparent; color: var(--pems-text); text-decoration: none; font-size: .875rem;
     transition: background-color .14s ease, color .14s ease, border-color .14s ease; }

@@ -115,14 +115,14 @@
                 {
                   "message": {
                     "en": "Only an UNDER_REVIEW assessment can be approved (current status: {status}).",
-                    "fa": "فقط ارزیابی UNDER_REVIEW قابل‌تایید است (وضعیت فعلی: {status})."
+                    "fa": "فقط ارزیابی UNDER_REVIEW قابل‌تأیید است (وضعیت فعلی: {status})."
                   },
                   "when": "values.state != 'under-review'"
                 },
                 {
                   "message": {
                     "en": "Whoever prepared an assessment may not approve it (separation of duties).",
-                    "fa": "سازنده‌ی ارزیابی نمی‌تواند تایید‌کننده‌ی همان ارزیابی باشد (تفکیک وظایف)."
+                    "fa": "سازنده‌ی ارزیابی نمی‌تواند تأیید‌کننده‌ی همان ارزیابی باشد (تفکیک وظایف)."
                   },
                   "when": "not isEmpty(values.actor) and lower(text(values.preparer)) == lower(values.actor)"
                 },
@@ -2801,7 +2801,7 @@
               "key": "approvedAt",
               "label": {
                 "en": "Approved at",
-                "fa": "تاریخ تایید"
+                "fa": "تاریخ تأیید"
               },
               "type": "date"
             },
@@ -2895,14 +2895,16 @@
               "label": {
                 "en": "Environment",
                 "fa": "محیط‌زیست"
-              }
+              },
+              "labels": "reliability.criticality-assessment.environment-score"
             },
             "productionScore": {
               "key": "productionScore",
               "label": {
                 "en": "Production / availability",
                 "fa": "تولید / دسترس‌پذیری"
-              }
+              },
+              "labels": "reliability.criticality-assessment.production-score"
             },
             "proposedClass": {
               "key": "proposedClass",
@@ -2924,7 +2926,8 @@
               "label": {
                 "en": "Safety",
                 "fa": "ایمنی"
-              }
+              },
+              "labels": "reliability.criticality-assessment.safety-score"
             }
           }
         }

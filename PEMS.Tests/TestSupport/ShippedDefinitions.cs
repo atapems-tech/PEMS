@@ -106,9 +106,38 @@ public static class ShippedDefinitions
     /// <summary>The text of a sectioned container file (model, flow, screen, module) as it is shipped: what a test reads when it asks about the whole container, not one definition it holds.</summary>
     public static string ContainerText(string kind, string key, string? folder = null)
     {
-        var path = Path.Combine(folder ?? Folder, kind, "core", key + ".json");
-        return File.Exists(path) ? File.ReadAllText(path, System.Text.Encoding.UTF8) : throw new FileNotFoundException($"The {kind} container '{key}' is not shipped.", path);
+        return ApartIn(folder ?? Folder).GetValueOrDefault((kind, key))
+            ?? throw new FileNotFoundException($"The {kind} '{key}' is not shipped.", Path.Combine(folder ?? Folder, kind, "core", key + ".json"));
     }
+
+    private static readonly ConcurrentDictionary<string, Lazy<IReadOnlyDictionary<(string Kind, string Key), string>>> Apart = new();
+
+    /// <summary>The text of every model, module, workflow and screen: a workflow held by its model and a screen held by its module apart from it, as if each had a file (SCRUM-1535).</summary>
+    private static IReadOnlyDictionary<(string Kind, string Key), string> ApartIn(string folder) => folder == Folder ? Once(Apart, folder, ReadApart) : ReadApart(folder);
+
+    private static IReadOnlyDictionary<(string Kind, string Key), string> ReadApart(string folder)
+    {
+        var found = new Dictionary<(string Kind, string Key), string>();
+        foreach (var kind in DefinitionSections.ContainerKinds.Where(k => Directory.Exists(Path.Combine(folder, k, "core"))))
+            foreach (var file in Directory.EnumerateFiles(Path.Combine(folder, kind, "core"), "*.json"))
+            {
+                var (key, text) = (Path.GetFileNameWithoutExtension(file), File.ReadAllText(file, System.Text.Encoding.UTF8));
+                if (ServedDefinitions.Parse(text) is not { } envelope || envelope["payload"] is not JsonObject payload || NestedDefinitions.In(kind, payload) is not { Count: > 0 } nested) { found[(kind, key)] = text; continue; }
+                foreach (var (nest, entry, inner) in nested)
+                {
+                    var own = new JsonObject { ["kind"] = nest.Kind, ["key"] = nest.Key, ["appKey"] = "core", ["version"] = 1 };
+                    foreach (var (name, value) in entry) own[name] = name == "payload" ? NestedDefinitions.Named(key, payload, nest, inner).DeepClone() : value?.DeepClone();
+                    found[(nest.Kind, nest.Key)] = own.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+                }
+                payload.Remove(NestedDefinitions.SectionOf(kind)!);
+                found[(kind, key)] = envelope.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+            }
+        return found;
+    }
+
+    /// <summary>The keys of the models, modules, workflows or screens the package ships, wherever they stand.</summary>
+    public static IReadOnlyList<string> Keys(string kind, string? folder = null)
+        => ApartIn(folder ?? Folder).Keys.Where(k => k.Kind == kind).Select(k => k.Key).Order(StringComparer.Ordinal).ToList();
 
     /// <summary>The payload (the sections) of a sectioned container file, with its shared pieces, named expressions, short members, steps, parts, sources and grants, the titles of its fields and the columns of its adoption written out (SCRUM-1429, SCRUM-1443, SCRUM-1444, SCRUM-1446).</summary>
     public static JsonObject ContainerPayload(string kind, string key, string? folder = null)
@@ -131,6 +160,7 @@ public static class ShippedDefinitions
     {
         Write(payload, DefinitionSections.Expand(kind, key, payload).Definitions.Where(d => d.Made && DefinitionSections.Contained.ContainsKey(d.Pointer.Split('/')[1])).ToList());
         if (kind == DefinitionSections.Model) StandardTexts.WriteOut(payload["fields"]);
+        if (kind == DefinitionSections.Flow) foreach (var lines in new[] { "statuses", "transitions" }) StandardTexts.WriteStates(payload[lines]);
         AdoptedColumns.WriteOut(payload["storage"]?["adopt"] as JsonObject, payload["fields"], payload["storage"]?["changed"]);
         if (kind == DefinitionSections.Flow && payload["legacy"] is { } flow) payload["legacy"] = LegacyShapes.OfFlow(flow.DeepClone(), key);
         return payload;
@@ -148,7 +178,7 @@ public static class ShippedDefinitions
 
     /// <summary>SCRUM-1429: the payload of every shipped container of the kinds, written out (<see cref="Lengthened"/>).</summary>
     public static IEnumerable<JsonObject> Containers(params string[] kinds)
-        => kinds.SelectMany(kind => Directory.EnumerateFiles(Path.Combine(Folder, kind, "core"), "*.json").Order(StringComparer.Ordinal).Select(f => ContainerPayload(kind, Path.GetFileNameWithoutExtension(f))));
+        => kinds.SelectMany(kind => Keys(kind).Select(key => ContainerPayload(kind, key)));
 
     /// <summary>SCRUM-1328: the payload of a container with every entry of its list, detail, views and form written out as the pages, forms, sources and actions it gives, by their old keys; the entries that give a screen (<see cref="ModelArrangements"/>) stay.</summary>
     public static JsonObject Members(string kind, string key, string? folder = null)
@@ -166,7 +196,7 @@ public static class ShippedDefinitions
         => new(All("module").SelectMany(m => JsonNode.Parse(m.PayloadJson)!["settings"]?[group] as JsonObject ?? []).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
 
     /// <summary>True when the package ships the container file.</summary>
-    public static bool ContainerExists(string kind, string key, string? folder = null) => File.Exists(Path.Combine(folder ?? Folder, kind, "core", key + ".json"));
+    public static bool ContainerExists(string kind, string key, string? folder = null) => ApartIn(folder ?? Folder).ContainsKey((kind, key));
 
     /// <summary>Every shipped definition of the kind, in key order.</summary>
     public static IReadOnlyList<ShippedFileDefinition> All(string kind, string? folder = null)

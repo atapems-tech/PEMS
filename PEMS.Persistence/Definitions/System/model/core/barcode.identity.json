@@ -61,7 +61,7 @@
           "replaced-by": "ReplacedByBarcodeIdentityId",
           "replaces": "ReplacesBarcodeIdentityId"
         },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["created-at"],
         "write": true
       }
     },
@@ -95,7 +95,7 @@
         "maxLength": 20,
         "default": "Active",
         "choices": [
-          { "slug": "active", "value": "Active", "title": { "fa": "فعال", "en": "Active" } },
+          { "slug": "active", "value": "Active" },
           { "slug": "disabled", "value": "Disabled", "title": { "fa": "غیرفعال", "en": "Disabled" } },
           { "slug": "revoked", "value": "Revoked", "title": { "fa": "باطل‌شده", "en": "Revoked" } },
           { "slug": "replaced", "value": "Replaced", "title": { "fa": "جایگزین‌شده", "en": "Replaced" } }
@@ -169,7 +169,7 @@
             {
               "id": "btn-bulk",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "en": "Bulk generate (Equipment)", "fa": "ساخت گروهی بارکد تجهیزات" }, "icon": "bi-grid-3x3-gap", "href": "/p/barcode-bulk" }
             },
             {
@@ -185,9 +185,7 @@
               "inputs": { "label": { "en": "Verify code", "fa": "تطبیق کد" }, "icon": "bi-patch-check", "href": "/p/barcode-verify" }
             }
           ],
-          "content": [
-            { "id": "recent", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 } }
-          ]
+          "content": [{ "id": "recent", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 } }]
         },
         "rows": {
           "key": "barcode-recent",
@@ -737,13 +735,7 @@
                 { "key": "targetType", "header": { "en": "Target", "fa": "هدف" }, "width": 130 },
                 { "key": "targetId", "header": { "en": "Id", "fa": "شناسه" }, "width": 80, "type": "number" },
                 { "key": "label", "header": { "en": "Record", "fa": "رکورد" }, "width": 240 },
-                {
-                  "key": "status",
-                  "header": { "en": "Status", "fa": "وضعیت" },
-                  "width": 115,
-                  "type": "badge",
-                  "tones": { "Active": "success", "Disabled": "warning", "Revoked": "danger", "Replaced": "neutral" }
-                }
+                { "key": "status", "width": 115, "type": "badge", "tones": { "Active": "success", "Disabled": "warning", "Revoked": "danger", "Replaced": "neutral" } }
               ],
               "filtered": true
             }

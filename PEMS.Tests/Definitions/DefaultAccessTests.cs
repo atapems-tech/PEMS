@@ -25,15 +25,15 @@ public sealed class DefaultAccessTests
         EquipmentCriticality: EngineeringManager=VC, EngineeringSupervisor=VC, MaintenanceEngineer=VC, QAManager=VC, Viewer=V
         EquipmentFunctionalLocationAssignment: EngineeringManager=VCDA, MaintenanceEngineer=VCDA, Viewer=V
         EquipmentImport: EngineeringManager=VCDA, MaintenanceEngineer=VCDA, Viewer=V
-        ExecutionGate: EngineeringManager=V+StartWork, EngineeringSupervisor=V+StartWork, MaintenanceEngineer=V, QAManager=V, Viewer=V
+        ExecutionGate: EngineeringManager=+StartWork, EngineeringSupervisor=+StartWork
         FunctionalLocation: DisciplineEngineer=V, EngineeringManager=VCE, EngineeringSupervisor=VCE, MaintenanceEngineer=VCE, Viewer=V
         FunctionalLocationImport: EngineeringManager=VCDA, MaintenanceEngineer=VCDA, Viewer=V
-        GasTest: EngineeringManager=VC+Invalidate, EngineeringSupervisor=VC+Invalidate, MaintenanceEngineer=VC, QAManager=V, Viewer=V
+        GasTest: EngineeringManager=C+Invalidate, EngineeringSupervisor=C+Invalidate, MaintenanceEngineer=C
         IRN: EngineeringManager=VC, MaintenanceEngineer=VC, PRC.Buyer=V, QAManager=VEA, Viewer=V, WH.Manager=VE, WH.Storekeeper=VCE
         Inspection: EngineeringManager=VCDA, EngineeringSupervisor=VCA, MaintenanceEngineer=VC, QAManager=VC, Viewer=V
         InventoryMasterData: EngineeringManager=VCE, EngineeringSupervisor=VCE, MaintenanceEngineer=VCE, Viewer=V, WH.Manager=VE, WH.Storekeeper=VCE
         JobPlan: EngineeringManager=VCE, EngineeringSupervisor=VCE, MaintenanceEngineer=VCE, Viewer=V
-        LOTO: EngineeringManager=VC+Cancel+Deisolate+Isolate+Verify, EngineeringSupervisor=VC+Cancel+Deisolate+Isolate+Verify, MaintenanceEngineer=VC+Cancel+Deisolate+Isolate, QAManager=V, Viewer=V
+        LOTO: EngineeringManager=C+Cancel+Deisolate+Isolate+Verify, EngineeringSupervisor=C+Cancel+Deisolate+Isolate+Verify, MaintenanceEngineer=C+Cancel+Deisolate+Isolate
         MDRImport: DocumentController=VCDA, EngineeringManager=VCDA, Viewer=V
         MaintenanceHistoryImport: EngineeringManager=VCDA, MaintenanceEngineer=VCDA, Viewer=V
         MaintenanceMasterData: EngineeringManager=VCE, EngineeringSupervisor=VCE, MaintenanceEngineer=VCE, Viewer=V
@@ -43,19 +43,19 @@ public sealed class DefaultAccessTests
         MaterialRequisition: DisciplineEngineer=VCE, EngineeringManager=VCEA, PRC.Buyer=VCE, PRC.Manager=VE
         MrsImport: EngineeringManager=VCDA, MaintenanceEngineer=VCDA, Viewer=V
         OCRProcessing: DocumentController=VC, EngineeringManager=VC
-        Permit: EngineeringManager=VCEA+Cancel+Close+Issue+Reject+Resume+Revoke+Submit+Suspend, EngineeringSupervisor=VCEA+Cancel+Issue+Reject+Resume+Submit+Suspend, MaintenanceEngineer=VCEA+Cancel+Reject+Submit, QAManager=VA+Reject, Viewer=V
+        Permit: EngineeringManager=VCA+Cancel+Close+Issue+Reject+Revoke+Submit+Suspend, EngineeringSupervisor=VCA+Cancel+Issue+Reject+Submit+Suspend, MaintenanceEngineer=VCA+Cancel+Reject+Submit, QAManager=VA+Reject, Viewer=V
         PreProcurement: PRC.Buyer=VE, PRC.Manager=VEA
         ProcurementPackage: ContractManager=VCEA, DisciplineEngineer=VCE, EngineeringManager=VA, PRC.Buyer=V, PRC.Manager=V, Viewer=V
         Production: EngineeringManager=VCEDAHR, MaintenanceEngineer=VCEHR, QAManager=VA, Viewer=V
         PurchaseOrder: ContractManager=VCE, PRC.Buyer=VCE, PRC.Manager=VA, Viewer=V
-        RCMFMEA: EngineeringManager=VCEA, EngineeringSupervisor=VCEA, MaintenanceEngineer=VCE, Viewer=V
+        RCMFMEA: EngineeringManager=VEA, EngineeringSupervisor=VEA, MaintenanceEngineer=VE, Viewer=V
         Relationship: DisciplineEngineer=VCA, DocumentController=VC, EngineeringManager=VCA, EngineeringSupervisor=VCA, MaintenanceEngineer=VCA, Viewer=V
-        Reliability: EngineeringManager=VCEA, EngineeringSupervisor=VCEA, MaintenanceEngineer=VCE, Viewer=V
+        Reliability: EngineeringManager=VEA, EngineeringSupervisor=VEA, MaintenanceEngineer=VE, Viewer=V
         ReplenishmentRecommendation: WH.Manager=VCE
         Setup: EngineeringManager=V
         ShiftHandover: EngineeringManager=VC+Acknowledge+Complete+Prepare, EngineeringSupervisor=VC+Acknowledge+Complete+Prepare, MaintenanceEngineer=VC+Acknowledge+Complete+Prepare, QAManager=V, Viewer=V
-        Simops: EngineeringManager=VC+AcceptRisk+Confirm+Resolve, EngineeringSupervisor=VC+AcceptRisk+Confirm+Resolve, MaintenanceEngineer=VC, QAManager=V, Viewer=V
-        StoreRequisition: EngineeringManager=VCDA+Cancel+Close+CloseShort+Issue+Reject+Reserve+SetApprovedQuantity+Submit, EngineeringSupervisor=VCA+Cancel+Close+CloseShort+Issue+Reject+Reserve+SetApprovedQuantity+Submit, MaintenanceEngineer=VC+Submit, Viewer=V, WH.Manager=VCA+Cancel+Close+CloseShort+Issue+Reject+Reserve+SetApprovedQuantity+Submit, WH.Storekeeper=VCE+Close+Issue+Reserve+Submit
+        Simops: EngineeringManager=C+AcceptRisk+Confirm+Resolve, EngineeringSupervisor=C+AcceptRisk+Confirm+Resolve, MaintenanceEngineer=C
+        StoreRequisition: EngineeringManager=VCDA+Cancel+Close+CloseShort+Issue+Reject+Reserve+SetApprovedQuantity+Submit, EngineeringSupervisor=VCA+Cancel+Close+CloseShort+Issue+Reject+Reserve+SetApprovedQuantity+Submit, MaintenanceEngineer=VC+Submit, Viewer=V, WH.Manager=VCA+Cancel+Close+CloseShort+Issue+Reject+Reserve+SetApprovedQuantity+Submit, WH.Storekeeper=VC+Close+Issue+Reserve+Submit
         TableExtraction: DisciplineEngineer=VCA, EngineeringManager=VCA, EngineeringSupervisor=VCA, MaintenanceEngineer=VCA, Viewer=V
         Task: ContractManager=VCE, DisciplineEngineer=VCE, DocumentController=VCE, EngineeringManager=VCE, EngineeringSupervisor=VCE, MaintenanceEngineer=VCE, QAManager=VCE, Viewer=VCE
         Team: DisciplineEngineer=V, EngineeringManager=VCE, EngineeringSupervisor=VCE, MaintenanceEngineer=VCE, Viewer=V
@@ -98,7 +98,7 @@ public sealed class DefaultAccessTests
     /// <summary>What an administrator switched off stays off at every later install; the roles beside it get their defaults.</summary>
     [Theory]
     [InlineData("Viewer", "WorkRequest.View")]
-    [InlineData("WH.Storekeeper", "StoreRequisition.Edit")]
+    [InlineData("WH.Storekeeper", "StoreRequisition.Create")]
     [InlineData("DocumentController", "EngineeringDocuments.Create")]
     [InlineData("PRC.Manager", "PurchaseOrder.Approve")]
     [InlineData("EngineeringManager", "Permit.Approve")]

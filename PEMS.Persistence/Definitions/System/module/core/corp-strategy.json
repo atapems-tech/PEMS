@@ -1020,6 +1020,231 @@
         "model": "organization.department",
         "label": "name"
       }
+    },
+    "screens": {
+      "corp-strategy.dashboard": {
+        "title": { "fa": "داشبورد پایش استراتژی", "en": "Strategy monitoring dashboard" },
+        "description": { "fa": "شمارش‌ها، تحقق شاخص‌ها، سهم وزن اهداف و ماتریس اعلام ریسک", "en": "Counts, indicator achievement, objective weight shares and the risk notice matrix" },
+        "payload": {
+          "screen": { "module": "corp-strategy", "slug": "dashboard" },
+          "menu": { "in": "corp-strategy", "order": 51, "key": "corp-strategy-dashboard-link", "title": { "en": "Monitoring dashboard", "fa": "داشبورد پایش" } },
+          "pages": {
+            "corp-strategy-dashboard": {
+              "parts": {
+                "kpis": [
+                  {
+                    "source": "/d/corp-strategy-total-objectives",
+                    "tiles": [{ "id": "objectives", "value": "value", "label": { "fa": "اهداف راهبردی", "en": "Strategic objectives" }, "icon": "bi-bullseye" }]
+                  },
+                  {
+                    "source": "/d/corp-strategy-total-corrective-actions",
+                    "tiles": [{ "id": "corrective", "value": "value", "label": { "fa": "اقدامات اصلاحی", "en": "Corrective actions" }, "icon": "bi-tools" }]
+                  },
+                  {
+                    "source": "/d/corp-strategy-total-mandatory-notices",
+                    "tiles": [
+                      {
+                        "id": "mandatory",
+                        "value": "value",
+                        "label": { "fa": "اعلام‌های الزامی به ریسک", "en": "Mandatory risk notices" },
+                        "icon": "bi-exclamation-triangle"
+                      }
+                    ]
+                  }
+                ],
+                "main": [
+                  {
+                    "id": "achievement",
+                    "component": "def:entity-chart",
+                    "inputs": {
+                      "url": "/d/corp-strategy-achievement-by-indicator",
+                      "labelField": "indicatorCode",
+                      "series": [{ "field": "achievement", "name": { "fa": "میانگین تحقق (درصد)", "en": "Average achievement (%)" } }],
+                      "ariaLabel": { "fa": "میانگین درصد تحقق هر شاخص", "en": "Average achievement of each indicator" },
+                      "emptyText": { "fa": "هنوز داده‌ای نیست", "en": "No data yet" },
+                      "sort": "indicatorCode"
+                    }
+                  }
+                ],
+                "middle": [
+                  {
+                    "id": "notice-matrix",
+                    "component": "def:entity-matrix",
+                    "inputs": {
+                      "id": "corp-strategy-notice-matrix",
+                      "url": "/d/corp-strategy-notice-matrix",
+                      "rowField": "factor6",
+                      "columnField": "factor7",
+                      "valueField": "count",
+                      "variant": "heatmap",
+                      "bandBy": "product",
+                      "rows": [{ "key": "3", "label": "3" }, { "key": "2", "label": "2" }, { "key": "1", "label": "1" }],
+                      "columns": [{ "key": "1", "label": "1" }, { "key": "2", "label": "2" }, { "key": "3", "label": "3" }],
+                      "bands": [{ "from": 9, "tone": "danger" }, { "from": 4, "to": 8, "tone": "warning" }, { "from": 1, "to": 3, "tone": "success" }]
+                    }
+                  }
+                ],
+                "side": [
+                  {
+                    "id": "weight-share",
+                    "component": "def:entity-chart",
+                    "inputs": {
+                      "url": "/d/corp-strategy-weight-by-objective",
+                      "labelField": "code",
+                      "series": [{ "field": "share", "name": { "fa": "سهم وزن (درصد)", "en": "Weight share (%)" } }],
+                      "kind": "hbar",
+                      "ariaLabel": { "fa": "سهم وزن مصوب هر هدف از کل", "en": "Share of each objective in the total approved weight" },
+                      "emptyText": { "fa": "هنوز داده‌ای نیست", "en": "No data yet" },
+                      "sort": "-share"
+                    }
+                  }
+                ]
+              },
+              "layout": "dashboard-page"
+            }
+          }
+        }
+      },
+      "corp-strategy.map": {
+        "title": { "fa": "نقشه‌ی استراتژی", "en": "Strategy map" },
+        "description": { "fa": "اهداف راهبردی در لایه‌های منظر با پیوندهای علت و معلولی", "en": "Strategic objectives in perspective layers with their cause-and-effect links" },
+        "payload": {
+          "screen": { "module": "corp-strategy", "slug": "map" },
+          "menu": { "in": "corp-strategy", "order": 37, "key": "corp-strategy-map-link" },
+          "pages": {
+            "corp-strategy-map": {
+              "parts": {
+                "main": [
+                  {
+                    "id": "strategy-map",
+                    "component": "def:entity-layered-diagram",
+                    "inputs": {
+                      "id": "corp-strategy-strategy-map",
+                      "title": { "fa": "نقشه‌ی استراتژی", "en": "Strategy map" },
+                      "layers": [
+                        { "key": "FINANCIAL", "title": { "fa": "مالی", "en": "Financial" } },
+                        { "key": "STAKEHOLDER", "title": { "fa": "ذی‌نفعان و بازار", "en": "Stakeholders and market" } },
+                        { "key": "INTERNAL", "title": { "fa": "فرآیندهای داخلی", "en": "Internal processes" } },
+                        { "key": "LEARNING", "title": { "fa": "رشد و یادگیری", "en": "Learning and growth" } }
+                      ],
+                      "url": "/d/corp-strategy-map-objectives",
+                      "layerField": "perspectiveCode",
+                      "labelField": "title",
+                      "toneField": "perspectiveCode",
+                      "tones": { "FINANCIAL": "primary", "STAKEHOLDER": "success", "INTERNAL": "warning", "LEARNING": "info" },
+                      "nodeUrl": "/p/corp-strategy-objective-details?id={id}",
+                      "linksUrl": "/d/corp-strategy-map-link-grid",
+                      "fromField": "fromObjectiveId",
+                      "toField": "toObjectiveId"
+                    }
+                  }
+                ]
+              },
+              "layout": "dashboard-page"
+            }
+          }
+        }
+      },
+      "corp-strategy.value-lists": {
+        "title": { "fa": "فهرست‌های مقادیر", "en": "Value lists" },
+        "description": {
+          "fa": "فهرست‌هایی که فیلدهای انتخابی این ماژول از آن‌ها پر می‌شود. کد هر مقدار را پس از استفاده تغییر ندهید.",
+          "en": "The lists the choice fields of this module are filled from. Do not change the code of a value that is in use."
+        },
+        "payload": {
+          "screen": { "module": "corp-strategy", "slug": "value-lists" },
+          "menu": { "in": "corp-strategy", "order": 56, "key": "corp-strategy-value-lists-link", "icon": "bi-card-list" },
+          "pages": {
+            "corp-strategy-value-lists": {
+              "parts": {
+                "main": [
+                  {
+                    "id": "lists",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "corp-strategy-value-lists",
+                      "blocks": [
+                        {
+                          "text": {
+                            "fa": "فهرست‌هایی که فیلدهای انتخابی این ماژول از آن‌ها پر می‌شود. کد هر مقدار را پس از استفاده تغییر ندهید.",
+                            "en": "The lists the choice fields of this module are filled from. Do not change the code of a value that is in use."
+                          }
+                        },
+                        {
+                          "type": "cards",
+                          "columns": 3,
+                          "cards": [
+                            {
+                              "title": { "fa": "سطح اقدام اصلاحی", "en": "Corrective action level" },
+                              "links": [{ "href": "/corp-strategy/ca-level", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "وضعیت تغییر استراتژی", "en": "Strategy change status" },
+                              "links": [{ "href": "/corp-strategy/change-status", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "نوع جزء اقدام", "en": "Action component type" },
+                              "links": [{ "href": "/corp-strategy/component-type", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "نوع هزینه‌ی اقدام", "en": "Action cost type" },
+                              "links": [{ "href": "/corp-strategy/cost-type", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "جهت شاخص", "en": "Indicator direction" },
+                              "links": [{ "href": "/corp-strategy/direction", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "سمت عامل", "en": "Factor side" },
+                              "links": [{ "href": "/corp-strategy/factor-side", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "نهاد حاکمیتی", "en": "Governance body" },
+                              "links": [{ "href": "/corp-strategy/governance-body", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "افق زمانی", "en": "Horizon" },
+                              "links": [{ "href": "/corp-strategy/horizon", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            { "title": { "fa": "دوره", "en": "Period" }, "links": [{ "href": "/corp-strategy/period", "label": { "fa": "مقدارها", "en": "Values" } }] },
+                            {
+                              "title": { "fa": "منظرهای کارت امتیازی", "en": "Scorecard perspectives" },
+                              "links": [{ "href": "/corp-strategy/perspective", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "گروه پاسخ‌دهنده", "en": "Respondent group" },
+                              "links": [{ "href": "/corp-strategy/respondent-group", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "گروه ذی‌نفع", "en": "Stakeholder group" },
+                              "links": [{ "href": "/corp-strategy/stakeholder-group", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "نوع مورد ذی‌نفع", "en": "Stakeholder item type" },
+                              "links": [{ "href": "/corp-strategy/stakeholder-item-type", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "نوع استراتژی", "en": "Strategy type" },
+                              "links": [{ "href": "/corp-strategy/strategy-type", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "نوع عامل SWOT", "en": "SWOT factor type" },
+                              "links": [{ "href": "/corp-strategy/swot-type", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            { "title": { "fa": "روند", "en": "Trend" }, "links": [{ "href": "/corp-strategy/trend", "label": { "fa": "مقدارها", "en": "Values" } }] }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "layout": "dashboard-page",
+              "permission": "CorpStrategy.Edit"
+            }
+          }
+        }
+      }
     }
   }
 }

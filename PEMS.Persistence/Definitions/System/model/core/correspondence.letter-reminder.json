@@ -15,7 +15,7 @@
         "entity": "LetterReminder",
         "table": { "name": "LetterReminders", "key": "LetterReminderId" },
         "columns": { "owner": "OwnerUserId", "notified-at": "NotifiedDate" },
-        "system": { "use": "correspondence.system-columns" },
+        "system": ["created-at"],
         "write": true
       }
     },

@@ -16,6 +16,7 @@
       "kind": "page",
       "layout": "list-page",
       "partOrder": [
+        "kb-filters",
         "grid"
       ],
       "parts": {
@@ -92,13 +93,33 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "type": "badge",
               "width": 180
             }
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/knowledge-base-grid"
+            "url": "/d/knowledge-base-grid?f.text={{params.text|url}}"
+          }
+        },
+        "kb-filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "text"
+          ],
+          "fields": {
+            "text": {
+              "kind": "text",
+              "label": {
+                "en": "Search query",
+                "fa": "عبارت جستجو"
+              },
+              "name": "text",
+              "value": "{{params.text}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/knowledge-base"
           }
         }
       },
@@ -149,7 +170,8 @@
       },
       "shows": {
         "/p/knowledge-base": {
-          "grid": true
+          "grid": true,
+          "kb-filters": true
         }
       }
     },
@@ -163,7 +185,8 @@
       },
       "shows": {
         "/p/knowledge-base": {
-          "grid": true
+          "grid": true,
+          "kb-filters": true
         }
       }
     },
@@ -177,7 +200,8 @@
       },
       "shows": {
         "/p/knowledge-base": {
-          "grid": true
+          "grid": true,
+          "kb-filters": true
         }
       }
     },
@@ -191,7 +215,8 @@
       },
       "shows": {
         "/p/knowledge-base": {
-          "grid": true
+          "grid": true,
+          "kb-filters": true
         }
       }
     },
@@ -205,7 +230,8 @@
       },
       "shows": {
         "/p/knowledge-base": {
-          "grid": true
+          "grid": true,
+          "kb-filters": true
         }
       }
     },
@@ -219,7 +245,8 @@
       },
       "shows": {
         "/p/knowledge-base": {
-          "grid": true
+          "grid": true,
+          "kb-filters": true
         }
       }
     },
@@ -233,7 +260,8 @@
       },
       "shows": {
         "/p/knowledge-base": {
-          "grid": true
+          "grid": true,
+          "kb-filters": true
         }
       }
     }

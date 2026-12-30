@@ -16,7 +16,7 @@
         "entity": "MechanicalEquipment",
         "table": { "name": "MechanicalEquipments", "key": "MechanicalEquipmentId" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at", "is-active"]
       }
     },
     "fields": [
@@ -64,21 +64,18 @@
         ],
         "width": 90,
         "buttons": [
-          { "key": "edit", "url": "/f/mechanical-equipment/{id}" },
-          { "key": "toggle", "url": "/a/mechanical-equipment-toggle-active" }
+          { "key": "edit", "url": "/f/mechanical-equipment/{id}", "permission": "Equipment.Edit" },
+          { "key": "toggle", "url": "/a/mechanical-equipment-toggle-active", "permission": "Equipment.Edit" }
         ],
         "buttonsWidth": 200,
         "args": {
           "id": "mechanical-equipments",
           "idField": "mechanicalEquipmentId",
           "newUrl": "/f/mechanical-equipment",
+          "newPermission": "Equipment.Create",
           "newLabel": { "en": "New mechanical equipment", "fa": "تجهیز مکانیکی جدید" }
         },
-        "parts": {
-          "content": [
-            { "id": "list", "list": "def:entity-list" }
-          ]
-        },
+        "parts": { "content": [{ "id": "list", "list": "def:entity-list" }] },
         "rows": {
           "key": "mechanical-equipment-grid",
           "fields": ["tagNumber", "equipmentType", "manufacturer", "model", "isActive"],
@@ -90,31 +87,12 @@
           ],
           "as": { "mechanicalEquipmentId": "id" }
         },
-        "reads": {
-          "mechanical-equipment-counts": {
-            "title": { "en": "mechanical-equipment-counts", "fa": "شمار تجهیزات مکانیکی" },
-            "where": { "is-active": true },
-            "measures": [
-              { "name": "total", "fn": "count" },
-              {
-                "name": "rotating",
-                "fn": "count",
-                "where": { "exists": { "model": "assets.rotating-equipment", "match": { "mechanical-equipment": "id" }, "where": { "is-active": true } } }
-              },
-              {
-                "name": "static",
-                "fn": "count",
-                "where": { "exists": { "model": "assets.static-equipment", "match": { "mechanical-equipment": "id" }, "where": { "is-active": true } } }
-              },
-              { "name": "unclassified", "fn": "expr", "expr": "max(0, measures.total - measures.rotating - measures.static)" }
-            ]
-          }
-        },
         "actions": {
           "mechanical-equipment-toggle-active": {
             "title": { "en": "Activate or deactivate mechanical equipment", "fa": "فعال یا غیرفعال کردن تجهیز مکانیکی" },
             "success": { "en": "Mechanical equipment updated.", "fa": "وضعیت تجهیز مکانیکی به‌روزرسانی شد." },
             "redirect": "/p/mechanical-equipments",
+            "permission": "Equipment.Edit",
             "handler": "record.toggle"
           }
         }
@@ -188,6 +166,7 @@
             "title": { "en": "Create mechanical equipment", "fa": "ایجاد تجهیز مکانیکی" },
             "success": { "en": "Mechanical equipment created.", "fa": "تجهیز مکانیکی ساخته شد." },
             "redirect": "/p/mechanical-equipments",
+            "permission": "Equipment.Create",
             "handler": "record.create"
           }
         },
@@ -198,6 +177,7 @@
             "title": { "en": "Edit mechanical equipment", "fa": "ویرایش تجهیز مکانیکی" },
             "success": { "en": "Mechanical equipment updated.", "fa": "تجهیز مکانیکی به‌روزرسانی شد." },
             "redirect": "/p/mechanical-equipment-passport?id={id}",
+            "permission": "Equipment.Edit",
             "handler": "record.update",
             "required": ["equipment-type"]
           }
@@ -246,13 +226,15 @@
               "id": "actions",
               "blocks": [
                 { "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } },
-                { "href": "/f/mechanical-equipment/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } },
+                { "href": "/f/mechanical-equipment/{{params.id}}", "permission": "Equipment.Edit", "text": { "en": "Edit", "fa": "ویرایش" } },
                 {
                   "href": "/f/mechanical-equipment-classify-rotating?mechanicalEquipmentId={{params.id}}",
+                  "permission": "Equipment.Edit",
                   "text": { "en": "Classify as rotating", "fa": "ثبت زیررده‌ی دوار" }
                 },
                 {
                   "href": "/f/mechanical-equipment-classify-static?mechanicalEquipmentId={{params.id}}",
+                  "permission": "Equipment.Edit",
                   "text": { "en": "Classify as static", "fa": "ثبت زیررده‌ی ثابت" }
                 },
                 { "href": "/p/mechanical-equipments", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }

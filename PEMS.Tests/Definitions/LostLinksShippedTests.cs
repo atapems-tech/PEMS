@@ -53,9 +53,8 @@ public sealed class LostLinksShippedTests
         var held = members.Select(DefinitionSections.MemberSection).ToHashSet(StringComparer.Ordinal);
         var texts = members.Append(DefinitionSections.Screen).SelectMany(kind => ShippedDefinitions.All(kind).SelectMany(d => Texts(d.Payload).Select(t => ($"{kind} {d.Key}", t.Property, t.Text)))).ToList();
         foreach (var kind in DefinitionSections.ContainerKinds)
-            foreach (var file in Directory.GetFiles(Path.Combine(ShippedDefinitions.Folder, kind, "core"), "*.json"))
+            foreach (var key in ShippedDefinitions.Keys(kind))
             {
-                var key = Path.GetFileNameWithoutExtension(file);
                 foreach (var (section, value) in ShippedDefinitions.ContainerPayload(kind, key))
                     if (!held.Contains(section) && !ModelSections.Is(kind, section)) texts.AddRange(Texts(value, section).Select(t => ($"{kind} {key}", t.Property, t.Text)));
             }
@@ -85,7 +84,7 @@ public sealed class LostLinksShippedTests
             Named("action " + text, who);
         }
 
-        var held = DefinitionSections.ContainerKinds.SelectMany(kind => Directory.GetFiles(Path.Combine(ShippedDefinitions.Folder, kind, "core"), "*.json").Select(f => (Kind: kind, Key: Path.GetFileNameWithoutExtension(f)!)))
+        var held = DefinitionSections.ContainerKinds.SelectMany(kind => ShippedDefinitions.Keys(kind).Select(key => (Kind: kind, Key: key)))
             .SelectMany(c => DefinitionSections.Expand(c.Kind, c.Key, ShippedDefinitions.ContainerPayload(c.Kind, c.Key)).Definitions)
             .Where(d => d.Kind is "data-source" or "action").Select(d => $"{d.Kind} {d.Key}").Distinct(StringComparer.Ordinal).ToList();
         Assert.True(held.Count > 2000, $"only {held.Count} sources and actions were read");   // the package is read, not an empty folder

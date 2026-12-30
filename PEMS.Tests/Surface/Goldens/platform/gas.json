@@ -122,7 +122,7 @@
                 {
                   "message": {
                     "en": "The time of the test is not valid.",
-                    "fa": "زمان تست نامعتبره."
+                    "fa": "زمان تست نامعتبر است."
                   },
                   "when": "isEmpty(addHours(replace(coalesce(values.tested, ''), ' ', 'T'), 0))"
                 }

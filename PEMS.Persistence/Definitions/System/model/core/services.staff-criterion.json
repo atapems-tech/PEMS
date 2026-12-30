@@ -7,10 +7,7 @@
   "payload": {
     "model": { "module": "services", "slug": "staff-criterion", "titleField": "title" },
     "fields": [
-      { "slug": "code", "maxLength": 30, "required": true, "unique": true },
-      { "slug": "title", "maxLength": 100, "required": true },
-      { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
-      { "slug": "display-order", "type": "number" },
+      { "use": "services.fields-of-an-item" },
       { "slug": "max-score", "type": "number", "title": { "fa": "حداکثر امتیاز (وزن)", "en": "Maximum score (weight)" }, "min": 0 }
     ]
   }

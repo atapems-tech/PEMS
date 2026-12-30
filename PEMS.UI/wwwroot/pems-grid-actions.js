@@ -55,8 +55,7 @@
                         body = body || {};
                         if (!r.ok) { sayGrid(body.error || g.T.error); return; }
                         if (body.redirect) { window.location.assign(body.redirect); return; }
-                        Grid.reload(g);
-                        if (body.message) sayGrid(body.message);
+                        Grid.reloadAndTell(g, body.message);
                     });
                 })
                 .catch(function () { sayGrid(g.T.error); });

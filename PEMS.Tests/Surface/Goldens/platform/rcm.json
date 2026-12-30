@@ -101,7 +101,7 @@
                 {
                   "message": {
                     "en": "This analysis is not ready for approval.",
-                    "fa": "این تحلیل آماده‌ی تایید نیست."
+                    "fa": "این تحلیل آماده‌ی تأیید نیست."
                   },
                   "when": "row.state != 'under-review'"
                 }
@@ -121,7 +121,7 @@
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "RCM approved.",
-        "fa": "RCM تایید شد."
+        "fa": "RCM تأیید شد."
       }
     },
     "/a/rcm-create-draft": {
@@ -608,7 +608,7 @@
                 {
                   "message": {
                     "en": "This decision is not ready for approval.",
-                    "fa": "این تصمیم آماده‌ی تایید نیست."
+                    "fa": "این تصمیم آماده‌ی تأیید نیست."
                   },
                   "when": "row.state != 'draft'"
                 }
@@ -628,7 +628,7 @@
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "RCM decision approved.",
-        "fa": "تصمیم RCM تایید شد."
+        "fa": "تصمیم RCM تأیید شد."
       }
     },
     "/a/rcm-fmea-add-item": {
@@ -791,7 +791,7 @@
                 {
                   "message": {
                     "en": "This analysis is not ready for approval.",
-                    "fa": "این تحلیل آماده‌ی تایید نیست."
+                    "fa": "این تحلیل آماده‌ی تأیید نیست."
                   },
                   "when": "row.state != 'under-review'"
                 }
@@ -811,7 +811,7 @@
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "FMEA approved.",
-        "fa": "FMEA تایید شد."
+        "fa": "FMEA تأیید شد."
       }
     },
     "/a/rcm-fmea-create-draft": {
@@ -3277,7 +3277,7 @@
           "kind": "select",
           "label": {
             "en": "Based on the approved FMEA",
-            "fa": "بر اساس FMEA تاییدشده"
+            "fa": "بر اساس FMEA تأییدشده"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3345,7 +3345,7 @@
           "kind": "select",
           "label": {
             "en": "Based on the approved FMEA",
-            "fa": "بر اساس FMEA تاییدشده"
+            "fa": "بر اساس FMEA تأییدشده"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5776,7 +5776,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved FMEAs",
-                "fa": "FMEA تاییدشده"
+                "fa": "FMEA تأییدشده"
               },
               "hidden": false,
               "hideZero": false,
@@ -5793,7 +5793,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved RCMs",
-                "fa": "RCM تاییدشده"
+                "fa": "RCM تأییدشده"
               },
               "hidden": false,
               "hideZero": false,
@@ -6051,7 +6051,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved FMEAs",
-                "fa": "FMEA تاییدشده"
+                "fa": "FMEA تأییدشده"
               },
               "hidden": false,
               "hideZero": false,
@@ -6068,7 +6068,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved RCMs",
-                "fa": "RCM تاییدشده"
+                "fa": "RCM تأییدشده"
               },
               "hidden": false,
               "hideZero": false,
@@ -6374,7 +6374,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved FMEAs",
-                "fa": "FMEA تاییدشده"
+                "fa": "FMEA تأییدشده"
               },
               "hidden": false,
               "hideZero": false,
@@ -6391,7 +6391,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved RCMs",
-                "fa": "RCM تاییدشده"
+                "fa": "RCM تأییدشده"
               },
               "hidden": false,
               "hideZero": false,
@@ -7067,7 +7067,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved",
-                "fa": "تایید"
+                "fa": "تأیید"
               },
               "hidden": false,
               "hideZero": false,
@@ -7084,7 +7084,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved by",
-                "fa": "تاییدکننده"
+                "fa": "تأییدکننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -7254,7 +7254,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved",
-                "fa": "تایید"
+                "fa": "تأیید"
               },
               "hidden": false,
               "hideZero": false,
@@ -7271,7 +7271,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved by",
-                "fa": "تاییدکننده"
+                "fa": "تأییدکننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -7899,7 +7899,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved",
-                "fa": "تایید"
+                "fa": "تأیید"
               },
               "hidden": false,
               "hideZero": false,
@@ -7916,7 +7916,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved by",
-                "fa": "تاییدکننده"
+                "fa": "تأییدکننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -8086,7 +8086,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved",
-                "fa": "تایید"
+                "fa": "تأیید"
               },
               "hidden": false,
               "hideZero": false,
@@ -8103,7 +8103,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved by",
-                "fa": "تاییدکننده"
+                "fa": "تأییدکننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -8211,14 +8211,14 @@
               "key": "approvedFMEACount",
               "label": {
                 "en": "Approved FMEAs",
-                "fa": "FMEA تاییدشده"
+                "fa": "FMEA تأییدشده"
               }
             },
             "approvedRCMCount": {
               "key": "approvedRCMCount",
               "label": {
                 "en": "Approved RCMs",
-                "fa": "RCM تاییدشده"
+                "fa": "RCM تأییدشده"
               }
             },
             "code": {

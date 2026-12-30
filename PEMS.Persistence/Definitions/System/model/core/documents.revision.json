@@ -14,7 +14,7 @@
       "in": "sec.eng",
       "order": 50,
       "key": "eng.revisions",
-      "title": { "en": "Document Revision", "fa": "ویرایش مدرک" },
+      "title": { "en": "Document Revision", "fa": "بازنگری مدرک" },
       "icon": "bi-clock-history",
       "permission": "EngineeringDocuments.View"
     },
@@ -23,7 +23,7 @@
         "entity": "DocumentRevision",
         "table": { "name": "DocumentRevisions", "key": "RevisionId" },
         "columns": { "created-by-employee": "CreatedById" },
-        "system": { "use": "documents.system-columns" },
+        "system": ["created-at", "is-active"],
         "write": true
       }
     },
@@ -35,7 +35,7 @@
       { "slug": "revision-date", "type": "datetime", "title": { "en": "Revision date", "fa": "تاریخ بازنگری" } },
       { "slug": "issued-date", "type": "datetime", "title": { "en": "Issued", "fa": "تاریخ صدور" } },
       { "slug": "comment", "title": { "en": "Comment", "fa": "توضیح" } },
-      { "slug": "previous-revision-no", "title": { "en": "Previous revision", "fa": "رویژن قبلی" } },
+      { "slug": "previous-revision-no", "title": { "en": "Previous revision", "fa": "بازنگری قبلی" } },
       { "slug": "prepared-by", "type": "lookup", "use": "tasks.person" },
       { "slug": "checked-by", "type": "lookup", "title": { "en": "Checked by", "fa": "بررسی‌کننده" }, "use": "tasks.person" },
       { "slug": "approved-by", "type": "lookup", "use": "tasks.person" },
@@ -47,7 +47,7 @@
           { "slug": "vendor-update", "value": "Vendor Update", "title": { "fa": "به‌روزرسانی فروشنده", "en": "Vendor update" } },
           { "slug": "internal-review", "value": "Internal Review", "title": { "fa": "بازبینی داخلی", "en": "Internal review" } },
           { "slug": "regulatory-requirement", "value": "Regulatory Requirement", "title": { "fa": "الزام قانونی", "en": "Regulatory requirement" } },
-          { "slug": "other", "value": "Other", "title": { "fa": "سایر", "en": "Other" } }
+          { "slug": "other", "value": "Other" }
         ]
       },
       { "slug": "change-description", "title": { "en": "What changed", "fa": "شرح تغییر" } },
@@ -75,8 +75,8 @@
     },
     "list": {
       "document-revisions": {
-        "title": { "en": "Document Revision", "fa": "رویژن مدارک" },
-        "description": { "en": "The revision history of the engineering documents", "fa": "تاریخچه‌ی رویژن مدارک مهندسی" },
+        "title": { "en": "Document Revision", "fa": "بازنگری مدارک" },
+        "description": { "en": "The revision history of the engineering documents", "fa": "تاریخچه‌ی بازنگری مدارک مهندسی" },
         "layout": "detail-page",
         "columns": [
           "documentNo",
@@ -106,7 +106,7 @@
         },
         "rows": {
           "key": "document-revisions",
-          "title": { "en": "Document revisions", "fa": "رویژن‌های مدارک" },
+          "title": { "en": "Document revisions", "fa": "بازنگری‌های مدارک" },
           "permission": "EngineeringDocuments.View",
           "opensRows": true,
           "fields": [
@@ -136,11 +136,11 @@
         }
       },
       "eng-doc-revisions": {
-        "title": { "en": "Revisions of a document", "fa": "رویژن‌های مدرک" },
+        "title": { "en": "Revisions of a document", "fa": "بازنگری‌های مدرک" },
         "table": "def:related-table",
         "columns": [
-          { "key": "revision", "header": { "en": "Revision", "fa": "ویرایش" }, "width": 90 },
-          { "key": "statusText", "width": 120, "header": { "en": "Revision status", "fa": "وضعیت ویرایش" } },
+          { "key": "revision", "width": 90 },
+          { "key": "statusText", "width": 120, "header": { "en": "Revision status", "fa": "وضعیت بازنگری" } },
           { "key": "reasonText", "header": { "en": "Reason", "fa": "دلیل" }, "width": 160 },
           { "key": "createdBy", "header": { "en": "Created By", "fa": "ایجادکننده" } },
           "reviewerName",
@@ -196,12 +196,12 @@
     },
     "form": {
       "eng-doc-create-revision": {
-        "title": { "en": "New revision", "fa": "ویرایش جدید" },
+        "title": { "en": "New revision", "fa": "بازنگری جدید" },
         "openIn": "dialog",
-        "submitLabel": { "en": "New revision", "fa": "ویرایش جدید" },
+        "submitLabel": { "en": "New revision", "fa": "بازنگری جدید" },
         "save": {
-          "title": { "en": "Create a new revision", "fa": "ایجاد رویژن جدید" },
-          "success": { "en": "The new revision was created.", "fa": "رویژن جدید ایجاد شد." },
+          "title": { "en": "Create a new revision", "fa": "ایجاد بازنگری جدید" },
+          "success": { "en": "The new revision was created.", "fa": "بازنگری جدید ایجاد شد." },
           "redirect": "/p/eng-doc-details?id={id}",
           "steps": [
             { "as": "d", "handler": "record.read", "model": "documents.item", "gate": "create", "missing": { "en": "Document not found.", "fa": "مدرک یافت نشد." } },
@@ -226,7 +226,7 @@
             {
               "as": "n",
               "handler": "values.compute",
-              "texts": { "created": { "en": "New revision created", "fa": "ویرایش جدید ساخته شد" } },
+              "texts": { "created": { "en": "New revision created", "fa": "بازنگری جدید ساخته شد" } },
               "compute": {
                 "next": "padLeft(text(if(matches(coalesce(values.high, ''), '[0-9]+'), number(values.high), -1) + 1), 2, '0')",
                 "comment": "given(values.vendorComment, values.created)"
@@ -234,7 +234,7 @@
               "refuse": [
                 {
                   "when": "values.frozen == 'true'",
-                  "message": { "en": "The document {number} is frozen and cannot get a new revision.", "fa": "مدرک {number} منجمد است و رویژن جدید نمی‌تواند بگیرد." }
+                  "message": { "en": "The document {number} is frozen and cannot get a new revision.", "fa": "مدرک {number} منجمد است و بازنگری جدید نمی‌تواند بگیرد." }
                 }
               ],
               "values": { "high": "step:high.revision-no", "frozen": "step:d.frozen", "vendorComment": "field:vendorComment", "number": "step:d.document-no" }
@@ -250,7 +250,7 @@
                   "fields": ["document", "revision-no"],
                   "message": {
                     "en": "This revision number was just created by someone else. Please try again.",
-                    "fa": "این شماره رویژن همین حالا توسط شخص دیگری ساخته شد. دوباره تلاش کنید."
+                    "fa": "این شماره بازنگری همین حالا توسط شخص دیگری ساخته شد. دوباره تلاش کنید."
                   }
                 }
               ],
@@ -279,7 +279,7 @@
         "columns": 1,
         "reads": {
           "eng-doc-open-comments-opts": {
-            "title": { "en": "Comments marked for revision", "fa": "نظرات نیازمند ویرایش" },
+            "title": { "en": "Comments marked for revision", "fa": "نظرات نیازمند بازنگری" },
             "permission": "EngineeringDocuments.View",
             "kind": "provider",
             "provider": "record-options",
@@ -297,7 +297,7 @@
           {
             "name": "triggeringCommentId",
             "kind": "select",
-            "label": { "en": "Closes a comment marked for revision (optional)", "fa": "بستن نظر نیازمند ویرایش (اختیاری)" },
+            "label": { "en": "Closes a comment marked for revision (optional)", "fa": "بستن نظر نیازمند بازنگری (اختیاری)" },
             "optionsFrom": "eng-doc-open-comments-opts",
             "optionsArgs": { "id": "id" }
           }
@@ -320,7 +320,7 @@
     },
     "sources": {
       "eng-doc-form-revisions-opts": {
-        "title": { "en": "Revisions of a document to choose", "fa": "رویژن‌های مدرک برای انتخاب" },
+        "title": { "en": "Revisions of a document to choose", "fa": "بازنگری‌های مدرک برای انتخاب" },
         "permission": "EngineeringDocuments.Edit",
         "opensRows": true,
         "kind": "provider",

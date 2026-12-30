@@ -11,7 +11,7 @@
       "adopt": {
         "table": { "name": "IOPoints", "key": "IOPointId" },
         "columns": { "io-type": { "column": "IOType", "empty": "" }, "plc-name": "PLCName" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["created-at", "is-active"],
         "write": true
       }
     },
@@ -47,10 +47,10 @@
         "args": { "id": "io-points", "idField": "iOPointId" },
         "rows": {
           "title": { "en": "Instrument IO points", "fa": "نقاط IO ابزار" },
-          "fields": ["instrumentId", "tagNumber", "io-type", "signalType", "plc-name", "rack", "slot", "channel", "address", "description", "isActive"],
+          "fields": ["instrumentId", "tagNumber", "ioType", "signalType", "plcName", "rack", "slot", "channel", "address", "description", "isActive"],
           "search": ["tag-number", "plc-name", "address", "description"],
           "where": { "is-active": true },
-          "as": { "ioType": "io-type", "plcName": "plc-name", "iOPointId": "id" }
+          "as": { "iOPointId": "id" }
         }
       }
     }

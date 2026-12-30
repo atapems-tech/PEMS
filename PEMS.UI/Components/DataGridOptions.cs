@@ -157,6 +157,7 @@ public sealed record GridTexts
     public TranslatableText Selected { get; init; } = DefaultTexts.Text("ui.grid.selected");
     /// <summary>Muted prompt shown in a persistent bottom bulk bar when no rows are selected.</summary>
     public TranslatableText SelectRows { get; init; } = DefaultTexts.Text("ui.grid.selectRows");
+    public TranslatableText TooMany { get; init; } = DefaultTexts.Text("ui.grid.tooMany");
     public TranslatableText SelectAllMatching { get; init; } = DefaultTexts.Text("ui.grid.selectAllMatching");
     public TranslatableText ClearSelection { get; init; } = DefaultTexts.Text("ui.grid.clearSelection");
     public TranslatableText Filter { get; init; } = DefaultTexts.Text("ui.grid.filter");

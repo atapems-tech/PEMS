@@ -23,7 +23,7 @@
           "deisolated-by": "DeisolatedByEmployeeId"
         },
         "write": true,
-        "system": { "use": "permits.system-columns" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -49,7 +49,7 @@
           { "slug": "process-energy", "value": "ProcessEnergy", "title": { "fa": "انرژی فرایندی", "en": "Process energy" } }
         ]
       },
-      { "slug": "location", "title": { "fa": "محل", "en": "Location" }, "required": true },
+      { "slug": "location", "maxLength": 300, "title": { "fa": "محل", "en": "Location" }, "required": true },
       { "slug": "normal-state", "title": { "fa": "وضعیت عادی", "en": "Normal state" } },
       { "slug": "required-state", "title": { "fa": "وضعیت لازم برای ایزوله", "en": "Required isolation state" } },
       { "slug": "method", "title": { "fa": "روش ایزوله‌سازی", "en": "Isolation method" } },
@@ -201,7 +201,7 @@
               "refuse": [
                 {
                   "when": "not (coalesce(values.energy, '') in choices['permits.isolation-point.energy-type'])",
-                  "message": { "fa": "نوع انرژی نامعتبره.", "en": "The energy type is not valid." }
+                  "message": { "fa": "نوع انرژی نامعتبر است.", "en": "The energy type is not valid." }
                 },
                 {
                   "when": "isEmpty(values.location)",
@@ -224,8 +224,8 @@
         "record": "permit",
         "fields": [
           { "field": "energy-type" },
-          { "field": "location", "maxLength": 300 },
-          { "field": "normal-state", "maxLength": 200 },
+          { "field": "location" },
+          { "field": "normal-state" },
           { "name": "requiredIsolationState", "label": { "en": "Required isolation state", "fa": "وضعیت ایزوله‌ی لازم" }, "maxLength": 200 },
           { "name": "isolationMethod", "label": { "en": "Method", "fa": "روش" }, "maxLength": 200 }
         ]
@@ -253,11 +253,81 @@
         "title": { "en": "Verify the isolation", "fa": "تأیید ایزوله‌سازی" },
         "submitLabel": { "en": "Verify", "fa": "تأیید" },
         "step": { "take": "verify", "permission": "LOTO.Verify" },
-        "success": { "en": "The isolation was verified.", "fa": "ایزوله‌سازی تایید شد." },
+        "success": { "en": "The isolation was verified.", "fa": "ایزوله‌سازی تأیید شد." },
         "stepUp": { "resource": "LOTO", "action": "Verify" },
         "save": { "steps": [{ "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "permitId", "case": "literal:verify" } }] },
         "record": "permit",
         "fields": [{ "use": "permits.reason" }]
+      }
+    },
+    "workflows": {
+      "permits.isolation-point": {
+        "title": { "fa": "چرخه‌ی نقطه‌ی ایزوله‌سازی", "en": "Isolation point lifecycle" },
+        "description": {
+          "fa": "درخواست، ایزوله، تأیید و برداشتن ایزوله؛ لغو فقط پیش از ایزوله.",
+          "en": "Requested, isolated, verified and de-isolated; cancelled only before it is isolated."
+        },
+        "payload": {
+          "flow": { "slug": "isolation-point" },
+          "statuses": [
+            { "slug": "requested", "title": { "fa": "درخواست‌شده", "en": "Requested" }, "initial": true },
+            { "slug": "isolated", "title": { "fa": "ایزوله‌شده", "en": "Isolated" } },
+            { "slug": "verified", "title": { "fa": "تأییدشده", "en": "Verified" } },
+            { "slug": "deisolated", "title": { "fa": "ایزوله برداشته‌شده", "en": "De-isolated" }, "final": true },
+            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true }
+          ],
+          "transitions": [
+            {
+              "slug": "isolate",
+              "title": { "fa": "ایزوله‌کردن", "en": "Isolate" },
+              "from": ["requested"],
+              "to": "isolated",
+              "gate": "isolate",
+              "inbox": false,
+              "effects": [
+                { "kind": "set-field", "field": "isolated-by", "value": "user.employee" },
+                { "kind": "set-field", "field": "isolated-date", "value": "now()" },
+                { "kind": "set-field", "field": "lock-number", "value": "posted.lock", "when": "!isEmpty(posted.lock)" },
+                { "kind": "set-field", "field": "tag-number", "value": "posted.tag", "when": "!isEmpty(posted.tag)" },
+                { "kind": "create-record", "model": "permits.isolation-history", "field": "isolation-point", "values": { "use": "permits.the-change" } }
+              ]
+            },
+            {
+              "slug": "verify",
+              "title": { "fa": "تأیید ایزوله‌سازی", "en": "Verify" },
+              "from": ["isolated"],
+              "to": "verified",
+              "gate": "verify",
+              "inbox": false,
+              "effects": [
+                { "kind": "set-field", "field": "verified-by", "value": "user.employee" },
+                { "kind": "set-field", "field": "verified-date", "value": "now()" },
+                { "kind": "create-record", "model": "permits.isolation-history", "field": "isolation-point", "values": { "use": "permits.the-change" } }
+              ]
+            },
+            {
+              "slug": "deisolate",
+              "title": { "fa": "برداشتن ایزوله", "en": "De-isolate" },
+              "from": ["verified"],
+              "to": "deisolated",
+              "gate": "deisolate",
+              "inbox": false,
+              "effects": [
+                { "kind": "set-field", "field": "deisolated-by", "value": "user.employee" },
+                { "kind": "set-field", "field": "deisolated-date", "value": "now()" },
+                { "kind": "create-record", "model": "permits.isolation-history", "field": "isolation-point", "values": { "use": "permits.the-change" } }
+              ]
+            },
+            {
+              "slug": "cancel",
+              "from": ["requested"],
+              "to": "cancelled",
+              "gate": "cancel",
+              "inbox": false,
+              "effects": [{ "kind": "create-record", "model": "permits.isolation-history", "field": "isolation-point", "values": { "use": "permits.the-change" } }]
+            }
+          ]
+        }
       }
     }
   }

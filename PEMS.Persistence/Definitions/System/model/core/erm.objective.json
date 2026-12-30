@@ -14,12 +14,12 @@
       { "slug": "title-fa", "maxLength": 200, "required": true },
       { "slug": "parent", "type": "lookup", "target": "erm.objective", "title": { "fa": "والد", "en": "Parent" } }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "list": {
       "erm-objective": {
         "columns": ["code", { "key": "treeLabel", "header": { "fa": "عنوان", "en": "Title" }, "width": 320, "sortable": false, "filterable": false }, "parentName", "isActive"],
         "buttons": ["edit", { "key": "add-under", "label": { "fa": "افزودن زیرمجموعه", "en": "Add under" }, "url": "/f/erm-objective?parent={id}" }, "toggle"],
-        "new": { "fa": "جدید: ساختار شکست اهداف", "en": "New: Objective breakdown structure" },
+        "new": { "fa": "جدید: هدف", "en": "New: Objective" },
         "rows": {
           "title": { "fa": "فهرست ساختار شکست اهداف", "en": "Objective breakdown structure list" },
           "search": ["code", "title", "title-fa"],
@@ -34,8 +34,8 @@
       "erm-objective": {
         "openIn": "dialog",
         "warnOnLeave": true,
-        "create": { "title": { "fa": "جدید: ساختار شکست اهداف", "en": "New: Objective breakdown structure" } },
-        "edit": { "title": { "fa": "ویرایش: ساختار شکست اهداف", "en": "Edit: Objective breakdown structure" }, "actionKey": "erm-objective-update" },
+        "create": { "title": { "fa": "جدید: هدف", "en": "New: Objective" } },
+        "edit": { "title": { "fa": "ویرایش: هدف", "en": "Edit: Objective" }, "actionKey": "erm-objective-update" },
         "fields": ["code", "title", "title-fa", "parent"]
       }
     }

@@ -1654,6 +1654,7 @@
             "fa": "شماره ارجاع فرستنده"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "senderReference",
           "ordered": false,
@@ -2404,6 +2405,7 @@
             "fa": "شماره ارجاع فرستنده"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "senderReference",
           "ordered": false,

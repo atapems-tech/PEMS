@@ -45,8 +45,8 @@
 
     // ---- the leave guard
 
-    function guard(isDirty) {
-        guards.push(isDirty);
+    function guard(isUnsaved) {
+        guards.push(isUnsaved);
         if (listening) return;
         listening = true;
         window.addEventListener('beforeunload', function (e) { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });

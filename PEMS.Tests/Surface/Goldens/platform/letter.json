@@ -752,7 +752,7 @@
                 {
                   "message": {
                     "en": "You cannot be an approver of your own letter.",
-                    "fa": "نویسنده نمی‌تواند تاییدکننده‌ی نامه‌ی خود باشد."
+                    "fa": "نویسنده نمی‌تواند تأییدکننده‌ی نامه‌ی خود باشد."
                   },
                   "when": "contains(',' + values.approverIds + ',', ',' + text(user.id) + ',')"
                 },
@@ -1623,7 +1623,7 @@
             "field": "lateReferral",
             "header": {
               "en": "Overdue Referral",
-              "fa": "ارجاع عقب‌افتاده"
+              "fa": "ارجاع معوق"
             }
           },
           {
@@ -1755,7 +1755,7 @@
             "field": "lateReferral",
             "header": {
               "en": "Overdue Referral",
-              "fa": "ارجاع عقب‌افتاده"
+              "fa": "ارجاع معوق"
             }
           },
           {
@@ -9226,7 +9226,7 @@
                   },
                   "openOverdue": {
                     "en": "Open and overdue",
-                    "fa": "باز و عقب‌افتاده"
+                    "fa": "باز و معوق"
                   },
                   "openWithinSla": {
                     "en": "Open within the SLA",
@@ -10808,13 +10808,13 @@
           "columnToggles": false,
           "helpText": {
             "en": "An outgoing letter always goes through approval.",
-            "fa": "نامه‌ی صادره همیشه تایید می‌شود."
+            "fa": "نامه‌ی صادره همیشه تأیید می‌شود."
           },
           "hidden": false,
           "kind": "switch",
           "label": {
             "en": "Approval is required",
-            "fa": "تایید لازم است"
+            "fa": "تأیید لازم است"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10837,13 +10837,13 @@
           "columnToggles": false,
           "helpText": {
             "en": "The approvers sign in the order they are chosen; remove and choose again to change the order.",
-            "fa": "تاییدکنندگان به ترتیب انتخاب امضا می‌کنند؛ برای تغییر ترتیب حذف و دوباره انتخاب کنید."
+            "fa": "تأییدکنندگان به ترتیب انتخاب امضا می‌کنند؛ برای تغییر ترتیب حذف و دوباره انتخاب کنید."
           },
           "hidden": false,
           "kind": "multiSelect",
           "label": {
             "en": "Approval chain",
-            "fa": "زنجیره‌ی تایید"
+            "fa": "زنجیره‌ی تأیید"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11881,6 +11881,7 @@
             "fa": "سمت"
           },
           "labelHidden": false,
+          "maxLength": 150,
           "multiple": false,
           "name": "senderTitle",
           "ordered": false,
@@ -12075,13 +12076,13 @@
           "columnToggles": false,
           "helpText": {
             "en": "An outgoing letter always goes through approval.",
-            "fa": "نامه‌ی صادره همیشه تایید می‌شود."
+            "fa": "نامه‌ی صادره همیشه تأیید می‌شود."
           },
           "hidden": false,
           "kind": "switch",
           "label": {
             "en": "Approval is required",
-            "fa": "تایید لازم است"
+            "fa": "تأیید لازم است"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12104,13 +12105,13 @@
           "columnToggles": false,
           "helpText": {
             "en": "The approvers sign in the order they are chosen; remove and choose again to change the order.",
-            "fa": "تاییدکنندگان به ترتیب انتخاب امضا می‌کنند؛ برای تغییر ترتیب حذف و دوباره انتخاب کنید."
+            "fa": "تأییدکنندگان به ترتیب انتخاب امضا می‌کنند؛ برای تغییر ترتیب حذف و دوباره انتخاب کنید."
           },
           "hidden": false,
           "kind": "multiSelect",
           "label": {
             "en": "Approval chain",
-            "fa": "زنجیره‌ی تایید"
+            "fa": "زنجیره‌ی تأیید"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13148,6 +13149,7 @@
             "fa": "سمت"
           },
           "labelHidden": false,
+          "maxLength": 150,
           "multiple": false,
           "name": "senderTitle",
           "ordered": false,
@@ -16249,7 +16251,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue referrals",
-                "fa": "ارجاع‌های عقب‌افتاده"
+                "fa": "ارجاع‌های معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -16403,7 +16405,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue referrals",
-                "fa": "ارجاع‌های عقب‌افتاده"
+                "fa": "ارجاع‌های معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -16518,7 +16520,7 @@
           "component": "kpi-tile",
           "label": {
             "en": "Overdue referrals",
-            "fa": "ارجاع‌های عقب‌افتاده"
+            "fa": "ارجاع‌های معوق"
           }
         },
         "tile-6": {
@@ -16811,7 +16813,7 @@
               "filterable": true,
               "header": {
                 "en": "Days overdue",
-                "fa": "روز عقب‌افتادگی"
+                "fa": "روزهای تأخیر"
               },
               "hidden": false,
               "hideZero": false,
@@ -16918,7 +16920,7 @@
               "filterable": true,
               "header": {
                 "en": "Days overdue",
-                "fa": "روز عقب‌افتادگی"
+                "fa": "روزهای تأخیر"
               },
               "hidden": false,
               "hideZero": false,
@@ -18192,6 +18194,7 @@
                 "en": "Category",
                 "fa": "نوع محتوا"
               },
+              "labels": "correspondence.letter.category",
               "section": {
                 "en": "Routing & metadata",
                 "fa": "اطلاعات و مسیریابی"
@@ -18320,7 +18323,7 @@
               "key": "responseOverdue",
               "label": {
                 "en": "Response overdue",
-                "fa": "مهلت گذشته"
+                "fa": "پاسخ معوق"
               },
               "section": {
                 "en": "Response & signature",
@@ -20244,7 +20247,8 @@
               "label": {
                 "en": "Confidentiality",
                 "fa": "سطح محرمانگی"
-              }
+              },
+              "labels": "correspondence.letter.confidentiality"
             },
             "number": {
               "key": "number",

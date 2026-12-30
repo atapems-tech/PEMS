@@ -171,7 +171,7 @@ public sealed class StoreRequisitionShippedTests
             Assert.Equal(slug, step["gate"]!.GetValue<string>());
             Assert.Equal("StoreRequisition." + asked[slug], gates[slug]!["permission"]!.GetValue<string>());
             Assert.True(gates[slug]!["where"]!["activeEmployee"]!.GetValue<bool>());
-            Assert.Equal(slug is "approve" or "set-approved" or "issue", step["condition"]?.GetValue<string>() == "user.employee != record['requested-by']");
+            Assert.Equal(slug is "approve" or "set-approved" or "issue", (string?)step["deny"]?[0]?["when"] == "user.employee != null and user.employee == row['requested-by']");
         }
     }
 

@@ -154,7 +154,7 @@ public sealed class FileDefinitionStoreTests : IDisposable
         Assert.True(Directory.Exists(shipped), "the definitions folder was not copied next to the application: " + shipped);
         using var store = new FileDefinitionStore(Kinds(), new DefinitionLimits(), new DefinitionFileOptions { Folder = shipped, Watch = false });
         Assert.True(store.Problems.Count == 0, "invalid shipped definitions: " + string.Join(" || ", store.Problems.Select(p => $"{p.File}{p.Pointer}: {p.Message}")));
-        Assert.Equal(new[] { "dashboard-page", "detail-page", "list-page", "mailbox-page" }, store.All.Where(d => d.Kind == "layout").Select(d => d.Key).Order(StringComparer.Ordinal));
+        Assert.Equal(new[] { "dashboard-page", "detail-page", "list-page", "mailbox-page", "split-page" }, store.All.Where(d => d.Kind == "layout").Select(d => d.Key).Order(StringComparer.Ordinal));
         // SCRUM-437/578 pilot: the department create form, its data source and its action
         Assert.Contains(store.All, d => d.Kind == "form" && d.Key == "departments");   // SCRUM-1225: one form with a create and an edit mode
         Assert.Contains(store.All, d => d.Kind == "data-source" && d.Key == "departments-grid");

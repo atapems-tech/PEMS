@@ -54,7 +54,7 @@
           "status": { "column": "Status", "values": { "open": "Open", "pending-approval": "PendingApproval", "dispositioned": "Dispositioned", "closed": "Closed" } }
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at", "is-active"]
       }
     },
     "fields": [
@@ -84,7 +84,7 @@
           { "slug": "use-as-is", "title": { "fa": "استفاده با همین وضعیت", "en": "Use as is" } },
           { "slug": "rework", "title": { "fa": "دوباره‌کاری", "en": "Rework" } },
           { "slug": "repair", "title": { "fa": "تعمیر", "en": "Repair" } },
-          { "slug": "reject", "title": { "fa": "رد", "en": "Reject" } },
+          { "slug": "reject" },
           { "slug": "concession", "title": { "fa": "ارفاق", "en": "Concession" } }
         ]
       },
@@ -118,7 +118,13 @@
       "derived": "none",
       "gates": {
         "approve-right": { "permission": "Inspection.Approve" },
-        "quality-manager": { "roles": ["QAManager"] },
+        "quality-manager": {
+          "roles": ["SystemAdmin", "QAManager"],
+          "message": {
+            "en": "Only the quality manager may approve or reject the disposition of a critical NCR.",
+            "fa": "فقط مدیر کیفیت می‌تواند تعیین تکلیف NCR بحرانی را تأیید یا رد کند."
+          }
+        },
         "approve": {
           "anyOf": ["approve-right", "quality-manager"],
           "message": {
@@ -329,7 +335,7 @@
         "step": ["disposition", "disposition-critical"],
         "save": {
           "permission": "Inspection.Create",
-          "success": { "fa": "تعیین تکلیف ثبت شد؛ NCR بحرانی در انتظار تایید مدیر QA است.", "en": "Disposition recorded; a critical NCR waits for the QA manager approval." },
+          "success": { "fa": "تعیین تکلیف ثبت شد؛ NCR بحرانی در انتظار تأیید مدیر QA است.", "en": "Disposition recorded; a critical NCR waits for the QA manager approval." },
           "steps": [{ "as": "texts", "handler": "record.update", "required": ["disposition"] }]
         },
         "fields": [
@@ -379,7 +385,7 @@
                 {
                   "href": "/f/qc-ncr-approve?id={{params.id}}",
                   "text": { "en": "Approve or reject the disposition (QA manager)", "fa": "تأیید یا رد تعیین تکلیف (مدیر QA)" },
-                  "showWhen": "'SystemAdmin' in user.roles or 'QAManager' in user.roles"
+                  "showWhen": "record.canApprove == true"
                 },
                 { "href": "/f/qc-ncr-close?id={{params.id}}", "text": { "en": "Close the NCR", "fa": "بستن NCR" }, "showWhen": "record.canClose == true" },
                 { "href": "/p/qc-ncrs", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
@@ -416,7 +422,7 @@
               { "name": "dispositionName", "field": "disposition" },
               { "name": "lineItem", "field": "itp-line", "label": "activity" }
             ],
-            "computed": [{ "name": "canDisposition", "gate": "disposition" }, { "name": "canClose", "gate": "approve" }],
+            "computed": [{ "name": "canDisposition", "gate": "disposition" }, { "name": "canApprove", "gate": "quality-manager" }, { "name": "canClose", "gate": "approve" }],
             "as": { "discipline": "disciplineName", "equipment": "equipmentName", "severity": "severityName", "status": "statusName", "disposition": "dispositionName" }
           }
         }
@@ -493,6 +499,71 @@
             "bucket": "month",
             "months": 12,
             "measures": [{ "name": "total", "fn": "count" }]
+          }
+        }
+      }
+    },
+    "workflows": {
+      "quality.ncr": {
+        "title": { "fa": "گردش‌کار NCR", "en": "NCR workflow" },
+        "description": {
+          "fa": "تعیین تکلیف NCR؛ NCR بحرانی پیش از آن تأیید مستقل مدیر QA می‌خواهد (رد، تعیین تکلیف را پاک می‌کند)، سپس بستن.",
+          "en": "The disposition of an NCR; a critical one first needs the independent approval of the QA manager (a rejection clears the disposition), then closing."
+        },
+        "payload": {
+          "flow": { "slug": "ncr" },
+          "shared": {
+            "disposition": [{ "kind": "set-field", "field": "dispositioned-by", "value": "user.employee" }, { "kind": "set-field", "field": "dispositioned-date", "value": "now()" }]
+          },
+          "statuses": [
+            { "slug": "open", "title": { "fa": "باز", "en": "Open" }, "initial": true },
+            { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید QA", "en": "Pending QA approval" } },
+            { "slug": "dispositioned", "title": { "fa": "تعیین‌تکلیف‌شده", "en": "Dispositioned" } },
+            { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" } }
+          ],
+          "transitions": [
+            {
+              "slug": "disposition",
+              "title": { "fa": "ثبت تعیین تکلیف", "en": "Record the disposition" },
+              "from": ["open", "pending-approval", "dispositioned", "closed"],
+              "to": "dispositioned",
+              "gate": "disposition",
+              "condition": "record.severity != 'critical'",
+              "inbox": false,
+              "effects": { "use": "disposition" }
+            },
+            {
+              "slug": "disposition-critical",
+              "title": { "fa": "ثبت تعیین تکلیف (بحرانی)", "en": "Record the disposition (critical)" },
+              "from": ["open", "pending-approval", "dispositioned", "closed"],
+              "to": "pending-approval",
+              "gate": "disposition",
+              "condition": "record.severity == 'critical'",
+              "inbox": false,
+              "effects": { "use": "disposition" }
+            },
+            { "slug": "approve", "from": ["pending-approval"], "to": "dispositioned", "gate": "quality-manager" },
+            { "slug": "reject", "from": ["pending-approval"], "to": "open", "gate": "quality-manager", "effects": [{ "kind": "set-field", "field": "disposition" }] },
+            {
+              "slug": "close",
+              "from": ["dispositioned"],
+              "to": "closed",
+              "gate": "approve",
+              "inbox": false,
+              "effects": [{ "kind": "set-field", "field": "closed-by", "value": "user.employee" }, { "kind": "set-field", "field": "closed-date", "value": "now()" }]
+            }
+          ],
+          "legacy": {
+            "entity": "NonConformanceReport",
+            "businessObjectType": "NonConformanceReport",
+            "stages": { "QAApproval": "pending-approval" },
+            "cases": [
+              { "value": "PendingApproval", "stage": "QAApproval", "status": "pending-approval" },
+              { "value": "PendingApproval", "stage": null, "status": "pending-approval" },
+              { "value": "Open", "status": "open" },
+              { "value": "Dispositioned", "status": "dispositioned" },
+              { "value": "Closed", "status": "closed" }
+            ]
           }
         }
       }

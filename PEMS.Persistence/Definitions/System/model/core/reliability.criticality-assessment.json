@@ -6,7 +6,7 @@
   "title": { "en": "Criticality assessment", "fa": "ارزیابی بحرانی‌بودن" },
   "description": {
     "en": "The engineering assessment of how critical an equipment is, on the CriticalityAssessments table: three scores from 1 to 5, evidence, a review; the approved one publishes the criticality class of the equipment and replaces the earlier approved one.",
-    "fa": "ارزیابی مهندسی بحرانی‌بودن یک تجهیز روی جدول CriticalityAssessments: سه امتیاز از ۱ تا ۵، شواهد، بازبینی؛ ارزیابی تاییدشده کلاس بحرانیت تجهیز را منتشر می‌کند و جای ارزیابی تاییدشده‌ی پیشین را می‌گیرد."
+    "fa": "ارزیابی مهندسی بحرانی‌بودن یک تجهیز روی جدول CriticalityAssessments: سه امتیاز از ۱ تا ۵، شواهد، بازبینی؛ ارزیابی تأییدشده کلاس بحرانیت تجهیز را منتشر می‌کند و جای ارزیابی تأییدشده‌ی پیشین را می‌گیرد."
   },
   "payload": {
     "model": { "module": "reliability", "slug": "criticality-assessment" },
@@ -57,7 +57,7 @@
           "state": { "column": "Status", "values": { "draft": "DRAFT", "under-review": "UNDER_REVIEW", "approved": "APPROVED", "superseded": "SUPERSEDED" } },
           "superseded-by": "SupersededByAssessmentId"
         },
-        "system": { "use": "reliability.system-columns" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
         "write": true
       }
     },
@@ -68,8 +68,8 @@
       { "slug": "assessment-date", "type": "datetime", "title": { "en": "Assessment date", "fa": "تاریخ ارزیابی" } },
       { "slug": "prepared-by", "maxLength": 200 },
       { "slug": "reviewed-by", "maxLength": 200 },
-      { "slug": "approved-by", "title": { "en": "Approved by", "fa": "تاییدکننده" }, "maxLength": 200 },
-      { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved at", "fa": "تاریخ تایید" } },
+      { "slug": "approved-by", "title": { "en": "Approved by", "fa": "تأییدکننده" }, "maxLength": 200 },
+      { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved at", "fa": "تاریخ تأیید" } },
       { "slug": "superseded-by", "type": "lookup", "title": { "en": "Replaced by", "fa": "جایگزین‌شده با" }, "target": "reliability.criticality-assessment" },
       { "slug": "safety-score", "type": "number", "title": { "en": "Safety score", "fa": "امتیاز ایمنی" }, "choices": [{ "use": "score-choices" }] },
       { "slug": "production-score", "type": "number", "title": { "en": "Production score", "fa": "امتیاز تولید" }, "choices": [{ "use": "score-choices" }] },
@@ -296,14 +296,14 @@
                   "when": "values.state != 'under-review'",
                   "message": {
                     "en": "Only an UNDER_REVIEW assessment can be approved (current status: {status}).",
-                    "fa": "فقط ارزیابی UNDER_REVIEW قابل‌تایید است (وضعیت فعلی: {status})."
+                    "fa": "فقط ارزیابی UNDER_REVIEW قابل‌تأیید است (وضعیت فعلی: {status})."
                   }
                 },
                 {
                   "when": "not isEmpty(values.actor) and lower(text(values.preparer)) == lower(values.actor)",
                   "message": {
                     "en": "Whoever prepared an assessment may not approve it (separation of duties).",
-                    "fa": "سازنده‌ی ارزیابی نمی‌تواند تایید‌کننده‌ی همان ارزیابی باشد (تفکیک وظایف)."
+                    "fa": "سازنده‌ی ارزیابی نمی‌تواند تأیید‌کننده‌ی همان ارزیابی باشد (تفکیک وظایف)."
                   }
                 },
                 {
@@ -727,6 +727,57 @@
             }
           }
         ]
+      }
+    },
+    "workflows": {
+      "reliability.criticality-assessment": {
+        "title": { "en": "Criticality assessment review", "fa": "بازبینی ارزیابی بحرانی‌بودن" },
+        "description": {
+          "en": "The review of a criticality assessment: draft, under review, approved; an approved one is superseded by the next.",
+          "fa": "بازبینی ارزیابی بحرانی‌بودن: پیش‌نویس، در حال بازبینی، تأییدشده؛ ارزیابی تأییدشده با بعدی جایگزین می‌شود."
+        },
+        "payload": {
+          "flow": { "slug": "criticality-assessment" },
+          "statuses": { "use": "reliability.statuses-of-an-analysis" },
+          "transitions": [
+            { "use": "reliability.submitted-for-review" },
+            {
+              "slug": "approve",
+              "title": { "en": "Approve and publish", "fa": "تأیید و انتشار" },
+              "from": ["under-review"],
+              "to": "approved",
+              "gate": "approve",
+              "effects": [
+                { "kind": "set-field", "field": "approved-by", "value": "user.name" },
+                { "kind": "set-field", "field": "approved-at", "value": "now()" },
+                {
+                  "kind": "update-records",
+                  "model": "reliability.criticality-assessment",
+                  "match": { "equipment": "equipment" },
+                  "where": { "state": "approved" },
+                  "exceptSelf": true,
+                  "set": { "superseded-by": "record.id" }
+                },
+                {
+                  "kind": "update-records",
+                  "model": "reliability.criticality-assessment",
+                  "match": { "equipment": "equipment" },
+                  "where": { "state": "approved" },
+                  "exceptSelf": true,
+                  "transition": "supersede"
+                }
+              ]
+            },
+            { "use": "reliability.returned-to-the-draft" },
+            {
+              "slug": "supersede",
+              "title": { "en": "Superseded by a newer assessment", "fa": "جایگزین‌شده با ارزیابی تازه‌تر" },
+              "from": ["approved"],
+              "to": "superseded",
+              "gate": "approve"
+            }
+          ]
+        }
       }
     }
   }

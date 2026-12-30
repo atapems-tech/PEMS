@@ -169,6 +169,20 @@ public sealed class PermissionSetTests
     }
 
     [Fact]
+    public async Task A_rule_with_another_second_right_ends_the_stored_one()
+    {
+        var db = await WithAdminAsync(nameof(A_rule_with_another_second_right_ends_the_stored_one));
+        await ApplyAsync(db, Governed);
+
+        await ApplyAsync(db, Governed.Replace("ToolLoans.Approve", "ToolLoans.Confirm")
+            .Replace("\"second\": \"ToolLoans.Confirm\",", "\"second\": \"ToolLoans.Confirm\", \"insteadOf\": \"ToolLoans.Approve\","));
+
+        var left = Assert.Single(await db.SoDPolicies.Include(p => p.PermissionA).Include(p => p.PermissionB).Where(p => p.IsActive).ToListAsync());
+        Assert.Contains("ToolLoans.Confirm", new[] { left.PermissionA!.Name, left.PermissionB!.Name });
+        Assert.Equal(2, await db.SoDPolicies.CountAsync());
+    }
+
+    [Fact]
     public async Task A_switched_off_policy_is_left_as_it_is_and_an_active_one_is_added_beside_it()
     {
         // the rule of AccessControlSeeder phase 5: only an active policy for the pair, in either order, counts as present

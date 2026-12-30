@@ -17,12 +17,12 @@
       { "slug": "meetings-per-year", "type": "number", "title": { "fa": "جلسات در سال", "en": "Meetings per year" }, "min": 0, "max": 52 },
       { "slug": "document-ref", "maxLength": 100, "title": { "fa": "منشور یا دستورالعمل", "en": "Charter or instruction" } }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "list": {
       "erm-body": {
         "columns": ["code", { "key": "title", "width": 280 }, "chairRole", "meetingsPerYear", "isActive"],
         "buttons": ["open", "edit", "toggle"],
-        "new": { "fa": "جدید: ارکان حاکمیتی", "en": "New: Governance bodies" },
+        "new": { "fa": "جدید: رکن حاکمیتی", "en": "New: Governance body" },
         "rows": {
           "title": { "fa": "فهرست ارکان حاکمیتی", "en": "Governance bodies list" },
           "search": ["code", "title", "chair-role", "title-fa"],
@@ -35,8 +35,8 @@
       "erm-body": {
         "openIn": "dialog",
         "warnOnLeave": true,
-        "create": { "title": { "fa": "جدید: ارکان حاکمیتی", "en": "New: Governance bodies" } },
-        "edit": { "title": { "fa": "ویرایش: ارکان حاکمیتی", "en": "Edit: Governance bodies" }, "actionKey": "erm-body-update" },
+        "create": { "title": { "fa": "جدید: رکن حاکمیتی", "en": "New: Governance body" } },
+        "edit": { "title": { "fa": "ویرایش: رکن حاکمیتی", "en": "Edit: Governance body" }, "actionKey": "erm-body-update" },
         "fields": ["code", "title", "title-fa", "chair-role", "chair-role-fa", "meetings-per-year", "document-ref"]
       }
     },
@@ -61,7 +61,7 @@
             { "id": "body-meeting", "component": "def:erm-body-meeting-grid", "inputs": { "asked": "?f.bodyId={{params.id|url}}" } },
             {
               "id": "body-meeting-new",
-              "blocks": [{ "href": "/f/erm-body-meeting?body={{params.id|url}}", "text": { "fa": "جدید: جلسات ارکان", "en": "New: Body meetings" } }]
+              "blocks": [{ "href": "/f/erm-body-meeting?body={{params.id|url}}", "text": { "fa": "جدید: جلسه‌ی ارکان", "en": "New: Body meeting" } }]
             }
           ]
         }

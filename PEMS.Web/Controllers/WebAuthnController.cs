@@ -5,8 +5,8 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>نقاط پایانی JSON برای مراسم ثبت/تایید WebAuthn. این کنترلر هیچ داده‌ی بیومتریکی نمی‌بیند - فقط Options تولیدشده توسط IWebAuthnService را به
-/// کلاینت می‌دهد و پاسخ رمزنگاری‌شده‌ی مرورگر را برای تایید عبور می‌دهد.</summary>
+/// <summary>نقاط پایانی JSON برای مراسم ثبت/تأیید WebAuthn. این کنترلر هیچ داده‌ی بیومتریکی نمی‌بیند - فقط Options تولیدشده توسط IWebAuthnService را به
+/// کلاینت می‌دهد و پاسخ رمزنگاری‌شده‌ی مرورگر را برای تأیید عبور می‌دهد.</summary>
 [Authorize]
 public class WebAuthnController : Controller
 {

@@ -19,5 +19,4 @@
 @code {
     [Parameter, EditorRequired] public SignaturePadOptions Options { get; set; } = default!;
     private bool HasCurrent => !string.IsNullOrEmpty(Options.CurrentUrl) && Options.CurrentUrl.StartsWith('/') && !Options.CurrentUrl.StartsWith("//");
-    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 }

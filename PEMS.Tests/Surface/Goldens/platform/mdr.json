@@ -655,7 +655,7 @@
             "ignoreSpaces": true,
             "message": {
               "en": "The final status is ISSUED but no revision was found in the Rev columns; check the revision headers.",
-              "fa": "وضعیت نهایی صادرشده است اما هیچ رویژنی از ستون‌های Rev استخراج نشد؛ هدر ستون‌های رویژن را بررسی کنید."
+              "fa": "وضعیت نهایی صادرشده است اما هیچ بازنگری‌ای از ستون‌های Rev استخراج نشد؛ هدر ستون‌های بازنگری را بررسی کنید."
             }
           }
         ]
@@ -1357,6 +1357,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "core.staged-import-batch.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

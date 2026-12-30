@@ -4,6 +4,17 @@
 <section class="@Css" id="@Options.Id" @attributes="Options.Attributes">
     <div class="pems-state-bar__head">
         <div class="pems-state-bar__name">
+            @if (Options.Trail.Count > 0)
+            {
+                <nav class="pems-state-bar__trail" aria-label="@Locale.Text(DefaultTexts.Text("ui.stateBar.trail"))">
+                    <ol class="breadcrumb mb-0 small">
+                        @foreach (var step in Options.Trail)
+                        {
+                            <li class="breadcrumb-item"><a href="@step.Href">@Locale.Text(step.Label)</a></li>
+                        }
+                    </ol>
+                </nav>
+            }
             @if (Options.Title is { } title)
             {
                 <h2 class="pems-state-bar__title">@Locale.Text(title)</h2>
@@ -30,6 +41,10 @@
             @foreach (var link in Options.Links.Where(l => l.Primary))
             {
                 <PemsButton Options="@ButtonOf(link)" />
+            }
+            @if (Options.More.Count > 0)
+            {
+                <PemsMenu Options="@(new MenuOptions { Label = DefaultTexts.Text("ui.stateBar.more"), Icon = "bi-three-dots", Items = Options.More })" />
             }
         </div>
     </div>
@@ -83,6 +98,9 @@
 
     private static RenderFragment BadgeOf(StateMark mark) => @<PemsBadge Options="@(new BadgeOptions { Label = mark.Label, Tone = mark.Tone })" />;
 
-    private static ButtonOptions ButtonOf(StateLink link)
-        => new() { Label = link.Label, Href = link.Url, Icon = link.Icon, Tone = link.Primary ? Tone.Primary : Tone.Neutral, Outline = !link.Primary };
+    private ButtonOptions ButtonOf(StateLink link)
+    {
+        var filled = link.Primary && !Options.Settled;
+        return new() { Label = link.Label, Href = link.Url, Icon = link.Icon, Tone = filled ? Tone.Primary : Tone.Neutral, Outline = !filled };
+    }
 }

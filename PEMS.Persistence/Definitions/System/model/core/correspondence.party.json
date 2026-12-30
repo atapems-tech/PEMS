@@ -11,12 +11,7 @@
   "payload": {
     "model": { "module": "correspondence", "slug": "party", "titleField": "name" },
     "storage": {
-      "adopt": {
-        "entity": "CorrespondentParty",
-        "table": { "name": "CorrespondentParties", "key": "CorrespondentPartyId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      },
+      "adopt": { "entity": "CorrespondentParty", "table": { "name": "CorrespondentParties", "key": "CorrespondentPartyId" }, "system": ["created-at", "is-active"], "write": true },
       "follows": { "field": "vendor", "values": { "name": "{name}", "code": "{vendor-code}", "party-type": "Vendor" } }
     },
     "fields": [
@@ -35,7 +30,7 @@
         ]
       },
       { "slug": "vendor", "type": "lookup", "target": "supply.vendor", "targetLabel": "name" },
-      { "slug": "is-provisional", "type": "bool", "title": { "fa": "موقت", "en": "Provisional" } }
+      { "slug": "is-provisional", "type": "bool", "title": { "fa": "موقت", "en": "Provisional" }, "default": false }
     ],
     "access": {
       "everyone": ["read", "create"],

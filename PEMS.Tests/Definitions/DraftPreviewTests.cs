@@ -8,11 +8,12 @@ using PEMS.UI.Manifest;
 using PEMS.UI.Rendering;
 using PEMS.Web.Controllers;
 using PEMS.Web.Definitions;
+using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>SCRUM-1269: drafts are shown as they will look, derived by the engines of run time from the drafts over the published definitions, with sample rows and without reading a table.</summary>
-public sealed class DraftPreviewTests : IDisposable
+public sealed class DraftPreviewTests
 {
     private const string Model = """
         { "model": { "module": "preview-shop", "slug": "order", "titleField": "code" }, "fields": [
@@ -29,7 +30,7 @@ public sealed class DraftPreviewTests : IDisposable
         """;
 
     private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en"), Persian = CultureInfo.GetCultureInfo("fa");
-    private readonly FileDefinitionStore _files;
+    private static FileDefinitionStore Files => ShippedFiles.Store;
     private readonly IPemsComponentRenderer _renderer;
     private readonly ComponentManifestCatalog _catalog;
 
@@ -37,14 +38,10 @@ public sealed class DraftPreviewTests : IDisposable
     {
         var ui = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
         (_renderer, _catalog) = (ui.GetRequiredService<IPemsComponentRenderer>(), ui.GetRequiredService<ComponentManifestCatalog>());
-        var kinds = ShippedKinds.Build(ui.GetRequiredService<IPemsComponentRegistry>(), _catalog);
-        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, "definitions-system"), Watch = false });
     }
 
-    public void Dispose() => _files.Dispose();
-
     private DraftPreview Preview(params (string Kind, string Payload)[] drafts)
-        => new(_files, new DraftedDefinitions(drafts.Select(d => new DraftedRow(d.Kind, "preview-shop.order", "core", 1, null, null, d.Payload))), _renderer, _catalog, ["record"], ["record-options"]);
+        => new(Files, new DraftedDefinitions(drafts.Select(d => new DraftedRow(d.Kind, "preview-shop.order", "core", 1, null, null, d.Payload))), _renderer, _catalog, ["record"], ["record-options"]);
 
     private static async Task<string> HtmlAsync(DraftPreview preview, string kind, string key, CultureInfo culture)
     {

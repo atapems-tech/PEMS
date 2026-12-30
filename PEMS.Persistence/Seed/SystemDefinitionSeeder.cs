@@ -35,6 +35,8 @@ public static class SystemDefinitionSeeder
         foreach (var problem in result.Problems) log?.LogError("System definition not shipped: {Problem}", problem);
         // A customized definition is upgraded part by part; the parts the customer changed stay theirs
         foreach (var member in result.KeptMembers ?? []) log?.LogWarning("Customized member kept, the rest of its definition upgraded: {Member}.", member);
+        foreach (var one in result.Behind ?? [])
+            log?.LogWarning("Customized definition without the product's changes, they do not fit: {Definition} Correct it in the editor; every start tries again.", one);
         if (!result.Ok) throw new InvalidOperationException("System definitions could not be shipped: " + string.Join("; ", result.Problems.Take(10)));
         // What an administrator changed in a part moves along when this version holds it in another definition; before the old rows are archived
         var moved = await shipper.CarryMovedAsync(package, "system", ct);

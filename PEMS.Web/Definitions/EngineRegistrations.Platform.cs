@@ -47,6 +47,7 @@ public static partial class EngineRegistrations
         services.AddScoped<IDefinitionKeyedCheck, EntityFlowCheck>();
         services.AddScoped<IDefinitionKeyedCheck, FixedModelCheck>();
         services.AddScoped<IDefinitionKeyedCheck, OwnColumnCheck>();
+        services.AddScoped<IDefinitionKeyedCheck, OpenWriteCheck>();
         services.AddScoped<IDefinitionKeyedCheck, BorrowedPartsCheck>();
         services.AddScoped<IDefinitionKeyedCheck, ModulePieceCheck>();
         services.AddScoped<IFieldTypeChanges, FieldTypeChanges>();
@@ -60,6 +61,7 @@ public static partial class EngineRegistrations
         services.AddScoped<IDefinitionHydrator, FormFieldsHydrator>();
         services.AddScoped<IDefinitionHydrator, ChoicesHydrator>();   // the choices a page or form names
         services.AddScoped<IDefinitionHydrator, FormDefaultsHydrator>();   // a start value from a setting
+        services.AddScoped<IDefinitionHydrator, NumberedFieldsHydrator>();   // the next number of a scheme
         services.AddScoped<DraftPreviews>();   // drafts as they will look, with sample rows
         services.AddScoped<HiddenFields>();   // a page and an export leave out what the user may not read
         services.AddScoped<IDefinitionHydrator, HiddenFieldsHydrator>();

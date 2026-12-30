@@ -119,7 +119,7 @@ public sealed class PermissionSetPart : IDefinitionPart
         /// <summary>Separation of duties over the set's own permissions.</summary>
         public void SeparationOfDuties()
         {
-            foreach (var (pair, at) in Each("separationOfDuties", "separation of duties", "first, second, description",
+            foreach (var (pair, at) in Each("separationOfDuties", "separation of duties", "first, second, insteadOf, description",
                 CatalogInputs.Of("permission-set.separation")))
             {
                 var (first, second) = (Str(pair["first"]), Str(pair["second"]));

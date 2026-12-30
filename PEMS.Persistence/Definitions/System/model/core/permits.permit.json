@@ -102,7 +102,7 @@
             },
             {
               "when": "values.chain != 'Running'",
-              "message": { "fa": "زنجیره‌ی تایید فعالی برای این مجوز کار یافت نشد.", "en": "No running approval chain was found for this permit." }
+              "message": { "fa": "زنجیره‌ی تأیید فعالی برای این مجوز کار یافت نشد.", "en": "No running approval chain was found for this permit." }
             }
           ],
           "values": { "state": "step:permit.state", "status": "step:permit.state.stored", "chain": "step:chain.status" }
@@ -148,7 +148,7 @@
           }
         },
         "write": true,
-        "system": { "use": "permits.system-columns" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -165,10 +165,10 @@
           { "slug": "working-at-height", "value": "Working at Height", "title": { "fa": "کار در ارتفاع", "en": "Working at height" } },
           { "slug": "radiography", "value": "Radiography", "title": { "fa": "رادیوگرافی", "en": "Radiography" } },
           { "slug": "line-breaking", "value": "Line Breaking", "title": { "fa": "باز کردن خط", "en": "Line breaking" } },
-          { "slug": "other", "value": "Other", "title": { "fa": "سایر", "en": "Other" } }
+          { "slug": "other", "value": "Other" }
         ]
       },
-      { "slug": "title", "required": true },
+      { "slug": "title", "maxLength": 300, "required": true },
       { "slug": "description", "multiline": true },
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       { "slug": "functional-location", "type": "lookup", "title": { "fa": "محل عملیاتی", "en": "Functional location" }, "target": "assets.functional-location" },
@@ -188,9 +188,9 @@
         "slug": "priority",
         "default": "Medium",
         "choices": [
-          { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
-          { "slug": "medium", "value": "Medium", "title": { "fa": "متوسط", "en": "Medium" } },
-          { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
+          { "slug": "low", "value": "Low" },
+          { "slug": "medium", "value": "Medium" },
+          { "slug": "high", "value": "High" },
           { "slug": "urgent", "value": "Urgent", "title": { "fa": "فوری", "en": "Urgent" } }
         ]
       },
@@ -253,12 +253,7 @@
               }
             },
             { "as": "requirement", "model": "permits.execution-requirement", "where": { "permit-type": "param:record.permit-type", "is-active": true } },
-            {
-              "as": "points",
-              "model": "permits.isolation-point",
-              "count": true,
-              "where": { "permit": "param:id", "is-active": true, "state": { "ne": "cancelled" } }
-            },
+            { "as": "points", "model": "permits.isolation-point", "count": true, "where": { "permit": "param:id", "is-active": true, "state": { "ne": "cancelled" } } },
             {
               "as": "unverified",
               "model": "permits.isolation-point",
@@ -427,7 +422,7 @@
             "tones": { "Critical": "danger", "High": "warning", "Medium": "info", "Low": "neutral" }
           },
           { "key": "equipment", "width": 120 },
-          { "key": "workOrder", "header": { "en": "Work order", "fa": "دستور کار" }, "width": 115 },
+          { "key": "workOrder", "width": 115 },
           { "key": "issuer", "width": 130 },
           { "key": "receiver", "width": 130 },
           { "key": "validFrom", "header": { "en": "From", "fa": "از" }, "width": 105, "type": "date" },
@@ -543,7 +538,7 @@
                 { "when": "isEmpty(values.title)", "message": { "fa": "عنوان مجوز کار الزامی است.", "en": "The title of the permit is required." } },
                 {
                   "when": "not (coalesce(values.type, '') in choices['permits.permit.permit-type'])",
-                  "message": { "fa": "نوع مجوز کار نامعتبره.", "en": "The permit type is not valid." }
+                  "message": { "fa": "نوع مجوز کار نامعتبر است.", "en": "The permit type is not valid." }
                 }
               ],
               "compute": { "title": "trim(values.title)" },
@@ -555,7 +550,7 @@
               "model": "organization.employee",
               "match": { "id": "employee" },
               "where": { "is-active": true },
-              "missing": { "fa": "کارمند درخواست‌دهنده نامعتبره.", "en": "The requesting employee is not valid." },
+              "missing": { "fa": "کارمند درخواست‌دهنده نامعتبر است.", "en": "The requesting employee is not valid." },
               "permission": "Permit.Create",
               "values": { "employee": "context:employeeId" }
             },
@@ -577,12 +572,13 @@
               "values": { "title": "step:input.title", "receiverId": "field:permitReceiverEmployeeId" },
               "map": ["title", "receiverId"],
               "writes": ["permit-type", "priority", "description", "equipment", "functional-location", "work-order", "valid-from", "valid-to"]
-            }
+            },
+            { "handler": "access.record", "resource": "Permit", "action": "Create", "reason": "Created the permit", "values": { "resourceId": "step:made.id" } }
           ]
         },
         "reads": {
           "permit-work-orders": {
-            "title": { "en": "Work orders", "fa": "دستورکارها" },
+            "title": { "en": "Work orders", "fa": "دستور کارها" },
             "permission": "Permit.Create",
             "kind": "provider",
             "provider": "record-options",
@@ -624,7 +620,7 @@
         },
         "fields": [
           { "field": "permit-type" },
-          { "field": "title", "maxLength": 300 },
+          { "field": "title" },
           { "field": "priority", "required": true },
           { "field": "description", "kind": "text", "maxLength": 4000, "span": null },
           { "field": "equipment", "optionsFrom": "equipment-options", "searched": true },
@@ -636,14 +632,14 @@
             "kind": "text",
             "placeholder": { "en": "YYYY-MM-DD HH:mm", "fa": "YYYY-MM-DD HH:mm" },
             "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
-            "messages": { "pattern": { "en": "Type the date and the time as YYYY-MM-DD HH:mm.", "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید." } }
+            "messages": { "use": "core.date-and-time" }
           },
           {
             "field": "valid-to",
             "kind": "text",
             "placeholder": { "en": "YYYY-MM-DD HH:mm", "fa": "YYYY-MM-DD HH:mm" },
             "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
-            "messages": { "pattern": { "en": "Type the date and the time as YYYY-MM-DD HH:mm.", "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید." } }
+            "messages": { "use": "core.date-and-time" }
           }
         ]
       },
@@ -772,7 +768,7 @@
               "as": "decision",
               "handler": "values.compute",
               "texts": { "rejected": { "fa": "رد شد", "en": "Rejected" } },
-              "refuse": [{ "when": "not (values.decision in ['Approve', 'Reject'])", "message": { "fa": "تصمیم نامعتبره.", "en": "The decision is not valid." } }],
+              "refuse": [{ "when": "not (values.decision in ['Approve', 'Reject'])", "message": { "fa": "تصمیم نامعتبر است.", "en": "The decision is not valid." } }],
               "compute": {
                 "case": "lower(values.decision)",
                 "comment": "if(values.decision == 'Reject' and isEmpty(values.comment), values.rejected, coalesce(values.comment, ''))"
@@ -855,7 +851,12 @@
         },
         "parts": {
           "header": [
-            { "id": "back", "component": "button", "settings": { "tone": "neutral" }, "inputs": { "label": { "en": "Back to list", "fa": "بازگشت به فهرست" }, "icon": "bi-arrow-left", "href": "/p/permits" } },
+            {
+              "id": "back",
+              "component": "button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "label": { "en": "Back to list", "fa": "بازگشت به فهرست" }, "icon": "bi-arrow-left", "href": "/p/permits" }
+            },
             {
               "id": "add-isolation",
               "component": "button",
@@ -969,7 +970,14 @@
             },
             {
               "id": "gate-checks",
-              "tab": { "key": "gates", "label": { "en": "Gate checks", "fa": "کنترل‌های دروازه" }, "icon": "bi-shield-check", "variant": "minimal", "default": true, "showCount": true },
+              "tab": {
+                "key": "gates",
+                "label": { "en": "Gate checks", "fa": "کنترل‌های دروازه" },
+                "icon": "bi-shield-check",
+                "variant": "minimal",
+                "default": true,
+                "showCount": true
+              },
               "component": "def:permit-gate-checks",
               "inputs": { "asked": "?f.id=eq:{{params.id|url}}" }
             },
@@ -1326,10 +1334,7 @@
                 "refuse": [
                   {
                     "when": "values.state in ['issued', 'suspended']",
-                    "message": {
-                      "fa": "گذار به فعال باید از طریق دروازه‌ی اجرا (شروع کار) انجام شود.",
-                      "en": "The step to Active is taken by the execution gate (Start Work)."
-                    }
+                    "message": { "fa": "گذار به فعال باید از طریق دروازه‌ی اجرا (شروع کار) انجام شود.", "en": "The step to Active is taken by the execution gate (Start Work)." }
                   },
                   {
                     "when": "not (values.state in ['draft', 'approved'])",
@@ -1343,13 +1348,21 @@
                 "handler": "workflow.transition",
                 "when": "steps.permit.state == 'draft'",
                 "values": { "transition": "literal:submit", "reason": "field:reason" }
+              },
+              {
+                "handler": "access.check",
+                "resource": "Permit",
+                "action": "Issue",
+                "mode": "sod",
+                "when": "steps.permit.state == 'approved'",
+                "values": { "resourceId": "step:permit.id" }
               }
             ],
             "step": { "take": "issue", "as": "issue", "when": "steps.permit.state == 'approved'", "values": { "reason": "field:reason" } }
           },
           "permit-submit-for-approval": {
-            "title": { "en": "Submit permit for approval", "fa": "ارسال مجوز برای تایید" },
-            "success": { "en": "The approval chain was started.", "fa": "زنجیره‌ی تایید شروع شد." },
+            "title": { "en": "Submit permit for approval", "fa": "ارسال مجوز برای تأیید" },
+            "success": { "en": "The approval chain was started.", "fa": "زنجیره‌ی تأیید شروع شد." },
             "redirect": "/p/permit-details?id={id}",
             "permission": "Permit.Submit",
             "steps": [
@@ -1368,7 +1381,7 @@
                   {
                     "when": "values.state != 'submitted'",
                     "message": {
-                      "fa": "فقط از وضعیت «ارسال‌شده» می‌توان زنجیره‌ی تایید را شروع کرد (وضعیت فعلی: «{status}»).",
+                      "fa": "فقط از وضعیت «ارسال‌شده» می‌توان زنجیره‌ی تأیید را شروع کرد (وضعیت فعلی: «{status}»).",
                       "en": "The approval chain starts only from \"Submitted\" (now: \"{status}\")."
                     }
                   }
@@ -1539,10 +1552,7 @@
             "failed": [
               {
                 "when": "user.employee == null",
-                "text": {
-                  "fa": "کارمند مرتبط با این کاربر پیدا نشد - ارزیابی صلاحیت ممکن نیست.",
-                  "en": "No employee belongs to this user, so the competency cannot be judged."
-                }
+                "text": { "fa": "کارمند مرتبط با این کاربر پیدا نشد - ارزیابی صلاحیت ممکن نیست.", "en": "No employee belongs to this user, so the competency cannot be judged." }
               },
               {
                 "when": "facts.requirement['certification'] != null",
@@ -1580,6 +1590,250 @@
           },
           { "select": ["id", "permitId", "otherPermit", "otherPermitId", "basis", "basisText", "severity", "severityText", "status", "statusText", "raisedBy", "notes"] }
         ]
+      }
+    },
+    "workflows": {
+      "permits.permit-approval": {
+        "title": { "fa": "تأیید مجوز کار", "en": "Permit to work approval" },
+        "payload": {
+          "flow": { "slug": "permit-approval" },
+          "statuses": [
+            { "slug": "hse-review", "title": { "fa": "بازبینی HSE", "en": "HSE review" }, "initial": true },
+            { "slug": "maintenance-approval", "title": { "fa": "تأیید نگهداری", "en": "Maintenance approval" } },
+            { "slug": "operations-approval", "title": { "fa": "تأیید عملیات", "en": "Operations approval" } },
+            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
+            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+          ],
+          "transitions": [
+            {
+              "slug": "approve-hse-review",
+              "title": { "fa": "تأیید", "en": "Approve" },
+              "from": ["hse-review"],
+              "to": "maintenance-approval",
+              "action": "Approve",
+              "roles": ["SystemAdmin", "QAManager"]
+            },
+            {
+              "slug": "reject-hse-review",
+              "title": { "fa": "رد", "en": "Reject" },
+              "from": ["hse-review"],
+              "to": "rejected",
+              "action": "Reject",
+              "roles": ["SystemAdmin", "QAManager"]
+            },
+            {
+              "slug": "approve-maintenance-approval",
+              "title": { "fa": "تأیید", "en": "Approve" },
+              "from": ["maintenance-approval"],
+              "to": "operations-approval",
+              "action": "Approve",
+              "roles": ["SystemAdmin", "MaintenanceEngineer"]
+            },
+            {
+              "slug": "reject-maintenance-approval",
+              "title": { "fa": "رد", "en": "Reject" },
+              "from": ["maintenance-approval"],
+              "to": "rejected",
+              "action": "Reject",
+              "roles": ["SystemAdmin", "MaintenanceEngineer"]
+            },
+            {
+              "slug": "approve-operations-approval",
+              "title": { "fa": "تأیید", "en": "Approve" },
+              "from": ["operations-approval"],
+              "to": "completed",
+              "action": "Approve",
+              "roles": ["SystemAdmin", "EngineeringManager"]
+            },
+            {
+              "slug": "reject-operations-approval",
+              "title": { "fa": "رد", "en": "Reject" },
+              "from": ["operations-approval"],
+              "to": "rejected",
+              "action": "Reject",
+              "roles": ["SystemAdmin", "EngineeringManager"]
+            }
+          ],
+          "legacy": {
+            "workflow": "permits-permit-approval",
+            "module": "Permit",
+            "context": "PermitApproval",
+            "objectTypes": ["Permit"],
+            "stages": ["hse-review", "maintenance-approval", "operations-approval"],
+            "completed": "completed",
+            "rejected": "rejected",
+            "returned": "hse-review",
+            "cancelled": "rejected"
+          }
+        }
+      },
+      "permits.permit": {
+        "title": { "fa": "چرخه‌ی مجوز کار", "en": "Permit lifecycle" },
+        "description": {
+          "fa": "پیش‌نویس، ارسال، بررسی، تأیید، صدور، شروع کار، تعلیق و بستن؛ لغو پیش از بررسی و ابطال پس از تأیید. هر گام یک ردیف تاریخچه می‌نویسد. شروع کار فقط از راه کنترل شروع کار یا عبور اضطراری است.",
+          "en": "Draft, submitted, under review, approved, issued, active, suspended, closed; cancelled before the review, revoked after the approval. Every step writes a history row. The work starts only through the execution gate or an emergency override."
+        },
+        "payload": {
+          "flow": { "slug": "permit" },
+          "shared": {
+            "in-the-history": { "kind": "create-record", "model": "permits.permit-history", "field": "permit", "values": { "use": "permits.the-change" } },
+            "gate-decision": {
+              "kind": "create-record",
+              "model": "permits.gate-decision",
+              "field": "permit",
+              "values": {
+                "actor": "user.employee",
+                "from-status": "step.fromValue",
+                "to-status": "step.toValue",
+                "result": "'Eligible'",
+                "is-override": "false",
+                "decision-date": "now()"
+              }
+            }
+          },
+          "statuses": [
+            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
+            { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
+            { "slug": "under-review", "title": { "fa": "در حال بررسی", "en": "Under review" } },
+            { "slug": "approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
+            { "slug": "issued", "title": { "fa": "صادرشده", "en": "Issued" } },
+            { "slug": "active", "title": { "fa": "فعال", "en": "Active" } },
+            { "slug": "suspended", "title": { "fa": "معلق", "en": "Suspended" } },
+            { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" }, "final": true },
+            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true },
+            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true },
+            { "slug": "revoked", "title": { "fa": "ابطال‌شده", "en": "Revoked" }, "final": true }
+          ],
+          "transitions": [
+            {
+              "slug": "submit",
+              "title": { "fa": "ارسال", "en": "Submit" },
+              "from": ["draft"],
+              "to": "submitted",
+              "gate": "submit",
+              "inbox": false,
+              "effects": [{ "use": "in-the-history" }]
+            },
+            {
+              "slug": "send-for-approval",
+              "title": { "fa": "شروع زنجیره‌ی تأیید", "en": "Start the approval chain" },
+              "from": ["submitted"],
+              "to": "under-review",
+              "gate": "submit",
+              "inbox": false,
+              "effects": [{ "use": "in-the-history", "values": { "reason": "null" } }]
+            },
+            {
+              "slug": "approve",
+              "from": ["under-review"],
+              "to": "approved",
+              "inbox": false,
+              "effects": [
+                {
+                  "use": "in-the-history",
+                  "texts": { "done": { "fa": "زنجیره‌ی تأیید کامل شد.", "en": "The approval chain is complete." } },
+                  "values": { "reason": "step.texts.done" }
+                }
+              ]
+            },
+            {
+              "slug": "reject",
+              "from": ["under-review"],
+              "to": "rejected",
+              "inbox": false,
+              "effects": [{ "use": "in-the-history", "values": { "reason": "posted.comment" } }]
+            },
+            {
+              "slug": "rework",
+              "title": { "fa": "بازگشت برای اصلاح", "en": "Return for rework" },
+              "from": ["under-review"],
+              "to": "draft",
+              "gate": "rework",
+              "inbox": false,
+              "effects": [
+                {
+                  "use": "in-the-history",
+                  "texts": { "back": { "fa": "بازگشت برای اصلاح", "en": "Returned for rework" } },
+                  "values": { "reason": "step.texts.back + if(isEmpty(posted.comment), '.', ': ' + posted.comment)" }
+                }
+              ]
+            },
+            {
+              "slug": "issue",
+              "from": ["approved"],
+              "to": "issued",
+              "gate": "issue",
+              "inbox": false,
+              "effects": [{ "kind": "set-field", "field": "issuer", "value": "user.employee" }, { "use": "in-the-history" }]
+            },
+            {
+              "slug": "start-work",
+              "title": { "fa": "شروع کار", "en": "Start work" },
+              "from": ["issued", "suspended"],
+              "to": "active",
+              "gate": "start-work",
+              "inbox": false,
+              "effects": [
+                {
+                  "use": "in-the-history",
+                  "texts": { "gate": { "fa": "دروازه‌ی اجرا: مجاز - شروع کار", "en": "Execution Gate: ELIGIBLE - Start Work" } },
+                  "values": { "reason": "step.texts.gate" }
+                },
+                { "use": "gate-decision" }
+              ]
+            },
+            {
+              "slug": "emergency-override",
+              "title": { "fa": "عبور اضطراری", "en": "Emergency override" },
+              "from": ["issued", "suspended"],
+              "to": "active",
+              "gate": "emergency-override",
+              "inbox": false,
+              "effects": [
+                {
+                  "use": "in-the-history",
+                  "texts": { "override": { "fa": "عبور اضطراری", "en": "Emergency Override" } },
+                  "values": { "reason": "step.texts.override + ': ' + posted.reason" }
+                },
+                { "use": "gate-decision", "values": { "is-override": "true", "override-reason": "posted.reason", "reasons": "posted.reasons" } }
+              ]
+            },
+            {
+              "slug": "suspend",
+              "title": { "fa": "تعلیق", "en": "Suspend" },
+              "from": ["active"],
+              "to": "suspended",
+              "gate": "suspend",
+              "inbox": false,
+              "effects": [{ "use": "in-the-history" }]
+            },
+            {
+              "slug": "close",
+              "from": ["active"],
+              "to": "closed",
+              "gate": "close",
+              "inbox": false,
+              "effects": [{ "kind": "set-field", "field": "closed-date", "value": "now()" }, { "use": "in-the-history" }]
+            },
+            {
+              "slug": "cancel",
+              "from": ["draft", "submitted"],
+              "to": "cancelled",
+              "gate": "cancel",
+              "inbox": false,
+              "effects": [{ "kind": "set-field", "field": "cancellation-reason", "value": "posted.reason", "when": "!isEmpty(posted.reason)" }, { "use": "in-the-history" }]
+            },
+            {
+              "slug": "revoke",
+              "title": { "fa": "ابطال", "en": "Revoke" },
+              "from": ["approved", "issued", "active"],
+              "to": "revoked",
+              "gate": "revoke",
+              "inbox": false,
+              "effects": [{ "kind": "set-field", "field": "revocation-reason", "value": "posted.reason", "when": "!isEmpty(posted.reason)" }, { "use": "in-the-history" }]
+            }
+          ]
+        }
       }
     }
   }

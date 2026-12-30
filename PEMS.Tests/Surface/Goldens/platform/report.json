@@ -2430,7 +2430,7 @@
       },
       "title": {
         "en": "CMMS / work order report",
-        "fa": "گزارش CMMS و دستورکار"
+        "fa": "گزارش CMMS و دستور کار"
       }
     },
     "/p/report-correspondence": {
@@ -3582,6 +3582,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "tenderStatus",
+              "labels": "supply.tender.tender-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

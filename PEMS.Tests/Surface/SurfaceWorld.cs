@@ -175,8 +175,9 @@ internal sealed class SurfaceWorld : IDisposable
     public PEMS.Web.Navigation.MenuVisibility MenuVisibility
         => new(Pipeline(), _scope.GetRequiredService<DataSourceExecutor>(), Store, Access, new NavigationVisibilityOverrideService(Db), Db, _scope);
 
-    public PageRenderer Renderer(bool open = false)
-        => new(_ui.GetRequiredService<IPemsComponentRenderer>(), _ui.GetRequiredService<ComponentManifestCatalog>(), Store, data: null, access: open ? Open : Access);
+    public PageRenderer Renderer(bool open = false, bool choices = false)
+        => new(_ui.GetRequiredService<IPemsComponentRenderer>(), _ui.GetRequiredService<ComponentManifestCatalog>(), Store, data: null, access: open ? Open : Access,
+            choices: choices ? new ParameterSettings(_scope) : null);
 
     /// <summary>The action executor with the product's access and every registered handler (their gates answer in <see cref="ActionExecutor.AccessAsync"/>, which runs nothing).</summary>
     public ActionExecutor Actions() => new(Store, Access, Handlers.Values);
@@ -210,6 +211,16 @@ internal sealed class SurfaceWorld : IDisposable
         return new Restore(() => Trace.Value = previous);
     }
 
+    /// <summary>The roles of a traced run: it notices when they are read past the product's access (compared with the roles a definition or a handler names).</summary>
+    internal sealed class AskedRoles(IReadOnlyCollection<string> names) : IReadOnlyCollection<string>
+    {
+        public IReadOnlyCollection<string> Names => names;
+        public bool Read { get; private set; }
+        public int Count { get { Read = true; return names.Count; } }
+        public IEnumerator<string> GetEnumerator() { Read = true; return names.GetEnumerator(); }
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+    }
+
     /// <summary>Whether these roles get the same answers to the questions noted.</summary>
     public async Task<bool> SameAnswersAsync(IReadOnlyList<Asked> asked, IReadOnlyCollection<string> roles)
     {
@@ -237,10 +248,13 @@ internal sealed class SurfaceWorld : IDisposable
             return answer;
         }
 
+        private static IReadOnlyCollection<string> Plain(IReadOnlyCollection<string> roles) => roles is AskedRoles asked ? asked.Names : roles;
+
         private static string Roles(IReadOnlyCollection<string> roles) => string.Join('\u0001', roles.Order(StringComparer.Ordinal));
 
         public async Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
         {
+            roles = Plain(roles);
             var key = "p\u0002" + permission + "\u0002" + Roles(roles);
             if (!_answers.TryGetValue(key, out var answer)) _answers[key] = answer = await inner.CanOpenAsync(permission, roles, ct);
             return Note(null, null, permission, answer);
@@ -248,6 +262,7 @@ internal sealed class SurfaceWorld : IDisposable
 
         public async Task<bool> CanOpenAsync(string kind, string key, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
         {
+            roles = Plain(roles);
             var k = "d\u0002" + kind + "\u0002" + key + "\u0002" + permission + "\u0002" + Roles(roles);
             if (!_answers.TryGetValue(k, out var answer)) _answers[k] = answer = await inner.CanOpenAsync(kind, key, permission, roles, ct);
             return Note(kind, key, permission, answer);

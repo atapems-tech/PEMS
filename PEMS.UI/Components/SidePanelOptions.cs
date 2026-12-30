@@ -17,6 +17,8 @@ public sealed record SidePanelOptions : FrameOptions
     public IReadOnlyList<string> Forms { get; init; } = [];
     /// <summary>The ids of the parts of the page a save changes.</summary>
     public IReadOnlyList<string> Refresh { get; init; } = [];
+    /// <summary>A save that would lead to another page stays here instead and reads the parts again.</summary>
+    public bool Stay { get; init; }
     public SidePanelTexts Texts { get; init; } = new();
     public string? Css { get; init; }
 }

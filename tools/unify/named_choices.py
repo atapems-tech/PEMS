@@ -95,8 +95,7 @@ def main(args: list[str]) -> int:
             count += 1
             print(path)
             if "--write" in args:
-                at = cv.ROOT / cv.DEFS / path
-                at.write_text(rd.as_before(at.read_text(encoding="utf-8-sig"), {**doc, "payload": payload}), encoding="utf-8", newline="\n")
+                rd.write({**doc, "payload": payload})
     print(f"{count} containers {'written' if '--write' in args else 'repeat the choices of a field'}")
     return 0
 

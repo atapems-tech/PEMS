@@ -15,13 +15,13 @@
         "table": { "name": "DocumentTagLinks", "key": "DocumentTagLinkId" },
         "columns": { "document": "DocumentId", "tag": "EquipmentTagId", "ai-proposed": "IsAIProposed" },
         "write": true,
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at"]
       }
     },
     "fields": [
       { "slug": "document", "type": "number" },
       { "slug": "tag", "type": "lookup", "target": "assets.equipment-tag" },
-      { "slug": "ai-proposed", "type": "bool", "title": { "en": "Found by AI", "fa": "یافته‌ی هوش مصنوعی" } },
+      { "slug": "ai-proposed", "type": "bool", "title": { "en": "Found by AI", "fa": "یافته‌ی هوش مصنوعی" }, "default": false },
       { "slug": "review-status", "title": { "en": "Review status", "fa": "وضعیت بازبینی" }, "maxLength": 30, "choices": [{ "use": "ai.review-states" }] },
       { "slug": "confidence", "type": "decimal" }
     ],

@@ -32,12 +32,12 @@
       { "slug": "action-state", "type": "choice", "list": "erm.action-state", "title": { "fa": "وضعیت", "en": "State" }, "default": "PLANNED" },
       { "slug": "evidence", "type": "file", "title": { "fa": "مستند", "en": "Evidence" } }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "list": {
       "erm-action": {
         "columns": ["code", "entryCode", { "key": "description", "width": 280 }, "doer", "dueOn", "progress", "actionState"],
         "buttons": ["edit", "toggle"],
-        "new": { "fa": "جدید: اقدام‌های تیمار", "en": "New: Treatment actions" },
+        "new": { "fa": "جدید: اقدام تیمار", "en": "New: Treatment action" },
         "rows": {
           "title": { "fa": "فهرست اقدام‌های تیمار", "en": "Treatment actions list" },
           "fields": ["code", "entryId", "description", "descriptionFa", "unitId", "doer", "followUpOwner", "startOn", "dueOn", "progress", "actionState", "isActive"],
@@ -72,10 +72,10 @@
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
-          "title": { "fa": "جدید: اقدام‌های تیمار", "en": "New: Treatment actions" },
-          "save": { "title": { "fa": "ثبت: اقدام‌های تیمار", "en": "Create: Treatment actions" }, "success": { "fa": "ذخیره شد.", "en": "Saved." }, "redirect": "/p/erm-action" }
+          "title": { "fa": "جدید: اقدام تیمار", "en": "New: Treatment action" },
+          "save": { "title": { "fa": "ثبت: اقدام تیمار", "en": "Create: Treatment action" }, "success": { "fa": "ذخیره شد.", "en": "Saved." }, "redirect": "/p/erm-action" }
         },
-        "edit": { "title": { "fa": "ویرایش: اقدام‌های تیمار", "en": "Edit: Treatment actions" }, "actionKey": "erm-action-update", "fields": { "evidence": null } },
+        "edit": { "title": { "fa": "ویرایش: اقدام تیمار", "en": "Edit: Treatment action" }, "actionKey": "erm-action-update", "fields": { "evidence": null } },
         "fields": [
           "code",
           "entry",
@@ -97,7 +97,7 @@
         "name": "overdue",
         "when": "values['due-on'] != null and diffDays(today(), values['due-on']) > 0 and values['action-state'] != 'DONE' and values['action-state'] != 'CANCELLED'",
         "to": ["doer", "follow-up-owner"],
-        "title": { "fa": "اقدام ریسک با سررسید گذشته", "en": "Overdue risk action" },
+        "title": { "fa": "اقدام ریسک معوق", "en": "Overdue risk action" },
         "message": {
           "fa": "سررسید اقدام ریسک {code} ({description}) در {due-on} گذشته و انجام نشده است.",
           "en": "The risk action {code} ({description}) was due on {due-on} and is not done."

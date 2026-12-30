@@ -134,7 +134,8 @@ public sealed class ParameterSettingsTests
     [Fact]
     public void The_due_soon_days_of_the_settings_have_a_database_form()
     {
-        var where = ShippedDefinitions.Payload("data-source", "instrument-counts")["parameters"]!["measures"]!.AsArray().Select(m => (string?)(m!["where"] as JsonObject)?["$expr"]).First(e => e?.Contains("addDays", StringComparison.Ordinal) == true)!;
+        var given = JsonNode.Parse("""{ "$expr": "row['next-calibration-due'] < addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1)" }""")!;
+        var where = (string)ParameterSettings.Filled(given, (_, _) => 30)["$expr"]!;
         Assert.Contains("DATEADD(day, (30 + 1)", ExpressionCompiler.Compile(where, ["row"]).ToSql(n => ($"[{n}]", false), new DateTime(2026, 12, 26)).Sql, StringComparison.Ordinal);
     }
 }

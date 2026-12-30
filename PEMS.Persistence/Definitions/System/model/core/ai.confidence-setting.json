@@ -15,7 +15,7 @@
       "adopt": {
         "table": { "name": "AIConfidenceSettings", "key": "AIConfidenceSettingsId" },
         "columns": { "high": "HighThreshold", "medium": "MediumThreshold" },
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": "ModifiedDate", "updated-by": null },
+        "system": ["updated-at"],
         "write": true
       }
     },

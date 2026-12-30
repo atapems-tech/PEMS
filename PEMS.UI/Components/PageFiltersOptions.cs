@@ -45,4 +45,7 @@ public sealed record PageFiltersOptions : FrameOptions
     public string? ResetUrl { get; init; }
     public TranslatableText Submit { get; init; } = DefaultTexts.Text("ui.pageFilters.submit");
     public TranslatableText All { get; init; } = DefaultTexts.Text("ui.pageFilters.all");
+
+    /// <summary>The bar stands in the frame of a list, which opens it with its own tool: the form only, without the button of the bar.</summary>
+    internal bool Docked { get; init; }
 }

@@ -41,7 +41,7 @@ public sealed partial class ParameterSettings
     }
 
     /// <summary>A page or a form as its check reads it: a named list holds one value.</summary>
-    internal static string CheckedLists(string payloadJson)
+    public static string CheckedLists(string payloadJson)
         => payloadJson.Contains("\"labels\"", StringComparison.Ordinal) || payloadJson.Contains("\"of\"", StringComparison.Ordinal)
             ? WithOptions(WithTexts(JsonNode.Parse(payloadJson)!, _ => One), _ => null).ToJsonString() : payloadJson;
 

@@ -15,7 +15,7 @@
         "entity": "LetterUserState",
         "table": { "name": "LetterUserStates", "key": "LetterUserStateId" },
         "columns": { "user": "ApplicationUserId", "trashed": "IsTrashed", "purged": "IsPurged", "archived": "IsArchived", "changed-date": "UpdatedDate" },
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
+        "system": [],
         "write": true
       }
     },

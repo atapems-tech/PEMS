@@ -26,6 +26,9 @@ public sealed class DefinitionStudioTests
                              "effects": [ { "kind": "set-field", "field": "code", "value": "'X'" } ] } ] }
         """;
 
+    private static readonly string WithLife = Order.TrimEnd()[..^1] + """, "workflows": { "shop.order": { "title": { "en": "Life", "fa": "چرخه" }, "payload": """
+        + Life.Replace(", \"model\": \"order\"", "") + " } } }";
+
     internal sealed record World(DefinitionService Definitions, DefinitionDesigner Designer, DefinitionWorkbench Workbench, IServiceScopeFactory Scopes)
     {
         public async Task<JsonObject> DraftAsync(string kind = "flow")
@@ -45,7 +48,7 @@ public sealed class DefinitionStudioTests
         var kinds = new IDefinitionPart[] { new ModelDefinitionKind(), new ScreenDefinitionKind(), new ModuleDefinitionKind(), new WorkflowDefinitionPart() };
         var service = new DefinitionService(db, kinds, new DefinitionLimits(), new DefinitionStore(db, new MemoryCache(new MemoryCacheOptions())), null, [steps]);
         foreach (var (kind, payload) in definitions)
-            Assert.True((await service.CreateAsync(new CreateDefinition(kind, "shop.order", "core", """{"en":"Order","fa":"سفارش"}""", null, payload, "first"), User)).Success);
+            Assert.True((await service.CreateAsync(new CreateDefinition(kind, kind == "module" ? "shop" : "shop.order", "core", """{"en":"Order","fa":"سفارش"}""", null, payload, "first"), User)).Success);
         var services = new ServiceCollection().AddSingleton<IDefinitionService>(service);
         foreach (var kind in kinds) services.AddSingleton(kind);
         var designer = new DefinitionDesigner(service, new Counted(service), steps: steps);
@@ -117,6 +120,30 @@ public sealed class DefinitionStudioTests
         Done(await world.Designer.RemoveItemAsync(Model, "fields", "amount", User));
         var summary = Assert.Single(await world.Designer.PublishSummaryAsync(Model, "en"));
         Assert.Equal(("shop", "order", 1, "Field \"Amount\" changed: in use or not."), (summary.Module, summary.Model, summary.Count, summary.Changes));
+    }
+
+    [Fact]
+    public async Task A_model_is_published_undone_and_told_together_with_its_workflow()
+    {
+        var world = await NewAsync(("module", """{ "module": { "slug": "shop" } }"""), ("model", WithLife));
+        var published = await world.Workbench.PublishAsync(Model, User);
+        Assert.True(published.Success, published.Message);
+        Assert.Equal([Flow], (await world.Designer.FlowsAsync(Model, "en")).Select(f => f.Value));
+        Assert.False(Assert.Single(await world.Designer.TreeAsync("shop"), r => r.Key == "shop.order").Draft);
+
+        Done(await world.Designer.RemoveItemAsync(Model, "fields", "amount", User));
+        Done(await world.Designer.SaveWorkflowStatusAsync(Flow, new WorkflowStatusInput("done", "done", "Finished", "تمام", Final: "true"), User));
+        Assert.Equal((2, "shop.order"), (await world.Designer.PublishSummaryAsync(Model, "en")) is [var both] ? (both.Count, both.Key) : default);
+        Assert.Contains("Workflow \"Life\": Status \"Finished\" changed: name.", (await world.Designer.PublishSummaryAsync(Model, "en"))[0].Changes);
+        var marks = (JsonArray)Assert.Single(await world.RowsAsync(new DefinitionStateProvider(world.Scopes), [], ("ref", Model)))["marks"]!;
+        Assert.Contains(marks, m => ((string)m!["label"]!).Contains('2'));
+        Assert.True(Assert.Single(await world.Designer.TreeAsync("shop"), r => r.Key == "shop.order").Draft);
+
+        Done(await world.Designer.UndoDraftAsync(Model, User));                    // the last save was in the workflow
+        Assert.Equal((1, "Field \"Amount\" changed: in use or not."), (await world.Designer.PublishSummaryAsync(Model, "en")) is [var one] ? (one.Count, one.Changes) : default);
+        Done(await world.Designer.UndoDraftAsync(Model, User));
+        Assert.Equal(0, Assert.Single(await world.Designer.PublishSummaryAsync(Model, "en")).Count);
+        Assert.False((await world.Designer.UndoDraftAsync(Model, User)).Success);
     }
 
     private const string Shown = """
@@ -356,8 +383,11 @@ public sealed class DefinitionStudioTests
         Assert.True((await world.Workbench.PublishAsync(Model, User)).Success);
         var published = Assert.Single(await world.RowsAsync(provider, parameters, ("ref", Model), ("done", "published")));
         Assert.Equal(("Order", "Published", null), ((string?)published["title"], (string?)published["marks"]![0]!["label"], (string?)published["notice"]!["url"]));   // no page shows this model: no wrong address
+        Assert.True((bool)published["settled"]!);
         Done(await world.Designer.MoveToAsync(Model + "|/fields|0", 1, User));
-        Assert.Contains("Draft: 1 change", ((JsonArray)Assert.Single(await world.RowsAsync(provider, parameters, ("ref", Model)))["marks"]!).Select(m => (string)m!["label"]!));
+        var changed = Assert.Single(await world.RowsAsync(provider, parameters, ("ref", Model)));
+        Assert.Contains("Draft: 1 change", ((JsonArray)changed["marks"]!).Select(m => (string)m!["label"]!));
+        Assert.False((bool)changed["settled"]!);
         Assert.Equal("/p/its-list", ModelUsersPage.OwnList((JsonObject)JsonNode.Parse("""{ "list": { "its-list": { "columns": [] } } }""")!));
         Assert.Null(ModelUsersPage.OwnList((JsonObject)JsonNode.Parse("""{ "list": { "its-table": { "table": "data-grid", "columns": [] } } }""")!));   // a table stands in other pages
         Assert.Equal(["work-orders", "backlog"], ModelUsersPage.InOrder(["backlog", "work-orders"], "work.work-order"));

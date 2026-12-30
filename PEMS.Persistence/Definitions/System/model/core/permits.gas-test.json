@@ -17,14 +17,14 @@
           "state": { "column": "Status", "values": { "recorded": "Recorded", "passed": "Passed", "failed": "Failed", "invalidated": "Invalidated" } }
         },
         "write": true,
-        "system": { "use": "permits.system-columns" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
       { "slug": "permit", "type": "lookup", "title": { "fa": "مجوز کار", "en": "Permit" }, "target": "permits.permit", "required": true },
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       { "slug": "functional-location", "type": "lookup", "title": { "fa": "محل عملیاتی", "en": "Functional location" }, "target": "assets.functional-location" },
-      { "slug": "location", "title": { "fa": "محل تست", "en": "Location" }, "required": true },
+      { "slug": "location", "maxLength": 300, "title": { "fa": "محل تست", "en": "Location" }, "required": true },
       { "slug": "tested-at", "type": "datetime", "title": { "fa": "زمان تست", "en": "Tested at" }, "required": true },
       { "slug": "tester", "type": "lookup", "title": { "fa": "تست‌کننده", "en": "Tester" }, "use": "tasks.person", "required": true, "default": "$employee" },
       { "slug": "instrument-tag", "title": { "fa": "شماره دستگاه", "en": "Instrument tag" } },
@@ -109,7 +109,7 @@
               "expression": "row.calibrationStatus",
               "texts": {
                 "Unknown": { "fa": "نامعلوم", "en": "Unknown" },
-                "Overdue": { "fa": "سررسید گذشته", "en": "Overdue" },
+                "Overdue": { "fa": "معوق", "en": "Overdue" },
                 "DueSoon": { "fa": "نزدیک سررسید", "en": "Due soon" },
                 "OK": { "fa": "معتبر", "en": "OK" }
               }
@@ -195,7 +195,7 @@
                 },
                 {
                   "when": "isEmpty(addHours(replace(coalesce(values.tested, ''), ' ', 'T'), 0))",
-                  "message": { "fa": "زمان تست نامعتبره.", "en": "The time of the test is not valid." }
+                  "message": { "fa": "زمان تست نامعتبر است.", "en": "The time of the test is not valid." }
                 }
               ],
               "compute": { "until": "addHours(replace(values.tested, ' ', 'T'), number(values.minutes) / 60)" },
@@ -270,7 +270,7 @@
         },
         "record": "permit",
         "fields": [
-          { "field": "location", "maxLength": 300 },
+          { "field": "location" },
           { "field": "tested-at", "label": { "en": "Tested at (yyyy-MM-dd HH:mm)", "fa": "زمان تست (yyyy-MM-dd HH:mm)" }, "kind": "text", "maxLength": 20 },
           { "field": "instrument-tag", "maxLength": 100 },
           { "name": "instrumentCalibrationDueDate", "kind": "date", "label": { "en": "Instrument calibration due", "fa": "سررسید کالیبراسیون ابزار" } },
@@ -321,6 +321,67 @@
           "defaults": { "result": "Unknown" }
         },
         "values": { "testId": "step:made.id", "parameter": "literal:{gas}", "value": "field:{name}", "unit": "{unit}", "result": "step:{name}.result" }
+      }
+    },
+    "workflows": {
+      "permits.gas-test": {
+        "title": { "fa": "چرخه‌ی تست گاز", "en": "Gas test lifecycle" },
+        "description": {
+          "fa": "ثبت، سپس نتیجه (قبول یا رد) از روی قرائت‌ها، و ابطال با دلیل.",
+          "en": "Recorded, then the result (passed or failed) from the readings, and invalidation with a reason."
+        },
+        "payload": {
+          "flow": { "slug": "gas-test" },
+          "shared": {
+            "first-in-the-history": [
+              {
+                "kind": "create-record",
+                "model": "permits.gas-test-history",
+                "field": "gas-test",
+                "texts": { "first": { "fa": "ثبت اولیه‌ی تست گاز", "en": "First record of the gas test" } },
+                "values": { "from-status": "''", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "step.texts.first" }
+              }
+            ]
+          },
+          "statuses": [
+            { "slug": "recorded", "title": { "fa": "ثبت‌شده", "en": "Recorded" }, "initial": true },
+            { "slug": "passed", "title": { "fa": "قبول", "en": "Passed" } },
+            { "slug": "failed", "title": { "fa": "رد", "en": "Failed" } },
+            { "slug": "invalidated", "title": { "fa": "باطل", "en": "Invalidated" }, "final": true }
+          ],
+          "transitions": [
+            {
+              "slug": "pass",
+              "title": { "fa": "قبول", "en": "Pass" },
+              "from": ["recorded"],
+              "to": "passed",
+              "gate": "evaluate",
+              "inbox": false,
+              "effects": { "use": "first-in-the-history" }
+            },
+            {
+              "slug": "fail",
+              "title": { "fa": "رد", "en": "Fail" },
+              "from": ["recorded"],
+              "to": "failed",
+              "gate": "evaluate",
+              "inbox": false,
+              "effects": { "use": "first-in-the-history" }
+            },
+            {
+              "slug": "invalidate",
+              "title": { "fa": "ابطال", "en": "Invalidate" },
+              "from": ["passed", "failed"],
+              "to": "invalidated",
+              "gate": "invalidate",
+              "inbox": false,
+              "effects": [
+                { "kind": "set-field", "field": "invalidation-reason", "value": "posted.reason", "when": "!isEmpty(posted.reason)" },
+                { "kind": "create-record", "model": "permits.gas-test-history", "field": "gas-test", "values": { "use": "permits.the-change" } }
+              ]
+            }
+          ]
+        }
       }
     }
   }

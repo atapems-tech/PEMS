@@ -14,7 +14,7 @@
       "adopt": {
         "table": { "name": "FailureEffects", "key": "FailureEffectId" },
         "columns": { "system-default": "IsSystemDefault" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
         "write": true
       }
     },
@@ -23,7 +23,7 @@
       { "slug": "name", "maxLength": 200 },
       { "slug": "name-fa", "maxLength": 200 },
       { "slug": "display-order", "type": "number" },
-      { "slug": "system-default", "type": "bool", "title": { "en": "Shipped row", "fa": "ردیف پیش‌فرض سامانه" } }
+      { "slug": "system-default", "type": "bool", "title": { "en": "Shipped row", "fa": "ردیف پیش‌فرض سامانه" }, "default": false }
     ],
     "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] } }
   }

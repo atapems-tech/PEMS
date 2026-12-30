@@ -87,4 +87,20 @@ public class NumberingSchemeSqlTests
         await using (var ctx = PemsDbContextFactory.CreateIsolatedSqlServerOrThrow(Db))
             await UpsertSchemeAsync(ctx, "PurchaseOrder", "PO-{YYYY}-{SEQ}", NumberingResetPeriods.Yearly);
     }
+
+    [Fact]
+    public async Task A_form_is_told_the_next_number_without_taking_it()
+    {
+        string type = "SqlNext" + Guid.NewGuid().ToString("N")[..8], perProject = type + "P";
+        await using var ctx = PemsDbContextFactory.CreateIsolatedSqlServerOrThrow(Db);
+        await UpsertSchemeAsync(ctx, type, "N-{SEQ}", NumberingResetPeriods.Never, allowManual: true);
+        await UpsertSchemeAsync(ctx, perProject, "N-{PROJECT}-{SEQ}", NumberingResetPeriods.Never);
+        var numbers = new NumberingService(ctx);
+
+        Assert.Equal(new NextNumber("N-0001", MayType: true), await numbers.NextNumberAsync(type));
+        Assert.Equal("N-0001", await numbers.ResolveNumberAsync(type, null));                  // asking did not take it
+        Assert.Equal("N-0002", (await numbers.NextNumberAsync(type))!.Text);
+        Assert.Equal(new NextNumber("N-{PROJECT}-####", MayType: false), await numbers.NextNumberAsync(perProject));   // the project is not known yet
+        Assert.Null(await numbers.NextNumberAsync(type + "none"));                             // no scheme: the number is typed
+    }
 }

@@ -92,7 +92,7 @@
           "icon": "bi-diagram-3-fill",
           "page": "classification-dashboard"
         },
-        { "in": "sec.cmms", "order": 10, "key": "cmms.equipment", "icon": "bi-gear", "page": "equipments" }
+        { "in": "sec.cmms", "order": 10, "key": "cmms.equipment", "icon": "bi-gear", "page": "equipments", "permission": "Equipment.View" }
       ]
     },
     "storage": {
@@ -101,7 +101,7 @@
         "table": { "name": "Equipments", "key": "EquipmentId" },
         "columns": { "pid-number": "PIDNumber", "mr-number-raw": "MRNumberRaw", "po-number-raw": "PONumberRaw", "related-mr": "RelatedMRId" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-at", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -116,7 +116,7 @@
       {
         "slug": "status",
         "choices": [
-          { "slug": "active", "value": "Active", "title": { "fa": "فعال", "en": "Active" } },
+          { "slug": "active", "value": "Active" },
           { "slug": "inactive", "value": "Inactive", "title": { "fa": "غیرفعال", "en": "Inactive" } },
           { "slug": "decommissioned", "value": "Decommissioned", "title": { "fa": "از رده خارج", "en": "Decommissioned" } },
           { "slug": "under-maintenance", "value": "UnderMaintenance", "title": { "fa": "در حال تعمیر", "en": "Under Maintenance" } }
@@ -146,7 +146,7 @@
         "choices": [
           { "slug": "rule", "value": "RULE", "title": { "en": "Rule", "fa": "قاعده" } },
           { "slug": "ai", "value": "AI", "title": { "en": "AI", "fa": "هوش مصنوعی" } },
-          { "slug": "manual", "value": "MANUAL", "title": { "en": "Manual", "fa": "دستی" } },
+          { "slug": "manual", "value": "MANUAL" },
           { "slug": "import", "value": "IMPORT", "title": { "en": "Import", "fa": "ورود از فایل" } },
           { "slug": "oem", "value": "OEM", "title": { "en": "Manufacturer", "fa": "سازنده" } },
           { "slug": "legacy", "value": "LEGACY", "title": { "en": "Legacy", "fa": "داده‌ی قدیمی" } }
@@ -268,11 +268,7 @@
           "facets": { "field": "disciplineName", "source": "/d/equipment-discipline-counts" },
           "density": "comfortable"
         },
-        "parts": {
-          "content": [
-            { "id": "list", "list": "def:entity-list" }
-          ]
-        },
+        "parts": { "content": [{ "id": "list", "list": "def:entity-list" }] },
         "rows": {
           "use": "row",
           "key": "equipment-grid",
@@ -308,30 +304,6 @@
             "where": { "is-active": true },
             "measures": [{ "name": "count", "fn": "count" }],
             "lookups": { "disciplineName": "discipline.name" }
-          },
-          "equipment-count-active": {
-            "title": { "en": "Active equipment count", "fa": "تعداد تجهیزات فعال" },
-            "byGrant": true,
-            "groupBy": "is-active",
-            "as": ["isActive"],
-            "where": { "is-active": true, "status": "Active" },
-            "measures": [{ "name": "count", "fn": "count" }]
-          },
-          "equipment-count-inactive": {
-            "title": { "en": "Inactive equipment count", "fa": "تعداد تجهیزات غیرفعال" },
-            "byGrant": true,
-            "groupBy": "is-active",
-            "as": ["isActive"],
-            "where": { "is-active": true, "status": "Inactive" },
-            "measures": [{ "name": "count", "fn": "count" }]
-          },
-          "equipment-count-total": {
-            "title": { "en": "Equipment count", "fa": "تعداد تجهیزات" },
-            "byGrant": true,
-            "groupBy": "is-active",
-            "as": ["isActive"],
-            "where": { "is-active": true },
-            "measures": [{ "name": "count", "fn": "count" }]
           }
         }
       },
@@ -532,7 +504,7 @@
         "title": { "en": "Upload a workbook", "fa": "بارگذاری فایل" },
         "submitLabel": { "en": "Upload", "fa": "بارگذاری" },
         "actionKey": "efla-stage",
-        "fields": [{ "name": "file", "kind": "file", "label": { "en": "Excel file (.xlsx)", "fa": "فایل Excel (.xlsx)" }, "required": true }]
+        "fields": [{ "use": "core.excel-file" }]
       },
       "efla-commit": {
         "columns": 1,
@@ -541,13 +513,7 @@
         "submitLabel": { "en": "Commit the selected assignments", "fa": "ثبت تخصیص‌های انتخاب‌شده" },
         "record": "id"
       },
-      "efla-discard": {
-        "columns": 1,
-        "openIn": "dialog",
-        "title": { "en": "Discard the batch", "fa": "حذف دسته" },
-        "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
-        "record": "id"
-      },
+      "efla-discard": { "use": "core.discard-import" },
       "efla-reject": {
         "columns": 1,
         "openIn": "dialog",
@@ -555,7 +521,13 @@
         "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
         "record": "id",
         "fields": [
-          { "name": "rows", "kind": "multiSelect", "label": { "en": "Rows to reject", "fa": "ردیف‌های ردشونده" }, "optionsFrom": "staged-import-row-choices", "searched": true },
+          {
+            "name": "rows",
+            "kind": "multiSelect",
+            "label": { "en": "Rows to reject", "fa": "ردیف‌های ردشونده" },
+            "optionsFrom": "staged-import-row-choices",
+            "searched": true
+          },
           { "name": "status", "kind": "text", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60 }
         ]
       },
@@ -605,11 +577,11 @@
         "reads": {
           "equipment-by-location": {
             "title": { "en": "equipment by location", "fa": "تجهیزات بر اساس محل" },
-            "fields": ["id", "tagNumber", "name", "equipmentType", "discipline", "pid-number", "status", "functionalLocationId"],
+            "fields": ["id", "tagNumber", "name", "equipmentType", "discipline", "pidNumber", "status", "functionalLocationId"],
             "where": { "functional-location": "param:functionalLocationId", "is-active": true },
             "sort": ["tag-number"],
             "lookups": { "disciplineName": "discipline.name" },
-            "as": { "equipmentId": "id", "pidNumber": "pid-number" }
+            "as": { "equipmentId": "id" }
           }
         }
       },
@@ -1015,14 +987,7 @@
               "fields": ["description", "pid-number", "functionalLocationId", "parentEquipmentId", "installationDate"],
               "lookups": [{ "name": "parentEquipmentTagNumber", "field": "parent-equipment", "label": "tag-number" }],
               "counts": [
-                {
-                  "name": "childEquipmentCount",
-                  "model": "assets.equipment",
-                  "parent": "parent-equipment",
-                  "on": "id",
-                  "where": { "is-active": true },
-                  "everyRow": true
-                },
+                { "name": "childEquipmentCount", "model": "assets.equipment", "parent": "parent-equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
                 { "name": "instruments", "model": "assets.instrument", "parent": "equipment", "on": "id", "everyRow": true },
                 {
                   "name": "nextCalibrationDue",
@@ -1037,14 +1002,7 @@
                 { "name": "workOrdersCount", "model": "work.work-order", "parent": "equipment", "on": "id", "everyRow": true },
                 { "name": "mOCCount", "model": "moc.change", "parent": "related-equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
                 { "name": "nCRCount", "model": "quality.ncr", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
-                {
-                  "name": "tQCount",
-                  "model": "documents.technical-query",
-                  "parent": "related-equipment",
-                  "on": "id",
-                  "where": { "is-active": true },
-                  "everyRow": true
-                }
+                { "name": "tQCount", "model": "documents.technical-query", "parent": "related-equipment", "on": "id", "where": { "is-active": true }, "everyRow": true }
               ]
             }
           },
@@ -1218,22 +1176,29 @@
             "result": { "model": "assets.equipment-class", "code": "code" },
             "tiers": [
               {
-                "name": "EXACT", "do": "fill",
+                "name": "EXACT",
+                "do": "fill",
                 "match": { "equipment-type": "equals" },
                 "rules": { "use": "assets.classification-rules", "with": { "tier": "type" }, "when": ["equipment-type"] }
               },
               {
-                "name": "HIGH", "label": "HIGH (exact Type+Name)", "do": "fill",
+                "name": "HIGH",
+                "label": "HIGH (exact Type+Name)",
+                "do": "fill",
                 "match": { "equipment-type": "equals", "name": "equals" },
                 "rules": { "use": "assets.classification-rules", "with": { "tier": "type-and-name" }, "when": ["equipment-type", "name-text"] }
               },
               {
-                "name": "HIGH", "label": "HIGH (Type+Name prefix)", "do": "fill",
+                "name": "HIGH",
+                "label": "HIGH (Type+Name prefix)",
+                "do": "fill",
                 "match": { "equipment-type": "equals", "name": "starts" },
                 "rules": { "use": "assets.classification-rules", "with": { "tier": "name-start" }, "when": ["equipment-type", "name-text"] }
               },
               {
-                "name": "MEDIUM", "label": "MEDIUM (review queue only)", "do": "suggest",
+                "name": "MEDIUM",
+                "label": "MEDIUM (review queue only)",
+                "do": "suggest",
                 "match": { "equipment-type": "equals", "name": "equals" },
                 "rules": { "use": "assets.classification-rules", "with": { "tier": "review" }, "when": ["equipment-type", "name-text"] }
               }
@@ -1242,7 +1207,15 @@
             "suggest": {
               "model": "assets.classification-suggestion",
               "once": ["equipment", "suggested-class"],
-              "set": { "equipment": "record", "suggested-class": "result", "confidence": "tier", "source": "literal:RULE", "reason": "reason", "reason-fa": "reason.fa", "status": "literal:PENDING" }
+              "set": {
+                "equipment": "record",
+                "suggested-class": "result",
+                "confidence": "tier",
+                "source": "literal:RULE",
+                "reason": "reason",
+                "reason-fa": "reason.fa",
+                "status": "literal:PENDING"
+              }
             }
           }
         }

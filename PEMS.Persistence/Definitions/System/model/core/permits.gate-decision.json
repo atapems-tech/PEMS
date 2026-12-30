@@ -13,7 +13,7 @@
         "table": { "name": "ExecutionGateDecisions", "key": "ExecutionGateDecisionId" },
         "columns": { "actor": "ActorEmployeeId", "reasons": "BlockingReasonsSummary", "is-override": "IsEmergencyOverride", "override-reason": "EmergencyReason" },
         "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+        "system": []
       }
     },
     "fields": [
@@ -30,9 +30,9 @@
         ]
       },
       { "slug": "reasons", "title": { "fa": "دلیل‌ها", "en": "Reasons" }, "multiline": true },
-      { "slug": "is-override", "type": "bool", "title": { "fa": "عبور اضطراری", "en": "Emergency override" } },
+      { "slug": "is-override", "type": "bool", "title": { "fa": "عبور اضطراری", "en": "Emergency override" }, "default": false },
       { "slug": "override-reason", "title": { "fa": "دلیل عبور اضطراری", "en": "Override reason" }, "multiline": true },
-      { "slug": "decision-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" } }
+      { "slug": "decision-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "default": "$now" }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],

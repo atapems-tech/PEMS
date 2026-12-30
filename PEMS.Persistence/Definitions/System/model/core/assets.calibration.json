@@ -10,14 +10,7 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "calibration", "titleField": "calibration-type" },
-    "storage": {
-      "adopt": {
-        "entity": "CalibrationHistory",
-        "table": { "name": "CalibrationHistories", "key": "CalibrationHistoryId" },
-        "write": true,
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "entity": "CalibrationHistory", "table": { "name": "CalibrationHistories", "key": "CalibrationHistoryId" }, "write": true, "system": ["created-at"] } },
     "fields": [
       { "slug": "instrument", "type": "lookup", "target": "assets.instrument", "required": true },
       { "slug": "calibration-date", "type": "datetime", "title": { "fa": "تاریخ کالیبراسیون", "en": "Calibration date" }, "required": true },

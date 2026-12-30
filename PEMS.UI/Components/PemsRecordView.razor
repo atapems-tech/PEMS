@@ -29,7 +29,7 @@ else
                             {
                                 <span class="pems-ws-pill pems-ws-pill--@BadgeTone(bg, bval)">
                                     @if (!string.IsNullOrWhiteSpace(bg.Icon)) { <i class="bi @bg.Icon" aria-hidden="true"></i> }
-                                    @Locale.Stored(bval)
+                                    @(Titled(bg.Labels, bval) ?? Locale.Stored(bval))
                                 </span>
                             }
                         </span>
@@ -71,7 +71,7 @@ else
                                 <span class="pems-ws-pill pems-ws-pill--@BadgeTone(bg, bval)">
                                     @if (!string.IsNullOrWhiteSpace(bg.Icon)) { <i class="bi @bg.Icon" aria-hidden="true"></i> }
                                     @if (bg.Prefix is not null) { <span>@Locale.Text(bg.Prefix) </span> }
-                                    @Locale.Stored(bval)
+                                    @(Titled(bg.Labels, bval) ?? Locale.Stored(bval))
                                 </span>
                             }
                         }
@@ -197,8 +197,6 @@ else
 @code {
     [Parameter, EditorRequired] public RecordViewOptions Options { get; set; } = default!;
 
-    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
-
     private static readonly System.Text.RegularExpressions.Regex MergeToken = new(@"\{\{([A-Za-z0-9_]{1,64})\}\}",
         System.Text.RegularExpressions.RegexOptions.Compiled);
 
@@ -260,6 +258,9 @@ else
     private IEnumerable<RecordHeroAction> Visible(IReadOnlyList<RecordHeroAction>? actions)
         => (actions ?? []).Where(a => string.IsNullOrWhiteSpace(a.When)
             || string.Equals(Options.Values?.GetValueOrDefault(a.When), "true", StringComparison.OrdinalIgnoreCase));
+
+    private string? Titled(IReadOnlyDictionary<string, TranslatableText>? labels, string value)
+        => labels?.GetValueOrDefault(value) is { } title ? Locale.Text(title) : null;
 
     /// <summary>The tone of a badge for its value, or for the value of its ToneField: the entry of its Tones map, else its own Tone.</summary>
     private string BadgeTone(RecordHeroBadge badge, string value)

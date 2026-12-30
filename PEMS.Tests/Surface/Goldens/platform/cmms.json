@@ -183,14 +183,6 @@
           },
           {
             "fn": "count",
-            "label": "Inspection",
-            "name": "inspection",
-            "where": {
-              "work-order-type": "Inspection"
-            }
-          },
-          {
-            "fn": "count",
             "label": "Other",
             "name": "other",
             "where": {
@@ -199,8 +191,7 @@
                   "Preventive",
                   "Corrective",
                   "Emergency",
-                  "Predictive",
-                  "Inspection"
+                  "Predictive"
                 ]
               }
             }
@@ -312,7 +303,10 @@
           },
           {
             "fn": "count",
-            "label": "Critical & Open",
+            "label": {
+              "en": "Critical & Open",
+              "fa": "بحرانی و باز"
+            },
             "name": "criticalOpen",
             "where": {
               "priority": "Critical",
@@ -420,7 +414,7 @@
             "fn": "count",
             "label": {
               "en": "Approved",
-              "fa": "تاییدشده"
+              "fa": "تأییدشده"
             },
             "name": "approved",
             "where": {
@@ -734,34 +728,31 @@
     "/p/cmms-operations": {
       "key": "cmms-operations",
       "kind": "page",
-      "layout": "detail-page",
+      "layout": "dashboard-page",
       "partOrder": [
-        "links",
+        "btn-backlog",
         "wr-total",
         "wr-pending",
         "wo-total",
         "wo-overdue",
-        "wr-title",
-        "wr-status",
-        "wr-status.table",
-        "wo-title",
         "wo-status",
         "wo-status.table",
-        "pm-title",
+        "wr-status",
+        "wr-status.table",
         "pm",
-        "types-title",
         "type-summary",
         "types",
         "types.table"
       ],
       "parts": {
-        "links": {
-          "component": "content-blocks",
+        "btn-backlog": {
+          "component": "button",
+          "label": {
+            "en": "Maintenance Backlog",
+            "fa": "بک‌لاگ نگهداری"
+          },
           "links": {
-            "blocks[0].href": "/p/maintenance-backlog",
-            "blocks[1].href": "/p/work-requests",
-            "blocks[2].href": "/p/work-orders",
-            "blocks[3].href": "/p/reliability-intelligence"
+            "href": "/p/maintenance-backlog"
           }
         },
         "pm": {
@@ -823,9 +814,6 @@
             }
           }
         },
-        "pm-title": {
-          "component": "content-blocks"
-        },
         "type-summary": {
           "component": "record-view",
           "fieldOrder": [
@@ -851,9 +839,6 @@
         },
         "types": {
           "component": "def:cmms-ops-types"
-        },
-        "types-title": {
-          "component": "content-blocks"
         },
         "types.table": {
           "columnOrder": [
@@ -904,8 +889,11 @@
         "wo-overdue": {
           "component": "kpi-tile",
           "label": {
-            "en": "Work orders overdue (due date passed)",
-            "fa": "دستورکارهای معوق (گذشتن از سررسید)"
+            "en": "Overdue WO",
+            "fa": "دستور کار معوق"
+          },
+          "links": {
+            "href": "/p/maintenance-backlog"
           }
         },
         "wo-status": {
@@ -957,21 +945,24 @@
             "url": "/d/cmms-ops-wo-status"
           }
         },
-        "wo-title": {
-          "component": "content-blocks"
-        },
         "wo-total": {
           "component": "kpi-tile",
           "label": {
-            "en": "Work orders (total active)",
-            "fa": "دستورکارها (کل فعال)"
+            "en": "Work orders",
+            "fa": "دستور کارها"
+          },
+          "links": {
+            "href": "/p/work-orders"
           }
         },
         "wr-pending": {
           "component": "kpi-tile",
           "label": {
-            "en": "WR pending action (submitted, under review, approved)",
-            "fa": "درخواست‌های منتظر اقدام"
+            "en": "Pending WR",
+            "fa": "درخواست منتظر اقدام"
+          },
+          "links": {
+            "href": "/p/work-requests"
           }
         },
         "wr-status": {
@@ -1023,14 +1014,14 @@
             "url": "/d/cmms-ops-wr-status"
           }
         },
-        "wr-title": {
-          "component": "content-blocks"
-        },
         "wr-total": {
           "component": "kpi-tile",
           "label": {
-            "en": "Work requests (total active)",
-            "fa": "درخواست‌های کار (کل فعال)"
+            "en": "Work requests",
+            "fa": "درخواست‌های کار"
+          },
+          "links": {
+            "href": "/p/work-requests"
           }
         }
       },
@@ -1057,11 +1048,6 @@
         "total",
         "classified",
         "unclassified",
-        "criticality",
-        "strategy",
-        "pm",
-        "jobplan",
-        "safety",
         "execution",
         "classes-title",
         "classes"
@@ -1173,6 +1159,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/cmms-readiness-equipment?classId={id}",
               "inlineActions": 1,
               "key": "name",
               "revealOnHover": false,
@@ -1231,25 +1218,11 @@
             "fa": "طبقه‌بندی‌شده"
           }
         },
-        "criticality": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Criticality ready",
-            "fa": "آماده از نظر بحرانیت"
-          }
-        },
         "execution": {
           "component": "kpi-tile",
           "label": {
             "en": "Execution ready",
             "fa": "آماده اجرا"
-          }
-        },
-        "jobplan": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Job plan ready",
-            "fa": "آماده از نظر طرح کار"
           }
         },
         "links": {
@@ -1258,27 +1231,6 @@
             "blocks[0].href": "/p/classification-coverage",
             "blocks[1].href": "/p/reliability-intelligence",
             "blocks[2].href": "/p/cmms-readiness-equipment"
-          }
-        },
-        "pm": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "PM plan ready",
-            "fa": "آماده از نظر برنامه PM"
-          }
-        },
-        "safety": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Safety ready",
-            "fa": "آماده از نظر ایمنی"
-          }
-        },
-        "strategy": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Strategy ready",
-            "fa": "آماده از نظر راهبرد"
           }
         },
         "total": {
@@ -1299,12 +1251,7 @@
       "permission": "MaintenanceMasterData.View",
       "problems": {
         "Instance \"classified\": the record cannot be read here.": true,
-        "Instance \"criticality\": the record cannot be read here.": true,
         "Instance \"execution\": the record cannot be read here.": true,
-        "Instance \"jobplan\": the record cannot be read here.": true,
-        "Instance \"pm\": the record cannot be read here.": true,
-        "Instance \"safety\": the record cannot be read here.": true,
-        "Instance \"strategy\": the record cannot be read here.": true,
         "Instance \"total\": the record cannot be read here.": true,
         "Instance \"unclassified\": the record cannot be read here.": true
       },
@@ -1730,22 +1677,18 @@
       },
       "shows": {
         "/p/cmms-operations": {
-          "links": true,
+          "btn-backlog": true,
           "pm": true,
-          "pm-title": true,
           "type-summary": true,
           "types": true,
-          "types-title": true,
           "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
           "wo-status.table": true,
-          "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
           "wr-status.table": true,
-          "wr-title": true,
           "wr-total": true
         }
       }
@@ -1783,35 +1726,26 @@
       },
       "shows": {
         "/p/cmms-operations": {
-          "links": true,
+          "btn-backlog": true,
           "pm": true,
-          "pm-title": true,
           "type-summary": true,
           "types": true,
-          "types-title": true,
           "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
           "wo-status.table": true,
-          "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
           "wr-status.table": true,
-          "wr-title": true,
           "wr-total": true
         },
         "/p/cmms-readiness": {
           "classes": true,
           "classes-title": true,
           "classified": true,
-          "criticality": true,
           "execution": true,
-          "jobplan": true,
           "links": true,
-          "pm": true,
-          "safety": true,
-          "strategy": true,
           "total": true,
           "unclassified": true
         },
@@ -1842,35 +1776,26 @@
       },
       "shows": {
         "/p/cmms-operations": {
-          "links": true,
+          "btn-backlog": true,
           "pm": true,
-          "pm-title": true,
           "type-summary": true,
           "types": true,
-          "types-title": true,
           "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
           "wo-status.table": true,
-          "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
           "wr-status.table": true,
-          "wr-title": true,
           "wr-total": true
         },
         "/p/cmms-readiness": {
           "classes": true,
           "classes-title": true,
           "classified": true,
-          "criticality": true,
           "execution": true,
-          "jobplan": true,
           "links": true,
-          "pm": true,
-          "safety": true,
-          "strategy": true,
           "total": true,
           "unclassified": true
         },
@@ -2105,22 +2030,18 @@
       },
       "shows": {
         "/p/cmms-operations": {
-          "links": true,
+          "btn-backlog": true,
           "pm": true,
-          "pm-title": true,
           "type-summary": true,
           "types": true,
-          "types-title": true,
           "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
           "wo-status.table": true,
-          "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
           "wr-status.table": true,
-          "wr-title": true,
           "wr-total": true
         }
       }
@@ -2142,22 +2063,18 @@
       },
       "shows": {
         "/p/cmms-operations": {
-          "links": true,
+          "btn-backlog": true,
           "pm": true,
-          "pm-title": true,
           "type-summary": true,
           "types": true,
-          "types-title": true,
           "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
           "wo-status.table": true,
-          "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
           "wr-status.table": true,
-          "wr-title": true,
           "wr-total": true
         }
       }
@@ -2179,22 +2096,18 @@
       },
       "shows": {
         "/p/cmms-operations": {
-          "links": true,
+          "btn-backlog": true,
           "pm": true,
-          "pm-title": true,
           "type-summary": true,
           "types": true,
-          "types-title": true,
           "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
           "wo-status.table": true,
-          "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
           "wr-status.table": true,
-          "wr-title": true,
           "wr-total": true
         }
       }
@@ -2216,22 +2129,18 @@
       },
       "shows": {
         "/p/cmms-operations": {
-          "links": true,
+          "btn-backlog": true,
           "pm": true,
-          "pm-title": true,
           "type-summary": true,
           "types": true,
-          "types-title": true,
           "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
           "wo-status.table": true,
-          "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
           "wr-status.table": true,
-          "wr-title": true,
           "wr-total": true
         }
       }
@@ -2253,22 +2162,18 @@
       },
       "shows": {
         "/p/cmms-operations": {
-          "links": true,
+          "btn-backlog": true,
           "pm": true,
-          "pm-title": true,
           "type-summary": true,
           "types": true,
-          "types-title": true,
           "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
           "wo-status.table": true,
-          "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
           "wr-status.table": true,
-          "wr-title": true,
           "wr-total": true
         }
       }
@@ -2290,22 +2195,18 @@
       },
       "shows": {
         "/p/cmms-operations": {
-          "links": true,
+          "btn-backlog": true,
           "pm": true,
-          "pm-title": true,
           "type-summary": true,
           "types": true,
-          "types-title": true,
           "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
           "wo-status.table": true,
-          "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
           "wr-status.table": true,
-          "wr-title": true,
           "wr-total": true
         }
       }
@@ -2332,35 +2233,26 @@
       },
       "shows": {
         "/p/cmms-operations": {
-          "links": true,
+          "btn-backlog": true,
           "pm": true,
-          "pm-title": true,
           "type-summary": true,
           "types": true,
-          "types-title": true,
           "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
           "wo-status.table": true,
-          "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
           "wr-status.table": true,
-          "wr-title": true,
           "wr-total": true
         },
         "/p/cmms-readiness": {
           "classes": true,
           "classes-title": true,
           "classified": true,
-          "criticality": true,
           "execution": true,
-          "jobplan": true,
           "links": true,
-          "pm": true,
-          "safety": true,
-          "strategy": true,
           "total": true,
           "unclassified": true
         },
@@ -2408,22 +2300,18 @@
       },
       "shows": {
         "/p/cmms-operations": {
-          "links": true,
+          "btn-backlog": true,
           "pm": true,
-          "pm-title": true,
           "type-summary": true,
           "types": true,
-          "types-title": true,
           "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
           "wo-status.table": true,
-          "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
           "wr-status.table": true,
-          "wr-title": true,
           "wr-total": true
         }
       }
@@ -2813,35 +2701,26 @@
       },
       "shows": {
         "/p/cmms-operations": {
-          "links": true,
+          "btn-backlog": true,
           "pm": true,
-          "pm-title": true,
           "type-summary": true,
           "types": true,
-          "types-title": true,
           "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
           "wo-status.table": true,
-          "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
           "wr-status.table": true,
-          "wr-title": true,
           "wr-total": true
         },
         "/p/cmms-readiness": {
           "classes": true,
           "classes-title": true,
           "classified": true,
-          "criticality": true,
           "execution": true,
-          "jobplan": true,
           "links": true,
-          "pm": true,
-          "safety": true,
-          "strategy": true,
           "total": true,
           "unclassified": true
         },
@@ -2872,35 +2751,26 @@
       },
       "shows": {
         "/p/cmms-operations": {
-          "links": true,
+          "btn-backlog": true,
           "pm": true,
-          "pm-title": true,
           "type-summary": true,
           "types": true,
-          "types-title": true,
           "types.table": true,
           "wo-overdue": true,
           "wo-status": true,
           "wo-status.table": true,
-          "wo-title": true,
           "wo-total": true,
           "wr-pending": true,
           "wr-status": true,
           "wr-status.table": true,
-          "wr-title": true,
           "wr-total": true
         },
         "/p/cmms-readiness": {
           "classes": true,
           "classes-title": true,
           "classified": true,
-          "criticality": true,
           "execution": true,
-          "jobplan": true,
           "links": true,
-          "pm": true,
-          "safety": true,
-          "strategy": true,
           "total": true,
           "unclassified": true
         },

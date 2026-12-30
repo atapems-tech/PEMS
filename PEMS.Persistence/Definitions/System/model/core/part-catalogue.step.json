@@ -14,7 +14,7 @@
       "adopt": {
         "entity": "PartCatalogueWorkflowStep",
         "table": { "name": "PartCatalogueWorkflowSteps", "key": "WorkflowStepId" },
-        "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-by", "is-active", "updated-by"],
         "write": true
       }
     },
@@ -106,7 +106,7 @@
         },
         "columns": 1,
         "record": "id",
-        "fields": [{ "field": "step-order", "name": "order" }, { "name": "isActive", "kind": "checkbox" }, { "field": "condition-key", "maxLength": 100 }]
+        "fields": [{ "field": "step-order", "name": "order" }, { "name": "isActive", "kind": "checkbox" }, { "field": "condition-key" }]
       }
     },
     "sources": {

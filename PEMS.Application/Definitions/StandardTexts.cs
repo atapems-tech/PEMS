@@ -18,7 +18,17 @@ public static class StandardTexts
         var key = string.Concat(name.Split('-', '_').Select((word, at) => at == 0 ? word : ModelFieldLines.Capital(word)));
         var ending = Endings.FirstOrDefault(e => key.Length > e.Length && key.EndsWith(e, StringComparison.Ordinal));
         return (DefaultTexts.ColumnHeader(key, null) ?? (ending is null ? null : DefaultTexts.ColumnHeader(key[..^ending.Length], null))) is { } text
-            ? ModelFieldLines.Text(DefaultTexts.In(text, "fa"), DefaultTexts.In(text, "en")) : null;
+            ? Written(text) : null;
+    }
+
+    private static JsonObject Written(TranslatableText text) => ModelFieldLines.Text(DefaultTexts.In(text, "fa"), DefaultTexts.In(text, "en"));
+
+    /// <summary>Gives the statuses, steps or choices without a title the standard text of their slug (<c>approved</c>, <c>cancel</c>); a choice without one
+    /// shows the value it holds.</summary>
+    public static void WriteStates(JsonNode? lines)
+    {
+        foreach (var line in Objects(lines))
+            if (!line.ContainsKey(Title) && StateOf(line) is { } text) line[Title] = text;
     }
 
     /// <summary>Gives the fields of a model the titles they leave to their names, the type and size they leave out, and their choices the titles they leave to
@@ -30,7 +40,7 @@ public static class StandardTexts
             if (!field.ContainsKey(Title) && Of(NameOf(field)) is { } title) field[Title] = title;
             foreach (var (name, value) in Unsaid(field))
                 if (!field.ContainsKey(name)) field[name] = value;
-            WriteValues(field["choices"], Title);
+            WriteStates(field["choices"]);
         }
     }
 
@@ -45,22 +55,22 @@ public static class StandardTexts
     /// the default is left out again.</summary>
     public static void TakeOut(JsonNode? fields, JsonNode? before)
     {
-        TakeOut(fields, before, NameOf, Of);
+        TakeOut(fields, before, NameOf, f => Of(NameOf(f)));
         var were = Objects(before).Where(f => NameOf(f) is not null).ToLookup(f => NameOf(f)!, StringComparer.Ordinal);
         foreach (var field in Objects(fields))
             if (NameOf(field) is { } name && were[name].FirstOrDefault() is { } was)
             {
-                TakeOut(field["choices"], was["choices"], ValueOf, OfValue);
+                TakeOut(field["choices"], was["choices"], NameOf, StateOf);
                 foreach (var (property, value) in Unsaid(field))
                     if (!was.ContainsKey(property) && JsonNode.DeepEquals(field[property], value)) field.Remove(property);
             }
     }
 
-    private static void TakeOut(JsonNode? now, JsonNode? before, Func<JsonObject, string?> nameOf, Func<string, JsonObject?> textOf)
+    private static void TakeOut(JsonNode? now, JsonNode? before, Func<JsonObject, string?> nameOf, Func<JsonObject, JsonObject?> textOf)
     {
         var without = Objects(before).Where(o => !o.ContainsKey(Title)).Select(nameOf).OfType<string>().ToHashSet(StringComparer.Ordinal);
         foreach (var one in Objects(now))
-            if (nameOf(one) is { } name && without.Contains(name) && JsonNode.DeepEquals(one[Title], textOf(name))) one.Remove(Title);
+            if (nameOf(one) is { } name && without.Contains(name) && JsonNode.DeepEquals(one[Title], textOf(one))) one.Remove(Title);
     }
 
     private static (string Name, JsonNode? Value)[] Unsaid(JsonObject field)
@@ -77,6 +87,9 @@ public static class StandardTexts
     private static IEnumerable<JsonObject> Objects(JsonNode? list) => (list as JsonArray ?? []).OfType<JsonObject>();
 
     private static string? NameOf(JsonObject field) => Word(field["slug"]) ?? Word(field["name"]);
+
+    private static JsonObject? StateOf(JsonObject line)
+        => DefaultTexts.State(Word(line["slug"])) is { } text ? Written(text) : ValueOf(line) is { } value ? OfValue(value) : null;
 
     private static string? ValueOf(JsonObject choice) => Word(choice["value"]);
 

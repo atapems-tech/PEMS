@@ -16,6 +16,8 @@ import argparse
 import json
 import sys
 
+from section_words import as_state
+
 OF, CHOICES, USED, DERIVED = "of", "choices", "used", ("derived", "derivedOff")
 ACCESS = ("rowAccess", "rights", "everyone", *DERIVED, "permissions", "gates", "conditions")
 CLOSED = {"default": "none", "rules": []}
@@ -45,7 +47,7 @@ def statuses_of(model: dict, flow: dict | None, slug: str) -> list | None:
     for status in ((flow or {}).get("payload") or {}).get("statuses") or []:
         if isinstance(status, dict) and status.get("slug"):
             word = words.get(status["slug"], status["slug"])
-            found.setdefault(word, {"slug": status["slug"], "value": word, "title": status.get("title")})
+            found.setdefault(word, {"slug": status["slug"], "value": word, "title": as_state(status).get("title")})
     return list(found.values()) or None
 
 
@@ -131,8 +133,7 @@ def main() -> int:
         print(path, (payload.get("access") or {}).get(OF, ""),
             *(f"{f['slug']} = {f[CHOICES]}" for f in fields_of(made[path]) if isinstance(f.get(CHOICES), str)))
         if given.write:
-            file = cv.ROOT / cv.DEFS / path
-            file.write_text(rd.as_before(file.read_text(encoding="utf-8-sig"), made[path]), encoding="utf-8", newline="\n")
+            rd.write(made[path])
     print(f"{len(changed)} models")
     return 0
 

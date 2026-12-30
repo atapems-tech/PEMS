@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Definition studio", "fa": "استودیوی تعریف‌ها" },
   "description": {
-    "en": "Whether the Definition studio (the administrators' sidebar group and landing page for changing definitions without a build) is switched on. With enabled false every definition whose key starts with \"definition-studio\" is hidden; the definition tools themselves stay.",
-    "fa": "روشن یا خاموش بودن استودیوی تعریف‌ها (گروه منو و صفحه‌ی آغاز مدیران برای تغییر تعریف‌ها بدون ساخت دوباره). با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «definition-studio» شروع می‌شود پنهان می‌شوند؛ خود ابزارهای تعریف می‌مانند."
+    "en": "Whether the Definition studio (the administrators' sidebar group and the page for changing modules and models without a build) is switched on. With enabled false the page for modules and models and the sidebar group are hidden; the workbench and the definition editor stay.",
+    "fa": "روشن یا خاموش بودن استودیوی تعریف‌ها (گروه منو و صفحه‌ی مدیران برای تغییر ماژول‌ها و مدل‌ها بدون ساخت دوباره). با enabled برابر false صفحه‌ی ماژول‌ها و مدل‌ها و گروه منو پنهان می‌شوند؛ میز کار و ویرایشگر تعریف می‌مانند."
   },
   "payload": {
     "module": { "slug": "definition-studio", "enabled": true },

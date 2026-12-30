@@ -31,7 +31,7 @@
           "pm-template": "RecommendedPMTemplateId",
           "state": { "column": "Status", "values": { "draft": "DRAFT", "approved": "APPROVED" } }
         },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-at", "created-by", "updated-by"],
         "write": true
       }
     },
@@ -52,7 +52,7 @@
           { "slug": "run-to-failure", "value": "RUN_TO_FAILURE", "title": { "fa": "اجرا تا خرابی", "en": "Run to failure" } },
           { "slug": "redesign", "value": "REDESIGN", "title": { "fa": "طراحی مجدد", "en": "Redesign" } },
           { "slug": "no-scheduled-maintenance", "value": "NO_SCHEDULED_MAINTENANCE", "title": { "fa": "بدون نگهداری برنامه‌ای", "en": "No scheduled maintenance" } },
-          { "slug": "other", "value": "OTHER", "title": { "fa": "سایر", "en": "Other" } }
+          { "slug": "other", "value": "OTHER" }
         ]
       },
       { "slug": "strategy-type", "type": "lookup", "title": { "en": "Strategy type", "fa": "نوع استراتژی" }, "target": "maintenance.strategy-type" },
@@ -78,8 +78,8 @@
         ]
       },
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
-      { "slug": "approved-by", "title": { "en": "Approved by", "fa": "تاییدکننده" }, "maxLength": 200 },
-      { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تایید" } }
+      { "slug": "approved-by", "title": { "en": "Approved by", "fa": "تأییدکننده" }, "maxLength": 200 },
+      { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تأیید" } }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
@@ -173,10 +173,10 @@
           "record": "rcmDecisionId",
           "right": "RCMFMEA.Approve",
           "from": "draft",
-          "refusal": { "en": "This decision is not ready for approval.", "fa": "این تصمیم آماده‌ی تایید نیست." }
+          "refusal": { "en": "This decision is not ready for approval.", "fa": "این تصمیم آماده‌ی تأیید نیست." }
         },
         "title": { "en": "Approve the RCM decision", "fa": "تأیید تصمیم RCM" },
-        "success": { "en": "RCM decision approved.", "fa": "تصمیم RCM تایید شد." },
+        "success": { "en": "RCM decision approved.", "fa": "تصمیم RCM تأیید شد." },
         "record": ["equipmentClassId", "rcmDecisionId"],
         "fields": []
       },
@@ -496,6 +496,31 @@
         "model": "maintenance.pm-template",
         "label": "name",
         "where": { "equipment-class": "param:equipmentClassId" }
+      }
+    },
+    "workflows": {
+      "reliability.rcm-decision": {
+        "title": { "en": "RCM decision lifecycle", "fa": "چرخه‌ی تصمیم RCM" },
+        "description": {
+          "en": "A decision is a draft until it is approved; an approved decision may be applied to an equipment of the class.",
+          "fa": "تصمیم تا تأیید پیش‌نویس است؛ تصمیم تأییدشده را می‌توان بر تجهیزی از همان کلاس اعمال کرد."
+        },
+        "payload": {
+          "flow": { "slug": "rcm-decision" },
+          "statuses": [
+            { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
+            { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" }, "final": true }
+          ],
+          "transitions": [
+            {
+              "slug": "approve",
+              "from": ["draft"],
+              "to": "approved",
+              "gate": "approve",
+              "effects": [{ "kind": "set-field", "field": "approved-by", "value": "user.name" }, { "kind": "set-field", "field": "approved-at", "value": "now()" }]
+            }
+          ]
+        }
       }
     }
   }

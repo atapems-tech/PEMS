@@ -150,7 +150,7 @@
             "field": "revision",
             "header": {
               "en": "Revision",
-              "fa": "رویژن"
+              "fa": "بازنگری"
             }
           },
           {
@@ -231,7 +231,7 @@
             "field": "revision",
             "header": {
               "en": "Revision",
-              "fa": "رویژن"
+              "fa": "بازنگری"
             }
           },
           {
@@ -1878,6 +1878,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "commentStatus",
+              "labels": "documents.item.comment-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1965,6 +1966,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "documentType",
+              "labels": "documents.item.document-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2141,6 +2143,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "commentStatus",
+              "labels": "documents.item.comment-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2228,6 +2231,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "documentType",
+              "labels": "documents.item.document-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2587,7 +2591,7 @@
       },
       "title": {
         "en": "Document Revision",
-        "fa": "رویژن مدارک"
+        "fa": "بازنگری مدارک"
       }
     },
     "/p/document-workflow": {
@@ -2915,7 +2919,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -2970,9 +2974,6 @@
         "queue-heading": {
           "component": "content-blocks"
         }
-      },
-      "problems": {
-        "Instance \"filters\": The options are not valid for 'page-filters': /fields/0/label type; /fields/0/options type (Parameter 'optionsJson')": true
       },
       "title": {
         "en": "Document Workflow",
@@ -3060,7 +3061,7 @@
       "rule": "Perm:EngineeringDocuments.View",
       "title": {
         "en": "Document Revision",
-        "fa": "ویرایش مدرک"
+        "fa": "بازنگری مدرک"
       },
       "titleKey": "Document Revision",
       "url": "/p/document-revisions"

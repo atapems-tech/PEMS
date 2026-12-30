@@ -154,7 +154,7 @@ def move(modules: list[str]) -> int:
     for path in touched:
         order = cv.SECTION_ORDER[files[path]["kind"]]
         files[path]["payload"] = {s: files[path]["payload"][s] for s in sorted(files[path]["payload"], key=lambda s: order.index(s) if s in order else -1)}
-        (cv.ROOT / cv.DEFS / path).write_text(written(files[path]) + "\n", encoding="utf-8", newline="\n")
+        readable.write(files[path])
     print(f"{done} moved, {len(touched)} files written, {len(stays)} stay", *stays, sep="\n  ")
     return 0
 

@@ -5,27 +5,31 @@ using PEMS.Persistence.Services;
 namespace PEMS.Web.Definitions;
 
 /// <summary><c>definition-cards</c>: the items of a list of a definition as cards (<c>bindings.fill</c> into <c>items</c>): the fields of a model, the effects
-/// of a step, the rules of a model.</summary>
+/// of a step, the rules of a model, the places of a menu. An object in place of a list is one card.</summary>
 public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : StudioProvider(scopes, "definition-cards")
 {
+    protected override bool ReadsFlow(GridDataRequest request) => WorkbenchRows.FilterValue(request, "list") == "effects";
+
     protected override async Task<IReadOnlyList<JsonObject>> RowsAsync(IServiceProvider services, StudioView view, GridDataRequest request,
         CancellationToken ct)
     {
         var (list, item, pointer) = (WorkbenchRows.FilterValue(request, "list"), WorkbenchRows.FilterValue(request, "item"),
             WorkbenchRows.FilterValue(request, "pointer"));
         if (pointer.Length == 0) pointer = DefinitionDesigner.ListOf(view.Current, list, item).Pointer;
-        if (pointer.Length == 0 || JsonPointer.Resolve(view.Current, pointer) is not JsonArray items) return [];
+        var found = pointer.Length == 0 ? null : JsonPointer.Resolve(view.Current, pointer);
+        var cards = found is JsonObject one ? [(Item: one, Pointer: pointer)]
+            : (found as JsonArray ?? []).Select((node, at) => (Item: (node as JsonObject)!, Pointer: $"{pointer}/{at}")).Where(x => x.Item is not null).ToList();
+        if (cards.Count == 0) return [];
         var words = new EffectWords(list == "effects" ? await ModelAsync(services, view, ct) : null, view.Culture);
-        var cards = items.Select((node, at) => (Item: node as JsonObject, At: at)).Where(x => x.Item is not null).ToList();
         IReadOnlyList<PublishedDefinition> models = [];
-        if (cards.Any(x => x.Item!["target"] is not null) && services.GetService<IDefinitionStore>() is { } store)
+        if (cards.Any(x => x.Item["target"] is not null) && services.GetService<IDefinitionStore>() is { } store)
             models = await store.ListPublishedAsync(SlugKinds.Model, "core", ct);
-        return cards.Select(x => Card(view, x.Item!, list, item, $"{pointer}/{x.At}", words, request, models)).ToList();
+        return cards.Select(x => Card(view, x.Item, list, item, x.Pointer, words, request, models)).ToList();
     }
 
     private static async Task<JsonObject?> ModelAsync(IServiceProvider services, StudioView view, CancellationToken ct)
-        => (await DefinitionEditorPayload.LoadAsync(services.GetRequiredService<IDefinitionService>(), DefinitionDesigner.ModelOf(view.Reference), ct))
-            .Payload?.Root;
+        => (await DefinitionEditorPayload.LoadAsync(services.GetRequiredService<IDefinitionService>(), await FlowsOfModel.ModelOfAsync(
+            services.GetRequiredService<IDefinitionService>(), view.Reference, ct), ct)).Payload?.Root;
 
     private static JsonObject Card(StudioView view, JsonObject item, string list, string owner, string pointer, EffectWords words, GridDataRequest request,
         IReadOnlyList<PublishedDefinition> models)
@@ -36,7 +40,8 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
         var card = new JsonObject
         {
             ["key"] = $"{view.Reference}|{JsonPointer.Parent(pointer)}|{JsonPointer.Segments(pointer)[^1]}",
-            ["title"] = list == "effects" ? words.Of(item) : view.TextOf(item["title"]) ?? view.TextOf(item["message"]) ?? slug,
+            ["title"] = list == "effects" ? words.Of(item) : view.TextOf(item["title"]) ?? view.TextOf(item["message"])
+                ?? (slug.Length > 0 ? slug : Str(item["key"]) ?? Str(item["page"]) ?? Str(item["in"]) ?? ""),
             ["subtitle"] = Subtitle(view, item, type, models), ["icon"] = Str(type?["icon"]) ?? request.Parameters.GetValueOrDefault("icon"),
             ["url"] = view.Address(request.Parameters.GetValueOrDefault("url"), values), ["marks"] = Marks(view, item, list, slug),
                 ["muted"] = On(item["retired"]),
@@ -49,9 +54,13 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
     {
         var target = Str(item["target"]);
         var pointsTo = target is null ? null : view.TextOf(ModelTargets.Title(target, models));
-        string?[] parts = [view.TextOf(type?["title"]) ?? Str(item["type"]), pointsTo, item["maxLength"]?.ToString(), Str(item["when"])];
+        string?[] parts = [Str(item["in"]), view.TextOf(type?["title"]) ?? Str(item["type"]), pointsTo, item["maxLength"]?.ToString(), Str(item["when"]),
+            item["fields"] is JsonArray fields ? view.Join(fields.Select(f => FieldTitle(view, Str(f)))) : null];
         return parts.Any(p => p is not null) ? string.Join(" · ", parts.OfType<string>()) : null;
     }
+
+    private static string FieldTitle(StudioView view, string? slug) => (view.Current["fields"] as JsonArray)?.OfType<JsonObject>()
+        .FirstOrDefault(f => Str(f["slug"]) == slug) is { } field && view.TextOf(field["title"]) is { } title ? title : slug ?? "";
 
     private static JsonArray Marks(StudioView view, JsonObject item, string list, string slug)
     {

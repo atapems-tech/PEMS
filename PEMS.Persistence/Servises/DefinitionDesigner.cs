@@ -53,10 +53,10 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
 
     public async Task<List<PublishSummary>> PublishSummaryAsync(string reference, string? culture = null)
     {
-        if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return [];
-        var (module, model) = Address(served.Row.Key);
+        if (await ServedDefinitions.FindAsync(definitions, reference) is not { Row: { Kind: var kind, Key: var key } } served) return [];
         var changed = await ChangesAsync(definitions, served, culture);
-        return [new(reference, module, model, changed.Count, string.Join("\n", changed.Select(c => c.Text)))];
+        var (module, model) = Address(key);
+        return [new(reference, kind == SlugKinds.Model ? key : "", module, model, changed.Count, string.Join("\n", changed.Select(c => c.Text)))];
     }
 
     /// <summary>What the open draft of a definition changes, over its whole stored row; nothing when it has no draft.</summary>
@@ -157,9 +157,16 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
 
     internal static string Label(string slug, JsonNode? title, string? culture)
     {
+        var text = TitleOr(slug, title, culture);
+        return text == slug ? slug : $"{text} ({slug})";
+    }
+
+    /// <summary>A title in the language of the reader, else in the other one, else <paramref name="slug"/>.</summary>
+    private static string TitleOr(string slug, JsonNode? title, string? culture)
+    {
         var (en, fa) = Texts(title);
-        var text = DefinitionChanges.IsPersian(culture) ? (fa.Length > 0 ? fa : en) : (en.Length > 0 ? en : fa);
-        return text.Length == 0 ? slug : $"{text} ({slug})";
+        var (first, second) = DefinitionChanges.IsPersian(culture) ? (fa, en) : (en, fa);
+        return first.Length > 0 ? first : second.Length > 0 ? second : slug;
     }
 
     /// <summary>A value as the text of a form field or a grid cell: a text as it is, anything else as JSON; nothing as the empty text.</summary>

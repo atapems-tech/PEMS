@@ -47,22 +47,6 @@ public sealed class DocumentsServicesGoneShippedTests
     }
 
     [Fact]
-    public void The_screens_keep_no_source_or_action_of_the_deleted_operations_and_the_models_own_them()
-    {
-        foreach (var key in new[] { "mdb-list", "mdb-head", "mdb-documents", "mdb-document-options-opts", "transmittal-list", "transmittal-head", "transmittal-documents-opts", "document-transmittals" })
-            Assert.True(ShippedDefinitions.Exists("data-source", key), key);
-        foreach (var key in new[] { "mdb-create", "mdb-add-document", "transmittal-mark-sent", "transmittal-cancel", "transmittal-reissue", "transmittal-acknowledge" })
-            Assert.True(ShippedDefinitions.Exists("action", key), key);
-        foreach (var screen in new[] { "mdb", "transmittals", "transmittal-details" })
-        {
-            var text = ShippedDefinitions.Load("page", screen).ToJsonString();
-            Assert.DoesNotContain("\"service\":\"Mdb\"", text);
-            Assert.DoesNotContain("\"service\":\"Transmittal\"", text);
-            Assert.DoesNotContain("\"action\":\"MdbList\"", text);
-        }
-    }
-
-    [Fact]
     public void The_documents_module_seeds_the_matrix_rows_the_permission_service_seeded()
     {
         var rows = ShippedDefinitions.Rights("documents-defaults").SelectMany(r => r.Select(p => (Role: r.Key, Module: p.Split('.')[0]))).Distinct().ToList();

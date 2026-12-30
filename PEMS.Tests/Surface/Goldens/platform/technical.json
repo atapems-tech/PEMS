@@ -519,11 +519,11 @@
       "kind": "page",
       "layout": "detail-page",
       "partOrder": [
-        "filters",
         "new",
         "k-total",
         "k-open",
         "k-overdue",
+        "filters",
         "queries"
       ],
       "parts": {
@@ -579,7 +579,7 @@
           "component": "kpi-tile",
           "label": {
             "en": "Overdue",
-            "fa": "دیرکرد"
+            "fa": "معوق"
           }
         },
         "k-total": {
@@ -590,9 +590,13 @@
           }
         },
         "new": {
-          "component": "content-blocks",
+          "component": "button",
+          "label": {
+            "en": "New TQ / TSR / RFI",
+            "fa": "ثبت استعلام فنی جدید"
+          },
           "links": {
-            "blocks[0].href": "/f/tq-raise"
+            "href": "/f/tq-raise"
           }
         },
         "queries": {
@@ -604,40 +608,9 @@
             "priorityText",
             "requiredResponseDate",
             "statusText",
-            "isOverdue",
-            "_actions"
+            "isOverdue"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/technical-query-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "discipline": {
               "actions": [],
               "filterable": true,
@@ -653,14 +626,14 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 160
+              "width": 165
             },
             "isOverdue": {
               "actions": [],
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "دیرکرد"
+                "fa": "معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -686,8 +659,14 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 100
+              "tones": {
+                "High": "warning",
+                "Low": "neutral",
+                "Normal": "info",
+                "Urgent": "danger"
+              },
+              "type": "badge",
+              "width": 110
             },
             "queryNumber": {
               "actions": [],
@@ -698,13 +677,14 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/technical-query-details?id={id}",
               "inlineActions": 1,
               "key": "queryNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 140
+              "width": 175
             },
             "queryType": {
               "actions": [],
@@ -717,11 +697,17 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "queryType",
+              "labels": "documents.technical-query.query-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 80
+              "tones": {
+                "RFI": "accent",
+                "TQ": "primary",
+                "TSR": "info"
+              },
+              "type": "badge",
+              "width": 90
             },
             "requiredResponseDate": {
               "actions": [],
@@ -738,7 +724,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "date",
-              "width": 120
+              "width": 125
             },
             "statusText": {
               "actions": [],
@@ -754,8 +740,14 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 130
+              "tones": {
+                "Closed": "success",
+                "Open": "warning",
+                "PendingConfirmation": "info",
+                "Reopened": "warning"
+              },
+              "type": "badge",
+              "width": 150
             },
             "subject": {
               "actions": [],
@@ -772,7 +764,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 320
+              "width": 340
             }
           },
           "component": "data-grid",
@@ -788,8 +780,8 @@
         "Instance \"k-total\": the record cannot be read here.": true
       },
       "title": {
-        "en": "TQ / TSR / RFI",
-        "fa": "TQ / TSR / RFI"
+        "en": "Technical queries (TQ / TSR / RFI)",
+        "fa": "استعلام‌های فنی (TQ / TSR / RFI)"
       }
     },
     "/p/technical-query-details": {
@@ -798,23 +790,12 @@
       "layout": "detail-page",
       "partOrder": [
         "record",
-        "actions",
         "attachments",
         "attachments.table",
         "attachments.table.title",
         "attachments.table.grid"
       ],
       "parts": {
-        "actions": {
-          "component": "content-blocks",
-          "links": {
-            "blocks[0].href": "/f/technical-query-respond?technicalQueryId={{params.id}}",
-            "blocks[1].href": "/f/technical-query-confirm?technicalQueryId={{params.id}}",
-            "blocks[2].href": "/f/technical-query-reopen?technicalQueryId={{params.id}}",
-            "blocks[3].href": "/f/tq-upload-attachment?technicalQueryId={{params.id}}",
-            "blocks[4].href": "/p/technical-queries"
-          }
-        },
         "attachments": {
           "component": "def:tq-attachments"
         },
@@ -1018,20 +999,15 @@
         "record": {
           "component": "record-view",
           "fieldOrder": [
-            "queryNumber",
-            "queryType",
-            "statusText",
             "workflowStage",
-            "subject",
-            "description",
             "project",
             "discipline",
             "relatedDocument",
             "relatedEquipment",
-            "priorityText",
             "raisedDate",
             "requiredResponseDate",
             "isOverdue",
+            "description",
             "responseText",
             "respondedDate"
           ],
@@ -1055,35 +1031,15 @@
               "key": "isOverdue",
               "label": {
                 "en": "Overdue",
-                "fa": "دیرکرد"
-              }
-            },
-            "priorityText": {
-              "key": "priorityText",
-              "label": {
-                "en": "Priority",
-                "fa": "اولویت"
-              }
+                "fa": "معوق"
+              },
+              "type": "bool"
             },
             "project": {
               "key": "project",
               "label": {
                 "en": "Project",
                 "fa": "پروژه"
-              }
-            },
-            "queryNumber": {
-              "key": "queryNumber",
-              "label": {
-                "en": "Number",
-                "fa": "شماره"
-              }
-            },
-            "queryType": {
-              "key": "queryType",
-              "label": {
-                "en": "Type",
-                "fa": "نوع"
               }
             },
             "raisedDate": {
@@ -1132,21 +1088,6 @@
               },
               "wide": true
             },
-            "statusText": {
-              "key": "statusText",
-              "label": {
-                "en": "Status",
-                "fa": "وضعیت"
-              }
-            },
-            "subject": {
-              "key": "subject",
-              "label": {
-                "en": "Subject",
-                "fa": "موضوع"
-              },
-              "wide": true
-            },
             "workflowStage": {
               "key": "workflowStage",
               "label": {
@@ -1154,6 +1095,13 @@
                 "fa": "مرحله‌ی گردش کار"
               }
             }
+          },
+          "links": {
+            "hero.actions[0].href": "/f/technical-query-respond?technicalQueryId={{params.id}}",
+            "hero.actions[1].href": "/f/technical-query-confirm?technicalQueryId={{params.id}}",
+            "hero.actions[2].href": "/f/technical-query-reopen?technicalQueryId={{params.id}}",
+            "hero.actions[3].href": "/f/tq-upload-attachment?technicalQueryId={{params.id}}",
+            "hero.actions[4].href": "/p/technical-queries"
           }
         }
       },
@@ -1161,8 +1109,8 @@
         "Instance \"record\": the record cannot be read here.": true
       },
       "title": {
-        "en": "TQ / TSR / RFI",
-        "fa": "TQ / TSR / RFI"
+        "en": "Technical query details",
+        "fa": "جزئیات استعلام فنی"
       }
     }
   },
@@ -1195,10 +1143,10 @@
       "parent": "sec.correspondence",
       "rule": "Role:SystemAdmin|Role:EngineeringManager|Role:EngineeringSupervisor|Role:DocumentController|Role:ContractManager",
       "title": {
-        "en": "TQ / TSR / RFI",
-        "fa": "TQ / TSR / RFI"
+        "en": "Technical queries (TQ / TSR / RFI)",
+        "fa": "استعلام‌های فنی (TQ / TSR / RFI)"
       },
-      "titleKey": "TQ / TSR / RFI",
+      "titleKey": "Technical queries (TQ / TSR / RFI)",
       "url": "/p/technical-queries"
     }
   },
@@ -1225,12 +1173,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1265,12 +1210,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1305,12 +1247,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1345,12 +1284,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1385,12 +1321,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1427,12 +1360,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1467,12 +1397,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1507,12 +1434,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1547,12 +1471,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1587,12 +1508,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1627,12 +1545,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1667,12 +1582,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1707,12 +1619,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1747,12 +1656,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1789,12 +1695,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1831,12 +1734,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1873,12 +1773,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1913,12 +1810,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1953,12 +1847,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -1993,12 +1884,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2033,12 +1921,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2073,12 +1958,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2113,12 +1995,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2153,12 +2032,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2193,12 +2069,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2233,12 +2106,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2273,12 +2143,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2313,12 +2180,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2353,12 +2217,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2393,12 +2254,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2433,12 +2291,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2473,12 +2328,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2513,12 +2365,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2553,12 +2402,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2593,12 +2439,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2633,12 +2476,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2673,12 +2513,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2713,12 +2550,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2753,12 +2587,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2793,12 +2624,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2833,12 +2661,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2873,12 +2698,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2913,12 +2735,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2953,12 +2772,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2993,12 +2809,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3033,12 +2846,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3073,12 +2883,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3113,12 +2920,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3153,12 +2957,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3193,12 +2994,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3233,12 +3031,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3273,12 +3068,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3313,12 +3105,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3353,12 +3142,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3393,12 +3179,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3433,12 +3216,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3473,12 +3253,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3513,12 +3290,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3553,12 +3327,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3593,12 +3364,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3633,12 +3401,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3673,12 +3438,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3713,12 +3475,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3753,12 +3512,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3793,12 +3549,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3833,12 +3586,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3873,12 +3623,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3913,12 +3660,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3953,12 +3697,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3993,12 +3734,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4033,12 +3771,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4073,12 +3808,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4113,12 +3845,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4153,12 +3882,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4193,12 +3919,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4233,12 +3956,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4273,12 +3993,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4313,12 +4030,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4353,12 +4067,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4395,12 +4106,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4435,12 +4143,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4475,12 +4180,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4515,12 +4217,9 @@
           "k-overdue": true,
           "k-total": true,
           "new": true,
-          "queries": {
-            "open": true
-          }
+          "queries": true
         },
         "/p/technical-query-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true

@@ -8,12 +8,7 @@
   "payload": {
     "model": { "module": "work", "slug": "discipline-finding", "titleField": "decision" },
     "storage": {
-      "adopt": {
-        "table": { "name": "WorkOrderDisciplineFindings", "key": "WorkOrderDisciplineFindingId" },
-        "columns": { "cycle": "CycleNumber" },
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
+      "adopt": { "table": { "name": "WorkOrderDisciplineFindings", "key": "WorkOrderDisciplineFindingId" }, "columns": { "cycle": "CycleNumber" }, "system": [], "write": true }
     },
     "fields": [
       { "slug": "work-order", "type": "lookup", "target": "work.work-order", "required": true },
@@ -22,14 +17,14 @@
       {
         "slug": "decision",
         "choices": [
-          { "slug": "approve", "value": "Approve", "title": { "en": "Approve (no objection)", "fa": "تایید (بدون ایراد)" } },
-          { "slug": "comment", "value": "Comment", "title": { "en": "Approve with a note", "fa": "تایید با یادداشت" } },
+          { "slug": "approve", "value": "Approve", "title": { "en": "Approve (no objection)", "fa": "تأیید (بدون ایراد)" } },
+          { "slug": "comment", "value": "Comment", "title": { "en": "Approve with a note", "fa": "تأیید با یادداشت" } },
           { "slug": "reject", "value": "Reject", "title": { "en": "Serious objection", "fa": "ایراد جدی دارد" } }
         ],
         "required": true,
         "maxLength": 20
       },
-      { "slug": "findings", "title": { "en": "Findings", "fa": "یافته‌ها" } },
+      { "slug": "findings", "maxLength": 2000, "title": { "en": "Findings", "fa": "یافته‌ها" } },
       {
         "slug": "failure-mode-code",
         "type": "choice",
@@ -41,7 +36,7 @@
           { "slug": "overheating", "value": "Overheating", "title": { "en": "Overheating", "fa": "داغ شدن" } },
           { "slug": "blockage", "value": "Blockage", "title": { "en": "Blockage", "fa": "گرفتگی" } },
           { "slug": "electrical-fault", "value": "ElectricalFault", "title": { "en": "Electrical fault", "fa": "خرابی برقی" } },
-          { "slug": "other", "value": "Other", "title": { "en": "Other", "fa": "سایر" } }
+          { "slug": "other", "value": "Other" }
         ]
       },
       {
@@ -55,7 +50,7 @@
           { "slug": "operator-error", "value": "OperatorError", "title": { "en": "Operator error", "fa": "خطای اپراتور" } },
           { "slug": "design-deficiency", "value": "DesignDeficiency", "title": { "en": "Design deficiency", "fa": "نقص طراحی" } },
           { "slug": "material-defect", "value": "MaterialDefect", "title": { "en": "Material defect", "fa": "عیب جنس" } },
-          { "slug": "other", "value": "Other", "title": { "en": "Other", "fa": "سایر" } }
+          { "slug": "other", "value": "Other" }
         ]
       },
       {
@@ -69,11 +64,7 @@
       },
       { "slug": "responded-date", "type": "datetime", "title": { "en": "Responded on", "fa": "تاریخ پاسخ" }, "default": "$now" }
     ],
-    "access": {
-      "everyone": ["read", "create", "delete"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] }
-    },
+    "access": { "everyone": ["read", "create", "delete"], "derived": "read", "rowAccess": { "use": "work.read-by-work-orders" } },
     "list": {
       "work-order-findings": {
         "title": { "en": "Discipline findings", "fa": "یافته‌های دیسیپلین‌ها" },
@@ -132,12 +123,12 @@
                   "when": "number(values.mine) == 0",
                   "message": {
                     "en": "Your discipline was not asked about this work order; you cannot record an opinion.",
-                    "fa": "دیسیپلین شما برای این دستور کار ارجاع نشده - نمی‌تونی نظر ثبت کنی."
+                    "fa": "دیسیپلین شما برای این دستور کار ارجاع نشده است؛ نمی‌توانید نظر ثبت کنید."
                   }
                 },
                 {
                   "when": "number(values.referred) <= number(values.answered)",
-                  "message": { "en": "This work order has no active multi-discipline review.", "fa": "این دستور کار بازبینی چند-دیسیپلینه‌ی فعالی نداره." }
+                  "message": { "en": "This work order has no active multi-discipline review.", "fa": "این دستور کار بازبینی چند-دیسیپلینه‌ی فعالی ندارد." }
                 }
               ],
               "compute": { "decision": "values.decision" },
@@ -167,7 +158,7 @@
         "record": "work-order",
         "fields": [
           { "field": "decision", "maxLength": null },
-          { "field": "findings", "label": { "en": "Findings / explanation", "fa": "یافته / توضیح" }, "kind": "textarea", "maxLength": 2000, "span": 2 },
+          { "field": "findings", "label": { "en": "Findings / explanation", "fa": "یافته / توضیح" }, "kind": "textarea", "span": 2 },
           { "field": "failure-mode-code", "label": { "en": "Failure mode (from this discipline, optional)", "fa": "حالت خرابی (از دید این دیسیپلین - اختیاری)" } },
           { "field": "failure-cause-code", "label": { "en": "Failure cause (from this discipline, optional)", "fa": "علت خرابی (از دید این دیسیپلین - اختیاری)" } }
         ]

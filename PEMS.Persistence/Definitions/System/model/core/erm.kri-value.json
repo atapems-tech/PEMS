@@ -18,7 +18,7 @@
       "erm-kri-value": {
         "columns": ["kriCode", "period", "value", "verified"],
         "buttons": ["edit", "toggle"],
-        "new": { "fa": "جدید: مقادیر شاخص‌ها", "en": "New: KRI values" },
+        "new": { "fa": "جدید: مقدار شاخص", "en": "New: KRI value" },
         "rows": {
           "title": { "fa": "فهرست مقادیر شاخص‌ها", "en": "KRI values list" },
           "search": ["period"],
@@ -38,8 +38,8 @@
       "erm-kri-value": {
         "openIn": "dialog",
         "warnOnLeave": true,
-        "create": { "title": { "fa": "جدید: مقادیر شاخص‌ها", "en": "New: KRI values" } },
-        "edit": { "title": { "fa": "ویرایش: مقادیر شاخص‌ها", "en": "Edit: KRI values" }, "actionKey": "erm-kri-value-update" },
+        "create": { "title": { "fa": "جدید: مقدار شاخص", "en": "New: KRI value" } },
+        "edit": { "title": { "fa": "ویرایش: مقدار شاخص", "en": "Edit: KRI value" }, "actionKey": "erm-kri-value-update" },
         "fields": ["kri", "period", "value", "verified"]
       }
     }

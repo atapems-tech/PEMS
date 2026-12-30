@@ -4,9 +4,11 @@ from __future__ import annotations
 import re
 import sys
 
-from section_words import whole_field
+from section_words import as_state, whole_field
 
 OWN = "own"
+STEPS = ("statuses", "transitions")
+USUAL = {"created-at": "CreatedDate", "created-by": "CreatedBy", "is-active": "IsActive", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy"}
 OF_TABLE = {"entity", "objectTypes"}   # a flow that names one of these had no record type
 
 
@@ -54,7 +56,20 @@ def short_legacy(payload: dict, key: str) -> dict:
 def whole(payload: dict, key: str) -> dict:
     """The sections of a definition with what its fields, its storage and its old names leave out."""
     payload = whole_legacy(payload, key)
+    if "flow" in payload:
+        payload = {k: [as_state(line) for line in v] if k in STEPS and isinstance(v, list) else v for k, v in payload.items()}
     return whole_storage({**payload, "fields": [whole_field(f) for f in payload["fields"]]} if isinstance(payload.get("fields"), list) else payload)
+
+
+def whole_system(system):
+    """The system columns written out: a list names the fields the table keeps under their usual column, and has none of the others."""
+    return {slug: column if slug in system else None for slug, column in USUAL.items()} if isinstance(system, list) else system
+
+
+def short_system(system):
+    """The system columns as a list, where each of the five is the usual one or none."""
+    usual = isinstance(system, dict) and system.keys() == USUAL.keys() and all(v in (None, USUAL[k]) for k, v in system.items())
+    return [slug for slug in USUAL if system[slug]] if usual else system
 
 
 def whole_storage(payload: dict) -> dict:
@@ -67,7 +82,7 @@ def whole_storage(payload: dict) -> dict:
     fields = {f["slug"]: f for f in payload.get("fields") or [] if f.get("slug")}
     left = {*(adopt.get(OWN) or []), *(storage.get("changed") or {})}
     columns = {**{slug: column_of(field, slug) for slug, field in fields.items() if slug not in left}, **(adopt.get("columns") or {})}
-    return {**payload, "storage": {**storage, "adopt": {**adopt, "columns": columns}}}
+    return {**payload, "storage": {**storage, "adopt": {**adopt, **({"system": whole_system(adopt["system"])} if "system" in adopt else {}), "columns": columns}}}
 
 
 def short_storage(payload: dict) -> dict:
@@ -80,7 +95,7 @@ def short_storage(payload: dict) -> dict:
     written = payload["storage"]["adopt"]
     others = {slug: column for slug, column in adopt["columns"].items() if slug not in fields or column != column_of(fields[slug], slug)}
     own = [slug for slug in fields if slug not in adopt["columns"] and slug not in (storage.get("changed") or {})]
-    said = {"columns": others, OWN: own}
+    said = {"columns": others, OWN: own, **({"system": short_system(written["system"])} if "system" in written else {})}
     kept = {k: said.pop(k, v) for k, v in written.items()}
     return {**payload, "storage": {**storage, "adopt": {k: v for k, v in {**kept, **said}.items() if v or k not in ("columns", OWN)}}}
 
@@ -97,8 +112,7 @@ def main(args: list[str]) -> int:
         if whole_storage(payload)["storage"]["adopt"]["columns"] != whole_storage(doc["payload"])["storage"]["adopt"]["columns"]:
             raise SystemExit(f"{path}: the columns would change")
         if "--write" in args:
-            at = cv.ROOT / cv.DEFS / path
-            at.write_text(rd.as_before(at.read_text(encoding="utf-8-sig"), {**doc, "payload": payload}), encoding="utf-8", newline="\n")
+            rd.write({**doc, "payload": payload})
     print(f"{found} models {'written' if '--write' in args else 'name columns their fields give'}")
     return 1 if found and "--write" not in args else 0
 

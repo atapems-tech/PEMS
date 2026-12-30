@@ -8,14 +8,7 @@
   "payload": {
     "model": { "module": "core", "slug": "audit-log", "titleField": "entity-name" },
     "menu": { "in": "admin.sub.monitoring", "order": 10, "key": "admin.auditlog", "title": { "en": "Audit Log", "fa": "گزارش رخدادها" }, "icon": "bi-clock-history" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "AuditLogs", "key": "AuditLogId" },
-        "columns": { "is-ai-assisted": "IsAIAssisted" },
-        "write": false,
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "AuditLogs", "key": "AuditLogId" }, "columns": { "is-ai-assisted": "IsAIAssisted" }, "write": false, "system": [] } },
     "fields": [
       { "slug": "entity-name", "multiline": true, "required": true },
       { "slug": "entity-key-value", "title": { "en": "Record", "fa": "رکورد" }, "multiline": true, "required": true },
@@ -82,15 +75,8 @@
         "rows": {
           "title": { "en": "Audit log rows", "fa": "ردیف‌های گزارش ممیزی" },
           "description": { "en": "The rows of the audit log grid", "fa": "ردیف‌های جدول گزارش ممیزی" },
-          "fields": ["timestamp", "entity-name", "entity-key-value", "action", "changed-fields-summary", "user-name", "is-ai-assisted"],
-          "as": {
-            "entityName": "entity-name",
-            "entityKeyValue": "entity-key-value",
-            "changedFieldsSummary": "changed-fields-summary",
-            "userName": "user-name",
-            "isAIAssisted": "is-ai-assisted",
-            "auditLogId": "id"
-          },
+          "fields": ["timestamp", "entityName", "entityKeyValue", "action", "changedFieldsSummary", "userName", "is-ai-assisted"],
+          "as": { "isAIAssisted": "is-ai-assisted", "auditLogId": "id" },
           "search": ["entity-name", "entity-key-value", "user-name"],
           "sort": ["-timestamp", "-id"]
         }

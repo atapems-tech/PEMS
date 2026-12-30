@@ -53,6 +53,7 @@ public partial class PemsRecordView
             }
             return;
         }
+        raw = Titled(f.Labels, raw) ?? raw;
         switch (f.Type)
         {
             case "bool":

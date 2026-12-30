@@ -6899,7 +6899,7 @@
             "fa": "کلید گام"
           },
           "labelHidden": false,
-          "maxLength": 100,
+          "maxLength": 40,
           "multiple": false,
           "name": "stepKey",
           "ordered": false,
@@ -6965,7 +6965,7 @@
             "fa": "کلید گام"
           },
           "labelHidden": false,
-          "maxLength": 100,
+          "maxLength": 40,
           "multiple": false,
           "name": "stepKey",
           "ordered": false,
@@ -8966,7 +8966,7 @@
             "fa": "شرط"
           },
           "labelHidden": false,
-          "maxLength": 100,
+          "maxLength": 40,
           "multiple": false,
           "name": "conditionKey",
           "ordered": false,
@@ -9081,7 +9081,7 @@
             "fa": "شرط"
           },
           "labelHidden": false,
-          "maxLength": 100,
+          "maxLength": 40,
           "multiple": false,
           "name": "conditionKey",
           "ordered": false,
@@ -9809,6 +9809,7 @@
             "fa": "شماره مدرک"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "documentNo",
           "ordered": false,
@@ -9833,6 +9834,7 @@
             "fa": "شماره سریال تجهیز"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "equipmentSerialNo",
           "ordered": false,
@@ -10056,6 +10058,7 @@
             "fa": "شماره نقشه سازنده"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "manufacturerDrawingNo",
           "ordered": false,
@@ -10425,6 +10428,7 @@
             "fa": "شماره سریال قطعه یدکی"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "sparePartSerialNo",
           "ordered": false,
@@ -10958,6 +10962,7 @@
             "fa": "شماره مدرک"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "documentNo",
           "ordered": false,
@@ -10982,6 +10987,7 @@
             "fa": "شماره سریال تجهیز"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "equipmentSerialNo",
           "ordered": false,
@@ -11205,6 +11211,7 @@
             "fa": "شماره نقشه سازنده"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "manufacturerDrawingNo",
           "ordered": false,
@@ -11574,6 +11581,7 @@
             "fa": "شماره سریال قطعه یدکی"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "sparePartSerialNo",
           "ordered": false,
@@ -12280,6 +12288,7 @@
             "fa": "شماره قطعه موجود"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "existingPartNumber",
           "ordered": false,
@@ -12348,6 +12357,7 @@
             "fa": "شماره قطعه موجود"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "existingPartNumber",
           "ordered": false,
@@ -13288,7 +13298,7 @@
         "h-steps": {
           "component": "content-blocks",
           "links": {
-            "blocks[2].href": "/p/designer-workflow?key=part-catalogue.request&module=part-catalogue"
+            "blocks[2].href": "/p/definition-studio?module=part-catalogue&key=part-catalogue.request&part=workflow"
           }
         },
         "responsibilities": {
@@ -13397,6 +13407,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "kind",
+              "labels": "part-catalogue.responsibility.kind",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -13499,6 +13510,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "scopeType",
+              "labels": "part-catalogue.responsibility.scope-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -13868,6 +13880,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "partNoGenerationMethod",
+              "labels": "part-catalogue.settings.part-no-generation-method",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -14035,6 +14048,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "approverSource",
+              "labels": "part-catalogue.step.approver-source",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -14086,6 +14100,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "kind",
+              "labels": "part-catalogue.step.kind",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -15811,6 +15826,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "kind",
+              "labels": "part-catalogue.request-attachment.kind",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16204,6 +16220,7 @@
                 "en": "Asset type",
                 "fa": "نوع دارایی"
               },
+              "labels": "part-catalogue.request.asset-type",
               "section": {
                 "en": "Request Information",
                 "fa": "اطلاعات درخواست"
@@ -16451,6 +16468,7 @@
                 "en": "Type",
                 "fa": "نوع"
               },
+              "labels": "part-catalogue.request.request-type",
               "section": {
                 "en": "Request Information",
                 "fa": "اطلاعات درخواست"
@@ -16495,6 +16513,7 @@
                 "en": "Status",
                 "fa": "وضعیت"
               },
+              "labels": "part-catalogue.request.status",
               "section": {
                 "en": "Request Information",
                 "fa": "اطلاعات درخواست"
@@ -17092,6 +17111,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "requestType",
+              "labels": "part-catalogue.request.request-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -17143,6 +17163,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "part-catalogue.request.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

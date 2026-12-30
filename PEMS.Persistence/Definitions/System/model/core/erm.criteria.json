@@ -23,7 +23,7 @@
       "erm-criteria": {
         "columns": [{ "key": "title", "width": 280 }, "mediumFrom", "highFrom", "approvedOn", "status"],
         "buttons": ["edit", "toggle"],
-        "new": { "fa": "جدید: معیارهای ریسک", "en": "New: Risk criteria" },
+        "new": { "fa": "جدید: معیار ریسک", "en": "New: Risk criterion" },
         "rows": {
           "title": { "fa": "فهرست معیارهای ریسک", "en": "Risk criteria list" },
           "search": ["title", "title-fa"],
@@ -37,11 +37,26 @@
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
-          "title": { "fa": "جدید: معیارهای ریسک", "en": "New: Risk criteria" },
-          "save": { "title": { "fa": "ثبت: معیارهای ریسک", "en": "Create: Risk criteria" }, "success": { "fa": "ذخیره شد.", "en": "Saved." }, "redirect": "/p/erm-criteria" }
+          "title": { "fa": "جدید: معیار ریسک", "en": "New: Risk criterion" },
+          "save": { "title": { "fa": "ثبت: معیار ریسک", "en": "Create: Risk criterion" }, "success": { "fa": "ذخیره شد.", "en": "Saved." }, "redirect": "/p/erm-criteria" }
         },
-        "edit": { "title": { "fa": "ویرایش: معیارهای ریسک", "en": "Edit: Risk criteria" }, "actionKey": "erm-criteria-update" },
+        "edit": { "title": { "fa": "ویرایش: معیار ریسک", "en": "Edit: Risk criterion" }, "actionKey": "erm-criteria-update" },
         "fields": ["title", "title-fa", "medium-from", "high-from", "approved-on"]
+      }
+    },
+    "workflows": {
+      "erm.criteria": {
+        "title": { "fa": "تصویب کمیته", "en": "Committee approval" },
+        "description": {
+          "fa": "معیارها، اشتها و گزارش‌های فصلی برای تصویب به کمیته می‌روند؛ تهیه‌کننده نمی‌تواند مورد خود را تصویب کند.",
+          "en": "Criteria, appetite and quarterly reports go to the committee for approval; the author cannot approve their own item."
+        },
+        "payload": {
+          "flow": { "slug": "approval" },
+          "statuses": { "use": "erm.statuses-of-a-paper" },
+          "transitions": [{ "use": "erm.approval-by-the-committee" }],
+          "legacy": { "workflow": "erm-approval", "module": "Erm", "context": "Approval", "stages": ["draft", "review"], "completed": "completed", "returned": "draft" }
+        }
       }
     }
   }

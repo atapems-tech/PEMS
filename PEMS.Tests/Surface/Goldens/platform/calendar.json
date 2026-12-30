@@ -261,6 +261,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "work.work-order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -289,7 +290,7 @@
               "filterable": true,
               "header": {
                 "en": "Work order",
-                "fa": "دستورکار"
+                "fa": "دستور کار"
               },
               "hidden": false,
               "hideZero": false,
@@ -312,6 +313,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "workOrderType",
+              "labels": "work.work-order.work-order-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

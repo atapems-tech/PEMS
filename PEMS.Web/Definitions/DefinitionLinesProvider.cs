@@ -20,10 +20,10 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
             .OrderBy(v => ModelSections.IsTable(v.Value))
             .ToDictionary(v => v.Key, v => (JsonObject)v.Value!, StringComparer.Ordinal);
         if (views.Count == 0) return [];
+        var key = views.ContainsKey(open) ? open : ModelUsersPage.Main(view.Current, views.Keys)!;
         if (show == "views")
             return views.Select(v => new JsonObject { ["key"] = v.Key, ["title"] = view.TextOf(v.Value["title"]) ?? view.TextOf(v.Value["create"]?["title"])
-                ?? view.TextOf(v.Value["name"]) ?? v.Key, ["url"] = view.Address(url, ("view", v.Key)) }).ToList();
-        var key = views.ContainsKey(open) ? open : ModelUsersPage.Main(view.Current, views.Keys)!;
+                ?? view.TextOf(v.Value["name"]) ?? v.Key, ["open"] = v.Key == key }).ToList();
         if (show == "page")
             return ModelSections.IsTable(views[key]) ? []
                 : [new JsonObject { ["key"] = key, ["icon"] = "bi-box-arrow-up-right",
@@ -32,10 +32,12 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
         var pointer = JsonPointer.Of([section, key, property]);
         var fields = Objects(view.Current["fields"]).Where(f => Str(f["slug"]) is not null).DistinctBy(f => Str(f["slug"])).ToDictionary(f => Str(f["slug"])!);
         return show == "rest" ? Rest(view, fields, lines, pointer, buttons)
-            : lines.Select((line, at) => Line(view, fields, line, $"{pointer}/{at}", url, buttons)).ToList();
+            : lines.Select((line, at) => Line(view, fields, line, $"{pointer}/{at}", url, buttons,
+                name => section == "form" ? null : new ModelFieldLines(view.Current).ColumnTitle(name, views[key]["rows"] as JsonObject))).ToList();
     }
 
-    private static JsonObject Line(StudioView view, Dictionary<string, JsonObject> fields, JsonNode? line, string pointer, string? url, JsonNode? buttons)
+    private static JsonObject Line(StudioView view, Dictionary<string, JsonObject> fields, JsonNode? line, string pointer, string? url, JsonNode? buttons,
+        Func<string, JsonNode?> heads)
     {
         var name = DefinitionDesigner.NameOf(line) ?? "";
         var field = FieldOf(fields, line);
@@ -46,7 +48,7 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
             ["key"] = row,
             ["title"] = view.TextOf((line as JsonObject)?["header"]) ?? view.TextOf((line as JsonObject)?["label"])
                 ?? (actions ? view.Say(EngineText("definition.rowButtons")) : Standard(view, fields, line, pointer) ?? view.TextOf(field?["title"])
-                ?? System(view, name) ?? name),
+                ?? System(view, name) ?? view.TextOf(heads(name)) ?? name),
             ["muted"] = On((line as JsonObject)?["hidden"]), ["problem"] = view.ProblemAt(pointer),
             ["url"] = actions ? null : view.Address(url, ("pointer", pointer), ("row", row)), ["buttons"] = actions ? new JsonArray()
                 : DefinitionCardsProvider.Buttons(view, buttons, ("field", name)),

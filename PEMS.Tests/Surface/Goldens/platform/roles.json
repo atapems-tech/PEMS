@@ -39,7 +39,6 @@
       "parameters": {
         "as": {
           "displayName": "display-name",
-          "id": "id",
           "isSystemRole": "is-system-role",
           "sortOrder": "sort-order"
         },
@@ -59,6 +58,7 @@
           }
         ],
         "fields": [
+          "id",
           "name",
           "display-name",
           "description",
@@ -361,6 +361,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "category",
+              "labels": "core.role.category",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

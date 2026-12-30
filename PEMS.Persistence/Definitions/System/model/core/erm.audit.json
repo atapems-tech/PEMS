@@ -49,7 +49,7 @@
       { "slug": "report-file", "type": "file", "title": { "fa": "گزارش", "en": "Report" } },
       { "slug": "status", "type": "status" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "list": {
       "erm-audit": {
         "columns": [
@@ -64,7 +64,7 @@
           "status"
         ],
         "buttons": ["open", "edit", "toggle"],
-        "new": { "fa": "جدید: ممیزی‌های ریسک", "en": "New: Risk audits" },
+        "new": { "fa": "جدید: ممیزی ریسک", "en": "New: Risk audit" },
         "rows": {
           "title": { "fa": "فهرست ممیزی‌های ریسک", "en": "Risk audits list" },
           "fields": [
@@ -97,9 +97,9 @@
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
-          "title": { "fa": "جدید: ممیزی‌های ریسک", "en": "New: Risk audits" },
+          "title": { "fa": "جدید: ممیزی ریسک", "en": "New: Risk audit" },
           "save": {
-            "title": { "fa": "ثبت: ممیزی‌های ریسک", "en": "Create: Risk audits" },
+            "title": { "fa": "ثبت: ممیزی ریسک", "en": "Create: Risk audit" },
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
             "redirect": "/p/erm-audit",
             "steps": [
@@ -107,7 +107,7 @@
               {
                 "as": "row",
                 "handler": "record.create",
-                "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }],
+                "unique": [{ "use": "erm.unique-code" }],
                 "values": { "reportFileKey": "step:reportFile.key" },
                 "map": [
                   "code",
@@ -137,7 +137,7 @@
             ]
           }
         },
-        "edit": { "title": { "fa": "ویرایش: ممیزی‌های ریسک", "en": "Edit: Risk audits" }, "actionKey": "erm-audit-update", "fields": { "report-file": null } },
+        "edit": { "title": { "fa": "ویرایش: ممیزی ریسک", "en": "Edit: Risk audit" }, "actionKey": "erm-audit-update", "fields": { "report-file": null } },
         "fields": [
           "code",
           "audit-kind",
@@ -192,14 +192,74 @@
             { "id": "audit-check", "component": "def:erm-audit-check-grid", "inputs": { "asked": "?f.auditId={{params.id|url}}" } },
             {
               "id": "audit-check-new",
-              "blocks": [{ "href": "/f/erm-audit-check?audit={{params.id|url}}", "text": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" } }]
+              "blocks": [{ "href": "/f/erm-audit-check?audit={{params.id|url}}", "text": { "fa": "جدید: ردیف چک‌لیست ممیزی", "en": "New: Audit checklist row" } }]
             },
             { "id": "finding", "component": "def:erm-finding-grid", "inputs": { "asked": "?f.auditId={{params.id|url}}" } },
-            {
-              "id": "finding-new",
-              "blocks": [{ "href": "/f/erm-finding?audit={{params.id|url}}", "text": { "fa": "جدید: یافته‌های ممیزی", "en": "New: Audit findings" } }]
-            }
+            { "id": "finding-new", "blocks": [{ "href": "/f/erm-finding?audit={{params.id|url}}", "text": { "fa": "جدید: یافته‌ی ممیزی", "en": "New: Audit finding" } }] }
           ]
+        }
+      }
+    },
+    "workflows": {
+      "erm.audit": {
+        "title": { "fa": "ممیزی ریسک", "en": "Risk audit" },
+        "description": { "fa": "برنامه‌ریزی، اجرا و گزارش ممیزی داخلی ریسک.", "en": "Plan, run and report an internal risk audit." },
+        "payload": {
+          "flow": { "slug": "approval" },
+          "statuses": [
+            { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
+            { "slug": "in-progress", "title": { "fa": "در جریان", "en": "In progress" } },
+            { "slug": "reported", "title": { "fa": "گزارش‌شده", "en": "Reported" } },
+            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
+            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+          ],
+          "transitions": [
+            {
+              "slug": "approve-planned",
+              "title": { "fa": "شروع ممیزی", "en": "Start the audit" },
+              "from": ["planned"],
+              "to": "in-progress",
+              "action": "Approve",
+              "roles": ["Erm.Auditor"],
+              "permission": "Erm.Audit"
+            },
+            {
+              "slug": "approve-in-progress",
+              "title": { "fa": "صدور گزارش", "en": "Issue the report" },
+              "from": ["in-progress"],
+              "to": "reported",
+              "action": "Approve",
+              "roles": ["Erm.Auditor"],
+              "permission": "Erm.Audit"
+            },
+            {
+              "slug": "approve-reported",
+              "title": { "fa": "بستن", "en": "Close" },
+              "from": ["reported"],
+              "to": "completed",
+              "action": "Approve",
+              "roles": ["Erm.RiskManager"],
+              "permission": "Erm.Manage"
+            },
+            {
+              "slug": "reject",
+              "title": { "fa": "لغو", "en": "Cancel" },
+              "from": ["planned"],
+              "to": "rejected",
+              "action": "Reject",
+              "roles": ["Erm.Auditor"],
+              "permission": "Erm.Audit"
+            }
+          ],
+          "legacy": {
+            "module": "Erm",
+            "context": "Audit",
+            "stages": ["planned", "in-progress", "reported"],
+            "completed": "completed",
+            "rejected": "rejected",
+            "returned": "planned",
+            "cancelled": "rejected"
+          }
         }
       }
     }

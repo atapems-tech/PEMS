@@ -33,7 +33,7 @@ public sealed class PilotPagesTests
     public async Task The_departments_page_is_a_valid_shipped_definition_that_renders_the_grid_and_the_new_button_in_both_languages()
     {
         var (ui, kinds) = Setup();
-        using var files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Package, Watch = false });
+        var files = ShippedFiles.Store;
         var page = await files.GetPublishedAsync("page", "departments");
         Assert.NotNull(page);
         Assert.Empty(files.Problems);

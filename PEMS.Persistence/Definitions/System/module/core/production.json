@@ -9,10 +9,7 @@
     "shared": {
       "unit": { "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
       "of-run": { "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run" },
-      "from-to": [
-        { "name": "from", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
-        { "name": "to", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
-      ],
+      "from-to": [{ "name": "from", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" }, { "name": "to", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }],
       "cancel-with-reason": [
         {
           "as": "reason",
@@ -226,32 +223,43 @@
         }
       },
       "production-entities": {
-        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
+        "title": {
+          "en": "Tables of the module: who may write which fields from a feed or an import",
+          "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد"
+        },
         "payload": {
           "module": "Production",
           "entities": {
-            "ProductionProduct": {
-              "create": "Production.Create",
-              "edit": "Production.Edit",
-              "fields": ["Code", "Name", "Grade", "Category", "DefaultUnit", "Notes"]
-            },
-            "ProductionWorkCenter": {
-              "create": "Production.Create",
-              "edit": "Production.Edit",
-              "fields": ["Code", "Name", "FunctionalLocationId", "EquipmentId", "Description"]
-            },
+            "ProductionProduct": { "create": "Production.Create", "edit": "Production.Edit", "fields": ["Code", "Name", "Grade", "Category", "DefaultUnit", "Notes"] },
+            "ProductionWorkCenter": { "create": "Production.Create", "edit": "Production.Edit", "fields": ["Code", "Name", "FunctionalLocationId", "EquipmentId", "Description"] },
             "ProductionRecipeItem": {
               "create": "Production.Edit",
               "fields": [
-                "ProductionRecipeId", "SequenceNo", "MaterialCode", "MaterialName", "ItemType", "StandardQuantityPerBase", "Unit",
-                "ScrapAllowancePercent", "IsCritical", "Notes"
+                "ProductionRecipeId",
+                "SequenceNo",
+                "MaterialCode",
+                "MaterialName",
+                "ItemType",
+                "StandardQuantityPerBase",
+                "Unit",
+                "ScrapAllowancePercent",
+                "IsCritical",
+                "Notes"
               ]
             },
             "ProductionRecipe": {
               "create": "Production.Create",
               "fields": [
-                "Code", "Name", "ProductionProductId", "ProductCode", "ProductName", "VersionNumber", "ManufacturingMode", "BaseOutputQuantity",
-                "BaseOutputUnit", "Notes"
+                "Code",
+                "Name",
+                "ProductionProductId",
+                "ProductCode",
+                "ProductName",
+                "VersionNumber",
+                "ManufacturingMode",
+                "BaseOutputQuantity",
+                "BaseOutputUnit",
+                "Notes"
               ]
             }
           }
@@ -275,7 +283,7 @@
               "first": "Production.Create",
               "second": "Production.Approve",
               "description": {
-                "fa": "کاربر نمی‌تواند سفارش/بچ تولیدی را که خودش ایجاد کرده، خودش Release/تایید کیفیت کند.",
+                "fa": "کاربر نمی‌تواند سفارش/بچ تولیدی را که خودش ایجاد کرده، خودش Release/تأیید کیفیت کند.",
                 "en": "A user cannot release or quality-approve a production order or batch they created."
               }
             },
@@ -333,6 +341,423 @@
         "model": "warehouse.storage-location",
         "label": "{warehouse.code} - {code} {name}",
         "order": "code"
+      }
+    },
+    "screens": {
+      "production.dashboard": {
+        "title": { "en": "Production Dashboard", "fa": "داشبورد تولید" },
+        "description": { "en": "Active orders and runs, today's output and loss, the latest batches", "fa": "سفارش‌ها و اجراهای فعال، خروجی و افت امروز، آخرین بچ‌ها" },
+        "payload": {
+          "screen": { "module": "production", "slug": "dashboard" },
+          "menu": { "in": "sec.operations", "order": 10, "key": "ops.dashboard", "title": { "en": "Dashboard", "fa": "داشبورد" }, "icon": "bi-speedometer2" },
+          "pages": {
+            "production-dashboard": {
+              "parts": {
+                "content": [
+                  {
+                    "source": "/d/production-open-order-count",
+                    "tiles": [{ "id": "k-orders", "value": "activeOrderCount", "label": { "en": "Active orders", "fa": "سفارش‌های فعال" }, "icon": "bi-clipboard-data" }]
+                  },
+                  {
+                    "source": "/d/production-released-order-count",
+                    "tiles": [{ "id": "k-released", "value": "releasedOrderCount", "label": { "en": "Released orders", "fa": "سفارش‌های آزادسازی" }, "icon": "bi-send-check" }]
+                  },
+                  {
+                    "source": "/d/production-active-run-count",
+                    "settings": { "tone": "success" },
+                    "tiles": [{ "id": "k-runs", "value": "activeRunCount", "label": { "en": "Active runs", "fa": "اجراهای فعال" }, "icon": "bi-play-circle" }]
+                  },
+                  {
+                    "source": "/d/production-held-run-count",
+                    "settings": { "tone": "warning" },
+                    "tiles": [{ "id": "k-held", "value": "heldRunCount", "label": { "en": "Held runs", "fa": "اجراهای معلق" }, "icon": "bi-pause-circle" }]
+                  },
+                  {
+                    "source": "/d/production-output-today",
+                    "tiles": [{ "id": "k-out", "value": "todaysOutputQuantity", "label": { "en": "Today's output", "fa": "خروجی امروز" }, "icon": "bi-box-seam" }]
+                  },
+                  {
+                    "source": "/d/production-loss-today",
+                    "settings": { "tone": "danger" },
+                    "tiles": [{ "id": "k-loss", "value": "todaysLossQuantity", "label": { "en": "Today's loss", "fa": "افت امروز" }, "icon": "bi-exclamation-triangle" }]
+                  },
+                  {
+                    "id": "nav",
+                    "blocks": [
+                      { "href": "/p/production-products", "text": { "en": "Products", "fa": "محصولات تولیدی" } },
+                      { "href": "/p/production-work-centers", "text": { "en": "Work centers", "fa": "مراکز کار" } },
+                      { "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
+                      { "href": "/f/production-order-create", "text": { "en": "New production order", "fa": "سفارش تولید جدید" } },
+                      { "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
+                      { "href": "/p/production-schedule", "text": { "en": "Schedule & Capacity", "fa": "زمان‌بندی و ظرفیت" } },
+                      { "href": "/p/production-oee", "text": { "en": "OEE Analytics", "fa": "تحلیل OEE" } }
+                    ]
+                  },
+                  { "id": "h-orders", "blocks": [{ "text": { "en": "Active orders", "fa": "سفارش‌های فعال" }, "level": 3 }] },
+                  { "id": "orders", "component": "def:production-active-orders" },
+                  { "id": "h-batches", "blocks": [{ "text": { "en": "Recent batches", "fa": "بچ‌های اخیر" }, "level": 3 }] },
+                  { "id": "batches", "component": "def:production-recent-batches" },
+                  { "id": "h-losses", "blocks": [{ "text": { "en": "Recent losses", "fa": "افت‌های اخیر" }, "level": 3 }] },
+                  { "id": "losses", "component": "def:production-recent-losses" }
+                ]
+              },
+              "layout": "detail-page",
+              "permission": "Production.View",
+              "reads": {
+                "production-open-order-count": {
+                  "title": { "fa": "سفارش‌های باز", "en": "Open orders" },
+                  "permission": "Production.View",
+                  "model": "production.order",
+                  "where": { "is-active": true, "status": { "in": ["planned", "released", "in-progress", "on-hold"] } },
+                  "measures": [{ "name": "activeOrderCount", "fn": "count" }]
+                },
+                "production-released-order-count": {
+                  "title": { "fa": "سفارش‌های آزادسازی‌شده", "en": "Released orders" },
+                  "permission": "Production.View",
+                  "model": "production.order",
+                  "where": { "is-active": true, "status": "released" },
+                  "measures": [{ "name": "releasedOrderCount", "fn": "count" }]
+                },
+                "production-active-run-count": {
+                  "title": { "fa": "اجراهای فعال", "en": "Active runs" },
+                  "permission": "Production.View",
+                  "model": "production.run",
+                  "where": { "status": { "in": ["in-progress", "paused"] } },
+                  "measures": [{ "name": "activeRunCount", "fn": "count" }]
+                },
+                "production-held-run-count": {
+                  "title": { "fa": "اجراهای معلق", "en": "Held runs" },
+                  "permission": "Production.View",
+                  "model": "production.run",
+                  "where": { "status": "on-hold" },
+                  "measures": [{ "name": "heldRunCount", "fn": "count" }]
+                },
+                "production-output-today": {
+                  "title": { "fa": "خروجی امروز", "en": "Today's output" },
+                  "permission": "Production.View",
+                  "model": "production.output",
+                  "where": { "transaction-date": { "gte": "$today" } },
+                  "measures": [{ "name": "todaysOutputQuantity", "fn": "sum", "field": "quantity" }]
+                },
+                "production-loss-today": {
+                  "title": { "fa": "افت امروز", "en": "Today's loss" },
+                  "permission": "Production.View",
+                  "model": "production.loss",
+                  "where": { "transaction-date": { "gte": "$today" } },
+                  "measures": [{ "name": "todaysLossQuantity", "fn": "sum", "field": "quantity" }]
+                }
+              }
+            }
+          }
+        }
+      },
+      "production.report": {
+        "title": { "en": "Operations report", "fa": "گزارش عملیات" },
+        "description": { "en": "Production output, quality and losses for a period", "fa": "تولید، کیفیت و ضایعات یک دوره" },
+        "payload": {
+          "screen": { "module": "production", "slug": "report" },
+          "shared": {
+            "totals": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "{value}" }, "numbers": { "value": 1 } } },
+            "runs": {
+              "byParam": "productionWorkCenterId",
+              "other": {
+                "inRows": {
+                  "model": "production.run",
+                  "where": { "$or": [{ "work-center": "param:productionWorkCenterId" }, { "work-center": null, "order.work-center": "param:productionWorkCenterId" }] }
+                }
+              }
+            },
+            "in-period": { "period": { "type": "param:periodType?", "from": "param:anchorOrFrom?", "to": "param:toDate?" } }
+          },
+          "pages": {
+            "report-operations": {
+              "parts": {
+                "content": [
+                  { "use": "core.report-links" },
+                  {
+                    "id": "filters",
+                    "filters": [
+                      {
+                        "name": "periodType",
+                        "label": { "en": "Period", "fa": "دوره" },
+                        "kind": "select",
+                        "options": [{ "value": "Day" }, { "value": "Month" }, { "value": "CustomRange" }]
+                      },
+                      { "name": "anchorOrFrom", "label": { "en": "Day or from", "fa": "روز یا از تاریخ" }, "kind": "date" },
+                      { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" },
+                      {
+                        "name": "productionWorkCenterId",
+                        "label": { "en": "Work center", "fa": "مرکز کاری" },
+                        "kind": "select",
+                        "source": "/d/report-work-centers",
+                        "labelField": "label"
+                      },
+                      {
+                        "name": "materialItemId",
+                        "label": { "en": "Material item", "fa": "قلم مواد" },
+                        "kind": "select",
+                        "source": "/d/report-material-items",
+                        "labelField": "label",
+                        "searched": true
+                      }
+                    ],
+                    "inputId": "report-operations-filters",
+                    "resetUrl": "/p/report-operations"
+                  },
+                  {
+                    "id": "report-operations-notice",
+                    "record": "/d/report-operations-period",
+                    "settings": { "variant": "minimal" },
+                    "bindings": { "record": { "source": "/d/report-operations-period", "first": true } },
+                    "fields": [],
+                    "notices": [
+                      {
+                        "when": "incomplete",
+                        "tone": "danger",
+                        "icon": "bi-calendar-x",
+                        "text": { "en": "A custom range needs both the start and the end date.", "fa": "بازه‌ی سفارشی نیاز به هر دوی تاریخ شروع و پایان دارد." }
+                      },
+                      {
+                        "when": "reversed",
+                        "tone": "danger",
+                        "icon": "bi-calendar-x",
+                        "text": { "en": "The end date cannot be before the start date.", "fa": "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد." }
+                      }
+                    ],
+                    "filtered": ["periodType", "anchorOrFrom", "toDate"]
+                  },
+                  {
+                    "id": "kpi-TotalOutputQuantity",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-slate" },
+                    "inputs": { "label": { "en": "Total Output", "fa": "کل تولید" }, "icon": "bi-box-seam" },
+                    "bindings": { "use": "totals", "with": { "value": "TotalOutputQuantity" } },
+                    "col": { "sm": 6, "md": 2 },
+                    "row": "new",
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-AcceptedQuantity",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-green" },
+                    "inputs": { "label": { "en": "Accepted", "fa": "پذیرفته‌شده" }, "icon": "bi-check-circle" },
+                    "bindings": { "use": "totals", "with": { "value": "AcceptedQuantity" } },
+                    "col": { "sm": 6, "md": 2 },
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-RejectedQuantity",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-red" },
+                    "inputs": { "label": { "en": "Rejected", "fa": "ردشده" }, "icon": "bi-x-circle" },
+                    "bindings": { "use": "totals", "with": { "value": "RejectedQuantity" } },
+                    "col": { "sm": 6, "md": 2 },
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-PendingQcQuantity",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-amber" },
+                    "inputs": { "label": { "en": "Awaiting QC", "fa": "در انتظار QC" }, "icon": "bi-hourglass-split" },
+                    "bindings": { "use": "totals", "with": { "value": "PendingQcQuantity" } },
+                    "col": { "sm": 6, "md": 2 },
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-BlockedQuantity",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-purple" },
+                    "inputs": { "label": { "en": "Blocked", "fa": "مسدود" }, "icon": "bi-slash-circle" },
+                    "bindings": { "use": "totals", "with": { "value": "BlockedQuantity" } },
+                    "col": { "sm": 6, "md": 2 },
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-TotalLossQuantity",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-teal" },
+                    "inputs": { "label": { "en": "Loss", "fa": "تلفات" }, "icon": "bi-dash-circle" },
+                    "bindings": { "use": "totals", "with": { "value": "TotalLossQuantity" } },
+                    "col": { "sm": 6, "md": 2 },
+                    "filtered": true
+                  },
+                  { "id": "h-target-actual", "blocks": [{ "level": 6, "text": { "en": "Target vs. Actual", "fa": "هدف در برابر واقعی" } }] },
+                  {
+                    "id": "ta-TotalTargetQuantity",
+                    "component": "kpi-tile",
+                    "settings": { "compact": true },
+                    "inputs": { "label": { "en": "Target", "fa": "هدف" } },
+                    "bindings": { "use": "totals", "with": { "value": "TotalTargetQuantity" } },
+                    "col": { "sm": 6, "md": 2 },
+                    "row": "new",
+                    "filtered": true
+                  },
+                  {
+                    "component": "kpi-tile",
+                    "bindings": { "use": "totals", "with": { "value": "TotalOutputQuantity" } },
+                    "col": { "sm": 6, "md": 2 },
+                    "id": "ta-TotalOutputQuantity",
+                    "settings": { "compact": true },
+                    "inputs": { "label": { "en": "Actual", "fa": "واقعی" } },
+                    "filtered": true
+                  },
+                  {
+                    "id": "ta-VarianceQuantity",
+                    "component": "kpi-tile",
+                    "settings": { "compact": true },
+                    "inputs": { "label": { "en": "Variance", "fa": "انحراف" } },
+                    "bindings": { "use": "totals", "with": { "value": "VarianceQuantity" } },
+                    "col": { "sm": 6, "md": 2 },
+                    "filtered": true
+                  },
+                  {
+                    "id": "target-note",
+                    "blocks": [
+                      {
+                        "css": "text-muted small",
+                        "text": {
+                          "en": "When no production target is recorded for this period/scope the variance is not shown (never shown as zero to avoid a misleading number).",
+                          "fa": "وقتی برای این دوره/محدوده هدف تولید ثبت نشده باشد، انحراف نمایش داده نمی‌شود (هرگز صفر نشان داده نمی‌شود تا عدد گمراه‌کننده نباشد)."
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "layout": "detail-page",
+              "reads": {
+                "report-operations-output": {
+                  "title": { "en": "Production output of a period", "fa": "تولید یک دوره" },
+                  "description": { "en": "The output of the period in total and by the quality status of its batch", "fa": "تولید دوره در مجموع و به تفکیک وضعیت کیفی بچ" },
+                  "permission": "Production.View",
+                  "model": "production.output",
+                  "where": { "transaction-date": { "use": "in-period" }, "material": "param:materialItemId?", "run": { "use": "runs" } },
+                  "measures": [
+                    { "name": "output", "fn": "sum", "field": "quantity" },
+                    { "name": "accepted", "fn": "sum", "field": "quantity", "where": { "batch.quality-status": "released" } },
+                    { "name": "rejected", "fn": "sum", "field": "quantity", "where": { "batch.quality-status": "rejected" } },
+                    { "name": "blocked", "fn": "sum", "field": "quantity", "where": { "batch.quality-status": "blocked" } },
+                    { "name": "pending", "fn": "sum", "field": "quantity", "where": { "batch.quality-status": { "in": ["produced", "awaiting-qc"] } } },
+                    { "name": "one", "fn": "expr", "expr": "1" }
+                  ]
+                },
+                "report-operations-loss": {
+                  "title": { "en": "Production losses of a period", "fa": "ضایعات یک دوره" },
+                  "description": {
+                    "en": "The losses of the period; a loss belongs to a run, so the material filter does not apply",
+                    "fa": "ضایعات دوره؛ ضایعات به اجرا تعلق دارد، پس فیلتر مواد روی آن اعمال نمی‌شود"
+                  },
+                  "permission": "Production.View",
+                  "model": "production.loss",
+                  "where": { "transaction-date": { "use": "in-period" }, "run": { "use": "runs" } },
+                  "measures": [{ "name": "loss", "fn": "sum", "field": "quantity" }, { "name": "one", "fn": "expr", "expr": "1" }]
+                },
+                "report-operations-target": {
+                  "title": { "en": "Production targets of a period", "fa": "هدف‌های تولید یک دوره" },
+                  "description": { "en": "The active production targets of the period", "fa": "هدف‌های فعال تولید در دوره" },
+                  "permission": "Production.View",
+                  "model": "production.target",
+                  "where": { "is-active": true, "target-date": { "use": "in-period" }, "material": "param:materialItemId?", "work-center": "param:productionWorkCenterId?" },
+                  "measures": [{ "name": "target", "fn": "sum", "field": "target-quantity" }, { "name": "one", "fn": "expr", "expr": "1" }]
+                },
+                "report-operations-totals": {
+                  "title": { "en": "Operations report totals", "fa": "جمع‌های گزارش عملیات" },
+                  "description": { "en": "Output, quality, losses, target and variance of the period in one row", "fa": "تولید، کیفیت، ضایعات، هدف و انحراف دوره در یک ردیف" },
+                  "permission": "Production.View",
+                  "source": "report-operations-output",
+                  "args": {
+                    "periodType": "param:periodType?",
+                    "anchorOrFrom": "param:anchorOrFrom?",
+                    "toDate": "param:toDate?",
+                    "productionWorkCenterId": "param:productionWorkCenterId?",
+                    "materialItemId": "param:materialItemId?"
+                  },
+                  "stages": [
+                    {
+                      "join": {
+                        "source": "report-operations-loss",
+                        "args": {
+                          "periodType": "param:periodType?",
+                          "anchorOrFrom": "param:anchorOrFrom?",
+                          "toDate": "param:toDate?",
+                          "productionWorkCenterId": "param:productionWorkCenterId?"
+                        },
+                        "match": { "one": "one" },
+                        "columns": ["loss"],
+                        "default": 0
+                      }
+                    },
+                    {
+                      "join": {
+                        "source": "report-operations-target",
+                        "args": {
+                          "periodType": "param:periodType?",
+                          "anchorOrFrom": "param:anchorOrFrom?",
+                          "toDate": "param:toDate?",
+                          "productionWorkCenterId": "param:productionWorkCenterId?",
+                          "materialItemId": "param:materialItemId?"
+                        },
+                        "match": { "one": "one" },
+                        "columns": ["target"],
+                        "default": 0
+                      }
+                    },
+                    {
+                      "compute": {
+                        "TotalOutputQuantity": "coalesce(row.output, 0)",
+                        "AcceptedQuantity": "coalesce(row.accepted, 0)",
+                        "RejectedQuantity": "coalesce(row.rejected, 0)",
+                        "BlockedQuantity": "coalesce(row.blocked, 0)",
+                        "PendingQcQuantity": "coalesce(row.pending, 0)",
+                        "TotalLossQuantity": "row.loss",
+                        "TotalTargetQuantity": "row.target",
+                        "VarianceQuantity": "row.target == 0 ? null : coalesce(row.output, 0) - row.target"
+                      }
+                    }
+                  ]
+                },
+                "report-work-centers": {
+                  "title": { "en": "Work centers", "fa": "مراکز کاری" },
+                  "description": { "en": "The active work centers, code and name", "fa": "مراکز کار فعال، کد و نام" },
+                  "kind": "provider",
+                  "provider": "record-options",
+                  "model": "production.work-center",
+                  "label": "{code} {name}",
+                  "fieldOf": "production.target",
+                  "field": "work-center",
+                  "order": "code"
+                },
+                "report-material-items": {
+                  "title": { "en": "Material items", "fa": "اقلام مواد" },
+                  "description": { "en": "The active materials by code", "fa": "قلم‌های فعال مواد بر اساس کد" },
+                  "kind": "provider",
+                  "provider": "record-options",
+                  "model": "warehouse.material-item",
+                  "label": "material-code",
+                  "fieldOf": "production.output",
+                  "field": "material"
+                },
+                "report-operations-period": {
+                  "title": { "en": "Period of the operations report", "fa": "دوره‌ی گزارش عملیات" },
+                  "description": { "en": "Whether the asked range is complete and in order", "fa": "آیا بازه‌ی خواسته‌شده کامل و درست است" },
+                  "provider": "steps-row",
+                  "steps": [
+                    {
+                      "as": "range",
+                      "handler": "values.compute",
+                      "compute": {
+                        "incomplete": "values.type == 'CustomRange' and (isEmpty(values.from) or isEmpty(values.to)) ? 'true' : ''",
+                        "reversed": "values.type == 'CustomRange' and not isEmpty(values.from) and not isEmpty(values.to) and values.to < values.from ? 'true' : ''"
+                      },
+                      "values": { "type": "field:periodType", "from": "field:anchorOrFrom", "to": "field:toDate" }
+                    }
+                  ],
+                  "row": { "id": "literal:1", "incomplete": "step:range.incomplete", "reversed": "step:range.reversed" }
+                }
+              }
+            }
+          }
+        }
       }
     }
   }

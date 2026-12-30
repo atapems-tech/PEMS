@@ -48,10 +48,7 @@
       },
       "standard-checks": [
         { "when": "isEmpty(values.identifier)", "message": { "fa": "شناسه‌ی استاندارد الزامی است.", "en": "The standard identifier is required." } },
-        {
-          "when": "isEmpty(values.issuingOrganization)",
-          "message": { "fa": "سازمان صادرکننده الزامی است.", "en": "The issuing organization is required." }
-        },
+        { "when": "isEmpty(values.issuingOrganization)", "message": { "fa": "سازمان صادرکننده الزامی است.", "en": "The issuing organization is required." } },
         {
           "when": "values.applicabilityStatus != 'Applicable' and values.applicabilityStatus != 'PotentiallyApplicable' and values.applicabilityStatus != 'ContextDependent' and values.applicabilityStatus != 'ReferenceOnly' and values.applicabilityStatus != 'NotVerified' and values.applicabilityStatus != 'NotApplicable'",
           "message": { "fa": "کاربردپذیری نامعتبر است.", "en": "The applicability is not valid." }
@@ -73,10 +70,7 @@
         },
         {
           "when": "not isEmpty(values.officialReferenceUrl) and not isUrl(trim(values.officialReferenceUrl))",
-          "message": {
-            "fa": "آدرس مرجع رسمی باید یک URL مطلقِ http یا https معتبر باشد.",
-            "en": "The official reference URL must be a valid absolute http or https URL."
-          }
+          "message": { "fa": "آدرس مرجع رسمی باید یک URL مطلقِ http یا https معتبر باشد.", "en": "The official reference URL must be a valid absolute http or https URL." }
         },
         { "when": "isEmpty(values.code)", "message": { "fa": "کد مقاله الزامی است.", "en": "The article code is required." } },
         {
@@ -173,7 +167,7 @@
           "std-evidence": { "use": "standard-reference", "column": "EvidencePath" },
           "std-notes": { "use": "standard-reference", "column": "Notes" }
         },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy" },
+        "system": ["created-at", "created-by", "updated-at", "updated-by"],
         "write": true
       }
     },
@@ -202,7 +196,7 @@
       { "slug": "help-key", "title": { "fa": "کلید راهنمای زمینه", "en": "Context help key" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
       { "slug": "relevant-roles", "title": { "fa": "نقش‌های مرتبط", "en": "Relevant roles" }, "maxLength": 500 },
       { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب نمایش", "en": "Display order" }, "default": 0 },
-      { "slug": "is-published", "type": "bool", "title": { "fa": "منتشرشده", "en": "Published" } },
+      { "slug": "is-published", "type": "bool", "title": { "fa": "منتشرشده", "en": "Published" }, "default": false },
       { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 300, "normalize": ["trim"], "twin": "title-fa" },
       {
         "slug": "summary",
@@ -277,19 +271,11 @@
           "key": "help-articles-rows",
           "title": { "en": "Help articles", "fa": "مقاله‌های راهنما" },
           "permission": "help.article.write",
-          "fields": ["code", "title", "summary", "article-type", "category", "help-key", "relevant-roles", "display-order", "is-published"],
+          "fields": ["code", "title", "summary", "articleType", "category", "helpKey", "relevantRoles", "displayOrder", "isPublished"],
           "search": ["code", "title", "summary"],
           "sort": ["category", "display-order"],
           "lookups": [{ "name": "categoryName", "field": "category", "label": "name", "columns": { "categoryCode": "code" } }],
-          "as": {
-            "helpArticleId": "id",
-            "articleType": "article-type",
-            "helpCategoryId": "category",
-            "helpKey": "help-key",
-            "relevantRoles": "relevant-roles",
-            "displayOrder": "display-order",
-            "isPublished": "is-published"
-          }
+          "as": { "helpArticleId": "id", "helpCategoryId": "category" }
         },
         "actions": {
           "help-article-publish": {
@@ -380,9 +366,9 @@
           "permission": "help.article.write",
           "fields": [
             "code",
-            "is-published",
+            "isPublished",
             "title",
-            "title-fa",
+            "titleFa",
             "std-identifier",
             "std-issuer",
             "std-edition",
@@ -401,10 +387,8 @@
             "helpStandardReferenceId": "id",
             "helpArticleId": "id",
             "articleCode": "code",
-            "isPublished": "is-published",
             "identifier": "std-identifier",
             "titleEn": "title",
-            "titleFa": "title-fa",
             "issuingOrganization": "std-issuer",
             "editionOrYear": "std-edition",
             "officialReferenceUrl": "std-url",
@@ -669,8 +653,8 @@
               { "value": "NotVerified" }
             ]
           },
-          { "field": "std-evidence", "name": "evidencePath", "maxLength": 500, "kind": null },
-          { "field": "std-notes", "name": "notes", "kind": "textArea", "maxLength": 2000 },
+          { "field": "std-evidence", "name": "evidencePath", "kind": null },
+          { "field": "std-notes", "name": "notes", "kind": "textArea" },
           { "field": "code", "label": { "en": "Article code", "fa": "کد مقاله" }, "maxLength": 100, "required": true, "kind": null },
           { "use": "category-line" },
           { "field": "display-order", "label": { "en": "Display order", "fa": "ترتیب" }, "min": 0 },
@@ -744,10 +728,7 @@
     "detail": {
       "help": {
         "title": { "en": "Help Center", "fa": "مرکز راهنما" },
-        "description": {
-          "en": "Browse Help by module or search all articles in English and Persian",
-          "fa": "راهنما را بر اساس ماژول مرور کنید یا در همه مقالات جستجو کنید"
-        },
+        "description": { "en": "Browse Help by module or search all articles in English and Persian", "fa": "راهنما را بر اساس ماژول مرور کنید یا در همه مقالات جستجو کنید" },
         "parts": {
           "content": [
             {
@@ -770,12 +751,12 @@
         "reads": {
           "help-articles-grid": {
             "title": { "en": "Help articles", "fa": "مقالات راهنما" },
-            "fields": ["code", "title", "summary", "article-type", "category", "display-order", "keywords", "title-fa", "summary-fa", "keywords-fa"],
+            "fields": ["code", "title", "summary", "articleType", "category", "display-order", "keywords", "title-fa", "summary-fa", "keywords-fa"],
             "search": ["title", "summary", "keywords", "title-fa", "summary-fa", "keywords-fa"],
             "where": { "is-published": true, "category": "param:categoryId?" },
             "sort": ["category.name", "display-order"],
             "lookups": { "categoryName": "category.name" },
-            "as": { "articleType": "article-type", "category": "categoryName" }
+            "as": { "category": "categoryName" }
           },
           "help-categories": {
             "title": { "en": "Help categories", "fa": "دسته‌های راهنما" },

@@ -178,5 +178,4 @@
         return System.Text.Json.JsonSerializer.Serialize(json);
     }
     private static string? FilterOf(OrgChartRows? r) => string.IsNullOrWhiteSpace(r?.Filter) ? null : r.Filter.Trim();
-    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 }

@@ -10,14 +10,7 @@
   },
   "payload": {
     "model": { "module": "organization", "slug": "crew-member" },
-    "storage": {
-      "adopt": {
-        "entity": "CrewMember",
-        "table": { "name": "CrewMembers", "key": "CrewMemberId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
-    },
+    "storage": { "adopt": { "entity": "CrewMember", "table": { "name": "CrewMembers", "key": "CrewMemberId" }, "system": ["created-at", "is-active"], "write": true } },
     "fields": [
       { "slug": "crew", "type": "lookup", "title": { "en": "Crew", "fa": "گروه" }, "target": "organization.crew", "required": true },
       {
@@ -132,6 +125,7 @@
               "where": { "crew": "param:crewId", "employee": "param:employeeIdToAdd", "is-active": true },
               "set": { "joined-date": "now()", "left-date": "null" }
             },
+            { "use": "work.edited", "when": "not isEmpty(steps.crew['work-order'])" },
             {
               "use": "work.part-note",
               "with": { "part": "Crew", "action": "Add" },
@@ -179,6 +173,7 @@
               "values": { "row": "field:crewMemberId" }
             },
             { "as": "left", "handler": "record.update-where", "where": { "id": "param:crewMemberId" }, "set": { "is-active": "false", "left-date": "now()" } },
+            { "use": "work.edited", "when": "not isEmpty(steps.crew['work-order'])" },
             {
               "use": "work.part-note",
               "with": { "part": "Crew", "action": "Remove" },

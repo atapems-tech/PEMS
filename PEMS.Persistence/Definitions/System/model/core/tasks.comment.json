@@ -15,7 +15,7 @@
         "entity": "WorkItemComment",
         "table": { "name": "WorkItemComments", "key": "WorkItemCommentId" },
         "columns": { "item": "TaskItemId", "author-user": "AuthorUserId" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-at", "created-by", "updated-by"],
         "write": true
       }
     },
@@ -25,7 +25,7 @@
       { "slug": "author-user", "type": "number", "title": { "fa": "نویسنده (کاربر)", "en": "Author (user)" } },
       { "slug": "author-name", "title": { "fa": "نویسنده", "en": "Author" }, "maxLength": 200 },
       { "slug": "body", "title": { "fa": "نظر", "en": "Comment" }, "multiline": true, "required": true, "maxLength": 4000 },
-      { "slug": "is-deleted", "type": "bool", "title": { "fa": "حذف‌شده", "en": "Deleted" } }
+      { "slug": "is-deleted", "type": "bool", "title": { "fa": "حذف‌شده", "en": "Deleted" }, "default": false }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],

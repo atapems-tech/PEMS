@@ -157,6 +157,8 @@ public static partial class ModelSections
             {
                 var names = NamesOf(((part["bindings"] as JsonObject)?["record"] as JsonObject)?["source"]);
                 inputs["fields"] = Lines.Lines(shown, n => fields.DetailField(n, names), "key");
+                foreach (var badge in (inputs["hero"]?["badges"] as JsonArray ?? []).OfType<JsonObject>())
+                    if (!badge.ContainsKey("labels") && fields.ChoicesOf(Word(badge["key"])) is { } titles) badge["labels"] = titles;
             }
             if (component != "page-filters") return;
             var filters = Lines.Lines(shown, fields.Filter, "name");

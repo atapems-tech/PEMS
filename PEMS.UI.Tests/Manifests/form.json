@@ -602,6 +602,9 @@
                         "additionalProperties": false
                       }
                     },
+                    "movable": {
+                      "type": "boolean"
+                    },
                     "add": {
                       "oneOf": [
                         {
@@ -805,6 +808,12 @@
                 },
                 "secret": {
                   "type": "boolean"
+                },
+                "numberedBy": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "link": {
                   "type": [

@@ -10,13 +10,7 @@
   },
   "payload": {
     "model": { "module": "warehouse", "slug": "import-batch", "titleField": "source-file-name" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "MrsImportBatches", "key": "MrsImportBatchId" },
-        "write": false,
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "MrsImportBatches", "key": "MrsImportBatchId" }, "write": false, "system": [] } },
     "fields": [
       { "slug": "source-file-name", "title": { "en": "File", "fa": "فایل" }, "maxLength": 255, "required": true },
       { "slug": "source-sheet", "title": { "en": "Sheet", "fa": "برگه" }, "maxLength": 255 },
@@ -28,7 +22,7 @@
           { "slug": "staged", "value": "Staged", "title": { "fa": "مرحله‌بندی‌شده", "en": "Staged" } },
           { "slug": "in-review", "value": "InReview", "title": { "fa": "در حال بررسی", "en": "In review" } },
           { "slug": "committed", "value": "Committed", "title": { "fa": "ثبت‌شده", "en": "Committed" } },
-          { "slug": "cancelled", "value": "Cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" } }
+          { "slug": "cancelled", "value": "Cancelled" }
         ]
       },
       { "slug": "total-rows", "type": "number", "title": { "en": "Rows", "fa": "ردیف‌ها" } },
@@ -58,14 +52,7 @@
           "fields": ["sourceFileName", "sourceSheet", "status", "totalRows", "importDate"],
           "sort": ["-import-date"],
           "counts": [
-            {
-              "name": "newCount",
-              "model": "warehouse.import-row",
-              "parent": "batch",
-              "on": "id",
-              "where": { "match-status": "New" },
-              "permission": "MrsImport.View"
-            },
+            { "name": "newCount", "model": "warehouse.import-row", "parent": "batch", "on": "id", "where": { "match-status": "New" }, "permission": "MrsImport.View" },
             {
               "name": "matchedCount",
               "model": "warehouse.import-row",

@@ -56,7 +56,7 @@ public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : Defin
         var found = (await RowsAsync(kind.Length == 0 ? null : kind, appKey.Length == 0 ? null : appKey, search))
             .Items.ToDictionary(d => (d.AppKey, d.Kind, d.Key), d => new ServedDefinition(d, null));
         var index = await WorkbenchRows.SectionsAsync(scope.ServiceProvider, scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), ct);
-        var members = kind.Length == 0 && search.Length == 0 ? [] : index.All.Where(h => !h.SameRow && (kind.Length == 0 || h.Definition.Kind == kind)
+        var members = kind.Length == 0 && search.Length == 0 ? [] : index.Named.Where(h => !h.SameRow && (kind.Length == 0 || h.Definition.Kind == kind)
             && (appKey.Length == 0 || h.Definition.AppKey == appKey)).ToList();
         var containers = new Dictionary<(string, string, string), DefinitionSummary>();
         foreach (var of in members.Select(h => h.ContainerKind).Distinct(StringComparer.Ordinal).ToList())

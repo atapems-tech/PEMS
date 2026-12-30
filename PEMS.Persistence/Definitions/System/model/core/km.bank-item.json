@@ -45,7 +45,7 @@
         "twin": "access-level-fa",
         "choices": [
           { "slug": "public", "value": "Public", "title": { "fa": "عمومی", "en": "Public" } },
-          { "slug": "internal", "value": "Internal", "title": { "fa": "داخلی", "en": "Internal" } },
+          { "slug": "internal", "value": "Internal" },
           { "slug": "confidential", "value": "Confidential", "title": { "fa": "محرمانه", "en": "Confidential" } }
         ]
       },
@@ -61,7 +61,7 @@
         "maxLength": 40,
         "twin": "item-status-fa",
         "choices": [
-          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
+          { "slug": "draft", "value": "Draft" },
           { "slug": "published", "value": "Published", "title": { "fa": "منتشرشده", "en": "Published" } },
           { "slug": "under-review", "value": "UnderReview", "title": { "fa": "در بازنگری", "en": "Under review" } },
           { "slug": "archived", "value": "Archived", "title": { "fa": "بایگانی‌شده", "en": "Archived" } }

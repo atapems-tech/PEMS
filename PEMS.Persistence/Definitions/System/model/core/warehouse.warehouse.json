@@ -8,13 +8,7 @@
   "payload": {
     "model": { "module": "warehouse", "slug": "warehouse", "titleField": "name" },
     "shared": { "columns": [{ "key": "code" }, { "key": "name", "width": 240 }, { "key": "description", "width": 300 }, { "key": "isActive", "width": 100 }] },
-    "storage": {
-      "adopt": {
-        "table": { "name": "Warehouses", "key": "WarehouseId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "Warehouses", "key": "WarehouseId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] } },
     "fields": [{ "slug": "code", "maxLength": 30, "required": true }, { "slug": "name", "maxLength": 150, "required": true }, { "slug": "description", "multiline": true }],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }] },
     "list": {
@@ -25,11 +19,7 @@
         "buttonsWidth": 280,
         "new": { "en": "New warehouse", "fa": "انبار جدید" },
         "args": { "idField": "warehouseId" },
-        "rows": {
-          "title": { "en": "Warehouses rows", "fa": "ردیف‌های انبارها" },
-          "as": ["isActive", { "warehouseId": "id" }],
-          "search": ["code", "name", "description"]
-        }
+        "rows": { "title": { "en": "Warehouses rows", "fa": "ردیف‌های انبارها" }, "as": ["isActive", { "warehouseId": "id" }], "search": ["code", "name", "description"] }
       },
       "warehouses-grid": {
         "title": { "en": "Warehouses rows", "fa": "ردیف‌های انبارها" },

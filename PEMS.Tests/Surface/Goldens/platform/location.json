@@ -102,6 +102,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "assets.equipment.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

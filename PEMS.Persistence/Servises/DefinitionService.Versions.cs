@@ -18,6 +18,7 @@ namespace PEMS.Persistence.Services;
 public sealed partial class DefinitionService
 {
     private const string ShippedSummary = "Shipped with the product";
+    private const string UpdateSummary = "Product update";
 
     // Rows of before the four kinds stay in the database as they are; nothing here reads them
     private static readonly List<string> FourKinds = [.. DefinitionSections.ContainerKinds];
@@ -30,6 +31,15 @@ public sealed partial class DefinitionService
     }
 
     private Task<Definition?> LoadAsync(int id, bool tracking, CancellationToken ct) => Rows(tracking).FirstOrDefaultAsync(d => d.DefinitionId == id, ct);
+
+    /// <summary>One version of a definition without the others, as each holds its whole text and a definition that is edited gets many.</summary>
+    private async Task<DefinitionVersionPayload?> OneAsync(int id, Expression<Func<DefinitionVersion, bool>> which, CancellationToken ct)
+        => await _db.Definitions.AsNoTracking().Where(OfFourKinds).Where(d => d.DefinitionId == id).SelectMany(d => d.Versions).Where(which)
+            .Select(v => new
+            {
+                Version = v,
+                From = _db.DefinitionVersions.Where(x => x.DefinitionVersionId == v.ClonedFromVersionId).Select(x => (int?)x.VersionNumber).FirstOrDefault(),
+            }).FirstOrDefaultAsync(ct) is { } found ? new(Info(found.Version, found.From), found.Version.PayloadJson) : null;
 
     private async Task<(Definition? Def, DefinitionVersion? Draft, DefinitionOutcome<T>? Miss)> LoadDraftAsync<T>(int id, CancellationToken ct)
     {
@@ -309,9 +319,11 @@ public sealed partial class DefinitionService
         _ => n.DeepClone(),
     };
 
-    private static DefinitionVersionInfo Info(Definition d, DefinitionVersion v) =>
-        new(v.VersionNumber, v.Status, v.ContentHash, v.ChangeSummary,
-            v.ClonedFromVersionId is { } c ? d.Versions.FirstOrDefault(x => x.DefinitionVersionId == c)?.VersionNumber : null,
+    private static DefinitionVersionInfo Info(Definition d, DefinitionVersion v)
+        => Info(v, v.ClonedFromVersionId is { } c ? d.Versions.FirstOrDefault(x => x.DefinitionVersionId == c)?.VersionNumber : null);
+
+    private static DefinitionVersionInfo Info(DefinitionVersion v, int? from) =>
+        new(v.VersionNumber, v.Status, v.ContentHash, v.ChangeSummary, from,
             v.CreatedAtUtc, v.ValidatedAtUtc, v.PublishedAtUtc, v.PublishedBy, v.RetiredAtUtc, v.Revision, v.CreatedBy);
 
     private static DefinitionVersionPayload Payload(Definition d, DefinitionVersion v) => new(Info(d, v), v.PayloadJson);

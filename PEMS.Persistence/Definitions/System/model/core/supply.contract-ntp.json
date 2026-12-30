@@ -16,7 +16,7 @@
         "table": { "name": "ContractNTPs", "key": "ContractNTPId" },
         "columns": { "ntp-number": "NTPNumber" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": null }
+        "system": ["created-by", "is-active", "updated-by"]
       },
       "attachments": { "fields": ["attachment-id"] }
     },
@@ -38,7 +38,7 @@
         "maxLength": 30,
         "default": "Issued",
         "choices": [
-          { "slug": "issued", "value": "Issued", "title": { "en": "Issued", "fa": "صادرشده" } },
+          { "slug": "issued", "value": "Issued" },
           { "slug": "acknowledged", "value": "Acknowledged", "title": { "en": "Acknowledged", "fa": "دریافت آن تأیید شد" } },
           { "slug": "revoked", "value": "Revoked", "title": { "en": "Revoked", "fa": "لغوشده" } }
         ]
@@ -76,9 +76,9 @@
           "title": { "en": "Contract: NTPs", "fa": "قرارداد: NTPها" },
           "version": 2,
           "permission": "Contracts.View",
-          "fields": ["contractId", "ntp-number", "issuedDate", "effectiveStartDate", "status"],
+          "fields": ["contractId", "ntpNumber", "issuedDate", "effectiveStartDate", "status"],
           "sort": ["-issued-date"],
-          "as": { "ntpNumber": "ntp-number", "contractNTPId": "id" }
+          "as": { "contractNTPId": "id" }
         }
       }
     },

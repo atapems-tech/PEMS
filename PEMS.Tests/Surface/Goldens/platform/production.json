@@ -68,7 +68,7 @@
               "resource": "Production"
             },
             "values": {
-              "resourceId": "field:id"
+              "resourceId": "text:batch-{id}"
             }
           },
           {
@@ -132,7 +132,7 @@
               "resource": "Production"
             },
             "values": {
-              "resourceId": "field:id"
+              "resourceId": "text:batch-{id}"
             }
           },
           {
@@ -277,7 +277,7 @@
               "resource": "Production"
             },
             "values": {
-              "resourceId": "field:id"
+              "resourceId": "text:order-{id}"
             }
           },
           {
@@ -316,7 +316,7 @@
               "resource": "Production"
             },
             "values": {
-              "resourceId": "field:id"
+              "resourceId": "text:order-{id}"
             }
           },
           {
@@ -367,6 +367,17 @@
             },
             "values": {
               "id": "literal:"
+            }
+          },
+          {
+            "handler": "access.record",
+            "parameters": {
+              "action": "Create",
+              "reason": "Created the production order",
+              "resource": "Production"
+            },
+            "values": {
+              "resourceId": "text:order-{new.id}"
             }
           },
           {
@@ -461,6 +472,17 @@
       "parameters": {
         "steps": [
           {
+            "handler": "access.record",
+            "parameters": {
+              "action": "Edit",
+              "reason": "Planned the production order",
+              "resource": "Production"
+            },
+            "values": {
+              "resourceId": "text:order-{id}"
+            }
+          },
+          {
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
@@ -496,7 +518,7 @@
               "resource": "Production"
             },
             "values": {
-              "resourceId": "field:id"
+              "resourceId": "text:order-{id}"
             }
           },
           {
@@ -1376,6 +1398,30 @@
               "id": "literal:"
             },
             "when": "isEmpty(values.productionBatchId)"
+          },
+          {
+            "handler": "access.record",
+            "parameters": {
+              "action": "Create",
+              "reason": "Created the batch",
+              "resource": "Production"
+            },
+            "values": {
+              "resourceId": "text:batch-{made.id}"
+            },
+            "when": "isEmpty(values.productionBatchId)"
+          },
+          {
+            "handler": "access.record",
+            "parameters": {
+              "action": "Edit",
+              "reason": "Added an output to the batch",
+              "resource": "Production"
+            },
+            "values": {
+              "resourceId": "text:batch-{productionBatchId}"
+            },
+            "when": "not isEmpty(values.productionBatchId)"
           },
           {
             "as": "log",
@@ -10822,7 +10868,8 @@
               "label": {
                 "en": "Quality status",
                 "fa": "وضعیت کیفیت"
-              }
+              },
+              "labels": "production.batch.quality-status"
             },
             "qualityStatusChangedBy": {
               "key": "qualityStatusChangedBy",
@@ -11027,6 +11074,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "qualityStatus",
+              "labels": "production.batch.quality-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11399,6 +11447,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "production.order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11941,7 +11990,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "production.order.status"
             },
             "uom": {
               "key": "uom",
@@ -12065,6 +12115,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "production.run.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12218,6 +12269,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "production.run.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12395,6 +12447,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "production.order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12660,6 +12713,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "production.order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12787,6 +12841,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "category",
+              "labels": "production.product.category",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12973,6 +13028,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "itemType",
+              "labels": "production.recipe-item.item-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -13163,7 +13219,8 @@
               "label": {
                 "en": "Mode",
                 "fa": "حالت تولید"
-              }
+              },
+              "labels": "production.recipe.manufacturing-mode"
             },
             "name": {
               "key": "name",
@@ -13391,6 +13448,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "manufacturingMode",
+              "labels": "production.recipe.manufacturing-mode",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -13596,6 +13654,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "eventType",
+              "labels": "production.event.event-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -13682,6 +13741,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "eventType",
+              "labels": "production.event.event-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -14800,7 +14860,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "production.run.status"
             },
             "totalInput": {
               "key": "totalInput",
@@ -15400,6 +15461,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "production.order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -19849,7 +19911,16 @@
       },
       "production.downtime": {
         "fields": {
-          "cause": {},
+          "cause": {
+            "choices": [
+              "equipment",
+              "material",
+              "other",
+              "planned",
+              "process",
+              "utility"
+            ]
+          },
           "description": {},
           "end-time": {},
           "equipment": {},
@@ -19890,19 +19961,6 @@
           }
         ],
         "rules": [
-          {
-            "counts": [],
-            "field": "cause",
-            "holds": [],
-            "lookups": {},
-            "message": {
-              "en": "The cause of the stop is not valid.",
-              "fa": "دسته‌بندی علت توقف نامعتبر است."
-            },
-            "missing": false,
-            "show": {},
-            "when": "values.cause != 'Equipment' and values.cause != 'Process' and values.cause != 'Material' and values.cause != 'Utility' and values.cause != 'Planned' and values.cause != 'Other'"
-          },
           {
             "counts": [],
             "field": "end-time",
@@ -20162,19 +20220,6 @@
             "missing": false,
             "show": {},
             "when": "values.quantity <= 0"
-          },
-          {
-            "counts": [],
-            "field": "category",
-            "holds": [],
-            "lookups": {},
-            "message": {
-              "en": "The loss category is not valid.",
-              "fa": "دسته‌بندی افت نامعتبر است."
-            },
-            "missing": false,
-            "show": {},
-            "when": "values.category != 'ProcessLoss' and values.category != 'MaterialLoss' and values.category != 'Reject' and values.category != 'Waste' and values.category != 'Rework' and values.category != 'Other'"
           },
           {
             "counts": [],

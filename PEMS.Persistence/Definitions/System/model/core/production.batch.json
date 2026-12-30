@@ -10,7 +10,7 @@
   },
   "payload": {
     "model": { "module": "production", "slug": "batch", "titleField": "batch-number" },
-    "shared": { "duties": { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } } },
+    "shared": { "duties": { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "text:batch-{id}" } } },
     "storage": {
       "adopt": {
         "entity": "ProductionBatch",
@@ -25,7 +25,7 @@
           }
         },
         "write": true,
-        "system": { "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "is-active": null }
+        "system": ["created-at", "created-by", "updated-by"]
       }
     },
     "fields": [
@@ -236,6 +236,88 @@
               "qualityStatus": "statusName",
               "qualityStatusChangedBy": "changedByName"
             }
+          }
+        }
+      }
+    },
+    "workflows": {
+      "production.batch": {
+        "title": { "fa": "گردش‌کار کیفیت بچ", "en": "Batch quality workflow" },
+        "description": {
+          "fa": "تولیدشده، در انتظار QC، سپس آزادسازی، توقف (و رفع توقف) یا رد؛ هر تغییر با زمان، کاربر و دلیل آن ثبت می‌شود.",
+          "en": "Produced, awaiting QC, then released, blocked (and unblocked) or rejected; each change is kept with its time, user and reason."
+        },
+        "payload": {
+          "flow": { "slug": "batch" },
+          "statuses": [
+            { "slug": "produced", "title": { "fa": "تولیدشده", "en": "Produced" }, "initial": true },
+            { "slug": "awaiting-qc", "title": { "en": "Awaiting QC", "fa": "در انتظار کنترل کیفیت" } },
+            { "slug": "released", "title": { "en": "Released", "fa": "آزادشده" } },
+            { "slug": "blocked", "title": { "en": "Blocked", "fa": "مسدود" } },
+            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
+          ],
+          "transitions": [
+            {
+              "slug": "submit",
+              "title": { "fa": "ارسال به QC", "en": "Submit for QC" },
+              "from": ["produced"],
+              "to": "awaiting-qc",
+              "gate": "create",
+              "inbox": false,
+              "effects": [{ "kind": "set-field", "field": "quality-status-reason" }, { "use": "quality-changed", "with": { "event": "BatchSubmittedForQC" } }]
+            },
+            {
+              "slug": "release",
+              "title": { "fa": "آزادسازی", "en": "Release" },
+              "from": ["awaiting-qc"],
+              "to": "released",
+              "gate": "approve",
+              "inbox": false,
+              "effects": [{ "kind": "set-field", "field": "quality-status-reason" }, { "use": "quality-changed", "with": { "event": "BatchQualityStatusChanged" } }]
+            },
+            {
+              "slug": "block",
+              "title": { "fa": "توقف", "en": "Block" },
+              "from": ["awaiting-qc"],
+              "to": "blocked",
+              "gate": "hold",
+              "inbox": false,
+              "effects": [{ "use": "quality-changed", "with": { "event": "BatchQualityStatusChanged" } }]
+            },
+            {
+              "slug": "unblock",
+              "title": { "fa": "رفع توقف", "en": "Unblock" },
+              "from": ["blocked"],
+              "to": "awaiting-qc",
+              "gate": "release-hold",
+              "inbox": false,
+              "effects": [{ "kind": "set-field", "field": "quality-status-reason" }, { "use": "quality-changed", "with": { "event": "BatchQualityStatusChanged" } }]
+            },
+            {
+              "slug": "reject",
+              "from": ["awaiting-qc"],
+              "to": "rejected",
+              "gate": "approve",
+              "inbox": false,
+              "effects": [{ "use": "quality-changed", "with": { "event": "BatchQualityStatusChanged" } }]
+            }
+          ],
+          "shared": {
+            "quality-changed": [
+              { "kind": "set-field", "field": "quality-status-changed-date", "value": "now()" },
+              { "kind": "set-field", "field": "quality-status-changed-by", "value": "user.employee" },
+              {
+                "use": "production.event",
+                "with": { "event": "{event}" },
+                "texts": { "said": { "fa": "بچ {{batch}}: {{status}}{{reason}}", "en": "Batch {{batch}}: {{status}}{{reason}}" } },
+                "let": { "reason": "isEmpty(record['quality-status-reason']) ? '' : ' (' + record['quality-status-reason'] + ')'" },
+                "values": {
+                  "details": "fillTokens(step.texts.said, 'batch', record['batch-number'], 'status', step.toValue, 'reason', let.reason)",
+                  "order": "record.order",
+                  "run": "record.run"
+                }
+              }
+            ]
           }
         }
       }

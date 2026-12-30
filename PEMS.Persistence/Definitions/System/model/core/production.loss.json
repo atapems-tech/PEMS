@@ -24,7 +24,7 @@
         "table": { "name": "ProductionLosses", "key": "ProductionLossId" },
         "columns": { "run": "ProductionRunId", "category": "LossCategory" },
         "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+        "system": []
       }
     },
     "fields": [
@@ -39,7 +39,7 @@
           { "slug": "reject", "value": "Reject", "title": { "fa": "مردودی", "en": "Reject" } },
           { "slug": "waste", "value": "Waste", "title": { "fa": "ضایعات", "en": "Waste" } },
           { "slug": "rework", "value": "Rework", "title": { "fa": "دوباره‌کاری", "en": "Rework" } },
-          { "slug": "other", "value": "Other", "title": { "fa": "سایر", "en": "Other" } }
+          { "slug": "other", "value": "Other" }
         ],
         "required": true
       },
@@ -54,11 +54,6 @@
           "when": "values.quantity <= 0",
           "field": "quantity",
           "message": { "fa": "مقدار افت باید بزرگ‌تر از صفر باشد.", "en": "The loss quantity must be greater than zero." }
-        },
-        {
-          "when": "values.category != 'ProcessLoss' and values.category != 'MaterialLoss' and values.category != 'Reject' and values.category != 'Waste' and values.category != 'Rework' and values.category != 'Other'",
-          "field": "category",
-          "message": { "fa": "دسته‌بندی افت نامعتبر است.", "en": "The loss category is not valid." }
         },
         {
           "when": "lookups.run.status != 'in-progress'",

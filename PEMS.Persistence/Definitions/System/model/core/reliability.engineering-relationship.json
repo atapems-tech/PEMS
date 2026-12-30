@@ -15,7 +15,7 @@
         "table": { "name": "EngineeringRelationships", "key": "EngineeringRelationshipId" },
         "columns": { "ai-proposed": "IsAIProposed" },
         "write": true,
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at"]
       }
     },
     "fields": [
@@ -52,7 +52,7 @@
         ]
       },
       { "precision": 9, "scale": 6, "slug": "confidence", "type": "decimal" },
-      { "slug": "ai-proposed", "type": "bool", "title": { "en": "Found by AI", "fa": "یافته‌ی هوش مصنوعی" } },
+      { "slug": "ai-proposed", "type": "bool", "title": { "en": "Found by AI", "fa": "یافته‌ی هوش مصنوعی" }, "default": false },
       {
         "slug": "review-status",
         "title": { "en": "Review status", "fa": "وضعیت بازبینی" },

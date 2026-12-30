@@ -22,12 +22,12 @@
       { "slug": "lesson-fa", "title": { "fa": "درس‌آموخته (فارسی)", "en": "Lesson learned (Persian)" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "list": {
       "erm-event": {
         "columns": ["code", "occurredOn", { "key": "entryCode", "header": { "fa": "ریسک", "en": "Risk" } }, { "key": "description", "width": 280 }, "loss", "status"],
         "buttons": ["edit", "toggle"],
-        "new": { "fa": "جدید: رخدادها و زیان‌ها", "en": "New: Risk events and losses" },
+        "new": { "fa": "جدید: رخداد یا زیان", "en": "New: Risk event or loss" },
         "rows": {
           "title": { "fa": "فهرست رخدادها و زیان‌ها", "en": "Risk events and losses list" },
           "search": ["code", "description", "consequence", "description-fa"],
@@ -65,14 +65,10 @@
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
-          "title": { "fa": "جدید: رخدادها و زیان‌ها", "en": "New: Risk events and losses" },
-          "save": {
-            "title": { "fa": "ثبت: رخدادها و زیان‌ها", "en": "Create: Risk events and losses" },
-            "success": { "fa": "ذخیره شد.", "en": "Saved." },
-            "redirect": "/p/erm-event"
-          }
+          "title": { "fa": "جدید: رخداد یا زیان", "en": "New: Risk event or loss" },
+          "save": { "title": { "fa": "ثبت: رخداد یا زیان", "en": "Create: Risk event or loss" }, "success": { "fa": "ذخیره شد.", "en": "Saved." }, "redirect": "/p/erm-event" }
         },
-        "edit": { "title": { "fa": "ویرایش: رخدادها و زیان‌ها", "en": "Edit: Risk events and losses" }, "actionKey": "erm-event-update" },
+        "edit": { "title": { "fa": "ویرایش: رخداد یا زیان", "en": "Edit: Risk event or loss" }, "actionKey": "erm-event-update" },
         "fields": [
           "code",
           "occurred-on",
@@ -95,6 +91,53 @@
         "measures": [{ "name": "value", "fn": "count" }, { "name": "loss", "fn": "sum", "field": "loss" }],
         "where": { "is-active": true },
         "as": ["isActive"]
+      }
+    },
+    "workflows": {
+      "erm.event": {
+        "title": { "fa": "بررسی رخداد ریسکی", "en": "Risk event review" },
+        "description": {
+          "fa": "کارشناس ریسک رخداد گزارش‌شده را بررسی و در صورت نیاز ریسک را بازارزیابی می‌کند.",
+          "en": "The risk expert reviews a reported event and reassesses its risk when needed."
+        },
+        "payload": {
+          "flow": { "slug": "approval" },
+          "statuses": [
+            { "slug": "reported", "title": { "fa": "گزارش‌شده", "en": "Reported" }, "initial": true },
+            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
+            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+          ],
+          "transitions": [
+            {
+              "slug": "approve",
+              "title": { "fa": "بررسی شد", "en": "Reviewed" },
+              "from": ["reported"],
+              "to": "completed",
+              "action": "Approve",
+              "roles": ["Erm.RiskExpert"],
+              "permission": "Erm.Manage"
+            },
+            {
+              "slug": "reject",
+              "title": { "fa": "رخداد ریسکی نیست", "en": "Not a risk event" },
+              "from": ["reported"],
+              "to": "rejected",
+              "action": "Reject",
+              "roles": ["Erm.RiskExpert"],
+              "permission": "Erm.Manage"
+            }
+          ],
+          "legacy": {
+            "workflow": "erm-event-review",
+            "module": "Erm",
+            "context": "EventReview",
+            "stages": ["reported"],
+            "completed": "completed",
+            "rejected": "rejected",
+            "returned": "reported",
+            "cancelled": "rejected"
+          }
+        }
       }
     }
   }

@@ -59,7 +59,7 @@
         "table": { "name": "ProcurementPackages", "key": "ProcurementPackageId" },
         "columns": { "package-status": "Status" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -81,10 +81,10 @@
         "maxLength": 50,
         "default": "Open",
         "choices": [
-          { "slug": "open", "value": "Open", "title": { "en": "Open", "fa": "باز" } },
-          { "slug": "in-progress", "value": "InProgress", "title": { "en": "In progress", "fa": "در حال انجام" } },
-          { "slug": "closed", "value": "Closed", "title": { "en": "Closed", "fa": "بسته‌شده" } },
-          { "slug": "cancelled", "value": "Cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" } }
+          { "slug": "open", "value": "Open" },
+          { "slug": "in-progress", "value": "InProgress" },
+          { "slug": "closed", "value": "Closed" },
+          { "slug": "cancelled", "value": "Cancelled" }
         ]
       },
       { "slug": "criticality-class", "title": { "fa": "کلاس بحرانیت", "en": "Criticality class" }, "choices": [{ "use": "assets.criticality-classes" }] },
@@ -126,7 +126,7 @@
         "create": { "permission": "ProcurementPackage.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
         "edit": { "permission": "ProcurementPackage.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
         "approve": { "permission": "ProcurementPackage.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "clarify": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
+        "clarify": { "use": "supply.tender-editor" }
       }
     },
     "list": {
@@ -311,7 +311,7 @@
           ]
         },
         "record": "packageId",
-        "fields": [{ "field": "stage", "name": "newStage", "required": true, "maxLength": null }]
+        "fields": [{ "field": "stage", "name": "newStage", "required": true }]
       },
       "procurement-package-approve": {
         "columns": 1,
@@ -533,19 +533,19 @@
             "title": { "fa": "MRهای بسته", "en": "Package MRs" },
             "permission": "ProcurementPackage.View",
             "model": "supply.material-requisition",
-            "fields": ["mr-number", "description", "state", "requiredDate", "package"],
+            "fields": ["mrNumber", "description", "state", "requiredDate", "package"],
             "where": { "package": "param:id" },
             "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.material-requisition.state" }],
-            "as": { "mrNumber": "mr-number", "procurementPackageId": "package", "mRId": "id" }
+            "as": { "procurementPackageId": "package", "mRId": "id" }
           },
           "procurement-package-quotations": {
             "title": { "fa": "استعلام‌های بسته", "en": "Package quotations" },
             "permission": "ProcurementPackage.View",
             "model": "supply.mr-quotation",
-            "fields": ["mrq-number", "requisition", "vendorName", "quotedAmount", "quotationStatus", "approval", "package"],
+            "fields": ["mrqNumber", "requisition", "vendorName", "quotedAmount", "quotationStatus", "approval", "package"],
             "where": { "package": "param:id" },
             "lookups": { "mrNumber": "requisition.mr-number" },
-            "as": { "mrqNumber": "mrq-number", "mRId": "requisition", "approvalStatus": "approval", "procurementPackageId": "package", "mRQId": "id" }
+            "as": { "mRId": "requisition", "approvalStatus": "approval", "procurementPackageId": "package", "mRQId": "id" }
           },
           "procurement-package-tenders": {
             "title": { "fa": "مناقصه‌های بسته", "en": "Package tenders" },

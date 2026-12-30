@@ -115,6 +115,40 @@
     },
     "actions": {
       "services.quota-delivery.edit": { "title": { "fa": "ویرایش: تحویل سهمیه‌ی ماهانه", "en": "Edit: monthly quota delivery" }, "description": null, "required": ["receiver"] }
+    },
+    "workflows": {
+      "services.quota-delivery": {
+        "title": { "fa": "تحویل سهمیه‌ی ماهانه", "en": "Monthly quota delivery" },
+        "description": { "en": "The delivery of the monthly quota and the confirmation of its receipt.", "fa": "تحویل سهمیه‌ی ماهانه و تأیید دریافت آن." },
+        "payload": {
+          "flow": { "slug": "approval" },
+          "statuses": [
+            { "slug": "delivery", "title": { "fa": "تحویل توسط مسئول اسکان", "en": "Delivery by the accommodation officer" }, "initial": true },
+            {
+              "slug": "receipt",
+              "title": { "fa": "تأیید تحویل‌گیرنده", "en": "Receiver confirmation" },
+              "responsible": { "kind": "record-field", "field": "receiver", "skip": "confirm-receipt" }
+            },
+            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true },
+            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true }
+          ],
+          "transitions": [
+            { "slug": "delivered", "title": { "fa": "تحویل شد", "en": "Delivered" }, "from": ["delivery"], "to": "receipt", "roles": ["Services.AccommodationOfficer"] },
+            { "slug": "confirm-receipt", "title": { "fa": "دریافت تأیید شد", "en": "Receipt confirmed" }, "from": ["receipt"], "to": "completed" },
+            { "slug": "back-to-delivery", "title": { "fa": "مغایرت: بازگشت به تحویل", "en": "Not as listed: back to delivery" }, "from": ["receipt"], "to": "delivery" }
+          ],
+          "legacy": {
+            "workflow": "services-quota-delivery-flow",
+            "stages": ["delivery", "receipt"],
+            "completed": "completed",
+            "rejected": "rejected",
+            "returned": "delivery",
+            "cancelled": "rejected",
+            "context": "QuotaDelivery",
+            "module": "Services"
+          }
+        }
+      }
     }
   }
 }

@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Common;
 using PEMS.Application.Definitions;
+using PEMS.Application.Interfaces;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 
@@ -154,6 +155,28 @@ public sealed class DefinitionPartFormTests
         var fields = payload["fields"]!.Deserialize<List<FieldDescriptor>>(PemsJson.Options)!;
         Assert.Equal(count, fields.Count);
         if (count == 2) Assert.Equal(("found", "r1"), (fields[1].Name, fields[1].Default));
+    }
+
+    private sealed class Scheme(NextNumber? next) : INumberingService
+    {
+        public Task<NextNumber?> NextNumberAsync(string documentType) => Task.FromResult(documentType == "Order" ? next : null);
+    }
+
+    /// <summary>SCRUM-1540: an order asked for a number it then ignored. While a scheme gives the number, the field shows the next one and is not required.</summary>
+    [Theory]
+    [InlineData(null, true, false)]      // no active scheme: the number is typed
+    [InlineData(false, false, true)]     // the scheme gives it
+    [InlineData(true, false, false)]     // the scheme gives it, a typed one is kept
+    public async Task A_numbered_field_asks_for_no_number_the_scheme_gives(bool? mayType, bool required, bool readOnly)
+    {
+        var payload = P("""{"id":"x","fields":[{"name":"no","label":"No","required":true,"numberedBy":"Order"},{"name":"title","label":"T","required":true}]}""");
+        var definition = new ResolvedDefinition(new PublishedDefinition("form", "x", "core", 1, "{}", "h"), payload);
+        await new NumberedFieldsHydrator(new Scheme(mayType is { } may ? new NextNumber("O-0007", may) : null))
+            .HydrateAsync(definition, new PipelineRequest("form", "x", "core", "en", [], User, null));
+        var fields = payload["fields"]!.Deserialize<List<FieldDescriptor>>(PemsJson.Options)!;
+        Assert.Equal((required, readOnly), (fields[0].Required, fields[0].ReadOnly));
+        Assert.Equal(mayType is null ? null : "O-0007", fields[0].Placeholder?.Resolve(new System.Globalization.CultureInfo("en")));
+        Assert.True(fields[1].Required);
     }
 
     [Fact]

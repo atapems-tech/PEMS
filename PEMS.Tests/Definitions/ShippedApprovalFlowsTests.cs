@@ -80,9 +80,9 @@ public sealed class ShippedApprovalFlowsTests
     public void Every_flow_with_running_approvals_of_the_old_engine_is_valid_and_can_take_them_over()
     {
         var taken = 0;
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(ShippedDefinitions.Folder, DefinitionSections.Flow, "core"), "*.json"))
+        foreach (var key in ShippedDefinitions.Keys(DefinitionSections.Flow))
         {
-            var head = ShippedFlows.Head(Path.GetFileNameWithoutExtension(file));
+            var head = ShippedFlows.Head(key);
             var root = (JsonObject)JsonNode.Parse(head.PayloadJson)!;
             if (CutoverLegacy.Of(root) is not { } legacy) continue;
             taken++;
@@ -99,9 +99,9 @@ public sealed class ShippedApprovalFlowsTests
     [Fact]
     public void No_flow_of_the_old_shape_is_left()
     {
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(ShippedDefinitions.Folder, DefinitionSections.Flow, "core"), "*.json"))
+        foreach (var key in ShippedDefinitions.Keys(DefinitionSections.Flow))
         {
-            var head = ShippedFlows.Head(Path.GetFileNameWithoutExtension(file));
+            var head = ShippedFlows.Head(key);
             Assert.True(SlugWorkflowShape.IsSlugShape((JsonObject)JsonNode.Parse(head.PayloadJson)!), head.Key);
         }
     }
