@@ -26,13 +26,13 @@
             <span class="pems-calendar__month" dir="ltr">@first.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture)</span>
         </div>
         <div class="pems-calendar__nav">
-            @if (OfThisSite(Options.PrevHref))
+            @if (LocalAddress.Is(Options.PrevHref))
             {
                 <a class="btn btn-sm btn-outline-secondary pems-calendar__nav-btn" href="@Options.PrevHref" aria-label="@Locale.Text(Previous)">
                     <i class="bi bi-chevron-left" aria-hidden="true"></i>
                 </a>
             }
-            @if (OfThisSite(Options.NextHref))
+            @if (LocalAddress.Is(Options.NextHref))
             {
                 <a class="btn btn-sm btn-outline-secondary pems-calendar__nav-btn" href="@Options.NextHref" aria-label="@Locale.Text(Next)">
                     <i class="bi bi-chevron-right" aria-hidden="true"></i>
@@ -54,7 +54,7 @@
                     <div class="pems-calendar__events">
                         @foreach (var ev in byDate[IsoOf(first, day)])
                         {
-                            @if (OfThisSite(ev.Href))
+                            @if (LocalAddress.Is(ev.Href))
                             {
                                 <a class="@ClassOf(ev)" href="@ev.Href" data-pems-modal="@(ev.Modal ? "true" : null)">@Locale.Text(ev.Title)</a>
                             }
@@ -75,8 +75,6 @@
     private static TranslatableText Previous => DefaultTexts.Text("ui.calendar.previous");
 
     private static TranslatableText Next => DefaultTexts.Text("ui.calendar.next");
-
-    private static bool OfThisSite(string? url) => url is not null && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal);
 
     private static string IsoOf(DateOnly first, int day) => first.AddDays(day - 1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 

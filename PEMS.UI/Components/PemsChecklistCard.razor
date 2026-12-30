@@ -38,7 +38,7 @@
                         {
                             <span class="@FrameMarkup.Join("badge", item.Done ? "pems-badge--success" : "pems-badge--warning")">@Locale.Text(item.StatusText)</span>
                         }
-                        @if (!item.Done && OfThisSite(item.ActionHref) && item.ActionLabel is not null)
+                        @if (!item.Done && LocalAddress.Is(item.ActionHref) && item.ActionLabel is not null)
                         {
                             <a class="btn btn-sm btn-outline-primary pems-checklist-card__action"
                                 href="@item.ActionHref"
@@ -54,6 +54,4 @@
     [Parameter, EditorRequired] public ChecklistCardOptions Options { get; set; } = default!;
 
     private int DoneCount => Options.Items.Count(i => i.Done);
-
-    private static bool OfThisSite(string? url) => url is not null && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal);
 }
