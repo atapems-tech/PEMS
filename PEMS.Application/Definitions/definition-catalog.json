@@ -166,7 +166,6 @@
     "formMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.form" } },
     "sourceMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.source" } },
     "actionMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.action" } },
-    "effects": { "type": "array", "items": { "$ref": "#/inputs/flow.effect" } },
     "seedMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.seed" } },
     "componentMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.component" } },
     "permissionMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.permission-set" } },
