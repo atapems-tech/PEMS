@@ -70,7 +70,8 @@ public sealed class ShownColumnsTests
             .Select(mode => (f.Key, f.Payload, Mode: mode, Source: JsonText.Str(mode?["load"]?["source"])))).Where(f => f.Source is not null && sources.ContainsKey(f.Source)).ToList();
         Assert.True(forms.Count > 10, forms.Count.ToString());
         var empty = from form in forms
-                    let own = OwnId(form.Payload).Append("id").ToHashSet(StringComparer.Ordinal)
+                    let save = JsonText.Str(form.Mode!["actionKey"]) ?? JsonText.Str(form.Payload["actionKey"])
+                    let own = OwnId(save is null ? null : ShippedDefinitions.Payload("action", save)).Append("id").ToHashSet(StringComparer.Ordinal)
                     let taken = (form.Mode!["fields"] as JsonObject ?? []).Where(f => f.Value is null).Select(f => f.Key).ToHashSet()   // the mode leaves the field out
                     from field in (form.Payload["fields"] as JsonArray ?? []).OfType<JsonObject>()
                     let name = JsonText.Str(field["name"])
