@@ -219,73 +219,79 @@
           "permission": "MaterialItem.Edit",
           "success": { "en": "The transfer was recorded.", "fa": "انتقال ثبت شد." },
           "redirect": "/p/material-item-details?id={materialItemId}",
-          "handler": "record.post",
-          "refuse": [
+          "steps": [
+            { "as": "from", "handler": "record.read", "model": "warehouse.warehouse", "id": "field:fromWarehouseId", "permission": "MaterialItem.Edit" },
+            { "as": "to", "handler": "record.read", "model": "warehouse.warehouse", "id": "field:toWarehouseId", "permission": "MaterialItem.Edit" },
             {
-              "when": "coalesce(number(posted.quantity), 0) <= 0",
-              "message": { "fa": "مقدار انتقال باید بزرگ‌تر از صفر باشد.", "en": "The transferred quantity must be greater than zero." }
-            },
-            {
-              "when": "posted.fromWarehouseId == posted.toWarehouseId && coalesce(posted.fromStorageLocationId, '') == coalesce(posted.toStorageLocationId, '')",
-              "message": { "fa": "مبدأ و مقصد انتقال نمی‌توانند یکی باشند.", "en": "The source and the target of a transfer cannot be the same." }
-            }
-          ],
-          "legs": [
-            {
-              "balance": "warehouse.stock",
-              "key": { "material-item": "posted.materialItemId", "warehouse": "posted.fromWarehouseId", "storage-location": "posted.fromStorageLocationId" },
-              "activeOnly": true,
-              "add": { "on-hand-quantity": "0 - number(posted.quantity)" },
-              "stamp": "last-updated",
+              "handler": "record.post",
               "refuse": [
                 {
-                  "when": "coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0) < number(posted.quantity)",
-                  "message": {
-                    "fa": "موجودی قابل‌انتقال کافی نیست - موجودی قابل‌مصرف در انبار مبدأ: {= coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0)}.",
-                    "en": "Not enough stock to transfer - available at the source warehouse: {= coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0)}."
+                  "when": "coalesce(number(posted.quantity), 0) <= 0",
+                  "message": { "fa": "مقدار انتقال باید بزرگ‌تر از صفر باشد.", "en": "The transferred quantity must be greater than zero." }
+                },
+                {
+                  "when": "posted.fromWarehouseId == posted.toWarehouseId && coalesce(posted.fromStorageLocationId, '') == coalesce(posted.toStorageLocationId, '')",
+                  "message": { "fa": "مبدأ و مقصد انتقال نمی‌توانند یکی باشند.", "en": "The source and the target of a transfer cannot be the same." }
+                }
+              ],
+              "legs": [
+                {
+                  "balance": "warehouse.stock",
+                  "key": { "material-item": "posted.materialItemId", "warehouse": "posted.fromWarehouseId", "storage-location": "posted.fromStorageLocationId" },
+                  "activeOnly": true,
+                  "add": { "on-hand-quantity": "0 - number(posted.quantity)" },
+                  "stamp": "last-updated",
+                  "refuse": [
+                    {
+                      "when": "coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0) < number(posted.quantity)",
+                      "message": {
+                        "fa": "موجودی قابل‌انتقال کافی نیست - موجودی قابل‌مصرف در انبار مبدأ: {= coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0)}.",
+                        "en": "Not enough stock to transfer - available at the source warehouse: {= coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0)}."
+                      }
+                    }
+                  ],
+                  "texts": { "why": { "fa": "انتقال به انبار {{warehouse}}", "en": "Transfer to warehouse {{warehouse}}" } },
+                  "ledger": {
+                    "model": "warehouse.movement",
+                    "values": {
+                      "material-item": "posted.materialItemId",
+                      "warehouse": "posted.fromWarehouseId",
+                      "storage-location": "posted.fromStorageLocationId",
+                      "transaction-type": "'TransferOut'",
+                      "quantity": "number(posted.quantity)",
+                      "reference-type": "'Manual'",
+                      "employee": "user.employee",
+                      "transaction-date": "now()",
+                      "reason": "isEmpty(posted.reason) ? fillTokens(step.texts.why, 'warehouse', posted.toWarehouse) : posted.reason"
+                    }
+                  }
+                },
+                {
+                  "balance": "warehouse.stock",
+                  "key": { "material-item": "posted.materialItemId", "warehouse": "posted.toWarehouseId", "storage-location": "posted.toStorageLocationId" },
+                  "create": true,
+                  "add": { "on-hand-quantity": "number(posted.quantity)" },
+                  "stamp": "last-updated",
+                  "texts": { "why": { "fa": "انتقال از انبار {{warehouse}}", "en": "Transfer from warehouse {{warehouse}}" } },
+                  "ledger": {
+                    "model": "warehouse.movement",
+                    "values": {
+                      "material-item": "posted.materialItemId",
+                      "warehouse": "posted.toWarehouseId",
+                      "storage-location": "posted.toStorageLocationId",
+                      "transaction-type": "'TransferIn'",
+                      "quantity": "number(posted.quantity)",
+                      "reference-type": "'Manual'",
+                      "employee": "user.employee",
+                      "transaction-date": "now()",
+                      "reason": "isEmpty(posted.reason) ? fillTokens(step.texts.why, 'warehouse', posted.fromWarehouse) : posted.reason"
+                    }
                   }
                 }
               ],
-              "texts": { "why": { "fa": "انتقال به انبار {{warehouse}}", "en": "Transfer to warehouse {{warehouse}}" } },
-              "ledger": {
-                "model": "warehouse.movement",
-                "values": {
-                  "material-item": "posted.materialItemId",
-                  "warehouse": "posted.fromWarehouseId",
-                  "storage-location": "posted.fromStorageLocationId",
-                  "transaction-type": "'TransferOut'",
-                  "quantity": "number(posted.quantity)",
-                  "reference-type": "'Manual'",
-                  "employee": "user.employee",
-                  "transaction-date": "now()",
-                  "reason": "isEmpty(posted.reason) ? fillTokens(step.texts.why, 'warehouse', text(posted.toWarehouseId)) : posted.reason"
-                }
-              }
-            },
-            {
-              "balance": "warehouse.stock",
-              "key": { "material-item": "posted.materialItemId", "warehouse": "posted.toWarehouseId", "storage-location": "posted.toStorageLocationId" },
-              "create": true,
-              "add": { "on-hand-quantity": "number(posted.quantity)" },
-              "stamp": "last-updated",
-              "texts": { "why": { "fa": "انتقال از انبار {{warehouse}}", "en": "Transfer from warehouse {{warehouse}}" } },
-              "ledger": {
-                "model": "warehouse.movement",
-                "values": {
-                  "material-item": "posted.materialItemId",
-                  "warehouse": "posted.toWarehouseId",
-                  "storage-location": "posted.toStorageLocationId",
-                  "transaction-type": "'TransferIn'",
-                  "quantity": "number(posted.quantity)",
-                  "reference-type": "'Manual'",
-                  "employee": "user.employee",
-                  "transaction-date": "now()",
-                  "reason": "isEmpty(posted.reason) ? fillTokens(step.texts.why, 'warehouse', text(posted.fromWarehouseId)) : posted.reason"
-                }
-              }
+              "values": { "fromWarehouse": "step:from.code", "toWarehouse": "step:to.code" }
             }
-          ],
-          "model": null
+          ]
         },
         "record": "material-item",
         "fields": [

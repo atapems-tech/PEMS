@@ -30,7 +30,7 @@ public class WorkOrderSpareShippedTests
         var parameters = (JsonObject)ShippedDefinitions.Payload("action", action)["parameters"]!.DeepClone();
         var steps = parameters["steps"]!.AsArray();
         for (var log = 0; log < 2; log++) steps.RemoveAt(steps.Count - 1);   // the access log and the change log
-        steps.RemoveAt(0);
+        foreach (var asked in new[] { "gate", "deny", "flowStep" }) steps[0]!["parameters"]!.AsObject().Remove(asked);   // the read of the work order stays
         var services = new ServiceCollection().AddSingleton(db).AddSingleton<IDefinitionAccess>(new Allowed())
             .AddSingleton<IEnumerable<IActionHandler>>(sp =>
             {
@@ -237,7 +237,7 @@ public class WorkOrderSpareShippedTests
         Assert.True((await ReturnAsync(e.Db, usageId, e.Wo1, 1)).Success);
 
         var ret = await e.Db.Set<InventoryTransaction>().SingleAsync(t => t.TransactionType == "Return");
-        Assert.Equal(("Manual", (int?)null, "Returned from work order #" + e.Wo1), (ret.ReferenceType, ret.WorkOrderId, ret.Reason));
+        Assert.Equal(("Manual", (int?)null, "Returned from work order WO-1"), (ret.ReferenceType, ret.WorkOrderId, ret.Reason));
         Assert.Null((await e.Db.Set<MaintenanceSpareUsage>().SingleAsync()).TotalCost);   // no unit cost: no total
     }
 
@@ -259,7 +259,7 @@ public class WorkOrderSpareShippedTests
         Assert.Equal((e.Wo1, e.Item, 4m, (decimal?)2.5m, (decimal?)10m, true), (usage.WorkOrderId, usage.MaterialItemId, usage.Quantity, usage.UnitCost, usage.TotalCost, usage.IsActive));
         var issue = await e.Db.Set<InventoryTransaction>().SingleAsync();
         Assert.Equal(("Issue", 4m, "WorkOrder", (int?)e.Wo1, (int?)e.Wo1, e.WhB, (int?)e.Loc), (issue.TransactionType, issue.Quantity, issue.ReferenceType, issue.ReferenceId, issue.WorkOrderId, issue.WarehouseId, issue.StorageLocationId));
-        Assert.Equal("Used in work order #" + e.Wo1, issue.Reason);
+        Assert.Equal("Used in work order WO-1", issue.Reason);
     }
 
     [Theory]

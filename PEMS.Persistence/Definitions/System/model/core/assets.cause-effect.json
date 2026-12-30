@@ -66,6 +66,12 @@
               { "as": "alarm", "handler": "record.read", "parameters": { "model": "assets.alarm" }, "values": { "id": "step:ce.alarm" } },
               { "as": "inst", "handler": "record.read", "parameters": { "model": "assets.instrument" }, "values": { "id": "step:alarm.instrument" } },
               {
+                "as": "tag",
+                "handler": "record.read",
+                "parameters": { "model": "assets.equipment", "permission": "WorkRequest.Create", "optional": true, "match": { "id": "equipment" } },
+                "values": { "equipment": "step:inst.equipment" }
+              },
+              {
                 "as": "text",
                 "handler": "values.compute",
                 "values": {
@@ -77,11 +83,12 @@
                   "alarmPriority": "step:alarm.priority",
                   "actionType": "step:ce.action-type",
                   "tripSignal": "step:ce.trip-signal",
-                  "equipment": "step:inst.equipment"
+                  "equipment": "step:inst.equipment",
+                  "equipmentTag": "step:tag.tag-number"
                 },
                 "parameters": {
                   "texts": {
-                    "title": { "fa": "آلارم/تریپ ابزار دقیق - {{tag}} - تجهیز #{{equipment}}", "en": "I&C Alarm/Trip - {{tag}} - Equipment #{{equipment}}" },
+                    "title": { "fa": "آلارم/تریپ ابزار دقیق - {{tag}} - تجهیز {{equipment}}", "en": "I&C Alarm/Trip - {{tag}} - Equipment {{equipment}}" },
                     "alarm": { "fa": "آلارم {{tag}} ({{type}}): علت «{{cause}}» → نتیجه «{{effect}}»", "en": "Alarm {{tag}} ({{type}}): cause «{{cause}}» → effect «{{effect}}»" },
                     "action": { "fa": " - اقدام: {{action}}", "en": " - action: {{action}}" },
                     "signal": { "fa": " (سیگنال: {{signal}})", "en": " (signal: {{signal}})" }
@@ -94,7 +101,7 @@
                       "tag": "coalesce(values.alarmTag, '')",
                       "type": "coalesce(values.alarmType, '')"
                     },
-                    "title": "fillTokens(step.texts.title, 'tag', let.tag, 'equipment', text(values.equipment))",
+                    "title": "fillTokens(step.texts.title, 'tag', let.tag, 'equipment', coalesce(values.equipmentTag, text(values.equipment)))",
                     "condition": "fillTokens(step.texts.alarm, 'tag', let.tag, 'type', let.type, 'cause', coalesce(values.cause, ''), 'effect', coalesce(values.effect, '')) + let.action + let.signal + '.'",
                     "priority": "(values.alarmPriority == 'Critical' or values.alarmPriority == 'High') ? values.alarmPriority : 'High'"
                   }

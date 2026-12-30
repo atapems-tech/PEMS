@@ -22,7 +22,7 @@
         "title": { "fa": "ممیزی تأمین‌کنندگان", "en": "Supplier audits" },
         "description": null,
         "permission": "Supply.View",
-        "columns": [{ "key": "code", "width": 200 }, "vendorId", "auditDate", { "key": "leadAuditor", "width": 200 }, "resultScore", { "key": "isActive", "width": 90 }],
+        "columns": [{ "key": "code", "width": 200 }, "vendorIdName", "auditDate", { "key": "leadAuditor", "width": 200 }, "resultScore", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": [
           { "key": "open", "url": "/p/supply-audit?id={id}" },
@@ -37,7 +37,8 @@
           "description": null,
           "fields": ["code", "vendorId", "auditDate", "leadAuditor", "resultScore", "isActive"],
           "search": ["code"],
-          "sort": ["-code"]
+          "sort": ["-code"],
+          "lookups": { "vendorIdName": { "field": "vendor-id", "label": "name", "orId": true } }
         }
       }
     },

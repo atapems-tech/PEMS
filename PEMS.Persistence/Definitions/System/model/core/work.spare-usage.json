@@ -134,7 +134,7 @@
                       }
                     }
                   ],
-                  "texts": { "why": { "fa": "مصرف در دستور کار #{{order}}", "en": "Used in work order #{{order}}" } },
+                  "texts": { "why": { "fa": "مصرف در دستور کار {{order}}", "en": "Used in work order {{order}}" } },
                   "ledger": {
                     "model": "warehouse.movement",
                     "values": {
@@ -148,7 +148,7 @@
                       "work-order": "posted.workOrderId",
                       "employee": "user.employee",
                       "transaction-date": "now()",
-                      "reason": "fillTokens(step.texts.why, 'order', text(posted.workOrderId))"
+                      "reason": "fillTokens(step.texts.why, 'order', coalesce(posted.order, text(posted.workOrderId)))"
                     }
                   }
                 }
@@ -157,7 +157,8 @@
                 "material": "field:materialItemId",
                 "description": "step:item.description",
                 "warehouse": "step:stock.warehouse",
-                "location": "step:stock.storage-location"
+                "location": "step:stock.storage-location",
+                "order": "step:phase.work-order-number"
               }
             },
             {
@@ -216,8 +217,9 @@
                   "message": { "en": "The returned quantity must be greater than zero.", "fa": "مقدار برگشتی باید بزرگ‌تر از صفر باشد." }
                 }
               ],
-              "texts": { "back": { "fa": "برگشت از دستور کار #{{order}}", "en": "Returned from work order #{{order}}" } },
-              "compute": { "why": "isEmpty(values.reason) ? fillTokens(step.texts.back, 'order', text(values.workOrderId)) : values.reason" }
+              "texts": { "back": { "fa": "برگشت از دستور کار {{order}}", "en": "Returned from work order {{order}}" } },
+              "compute": { "why": "isEmpty(values.reason) ? fillTokens(step.texts.back, 'order', coalesce(values.order, text(values.workOrderId))) : values.reason" },
+              "values": { "order": "step:phase.work-order-number" }
             },
             {
               "as": "usage",
