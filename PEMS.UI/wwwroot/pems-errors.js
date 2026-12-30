@@ -13,7 +13,7 @@
 //   PemsErrors.show(message, traceId)   the same toast for a message that did not come from a request
 // A failure nobody caught (window.onerror, unhandledrejection) shows the generic message; a PemsFetchError that was already shown stays silent.
 // Texts are inputs: the layout puts the localised messages on <body data-pems-error-generic / -offline / -timeout / -signin / -forbidden / -notfound /
-// -conflict / -invalid / -toomany / -unavailable / -server / -reference / -copy / -copied / -close>.
+// -conflict / -invalid / -toomany / -unavailable / -server / -reference / -copy / -copied / -byhand / -close>.
 (function () {
     'use strict';
 
@@ -62,14 +62,10 @@
         return areaNode;
     }
 
-    function copy(value, button) {
-        function showCopied() { button.textContent = errorText('copied', 'Copied'); }
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(value).then(showCopied, function () { });
-        else {
-            var tmp = window.PemsTemplate.clone('pems-copy-buffer'); tmp.value = value; document.body.appendChild(tmp); tmp.select();
-            try { document.execCommand('copy'); showCopied(); } catch (e) { /* not copied */ }
-            document.body.removeChild(tmp);
-        }
+    function copy(shown, button) {
+        window.PemsDom.copy(shown).then(function (done) {
+            button.textContent = done ? errorText('copied', 'Copied') : errorText('byhand', 'Not copied: copy the selected text yourself');
+        });
     }
 
     function showToast(message, traceId) {
@@ -88,7 +84,7 @@
             close: { text: '×', attrs: { 'aria-label': errorText('close', 'Close') } }
         });
         var copyBtn = toast.querySelector('[data-slot=copy]');
-        if (copyBtn) copyBtn.addEventListener('click', function () { copy(traceId, copyBtn); });
+        if (copyBtn) copyBtn.addEventListener('click', function () { copy(toast.querySelector('[data-slot=code]'), copyBtn); });
         toast.querySelector('[data-slot=close]').addEventListener('click', function () { toast.remove(); });
         area().appendChild(toast);
         setTimeout(function () { toast.remove(); }, 12000);

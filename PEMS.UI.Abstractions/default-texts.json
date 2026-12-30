@@ -3905,6 +3905,10 @@
       "en": "Copied",
       "fa": "کپی شد"
     },
+    "ui.secretReveal.byHand": {
+      "en": "Not copied: copy the selected text yourself",
+      "fa": "کپی نشد؛ متن انتخاب‌شده را خودتان کپی کنید"
+    },
     "ui.secretReveal.print": {
       "en": "Print",
       "fa": "چاپ"
