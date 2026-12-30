@@ -139,18 +139,26 @@
         { "key": "firstPass", "header": { "en": "First pass", "fa": "تأیید در اولین بار" }, "width": 130 },
         { "width": 110, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
       ],
-      "rejection-fields": {
-        "select": {
-          "documentId": "id",
-          "documentNo": "documentNo",
-          "discipline": "discipline",
-          "vendor": "vendor",
-          "status": "status",
-          "rejections": "rejections",
-          "revisions": "revisions",
-          "firstPass": "firstPass"
+      "rejection-fields": [
+        {
+          "texts": {
+            "status": { "of": "status", "texts": "documents.item.state" },
+            "firstPass": { "of": "firstPass", "texts": { "Yes": { "en": "Yes", "fa": "بله" }, "No": { "en": "No", "fa": "خیر" } } }
+          }
+        },
+        {
+          "select": {
+            "documentId": "id",
+            "documentNo": "documentNo",
+            "discipline": "discipline",
+            "vendor": "vendor",
+            "status": "status",
+            "rejections": "rejections",
+            "revisions": "revisions",
+            "firstPass": "firstPass"
+          }
         }
-      },
+      ],
       "ai-stage-texts": {
         "Uploaded": { "fa": "بارگذاری‌شده", "en": "Uploaded" },
         "AIProcessing": { "fa": "در حال پردازش هوشمند", "en": "AI processing" },
@@ -185,7 +193,7 @@
         }
       ],
       "late": {
-        "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < now()))"
+        "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < today()))"
       }
     },
     "menu": {
@@ -640,7 +648,7 @@
             "width": 135,
             "inlineActions": 4,
             "actions": [
-              { "key": "edit", "url": "/f/eng-doc-edit?id={id}" },
+              { "key": "edit", "url": "/f/eng-doc-edit?id={id}", "showWhen": "row.frozen != true" },
               { "key": "view", "url": "/p/eng-doc-details?id={id}", "label": { "en": "View", "fa": "مشاهده" } },
               { "key": "delete", "url": "/f/eng-doc-delete?id={id}", "tone": "danger" }
             ]
@@ -726,7 +734,7 @@
               "expression": "if(diffDays(coalesce(row['actual-date'], now()), row['planned-date']) >= 1, diffDays(coalesce(row['actual-date'], now()), row['planned-date']), null)"
             },
             { "name": "statusKey", "expression": "coalesce(row['status'], 'Draft')" },
-            { "name": "frozenText", "expression": "if(row.frozen, 'Yes', '')" },
+            { "name": "frozenText", "expression": "if(row.frozen, 'Yes', '')", "texts": { "Yes": { "en": "Yes", "fa": "بله" } } },
             { "name": "documentTypeText", "expression": "row['document-type']", "texts": "documents.item.document-type" }
           ],
           "searchParam": "search",
@@ -969,7 +977,7 @@
               { "name": "ApprovedCount", "fn": "count", "where": { "status": { "in": ["Approved", "Issued"] } } },
               { "name": "PendingCount", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
               { "name": "RejectedCount", "fn": "count", "where": { "status": "Rejected" } },
-              { "name": "OverdueCount", "fn": "count", "where": { "planned-date": { "lt": "$now" }, "actual-date": { "null": true } } },
+              { "name": "OverdueCount", "fn": "count", "where": { "planned-date": { "lt": "$today" }, "actual-date": { "null": true } } },
               { "name": "AvgDaysToApprove", "fn": "avg", "days": { "from": "created-at", "to": "approved-date" } }
             ]
           },
@@ -2143,7 +2151,7 @@
           "steps": [
             { "as": "rup", "handler": "file.upload", "field": "replyAttachment", "profile": "attachment", "folder": "engineering-comments/replies", "maxFileMb": 25 },
             { "use": "vdr.file-of-a-comment", "with": { "step": "ratt", "upload": "rup" } },
-            { "as": "c", "handler": "record.read", "model": "vdr.comment", "id": "field:commentId" },
+            { "use": "vdr.written-or-attached" },
             { "handler": "record.update", "model": "vdr.comment", "id": "field:commentId", "writes": ["response-text"] },
             {
               "handler": "record.update",
@@ -3856,6 +3864,10 @@
                       "rejections": { "en": "{rejections} rejection(s)", "fa": "{rejections} بار رد" },
                       "revisions": { "en": "Revision pressure", "fa": "بازنگری‌های پیاپی" }
                     }
+                  },
+                  "severity": {
+                    "of": "severity",
+                    "texts": { "Critical": { "en": "Critical", "fa": "بحرانی" }, "High": { "en": "High", "fa": "زیاد" }, "Medium": { "en": "Medium", "fa": "متوسط" } }
                   }
                 }
               },
@@ -3932,6 +3944,7 @@
                   "approvedRate": "grouped(row.approvedShare * 100, 1) + '%'"
                 }
               },
+              { "texts": { "firstPassRate": { "of": "firstPassRate", "texts": { "N/A": { "en": "N/A", "fa": "نامشخص" } } } } },
               { "select": ["total", "approved", "pending", "rejected", "frozen", "overdue", "healthScore", "firstPassRate", "approvedRate"] }
             ]
           },

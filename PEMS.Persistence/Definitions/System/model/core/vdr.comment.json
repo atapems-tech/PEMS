@@ -347,7 +347,7 @@
           "steps": [
             { "as": "rup", "handler": "file.upload", "field": "replyAttachment", "profile": "attachment", "folder": "vdr/replies", "maxFileMb": 25 },
             { "use": "vdr.file-of-a-comment", "with": { "step": "ratt", "upload": "rup" } },
-            { "as": "c", "handler": "record.read", "id": "field:commentId" },
+            { "use": "vdr.written-or-attached" },
             { "handler": "record.update", "id": "field:commentId", "writes": ["response-text"] },
             {
               "handler": "record.update",
