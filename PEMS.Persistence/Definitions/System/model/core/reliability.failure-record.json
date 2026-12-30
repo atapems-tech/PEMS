@@ -1169,7 +1169,7 @@
                         "en": "A Weibull fit needs at least {requiredMinimumSample} real failure records ({failures} so far)."
                       },
                       "intervals": {
-                        "fa": "پس از حذف فاصله‌های نامعتبر (تاریخ تکراری/معکوس)، تعداد فاصله‌های معتبر ({intervals}) کمتر از حداقل لازم است.",
+                        "fa": "پس از حذف فاصله‌های نامعتبر (تاریخ تکراری/معکوس)، تعداد فاصله‌های معتبر ({intervals}) کمتر از حداقل لازم ({requiredIntervals}) است.",
                         "en": "Without the invalid intervals (same or reversed dates), the valid intervals ({intervals}) are fewer than the {requiredIntervals} needed."
                       },
                       "small": {

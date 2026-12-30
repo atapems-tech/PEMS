@@ -164,14 +164,7 @@
         "with": { "toggle": "{toggle}", "tab": "{tab}", "id": "{id}" },
         "title": { "en": "{en}", "fa": "{fa}" },
         "columns": [{ "key": "name", "width": 260 }, { "key": "detail", "header": { "en": "Details", "fa": "جزئیات" }, "width": 300 }, { "key": "isActive", "width": 80 }],
-        "rows": {
-          "fields": ["name", "disciplineId", "isActive"],
-          "search": ["name"],
-          "sort": ["name"],
-          "where": { "is-active": true },
-          "lookups": { "detail": "discipline.name" },
-          "as": { "{id}": "id" }
-        }
+        "rows": { "fields": ["name", "disciplineId", "isActive"], "search": ["name"], "sort": ["name"], "lookups": { "detail": "discipline.name" }, "as": { "{id}": "id" } }
       },
       "master-data-gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
       "fields-of-a-proof": [
@@ -943,7 +936,7 @@
             ["ACT_CONTROL_VALVE_INSPECTION", "Control Valve Inspection", "بازرسی شیر کنترل", "INST-CV", "INSPECTION", ["VALVE"], ["PM"], null],
             ["ACT_INST_LEAKAGE_TEST", "Leakage Test (Instrument)", "تست نشتی ابزاردقیق", "INST-CV", "TESTING", ["VALVE"], ["PM"], null],
             ["ACT_ACTUATOR_INSPECTION", "Actuator Inspection", "بازرسی محرک (اکچویتور)", "INST-CV", "INSPECTION", ["VALVE"], ["PM"], null],
-            ["ACT_SIGNAL_VERIFICATION", "Signal Verification", "تایید سیگنال", "INST-FLD", "TESTING", null, ["PM"], null],
+            ["ACT_SIGNAL_VERIFICATION", "Signal Verification", "تأیید سیگنال", "INST-FLD", "TESTING", null, ["PM"], null],
             ["ACT_ALARM_TEST", "Alarm Test", "تست آلارم", "INST-SIS", "FUNCTIONAL_TEST", null, ["PM"], null],
             ["ACT_INTERLOCK_TEST", "Interlock Test", "تست اینترلاک", "INST-SIS", "FUNCTIONAL_TEST", null, ["PM"], null],
             ["ACT_TRIP_TEST", "Trip Test", "تست تریپ", "INST-SIS", "FUNCTIONAL_TEST", null, ["PM"], null],
