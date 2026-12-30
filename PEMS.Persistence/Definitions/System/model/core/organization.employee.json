@@ -622,6 +622,7 @@
                   "accountStatus": "isEmpty(row.accountUser) ? '' : row.accountActive ? 'Active' : 'Inactive'"
                 }
               },
+              { "texts": { "accountStatus": { "of": "accountStatus", "texts": { "use": "organization.employment-words" } } } },
               {
                 "select": {
                   "id": "id",
@@ -691,11 +692,12 @@
               }
             ],
             "computed": [
-              { "name": "status", "expression": "row['is-active'] ? 'Active' : 'Inactive'" },
+              { "name": "status", "expression": "row['is-active'] ? 'Active' : 'Inactive'", "texts": { "use": "organization.employment-words" } },
               { "name": "hireDate", "expression": "dateOf(row['hire-date'])" },
+              { "name": "kind", "expression": "row['personnel-type']", "texts": "organization.employee.personnel-type" },
               {
                 "name": "personnelType",
-                "expression": "row['personnel-type'] + (row['personnel-type'] != 'Internal' and !isEmpty(row.vendorName) ? ' (' + row.vendorName + ')' : '')"
+                "expression": "row.kind + (row['personnel-type'] != 'Internal' and !isEmpty(row.vendorName) ? ' (' + row.vendorName + ')' : '')"
               }
             ],
             "as": { "position": "job-title" }
@@ -761,7 +763,7 @@
         "searchParam": "search",
         "lookups": { "departmentName": "department.name", "disciplineName": "discipline.name", "vendorName": "vendor.name" },
         "labels": [{ "name": "fullName", "template": "{first-name} {last-name}" }],
-        "computed": [{ "name": "status", "expression": "row['is-active'] ? 'Active' : 'Inactive'" }],
+        "computed": [{ "name": "status", "expression": "row['is-active'] ? 'Active' : 'Inactive'", "texts": { "use": "organization.employment-words" } }],
         "as": { "employeeId": "id", "position": "job-title", "department": "departmentName", "discipline": "disciplineName", "vendor": "vendorName" }
       },
       "organization-employees": {

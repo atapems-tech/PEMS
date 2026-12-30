@@ -355,12 +355,14 @@
                       "label": { "en": "Vacate", "fa": "خالی" },
                       "url": "/a/team-position-vacate",
                       "method": "post",
-                      "confirm": { "en": "Make this position vacant?", "fa": "این سمت خالی شود؟" }
+                      "confirm": { "en": "Make this position vacant?", "fa": "این سمت خالی شود؟" },
+                      "showWhen": "row.holderCount > 0"
                     },
                     {
                       "key": "move-employee",
                       "label": { "en": "Move employee", "fa": "جابه‌جایی کارمند" },
-                      "url": "/f/team-position-move-employee?fromPositionId={id}&returnTeamId={{params.teamId|url}}"
+                      "url": "/f/team-position-move-employee?fromPositionId={id}&returnTeamId={{params.teamId|url}}",
+                      "showWhen": "row.holderCount > 0"
                     },
                     { "key": "edit", "url": "/f/team-position-update?positionId={id}&returnTeamId={{params.teamId|url}}" },
                     { "key": "move", "label": { "en": "Move", "fa": "جابه‌جایی" }, "url": "/f/team-position-move?positionId={id}&returnTeamId={{params.teamId|url}}" },
@@ -468,7 +470,10 @@
                 "everyRow": true
               }
             ],
-            "computed": [{ "name": "status", "expression": "row.holderCount == 0 ? 'Vacant' : 'Occupied'" }, { "name": "since", "expression": "dateOf(row.heldFrom)" }],
+            "computed": [
+              { "name": "status", "expression": "row.holderCount == 0 ? 'VACANT' : 'OCCUPIED'", "texts": { "use": "organization.occupancy-words" } },
+              { "name": "since", "expression": "dateOf(row.heldFrom)" }
+            ],
             "as": { "positionId": "id" },
             "model": "organization.position"
           }

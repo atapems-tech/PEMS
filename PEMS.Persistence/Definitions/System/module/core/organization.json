@@ -13,6 +13,8 @@
         { "slug": "advanced", "value": "Advanced", "title": { "fa": "پیشرفته", "en": "Advanced" } },
         { "slug": "expert", "value": "Expert", "title": { "fa": "خبره", "en": "Expert" } }
       ],
+      "employment-words": { "Active": { "en": "Active", "fa": "فعال" }, "Inactive": { "en": "Inactive", "fa": "غیرفعال" }, "Left": { "en": "Left", "fa": "خارج‌شده" } },
+      "occupancy-words": { "VACANT": { "en": "Vacant", "fa": "خالی" }, "OCCUPIED": { "en": "Occupied", "fa": "پرشده" }, "INACTIVE": { "en": "Inactive", "fa": "غیرفعال" } },
       "not-own-request": {
         "when": "user.employee != null and user.employee == row['requested-by']",
         "message": {
@@ -470,8 +472,8 @@
                     "idField": "employeeId",
                     "columns": [
                       { "field": "employeeName", "width": 240 },
-                      { "key": "legacyPositionId", "header": { "en": "Legacy position", "fa": "سمت قدیمی" }, "type": "number" },
-                      { "key": "primaryPositionId", "header": { "en": "Primary position", "fa": "سمت اصلی" }, "type": "number" },
+                      { "key": "legacyTitle", "header": { "en": "Legacy position", "fa": "سمت قدیمی" } },
+                      { "key": "primaryPositionTitle", "header": { "en": "Primary position", "fa": "سمت اصلی" } },
                       { "key": "status", "width": 160 }
                     ]
                   }
@@ -487,7 +489,7 @@
                   "where": { "is-active": true, "status": "OrgResolution" },
                   "sort": ["submitted-date"],
                   "lookups": { "requesterName": "requester.{first-name} {last-name}" },
-                  "computed": [{ "name": "module", "expression": "'PartCatalogue'" }],
+                  "computed": [{ "name": "module", "expression": "'PartCatalogue'", "texts": { "PartCatalogue": { "en": "Part catalogue", "fa": "کاتالوگ قطعات" } } }],
                   "as": { "requestId": "id" }
                 },
                 "organization-department-consistency-rows": {
@@ -537,7 +539,14 @@
                     {
                       "let": { "without-employee": "isEmpty(row.positionDepartment) ? 'NO_DEPARTMENT' : 'POSITION_ONLY'" },
                       "name": "status",
-                      "expression": "isEmpty(row.employeeDepartment) ? let.without-employee : isEmpty(row.positionDepartment) ? 'EMPLOYEE_ONLY' : row.employeeDepartment == row.positionDepartment ? 'CONSISTENT' : 'CONFLICT'"
+                      "expression": "isEmpty(row.employeeDepartment) ? let.without-employee : isEmpty(row.positionDepartment) ? 'EMPLOYEE_ONLY' : row.employeeDepartment == row.positionDepartment ? 'CONSISTENT' : 'CONFLICT'",
+                      "texts": {
+                        "NO_DEPARTMENT": { "en": "Neither has a department", "fa": "هیچ‌کدام دپارتمان ندارد" },
+                        "POSITION_ONLY": { "en": "Only the position has a department", "fa": "فقط سمت دپارتمان دارد" },
+                        "EMPLOYEE_ONLY": { "en": "Only the employee has a department", "fa": "فقط کارمند دپارتمان دارد" },
+                        "CONSISTENT": { "en": "Same department", "fa": "دپارتمان یکسان" },
+                        "CONFLICT": { "en": "Different departments", "fa": "دپارتمان‌های متفاوت" }
+                      }
                     },
                     { "name": "settled", "expression": "!isEmpty(row.employeeDepartment) and row.employeeDepartment == row.positionDepartment ? 1 : 0" }
                   ],
@@ -567,13 +576,27 @@
                       "measure": "list",
                       "field": "position",
                       "where": { "is-active": true, "is-primary": true, "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())" }
+                    },
+                    {
+                      "name": "primaryPositionTitle",
+                      "model": "organization.assignment",
+                      "parent": "employee",
+                      "on": "id",
+                      "measure": "list",
+                      "text": "{position.title}",
+                      "where": { "is-active": true, "is-primary": true, "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())" }
                     }
                   ],
                   "computed": [
                     { "name": "employeeName", "expression": "trim(row['first-name'] + ' ' + row['last-name'])" },
                     {
                       "name": "status",
-                      "expression": "text(row.legacyActive) != 'true' ? 'LEGACY_REFERENCE_INVALID' : text(row.primaryPositionId) == text(row['legacy-position']) ? 'LEGACY_MATCH' : 'LEGACY_CONFLICT'"
+                      "expression": "text(row.legacyActive) != 'true' ? 'LEGACY_REFERENCE_INVALID' : text(row.primaryPositionId) == text(row['legacy-position']) ? 'LEGACY_MATCH' : 'LEGACY_CONFLICT'",
+                      "texts": {
+                        "LEGACY_REFERENCE_INVALID": { "en": "The old position is not active", "fa": "سمت قدیمی فعال نیست" },
+                        "LEGACY_MATCH": { "en": "Same position", "fa": "سمت یکسان" },
+                        "LEGACY_CONFLICT": { "en": "Different positions", "fa": "سمت‌های متفاوت" }
+                      }
                     },
                     { "name": "settled", "expression": "text(row.legacyActive) == 'true' and text(row.primaryPositionId) == text(row['legacy-position']) ? 1 : 0" }
                   ],

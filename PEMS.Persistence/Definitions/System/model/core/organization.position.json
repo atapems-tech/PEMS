@@ -106,7 +106,7 @@
         "columns": [
           { "key": "positionCode", "header": { "en": "Code", "fa": "کد" } },
           { "key": "positionTitle", "header": { "en": "Position", "fa": "سمت" }, "width": 260 },
-          { "key": "parentId", "header": { "en": "Parent node", "fa": "گره مافوق" }, "width": 160 },
+          { "key": "parentName", "header": { "en": "Parent node", "fa": "گره مافوق" }, "width": 160 },
           { "key": "employeeName", "header": { "en": "Holder", "fa": "دارنده" }, "width": 220 },
           { "key": "departmentName", "width": 180 },
           { "key": "teamName", "width": 140 },
@@ -154,7 +154,7 @@
           "fields": ["id", "positionCode", "title", "department", "team", "parent-position", "sort-order"],
           "where": { "is-active": true },
           "sort": ["sort-order", "title"],
-          "lookups": { "departmentName": "department.name", "teamName": "team.name" },
+          "lookups": { "parentName": "parent-position.title", "departmentName": "department.name", "teamName": "team.name" },
           "counts": [
             {
               "name": "childCount",
@@ -189,7 +189,7 @@
             }
           ],
           "computed": [
-            { "name": "lifecycle", "expression": "row.holderCount == 0 ? 'VACANT' : 'OCCUPIED'" },
+            { "name": "lifecycle", "expression": "row.holderCount == 0 ? 'VACANT' : 'OCCUPIED'", "texts": { "use": "organization.occupancy-words" } },
             { "name": "assignmentFrom", "expression": "dateOf(row.heldFrom)" },
             { "name": "assignmentTo", "expression": "dateOf(row.heldTo)" }
           ],
@@ -737,7 +737,11 @@
         "sourceCounts": [{ "name": "issueCount", "source": "organization-issues-rows", "column": "positionId", "where": "row.severity != 'P3'" }],
         "computed": [
           { "name": "isVacant", "expression": "row.holderCount == 0" },
-          { "name": "lifecycle", "expression": "row['is-active'] ? (row.holderCount == 0 ? 'VACANT' : 'OCCUPIED') : 'INACTIVE'" }
+          {
+            "name": "lifecycle",
+            "expression": "row['is-active'] ? (row.holderCount == 0 ? 'VACANT' : 'OCCUPIED') : 'INACTIVE'",
+            "texts": { "use": "organization.occupancy-words" }
+          }
         ],
         "as": { "positionId": "id" }
       },
