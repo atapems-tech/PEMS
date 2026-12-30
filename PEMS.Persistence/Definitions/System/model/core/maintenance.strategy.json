@@ -722,7 +722,6 @@
           { "key": "approve", "url": "/f/strategy-review-approve?id={id}", "showWhen": "row.canReview == true" },
           { "key": "reject", "url": "/f/strategy-review-reject?id={id}", "showWhen": "row.canReview == true", "tone": "danger" },
           { "key": "activate", "url": "/f/strategy-activate?id={id}", "showWhen": "row.canActivate == true", "label": { "en": "Activate", "fa": "فعال‌سازی" } },
-          { "key": "assign", "url": "/f/strategy-assign?strategyId={id}", "showWhen": "row.canAssign == true", "label": { "en": "Assign", "fa": "تخصیص" } },
           {
             "key": "bulk-assign",
             "url": "/p/strategy-bulk-assign?strategyId={id}",

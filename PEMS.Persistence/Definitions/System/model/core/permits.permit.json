@@ -444,7 +444,12 @@
               "id": "filters",
               "filters": [
                 { "name": "status", "kind": "select", "source": "/d/permits.permit.state.options" },
-                { "name": "pendingMyApproval", "label": { "en": "Waiting for my approval (true)", "fa": "منتظر تأیید من (true)" }, "kind": "text" }
+                {
+                  "name": "pendingMyApproval",
+                  "label": { "en": "Waiting for my approval", "fa": "منتظر تأیید من" },
+                  "kind": "select",
+                  "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
+                }
               ],
               "inputId": "permit-filters",
               "resetUrl": "/p/permits"

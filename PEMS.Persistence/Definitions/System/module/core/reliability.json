@@ -39,7 +39,18 @@
         { "key": "primaryFailureCause", "header": { "en": "Main cause", "fa": "علت اصلی" }, "width": 180 }
       ],
       "columns-maintenance-types": [
-        { "field": "typeName", "width": 160 },
+        {
+          "field": "typeName",
+          "width": 160,
+          "labels": {
+            "Preventive": { "en": "Preventive", "fa": "پیشگیرانه" },
+            "Corrective": { "en": "Corrective", "fa": "اصلاحی" },
+            "Emergency": { "en": "Emergency", "fa": "اضطراری" },
+            "Predictive": { "en": "Predictive", "fa": "پیش‌بینانه" },
+            "Inspection": { "en": "Inspection", "fa": "بازرسی" },
+            "Other": { "en": "Other", "fa": "سایر" }
+          }
+        },
         { "key": "count", "width": 90, "type": "number" },
         { "key": "percent", "header": { "en": "Percent", "fa": "درصد" }, "width": 90, "type": "number" },
         { "key": "totalHours", "header": { "en": "Hours", "fa": "ساعت" }, "width": 100, "type": "number" },
@@ -143,6 +154,12 @@
         "NOT_APPLICABLE": { "en": "Not applicable", "fa": "کاربرد ندارد" },
         "CALCULATED": { "en": "Calculated", "fa": "محاسبه‌شده" },
         "SIMULATED": { "en": "Simulated", "fa": "شبیه‌سازی‌شده" }
+      },
+      "trend-words": {
+        "IMPROVING": { "en": "Improving", "fa": "رو به بهبود" },
+        "STABLE": { "en": "Stable", "fa": "پایدار" },
+        "WORSENING": { "en": "Worsening", "fa": "رو به بدتر شدن" },
+        "INSUFFICIENT_DATA": { "en": "Not enough data", "fa": "داده ناکافی" }
       }
     },
     "access": {
@@ -2080,7 +2097,7 @@
                     "id": "fmea",
                     "table": "/d/rcm-fmea-analyses?f.id={{params.id|url}}",
                     "tab": { "key": "fmea" },
-                    "idField": "fmeaAnalysisId",
+                    "idField": "id",
                     "title": { "en": "FMEA analyses", "fa": "تحلیل‌های FMEA" },
                     "columns": [
                       { "key": "title", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 240 },

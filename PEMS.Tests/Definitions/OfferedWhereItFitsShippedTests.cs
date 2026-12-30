@@ -168,6 +168,29 @@ public sealed class OfferedWhereItFitsShippedTests
     }
 
     [Fact]
+    public void An_instrument_whose_calibration_is_due_today_is_not_late_yet()
+    {
+        var late = (string)Objects(Model("permits.gas-test")["list"]).First(o => (string?)(o["name"] as JsonValue) == "calibrationStatus")["let"]!["overdue"]!;
+        Assert.False(Holds(late, ("instrument-calibration-due", Now.Date)));
+        Assert.True(Holds(late, ("instrument-calibration-due", Now.Date.AddDays(-1))));
+    }
+
+    [Theory]
+    [InlineData("pc-report", "equipmentId")]
+    [InlineData("reliability-condition-monitoring", "equipmentId")]
+    [InlineData("reliability-trend", "pointId")]
+    [InlineData("reliability-intelligence", "equipmentClassId")]
+    [InlineData("findings", "equipmentId")]
+    [InlineData("tenders", "procurementPackageId")]
+    [InlineData("cmms-readiness-equipment", "classId")]
+    public void A_filter_for_a_record_offers_the_records_by_name(string page, string filter)
+    {
+        var options = Objects(ShippedDefinitions.Payload("page", page)).Single(o => (string?)(o["field"] as JsonValue) == filter && o["source"] is not null);
+        Assert.NotNull(ShippedDefinitions.Payload("data-source", ((string)options["source"]!)["/d/".Length..]));
+        Assert.Equal("label", (string?)options["labelField"]);
+    }
+
+    [Fact]
     public void Every_recorded_way_of_a_recovery_and_reason_of_its_failure_has_a_text()
     {
         string[] Words(string field) => [.. Model("core.security-event")["fields"]!.AsArray().Single(f => (string?)f!["slug"] == field)!["choices"]!.AsArray().Select(c => (string)c!["value"]!)];

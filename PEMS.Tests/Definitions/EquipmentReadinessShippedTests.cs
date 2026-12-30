@@ -115,6 +115,10 @@ public sealed class EquipmentReadinessShippedTests
     }
 
     [Fact]
+    public void The_link_of_a_class_shows_only_its_tags()
+        => Assert.Equal(["EQ-01"], Rows(Units(Unit(2, null), Unit(1))).Read("cmms-readiness-equipment-grid", ("classId", "1")).Select(r => (string)r["tagNumber"]!));
+
+    [Fact]
     public void The_backlog_leaves_out_classes_without_equipment_and_ranks_a_class_with_a_basis_first()
     {
         var rows = Rows(("class-rows", [Class(1, "With template"), Class(2, "Without basis"), Class(3, "Empty")]), ("class-all-rows", [Class(1, "With template"), Class(2, "Without basis"), Class(3, "Empty")]),

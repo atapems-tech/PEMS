@@ -255,7 +255,7 @@
         },
         "record": "packageId",
         "fields": [
-          { "name": "type", "required": true, "maxLength": 60 },
+          { "name": "type", "kind": "select", "optionsFrom": "supply.procurement-communication.type.options", "required": true },
           { "name": "subject", "required": true, "maxLength": 300 },
           { "name": "body", "kind": "textArea", "required": true, "maxLength": 2000, "span": 2 },
           { "name": "vendorId", "kind": "select", "optionsFrom": "procurement-package-vendors", "searched": true }

@@ -884,7 +884,14 @@
                       { "name": "requestType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select" },
                       { "name": "status", "kind": "text" },
                       { "name": "employeeId", "label": { "en": "Person", "fa": "فرد" }, "kind": "select", "options": [] },
-                      { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "text" }
+                      {
+                        "name": "equipmentId",
+                        "label": { "en": "Equipment", "fa": "تجهیز" },
+                        "kind": "select",
+                        "source": "/d/pc-report-equipment-filter",
+                        "labelField": "label",
+                        "searched": true
+                      }
                     ],
                     "inputId": "pc-report-filters",
                     "bindings": {
@@ -1230,6 +1237,22 @@
                     { "join": { "source": "pc-report-reader", "columns": ["may"] } },
                     { "where": "row.may == true" },
                     { "compute": { "label": "if(isEmpty(row.label), '#' + text(row.employeeId), row.label)", "value": "text(row.employeeId)" } },
+                    { "sort": ["label"] },
+                    { "select": { "value": "value", "label": "label" } }
+                  ]
+                },
+                "pc-report-equipment-filter": {
+                  "title": { "en": "Equipment of the requests", "fa": "تجهیزهای درخواست‌ها" },
+                  "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
+                  "source": "pc-report-lines",
+                  "maxRows": 50000,
+                  "stages": [
+                    { "join": { "source": "pc-report-reader", "columns": ["may"] } },
+                    { "where": "row.may == true and not isEmpty(row.equipmentId)" },
+                    {
+                      "group": { "by": ["equipmentId"], "measures": { "tag": { "calc": "first", "of": "tagNumber" }, "name": { "calc": "first", "of": "equipmentName" } } }
+                    },
+                    { "compute": { "value": "text(row.equipmentId)", "label": "if(isEmpty(row.name), row.tag, row.tag + ' - ' + row.name)" } },
                     { "sort": ["label"] },
                     { "select": { "value": "value", "label": "label" } }
                   ]

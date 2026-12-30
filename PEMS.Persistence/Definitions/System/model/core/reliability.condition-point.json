@@ -125,7 +125,16 @@
           "content": [
             {
               "id": "filters",
-              "filters": [{ "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "kind": "text" }],
+              "filters": [
+                {
+                  "name": "equipmentId",
+                  "label": { "en": "Equipment", "fa": "تجهیز" },
+                  "kind": "select",
+                  "source": "/d/condition-point-equipment-options",
+                  "labelField": "label",
+                  "searched": true
+                }
+              ],
               "inputId": "cm-filters",
               "resetUrl": "/p/reliability-condition-monitoring"
             },
@@ -172,7 +181,6 @@
         "table": "data-grid",
         "settings": { "pageSize": 50, "height": 420 },
         "columns": [
-          { "key": "conditionMonitoringPointId", "header": { "en": "Point id", "fa": "شناسه نقطه" }, "type": "number" },
           { "key": "variableTypeText", "header": { "en": "Variable", "fa": "متغیر" }, "width": 120 },
           { "key": "tag", "width": 130 },
           { "key": "unit", "width": 70 },
@@ -183,8 +191,7 @@
           { "key": "lastValue", "header": { "en": "Last value", "fa": "آخرین مقدار" }, "type": "number" },
           { "key": "lastReadingIsAlarm", "header": { "en": "Alarm", "fa": "آلارم" }, "width": 80, "type": "bool" },
           { "key": "evaluationProfileCode", "header": { "en": "Profile", "fa": "پروفایل" }, "width": 110 },
-          { "key": "evaluationStatusText", "header": { "en": "Evaluation", "fa": "ارزیابی" }, "width": 110 },
-          { "key": "lastReadingId", "header": { "en": "Last reading id", "fa": "شناسه آخرین قرائت" }, "width": 130, "type": "number" }
+          { "key": "evaluationStatusText", "header": { "en": "Evaluation", "fa": "ارزیابی" }, "width": 110 }
         ],
         "width": 100,
         "buttons": [
@@ -833,7 +840,14 @@
             {
               "id": "filters",
               "filters": [
-                { "name": "pointId", "label": { "en": "Point id", "fa": "شناسه نقطه" }, "kind": "text" },
+                {
+                  "name": "pointId",
+                  "label": { "en": "Monitoring point", "fa": "نقطه پایش" },
+                  "kind": "select",
+                  "source": "/d/reliability-trend-points-filter",
+                  "labelField": "label",
+                  "searched": true
+                },
                 {
                   "name": "range",
                   "label": { "en": "Range (days)", "fa": "بازه (روز)" },
@@ -971,7 +985,16 @@
               }
             ]
           },
-          "condition-point-row": { "use": "point-with-last-reading", "title": { "en": "One monitoring point", "fa": "یک نقطه‌ی پایش" }, "where": { "id": "param:id" } }
+          "condition-point-row": { "use": "point-with-last-reading", "title": { "en": "One monitoring point", "fa": "یک نقطه‌ی پایش" }, "where": { "id": "param:id" } },
+          "reliability-trend-points-filter": {
+            "title": { "en": "Monitoring points to choose for a trend", "fa": "نقاط پایش برای انتخاب روند" },
+            "kind": "provider",
+            "provider": "record-options",
+            "permission": "Reliability.View",
+            "label": "{equipment.tag-number} - {tag}",
+            "activeOnly": false,
+            "order": "tag"
+          }
         },
         "actions": {
           "reliability-trend-export": {

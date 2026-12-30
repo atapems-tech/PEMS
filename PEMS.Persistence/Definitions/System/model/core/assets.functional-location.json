@@ -51,7 +51,7 @@
         "title": { "en": "Functional locations", "fa": "محل‌های عملکردی" },
         "permission": "FunctionalLocation.View",
         "columns": [
-          { "key": "code", "width": 155, "href": "/p/location-equipments?id={id}" },
+          { "key": "code", "width": 155, "href": "/p/location-equipments?functionalLocationId={id}" },
           { "key": "name", "width": 220 },
           { "key": "plant", "width": 120 },
           { "key": "area", "width": 110 },

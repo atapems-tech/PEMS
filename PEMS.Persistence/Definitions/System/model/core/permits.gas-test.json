@@ -101,8 +101,11 @@
             { "name": "statusText", "expression": "row.state", "texts": "permits.gas-test.state" },
             {
               "name": "calibrationStatus",
-              "let": { "due": "row['instrument-calibration-due']", "soon": "addHours(now(), settings['assets.settings']['calibration-soon-days'] * 24)" },
-              "expression": "if(let.due == null, 'Unknown', let.due < now(), 'Overdue', let.due < let.soon, 'DueSoon', 'OK')"
+              "let": {
+                "overdue": "diffDays(today(), row['instrument-calibration-due']) > 0",
+                "soon": "diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['instrument-calibration-due']) > 0"
+              },
+              "expression": "if(isEmpty(row['instrument-calibration-due']), 'Unknown', let.overdue, 'Overdue', let.soon, 'DueSoon', 'OK')"
             },
             {
               "name": "calibrationText",

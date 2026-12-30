@@ -46,13 +46,21 @@
         { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
       ],
       "columns-of-a-relationship": [
-        { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" } },
+        {
+          "key": "nodeType",
+          "header": { "en": "Type", "fa": "نوع" },
+          "labels": {
+            "MOC": { "en": "Change", "fa": "تغییر" },
+            "NCR": { "en": "Non-conformance", "fa": "عدم انطباق" },
+            "TechnicalQuery": { "en": "Technical query", "fa": "پرسش فنی" }
+          }
+        },
         { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },
         { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
         { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
         { "key": "isConfirmed", "type": "bool" },
         { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-        "priority"
+        { "key": "priority", "labels": { "High": { "en": "High", "fa": "زیاد" }, "Urgent": { "en": "Urgent", "fa": "فوری" } } }
       ],
       "states-of-a-file": [
         { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },

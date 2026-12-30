@@ -74,23 +74,14 @@
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "save": { "redirect": "/p/maintenance-master-data", "handler": "record.create", "gate": "create", "map": ["code", "name", "nameFa", "description"] },
         "columns": 1,
-        "fields": [
-          { "field": "code", "maxLength": 500 },
-          { "field": "name", "maxLength": 500 },
-          { "field": "name-fa", "maxLength": 500 },
-          { "field": "description", "kind": "text", "maxLength": 500 }
-        ]
+        "fields": ["code", "name", { "field": "name-fa" }, { "field": "description", "kind": "text", "maxLength": 500 }]
       },
       "new-name": {
         "openIn": "dialog",
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "save": { "redirect": "/p/maintenance-master-data", "handler": "record.create", "gate": "create", "map": ["name", "disciplineId", "description"] },
         "columns": 1,
-        "fields": [
-          { "field": "name", "maxLength": 500 },
-          { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" },
-          { "field": "description", "kind": "text", "maxLength": 500 }
-        ]
+        "fields": ["name", { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" }, { "field": "description", "kind": "text", "maxLength": 500 }]
       },
       "master-rights": { "create": "MaintenanceMasterData.Create", "edit": "MaintenanceMasterData.Edit" },
       "tab-list": {
@@ -1658,7 +1649,12 @@
                     "table": "/d/strategy-coverage-by-criticality",
                     "idField": "key",
                     "columns": [
-                      { "key": "key", "width": 160, "header": { "en": "Criticality", "fa": "بحرانیت" } },
+                      {
+                        "key": "key",
+                        "width": 160,
+                        "header": { "en": "Criticality", "fa": "بحرانیت" },
+                        "labels": { "Unrated": { "en": "Unrated", "fa": "ارزیابی‌نشده" } }
+                      },
                       { "key": "totalEquipment", "width": 110, "type": "number", "header": { "en": "Total Equipment", "fa": "کل تجهیزات" } },
                       { "key": "withApprovedStrategy", "width": 130, "type": "number", "header": { "en": "With Approved Strategy", "fa": "با استراتژی تأییدشده" } },
                       { "key": "withoutStrategy", "width": 130, "type": "number", "header": { "en": "Without Strategy", "fa": "بدون استراتژی" } },

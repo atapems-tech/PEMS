@@ -207,7 +207,7 @@
           { "key": "executionReady", "header": { "en": "Execution ready", "fa": "آماده اجرا" }, "width": 130, "type": "bool" }
         ],
         "width": 150,
-        "args": { "idField": "equipmentId", "viewsKey": null },
+        "args": { "url": "/d/cmms-readiness-equipment-grid", "idField": "equipmentId", "viewsKey": null, "filtered": true },
         "rows": {
           "title": { "en": "Equipment readiness rows", "fa": "ردیف‌های آمادگی تجهیزات" },
           "permission": "MaintenanceMasterData.View",
@@ -216,6 +216,7 @@
             "permission": "MaintenanceMasterData.View",
             "maxRows": 50000,
             "stages": [
+              { "where": "isEmpty(param.classId) or text(row.equipmentClassId) == param.classId" },
               {
                 "compute": {
                   "equipmentId": "row.id",
@@ -246,6 +247,26 @@
               }
             ]
           }
+        },
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "filters": [
+                {
+                  "name": "classId",
+                  "label": { "en": "Class", "fa": "کلاس" },
+                  "kind": "select",
+                  "source": "/d/mmd-equipment-classes-choices",
+                  "labelField": "label",
+                  "searched": true
+                }
+              ],
+              "inputId": "readiness-filters",
+              "resetUrl": "/p/cmms-readiness-equipment"
+            },
+            { "id": "equipment", "list": "def:entity-list" }
+          ]
         }
       },
       "equipments": {
@@ -719,9 +740,7 @@
                   "labels": "reliability.engineering-relationship.relationship-type"
                 },
                 { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
-                { "field": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "priority", "width": 100 }
+                { "field": "isConfirmed", "width": 100, "type": "bool" }
               ]
             },
             {
