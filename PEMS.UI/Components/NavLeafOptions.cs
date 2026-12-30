@@ -62,6 +62,8 @@ public sealed record DateHidden
     public string Value { get; init; } = "";
     public bool Disabled { get; init; }
     public string? Form { get; init; }
+    /// <summary>The suggestion and the check of the field (pems-field-watch.js), which read the ISO value.</summary>
+    public string? Watch { get; init; }
 }
 
 /// <summary>Inputs of <see cref="PemsDate"/>: the visible input with every attribute already resolved (native date input, or the text input of the Jalali

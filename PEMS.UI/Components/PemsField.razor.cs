@@ -5,48 +5,29 @@ namespace PEMS.UI.Components;
 /// <summary>What a field gives the parts it is made of: the date and time box, the tree picker and the uploader.</summary>
 public partial class PemsField
 {
-    private DateOptions DateTimeOptions
+    /// <summary>A Persian page shows a date in the Jalali calendar, another page in the control of the browser; both post ISO.</summary>
+    private bool IsJalaliDate => Descriptor.Kind is FieldKind.Date or FieldKind.DateTime
+        && System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
+
+    private DateOptions JalaliOptions(FieldState state, string? placeholder, string? watch)
     {
-        get
+        var time = Descriptor.Kind == FieldKind.DateTime;
+        var hiddenId = state.Id + "-iso";
+        var attributes = new Dictionary<string, object>
         {
-            var state = FieldState.From(Descriptor, Error is { IsEmpty: false });
-            var jalali = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("fa", StringComparison.OrdinalIgnoreCase);
-            var iso = DateTimeText.Iso(Value);
-            var attributes = new Dictionary<string, object>
-            {
-                ["class"] = state.InputCss,
-                ["id"] = state.Id,
-                ["aria-describedby"] = state.DescribedBy
-            };
-            if (state.Invalid) attributes["aria-invalid"] = "true";
-            if (Descriptor.Required) attributes["required"] = "required";
-            if (Descriptor.ReadOnly) attributes["readonly"] = "readonly";
-
-            if (!jalali)
-            {
-                attributes["type"] = "datetime-local";
-                attributes["name"] = Descriptor.Name;
-                if (iso.Length > 0) attributes["value"] = iso;
-                return new DateOptions { Attributes = attributes };
-            }
-
-            var hiddenId = state.Id + "-iso";
-            attributes["type"] = "text";
-            attributes["dir"] = "ltr";
-            attributes["autocomplete"] = "off";
-            attributes["placeholder"] = "1403/01/01 08:00";
-            attributes["data-jdp"] = "";
-            attributes["data-pems-date-time"] = "";
-            attributes["data-pems-date-target"] = "#" + hiddenId;
-            var jalaliValue = DateTimeText.Jalali(iso);
-            if (jalaliValue.Length > 0) attributes["value"] = jalaliValue;
-
-            return new DateOptions
-            {
-                Attributes = attributes,
-                Hidden = new DateHidden { Id = hiddenId, Name = Descriptor.Name, Value = iso }
-            };
-        }
+            ["type"] = "text", ["id"] = state.Id, ["class"] = state.InputCss, ["value"] = DateTimeText.Jalali(Value, time),
+            ["dir"] = "ltr", ["autocomplete"] = "off", ["autofocus"] = Descriptor.AutoFocus,
+            ["placeholder"] = placeholder ?? (time ? "1403/01/01 08:00" : "1403/01/01"),
+            ["required"] = Descriptor.Required, ["readonly"] = Descriptor.ReadOnly,
+            ["data-jdp"] = "", [time ? "data-pems-date-time" : "data-jdp-only-date"] = "", ["data-pems-date-target"] = "#" + hiddenId
+        };
+        if (state.DescribedBy is { } described) attributes["aria-describedby"] = described;
+        if (state.Invalid) attributes["aria-invalid"] = "true";
+        return new DateOptions
+        {
+            Attributes = attributes,
+            Hidden = new DateHidden { Id = hiddenId, Name = Descriptor.Name, Value = DateTimeText.Iso(Value, time), Watch = watch }
+        };
     }
 
     /// <summary>The tree picker of a select field; the button shows the label of the chosen value (from the options when it has
@@ -64,7 +45,8 @@ public partial class PemsField
             NoResultsText = Locale.Text(tree.NoResults ?? TreeNoResults), ErrorText = Locale.Text(DefaultTexts.Text("select.error")),
             MoreText = Locale.Text(tree.More ?? TreeMore),
             ClearText = Locale.Text(tree.Clear ?? TreeClear),
-            Disabled = Descriptor.ReadOnly, Required = Descriptor.Required, LabelledBy = state.Id + "-label", DescribedBy = state.DescribedBy
+            Disabled = Descriptor.ReadOnly, Required = Descriptor.Required,
+            RequiredText = Locale.Text(DefaultTexts.Text("validation.required")), LabelledBy = state.Id + "-label", DescribedBy = state.DescribedBy
         };
     }
     private static TranslatableText TreeChoose => DefaultTexts.Text("ui.field.treeChoose");

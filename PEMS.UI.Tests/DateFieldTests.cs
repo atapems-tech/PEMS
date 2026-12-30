@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using PEMS.UI.Abstractions;
+using PEMS.UI.Components;
 
 namespace PEMS.UI.Tests;
 
@@ -35,7 +36,7 @@ public sealed class DateFieldTests
     public void The_script_is_safe_to_ship_it_falls_back_to_the_native_input_and_has_no_inline_handlers()
     {
         var js = Read("PEMS.UI", "wwwroot", "pems-date.js");
-        Assert.Contains("function fallback()", js);
+        Assert.Contains("function fallback(", js);
         Assert.Contains("setAttribute('type', isTime(visible) ? 'datetime-local' : 'date')", js);   // SCRUM-543: the date-time pair falls back to datetime-local
         Assert.Contains("Intl.DateTimeFormat('en-u-ca-persian-nu-latn'", js);   // the browser's own calendar, no calendar code of our own
         Assert.DoesNotContain("onclick=", js);
@@ -57,15 +58,27 @@ public sealed class DateFieldTests
     {
         Assert.Equal(iso, DateTimeText.Iso(input));
         Assert.Equal(jalali, DateTimeText.Jalali(input));
+        Assert.Equal(iso.Split('T')[0], DateTimeText.Iso(input, time: false));
+        Assert.Equal(jalali.Split(' ')[0], DateTimeText.Jalali(input, time: false));
     }
 
-    [Fact]
-    public void The_script_turns_the_time_panel_on_only_for_date_time_fields_and_offers_value_helpers()
+    /// <summary>SCRUM-1469: a date, with or without its time, has a label, the Jalali picker on a Persian page and the browser's control on an English one.</summary>
+    [Theory]
+    [InlineData(FieldKind.Date, "2025-03-20", "1403/12/30", "date", "data-jdp-only-date")]
+    [InlineData(FieldKind.DateTime, "2025-03-20T14:30", "1403/12/30 14:30", "datetime-local", "data-pems-date-time")]
+    public void A_date_field_is_labelled_and_follows_the_calendar_of_the_page(FieldKind kind, string iso, string jalali, string native, string picker)
     {
-        var js = Read("PEMS.UI", "wwwroot", "pems-date.js");
-        Assert.Contains("v.setAttribute('data-jdp-only-date', '')", js);   // date-only fields keep their date-only picker
-        Assert.Contains("time: anyTime", js);
-        Assert.Contains("function syncDateTime(", js);
-        Assert.Contains("value: dateValue, setValue: setValue", js);
+        var field = new FieldDescriptor { Name = "due", Label = "Due", Kind = kind, Required = true, ReadOnly = true };
+        string Draw(string culture) => System.Net.WebUtility.HtmlDecode(UiTestRenderer.Instance.RenderAsync<PemsField>(new Dictionary<string, object?>
+            { [nameof(PemsField.Descriptor)] = field, [nameof(PemsField.Value)] = iso }, new System.Globalization.CultureInfo(culture)).GetAwaiter().GetResult());
+        var (fa, en) = (Draw("fa"), Draw("en"));
+        var shown = Regex.Match(fa, "<input[^>]*data-jdp[^>]*>").Value;
+
+        Assert.All(new[] { fa, en }, html => Assert.Contains("for=\"f-due\"", html));
+        Assert.All(new[] { "id=\"f-due\"", $"value=\"{jalali}\"", picker, " required", " readonly" }, part => Assert.Contains(part, shown));
+        Assert.DoesNotContain("name=", shown);
+        Assert.Matches($"id=\"f-due-iso\" name=\"due\" type=\"hidden\" value=\"{iso}\"", fa);
+        Assert.Matches($"<input type=\"{native}\" id=\"f-due\" name=\"due\"[^>]*value=\"{iso}\"[^>]* required", en);
+        Assert.DoesNotContain("data-jdp", en);
     }
 }

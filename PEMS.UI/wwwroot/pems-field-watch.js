@@ -42,7 +42,8 @@
         Object.keys(targets).forEach(function (target) {
             var c = Dom.control(w.input.form, target);
             if (!c || c === w.input) return;
-            c.value = text(valueOf(item, targets[target]));
+            var value = text(valueOf(item, targets[target]));
+            if (window.PemsDate) window.PemsDate.setValue(c, value); else c.value = value;   // a Jalali date shows it too
             c.dispatchEvent(new Event('input', { bubbles: true }));
             c.dispatchEvent(new Event('change', { bubbles: true }));
         });

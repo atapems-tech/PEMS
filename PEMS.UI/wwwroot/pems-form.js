@@ -90,9 +90,9 @@
         return ok && answer && !answer.querySelector('.pems-form__errors, [aria-invalid="true"]') ? answer : null;
     }
 
-    /** The hidden values of the answer (the record id, its version) and its address replace ours. */
+    /** The hidden values of the answer (the record id, its version) and its address replace ours; what a person chose (a date, a node) stays. */
     function adopt(form, answer, url) {
-        answer.querySelectorAll('input[type="hidden"][name]').forEach(function (h) {
+        answer.querySelectorAll('input[type="hidden"][name]:not([data-pems-date-iso]):not([data-pems-tree-select-value])').forEach(function (h) {
             var mine = form.querySelector('input[type="hidden"][name="' + h.name.replace(/"/g, '') + '"]');
             if (mine) mine.value = h.value;
         });

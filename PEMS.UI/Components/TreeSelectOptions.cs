@@ -24,6 +24,8 @@ public sealed record TreeSelectOptions : FrameOptions
     public string? ClearText { get; init; }
     public bool Disabled { get; init; }
     public bool Required { get; init; }
+    /// <summary>Said under the button when a required field is left empty.</summary>
+    public string? RequiredText { get; init; }
     public string? Css { get; init; }
     /// <summary>The id of the field label; the button is named by the label and its own text.</summary>
     public string? LabelledBy { get; init; }

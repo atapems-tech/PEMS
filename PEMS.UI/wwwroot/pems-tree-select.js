@@ -103,6 +103,20 @@
 
     // ---- the panel under the button
 
+    function markMissing(s, on) {
+        s.button.classList.toggle('is-invalid', on);   // shows the message beside the button
+        if (on) s.button.setAttribute('aria-invalid', 'true'); else s.button.removeAttribute('aria-invalid');
+    }
+
+    /** The browser never checks a hidden value, so a required one is asked for here; the rules of the form set `required` on it as on any control. */
+    function checkTree(s, e) {
+        var missing = s.hidden.required && !s.hidden.value && !s.button.disabled;
+        markMissing(s, missing);
+        if (!missing) return;
+        e.preventDefault();
+        s.button.focus();
+    }
+
     function openTree(s) {
         if (s.button.disabled) return;
         s.panel.hidden = false;
@@ -120,6 +134,7 @@
     function pickNode(s, li) {
         s.hidden.value = li.getAttribute('data-value');
         s.button.textContent = li.getAttribute('data-text');
+        markMissing(s, false);
         s.hidden.dispatchEvent(new Event('change', { bubbles: true }));
         closeTree(s, true);
     }
@@ -166,6 +181,7 @@
             e.preventDefault();
             run(s, list, at);
         });
+        if (s.hidden.form) s.hidden.form.addEventListener('submit', function (e) { checkTree(s, e); });
         document.addEventListener('click', function (e) { if (!s.panel.hidden && !root.contains(e.target)) closeTree(s, false); });
     }
 
