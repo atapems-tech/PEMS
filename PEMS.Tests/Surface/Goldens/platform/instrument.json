@@ -496,6 +496,21 @@
             }
           },
           {
+            "as": "tag",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "equipment"
+              },
+              "model": "assets.equipment",
+              "optional": true,
+              "permission": "WorkRequest.Create"
+            },
+            "values": {
+              "equipment": "step:inst.equipment"
+            }
+          },
+          {
             "as": "text",
             "handler": "values.compute",
             "parameters": {
@@ -515,21 +530,21 @@
                 },
                 "alarm": {
                   "en": "Alarm {{tag}} ({{type}}): cause «{{cause}}» → effect «{{effect}}»",
-                  "fa": "آلارم {{tag}} ({{type}}): علت «{{cause}}» → نتیجه «{{effect}}»"
+                  "fa": "آلارم {{tag}} ({{type}}): علت «{{cause}}» ← نتیجه «{{effect}}»"
                 },
                 "signal": {
                   "en": " (signal: {{signal}})",
                   "fa": " (سیگنال: {{signal}})"
                 },
                 "title": {
-                  "en": "I&C Alarm/Trip - {{tag}} - Equipment #{{equipment}}",
-                  "fa": "آلارم/تریپ ابزار دقیق - {{tag}} - تجهیز #{{equipment}}"
+                  "en": "I&C Alarm/Trip - {{tag}} - Equipment {{equipment}}",
+                  "fa": "آلارم/تریپ ابزار دقیق - {{tag}} - تجهیز {{equipment}}"
                 }
               },
               "values": {
                 "condition": "fillTokens(step.texts.alarm, 'tag', (coalesce(values.alarmTag, '')), 'type', (coalesce(values.alarmType, '')), 'cause', coalesce(values.cause, ''), 'effect', coalesce(values.effect, '')) + (isEmpty(values.actionType) ? '' : fillTokens(step.texts.action, 'action', values.actionType)) + (isEmpty(values.tripSignal) ? '' : fillTokens(step.texts.signal, 'signal', values.tripSignal)) + '.'",
-                "priority": "(values.alarmPriority == 'Critical' or values.alarmPriority == 'High') ? values.alarmPriority : 'High'",
-                "title": "fillTokens(step.texts.title, 'tag', (coalesce(values.alarmTag, '')), 'equipment', text(values.equipment))"
+                "priority": "values.alarmPriority == 'Critical' ? 'Urgent' : 'High'",
+                "title": "fillTokens(step.texts.title, 'tag', (coalesce(values.alarmTag, '')), 'equipment', coalesce(values.equipmentTag, text(values.equipment)))"
               }
             },
             "values": {
@@ -541,6 +556,7 @@
               "effect": "step:ce.effect",
               "employee": "context:employeeId",
               "equipment": "step:inst.equipment",
+              "equipmentTag": "step:tag.tag-number",
               "tripSignal": "step:ce.trip-signal"
             }
           },
@@ -573,6 +589,21 @@
       "success": {
         "en": "The work request was created.",
         "fa": "درخواست کار ساخته شد."
+      }
+    },
+    "/a/instrument-remove-control-loop": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "instrument-remove-control-loop",
+      "kind": "action",
+      "parameters": {
+        "model": "assets.control-loop"
+      },
+      "permission": "Equipment.Create",
+      "redirect": "/p/instruments",
+      "success": {
+        "en": "The control loop was taken off.",
+        "fa": "حلقه کنترل جدا شد."
       }
     },
     "/a/instrument-toggle-active": {
@@ -6278,9 +6309,44 @@
             "description",
             "processArea",
             "controllerType",
-            "controllerSystem"
+            "controllerSystem",
+            "_actions"
           ],
           "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "confirm": {
+                    "en": "Take this control loop off the instrument?",
+                    "fa": "این حلقه کنترل از ابزار جدا شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "remove",
+                  "label": {
+                    "en": "Take off",
+                    "fa": "جدا کردن"
+                  },
+                  "method": "post",
+                  "tone": "danger",
+                  "url": "/a/instrument-remove-control-loop",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
             "controllerSystem": {
               "actions": [],
               "filterable": true,
@@ -6382,9 +6448,44 @@
             "description",
             "processArea",
             "controllerType",
-            "controllerSystem"
+            "controllerSystem",
+            "_actions"
           ],
           "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "confirm": {
+                    "en": "Take this control loop off the instrument?",
+                    "fa": "این حلقه کنترل از ابزار جدا شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "remove",
+                  "label": {
+                    "en": "Take off",
+                    "fa": "جدا کردن"
+                  },
+                  "method": "post",
+                  "tone": "danger",
+                  "url": "/a/instrument-remove-control-loop",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
             "controllerSystem": {
               "actions": [],
               "filterable": true,
@@ -7211,6 +7312,7 @@
       "instrument-generate-calibration-work-order",
       "instrument-import",
       "instrument-raise-work-request",
+      "instrument-remove-control-loop",
       "instrument-toggle-active"
     ],
     "component": [
@@ -9994,6 +10096,7 @@
         "/a/instrument-generate-calibration-work-order": true,
         "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
+        "/a/instrument-remove-control-loop": true,
         "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
@@ -10045,8 +10148,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -12408,6 +12515,7 @@
         "/a/instrument-generate-calibration-work-order": true,
         "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
+        "/a/instrument-remove-control-loop": true,
         "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
@@ -12459,8 +12567,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,

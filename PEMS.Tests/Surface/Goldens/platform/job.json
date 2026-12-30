@@ -494,6 +494,7 @@
             "fa": "ساعت تخمینی"
           },
           "labelHidden": false,
+          "min": 0.01,
           "multiple": false,
           "name": "estimatedDurationHours",
           "ordered": false,
@@ -888,6 +889,7 @@
             "fa": "ساعت برنامه‌ریزی‌شده"
           },
           "labelHidden": false,
+          "min": 0.01,
           "multiple": false,
           "name": "plannedHours",
           "ordered": false,
@@ -1004,6 +1006,7 @@
             "fa": "ساعت برنامه‌ریزی‌شده"
           },
           "labelHidden": false,
+          "min": 0.01,
           "multiple": false,
           "name": "plannedHours",
           "ordered": false,
@@ -1097,6 +1100,7 @@
             "fa": "دقیقه"
           },
           "labelHidden": false,
+          "min": 1,
           "multiple": false,
           "name": "estimatedDurationMinutes",
           "ordered": false,
@@ -1145,6 +1149,7 @@
             "fa": "شماره‌ی مرحله"
           },
           "labelHidden": false,
+          "min": 1,
           "multiple": false,
           "name": "taskNumber",
           "ordered": false,
@@ -1238,6 +1243,7 @@
             "fa": "دقیقه"
           },
           "labelHidden": false,
+          "min": 1,
           "multiple": false,
           "name": "estimatedDurationMinutes",
           "ordered": false,
@@ -1286,6 +1292,7 @@
             "fa": "شماره‌ی مرحله"
           },
           "labelHidden": false,
+          "min": 1,
           "multiple": false,
           "name": "taskNumber",
           "ordered": false,
@@ -1382,6 +1389,7 @@
             "fa": "ساعت تخمینی"
           },
           "labelHidden": false,
+          "min": 0.01,
           "multiple": false,
           "name": "estimatedDurationHours",
           "ordered": false,

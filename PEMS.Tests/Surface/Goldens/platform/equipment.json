@@ -10117,8 +10117,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Due",
-                "fa": "سررسید"
+                "en": "Requested on",
+                "fa": "تاریخ درخواست"
               },
               "hidden": false,
               "hideZero": false,
@@ -10257,8 +10257,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Due",
-                "fa": "سررسید"
+                "en": "Requested on",
+                "fa": "تاریخ درخواست"
               },
               "hidden": false,
               "hideZero": false,
@@ -10609,8 +10609,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Due",
-                "fa": "سررسید"
+                "en": "Raised on",
+                "fa": "تاریخ ثبت"
               },
               "hidden": false,
               "hideZero": false,
@@ -10749,8 +10749,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Due",
-                "fa": "سررسید"
+                "en": "Raised on",
+                "fa": "تاریخ ثبت"
               },
               "hidden": false,
               "hideZero": false,
@@ -11130,7 +11130,7 @@
           "links": {
             "hero.actions[0].href": "/p/equipment-hierarchy?id={{equipmentId}}",
             "hero.actions[1].href": "/f/equipment-assign-foundation?equipmentId={{equipmentId}}",
-            "hero.actions[2].href": "/p/relationship-explorer?kind=equipment&id={{equipmentId}}",
+            "hero.actions[2].href": "/p/relationship-explorer?equipment={{equipmentId}}",
             "hero.actions[3].href": "/f/equipment/{{equipmentId}}"
           }
         },

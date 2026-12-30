@@ -8898,6 +8898,7 @@
             "fa": "تعداد"
           },
           "labelHidden": false,
+          "min": 0.001,
           "multiple": false,
           "name": "requiredQuantity",
           "ordered": false,
@@ -8992,6 +8993,7 @@
             "fa": "تعداد"
           },
           "labelHidden": false,
+          "min": 0.001,
           "multiple": false,
           "name": "requiredQuantity",
           "ordered": false,
@@ -9085,6 +9087,7 @@
             "fa": "ساعت برنامه‌ریزی‌شده"
           },
           "labelHidden": false,
+          "min": 0.5,
           "multiple": false,
           "name": "plannedHours",
           "ordered": false,
@@ -9206,6 +9209,7 @@
             "fa": "ساعت برنامه‌ریزی‌شده"
           },
           "labelHidden": false,
+          "min": 0.5,
           "multiple": false,
           "name": "plannedHours",
           "ordered": false,
@@ -9845,6 +9849,7 @@
             "fa": "هزینه پیمانکار"
           },
           "labelHidden": false,
+          "min": 0,
           "multiple": false,
           "name": "contractorCost",
           "ordered": false,
@@ -10310,6 +10315,7 @@
             "fa": "هزینه پیمانکار"
           },
           "labelHidden": false,
+          "min": 0,
           "multiple": false,
           "name": "contractorCost",
           "ordered": false,

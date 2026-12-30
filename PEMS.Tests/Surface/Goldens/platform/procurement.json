@@ -3823,7 +3823,7 @@
             }
           },
           "links": {
-            "hero.actions[0].href": "/p/relationship-explorer?kind=package&id={{procurementPackageId}}",
+            "hero.actions[0].href": "/p/relationship-explorer?package={{procurementPackageId}}",
             "hero.actions[1].href": "/p/tenders?procurementPackageId={{procurementPackageId}}",
             "hero.actions[2].href": "/f/tender-create?procurementPackageId={{procurementPackageId}}",
             "hero.actions[3].href": "/f/procurement-package-advance?packageId={{procurementPackageId}}",
@@ -4342,7 +4342,7 @@
       "permission": "ProcurementPackage.View",
       "title": {
         "en": "Procurement packages",
-        "fa": "بسته‌های خرید"
+        "fa": "بسته‌های تدارکات"
       }
     }
   },

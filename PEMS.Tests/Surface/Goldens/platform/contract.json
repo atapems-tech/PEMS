@@ -4833,7 +4833,7 @@
           "fieldOrder": [],
           "fields": {},
           "links": {
-            "hero.actions[0].href": "/p/relationship-explorer?kind=contract&id={{contractId}}",
+            "hero.actions[0].href": "/p/relationship-explorer?contract={{contractId}}",
             "hero.actions[10].href": "/f/contract-schedule-kickoff?contractId={{contractId}}",
             "hero.actions[11].href": "/f/qc-itp-create?contractId={{contractId}}",
             "hero.actions[12].href": "/f/contract-add-document?contractId={{contractId}}",

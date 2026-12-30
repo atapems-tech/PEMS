@@ -739,7 +739,6 @@
       "parameters": {
         "as": {
           "itemType": "item-type",
-          "referenceId": "reference",
           "referenceType": "reference-type",
           "shiftHandoverId": "handover",
           "shiftHandoverItemId": "id"
@@ -748,7 +747,6 @@
           "handover",
           "item-type",
           "reference-type",
-          "reference",
           "description"
         ],
         "model": "work.shift-handover-item"
@@ -1597,7 +1595,6 @@
           "columnOrder": [
             "itemType",
             "referenceType",
-            "referenceId",
             "description"
           ],
           "columns": {
@@ -1635,23 +1632,6 @@
               "sortable": true,
               "type": "text",
               "width": 120
-            },
-            "referenceId": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Id",
-                "fa": "شناسه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "referenceId",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 80
             },
             "referenceType": {
               "actions": [],
@@ -1685,7 +1665,6 @@
           "columnOrder": [
             "itemType",
             "referenceType",
-            "referenceId",
             "description"
           ],
           "columns": {
@@ -1723,23 +1702,6 @@
               "sortable": true,
               "type": "text",
               "width": 120
-            },
-            "referenceId": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Id",
-                "fa": "شناسه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "referenceId",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 80
             },
             "referenceType": {
               "actions": [],

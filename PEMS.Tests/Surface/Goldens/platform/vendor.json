@@ -1803,7 +1803,7 @@
           },
           "links": {
             "hero.actions[0].href": "/p/vdr?vendorId={{vendorId}}",
-            "hero.actions[1].href": "/p/relationship-explorer?kind=vendor&id={{vendorId}}",
+            "hero.actions[1].href": "/p/relationship-explorer?vendor={{vendorId}}",
             "hero.actions[2].href": "/f/vendor-recalculate-risk?id={{vendorId}}",
             "hero.actions[3].href": "/f/vendor-qualification?id={{vendorId}}",
             "hero.actions[4].href": "/f/vendor/{{vendorId}}"

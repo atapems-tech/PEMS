@@ -9,13 +9,6 @@
         "deny": [
           {
             "message": {
-              "en": "The status is required.",
-              "fa": "وضعیت الزامی است."
-            },
-            "when": "isEmpty(trim(values.status))"
-          },
-          {
-            "message": {
               "en": "Enter at least one of the low or high values; an empty or assumed threshold is not saved.",
               "fa": "حداقل یکی از مقدار پایین یا بالا باید وارد شود؛ آستانه‌ی خالی یا فرضی ثبت نمی‌شود."
             },
@@ -590,7 +583,6 @@
           "maintenanceGroupId": "group",
           "maintenanceTypeId": "maintenance-type"
         },
-        "asStored": true,
         "fields": [
           "code",
           "name",
@@ -614,7 +606,8 @@
         "model": "maintenance.activity",
         "search": [
           "code",
-          "name"
+          "name",
+          "name-fa"
         ],
         "sort": [
           "group",
@@ -814,7 +807,6 @@
           "standardReferenceId": "standard-reference",
           "variableType": "variable-type"
         },
-        "asStored": true,
         "counts": [
           {
             "model": "maintenance.evaluation-limit",
@@ -846,6 +838,7 @@
         "search": [
           "code",
           "name",
+          "name-fa",
           "variable-type"
         ],
         "sort": [
@@ -865,7 +858,6 @@
           "failureModeId": "id",
           "isActive": "is-active"
         },
-        "asStored": true,
         "fields": [
           "code",
           "name",
@@ -907,7 +899,8 @@
         "model": "maintenance.failure-mode",
         "search": [
           "code",
-          "name"
+          "name",
+          "name-fa"
         ],
         "sort": [
           "equipment-class",
@@ -1031,7 +1024,6 @@
           "maintenanceStrategyTypeId": "maintenance-strategy-type",
           "pMTemplateId": "id"
         },
-        "asStored": true,
         "fields": [
           "code",
           "name",
@@ -1056,7 +1048,8 @@
         "model": "maintenance.pm-template",
         "search": [
           "code",
-          "name"
+          "name",
+          "name-fa"
         ],
         "sort": [
           "equipment-class",
@@ -1164,7 +1157,6 @@
           "standardNumber": "standard-number",
           "standardReferenceId": "id"
         },
-        "asStored": true,
         "fields": [
           "code",
           "title",
@@ -1176,6 +1168,7 @@
         "search": [
           "code",
           "title",
+          "title-fa",
           "organization",
           "standard-number"
         ],
@@ -1374,16 +1367,44 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "textArea",
+          "kind": "select",
           "label": {
             "en": "Status",
             "fa": "وضعیت"
           },
           "labelHidden": false,
-          "maxLength": 500,
           "multiple": false,
           "name": "status",
-          "optionsFrom": "maintenance.evaluation-limit.status.options",
+          "options": [
+            {
+              "label": {
+                "en": "Normal",
+                "fa": "عادی"
+              },
+              "value": "Normal"
+            },
+            {
+              "label": {
+                "en": "Warning",
+                "fa": "هشدار"
+              },
+              "value": "Warning"
+            },
+            {
+              "label": {
+                "en": "Alarm",
+                "fa": "آلارم"
+              },
+              "value": "Alarm"
+            },
+            {
+              "label": {
+                "en": "Critical",
+                "fa": "بحرانی"
+              },
+              "value": "Critical"
+            }
+          ],
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1541,16 +1562,44 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "textArea",
+          "kind": "select",
           "label": {
             "en": "Status",
             "fa": "وضعیت"
           },
           "labelHidden": false,
-          "maxLength": 500,
           "multiple": false,
           "name": "status",
-          "optionsFrom": "maintenance.evaluation-limit.status.options",
+          "options": [
+            {
+              "label": {
+                "en": "Normal",
+                "fa": "عادی"
+              },
+              "value": "Normal"
+            },
+            {
+              "label": {
+                "en": "Warning",
+                "fa": "هشدار"
+              },
+              "value": "Warning"
+            },
+            {
+              "label": {
+                "en": "Alarm",
+                "fa": "آلارم"
+              },
+              "value": "Alarm"
+            },
+            {
+              "label": {
+                "en": "Critical",
+                "fa": "بحرانی"
+              },
+              "value": "Critical"
+            }
+          ],
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1767,15 +1816,16 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Condition",
             "fa": "وضعیت تجهیز"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 50,
           "multiple": false,
           "name": "condition",
+          "optionsFrom": "maintenance.condition-priority.condition.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1834,15 +1884,16 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Condition",
             "fa": "وضعیت تجهیز"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 50,
           "multiple": false,
           "name": "condition",
+          "optionsFrom": "maintenance.condition-priority.condition.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2901,7 +2952,7 @@
           "kind": "select",
           "label": {
             "en": "Maintenance type",
-            "fa": "نوع تعمیرات"
+            "fa": "نوع نگهداری"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3071,7 +3122,7 @@
           "kind": "select",
           "label": {
             "en": "Maintenance type",
-            "fa": "نوع تعمیرات"
+            "fa": "نوع نگهداری"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3264,7 +3315,7 @@
       "submits": "/a/mmd-create-maintenance-strategy-type",
       "title": {
         "en": "Create maintenance strategy type",
-        "fa": "ایجاد نوع استراتژی تعمیرات"
+        "fa": "ایجاد نوع استراتژی نگهداری"
       }
     },
     "/f/mmd-create-maintenance-strategy-type/{id}": {
@@ -3382,7 +3433,7 @@
       "submits": "/a/mmd-create-maintenance-strategy-type",
       "title": {
         "en": "Create maintenance strategy type",
-        "fa": "ایجاد نوع استراتژی تعمیرات"
+        "fa": "ایجاد نوع استراتژی نگهداری"
       }
     },
     "/f/mmd-create-maintenance-type": {
@@ -3500,7 +3551,7 @@
       "submits": "/a/mmd-create-maintenance-type",
       "title": {
         "en": "Create maintenance type",
-        "fa": "ایجاد نوع تعمیرات"
+        "fa": "ایجاد نوع نگهداری"
       }
     },
     "/f/mmd-create-maintenance-type/{id}": {
@@ -3618,7 +3669,7 @@
       "submits": "/a/mmd-create-maintenance-type",
       "title": {
         "en": "Create maintenance type",
-        "fa": "ایجاد نوع تعمیرات"
+        "fa": "ایجاد نوع نگهداری"
       }
     },
     "/f/mmd-create-qualification": {
@@ -5411,7 +5462,7 @@
       "submits": "/a/mmd-toggle-maintenance-strategy-type-active",
       "title": {
         "en": "Activate or deactivate maintenance strategy type",
-        "fa": "فعال یا غیرفعال کردن نوع استراتژی تعمیرات"
+        "fa": "فعال یا غیرفعال کردن نوع استراتژی نگهداری"
       }
     },
     "/f/mmd-toggle-maintenance-strategy-type-active/{id}": {
@@ -5450,7 +5501,7 @@
       "submits": "/a/mmd-toggle-maintenance-strategy-type-active",
       "title": {
         "en": "Activate or deactivate maintenance strategy type",
-        "fa": "فعال یا غیرفعال کردن نوع استراتژی تعمیرات"
+        "fa": "فعال یا غیرفعال کردن نوع استراتژی نگهداری"
       }
     },
     "/f/mmd-toggle-maintenance-type-active": {
@@ -5489,7 +5540,7 @@
       "submits": "/a/mmd-toggle-maintenance-type-active",
       "title": {
         "en": "Activate or deactivate maintenance type",
-        "fa": "فعال یا غیرفعال کردن نوع تعمیرات"
+        "fa": "فعال یا غیرفعال کردن نوع نگهداری"
       }
     },
     "/f/mmd-toggle-maintenance-type-active/{id}": {
@@ -5528,7 +5579,7 @@
       "submits": "/a/mmd-toggle-maintenance-type-active",
       "title": {
         "en": "Activate or deactivate maintenance type",
-        "fa": "فعال یا غیرفعال کردن نوع تعمیرات"
+        "fa": "فعال یا غیرفعال کردن نوع نگهداری"
       }
     },
     "/f/mmd-toggle-p-m-template-active": {

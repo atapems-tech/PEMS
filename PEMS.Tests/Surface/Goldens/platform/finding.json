@@ -190,7 +190,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "priority": "given(values.priority, 'Medium')"
+                "priority": "values.priority == 'Critical' ? 'Urgent' : given(values.priority, 'Medium')"
               }
             },
             "values": {

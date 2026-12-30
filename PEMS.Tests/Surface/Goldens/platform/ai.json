@@ -592,6 +592,45 @@
             }
           },
           {
+            "as": "found",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "tag-number": "tagNumber"
+              },
+              "model": "assets.equipment-tag",
+              "optional": true,
+              "permission": "AIExtraction.Approve",
+              "where": {
+                "is-active": true
+              }
+            },
+            "values": {
+              "tagNumber": "step:t.tag-number"
+            }
+          },
+          {
+            "handler": "record.read",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "The tag {values.tagNumber} already belongs to the equipment {row.tag-number}. Choose that equipment, or reject the tag if it was read wrongly.",
+                    "fa": "تگ {values.tagNumber} از قبل به تجهیز {row.tag-number} تعلق دارد. همان تجهیز را انتخاب کنید، یا اگر تگ اشتباه خوانده شده آن را رد کنید."
+                  },
+                  "when": "not isEmpty(row['tag-number'])"
+                }
+              ],
+              "model": "assets.equipment",
+              "permission": "AIExtraction.Approve"
+            },
+            "values": {
+              "id": "step:found.equipment",
+              "tagNumber": "step:t.tag-number"
+            },
+            "when": "steps.found.found == 'true' and text(steps.found.equipment) != text(values.equipmentId)"
+          },
+          {
             "as": "tag",
             "handler": "record.save",
             "parameters": {
@@ -1557,6 +1596,23 @@
         "maxRows": 50000,
         "source": "ai-insights-delayed",
         "stages": [
+          {
+            "texts": {
+              "documentStatus": {
+                "of": "status",
+                "texts": "documents.item.status"
+              },
+              "vendorStatus": {
+                "of": "status",
+                "texts": "vdr.item.workflow-status"
+              }
+            }
+          },
+          {
+            "compute": {
+              "status": "coalesce(if(row.kind == 'vendor', row.vendorStatus, row.documentStatus), row.status)"
+            }
+          },
           {
             "group": {
               "by": [
@@ -4763,7 +4819,7 @@
       },
       "title": {
         "en": "Engineering Copilot",
-        "fa": "همیار مهندسی"
+        "fa": "دستیار مهندسی"
       }
     },
     "/p/ai-search": {

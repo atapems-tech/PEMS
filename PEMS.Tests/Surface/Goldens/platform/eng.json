@@ -2171,6 +2171,22 @@
             "as": "v",
             "handler": "values.compute",
             "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "There is no discipline \"{values.disciplineCode}\", so nothing was applied. Take the tick off the discipline to apply the rest.",
+                    "fa": "دیسیپلینی با نام یا کد «{values.disciplineCode}» وجود ندارد و چیزی اعمال نشد. برای اعمال بقیه، تیک دیسیپلین را بردارید."
+                  },
+                  "when": "values.applyDiscipline == 'true' and not isEmpty(values.disciplineCode) and isEmpty(values.byCode) and isEmpty(values.byName)"
+                },
+                {
+                  "message": {
+                    "en": "There is no material requisition \"{values.mrNumber}\", so nothing was applied. Take the tick off the MR to apply the rest.",
+                    "fa": "درخواست خریدی با شماره‌ی «{values.mrNumber}» وجود ندارد و چیزی اعمال نشد. برای اعمال بقیه، تیک MR را بردارید."
+                  },
+                  "when": "values.applyMR == 'true' and not isEmpty(values.mrNumber) and isEmpty(values.foundMr)"
+                }
+              ],
               "values": {
                 "discipline": "given(values.byCode, values.byName, values.oldDiscipline)",
                 "mr": "given(values.foundMr, values.oldMr)",
@@ -2183,7 +2199,9 @@
             "values": {
               "byCode": "step:byCode.id",
               "byName": "step:byName.id",
+              "disciplineCode": "step:c.discipline-code",
               "foundMr": "step:m.id",
+              "mrNumber": "step:c.mr-number",
               "newPurpose": "step:c.issue-purpose",
               "newRevision": "step:c.revision-no",
               "newType": "step:c.document-type",
@@ -17784,7 +17802,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Mr",
+                "en": "MR",
                 "fa": "MR"
               },
               "hidden": false,
@@ -17983,7 +18001,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Mr",
+                "en": "MR",
                 "fa": "MR"
               },
               "hidden": false,

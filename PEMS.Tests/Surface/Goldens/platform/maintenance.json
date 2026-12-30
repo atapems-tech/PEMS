@@ -6083,7 +6083,7 @@
               "filterable": true,
               "header": {
                 "en": "Maintenance type",
-                "fa": "نوع تعمیرات"
+                "fa": "نوع نگهداری"
               },
               "hidden": false,
               "hideZero": false,
@@ -8452,7 +8452,7 @@
               "filterable": false,
               "header": {
                 "en": "Maintenance type",
-                "fa": "نوع تعمیرات"
+                "fa": "نوع نگهداری"
               },
               "hidden": false,
               "hideZero": false,
@@ -8633,7 +8633,7 @@
               "key": "maintenance-type_label",
               "label": {
                 "en": "Maintenance type",
-                "fa": "نوع تعمیرات"
+                "fa": "نوع نگهداری"
               },
               "type": "text"
             },

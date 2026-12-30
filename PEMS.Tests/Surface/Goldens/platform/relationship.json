@@ -362,7 +362,7 @@
       "parameters": {
         "row": {
           "chosen": "step:v.chosen",
-          "id": "field:id",
+          "id": "step:v.id",
           "tag": "step:v.tag",
           "text": "step:v.text"
         },
@@ -372,15 +372,21 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "chosen": "if((lower(text(values.kind)) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches(text(values.id), '\\\\d{1,9}')), lower(text(values.kind)), '')",
-                "tag": "if((lower(text(values.kind)) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches(text(values.id), '\\\\d{1,9}')), '', text(firstMatch(text(values.q), '\\\\b[A-Za-z0-9]{1,6}-[A-Za-z0-9]{1,6}(?:-[A-Za-z0-9]{1,6})?\\\\b')))",
-                "text": "if((lower(text(values.kind)) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches(text(values.id), '\\\\d{1,9}')), '', text(values.q))"
+                "chosen": "if(((if(not isEmpty(values.equipment), 'equipment', if(not isEmpty(values.document), 'document', if(not isEmpty(values.vendor), 'vendor', if(not isEmpty(values.package), 'package', if(not isEmpty(values.contract), 'contract', lower(text(values.kind)))))))) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches((text(given(values.equipment, values.document, values.vendor, values.package, values.contract, values.id))), '\\\\d{1,9}')), (if(not isEmpty(values.equipment), 'equipment', if(not isEmpty(values.document), 'document', if(not isEmpty(values.vendor), 'vendor', if(not isEmpty(values.package), 'package', if(not isEmpty(values.contract), 'contract', lower(text(values.kind)))))))), '')",
+                "id": "(text(given(values.equipment, values.document, values.vendor, values.package, values.contract, values.id)))",
+                "tag": "if(((if(not isEmpty(values.equipment), 'equipment', if(not isEmpty(values.document), 'document', if(not isEmpty(values.vendor), 'vendor', if(not isEmpty(values.package), 'package', if(not isEmpty(values.contract), 'contract', lower(text(values.kind)))))))) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches((text(given(values.equipment, values.document, values.vendor, values.package, values.contract, values.id))), '\\\\d{1,9}')), '', text(firstMatch(text(values.q), '\\\\b[A-Za-z0-9]{1,6}-[A-Za-z0-9]{1,6}(?:-[A-Za-z0-9]{1,6})?\\\\b')))",
+                "text": "if(((if(not isEmpty(values.equipment), 'equipment', if(not isEmpty(values.document), 'document', if(not isEmpty(values.vendor), 'vendor', if(not isEmpty(values.package), 'package', if(not isEmpty(values.contract), 'contract', lower(text(values.kind)))))))) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches((text(given(values.equipment, values.document, values.vendor, values.package, values.contract, values.id))), '\\\\d{1,9}')), '', text(values.q))"
               }
             },
             "values": {
+              "contract": "field:contract",
+              "document": "field:document",
+              "equipment": "field:equipment",
               "id": "field:id",
               "kind": "field:kind",
-              "q": "field:q"
+              "package": "field:package",
+              "q": "field:q",
+              "vendor": "field:vendor"
             }
           }
         ]
@@ -560,6 +566,18 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/relationship-contracts": {
+      "key": "relationship-contracts",
+      "kind": "data-source",
+      "parameters": {
+        "activeOnly": false,
+        "label": "contract-no",
+        "model": "supply.contract"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/relationship-document-counts": {
       "key": "relationship-document-counts",
       "kind": "data-source",
@@ -585,6 +603,18 @@
       "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/d/relationship-documents": {
+      "key": "relationship-documents",
+      "kind": "data-source",
+      "parameters": {
+        "activeOnly": false,
+        "label": "{document-no} - {title}",
+        "model": "documents.item"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
     },
     "/d/relationship-equipment-rows": {
       "key": "relationship-equipment-rows",
@@ -815,9 +845,14 @@
       "kind": "data-source",
       "parameters": {
         "args": {
+          "contract": "param:contract?",
+          "document": "param:document?",
+          "equipment": "param:equipment?",
           "id": "param:id?",
           "kind": "param:kind?",
-          "q": "param:q?"
+          "package": "param:package?",
+          "q": "param:q?",
+          "vendor": "param:vendor?"
         },
         "maxRows": 50000,
         "permission": "Relationship.View",
@@ -844,9 +879,14 @@
       "kind": "data-source",
       "parameters": {
         "args": {
+          "contract": "param:contract?",
+          "document": "param:document?",
+          "equipment": "param:equipment?",
           "id": "param:id?",
           "kind": "param:kind?",
-          "q": "param:q?"
+          "package": "param:package?",
+          "q": "param:q?",
+          "vendor": "param:vendor?"
         },
         "maxRows": 50000,
         "permission": "Relationship.View",
@@ -1035,7 +1075,7 @@
                 "label": "bid-number",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "subLabel": "bid-status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -1043,6 +1083,11 @@
                   {
                     "expression": "'Bid'",
                     "name": "nodeType"
+                  },
+                  {
+                    "expression": "row.bid-status",
+                    "name": "statusText",
+                    "texts": "supply.bid.bid-status"
                   }
                 ],
                 "fields": [
@@ -1067,7 +1112,7 @@
                 "label": "bid-number",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "subLabel": "bid-status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -1075,6 +1120,11 @@
                   {
                     "expression": "'Bid'",
                     "name": "nodeType"
+                  },
+                  {
+                    "expression": "row.bid-status",
+                    "name": "statusText",
+                    "texts": "supply.bid.bid-status"
                   }
                 ],
                 "fields": [
@@ -1099,7 +1149,7 @@
                 "label": "bid-number",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "subLabel": "bid-status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -1107,6 +1157,11 @@
                   {
                     "expression": "'Bid'",
                     "name": "nodeType"
+                  },
+                  {
+                    "expression": "row.bid-status",
+                    "name": "statusText",
+                    "texts": "supply.bid.bid-status"
                   }
                 ],
                 "fields": [
@@ -1279,7 +1334,7 @@
                 "label": "title",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "subLabel": "status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -1287,12 +1342,17 @@
                   {
                     "expression": "'Meeting'",
                     "name": "nodeType"
+                  },
+                  {
+                    "expression": "row.status",
+                    "name": "statusText",
+                    "texts": "tasks.meeting.status"
                   }
                 ],
                 "fields": [
                   "id",
-                  "status",
-                  "title"
+                  "title",
+                  "status"
                 ],
                 "model": "tasks.meeting",
                 "sort": [
@@ -1320,7 +1380,7 @@
                 "label": "title",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "subLabel": "status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -1328,12 +1388,17 @@
                   {
                     "expression": "'Meeting'",
                     "name": "nodeType"
+                  },
+                  {
+                    "expression": "row.status",
+                    "name": "statusText",
+                    "texts": "tasks.meeting.status"
                   }
                 ],
                 "fields": [
                   "id",
-                  "status",
-                  "title"
+                  "title",
+                  "status"
                 ],
                 "model": "tasks.meeting",
                 "sort": [
@@ -1353,7 +1418,7 @@
                 "label": "ntp-number",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "subLabel": "status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -1361,6 +1426,11 @@
                   {
                     "expression": "'ContractNTP'",
                     "name": "nodeType"
+                  },
+                  {
+                    "expression": "row.status",
+                    "name": "statusText",
+                    "texts": "supply.contract-ntp.status"
                   }
                 ],
                 "fields": [
@@ -1385,7 +1455,7 @@
                 "label": "ntp-number",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "subLabel": "status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -1393,6 +1463,11 @@
                   {
                     "expression": "'ContractNTP'",
                     "name": "nodeType"
+                  },
+                  {
+                    "expression": "row.status",
+                    "name": "statusText",
+                    "texts": "supply.contract-ntp.status"
                   }
                 ],
                 "fields": [
@@ -1606,7 +1681,7 @@
                 "label": "mrq-number",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "subLabel": "quotation-status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -1614,6 +1689,11 @@
                   {
                     "expression": "'MRQ'",
                     "name": "nodeType"
+                  },
+                  {
+                    "expression": "row.quotation-status",
+                    "name": "statusText",
+                    "texts": "supply.mr-quotation.quotation-status"
                   }
                 ],
                 "fields": [
@@ -1638,7 +1718,7 @@
                 "label": "mrq-number",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "subLabel": "quotation-status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -1646,6 +1726,11 @@
                   {
                     "expression": "'MRQ'",
                     "name": "nodeType"
+                  },
+                  {
+                    "expression": "row.quotation-status",
+                    "name": "statusText",
+                    "texts": "supply.mr-quotation.quotation-status"
                   }
                 ],
                 "fields": [
@@ -1670,7 +1755,7 @@
                 "label": "mrq-number",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "subLabel": "quotation-status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -1678,6 +1763,11 @@
                   {
                     "expression": "'MRQ'",
                     "name": "nodeType"
+                  },
+                  {
+                    "expression": "row.quotation-status",
+                    "name": "statusText",
+                    "texts": "supply.mr-quotation.quotation-status"
                   }
                 ],
                 "fields": [
@@ -1702,7 +1792,7 @@
                 "label": "tender-number",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "subLabel": "tender-status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -1710,6 +1800,11 @@
                   {
                     "expression": "'Tender'",
                     "name": "nodeType"
+                  },
+                  {
+                    "expression": "row.tender-status",
+                    "name": "statusText",
+                    "texts": "supply.tender.tender-status"
                   }
                 ],
                 "fields": [
@@ -1742,7 +1837,7 @@
                 "label": "tender-number",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "subLabel": "tender-status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -1750,6 +1845,11 @@
                   {
                     "expression": "'Tender'",
                     "name": "nodeType"
+                  },
+                  {
+                    "expression": "row.tender-status",
+                    "name": "statusText",
+                    "texts": "supply.tender.tender-status"
                   }
                 ],
                 "fields": [
@@ -1774,7 +1874,7 @@
                 "label": "tender-number",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "subLabel": "tender-status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -1782,6 +1882,11 @@
                   {
                     "expression": "'Tender'",
                     "name": "nodeType"
+                  },
+                  {
+                    "expression": "row.tender-status",
+                    "name": "statusText",
+                    "texts": "supply.tender.tender-status"
                   }
                 ],
                 "fields": [
@@ -1806,7 +1911,7 @@
                 "label": "name",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "subLabel": "risk-level"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -1814,6 +1919,11 @@
                   {
                     "expression": "'Vendor'",
                     "name": "nodeType"
+                  },
+                  {
+                    "expression": "row.risk-level",
+                    "name": "statusText",
+                    "texts": "supply.vendor.risk-level"
                   }
                 ],
                 "fields": [
@@ -1847,7 +1957,7 @@
                 "label": "name",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "subLabel": "risk-level"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -1855,6 +1965,11 @@
                   {
                     "expression": "'Vendor'",
                     "name": "nodeType"
+                  },
+                  {
+                    "expression": "row.risk-level",
+                    "name": "statusText",
+                    "texts": "supply.vendor.risk-level"
                   }
                 ],
                 "fields": [
@@ -1882,7 +1997,6 @@
                 "label": "label",
                 "nodeId": "nodeId",
                 "nodeType": "nodeType",
-                "plannedOrDueDate": "plannedOrDueDate",
                 "priority": "priority",
                 "subLabel": "subLabel"
               },
@@ -1899,7 +2013,6 @@
                 "label": "label",
                 "nodeId": "nodeId",
                 "nodeType": "nodeType",
-                "plannedOrDueDate": "plannedOrDueDate",
                 "priority": "priority",
                 "subLabel": "subLabel"
               },
@@ -2085,9 +2198,9 @@
                 "label": "label",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "plannedOrDueDate": "start-date",
+                "plannedOrDueDate": "due",
                 "priority": "priority",
-                "subLabel": "status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -2099,13 +2212,23 @@
                   {
                     "expression": "if(isEmpty(row['work-order-number']), 'WO-' + text(row.id), row['work-order-number'])",
                     "name": "label"
+                  },
+                  {
+                    "expression": "row.status",
+                    "name": "statusText",
+                    "texts": "work.work-order.status"
+                  },
+                  {
+                    "expression": "coalesce(row['due-date'], row['planned-finish'])",
+                    "name": "due"
                   }
                 ],
                 "fields": [
                   "id",
                   "work-order-number",
                   "status",
-                  "start-date",
+                  "due-date",
+                  "planned-finish",
                   "priority"
                 ],
                 "model": "work.work-order",
@@ -2127,7 +2250,7 @@
                 "nodeId": "id",
                 "nodeType": "nodeType",
                 "plannedOrDueDate": "planned-date",
-                "subLabel": "status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -2139,6 +2262,11 @@
                   {
                     "expression": "text(row['document-no']) + ' - ' + text(row.title)",
                     "name": "label"
+                  },
+                  {
+                    "expression": "row.status",
+                    "name": "statusText",
+                    "texts": "documents.item.status"
                   }
                 ],
                 "fields": [
@@ -2200,7 +2328,7 @@
                 "nodeId": "id",
                 "nodeType": "nodeType",
                 "plannedOrDueDate": "planned-date",
-                "subLabel": "workflow-status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -2208,6 +2336,11 @@
                   {
                     "expression": "'VDR'",
                     "name": "nodeType"
+                  },
+                  {
+                    "expression": "row.workflow-status",
+                    "name": "statusText",
+                    "texts": "vdr.item.workflow-status"
                   }
                 ],
                 "fields": [
@@ -2252,7 +2385,7 @@
                 "label": "label",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "subLabel": "status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -2264,6 +2397,11 @@
                   {
                     "expression": "text(row['document-no']) + ' - ' + text(row.title)",
                     "name": "label"
+                  },
+                  {
+                    "expression": "row.status",
+                    "name": "statusText",
+                    "texts": "documents.item.status"
                   }
                 ],
                 "fields": [
@@ -2321,7 +2459,7 @@
                 "label": "document-number",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "subLabel": "workflow-status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -2329,6 +2467,11 @@
                   {
                     "expression": "'VDR'",
                     "name": "nodeType"
+                  },
+                  {
+                    "expression": "row.workflow-status",
+                    "name": "statusText",
+                    "texts": "vdr.item.workflow-status"
                   }
                 ],
                 "fields": [
@@ -2412,7 +2555,7 @@
                 "label": "document-number",
                 "nodeId": "id",
                 "nodeType": "nodeType",
-                "subLabel": "workflow-status"
+                "subLabel": "statusText"
               },
               "read": {
                 "asStored": true,
@@ -2420,6 +2563,11 @@
                   {
                     "expression": "'VDR'",
                     "name": "nodeType"
+                  },
+                  {
+                    "expression": "row.workflow-status",
+                    "name": "statusText",
+                    "texts": "vdr.item.workflow-status"
                   }
                 ],
                 "fields": [
@@ -2533,14 +2681,31 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/relationship-packages": {
+      "key": "relationship-packages",
+      "kind": "data-source",
+      "parameters": {
+        "activeOnly": false,
+        "label": "{package-number} - {title}",
+        "model": "supply.procurement-package"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/relationship-pid": {
       "key": "relationship-pid",
       "kind": "data-source",
       "parameters": {
         "args": {
+          "contract": "param:contract?",
+          "document": "param:document?",
+          "equipment": "param:equipment?",
           "id": "param:id?",
           "kind": "param:kind?",
-          "q": "param:q?"
+          "package": "param:package?",
+          "q": "param:q?",
+          "vendor": "param:vendor?"
         },
         "maxRows": 50000,
         "permission": "Relationship.View",
@@ -2692,9 +2857,14 @@
       "kind": "data-source",
       "parameters": {
         "args": {
+          "contract": "param:contract?",
+          "document": "param:document?",
+          "equipment": "param:equipment?",
           "id": "param:id?",
           "kind": "param:kind?",
-          "q": "param:q?"
+          "package": "param:package?",
+          "q": "param:q?",
+          "vendor": "param:vendor?"
         },
         "maxRows": 50000,
         "permission": "Relationship.View",
@@ -2999,7 +3169,7 @@
             "where": "row.shown != true"
           },
           {
-            "where": "if((param.kind in ['equipment', 'document', 'vendor', 'package', 'contract'] and not isEmpty(param.id)), param.kind == 'equipment' and text(row.equipmentId) == param.id, not isEmpty(param.q) and contains(upper(text(param.q)), upper(row.equipmentTag)))"
+            "where": "if(isEmpty(given(param.equipment, param.document, param.vendor, param.package, param.contract)), not isEmpty(param.q) and contains(upper(text(param.q)), upper(row.equipmentTag)), text(row.equipmentId) == param.equipment)"
           },
           {
             "compute": {
@@ -3303,6 +3473,18 @@
       "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/d/relationship-vendors": {
+      "key": "relationship-vendors",
+      "kind": "data-source",
+      "parameters": {
+        "activeOnly": false,
+        "label": "name",
+        "model": "supply.vendor"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
     },
     "/d/relationship-word-vendor": {
       "key": "relationship-word-vendor",
@@ -3692,7 +3874,7 @@
             "fa": "پیشنهادها"
           },
           "links": {
-            "url": "/d/relationship-linked?f.list=bids&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=bids&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "bids.grid": {
@@ -3846,7 +4028,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-linked?f.list=bids&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=bids&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "bids.title": {
@@ -4038,7 +4220,7 @@
             "fa": "قراردادها"
           },
           "links": {
-            "url": "/d/relationship-linked?f.list=contracts&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=contracts&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "contracts.grid": {
@@ -4223,7 +4405,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-linked?f.list=contracts&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=contracts&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "contracts.title": {
@@ -4415,7 +4597,7 @@
             "fa": "مدارک مهندسی"
           },
           "links": {
-            "url": "/d/relationship-linked?f.list=documents&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=documents&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "documents.grid": {
@@ -4600,7 +4782,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-linked?f.list=documents&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=documents&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "documents.title": {
@@ -4792,7 +4974,7 @@
             "fa": "تجهیزات مرتبط"
           },
           "links": {
-            "url": "/d/relationship-linked?f.list=equipment&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=equipment&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "equipment.grid": {
@@ -4977,7 +5159,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-linked?f.list=equipment&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=equipment&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "equipment.title": {
@@ -4987,71 +5169,48 @@
           "component": "page-filters",
           "fieldOrder": [
             "q",
-            "kind",
-            "id"
+            "equipment",
+            "document",
+            "vendor",
+            "package",
+            "contract"
           ],
           "fields": {
-            "id": {
-              "kind": "text",
-              "label": {
-                "en": "Id (for the id types)",
-                "fa": "شناسه (برای نوع‌های شناسه‌ای)"
-              },
-              "name": "id",
-              "value": "{{params.id}}"
-            },
-            "kind": {
+            "contract": {
               "kind": "select",
               "label": {
-                "en": "Search type",
-                "fa": "نوع جستجو"
+                "en": "Contract",
+                "fa": "قرارداد"
               },
-              "name": "kind",
-              "options": [
-                {
-                  "label": {
-                    "en": "Free text",
-                    "fa": "متن آزاد"
-                  },
-                  "value": "search"
-                },
-                {
-                  "label": {
-                    "en": "Equipment id",
-                    "fa": "شناسه تجهیز"
-                  },
-                  "value": "equipment"
-                },
-                {
-                  "label": {
-                    "en": "Document id",
-                    "fa": "شناسه مدرک"
-                  },
-                  "value": "document"
-                },
-                {
-                  "label": {
-                    "en": "Vendor id",
-                    "fa": "شناسه فروشنده"
-                  },
-                  "value": "vendor"
-                },
-                {
-                  "label": {
-                    "en": "Procurement package id",
-                    "fa": "شناسه بسته تدارکات"
-                  },
-                  "value": "package"
-                },
-                {
-                  "label": {
-                    "en": "Contract id",
-                    "fa": "شناسه قرارداد"
-                  },
-                  "value": "contract"
-                }
-              ],
-              "value": "{{params.kind}}"
+              "name": "contract",
+              "value": "{{params.contract}}"
+            },
+            "document": {
+              "kind": "select",
+              "label": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "name": "document",
+              "value": "{{params.document}}"
+            },
+            "equipment": {
+              "kind": "select",
+              "label": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "name": "equipment",
+              "value": "{{params.equipment}}"
+            },
+            "package": {
+              "kind": "select",
+              "label": {
+                "en": "Procurement package",
+                "fa": "بسته‌ی تدارکات"
+              },
+              "name": "package",
+              "value": "{{params.package}}"
             },
             "q": {
               "kind": "text",
@@ -5061,6 +5220,15 @@
               },
               "name": "q",
               "value": "{{params.q}}"
+            },
+            "vendor": {
+              "kind": "select",
+              "label": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "name": "vendor",
+              "value": "{{params.vendor}}"
             }
           },
           "links": {
@@ -5254,7 +5422,7 @@
             "fa": "بازرسی / ITP"
           },
           "links": {
-            "url": "/d/relationship-linked?f.list=itps&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=itps&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "itps.grid": {
@@ -5440,7 +5608,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-linked?f.list=itps&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=itps&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "itps.title": {
@@ -5632,7 +5800,7 @@
             "fa": "جلسات شروع"
           },
           "links": {
-            "url": "/d/relationship-linked?f.list=kickoffs&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=kickoffs&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "kickoffs.grid": {
@@ -5817,7 +5985,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-linked?f.list=kickoffs&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=kickoffs&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "kickoffs.title": {
@@ -5826,8 +5994,8 @@
         "links": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/relationship-bulk-confirm",
-            "blocks[1].href": "/p/relationship-gap-report"
+            "blocks[1].href": "/f/relationship-bulk-confirm",
+            "blocks[2].href": "/p/relationship-gap-report"
           }
         },
         "mocs": {
@@ -6016,7 +6184,7 @@
             "fa": "MOC"
           },
           "links": {
-            "url": "/d/relationship-linked?f.list=mocs&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=mocs&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "mocs.grid": {
@@ -6201,7 +6369,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-linked?f.list=mocs&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=mocs&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "mocs.title": {
@@ -6393,7 +6561,7 @@
             "fa": "درخواست‌های مواد"
           },
           "links": {
-            "url": "/d/relationship-linked?f.list=mrs&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=mrs&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "mrs.grid": {
@@ -6578,7 +6746,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-linked?f.list=mrs&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=mrs&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "mrs.title": {
@@ -6771,7 +6939,7 @@
             "fa": "NCR"
           },
           "links": {
-            "url": "/d/relationship-linked?f.list=ncrs&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=ncrs&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "ncrs.grid": {
@@ -6957,7 +7125,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-linked?f.list=ncrs&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=ncrs&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "ncrs.title": {
@@ -7118,7 +7286,7 @@
             "fa": "ابلاغ شروع کار (NTP)"
           },
           "links": {
-            "url": "/d/relationship-linked?f.list=ntps&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=ntps&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "ntps.grid": {
@@ -7272,7 +7440,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-linked?f.list=ntps&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=ntps&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "ntps.title": {
@@ -7464,7 +7632,7 @@
             "fa": "بسته‌های تدارکات"
           },
           "links": {
-            "url": "/d/relationship-linked?f.list=packages&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=packages&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "packages.grid": {
@@ -7649,7 +7817,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-linked?f.list=packages&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=packages&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "packages.title": {
@@ -7733,7 +7901,7 @@
             "fa": "P&ID"
           },
           "links": {
-            "url": "/d/relationship-pid?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-pid?f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "pid.grid": {
@@ -7810,7 +7978,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-pid?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-pid?f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "pid.title": {
@@ -7971,7 +8139,7 @@
             "fa": "سفارش‌های خرید"
           },
           "links": {
-            "url": "/d/relationship-linked?f.list=purchase-orders&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=purchase-orders&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "purchase-orders.grid": {
@@ -8125,7 +8293,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-linked?f.list=purchase-orders&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=purchase-orders&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "purchase-orders.title": {
@@ -8286,7 +8454,7 @@
             "fa": "استعلام‌ها (MRQ)"
           },
           "links": {
-            "url": "/d/relationship-linked?f.list=quotations&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=quotations&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "quotations.grid": {
@@ -8440,7 +8608,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-linked?f.list=quotations&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=quotations&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "quotations.title": {
@@ -8586,7 +8754,7 @@
             "fa": "پیشنهادهای اتصال (تأییدنشده)"
           },
           "links": {
-            "url": "/d/relationship-suggested?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-suggested?f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "suggested.grid": {
@@ -8685,7 +8853,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-suggested?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-suggested?f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "suggested.title": {
@@ -8877,7 +9045,7 @@
             "fa": "مناقصه‌ها"
           },
           "links": {
-            "url": "/d/relationship-linked?f.list=tenders&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=tenders&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "tenders.grid": {
@@ -9062,7 +9230,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-linked?f.list=tenders&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=tenders&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "tenders.title": {
@@ -9254,7 +9422,7 @@
             "fa": "TQ / TSR / RFI"
           },
           "links": {
-            "url": "/d/relationship-linked?f.list=tqs&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=tqs&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "tqs.grid": {
@@ -9439,7 +9607,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-linked?f.list=tqs&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=tqs&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "tqs.title": {
@@ -9631,7 +9799,7 @@
             "fa": "مدارک فروشنده (VDR)"
           },
           "links": {
-            "url": "/d/relationship-linked?f.list=vendor-documents&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=vendor-documents&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "vendor-documents.grid": {
@@ -9816,7 +9984,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-linked?f.list=vendor-documents&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=vendor-documents&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "vendor-documents.title": {
@@ -10008,7 +10176,7 @@
             "fa": "فروشندگان"
           },
           "links": {
-            "url": "/d/relationship-linked?f.list=vendors&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=vendors&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "vendors.grid": {
@@ -10193,7 +10361,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-linked?f.list=vendors&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=vendors&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "vendors.title": {
@@ -10354,7 +10522,7 @@
             "fa": "نگهداری / دستورهای کار"
           },
           "links": {
-            "url": "/d/relationship-linked?f.list=work-orders&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=work-orders&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "work-orders.grid": {
@@ -10508,7 +10676,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/relationship-linked?f.list=work-orders&f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
+            "url": "/d/relationship-linked?f.list=work-orders&f.q={{params.q|url}}&f.equipment={{params.equipment|url}}&f.document={{params.document|url}}&f.vendor={{params.vendor|url}}&f.package={{params.package|url}}&f.contract={{params.contract|url}}"
           }
         },
         "work-orders.title": {
@@ -10566,7 +10734,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/p/relationship-explorer?kind=equipment&id={id}",
+                  "url": "/p/relationship-explorer?equipment={id}",
                   "values": {}
                 }
               ],
@@ -10746,7 +10914,9 @@
       "relationship-ai-nodes",
       "relationship-asked",
       "relationship-context",
+      "relationship-contracts",
       "relationship-document-counts",
+      "relationship-documents",
       "relationship-equipment-rows",
       "relationship-free-document-keys",
       "relationship-free-document-rows",
@@ -10754,6 +10924,7 @@
       "relationship-gap-rows",
       "relationship-head",
       "relationship-linked",
+      "relationship-packages",
       "relationship-pid",
       "relationship-requisition-counts",
       "relationship-start",
@@ -10763,6 +10934,7 @@
       "relationship-suggestion-choices",
       "relationship-suggestions",
       "relationship-vendor-document-counts",
+      "relationship-vendors",
       "relationship-word-vendor",
       "relationship-work-order-counts"
     ],
@@ -10797,11 +10969,15 @@
     "(nothing)": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -10942,11 +11118,15 @@
     "Admin": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -11087,11 +11267,15 @@
     "Avl.Manager": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -11232,11 +11416,15 @@
     "Avl.Specialist": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -11377,11 +11565,15 @@
     "Avl.Viewer": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -11522,11 +11714,15 @@
     "ContractManager": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -11667,11 +11863,15 @@
     "CorpStrategy.Committee": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -11812,11 +12012,15 @@
     "CorpStrategy.Council": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -11957,11 +12161,15 @@
     "CorpStrategy.Office": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -12102,11 +12310,15 @@
     "CorpStrategy.UnitManager": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -12247,11 +12459,15 @@
     "CorpStrategy.UnitRep": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -12392,11 +12608,15 @@
     "CorpStrategy.Viewer": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -12537,11 +12757,15 @@
     "Definitions.Editor": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -12686,19 +12910,23 @@
         "/d/relationship-ai-nodes": true,
         "/d/relationship-asked": true,
         "/d/relationship-context": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-equipment-rows": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
         "/d/relationship-gap-rows": true,
         "/d/relationship-head": true,
         "/d/relationship-linked": true,
+        "/d/relationship-packages": true,
         "/d/relationship-pid": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-start": true,
         "/d/relationship-suggested-documents": true,
         "/d/relationship-suggested-requisitions": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-word-vendor": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
@@ -12845,19 +13073,23 @@
         "/d/relationship-ai-nodes": true,
         "/d/relationship-asked": true,
         "/d/relationship-context": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-equipment-rows": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
         "/d/relationship-gap-rows": true,
         "/d/relationship-head": true,
         "/d/relationship-linked": true,
+        "/d/relationship-packages": true,
         "/d/relationship-pid": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-start": true,
         "/d/relationship-suggested-documents": true,
         "/d/relationship-suggested-requisitions": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-word-vendor": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
@@ -13005,19 +13237,23 @@
         "/d/relationship-ai-nodes": true,
         "/d/relationship-asked": true,
         "/d/relationship-context": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-equipment-rows": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
         "/d/relationship-gap-rows": true,
         "/d/relationship-head": true,
         "/d/relationship-linked": true,
+        "/d/relationship-packages": true,
         "/d/relationship-pid": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-start": true,
         "/d/relationship-suggested-documents": true,
         "/d/relationship-suggested-requisitions": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-word-vendor": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
@@ -13169,19 +13405,23 @@
         "/d/relationship-ai-nodes": true,
         "/d/relationship-asked": true,
         "/d/relationship-context": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-equipment-rows": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
         "/d/relationship-gap-rows": true,
         "/d/relationship-head": true,
         "/d/relationship-linked": true,
+        "/d/relationship-packages": true,
         "/d/relationship-pid": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-start": true,
         "/d/relationship-suggested-documents": true,
         "/d/relationship-suggested-requisitions": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-word-vendor": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
@@ -13329,11 +13569,15 @@
     "Erm.Auditor": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -13474,11 +13718,15 @@
     "Erm.Committee": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -13619,11 +13867,15 @@
     "Erm.RiskExpert": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -13764,11 +14016,15 @@
     "Erm.RiskManager": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -13909,11 +14165,15 @@
     "Erm.RiskOwner": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -14054,11 +14314,15 @@
     "Finance": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -14199,11 +14463,15 @@
     "HSE": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -14344,11 +14612,15 @@
     "Indicators.BankKeeper": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -14489,11 +14761,15 @@
     "Indicators.Owner": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -14634,11 +14910,15 @@
     "Knowledge.Committee": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -14779,11 +15059,15 @@
     "Knowledge.Contributor": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -14924,11 +15208,15 @@
     "Knowledge.ExpertReviewer": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -15069,11 +15357,15 @@
     "Knowledge.Hr": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -15214,11 +15506,15 @@
     "Knowledge.ProcessOwner": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -15359,11 +15655,15 @@
     "Knowledge.Specialist": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -15504,11 +15804,15 @@
     "Knowledge.SuggestionCommittee": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -15649,11 +15953,15 @@
     "Knowledge.SuggestionSecretary": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -15794,11 +16102,15 @@
     "Knowledge.UnitManager": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -15939,11 +16251,15 @@
     "Legal": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -16084,11 +16400,15 @@
     "MNT.DisciplineHead": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -16229,11 +16549,15 @@
     "MNT.Expert": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -16374,11 +16698,15 @@
     "MNT.Manager": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -16519,11 +16847,15 @@
     "MNT.PlanningExpert": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -16664,11 +16996,15 @@
     "MNT.PlanningHead": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -16809,11 +17145,15 @@
     "MNT.SeniorExpert": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -16958,19 +17298,23 @@
         "/d/relationship-ai-nodes": true,
         "/d/relationship-asked": true,
         "/d/relationship-context": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-equipment-rows": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
         "/d/relationship-gap-rows": true,
         "/d/relationship-head": true,
         "/d/relationship-linked": true,
+        "/d/relationship-packages": true,
         "/d/relationship-pid": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-start": true,
         "/d/relationship-suggested-documents": true,
         "/d/relationship-suggested-requisitions": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-word-vendor": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
@@ -17118,11 +17462,15 @@
     "Maturity.Assessor": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -17263,11 +17611,15 @@
     "Maturity.ProcessOwner": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -17408,11 +17760,15 @@
     "OPS.IssueAuthority": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -17553,11 +17909,15 @@
     "PRC.Buyer": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -17698,11 +18058,15 @@
     "PRC.Manager": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -17843,11 +18207,15 @@
     "Productivity.Assessor": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -17988,11 +18356,15 @@
     "Productivity.Committee": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -18133,11 +18505,15 @@
     "Productivity.FinanceReviewer": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -18278,11 +18654,15 @@
     "Productivity.ProcessOwner": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -18423,11 +18803,15 @@
     "Productivity.ProjectLeader": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -18568,11 +18952,15 @@
     "Productivity.Specialist": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -18713,11 +19101,15 @@
     "Productivity.UnitManager": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -18858,11 +19250,15 @@
     "QAManager": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -19007,11 +19403,15 @@
     "Services.AccommodationOfficer": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -19152,11 +19552,15 @@
     "Services.Analyst": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -19297,11 +19701,15 @@
     "Services.CateringSupervisor": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -19442,11 +19850,15 @@
     "Services.GeneralServicesOfficer": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -19587,11 +19999,15 @@
     "Services.GroundsOfficer": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -19732,11 +20148,15 @@
     "Services.Manager": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -19877,11 +20297,15 @@
     "Services.NutritionOfficer": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -20022,11 +20446,15 @@
     "Services.Requester": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -20167,11 +20595,15 @@
     "Services.Security": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -20312,11 +20744,15 @@
     "Services.SportOfficer": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -20457,11 +20893,15 @@
     "Services.TravelOfficer": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -20602,11 +21042,15 @@
     "Services.VehicleOfficer": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -20747,11 +21191,15 @@
     "Supply.Buyer": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -20892,11 +21340,15 @@
     "Supply.Committee": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -21037,11 +21489,15 @@
     "Supply.Evaluator": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -21182,11 +21638,15 @@
     "Supply.Expeditor": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -21327,11 +21787,15 @@
     "Supply.FinanceGuarantee": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -21472,11 +21936,15 @@
     "Supply.Manager": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -21617,11 +22085,15 @@
     "Supply.Planner": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -21762,11 +22234,15 @@
     "Supply.ProcessOwner": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -21907,11 +22383,15 @@
     "Survey.Analyst": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -22052,11 +22532,15 @@
     "Survey.Manager": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -22197,11 +22681,15 @@
     "Survey.Respondent": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -22346,19 +22834,23 @@
         "/d/relationship-ai-nodes": true,
         "/d/relationship-asked": true,
         "/d/relationship-context": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-equipment-rows": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
         "/d/relationship-gap-rows": true,
         "/d/relationship-head": true,
         "/d/relationship-linked": true,
+        "/d/relationship-packages": true,
         "/d/relationship-pid": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-start": true,
         "/d/relationship-suggested-documents": true,
         "/d/relationship-suggested-requisitions": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-word-vendor": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
@@ -22509,19 +23001,23 @@
         "/d/relationship-ai-nodes": true,
         "/d/relationship-asked": true,
         "/d/relationship-context": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-equipment-rows": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
         "/d/relationship-gap-rows": true,
         "/d/relationship-head": true,
         "/d/relationship-linked": true,
+        "/d/relationship-packages": true,
         "/d/relationship-pid": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-start": true,
         "/d/relationship-suggested-documents": true,
         "/d/relationship-suggested-requisitions": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-word-vendor": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
@@ -22669,11 +23165,15 @@
     "WH.Manager": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
@@ -22814,11 +23314,15 @@
     "WH.Storekeeper": {
       "may": {
         "/d/relationship-ai-links": true,
+        "/d/relationship-contracts": true,
         "/d/relationship-document-counts": true,
+        "/d/relationship-documents": true,
         "/d/relationship-free-document-keys": true,
         "/d/relationship-free-document-rows": true,
+        "/d/relationship-packages": true,
         "/d/relationship-requisition-counts": true,
         "/d/relationship-vendor-document-counts": true,
+        "/d/relationship-vendors": true,
         "/d/relationship-work-order-counts": true,
         "/f/relationship-bulk-confirm": true,
         "/f/relationship-bulk-confirm/{id}": true,
