@@ -278,13 +278,7 @@
               "to": "finance",
               "roles": ["Productivity.Specialist"]
             },
-            {
-              "slug": "return-to-the-author",
-              "title": { "en": "Return to the author", "fa": "بازگشت به تهیه‌کننده" },
-              "from": ["check"],
-              "to": "rejected",
-              "roles": ["Productivity.Specialist"]
-            },
+            { "slug": "return-to-the-author", "title": { "fa": "رد", "en": "Reject" }, "from": ["check"], "to": "rejected", "roles": ["Productivity.Specialist"] },
             {
               "slug": "finance-result-recorded",
               "title": { "en": "Finance result recorded", "fa": "نتیجه‌ی مالی ثبت شد" },

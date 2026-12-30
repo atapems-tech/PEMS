@@ -1257,6 +1257,7 @@
           "computed": [
             { "name": "revision", "expression": "coalesce(row['revision-no'], '00')" },
             { "name": "statusText", "expression": "coalesce(row.status, 'Draft')", "texts": "documents.item.state" },
+            { "name": "statusKey", "expression": "coalesce(row.status, 'Draft')" },
             {
               "name": "nextStep",
               "expression": "if(row.status == 'Issued' and not isEmpty(row['client-status']) or row.status in ['Client Approved', 'Archived', 'Superseded'], null, coalesce(row.status, 'Draft'))",
@@ -3322,6 +3323,7 @@
                   {
                     "key": "statusText",
                     "tone": "neutral",
+                    "toneField": "statusKey",
                     "tones": {
                       "Approved": "success",
                       "Issued": "success",
@@ -3330,15 +3332,7 @@
                       "Revise & Resubmit": "danger",
                       "Submitted": "warning",
                       "IDC Review": "warning",
-                      "Checked": "info",
-                      "تاییدشده": "success",
-                      "صادرشده": "success",
-                      "تایید کارفرما": "success",
-                      "ردشده": "danger",
-                      "اصلاح و ارسال مجدد": "danger",
-                      "ارسال‌شده": "warning",
-                      "بازبینی IDC": "warning",
-                      "بررسی‌شده": "info"
+                      "Checked": "info"
                     }
                   },
                   { "key": "revision", "tone": "neutral", "prefix": { "en": "Rev", "fa": "ویرایش" } }

@@ -183,13 +183,7 @@
           ],
           "transitions": [
             { "slug": "approve", "from": ["approval"], "to": "completed", "roles": ["Maturity.ProcessOwner"], "forbidInitiator": true, "requirePermission": true },
-            {
-              "slug": "return-to-the-assessor",
-              "title": { "en": "Return to the assessor", "fa": "بازگشت به ارزیاب" },
-              "from": ["approval"],
-              "to": "rejected",
-              "roles": ["Maturity.ProcessOwner"]
-            }
+            { "slug": "return-to-the-assessor", "title": { "fa": "رد", "en": "Reject" }, "from": ["approval"], "to": "rejected", "roles": ["Maturity.ProcessOwner"] }
           ],
           "legacy": {
             "stages": ["approval"],

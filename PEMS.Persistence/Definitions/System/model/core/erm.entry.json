@@ -170,6 +170,11 @@
               ]
             },
             {
+              "id": "workflow",
+              "component": "def:entity-workflow",
+              "inputs": { "id": "erm.entry-workflow", "url": "/d/erm.entry.workflow?f.id={{params.id|url}}", "action": "/a/erm.entry.transition" }
+            },
+            {
               "id": "actions",
               "blocks": [
                 { "href": "/f/erm-entry/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
@@ -250,7 +255,7 @@
             },
             {
               "slug": "reject",
-              "title": { "fa": "بازگرداندن", "en": "Return" },
+              "title": { "fa": "رد", "en": "Reject" },
               "from": ["submitted"],
               "to": "rejected",
               "action": "Reject",

@@ -170,6 +170,11 @@
               ]
             },
             {
+              "id": "workflow",
+              "component": "def:entity-workflow",
+              "inputs": { "id": "erm.audit-workflow", "url": "/d/erm.audit.workflow?f.id={{params.id|url}}", "action": "/a/erm.audit.transition" }
+            },
+            {
               "id": "actions",
               "blocks": [
                 { "href": "/f/erm-audit/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },

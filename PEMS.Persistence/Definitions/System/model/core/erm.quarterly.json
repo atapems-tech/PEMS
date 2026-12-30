@@ -20,7 +20,7 @@
     "list": {
       "erm-quarterly": {
         "columns": ["quarter", { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" } }, "reporter", "status"],
-        "buttons": ["edit", "toggle"],
+        "buttons": [{ "key": "open", "url": "/erm/quarterly/{id}" }, "edit", "toggle"],
         "new": { "fa": "جدید: گزارش فصلی تخصصی", "en": "New: Specialist quarterly report" },
         "rows": {
           "title": { "fa": "فهرست گزارش‌های فصلی تخصصی", "en": "Specialist quarterly reports list" },
