@@ -25,15 +25,15 @@
         if (inFlight || document.hidden) return;
         inFlight = true;
         var qs = keys.map(function (k) { return 'keys=' + encodeURIComponent(k); }).join('&');
-        fetch('/NavigationBadge/Counts?' + qs, { cache: 'no-store', credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        PemsFetch.answer('/NavigationBadge/Counts?' + qs, { cache: 'no-store' })
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (d) { if (d) showCounts(d); })
-            .catch(function () { /* a counter is optional: a network error must not disturb the page */ })
+            .catch(function (e) { if (e.status === 401) clearInterval(timer); /* told once; a network error must not disturb the page */ })
             .finally(function () { inFlight = false; });
     }
 
     refreshBadges();
-    setInterval(refreshBadges, 60000);
+    var timer = setInterval(refreshBadges, 60000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshBadges(); });
     document.addEventListener('pems:notifications-changed', refreshBadges);
 })();

@@ -18,9 +18,8 @@
 
     /** A form post to an action of the site; the answer is JSON. */
     function postBody(url, body, options) {
-        return fetch(url, Object.assign({
-            method: 'POST', credentials: 'same-origin', body: body,
-            headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': Dom.token() }
+        return window.PemsFetch.answer(url, Object.assign({
+            method: 'POST', body: body, headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }
         }, options));
     }
 

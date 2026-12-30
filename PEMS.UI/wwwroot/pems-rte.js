@@ -6,7 +6,7 @@
 // The HTML the editor produces is NOT trusted: the server sanitizes it (IRichTextSanitizerService, FormValueSanitizer for form fields).
 //   data-pems-rte                     the field
 //   data-pems-rte-for="<id>"          on any element: enhance the textarea with this id (adapter for pages that cannot mark the textarea)
-//   data-pems-rte-upload="/X/Y"       the image button uploads to this URL (antiforgery token from the form, answer { url }); without it
+//   data-pems-rte-upload="/X/Y"       the image button uploads to this URL (answer { url }); without it
 //                                     there is no image button (images are never pasted as Base64)
 //   data-pems-rte-label="..."         accessible name of the editing area (default: the field's <label>)
 // On a data-pems-rte-for element the upload and label attributes are read from that element.
@@ -153,16 +153,13 @@
                 if (!file) return;
                 var data = new FormData();
                 data.append('file', file);
-                var scope = textarea.closest('form') || document;
-                var token = scope.querySelector('input[name="__RequestVerificationToken"]');
-                if (token) data.append('__RequestVerificationToken', token.value);
-                fetch(url, { method: 'POST', body: data, credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+                window.PemsFetch.answer(url, { method: 'POST', body: data, headers: { 'Accept': 'application/json' } })
                     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
                     .then(function (res) {
                         var range = quill.getSelection(true);
                         quill.insertEmbed(range.index, 'image', res.url || res.result);
                     })
-                    .catch(function () { if (window.PemsErrors) window.PemsErrors.show(t('uploadFailed')); });
+                    .catch(function (e) { if (!e.reported) window.PemsErrors.show(t('uploadFailed')); });
             };
             input.click();
         };

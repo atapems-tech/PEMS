@@ -114,7 +114,7 @@
                           id="notifBadge">@(unreadCount > 0 ? unreadCount.ToString() : "")</pems-badge>
                 </pems-link>
                 <pems-dropdown-menu class="pems-notif-menu" as="div" end="true" css="p-0" id="notifDropdownBody">
-                    <div id="notifAf" class="d-none">@Html.AntiForgeryToken()</div>
+                    <div class="d-none">@Html.AntiForgeryToken()</div>
                     <pems-notification-list />
                 </pems-dropdown-menu>
             </div>

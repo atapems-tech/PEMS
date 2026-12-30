@@ -44,9 +44,9 @@
         function post(ids, from) {
             var next = Math.min(from + IDS_IN_PART, ids.length);
             if (ids.length > IDS_IN_PART) say(fmt(g.T.showing, Grid.number(from + 1), Grid.number(next), Grid.number(ids.length)));
-            return fetch(a.url, {
-                method: 'POST', credentials: 'same-origin', body: JSON.stringify({ action: a.key, ids: ids.slice(from, next) }),
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'RequestVerificationToken': Dom.token() }
+            return window.PemsFetch.answer(a.url, {
+                method: 'POST', body: JSON.stringify({ action: a.key, ids: ids.slice(from, next) }),
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
             }).then(function (r) {
                 return r.json().catch(function () { return {}; }).then(function (body) {
                     body = body || {};

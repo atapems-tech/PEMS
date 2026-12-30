@@ -62,6 +62,16 @@ public class ApiConformanceTests : IAsyncLifetime
         }
     }
 
+    [Theory]
+    [InlineData(null, HttpStatusCode.Redirect)]              // a visit of the page goes to the sign-in
+    [InlineData("XMLHttpRequest", HttpStatusCode.Unauthorized)]   // a script (PemsFetch) hears that the session ended, never the sign-in page as its answer
+    public async Task A_signed_out_script_is_refused_and_a_page_is_sent_to_the_sign_in(string? requestedWith, HttpStatusCode expected)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, "/test/page");
+        if (requestedWith != null) request.Headers.Add("X-Requested-With", requestedWith);
+        Assert.Equal(expected, (await _host.Client.SendAsync(request)).StatusCode);
+    }
+
     [Fact]
     public async Task Signed_in_users_without_the_permission_get_403_problem_json()
     {

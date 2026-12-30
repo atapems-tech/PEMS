@@ -136,17 +136,17 @@
         var line = what || 'form', mine = ++p.asked[line];   // a form that is opened does not stop the parts from being read again
         sayPanel(p, 'loading');
         p.panel.setAttribute('aria-busy', 'true');
-        return fetch(url, Object.assign({ credentials: 'same-origin' }, options)).then(function (r) {
+        return window.PemsFetch.answer(url, options).then(function (r) {
             return r.text().then(function (html) { return { ok: r.ok, url: r.url, doc: new DOMParser().parseFromString(html, 'text/html') }; });
         }).then(function (answer) {
             p.panel.removeAttribute('aria-busy');
             if (mine !== p.asked[line]) return null;
             p.status.textContent = '';
             return answer;
-        }).catch(function () {
+        }).catch(function (e) {
             p.panel.removeAttribute('aria-busy');
             if (mine === p.asked[line]) sayPanel(p, 'failed');
-            return null;
+            return e.status === 401 && !options ? { ok: false } : null;   // signed out while reading: the page itself leads to the sign-in
         });
     }
 
@@ -241,7 +241,7 @@
     /** An action button of a refreshed part: posted as the page would post it, the answer read as JSON. */
     function postAction(p, form) {
         if (!mayChange(p)) return;
-        fetch(form.getAttribute('action'), { method: 'POST', body: new FormData(form), credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        window.PemsFetch.answer(form.getAttribute('action'), { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } })
             .then(function (r) { return r.json(); })
             .then(function (a) {
                 if (!a.ok) { sayPanel(p, 'failed', a.error); return; }

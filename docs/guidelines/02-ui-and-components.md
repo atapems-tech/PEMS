@@ -64,7 +64,7 @@ For every page, form, list, style, script and component. What the program can sa
 ## 5. Scripts
 
 - A script writes no markup: it clones a template (`PemsTemplate`, `pems-script-templates`).
-- Every request goes through `PemsFetch` (token, timeout, one error message with its reference). No bare `fetch`, no error toast of a page.
+- Every request goes through `PemsFetch` (token, timeout, one error message with its reference). No bare `fetch`, no error toast of a page. A script with its own place for a failure uses `PemsFetch.answer`: a refusal is an answer there. An ended session is told by `PemsFetch` alone and rejects.
 - No `confirm` or `alert` of the browser: `data-pems-confirm` or `PemsDialog`. `data-pems-require` names a field that must be filled first.
 - One guard for leaving a changed form: `data-pems-dirty-guard` or `PemsForm.guard` (`LeaveGuardTests`).
 - A script may start twice without harm, releases its global listeners, and has a namespace.

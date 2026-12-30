@@ -48,8 +48,8 @@
         data.append('to', String(to));
         if (list.getAttribute('data-token-name')) data.append(list.getAttribute('data-token-name'), list.getAttribute('data-token') || '');
         list.setAttribute('aria-busy', 'true');
-        var post = { method: 'POST', body: data, credentials: 'same-origin', headers: { 'Accept': 'application/json' } };
-        return fetch(list.getAttribute('data-pems-card-list'), post)
+        var post = { method: 'POST', body: data, headers: { 'Accept': 'application/json' } };
+        return window.PemsFetch.answer(list.getAttribute('data-pems-card-list'), post)
             .then(function (r) { return r.json(); })
             .then(function (a) {
                 if (!document.querySelector('[data-pems-side-panel]')) { location.reload(); return; }

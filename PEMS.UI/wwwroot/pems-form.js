@@ -83,11 +83,12 @@
         return { data: data, unsentFile: unsentFile };
     }
 
-    /** The form in the answer of a save; null when the server refused it. */
-    function acceptedForm(form, ok, html) {
+    /** What a save gave: the same form again with its address, nothing more when the save leads to another page; null when it was refused. */
+    function accepted(form, r, html) {
         var doc = new DOMParser().parseFromString(html, 'text/html');
-        var answer = (form.id && doc.getElementById(form.id)) || doc.querySelector('form.pems-form');
-        return ok && answer && !answer.querySelector('.pems-form__errors, [aria-invalid="true"]') ? answer : null;
+        var same = form.id ? doc.getElementById(form.id) : doc.querySelector('form.pems-form');
+        if (!r.ok || !(same || r.redirected)) return null;
+        return same ? (same.querySelector('.pems-form__errors, [aria-invalid="true"]') ? null : { form: same, url: r.url }) : {};
     }
 
     /** The hidden values of the answer (the record id, its version) and its address replace ours; what a person chose (a date, a node) stays. */
@@ -102,9 +103,7 @@
     }
 
     function sendForm(form, data) {
-        return fetch(form.getAttribute('action') || location.href, {
-            method: 'POST', body: data, credentials: 'same-origin', headers: { 'X-Requested-With': 'PemsAutoSave' }
-        }).then(function (r) { return r.text().then(function (html) { return { answer: acceptedForm(form, r.ok, html), url: r.url }; }); });
+        return window.PemsFetch.answer(form.getAttribute('action') || location.href, { method: 'POST', body: data }).then(function (r) { return r.text().then(function (html) { return accepted(form, r, html); }); });
     }
 
     function autosave(form) {
@@ -123,9 +122,9 @@
             if (state.busy || !dirty(state) || state.changes === state.autoSaved) return;
             var at = state.changes, values = valuesOf(form, key, form.getAttribute('data-pems-autosave-flag'));
             state.busy = true;
-            sendForm(form, values.data).then(function (r) {
-                if (!r.answer) { showSaved('failed'); return; }
-                adopt(form, r.answer, r.url);
+            sendForm(form, values.data).then(function (saved) {
+                if (!saved) { showSaved('failed'); return; }
+                if (saved.form) adopt(form, saved.form, saved.url);
                 state.autoSaved = at;
                 if (!values.unsentFile) state.saved = at;
                 showSaved('saved', new Date().toTimeString().slice(0, 5));

@@ -15,27 +15,15 @@
 
     // the number always comes from the server; counting here (+1) is not reliable
     function refreshCount() {
-        return fetch('/x/notification-unread-count', { cache: 'no-store', credentials: 'same-origin' })
+        return PemsFetch.answer('/x/notification-unread-count', { cache: 'no-store' })
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (d) { if (d) setBadge(d.unread); })
             .catch(function () { });
     }
 
-    function hubToken() {
-        var input = document.querySelector('#notifAf input[name="__RequestVerificationToken"]');
-        return input ? input.value : '';
-    }
-
     function postNotification(url, id) {
-        var body = new URLSearchParams();
-        body.append('__RequestVerificationToken', hubToken());
-        if (id) body.append('id', id);
-        return fetch(url, {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: body.toString()
-        }).then(function (r) { return r.ok ? r.json() : null; });
+        return PemsFetch.answer(url, { method: 'POST', headers: { 'Accept': 'application/json' }, body: new URLSearchParams(id ? { id: id } : {}) })
+            .then(function (r) { return r.ok ? r.json() : null; });
     }
 
     document.addEventListener('click', function (e) {

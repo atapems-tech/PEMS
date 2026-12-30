@@ -75,7 +75,7 @@
 
     /** GET; the answer read as JSON, any refusal is a rejection. */
     function getJson(url, options) {
-        return fetch(url, Object.assign({ headers: { 'Accept': 'application/json' }, credentials: 'same-origin' }, options))
+        return window.PemsFetch.answer(url, Object.assign({ headers: { 'Accept': 'application/json' } }, options))
             .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
     }
 
@@ -102,11 +102,8 @@
 
     /** POST of a JSON body; gives the response, any refusal is a rejection. */
     function postJson(url, body) {
-        return fetch(url, {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'RequestVerificationToken': token() },
-            body: JSON.stringify(body)
+        return window.PemsFetch.answer(url, {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(body)
         }).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r; });
     }
 

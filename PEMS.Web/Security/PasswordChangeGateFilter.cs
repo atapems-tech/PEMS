@@ -24,7 +24,9 @@ public class PasswordChangeGateFilter : IAsyncAuthorizationFilter
             .FirstOrDefault(c => c.Type == "MustChangePassword")?.Value == "true";
 
         if (mustChangePassword)
-            context.Result = new RedirectToActionResult("ChangePassword", "Account", null);
+            context.Result = context.HttpContext.Request.Headers.XRequestedWith == "XMLHttpRequest"
+                ? new StatusCodeResult(StatusCodes.Status403Forbidden)   // a script would read the other page as the answer of its save
+                : new RedirectToActionResult("ChangePassword", "Account", null);
 
         return Task.CompletedTask;
     }

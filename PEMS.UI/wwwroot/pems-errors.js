@@ -5,6 +5,10 @@
 //     adds the antiforgery header on unsafe verbs (the page's __RequestVerificationToken input), aborts in-flight calls when the page is left,
 //     reads application/problem+json (RFC 9457) and the X-Trace-Id header (the same reference the server logged), retries only idempotent requests
 //     with backoff on a network failure or a 502/503/504, and shows ONE toast per failed call: the localised message plus the reference with a copy button.
+//   PemsFetch.answer(url, options)  -> Promise<Response>   for a script with its own place for a failure (a status line, a kept value): the browser's fetch with
+//     the token and as a request of a script. A refusal is an answer, whose reason the caller shows; no toast, no second try, no time limit.
+// An ended session is told here for all of them, once per request and whatever the options say: the server answers a script with 401 instead of the sign-in
+// page, the user reads "sign in again", and the promise rejects, so nothing is said to be saved.
 //   PemsFetch.toast(error)          shows the toast for an error the caller caught (does nothing twice for the same error)
 //   PemsErrors.show(message, traceId)   the same toast for a message that did not come from a request
 // A failure nobody caught (window.onerror, unhandledrejection) shows the generic message; a PemsFetchError that was already shown stays silent.
@@ -96,12 +100,24 @@
         showToast(messageFor(err), err.traceId);
     }
 
-    function antiforgery() {
-        var input = document.querySelector('input[name="__RequestVerificationToken"]');
-        return input ? input.value : '';
+    /** The headers of a request: X-Requested-With makes the server refuse a script (401, 403) where it sends a page on to another one. */
+    function headersFor(url, options) {
+        var headers = Object.assign({ 'X-Requested-With': 'XMLHttpRequest' }, options.headers);
+        if (/^(GET|HEAD|OPTIONS)$/i.test(options.method || 'GET') || headers['RequestVerificationToken'] || headers['X-CSRF-TOKEN']) return headers;
+        var token = window.PemsDom.token();
+        if (token) headers[/^\/api(\/|$)/.test(url) ? 'X-CSRF-TOKEN' : 'RequestVerificationToken'] = token;
+        return headers;
     }
 
-    function isUnsafe(method) { return !/^(GET|HEAD|OPTIONS)$/i.test(method); }
+    function answer(url, options) {
+        var init = Object.assign({ credentials: 'same-origin' }, options, { headers: headersFor(url, options || {}) });
+        return fetch(url, init).then(function (res) {
+            if (res.status !== 401) return res;
+            var ended = PemsFetchError('http 401', { status: 401, traceId: res.headers.get('X-Trace-Id') });
+            toast(ended);
+            throw ended;
+        });
+    }
 
     function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
@@ -111,13 +127,8 @@
         var timer = setTimeout(function () { timedOut = true; controller.abort(); }, timeout);
         if (options.signal) options.signal.addEventListener('abort', function () { controller.abort(); });
         inflight.add(controller);
-        var init = {
-            method: options.method || 'GET', headers: options.headers || {}, body: options.body,
-            credentials: options.credentials || 'same-origin', cache: options.cache, signal: controller.signal
-        };
-        return fetch(url, init).then(function (res) {
-            return res;
-        }, function (e) {
+        return answer(url, Object.assign({}, options, { signal: controller.signal })).catch(function (e) {
+            if (e && e.name === 'PemsFetchError') throw e;
             if (timedOut) throw PemsFetchError('timeout', { kind: 'timeout' });
             if (e && e.name === 'AbortError') { var a = PemsFetchError('aborted', { kind: 'aborted' }); a.reported = true; throw a; }
             throw PemsFetchError('offline', { kind: 'offline' });
@@ -133,19 +144,11 @@
     function request(url, options) {
         options = options || {};
         var method = (options.method || 'GET').toUpperCase();
-        var headers = {};
-        Object.keys(options.headers || {}).forEach(function (k) { headers[k] = options.headers[k]; });
-        if (isUnsafe(method)) {
-            var token = antiforgery();
-            var api = /^\/api(\/|$)/.test(url);
-            if (token && !headers['RequestVerificationToken'] && !headers['X-CSRF-TOKEN']) headers[api ? 'X-CSRF-TOKEN' : 'RequestVerificationToken'] = token;
-        }
-        var opts = { method: method, headers: headers, body: options.body, signal: options.signal, credentials: options.credentials, cache: options.cache };
         var timeout = options.timeout || 30000;
         var tries = /^(GET|HEAD)$/.test(method) ? (options.retry == null ? 2 : options.retry) : 0;
 
         function attempt(n) {
-            return fetchOnce(url, opts, timeout).then(function (res) {
+            return fetchOnce(url, options, timeout).then(function (res) {
                 if (res.ok) return res;
                 var retryable = tries > n && (res.status === 502 || res.status === 503 || res.status === 504);
                 if (retryable) return sleep(300 * Math.pow(2, n)).then(function () { return attempt(n + 1); });
@@ -189,6 +192,6 @@
         showToast(errorText('generic', 'Something went wrong.'));
     });
 
-    window.PemsFetch = { request: request, json: json, toast: toast };
+    window.PemsFetch = { request: request, json: json, answer: answer, toast: toast };
     window.PemsErrors = { show: showToast };
 })();

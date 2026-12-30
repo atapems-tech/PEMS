@@ -27,7 +27,7 @@ async function pemsRegisterPasskey(nickname, antiForgeryToken) {
         return { success: false, error: passkeyText("unsupported") };
     }
 
-    const optionsResp = await fetch("/WebAuthn/GetRegistrationOptions");
+    const optionsResp = await PemsFetch.answer("/WebAuthn/GetRegistrationOptions");
     if (!optionsResp.ok) return { success: false, error: passkeyText("options") };
     const optionsJson = await optionsResp.text();
     const options = JSON.parse(optionsJson);
@@ -62,7 +62,7 @@ async function pemsRegisterPasskey(nickname, antiForgeryToken) {
     form.append("nickname", nickname || "");
     form.append("__RequestVerificationToken", antiForgeryToken);
 
-    const completeResp = await fetch("/WebAuthn/CompleteRegistration", { method: "POST", body: form });
+    const completeResp = await PemsFetch.answer("/WebAuthn/CompleteRegistration", { method: "POST", body: form });
     return await completeResp.json();
 }
 
@@ -71,7 +71,7 @@ async function pemsPerformStepUp() {
         return { success: false, error: passkeyText("unsupported") };
     }
 
-    const optionsResp = await fetch("/WebAuthn/GetAssertionOptions");
+    const optionsResp = await PemsFetch.answer("/WebAuthn/GetAssertionOptions");
     if (!optionsResp.ok) {
         let error = passkeyText("none");
         try { const body = await optionsResp.json(); if (body.error) error = body.error; } catch { /* ignore */ }

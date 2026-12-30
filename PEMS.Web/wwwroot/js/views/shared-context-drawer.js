@@ -12,7 +12,7 @@
             var body = document.getElementById('pemsContextDrawerBody');
             PemsSkeleton.show(body, 'card');
 
-            fetch(drawer.dataset.contextUrl + '?key=' + encodeURIComponent(contextKey))
+            PemsFetch.answer(drawer.dataset.contextUrl + '?key=' + encodeURIComponent(contextKey))
                 .then(function (r) { return r.json(); })
                 .then(function (data) {
                     loadedForKey = contextKey;
