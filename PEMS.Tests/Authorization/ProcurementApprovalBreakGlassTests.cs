@@ -124,9 +124,9 @@ public class ProcurementApprovalBreakGlassTests
         var ctx = await CreateSeededDbAsync(nameof(OrdinaryRole_WithoutApprove_IsDenied_AndAuthorizedApprover_IsAllowed));
         var permissions = new PermissionService(ctx, new AccessControlService(ctx));
 
-        Assert.False(await permissions.HasPermissionAsync(new List<string> { SystemRoles.DisciplineEngineer }, "ProcurementPackage", "Approve"));
+        Assert.False(await permissions.HasPermissionAsync(new List<string> { BaseRoles.DisciplineEngineer }, "ProcurementPackage", "Approve"));
         Assert.True(await permissions.HasPermissionAsync(new List<string> { SystemRoles.EngineeringManager }, "ProcurementPackage", "Approve"));
-        Assert.True(await permissions.HasPermissionAsync(new List<string> { SystemRoles.ContractManager }, "Tender", "Approve"));
+        Assert.True(await permissions.HasPermissionAsync(new List<string> { BaseRoles.ContractManager }, "Tender", "Approve"));
     }
 
     // ───────────────────── SystemAdmin bypass scope (user-aware path + SoD + audit) ─────────────────────

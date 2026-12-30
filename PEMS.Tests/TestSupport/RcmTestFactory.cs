@@ -148,7 +148,7 @@ public sealed class StrategyPost
 
 public static class RcmTestFactory
 {
-    public static async Task<RcmEnv> CreateEnvAsync(string dbName, string? role = SystemRoles.EngineeringSupervisor)
+    public static async Task<RcmEnv> CreateEnvAsync(string dbName, string? role = BaseRoles.EngineeringSupervisor)
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"Rcm_{dbName}");
         foreach (var roleName in BaseRoles.OfPlatform)

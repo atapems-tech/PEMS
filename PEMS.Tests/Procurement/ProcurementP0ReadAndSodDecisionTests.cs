@@ -46,16 +46,16 @@ public class ProcurementP0ReadAndSodDecisionTests
         Assert.Equal("Contracts.Create", PEMS.Tests.TestSupport.ShippedDefinitions.Payload("form", "contract-create")["permission"]!.GetValue<string>());
         Assert.Equal("Contracts.Create", model["access"]!["gates"]!["create"]!["permission"]!.GetValue<string>());
         var (ctx, permissions, access) = await CreateAsync(nameof(Contract_CreateForm_WithoutPermission_IsForbidden));
-        Assert.False(await permissions.HasPermissionAsync(new[] { SystemRoles.Viewer }, "Contracts", "Create"));
+        Assert.False(await permissions.HasPermissionAsync(new[] { BaseRoles.Viewer }, "Contracts", "Create"));
     }
 
     [Theory]
-    [InlineData("Contracts", SystemRoles.Legal)]
-    [InlineData("Contracts", SystemRoles.QAManager)]
+    [InlineData("Contracts", BaseRoles.Legal)]
+    [InlineData("Contracts", BaseRoles.QAManager)]
     [InlineData("Contracts", SystemRoles.EngineeringManager)]
-    [InlineData("Vendors", SystemRoles.ContractManager)]
-    [InlineData("IRN", SystemRoles.QAManager)]
-    [InlineData("MaterialItem", SystemRoles.MaintenanceEngineer)]
+    [InlineData("Vendors", BaseRoles.ContractManager)]
+    [InlineData("IRN", BaseRoles.QAManager)]
+    [InlineData("MaterialItem", BaseRoles.MaintenanceEngineer)]
     public async Task EverySeededRoleWithAnotherPermission_OnTheModule_HasView(string module, string role)
     {
         var (_, permissions, _) = await CreateAsync($"seeded_{module}_{role}");

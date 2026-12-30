@@ -36,8 +36,8 @@ public class QuickSetupAuthorizationTests
     public async Task SetupPermission_DoesNotGrantEquipmentImportController_DirectAccessStillForbidden()
     {
         // who has Setup/View but not EquipmentImport is refused, also when the address of the import is called directly
-        var (ctx, perms, user) = await CreateInfra(nameof(SetupPermission_DoesNotGrantEquipmentImportController_DirectAccessStillForbidden), role: SystemRoles.QAManager);
-        await StoredRights.SetAsync(ctx, SystemRoles.QAManager, held: true, "Setup.View");
+        var (ctx, perms, user) = await CreateInfra(nameof(SetupPermission_DoesNotGrantEquipmentImportController_DirectAccessStillForbidden), role: BaseRoles.QAManager);
+        await StoredRights.SetAsync(ctx, BaseRoles.QAManager, held: true, "Setup.View");
 
         // SCRUM-1250 (ERP round 1): the batches page and its rows are read under the read permission of the import profile of the model assets.equipment (EquipmentImport.View)
         Assert.False(await perms.HasPermissionAsync(user.Roles, "EquipmentImport", "View"));

@@ -116,9 +116,9 @@ public class AccessControlScopeAndSoDTests
     public async Task AuthorizeAsync_GlobalRoleAssignment_AllowsRegardlessOfContext()
     {
         var (ctx, accessControl) = await SeedAsync(nameof(AuthorizeAsync_GlobalRoleAssignment_AllowsRegardlessOfContext));
-        await GrantAsync(ctx, SystemRoles.DisciplineEngineer, "EngineeringDocuments", "Edit");
+        await GrantAsync(ctx, BaseRoles.DisciplineEngineer, "EngineeringDocuments", "Edit");
         var user = await CreateUserAsync(ctx, "global.user");
-        var role = ctx.Roles.First(r => r.Name == SystemRoles.DisciplineEngineer);
+        var role = ctx.Roles.First(r => r.Name == BaseRoles.DisciplineEngineer);
 
         // a role straight from AspNetUserRoles is global, without a scope
         ctx.UserRoles.Add(new Microsoft.AspNetCore.Identity.IdentityUserRole<int> { UserId = user.Id, RoleId = role.Id });
@@ -138,9 +138,9 @@ public class AccessControlScopeAndSoDTests
     public async Task AuthorizeAsync_ScopedRoleAssignment_MatchingContext_Allows()
     {
         var (ctx, accessControl) = await SeedAsync(nameof(AuthorizeAsync_ScopedRoleAssignment_MatchingContext_Allows));
-        await GrantAsync(ctx, SystemRoles.DisciplineEngineer, "EngineeringDocuments", "Edit");
+        await GrantAsync(ctx, BaseRoles.DisciplineEngineer, "EngineeringDocuments", "Edit");
         var user = await CreateUserAsync(ctx, "scoped.match.user");
-        var role = ctx.Roles.First(r => r.Name == SystemRoles.DisciplineEngineer);
+        var role = ctx.Roles.First(r => r.Name == BaseRoles.DisciplineEngineer);
 
         ctx.RoleAssignments.Add(new RoleAssignment
         {
@@ -163,9 +163,9 @@ public class AccessControlScopeAndSoDTests
     public async Task AuthorizeAsync_ScopedRoleAssignment_MismatchedContext_DeniesByScope()
     {
         var (ctx, accessControl) = await SeedAsync(nameof(AuthorizeAsync_ScopedRoleAssignment_MismatchedContext_DeniesByScope));
-        await GrantAsync(ctx, SystemRoles.DisciplineEngineer, "EngineeringDocuments", "Edit");
+        await GrantAsync(ctx, BaseRoles.DisciplineEngineer, "EngineeringDocuments", "Edit");
         var user = await CreateUserAsync(ctx, "scoped.mismatch.user");
-        var role = ctx.Roles.First(r => r.Name == SystemRoles.DisciplineEngineer);
+        var role = ctx.Roles.First(r => r.Name == BaseRoles.DisciplineEngineer);
 
         ctx.RoleAssignments.Add(new RoleAssignment
         {
@@ -187,9 +187,9 @@ public class AccessControlScopeAndSoDTests
     public async Task AuthorizeAsync_ScopedRoleAssignment_NoContextProvided_DeniesByScope()
     {
         var (ctx, accessControl) = await SeedAsync(nameof(AuthorizeAsync_ScopedRoleAssignment_NoContextProvided_DeniesByScope));
-        await GrantAsync(ctx, SystemRoles.DisciplineEngineer, "EngineeringDocuments", "Edit");
+        await GrantAsync(ctx, BaseRoles.DisciplineEngineer, "EngineeringDocuments", "Edit");
         var user = await CreateUserAsync(ctx, "scoped.nocontext.user");
-        var role = ctx.Roles.First(r => r.Name == SystemRoles.DisciplineEngineer);
+        var role = ctx.Roles.First(r => r.Name == BaseRoles.DisciplineEngineer);
 
         ctx.RoleAssignments.Add(new RoleAssignment
         {

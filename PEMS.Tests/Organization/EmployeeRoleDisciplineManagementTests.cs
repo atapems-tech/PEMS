@@ -365,10 +365,10 @@ public class EmployeeRoleDisciplineManagementTests
         // exactly what the sidebar evaluates
         Assert.True(await perm.HasPermissionAsync(new[] { SystemRoles.EngineeringManager }, "DisciplineMaster", "View"));
         Assert.True(await perm.HasPermissionAsync(new[] { SystemRoles.SystemAdmin }, "DisciplineMaster", "View"));
-        foreach (var r in new[] { SystemRoles.DisciplineEngineer, SystemRoles.EngineeringSupervisor, SystemRoles.Viewer, SystemRoles.QAManager, SystemRoles.MaintenanceEngineer })
+        foreach (var r in new[] { BaseRoles.DisciplineEngineer, BaseRoles.EngineeringSupervisor, BaseRoles.Viewer, BaseRoles.QAManager, BaseRoles.MaintenanceEngineer })
             Assert.False(await perm.HasPermissionAsync(new[] { r }, "DisciplineMaster", "View"), r);
         // granting the permission to any other role (matrix) makes the link appear for it - no code change
-        await perm.SetAsync(SystemRoles.QAManager, ["DisciplineMaster.View"], new HashSet<string> { "DisciplineMaster.View" });
-        Assert.True(await perm.HasPermissionAsync(new[] { SystemRoles.QAManager }, "DisciplineMaster", "View"));
+        await perm.SetAsync(BaseRoles.QAManager, ["DisciplineMaster.View"], new HashSet<string> { "DisciplineMaster.View" });
+        Assert.True(await perm.HasPermissionAsync(new[] { BaseRoles.QAManager }, "DisciplineMaster", "View"));
     }
 }

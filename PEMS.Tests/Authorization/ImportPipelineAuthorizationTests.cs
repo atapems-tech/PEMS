@@ -38,7 +38,7 @@ public class ImportPipelineAuthorizationTests
     [Fact]
     public async Task Equipment_Commit_WithoutPermission_ReturnsForbid_DoesNotCommit()
     {
-        var (_, perms, user) = await CreateInfra(nameof(Equipment_Commit_WithoutPermission_ReturnsForbid_DoesNotCommit), role: SystemRoles.Viewer);
+        var (_, perms, user) = await CreateInfra(nameof(Equipment_Commit_WithoutPermission_ReturnsForbid_DoesNotCommit), role: BaseRoles.Viewer);
 
         Assert.False(await perms.HasPermissionAsync(user.Roles, "EquipmentImport", "Approve"));
     }
@@ -46,7 +46,7 @@ public class ImportPipelineAuthorizationTests
     [Fact]
     public async Task Equipment_Commit_WithPermission_Commits()
     {
-        var (_, perms, user) = await CreateInfra(nameof(Equipment_Commit_WithPermission_Commits), role: SystemRoles.MaintenanceEngineer);
+        var (_, perms, user) = await CreateInfra(nameof(Equipment_Commit_WithPermission_Commits), role: BaseRoles.MaintenanceEngineer);
 
         Assert.True(await perms.HasPermissionAsync(user.Roles, "EquipmentImport", "Approve"));
     }

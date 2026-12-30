@@ -298,7 +298,7 @@ public sealed class UserAdminPageService(
     public async Task<UserSaveResult> DeleteRoleAsync(int id)
     {
         if (await roles.FindByIdAsync(id.ToString()) is not { } role) return Refuse("The role was not found.");
-        if (role.IsSystemRole || SystemRoles.Names.Contains(role.Name!)) return Refuse("System roles cannot be deleted.");
+        if (role.IsSystemRole || role.Name == SystemRoles.SystemAdmin) return Refuse("System roles cannot be deleted.");
         try { return Saved(await roles.DeleteAsync(role), RoleNotSavedKey); }
         catch (DbUpdateException)
         {

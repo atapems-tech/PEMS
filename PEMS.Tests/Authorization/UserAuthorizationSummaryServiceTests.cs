@@ -40,7 +40,7 @@ public class UserAuthorizationSummaryServiceTests
     public async Task GetEffectivePermissionsForRolesAsync_Matches_AuthorizeForRolesAsync_PerPermission()
     {
         var (ctx, summary, access) = await SeedAsync(nameof(GetEffectivePermissionsForRolesAsync_Matches_AuthorizeForRolesAsync_PerPermission));
-        var roles = new[] { SystemRoles.MaintenanceEngineer, SystemRoles.EngineeringManager };
+        var roles = new[] { BaseRoles.MaintenanceEngineer, SystemRoles.EngineeringManager };
 
         var rows = await summary.GetEffectivePermissionsForRolesAsync(roles);
         Assert.NotEmpty(rows);
@@ -97,7 +97,7 @@ public class UserAuthorizationSummaryServiceTests
         await ctx.SaveChangesAsync();
 
         // the role Viewer has only View and not Approve: one side alone
-        var exposure = await summary.GetSoDExposureForRolesAsync(new[] { SystemRoles.Viewer });
+        var exposure = await summary.GetSoDExposureForRolesAsync(new[] { BaseRoles.Viewer });
 
         var row = Assert.Single(exposure);
         Assert.False(row.UserHoldsBoth, "Viewer only holds WorkOrder.View, not Approve - must not be flagged as exposed.");

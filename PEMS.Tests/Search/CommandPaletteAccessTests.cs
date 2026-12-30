@@ -104,7 +104,7 @@ public class CommandPaletteAccessTests
         var rule = SearchAccessRule.Roles(SystemRoles.SystemAdmin, SystemRoles.EngineeringManager);
         var p = new SpyProvider("Staff", rule, Item("Ali", "/Staff/1"));
 
-        Assert.Empty(await new GlobalSearchService(new[] { p }, new FakePermissionService(), User(SystemRoles.Viewer)).SearchEverywhereAsync("Ali"));
+        Assert.Empty(await new GlobalSearchService(new[] { p }, new FakePermissionService(), User(BaseRoles.Viewer)).SearchEverywhereAsync("Ali"));
         Assert.Single(await new GlobalSearchService(new[] { p }, new FakePermissionService(), User(SystemRoles.EngineeringManager)).SearchEverywhereAsync("Ali"));
     }
 

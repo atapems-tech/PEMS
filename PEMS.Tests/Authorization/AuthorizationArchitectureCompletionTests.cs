@@ -115,9 +115,9 @@ public class AuthorizationArchitectureCompletionTests
         Assert.True((await access.AuthorizeForRolesAsync(new[] { SystemRoles.EngineeringManager }, "EngineeringDocuments", "Approve")).Allowed);
         Assert.True((await access.AuthorizeForRolesAsync(new[] { SystemRoles.EngineeringManager }, "EngineeringDocuments", "ApproveAllDisciplines")).Allowed);
 
-        Assert.True((await access.AuthorizeForRolesAsync(new[] { SystemRoles.EngineeringSupervisor }, "EngineeringDocuments", "Approve")).Allowed);
-        Assert.False((await access.AuthorizeForRolesAsync(new[] { SystemRoles.EngineeringSupervisor }, "EngineeringDocuments", "ApproveAllDisciplines")).Allowed);
+        Assert.True((await access.AuthorizeForRolesAsync(new[] { BaseRoles.EngineeringSupervisor }, "EngineeringDocuments", "Approve")).Allowed);
+        Assert.False((await access.AuthorizeForRolesAsync(new[] { BaseRoles.EngineeringSupervisor }, "EngineeringDocuments", "ApproveAllDisciplines")).Allowed);
 
-        Assert.False((await access.AuthorizeForRolesAsync(new[] { SystemRoles.DisciplineEngineer }, "EngineeringDocuments", "Approve")).Allowed);
+        Assert.False((await access.AuthorizeForRolesAsync(new[] { BaseRoles.DisciplineEngineer }, "EngineeringDocuments", "Approve")).Allowed);
     }
 }

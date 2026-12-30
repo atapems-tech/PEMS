@@ -47,7 +47,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
 
         // the roles the shipped set grants to: the role catalog makes them at start
         foreach (var r in new[] { "MNT.Manager", "MNT.PlanningHead", "MNT.PlanningExpert", "MNT.DisciplineHead", "MNT.SeniorExpert", "MNT.Expert", "OPS.IssueAuthority",
-            SystemRoles.DisciplineEngineer, SystemRoles.EngineeringSupervisor, SystemRoles.EngineeringManager, SystemRoles.MaintenanceEngineer, "Viewer" })
+            BaseRoles.DisciplineEngineer, BaseRoles.EngineeringSupervisor, SystemRoles.EngineeringManager, BaseRoles.MaintenanceEngineer, "Viewer" })
             Ctx.Roles.Add(new ApplicationRole { Name = r, NormalizedName = r.ToUpperInvariant() });
         Ctx.SaveChanges();
         ShippedPermissionSets.ApplyAsync(Ctx, AccessSet).GetAwaiter().GetResult();
@@ -61,8 +61,8 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         Verifier = Actor(DeptMaint, Mech, "MNT.SeniorExpert");
         Approver = Actor(DeptMaint, Mech, "MNT.DisciplineHead");
         Manager = Actor(DeptMaint, Elec, "MNT.Manager");
-        EngVerifier = Actor(DeptEng, Mech, SystemRoles.DisciplineEngineer);
-        EngApprover = Actor(DeptEng, Mech, SystemRoles.EngineeringSupervisor);
+        EngVerifier = Actor(DeptEng, Mech, BaseRoles.DisciplineEngineer);
+        EngApprover = Actor(DeptEng, Mech, BaseRoles.EngineeringSupervisor);
         EngManager = Actor(DeptEng, Mech, SystemRoles.EngineeringManager);
         ElecExecutor = Actor(DeptMaint, Elec, "MNT.Expert");
 

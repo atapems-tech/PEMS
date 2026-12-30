@@ -26,9 +26,9 @@ public class EquipmentControllerAuthorizationTests
 
     [Fact]
     public async Task Create_ViewerRole_IsNotAllowed()
-        => Assert.False(await MayAsync(nameof(Create_ViewerRole_IsNotAllowed), SystemRoles.Viewer, "Equipment", "Create"));
+        => Assert.False(await MayAsync(nameof(Create_ViewerRole_IsNotAllowed), BaseRoles.Viewer, "Equipment", "Create"));
 
     [Fact]
     public async Task Create_MaintenanceEngineer_IsAllowed()
-        => Assert.True(await MayAsync(nameof(Create_MaintenanceEngineer_IsAllowed), SystemRoles.MaintenanceEngineer, "Equipment", "Create"));
+        => Assert.True(await MayAsync(nameof(Create_MaintenanceEngineer_IsAllowed), BaseRoles.MaintenanceEngineer, "Equipment", "Create"));
 }

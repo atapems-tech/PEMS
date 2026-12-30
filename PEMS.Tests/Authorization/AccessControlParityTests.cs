@@ -77,8 +77,8 @@ public class AccessControlParityTests
     }
 
     [Theory]
-    [InlineData(SystemRoles.Viewer)]
-    [InlineData(SystemRoles.QAManager)]
+    [InlineData(BaseRoles.Viewer)]
+    [InlineData(BaseRoles.QAManager)]
     [InlineData(BaseRoles.WarehouseStorekeeper)]
     public async Task A_right_a_role_does_not_hold_or_that_is_switched_off_is_refused(string role)
     {
@@ -120,7 +120,7 @@ public class AccessControlParityTests
     {
         var (ctx, accessControl, _) = await SeedAsync(nameof(AuthorizeAsync_WritesAuthorizationAuditLogRow));
 
-        var role = ctx.Roles.First(r => r.Name == SystemRoles.Viewer);
+        var role = ctx.Roles.First(r => r.Name == BaseRoles.Viewer);
         var user = new ApplicationUser { UserName = "audit.test", Email = "audit.test@pems.local", FullName = "Audit Test" };
         ctx.Users.Add(user);
         await ctx.SaveChangesAsync();

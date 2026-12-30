@@ -46,13 +46,13 @@ public class RoleCatalogTests
         Assert.Equal(defs.Count, defs.Select(d => (int)d["sortOrder"]!).Distinct().Count());
         Assert.All(defs, d =>
         {
-            Assert.True((bool)d["system"]!);
+            Assert.True((bool)d["system"]!);   // what protects it: a base role is never deleted
             Assert.False(string.IsNullOrWhiteSpace((string?)d["domain"]));
             Assert.Contains((string?)d["category"], new[] { "Platform", "Domain", "Functional", "ReadOnly" });
             foreach (var text in new[] { "title", "description" })
                 foreach (var language in new[] { "fa", "en" }) Assert.False(string.IsNullOrWhiteSpace((string?)d[text]![language]));
         });
-        // every role of SystemRoles and the roles of maintenance and operation are in the catalog
+        // every role of the whole product and the roles of maintenance and operation are in the catalog
         var workOrderRoles = ((System.Text.Json.Nodes.JsonArray)ShippedDefinitions.Payload("permission-set", "work-order-access")["grants"]!).SelectMany(g => (System.Text.Json.Nodes.JsonArray)g!["roles"]!)
             .Select(r => (string)r!).Where(r => r.StartsWith("MNT.", StringComparison.Ordinal) || r.StartsWith("OPS.", StringComparison.Ordinal)).Distinct().ToList();
         Assert.Equal(7, workOrderRoles.Count);
@@ -122,7 +122,7 @@ public class RoleCatalogTests
     public async Task ExistingDatabase_AddsMissingRoles_BackfillsOnlyEmptyMetadata_PreservesAdminEdits()
     {
         var ctx = PemsDbContextFactory.CreateInMemory("RoleCatalog_existing");
-        ctx.Roles.Add(new ApplicationRole(SystemRoles.QAManager) { NormalizedName = "QAMANAGER", DisplayName = "مدیر کیفیت (ویرایش مدیر)", Description = "admin wrote this" });
+        ctx.Roles.Add(new ApplicationRole(BaseRoles.QAManager) { NormalizedName = "QAMANAGER", DisplayName = "مدیر کیفیت (ویرایش مدیر)", Description = "admin wrote this" });
         ctx.Roles.Add(new ApplicationRole("MNT.Manager") { NormalizedName = "MNT.MANAGER" }); // as in a live database: DisplayName and Description are empty
         await ctx.SaveChangesAsync();
 
@@ -130,7 +130,7 @@ public class RoleCatalogTests
 
         Assert.Equal(BaselineCount, (await NamesAsync(ctx)).Count);
 
-        var qa = await ctx.Roles.SingleAsync(r => r.Name == SystemRoles.QAManager);
+        var qa = await ctx.Roles.SingleAsync(r => r.Name == BaseRoles.QAManager);
         Assert.Equal("مدیر کیفیت (ویرایش مدیر)", qa.DisplayName);     // what an administrator wrote stays
         Assert.Equal("admin wrote this", qa.Description);
         Assert.Equal("Quality", qa.Domain);          // only the empty ones are filled
@@ -307,7 +307,7 @@ public class RoleCatalogTests
         Assert.DoesNotContain(wfHolders, n => n != SystemRoles.SystemAdmin);
 
         // the managers of a domain are never SystemAdmin and have no bypass
-        foreach (var manager in new[] { "MNT.Manager", SystemRoles.EngineeringManager, SystemRoles.ContractManager, BaseRoles.WarehouseManager })
+        foreach (var manager in new[] { "MNT.Manager", SystemRoles.EngineeringManager, BaseRoles.ContractManager, BaseRoles.WarehouseManager })
             Assert.False(await perm.HasPermissionAsync(new[] { manager }, "Definitions", "Publish"));
     }
 }

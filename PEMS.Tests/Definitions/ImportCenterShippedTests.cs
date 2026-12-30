@@ -19,13 +19,13 @@ public sealed class ImportCenterShippedTests
     [Theory]
     [InlineData(SystemRoles.SystemAdmin, 14)]
     [InlineData(SystemRoles.EngineeringManager, 11)]
-    [InlineData(SystemRoles.Viewer, 2)]
-    [InlineData(SystemRoles.DocumentController, 3)]
-    [InlineData(SystemRoles.MaintenanceEngineer, 8)]
-    [InlineData(SystemRoles.EngineeringSupervisor, 1)]
-    [InlineData(SystemRoles.ContractManager, 1)]
-    [InlineData(SystemRoles.DisciplineEngineer, 1)]
-    [InlineData(SystemRoles.QAManager, 0)]
+    [InlineData(BaseRoles.Viewer, 2)]
+    [InlineData(BaseRoles.DocumentController, 3)]
+    [InlineData(BaseRoles.MaintenanceEngineer, 8)]
+    [InlineData(BaseRoles.EngineeringSupervisor, 1)]
+    [InlineData(BaseRoles.ContractManager, 1)]
+    [InlineData(BaseRoles.DisciplineEngineer, 1)]
+    [InlineData(BaseRoles.QAManager, 0)]
     public void A_role_sees_only_its_own_imports(string role, int count)
     {
         Assert.Equal(count, Seen(Views, role).Count);
@@ -55,7 +55,7 @@ public sealed class ImportCenterShippedTests
 
     [Theory]
     [InlineData("employee-import", "organization.employee", new[] { SystemRoles.SystemAdmin })]
-    [InlineData("instrument-import", "assets.instrument", new[] { SystemRoles.SystemAdmin, SystemRoles.EngineeringManager, SystemRoles.MaintenanceEngineer, SystemRoles.EngineeringSupervisor })]
+    [InlineData("instrument-import", "assets.instrument", new[] { SystemRoles.SystemAdmin, SystemRoles.EngineeringManager, BaseRoles.MaintenanceEngineer, BaseRoles.EngineeringSupervisor })]
     public void A_direct_import_is_open_to_the_roles_of_its_card_only(string action, string model, string[] roles)
     {
         var parameters = (JsonObject)ShippedDefinitions.Payload("action", action)["parameters"]!;

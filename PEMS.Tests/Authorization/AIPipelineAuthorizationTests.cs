@@ -38,7 +38,7 @@ public class AIPipelineAuthorizationTests
 
     [Theory]
     [InlineData(SystemRoles.EngineeringManager)]
-    [InlineData(SystemRoles.DocumentController)]
+    [InlineData(BaseRoles.DocumentController)]
     public async Task OCR_Retry_AuthorizedRoles_WouldPassTheGate(string role)
     {
         var (_, perms, _) = await CreateInfra(nameof(OCR_Retry_AuthorizedRoles_WouldPassTheGate) + role, role);

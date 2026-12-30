@@ -21,8 +21,8 @@ public class WorkOrderFlowTests : WorkOrderGovernanceTestBase
     private const string Head = "MNT.DisciplineHead", Senior = "MNT.SeniorExpert", Expert = "MNT.Expert", MaintenanceManager = "MNT.Manager",
         PlanningHead = "MNT.PlanningHead", PlanningExpert = "MNT.PlanningExpert", Issuer = "OPS.IssueAuthority";
 
-    private static readonly string[] AllRoles = [MaintenanceManager, PlanningHead, PlanningExpert, Head, Senior, Expert, Issuer, SystemRoles.DisciplineEngineer, SystemRoles.EngineeringSupervisor,
-        SystemRoles.EngineeringManager, SystemRoles.MaintenanceEngineer, "Viewer"];
+    private static readonly string[] AllRoles = [MaintenanceManager, PlanningHead, PlanningExpert, Head, Senior, Expert, Issuer, BaseRoles.DisciplineEngineer, BaseRoles.EngineeringSupervisor,
+        SystemRoles.EngineeringManager, BaseRoles.MaintenanceEngineer, "Viewer"];
 
     private static readonly string[] ExecutionSteps = ["start", "record-completion", "send-verification", "return-execution"];
     private static readonly string[] IssueSteps = ["issue", "decline", "decline-reject"];
@@ -35,7 +35,7 @@ public class WorkOrderFlowTests : WorkOrderGovernanceTestBase
 
     /// <summary>The organization a role belongs to.</summary>
     private static string HomeOf(string role) => role == Issuer ? OrganizationDomains.Operations
-        : role.StartsWith("MNT.", StringComparison.Ordinal) || role == SystemRoles.MaintenanceEngineer || role == "Viewer" ? OrganizationDomains.Maintenance : OrganizationDomains.Engineering;
+        : role.StartsWith("MNT.", StringComparison.Ordinal) || role == BaseRoles.MaintenanceEngineer || role == "Viewer" ? OrganizationDomains.Maintenance : OrganizationDomains.Engineering;
 
     /// <summary>A planned work order of the mechanical discipline, asked for by the mechanical discipline of <paramref name="origin"/>.</summary>
     private Dictionary<string, object?> Row(string? origin = OrganizationDomains.Maintenance) => new(StringComparer.Ordinal)
@@ -66,7 +66,7 @@ public class WorkOrderFlowTests : WorkOrderGovernanceTestBase
     [Fact]
     public async Task Each_step_is_taken_by_its_own_roles_only()
     {
-        string[] planners = [PlanningHead, PlanningExpert], executors = [Head, Senior, Expert], editors = [Head, Senior, Expert, SystemRoles.MaintenanceEngineer];
+        string[] planners = [PlanningHead, PlanningExpert], executors = [Head, Senior, Expert], editors = [Head, Senior, Expert, BaseRoles.MaintenanceEngineer];
         var expected = new Dictionary<string, string[]>
         {
             ["submit-planning"] = [PlanningHead, PlanningExpert, Head],
@@ -93,12 +93,12 @@ public class WorkOrderFlowTests : WorkOrderGovernanceTestBase
     {
         foreach (var slug in VerificationSteps)
         {
-            Assert.Equal([SystemRoles.DisciplineEngineer], await TakersAsync(Step(slug), OrganizationDomains.Engineering));
+            Assert.Equal([BaseRoles.DisciplineEngineer], await TakersAsync(Step(slug), OrganizationDomains.Engineering));
             Assert.Equal([Issuer], await TakersAsync(Step(slug), OrganizationDomains.Operations));
         }
         foreach (var slug in ApprovalSteps)
         {
-            Assert.Equal(new[] { SystemRoles.EngineeringSupervisor, SystemRoles.EngineeringManager }.Order(), (await TakersAsync(Step(slug), OrganizationDomains.Engineering)).Order());
+            Assert.Equal(new[] { BaseRoles.EngineeringSupervisor, SystemRoles.EngineeringManager }.Order(), (await TakersAsync(Step(slug), OrganizationDomains.Engineering)).Order());
             Assert.Equal([Issuer], await TakersAsync(Step(slug), OrganizationDomains.Operations));
         }
     }
@@ -397,7 +397,7 @@ public class WorkOrderFlowTests : WorkOrderGovernanceTestBase
     [Fact]
     public async Task A_converted_request_gives_the_order_the_origin_of_its_requester()
     {
-        var requester = Actor(DeptEng, Mech, SystemRoles.DisciplineEngineer);
+        var requester = Actor(DeptEng, Mech, BaseRoles.DisciplineEngineer);
         var request = await RequestAsync(requester);
         var (ok, error) = await ConvertAsync(request, SystemAdminActor);
         Assert.True(ok, error);
