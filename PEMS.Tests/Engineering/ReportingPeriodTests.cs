@@ -3,17 +3,14 @@ using PEMS.Application.Common;
 namespace PEMS.Tests.Engineering;
 
 /// <summary>
-/// طبق «PEMS Operations Phase 2A — Foundational Hardening» بخش ۱۵/۱۹: تست‌های پایه‌ی
-/// ReportingPeriod - قطعیت مرزهای Day/Month/CustomRange، و اثبات این‌که Week بدون تایید
-/// کسب‌وکاری هیچ پیش‌فرضی حدس نمی‌زند (Exception می‌دهد، نه یک مقدار ساکت اشتباه).
+/// The borders of a day, a month and a chosen range are certain, and a week without a set first day throws instead of guessing one.
 /// </summary>
 public class ReportingPeriodTests
 {
     [Fact]
     public void Resolve_Day_ReturnsCalendarDayBoundaries_MidnightToMidnight()
     {
-        // طبق بخش ۱۷ سند فاز: هیچ «روز عملیاتی» تاییدشده‌ای وجود ندارد - Day عمداً روی روز
-        // تقویمی ساده (نیمه‌شب تا نیمه‌شب) کار می‌کند، نه یک ساعت شروع حدسی.
+        // a day is the calendar day from midnight to midnight, not a guessed start hour
         var anchor = new DateTime(2026, 3, 15, 14, 30, 0);
 
         var range = ReportingPeriod.Resolve(PeriodType.Day, anchor);
@@ -30,13 +27,13 @@ public class ReportingPeriodTests
         var range = ReportingPeriod.Resolve(PeriodType.Month, anchor);
 
         Assert.Equal(new DateTime(2026, 2, 1), range.Start);
-        Assert.Equal(new DateTime(2026, 3, 1), range.End); // فوریه ۲۸ روزه در ۲۰۲۶
+        Assert.Equal(new DateTime(2026, 3, 1), range.End); // February 2026 has 28 days
     }
 
     [Fact]
     public void Resolve_Month_LeapYear_HandlesFebruaryCorrectly()
     {
-        var anchor = new DateTime(2028, 2, 10); // ۲۰۲۸ کبیسه است
+        var anchor = new DateTime(2028, 2, 10); // 2028 is a leap year
 
         var range = ReportingPeriod.Resolve(PeriodType.Month, anchor);
 
@@ -47,8 +44,7 @@ public class ReportingPeriodTests
     [Fact]
     public void Resolve_Week_WithoutExplicitWeekStartDay_Throws()
     {
-        // طبق بخش ۱۹ سند فاز: هیچ پیش‌فرضی برای WeekStartDay حدس زده نمی‌شود - این دقیقاً همون
-        // «تصمیم کسب‌وکاری تاییدنشده» است که نباید در این کلاس ساکت فرض شود.
+        // no first day of the week is guessed
         var ex = Assert.Throws<InvalidOperationException>(() => ReportingPeriod.Resolve(PeriodType.Week, DateTime.Today));
 
         Assert.Contains("WeekStartDay", ex.Message);
@@ -57,8 +53,8 @@ public class ReportingPeriodTests
     [Fact]
     public void Resolve_Week_WithExplicitStartDay_ReturnsSevenDayRange()
     {
-        // شنبه ۱۴۰۴/۱۲/... معادل یک شنبه‌ی میلادی فرضی - فقط برای اثبات محاسبه، نه یک قرارداد تایید‌شده
-        var wednesday = new DateTime(2026, 3, 18); // چهارشنبه
+        // Saturday as the first day, only to check the calculation
+        var wednesday = new DateTime(2026, 3, 18); // Wednesday
 
         var range = ReportingPeriod.Resolve(PeriodType.Week, wednesday, weekStartDay: DayOfWeek.Saturday);
 
@@ -76,7 +72,7 @@ public class ReportingPeriodTests
         var range = ReportingPeriod.Resolve(PeriodType.CustomRange, from, to);
 
         Assert.Equal(from, range.Start);
-        Assert.Equal(new DateTime(2026, 1, 6), range.End); // انحصاری - شامل کل روز ۵ ام می‌شود
+        Assert.Equal(new DateTime(2026, 1, 6), range.End); // the end is exclusive: all of the 5th is in
     }
 
     [Fact]

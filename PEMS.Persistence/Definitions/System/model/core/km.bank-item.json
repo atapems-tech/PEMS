@@ -144,6 +144,7 @@
             "keywords",
             "nextReviewDate",
             "itemStatus",
+            "document",
             "isActive"
           ],
           "search": ["code", "title", "unit"],
@@ -198,7 +199,8 @@
                 "origin",
                 "keywords",
                 { "key": "next-review-date", "type": null },
-                "item-status"
+                "item-status",
+                "document"
               ]
             },
             {

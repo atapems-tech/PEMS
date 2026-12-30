@@ -200,6 +200,16 @@
           ]
         },
         "record": ["mrId", "mrqId"],
+        "load": { "source": "mr-quotation-for-edit", "args": { "id": "param:mrqId" } },
+        "reads": {
+          "mr-quotation-for-edit": {
+            "title": { "en": "The evaluation of a quotation for its form", "fa": "ارزیابی یک استعلام برای فرم آن" },
+            "permission": "MaterialRequisition.Edit",
+            "fields": ["technical", "commercial", "approval"],
+            "where": { "id": "param:id" },
+            "limit": 1
+          }
+        },
         "fields": [
           { "field": "technical", "required": true },
           { "field": "commercial", "required": true },

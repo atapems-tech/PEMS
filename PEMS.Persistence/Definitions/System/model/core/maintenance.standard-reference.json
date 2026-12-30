@@ -17,7 +17,7 @@
       { "slug": "code", "maxLength": 30, "required": true },
       { "slug": "organization", "title": { "en": "Organization", "fa": "سازمان" }, "maxLength": 50, "required": true },
       { "slug": "standard-number", "title": { "en": "Standard number", "fa": "شماره استاندارد" }, "maxLength": 50, "required": true },
-      { "slug": "title", "maxLength": 300, "required": true },
+      { "slug": "title", "maxLength": 300, "required": true, "twin": "title-fa" },
       { "slug": "title-fa", "maxLength": 300 },
       { "slug": "category", "maxLength": 100, "choices": "used" },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },

@@ -35,7 +35,7 @@ public class WorkOrderAuditFixTests : WorkOrderGovernanceTestBase
         var teamId = AddTeam(Mech);
         foreach (var (team, emp) in new (int?, int?)[] { (null, null), (teamId, null), (null, Executor.EmployeeId), (teamId, Executor.EmployeeId), (999999, null), (null, 999999) })
         {
-            var (done, error) = await AssignExecutorAsync(id, team, emp, DisciplineHead);                // هرگز استثنا/صفحه‌ی خطا
+            var (done, error) = await AssignExecutorAsync(id, team, emp, DisciplineHead);                // never an exception or an error page
             Assert.True(done || !string.IsNullOrWhiteSpace(error), $"no message for team={team} emp={emp}");
         }
     }

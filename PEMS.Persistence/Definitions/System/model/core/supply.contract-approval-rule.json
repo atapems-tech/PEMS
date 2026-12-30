@@ -73,7 +73,6 @@
       "contract-approval-authority": {
         "title": { "en": "Contract approval authority", "fa": "اختیار تأیید قرارداد" },
         "columns": [
-          { "key": "contractApprovalAuthorityRuleId", "header": { "en": "Id", "fa": "شناسه" }, "width": 70, "type": "number" },
           { "key": "priority" },
           { "key": "minValue", "width": 140 },
           { "key": "maxValue", "width": 140 },

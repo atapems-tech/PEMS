@@ -731,6 +731,7 @@
               "type": "array",
               "description": "Heat-map bands { from, to, tone } (tone success, info, warning, danger, primary, secondary, light or dark); the first match wins"
             },
+            "bandsUrl": { "type": "string", "description": "A source /d/{key} whose rows { from, to, tone } are the bands, for limits that stand in a settings record" },
             "bandBy": { "type": "string", "default": "value", "description": "value (the cell) or product (row key times column key, a likelihood by impact score)" },
             "cellUrl": { "type": "string", "description": "A link per heat-map cell with {row} and {column}, for example the list filtered by that cell" },
             "rows": { "type": "array", "description": "Fixed rows { key, label } (for example a 5 to 1 scale); without them the rows come from the data" },
@@ -760,7 +761,8 @@
                   "rowLabelField": "${rowLabelField}",
                   "columnLabelField": "${columnLabelField}",
                   "idField": "${idField}",
-                  "sort": "${sort}"
+                  "sort": "${sort}",
+                  "bands": "${bandsUrl}"
                 }
               }
             }

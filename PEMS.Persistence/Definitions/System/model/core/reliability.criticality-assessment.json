@@ -458,6 +458,7 @@
         },
         "columns": 1,
         "record": "id",
+        "load": { "source": "criticality-assessment-row", "args": { "id": "param:id" } },
         "fields": [
           { "field": "safety-score", "label": { "en": "Safety (1 negligible to 5 severe)", "fa": "ایمنی (۱ ناچیز تا ۵ شدید)" } },
           { "field": "production-score", "label": { "en": "Production / availability", "fa": "تولید / دسترس‌پذیری" } },

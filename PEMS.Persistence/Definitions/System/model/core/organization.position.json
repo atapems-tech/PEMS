@@ -487,6 +487,16 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "record": ["positionId", "returnTeamId"],
+        "load": { "source": "team-position-for-edit", "args": { "id": "param:positionId" } },
+        "reads": {
+          "team-position-for-edit": {
+            "title": { "en": "The values of a position for its edit form", "fa": "مقدارهای یک سمت برای فرم ویرایش" },
+            "permission": "Team.Edit",
+            "fields": ["title", "sortOrder", "description"],
+            "where": { "id": "param:id" },
+            "limit": 1
+          }
+        },
         "fields": ["title", { "field": "sort-order", "required": true }, { "field": "description", "span": 2 }]
       }
     },

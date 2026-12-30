@@ -10,11 +10,7 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Authorization;
 
 /// <summary>
-/// طبق «PEMS Authorization Architecture Completion» فاز ۳/۴: پوشش تازه برای دقیقاً همان مسیرهایی
-/// که ممیزی قبلی نشان داد هیچ تستی نداشتند (RolesController.Create → هیچ Grant خودکاری، و
-/// PermissionService.SetAsync → اثر فوری روی RolePermissionGrant بدون Restart، شامل مسیر لغو که
-/// تازه اضافه شده). AccessControlParityTests/AccessControlScopeAndSoDTests موجود دست‌نخورده
-/// می‌مانند - این فایل مکملشان است، نه جایگزین.
+/// A new role gets no grant by itself, and PermissionService.SetAsync gives or takes a grant at once, without a restart.
 /// </summary>
 public class AuthorizationArchitectureCompletionTests
 {
@@ -41,7 +37,7 @@ public class AuthorizationArchitectureCompletionTests
     {
         var (ctx, access, _) = await SeedAsync(nameof(Creating_a_role_grants_nothing_and_it_stays_denied_until_explicitly_configured));
 
-        // دقیقاً همان کاری که RolesController.Create انجام می‌دهد: فقط INSERT روی AspNetRoles
+        // what the creation of a role does: only an INSERT into AspNetRoles
         var role = new ApplicationRole("maintenance planning") { NormalizedName = "MAINTENANCE PLANNING" };
         ctx.Roles.Add(role);
         await ctx.SaveChangesAsync();
@@ -81,10 +77,10 @@ public class AuthorizationArchitectureCompletionTests
 
         Assert.False((await access.AuthorizeForRolesAsync(new[] { "QualityInspector" }, "Inspection", "View")).Allowed);
 
-        // دقیقاً همان مسیری که Admin/PermissionMatrix هنگام ذخیره صدا می‌زند
+        // what the permission matrix calls when it is saved
         await permissionService.SetAsync("QualityInspector", Inspection, new HashSet<string> { "Inspection.View", "Inspection.Create" });
 
-        // بدون هیچ فراخوان دیگری (بدون شبیه‌سازی Restart/AccessControlSeeder دوباره) - باید همین الان منعکس شود
+        // nothing else is called, no restart and no seeder: the change must show now
         var decision = await access.AuthorizeForRolesAsync(new[] { "QualityInspector" }, "Inspection", "View");
         Assert.True(decision.Allowed, decision.Detail);
         Assert.True((await access.AuthorizeForRolesAsync(new[] { "QualityInspector" }, "Inspection", "Create")).Allowed);
@@ -103,8 +99,7 @@ public class AuthorizationArchitectureCompletionTests
         await permissionService.SetAsync("QualityInspector2", Inspection, new HashSet<string> { "Inspection.View", "Inspection.Create" });
         Assert.True((await access.AuthorizeForRolesAsync(new[] { "QualityInspector2" }, "Inspection", "Create")).Allowed);
 
-        // مدیر Checkbox «Create» را برمی‌دارد - این دقیقاً نقطه‌ای است که پیش از این تغییر، Grant
-        // قدیمی برای همیشه فعال می‌ماند (فقط GrantIfTrueAsync، بدون مسیر لغو)
+        // the box "Create" is cleared: the old grant must go
         await permissionService.SetAsync("QualityInspector2", Inspection, new HashSet<string> { "Inspection.View" });
 
         var decision = await access.AuthorizeForRolesAsync(new[] { "QualityInspector2" }, "Inspection", "Create");

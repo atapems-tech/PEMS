@@ -73,7 +73,11 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/services/travel-cost-line/new?claim={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  {
+                    "href": "/services/travel-cost-line/new?claim={{params.id}}",
+                    "permission": "services.travel-cost-line.write",
+                    "text": { "fa": "افزودن ردیف", "en": "Add a row" }
+                  },
                   { "href": "/services/travel-cost-claim", "text": { "fa": "بازگشت به فهرست", "en": "Back to the claims" } }
                 ]
               }
@@ -101,8 +105,13 @@
                 { "key": "amount", "type": "number" }
               ],
               "buttons": [
-                { "key": "edit", "url": "/services/travel-cost-line/{id}/edit" },
-                { "key": "delete", "url": "/a/services.travel-cost-line.delete", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" } }
+                { "key": "edit", "url": "/services/travel-cost-line/{id}/edit", "permission": "services.travel-cost-line.write" },
+                {
+                  "key": "delete",
+                  "url": "/a/services.travel-cost-line.delete",
+                  "permission": "services.travel-cost-line.delete",
+                  "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }
+                }
               ],
               "buttonsWidth": 180
             },

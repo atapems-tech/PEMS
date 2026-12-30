@@ -15,6 +15,8 @@ public sealed record OrgChartTexts
     public TranslatableText Vacant { get; init; } = DefaultTexts.Text("ui.orgChart.vacant");
     public TranslatableText ViewDetails { get; init; } = DefaultTexts.Text("ui.orgChart.viewDetails");
     public TranslatableText FilterEmpty { get; init; } = DefaultTexts.Text("ui.orgChart.filterEmpty");
+    /// <summary>Tells that only the first {0} of {1} rows are drawn.</summary>
+    public TranslatableText Limited { get; init; } = DefaultTexts.Text("ui.view.limited");
     public TranslatableText FilterAll { get; init; } = DefaultTexts.Text("ui.orgChart.filterAll");
     public TranslatableText Back { get; init; } = DefaultTexts.Text("ui.orgChart.back");
     public TranslatableText FilterSearch { get; init; } = DefaultTexts.Text("ui.orgChart.filterSearch");
@@ -69,7 +71,7 @@ public sealed record OrgChartOptions : FrameOptions
 }
 
 /// <summary>
-/// A chart from the rows of a local data source (<c>/d/{key}</c>, at most 500 rows). <see cref="Id"/> and <see cref="Parent"/> name the row fields
+/// A chart from the rows of a local data source (<c>/d/{key}</c>, at most 5000 rows). <see cref="Id"/> and <see cref="Parent"/> name the row fields
 /// that make the
 /// tree (a row whose parent is empty or unknown stands under the root); a node shows <see cref="Title"/>, <see cref="Subtitle"/> (when that field is
 /// named and empty,

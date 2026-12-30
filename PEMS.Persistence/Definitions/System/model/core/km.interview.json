@@ -103,8 +103,8 @@
             {
               "id": "actions",
               "blocks": [
-                { "href": "/f/km-interview/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                { "href": "/f/km-interview-answer", "text": { "fa": "افزودن پاسخ", "en": "Add an answer" } },
+                { "href": "/f/km-interview/{{params.id}}", "permission": "Knowledge.Edit", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "href": "/f/km-interview-answer?interview={{params.id|url}}", "permission": "Knowledge.Edit", "text": { "fa": "افزودن پاسخ", "en": "Add an answer" } },
                 { "href": "/p/km-interviews", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },

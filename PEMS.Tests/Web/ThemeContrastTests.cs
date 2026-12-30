@@ -6,13 +6,12 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Web;
 
 /// <summary>
-/// Persian Turquoise v3 - ممیزی رنگ/چیدمان. دو دسته‌ی تست:
-///  ۱) «Cascade واقعی»: توکن‌های مؤثر هر تم با شبیه‌سازی ترتیب بارگذاری فایل‌ها در _Layout و مشخصیت انتخابگر محاسبه می‌شود
-///     (نه فقط خواندن بلوک site.css). علت اصلی ظاهر خراب قبلی دقیقاً همین بود: admin.css بعد از site.css یک :root روشن داشت و
-///     برای turquoise بلوک اختصاصی نداشت، پس سطح/متن/پس‌زمینه‌ی روشن زیر شیشه‌ی تیره می‌نشست و هیچ تستی آن را نمی‌دید.
-///  ۲) کنتراست WCAG جفت‌رنگ‌های واقعی تم (متن، پیوند، وضعیت، دکمه‌ی اصلی، مرز کنترل، فوکوس) روی همین توکن‌های مؤثر.
-///  ۳) قراردادهای ساختاری که هر کدام یک باگ چیدمان واقعی را می‌بستند (backdrop-filter روی عنصر دارای Dropdown، position سایدبار
-///     موبایل، انتخابگر RTL، data-bs-theme).
+/// Persian Turquoise v3, colours and layout:
+///  1) the tokens that really count in each theme, by the load order of the files in _Layout and the strength of the selectors, not only the block of
+///     site.css (a light :root in admin.css, loaded later, once broke turquoise and no test saw it);
+///  2) the WCAG contrast of the real colour pairs (text, link, state, main button, border, focus) on these tokens;
+///  3) agreements of the structure that each close a real layout fault (backdrop-filter over a dropdown, the mobile sidebar, the RTL selector,
+///     data-bs-theme).
 /// </summary>
 public class ThemeContrastTests
 {
@@ -27,7 +26,7 @@ public class ThemeContrastTests
     private static readonly Regex Decl = new(@"(?<n>--[\w-]+)\s*:\s*(?<v>[^;]+?)\s*(;|$)", RegexOptions.Compiled);
 
     /// <summary>
-    /// مشخصیت انتخابگرهایی که فقط :root / html / [data-theme] هستند؛ null یعنی این انتخابگر به توکن تم مربوط نیست.
+    /// The strength of a selector made only of :root, html or [data-theme]; null when it has nothing to do with the tokens of a theme.
     /// :root=(0,1,0)  [data-theme]=(0,1,0)  html[data-theme]=(0,1,1)  :root[data-theme]=(0,2,0)
     /// </summary>
     private static (int a, int b, int c)? TokenSelectorSpecificity(string selector, string theme)
@@ -37,15 +36,15 @@ public class ThemeContrastTests
         if (!m.Success || (!m.Groups["root"].Success && !m.Groups["t"].Success)) return null;
 
         var hasTheme = m.Groups["t"].Success;
-        if (hasTheme && m.Groups["t"].Value != theme) return null;   // رول تم دیگر
+        if (hasTheme && m.Groups["t"].Value != theme) return null;   // a rule of another theme
 
         var cls = hasTheme ? 1 : 0;                                   // [attr]
-        var pseudoClass = m.Groups["root"].Value == ":root" ? 1 : 0;  // :root شبه‌کلاس است
+        var pseudoClass = m.Groups["root"].Value == ":root" ? 1 : 0;  // :root is a pseudo-class
         var element = m.Groups["root"].Value == "html" ? 1 : 0;
         return (0, cls + pseudoClass, element);
     }
 
-    /// <summary>توکن‌های مؤثر یک تم پس از Cascade همه‌ی فایل‌ها (و حل var()).</summary>
+    /// <summary>The tokens of a theme after the cascade of all files, with var() resolved.</summary>
     private static Dictionary<string, string> EffectiveTokens(string theme)
     {
         var winners = new Dictionary<string, ((int a, int b, int c) spec, int order, string value)>();
@@ -130,7 +129,7 @@ public class ThemeContrastTests
 
         if (isDark)
         {
-            // قبلاً turquoise اینجا شکست می‌خورد: bg=#f3f5f8 / surface=#fff / text=#1b2733 از :root ی admin.css
+            // turquoise failed here once: bg=#f3f5f8, surface=#fff, text=#1b2733 from the :root of admin.css
             Assert.True(bg < 0.02, $"{theme}: --pems-bg must be dark, got {T(tokens, "--pems-bg")}");
             Assert.True(surface < 0.03, $"{theme}: --pems-surface must be dark, got {T(tokens, "--pems-surface")}");
             Assert.True(topbar < 0.03, $"{theme}: --pems-topbar-bg must be dark, got {T(tokens, "--pems-topbar-bg")}");
@@ -210,7 +209,7 @@ public class ThemeContrastTests
         var l = new[] { "--pems-elev-0", "--pems-elev-1", "--pems-elev-2", "--pems-elev-3" }.Select(n => Luminance(Rgb(T(t, n)))).ToArray();
 
         for (var i = 1; i < l.Length; i++) Assert.True(l[i] > l[i - 1], "elevation " + i + " must be lighter than " + (i - 1));
-        // فاصله‌ی روشنایی لایه‌ی شناور از صفحه ≥1.3:1 (اندازه‌گیری‌شده 1.36)؛ جدایی نهایی را حاشیه‌ی فیروزه‌ای ۱px و سایه می‌دهند
+        // the floating layer is at least 1.3:1 lighter than the page (measured 1.36); a 1px turquoise border and the shadow do the rest
         Assert.True(Contrast(T(t, "--pems-elev-3"), T(t, "--pems-elev-0")) >= 1.3, "overlays must be visibly above the page");
     }
 
@@ -244,7 +243,7 @@ public class ThemeContrastTests
     [Fact]
     public void Turquoise_NeverAppliesBackdropFilter_ToAnElementThatCanContainADropdown()
     {
-        // backdrop-filter یک Containing Block برای فرزندان fixed می‌سازد؛ pems-ui.js همه‌ی Dropdown ها را strategy=fixed باز می‌کند
+        // backdrop-filter makes a containing block for fixed children, and pems-ui.js opens every dropdown with strategy=fixed
         var offenders = Rules()
             .Where(r => r.Selector.Contains("[data-theme=\"turquoise\"]") && Regex.IsMatch(r.Selector, @"\.(content-card|kpi-card|vs-panel|pems-topbar|pems-sidebar)$"))
             .Where(r => r.Body.Contains("backdrop-filter"))
@@ -264,7 +263,7 @@ public class ThemeContrastTests
     [Fact]
     public void Turquoise_SidebarKeepsItsFixedPositionFromTheResponsiveRules()
     {
-        // [data-theme] .pems-sidebar { position: relative } (مشخصیت بالاتر) قاعده‌ی fixed موبایل را خنثی می‌کرد
+        // [data-theme] .pems-sidebar { position: relative } is stronger and undid the fixed rule of the mobile sidebar
         var offenders = Rules()
             .Where(r => Regex.IsMatch(r.Selector, @"\[data-theme=""turquoise""\]\s+\.pems-sidebar$") && Regex.IsMatch(r.Body, @"(^|;|\s)position\s*:"))
             .ToList();
@@ -275,7 +274,7 @@ public class ThemeContrastTests
     [Fact]
     public void NoStylesheet_UsesADescendantThemeSelectorAfterAnHtmlRtlSelector()
     {
-        // data-theme روی خودِ <html> است؛ «html[dir="rtl"] [data-theme=...]» هرگز منطبق نمی‌شود (باگ لبه‌ی منوی فعال در فارسی)
+        // data-theme is on <html> itself, so html[dir="rtl"] [data-theme=...] never matches
         var offenders = StyleSheets.Rules(StyleSheets.Main + StyleSheets.SignIn).Where(r => Regex.IsMatch(r.Selector, @"\[dir=""rtl""\]\s+\[data-theme"));
 
         Assert.Empty(offenders);
@@ -315,7 +314,7 @@ public class ThemeContrastTests
     [Fact]
     public void Layouts_EnableBootstrapDarkColorMode_ForTheTwoDarkBasedThemes_AndNeverForLight()
     {
-        // data-bs-theme="dark" فقط برای تم‌های تیره (turquoise و dark)؛ Light بدون ویژگی می‌ماند (null = حذف ویژگی در Razor)
+        // data-bs-theme="dark" only for the dark themes (turquoise and dark); Light has no attribute (null removes it in Razor)
         const string attr = "data-bs-theme=\"@(currentTheme is \"turquoise\" or \"dark\" ? \"dark\" : null)\"";
         Assert.Contains(attr, Web("Views", "Shared", "_Layout.cshtml"));
         Assert.Contains(attr, Web("Views", "Shared", "_AuthLayout.cshtml"));
@@ -353,7 +352,7 @@ public class ThemeContrastTests
         Assert.True(gr > gb && gg > gb, "gold is warm (red/green over blue)");
     }
 
-    // ------------------------------------------------------------------ Light + Dark (ممیزی رنگ)
+    // ------------------------------------------------------------------ Light and dark (colours)
 
     private static readonly string[] LightSurfaces = { "--pems-bg", "--pems-surface", "--pems-table-header-bg", "--pems-input-bg" };
     private static readonly string[] DarkSurfaces = { "--pems-bg", "--pems-surface", "--pems-table-header-bg", "--pems-input-bg" };
@@ -420,8 +419,7 @@ public class ThemeContrastTests
     [Fact]
     public void ThemeButtonRules_DoNotOutrankTheQuietTableRowActionRule()
     {
-        // «.pems-content td .btn-primary» دکمه‌ی ردیف جدول را آرام می‌کند؛ قاعده‌ی تم با «.pems-content .btn-primary»
-        // مشخصیت بالاتر می‌گرفت و اقدام‌های ردیف را توپر (طلایی/کهربایی) می‌کرد
+        // ".pems-content td .btn-primary" calms the button of a row; the theme's ".pems-content .btn-primary" was stronger and filled it
         Assert.Contains(".pems-content td .btn-primary", Css());
         Assert.DoesNotContain(Rules(), r => r.Selector.Contains("data-theme") && r.Selector.EndsWith(".pems-content .btn-primary", StringComparison.Ordinal));
     }

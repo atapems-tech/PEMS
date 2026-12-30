@@ -195,7 +195,7 @@
     private RenderFragment LegacyFieldItems => @<text>
     @foreach (var f in Definition.Fields)
     {
-        @if (Definition.Columns > 1 || !string.IsNullOrEmpty(f.Visible) || f.Span is > 1)
+        @if (Definition.Columns > 1 || !string.IsNullOrEmpty(f.Visible) || !string.IsNullOrEmpty(f.RequiredWhen) || f.Span is > 1)
         {
             <div class="@(f.Span is > 1 ? "pems-form__cell pems-form__cell--span" : "pems-form__cell")" data-field="@f.Name"
                 hidden="@State.Hidden.Contains(f.Name)">

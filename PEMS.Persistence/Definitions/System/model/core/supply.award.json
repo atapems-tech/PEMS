@@ -39,14 +39,18 @@
           { "key": "isActive", "width": 90 }
         ],
         "width": 200,
-        "buttons": [{ "key": "edit", "url": "/f/supply-award/{id}" }, { "key": "toggle", "url": "/a/supply-award-toggle" }],
+        "buttons": [
+          { "key": "edit", "url": "/f/supply-award/{id}" },
+          { "key": "file", "url": "/a/supply.award.file?id={id}", "showWhen": "!isEmpty(row.signedLetter)" },
+          { "key": "toggle", "url": "/a/supply-award-toggle" }
+        ],
         "buttonsWidth": 240,
         "args": { "newUrl": "/f/supply-award", "newLabel": { "fa": "جدید", "en": "New" } },
         "rows": {
           "key": "supply-award-grid",
           "title": { "fa": "فهرست تصمیم انتخاب برنده", "en": "Award decision list" },
           "description": null,
-          "fields": ["code", "routeId", "minutesId", "committeeDate", "decisionId", "winnerVendorId", "awardAmount", "letterDate", "status", "isActive"],
+          "fields": ["code", "routeId", "minutesId", "committeeDate", "decisionId", "winnerVendorId", "awardAmount", "letterDate", "signedLetter", "status", "isActive"],
           "search": ["code"],
           "sort": ["-code"],
           "lookups": {

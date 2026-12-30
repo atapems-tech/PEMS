@@ -45,6 +45,7 @@ internal static class PageBindingCheck
         foreach (var need in new[] { "rowField", "columnField", "valueField" })
             if (Word(mx[need]) is null)
                 errors.Required(at + "/" + need, need + " names a row property.");
+        if (mx["bands"] is { } bands) Source(bands, at + "/bands", errors);
     }
 
     private static void Steps(JsonNode? node, string at, List<DefinitionFieldError> errors)

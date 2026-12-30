@@ -20,7 +20,7 @@ public partial class PemsRecordView
         if (!string.IsNullOrWhiteSpace(f.HrefTemplate) && !string.IsNullOrWhiteSpace(raw))
         {
             var href = Merge(f.HrefTemplate);
-            if (!string.IsNullOrWhiteSpace(href) && !href.EndsWith("=", StringComparison.Ordinal))
+            if (LocalAddress.Is(href) && !href.EndsWith('='))
             {
                 b.OpenElement(0, "a");
                 b.AddAttribute(1, "href", href);
@@ -76,6 +76,9 @@ public partial class PemsRecordView
                 break;
             case "datetime" when DateTime.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt):
                 b.AddContent(10, Locale.Format(dt, ValueKind.DateTime));
+                break;
+            case "file":   // the value is the key of its storage, no text for a reader
+                b.AddContent(23, Locale.Text(DefaultTexts.RowActionLabel("file")!));
                 break;
             case "html" when Services.GetService(typeof(IStoredMarkup)) is IStoredMarkup markup:   // without a cleaner it is text like any other
                 var clean = markup.Clean(raw);

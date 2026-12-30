@@ -29,7 +29,7 @@
     },
     "fields": [
       { "slug": "responsibility-key", "title": { "fa": "کلید", "en": "Key" }, "maxLength": 100, "required": true, "unique": true },
-      { "slug": "display-name", "title": { "fa": "نام", "en": "Name" }, "maxLength": 200, "required": true },
+      { "slug": "display-name", "title": { "fa": "نام", "en": "Name" }, "maxLength": 200, "required": true, "twin": "display-name-fa" },
       { "slug": "display-name-fa", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 200 },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 500 },
       {
@@ -131,10 +131,7 @@
         ],
         "width": 110,
         "buttons": [
-          {
-            "key": "edit",
-            "url": "/f/pc-admin-save-responsibility?id={id}&kind={raw.kind}&requiredAction={raw.requiredAction}&roleName={raw.role}&scopeType={raw.scopeType}&scopeValue={raw.scopeValue}&selectionStrategy={raw.strategy}&isActive={raw.isActive}&positionIds={raw.positions}"
-          },
+          { "key": "edit", "url": "/f/pc-admin-save-responsibility?id={id}" },
           {
             "key": "cr",
             "label": { "en": "Add commodity responsible", "fa": "افزودن مسئول گروه" },
@@ -204,8 +201,36 @@
           ]
         },
         "columns": 1,
+        "load": { "source": "pc-admin-responsibility-for-edit", "args": { "id": "param:id" } },
+        "reads": {
+          "pc-admin-responsibility-choices": {
+            "title": { "en": "Responsibilities", "fa": "مسئولیت‌ها" },
+            "permission": "PartCatalogue.Admin",
+            "kind": "provider",
+            "provider": "record-options",
+            "model": "part-catalogue.responsibility",
+            "label": "{responsibility-key} - {display-name}",
+            "order": "responsibility-key",
+            "activeOnly": false
+          },
+          "pc-admin-responsibility-for-edit": {
+            "title": { "en": "The values of a responsibility for its edit form", "fa": "مقدارهای یک مسئولیت برای فرم ویرایش" },
+            "permission": "PartCatalogue.Admin",
+            "fields": ["id", "kind", "requiredAction", "roleName", "scopeType", "scopeValue", "managerLevel", "selectionStrategy", "isActive", "positions"],
+            "where": { "id": "param:id" },
+            "limit": 1,
+            "as": { "positionIds": "positions" }
+          }
+        },
         "fields": [
-          { "name": "id", "kind": "select", "label": { "en": "Responsibility", "fa": "مسئولیت" }, "required": true, "optionsFrom": "pc-admin-responsibility-choices" },
+          {
+            "name": "id",
+            "kind": "select",
+            "label": { "en": "Responsibility", "fa": "مسئولیت" },
+            "required": true,
+            "optionsFrom": "pc-admin-responsibility-choices",
+            "reload": true
+          },
           { "field": "kind", "maxLength": 50 },
           { "field": "required-action", "maxLength": 50 },
           { "field": "role-name", "label": { "en": "Role (optional)", "fa": "نقش (اختیاری)" } },
@@ -221,19 +246,7 @@
             "optionsFrom": "pc-admin-position-choices",
             "ordered": true
           }
-        ],
-        "reads": {
-          "pc-admin-responsibility-choices": {
-            "title": { "en": "Responsibilities", "fa": "مسئولیت‌ها" },
-            "permission": "PartCatalogue.Admin",
-            "kind": "provider",
-            "provider": "record-options",
-            "model": "part-catalogue.responsibility",
-            "label": "{responsibility-key} - {display-name}",
-            "order": "responsibility-key",
-            "activeOnly": false
-          }
-        }
+        ]
       }
     }
   }

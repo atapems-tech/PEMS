@@ -330,12 +330,18 @@ public sealed class FileActionsTests
     public void An_exported_date_is_written_as_the_grid_shows_it_never_as_raw_iso(string value, string culture, string expected)
         => Assert.Equal(expected, FileExportAction.CellText(JsonValue.Create(value), System.Globalization.CultureInfo.GetCultureInfo(culture)));
 
+    [Theory]
+    [InlineData(true, "fa", "بله")]
+    [InlineData(false, "fa", "خیر")]
+    [InlineData(true, "en", "Yes")]
+    public void An_exported_yes_or_no_is_a_word_in_the_language_of_the_reader(bool value, string culture, string expected)
+        => Assert.Equal(expected, FileExportAction.CellText(JsonValue.Create(value), System.Globalization.CultureInfo.GetCultureInfo(culture)));
+
     [Fact]
-    public void Numbers_and_flags_keep_their_text()
+    public void A_number_keeps_its_text_and_no_value_is_empty()
     {
         var en = System.Globalization.CultureInfo.GetCultureInfo("en");
         Assert.Equal("12", FileExportAction.CellText(JsonValue.Create(12), en));
-        Assert.Equal("true", FileExportAction.CellText(JsonValue.Create(true), en));
         Assert.Equal("", FileExportAction.CellText(null, en));
     }
 

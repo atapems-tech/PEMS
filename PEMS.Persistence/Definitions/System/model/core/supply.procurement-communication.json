@@ -76,11 +76,17 @@
           { "key": "response", "width": 260 }
         ],
         "buttons": [
-          { "key": "respond", "label": { "en": "Respond", "fa": "پاسخ" }, "url": "/f/procurement-package-respond?packageId={{params.id}}&communicationId={id}" },
+          {
+            "key": "respond",
+            "label": { "en": "Respond", "fa": "پاسخ" },
+            "url": "/f/procurement-package-respond?packageId={{params.id}}&communicationId={id}",
+            "permission": "ProcurementPackage.Edit"
+          },
           {
             "key": "status",
             "label": { "en": "Set the status", "fa": "تعیین وضعیت" },
-            "url": "/f/procurement-package-communication-status?packageId={{params.id}}&communicationId={id}"
+            "url": "/f/procurement-package-communication-status?packageId={{params.id}}&communicationId={id}",
+            "permission": "ProcurementPackage.Edit"
           }
         ],
         "buttonsWidth": 220,

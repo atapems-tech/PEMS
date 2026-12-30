@@ -8,7 +8,7 @@
     "model": { "module": "services", "slug": "settings", "titleField": "title" },
     "menu": { "in": "services", "order": 90, "key": "services-settings", "icon": "bi-sliders" },
     "fields": [
-      { "slug": "title", "maxLength": 100, "required": true },
+      { "slug": "title", "maxLength": 100, "required": true, "twin": "title-fa" },
       { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
       {
         "slug": "flight-quota-per-year",

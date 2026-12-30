@@ -103,8 +103,8 @@ One line for each key; the inputs come from the tool. `GuidelineRegistryTests` k
 | Group | Keys |
 |---|---|
 | Lists | `data-grid` a list with paging, sort, filter, export; `table` a few fixed rows; `card-list` rows as cards; `data-view` calendar, timeline or board of records; `page-filters` the filter bar of a page |
-| One record | `record-view` its fields; `workflow-history` its approvals; `workflow-action-bar` the moves the user may take; `comments-thread` its comments; `checklist-card` conditions before a step, open or done |
-| Drawings | `chart`; `matrix` a grid of two sides, also a heat map; `layered-diagram` boxes in layers with arrows; `step-diagram` the steps of a workflow; `pems-org-chart` the organization; `calendar` a month |
+| One record | `record-view` its fields; `workflow-history` its approvals; `workflow-action-bar` the moves the user may take; `comments-thread` its comments |
+| Drawings | `chart`; `matrix` a grid of two sides, also a heat map; `layered-diagram` boxes in layers with arrows; `step-diagram` the steps of a workflow; `pems-org-chart` the organization |
 | Figures and status | `kpi-tile` one figure; `badge` a status; `alert` a notice; `toast` a short message; `skeleton` the place of what is loading; `status-panel` the page of an error |
 | Forms | `form`, `form-frame` a form around other parts; `form-section`; `field` label, help, error and one control; `input` the control alone; `date`; `signature-pad`; `security-key-form` |
 | Actions | `button`, `button-frame` a button around other parts; `action-button` runs a stored action; `dropdown-menu`; `context-button` with `context-drawer` help for this page |

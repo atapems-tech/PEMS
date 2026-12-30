@@ -6,7 +6,7 @@ using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Rcm;
 
-/// <summary>گزارش پوشش بر پایه‌ی تخصیص.</summary>
+/// <summary>The coverage report, which counts assignments.</summary>
 public class RcmCatalogCoverageAndSearchTests
 {
     // ---------- coverage ----------
@@ -25,7 +25,7 @@ public class RcmCatalogCoverageAndSearchTests
         await RcmTestFactory.AddCriticalityAsync(env.Ctx, uncoveredA.EquipmentId, "A");
         await RcmTestFactory.AddCriticalityAsync(env.Ctx, uncoveredB.EquipmentId, "B");
         await env.AssignAsync(id, new[] { coveredA.EquipmentId }, RcmTestFactory.Actor(5));
-        // استراتژی قدیمی تک‌تگی بدون تخصیص، پوشش حساب نمی‌شود (گزارش بر پایه‌ی تخصیص است)
+        // an old strategy of one tag without an assignment does not count
         env.Ctx.Set<MaintenanceStrategy>().Add(new MaintenanceStrategy { EquipmentId = unrated.EquipmentId, StrategyType = "Preventive", Status = "Active", IsActive = true });
         await env.Ctx.SaveChangesAsync();
 

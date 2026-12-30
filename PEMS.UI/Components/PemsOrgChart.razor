@@ -12,11 +12,11 @@
 <div @attributes="Options.Attributes" class="@Join("pems-orgchart-page", Options.Css)" id="@Options.Id" data-pems-org-chart
      data-rows-url="@rows?.Url" data-rows="@RowsJson(rows)" data-tree="@TreeJson(tree)" data-legend="@LegendJson"
      data-empty-text="@X(t.Empty)" data-error-text="@X(t.Error)" data-vacant-text="@X(t.Vacant)"
-     data-root-text="@X(t.Root)" data-view-details-text="@X(t.ViewDetails)" data-filter-empty-text="@X(t.FilterEmpty)">
+     data-root-text="@X(t.Root)" data-view-details-text="@X(t.ViewDetails)" data-filter-empty-text="@X(t.FilterEmpty)" data-limited-text="@X(t.Limited)">
 
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            @if (!string.IsNullOrEmpty(Options.BackUrl))
+            @if (LocalAddress.Is(Options.BackUrl))
             {
                 <a class="btn btn-sm btn-outline-secondary" href="@Options.BackUrl"><i class="@BackIcon" aria-hidden="true"></i> @X(t.Back)</a>
             }
@@ -103,6 +103,7 @@
                 <div data-org="viewport" class="pems-orgchart-viewport" hidden tabindex="0" role="tree" aria-label="@X(t.ChartLabel)">
                     <div data-org="canvas" class="pems-orgchart-canvas"></div>
                 </div>
+                <div data-org="missing" class="small text-muted" role="status"></div>
             </div></div>
 
             <div class="pems-org-legend" aria-label="@X(t.LegendTitle)" hidden="@(Options.Legend is null)">

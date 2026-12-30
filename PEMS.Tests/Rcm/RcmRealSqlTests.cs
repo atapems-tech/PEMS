@@ -9,9 +9,8 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Rcm;
 
 /// <summary>
-/// اثبات روی SQL Server واقعی (دیتابیس ایزوله‌ی PEMSDB_RegressionTest، نه دیتابیس مشترک توسعه): مهاجرت داده‌ی
-/// Idempotent برچسب‌های متنی → کد پایدار و استراتژی تک‌تگی → الگو+تخصیص، ایندکس یکتای فیلترشده‌ی تخصیص،
-/// و کنترل Concurrency با RowVersion واقعی.
+/// On a real SQL Server (the isolated database PEMSDB_RegressionTest): the migration, which may run twice, turns text labels into fixed codes and
+/// strategies of one tag into a template with an assignment; the filtered unique index of the assignments; and concurrency by a real RowVersion.
 /// </summary>
 public class RcmRealSqlTests
 {
@@ -44,7 +43,7 @@ public class RcmRealSqlTests
         return e;
     }
 
-    /// <summary>ردیف را دقیقاً به شکل قبل از مهاجرت درمی‌آورد (برچسب متنی، Status پیش‌فرض ستون، FamilyId خالی).</summary>
+    /// <summary>Puts the row back as it was before the migration (a text label, the default Status, an empty FamilyId).</summary>
     private static async Task<MaintenanceStrategy> LegacyStrategyAsync(PEMSDbContext ctx, Equipment e, string type, string consequence,
         string? frequency, string? failureModeCode, string? justification, bool active = true)
     {
@@ -79,13 +78,13 @@ public class RcmRealSqlTests
         var e3 = await TagAsync(ctx, project, discipline, cls);
         var e4 = await TagAsync(ctx, project, discipline, null);
 
-        // ۱) برچسب فارسی + حالت خرابی قابل‌نگاشت به کاتالوگ + توجیه کوتاه
+        // 1) a Persian label, a failure mode that is in the catalog, a short reason
         var s1 = await LegacyStrategyAsync(ctx, e1, "پیشگیرانه", "Operational", "روزانه", mode.Code, "کوتاه");
-        // ۲) رکورد ناقض قاعده‌ی ایمنی: RTF + Safety، بدون حالت خرابی/توجیه (همان استراتژی ۹ دیتابیس)
+        // 2) breaks the safety rule: RTF with Safety, without failure mode and reason
         var s2 = await LegacyStrategyAsync(ctx, e2, "RunToFailure", "Safety", "روزانه", null, null);
-        // ۳) غیرفعال با برچسب فارسی ایمنی
+        // 3) inactive, with a Persian safety label
         var s3 = await LegacyStrategyAsync(ctx, e3, "اصلاحی", "ایمنی", null, null, null, active: false);
-        // ۴) طبقه‌بندی‌نشده + Economic
+        // 4) not classified, Economic
         var s4 = await LegacyStrategyAsync(ctx, e4, "CBM", "Economic", "Monthly", "Vibration", "OEM manual vibration limits section 4.2.");
 
         var p1 = new MaintenancePlan { EquipmentId = e1.EquipmentId, MaintenanceStrategyId = s1.MaintenanceStrategyId, PlanNumber = "MP-" + U(), Title = "Plan on s1", IsActive = true };
@@ -101,14 +100,14 @@ public class RcmRealSqlTests
 
         var a1 = after[s1.MaintenanceStrategyId];
         Assert.Equal(("Preventive", "Operational", "Daily", 1), (a1.StrategyType, a1.ConsequenceCategory, a1.Frequency, a1.DefaultIntervalDays));
-        Assert.Equal(cls.EquipmentClassId, a1.EquipmentClassId);            // کلاس الگو از کلاس تجهیز
-        Assert.Equal(mode.FailureModeId, a1.FailureModeId);                  // نگاشت به کاتالوگ ISO 14224
+        Assert.Equal(cls.EquipmentClassId, a1.EquipmentClassId);            // the class of the template comes from the class of the equipment
+        Assert.Equal(mode.FailureModeId, a1.FailureModeId);                  // linked to the ISO 14224 catalog
         Assert.Equal("Active", a1.Status);
-        Assert.NotNull(a1.ReviewDate);                                       // توجیه ضعیف → صف بازنگری فوری
+        Assert.NotNull(a1.ReviewDate);                                       // a weak reason goes to the review list at once
         Assert.NotEqual(Guid.Empty, a1.FamilyId);
 
         var a2 = after[s2.MaintenanceStrategyId];
-        Assert.Equal(("RunToFailure", "Safety", "Draft"), (a2.StrategyType, a2.ConsequenceCategory, a2.Status)); // ناقض قاعده → نیازمند بازبینی
+        Assert.Equal(("RunToFailure", "Safety", "Draft"), (a2.StrategyType, a2.ConsequenceCategory, a2.Status)); // breaks the rule: needs a review
         Assert.Null(a2.FailureModeId);
 
         var a3 = after[s3.MaintenanceStrategyId];
@@ -118,14 +117,14 @@ public class RcmRealSqlTests
         Assert.Equal(("CBM", "NonOperational", "Monthly", "Active"), (a4.StrategyType, a4.ConsequenceCategory, a4.Frequency, a4.Status));
         Assert.Null(a4.EquipmentClassId);
 
-        // شناسه‌ها حفظ شدند و هر استراتژی تک‌تگی دقیقاً یک Assignment گرفت
+        // the ids stay, and each strategy of one tag got exactly one assignment
         var ids = new[] { s1.MaintenanceStrategyId, s2.MaintenanceStrategyId, s3.MaintenanceStrategyId, s4.MaintenanceStrategyId };
         var assignments = await ctx.Set<MaintenanceStrategyAssignment>().AsNoTracking().Where(a => ids.Contains(a.MaintenanceStrategyId)).ToListAsync();
         Assert.Equal(4, assignments.Count);
         Assert.False(assignments.Single(a => a.MaintenanceStrategyId == s3.MaintenanceStrategyId).IsActive);
         Assert.Equal(e1.EquipmentId, assignments.Single(a => a.MaintenanceStrategyId == s1.MaintenanceStrategyId).EquipmentId);
 
-        // Plan مرجع به Assignment وصل شد؛ Plan با تجهیز ناهماهنگ (ریسک مسئله ۱۵) دست‌نخورده و بی‌اتصال ماند
+        // the plan got its assignment; a plan with other equipment (risk of issue 15) stays as it was, without one
         var planAfter = await ctx.Set<MaintenancePlan>().AsNoTracking().ToDictionaryAsync(p => p.MaintenancePlanId);
         Assert.Equal(assignments.Single(a => a.MaintenanceStrategyId == s1.MaintenanceStrategyId).MaintenanceStrategyAssignmentId,
             planAfter[p1.MaintenancePlanId].MaintenanceStrategyAssignmentId);
@@ -134,7 +133,7 @@ public class RcmRealSqlTests
 
         Assert.Equal(4, await ctx.Set<MaintenanceStrategyHistory>().CountAsync(h => ids.Contains(h.MaintenanceStrategyId) && h.Action == "Created"));
 
-        // Idempotent: اجرای دوباره هیچ ردیف/تخصیص/تاریخچه‌ی اضافه نمی‌سازد و مقادیر را تغییر نمی‌دهد
+        // a second run adds no row, assignment or history and changes no value
         await RunMigrationAsync(ctx);
         Assert.Equal(4, await ctx.Set<MaintenanceStrategyAssignment>().CountAsync(a => ids.Contains(a.MaintenanceStrategyId)));
         Assert.Equal(4, await ctx.Set<MaintenanceStrategyHistory>().CountAsync(h => ids.Contains(h.MaintenanceStrategyId) && h.Action == "Created"));
@@ -175,7 +174,7 @@ public class RcmRealSqlTests
         await ctx.SaveChangesAsync();
 
         ctx.Set<MaintenanceStrategyAssignment>().Add(new MaintenanceStrategyAssignment { MaintenanceStrategyId = s.MaintenanceStrategyId, EquipmentId = tag.EquipmentId, IsActive = false, Status = "Retired" });
-        await ctx.SaveChangesAsync(); // رکورد بسته مجاز است
+        await ctx.SaveChangesAsync(); // a closed record is allowed
 
         ctx.Set<MaintenanceStrategyAssignment>().Add(new MaintenanceStrategyAssignment { MaintenanceStrategyId = s.MaintenanceStrategyId, EquipmentId = tag.EquipmentId });
         await Assert.ThrowsAsync<DbUpdateException>(() => ctx.SaveChangesAsync());

@@ -265,6 +265,16 @@
         },
         "columns": 1,
         "record": "mocId",
+        "load": { "source": "moc-documents-note", "args": { "id": "param:mocId" } },
+        "reads": {
+          "moc-documents-note": {
+            "title": { "en": "The note on the updated documents of an MOC for its form", "fa": "یادداشت به‌روزرسانی مدارک یک MOC برای فرم آن" },
+            "fields": ["updated-documents-note"],
+            "where": { "id": "param:id" },
+            "limit": 1,
+            "as": { "note": "updated-documents-note" }
+          }
+        },
         "fields": [{ "name": "note", "label": { "en": "Note", "fa": "یادداشت" }, "maxLength": 1000 }]
       },
       "moc-mark-training-completed": {

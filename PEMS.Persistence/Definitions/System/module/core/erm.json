@@ -1356,15 +1356,6 @@
         }
       }
     },
-    "sources": {
-      "erm-user-options": {
-        "title": { "fa": "کاربران", "en": "Users" },
-        "description": { "fa": "کاربران فعال برای فیلدهای شخص در فرم‌های ریسک.", "en": "Active users for the person fields of the risk forms." },
-        "kind": "provider",
-        "provider": "user-options",
-        "activeOnly": true
-      }
-    },
     "screens": {
       "erm.dashboard": {
         "title": { "fa": "داشبورد ریسک سازمانی", "en": "Enterprise risk dashboard" },
@@ -1383,7 +1374,7 @@
                 "valueField": "count",
                 "variant": "heatmap",
                 "bandBy": "product",
-                "bands": [{ "from": 10, "tone": "danger" }, { "from": 6, "to": 9, "tone": "warning" }, { "to": 5, "tone": "success" }],
+                "bandsUrl": "/d/erm-risk-bands",
                 "rows": [{ "key": "5", "label": "5" }, { "key": "4", "label": "4" }, { "key": "3", "label": "3" }, { "key": "2", "label": "2" }, { "key": "1", "label": "1" }],
                 "columns": [{ "key": "1", "label": "1" }, { "key": "2", "label": "2" }, { "key": "3", "label": "3" }, { "key": "4", "label": "4" }, { "key": "5", "label": "5" }],
                 "cellUrl": "/p/erm-entry?entryType={type}&severity={row}&probability={column}"

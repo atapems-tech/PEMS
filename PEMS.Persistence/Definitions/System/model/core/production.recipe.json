@@ -178,12 +178,25 @@
         },
         "reads": {
           "production-recipe-head": {
-            "use": "row",
             "title": { "en": "Production recipe head", "fa": "سرآیند فرمول تولید" },
             "description": { "en": "Header record for one production recipe", "fa": "رکورد سرآیند یک فرمول تولید" },
+            "source": "production-recipe-row",
+            "args": { "id": "param:id" },
+            "stages": [
+              { "compute": { "made": "'Insert'" } },
+              {
+                "join": { "source": "production-recipe-history", "args": { "id": "param:id" }, "match": { "made": "action" }, "columns": { "createdDate": "timestamp" } }
+              }
+            ]
+          },
+          "production-recipe-row": {
+            "use": "row",
+            "title": { "en": "Production recipe row", "fa": "ردیف فرمول تولید" },
+            "description": { "en": "The stored fields of one production recipe", "fa": "فیلدهای ذخیره‌شده‌ی یک فرمول تولید" },
             "lookups": { "catalogProduct": "production-product.{code} - {name}" },
-            "more": { "fields": ["productionProductId", "notes"], "computed": [{ "name": "createdDate", "expression": "today()" }] }
-          }
+            "more": { "fields": ["productionProductId", "notes"] }
+          },
+          "production-recipe-history": { "title": { "en": "Changes of a production recipe", "fa": "تغییرهای یک فرمول تولید" }, "provider": "record-audit", "also": ["ProductionRecipe"], "limit": 500 }
         }
       }
     }

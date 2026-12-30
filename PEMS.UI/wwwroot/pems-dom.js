@@ -3,6 +3,9 @@
 (function () {
     'use strict';
 
+    var LARGEST_PAGE = 500;   // GridRequest.MaxPageSize
+    var MOST_ROWS = 5000;     // who draws all rows at once reads no more and says so
+
     // ---- templates (pems-template.js) and texts
 
     /** A fresh copy of a registered script template with its slots filled. */
@@ -55,9 +58,9 @@
         return found === undefined ? '' : row[found];
     }
 
-    /** True for an address of this site ("//host" and "/\host" lead away from it). */
+    /** True for an address of this site: the rule of LocalAddress.cs. */
     function isLocal(href) {
-        return typeof href === 'string' && href.charAt(0) === '/' && href.charAt(1) !== '/' && href.charAt(1) !== '\\';
+        return typeof href === 'string' && /^\/(?!\/)[^\\\u0000-\u001f\u007f-\u009f]*$/.test(href);
     }
 
     function withQuery(url, query) { return url + (url.indexOf('?') < 0 ? '?' : '&') + query; }
@@ -74,6 +77,22 @@
     function getJson(url, options) {
         return fetch(url, Object.assign({ headers: { 'Accept': 'application/json' }, credentials: 'same-origin' }, options))
             .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
+    }
+
+    /** One page of a list: { items, total }. */
+    function getPage(url, query) { return getJson(withQuery(url, new URLSearchParams(query).toString())); }
+
+    /** The rows of all pages of a list, up to MOST_ROWS: { items, total }. It stops when isCurrent, if given, says no. */
+    function getAll(url, query, isCurrent) {
+        var rows = [];
+        function next(page) {
+            return getPage(url, Object.assign({ page: String(page), pageSize: String(LARGEST_PAGE) }, query)).then(function (data) {
+                var items = data.items || [], more = items.length && (!isCurrent || isCurrent());
+                rows = rows.concat(items);
+                return more && rows.length < Math.min(data.total, MOST_ROWS) ? next(page + 1) : { items: rows, total: data.total };
+            });
+        }
+        return next(1);
     }
 
     /** The rows of a data source ({ items: [...] }); none when the answer has no list. */
@@ -146,7 +165,7 @@
 
     window.PemsDom = {
         tpl: tpl, slot: slot, text: text, fmt: fmt, normalize: normalize, linkLabel: linkLabel, markBadge: markBadge, isFa: isFa, isRtl: isRtl,
-        valueOf: valueOf, isLocal: isLocal, withQuery: withQuery, token: token, getJson: getJson, getItems: getItems,
-        postJson: postJson, control: control, controls: controls, ready: ready, mount: mount
+        valueOf: valueOf, isLocal: isLocal, withQuery: withQuery, token: token, getJson: getJson, getItems: getItems, getPage: getPage,
+        getAll: getAll, postJson: postJson, control: control, controls: controls, ready: ready, mount: mount
     };
 })();

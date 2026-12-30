@@ -110,7 +110,9 @@
           {
             "key": "post",
             "label": { "en": "Post to inventory", "fa": "ارسال به موجودی" },
-            "url": "/f/production-run-post-output?productionOutputId={id}&productionRunId={{params.id}}"
+            "url": "/f/production-run-post-output?productionOutputId={id}&productionRunId={{params.id}}",
+            "showWhen": "row.postedToInventory == false and row.batchStatus == 'released'",
+            "permission": "Production.Create"
           },
           { "key": "batch", "label": { "en": "Batch", "fa": "بچ" }, "url": "/p/production-batch-details?id={raw.productionBatchId}" }
         ],
@@ -120,7 +122,10 @@
           "title": { "en": "Production: Run outputs", "fa": "تولید: خروجی‌های اجرا" },
           "parameters": { "as": { "productionBatchId": "batch", "outputClassification": "classification", "productionOutputId": "id" } },
           "more": {
-            "parameters": { "fields": ["batch", "classification"], "lookups": [{ "name": "batchNumber", "field": "batch", "label": "batch-number", "permission": "Production.View" }] }
+            "parameters": {
+              "fields": ["batch", "classification"],
+              "lookups": [{ "name": "batchNumber", "field": "batch", "label": "batch-number", "permission": "Production.View", "columns": { "batchStatus": "quality-status" } }]
+            }
           }
         }
       }

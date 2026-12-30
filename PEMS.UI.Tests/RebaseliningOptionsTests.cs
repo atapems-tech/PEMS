@@ -258,4 +258,33 @@ public sealed class RebaseliningOptionsTests
         Assert.Contains("<a href=\"/f/upload?id=7\" class=\"pems-ws-link\">Upload a file</a>", html);
         Assert.Contains("<img", await Render("record-view", options with { Values = new Dictionary<string, string?> { ["id"] = "7", ["preview"] = "/files/p.png" } }));
     }
+
+    [Fact]
+    public async Task A_file_field_is_a_link_in_words_only_while_the_record_has_a_file()   // SCRUM-1469
+    {
+        var options = new RecordViewOptions
+        {
+            Fields = [new RecordField { Key = "evidence", Label = "Evidence", Type = "file", HrefTemplate = "/a/desk.ticket.file?id={{id}}&field=evidence" }],
+            Values = new Dictionary<string, string?> { ["id"] = "7", ["evidence"] = "m/desk/ticket/a1.pdf" }
+        };
+        var html = await Render("record-view", options);
+        Assert.Contains("<a href=\"/a/desk.ticket.file?id=7&amp;field=evidence\" class=\"pems-ws-link\">Download the file</a>", html);
+        Assert.DoesNotContain("a1.pdf", html);
+        Assert.DoesNotContain("<a ", await Render("record-view", options with { Values = new Dictionary<string, string?> { ["id"] = "7", ["evidence"] = null } }));
+    }
+
+    [Theory]
+    [InlineData("/p/order?id=7", true)]
+    [InlineData("https://example.org/", false)]
+    public async Task A_field_and_an_action_link_only_to_a_page_of_this_site(string address, bool linked)
+    {
+        var html = await Render("record-view", new RecordViewOptions
+        {
+            Hero = new RecordHeroOptions { TitleKey = "name", Actions = [new RecordHeroAction { Label = "Open", Href = "{{page}}" }] },
+            Fields = [new RecordField { Key = "name", Label = "Name", HrefTemplate = "{{page}}" }],
+            Values = new Dictionary<string, string?> { ["name"] = "Pump", ["page"] = address }
+        });
+        Assert.Contains("Pump", html);
+        Assert.Equal(linked ? 2 : 0, System.Text.RegularExpressions.Regex.Matches(html, "<a href=\"").Count);
+    }
 }

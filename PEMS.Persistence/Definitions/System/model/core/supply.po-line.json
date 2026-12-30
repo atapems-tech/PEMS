@@ -75,9 +75,11 @@
           {
             "key": "edit",
             "label": { "en": "Edit the line", "fa": "ویرایش قلم" },
-            "url": "/f/po-update-line?id={{params.id}}&lineId={id}&quantity={raw.quantity}&unitPrice={raw.unitPrice}"
+            "url": "/f/po-update-line?id={{params.id}}&lineId={id}",
+            "showWhen": "row.orderState == 'draft'",
+            "permission": "PurchaseOrder.Edit"
           },
-          { "key": "remove", "url": "/f/po-remove-line?id={{params.id}}&lineId={id}" }
+          { "key": "remove", "url": "/f/po-remove-line?id={{params.id}}&lineId={id}", "showWhen": "row.orderState == 'draft'", "permission": "PurchaseOrder.Edit" }
         ],
         "buttonsWidth": 240,
         "args": { "id": "lines", "idField": "purchaseOrderLineId" }
@@ -88,6 +90,7 @@
       "po-update-line": {
         "title": { "en": "Edit a line", "fa": "ویرایش قلم" },
         "record": ["id", "lineId"],
+        "load": { "source": "po-line-for-edit", "args": { "id": "param:lineId" } },
         "fields": [
           { "field": "quantity", "label": { "en": "Quantity", "fa": "تعداد" }, "required": true },
           { "field": "unit-price", "required": true },
@@ -98,6 +101,13 @@
           { "field": "warehouse-id", "name": "warehouseId", "optionsFrom": "po-line-warehouses" }
         ],
         "reads": {
+          "po-line-for-edit": {
+            "title": { "en": "The values of a line for its edit form", "fa": "مقدارهای یک قلم برای فرم ویرایش" },
+            "permission": "PurchaseOrder.View",
+            "fields": ["quantity", "unitPrice", "requiredDate", "isStockLine", "commodityGroupId", "freeTextReason", "warehouseId"],
+            "where": { "id": "param:id" },
+            "limit": 1
+          },
           "po-line-commodity-groups": {
             "title": { "en": "Commodity groups", "fa": "گروه‌های کالا" },
             "permission": "PurchaseOrder.Edit",

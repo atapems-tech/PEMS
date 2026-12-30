@@ -211,6 +211,7 @@
                 "confirmed-amount",
                 "finance-reason",
                 "finance-date",
+                "evidence",
                 "status_label"
               ]
             },
@@ -220,8 +221,12 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/productivity/saving/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
-                  { "href": "/f/productivity.saving.finance/{{params.id}}", "text": { "en": "Finance result", "fa": "نتیجه‌ی مالی" } },
+                  { "href": "/productivity/saving/{{params.id}}/edit", "permission": "productivity.saving.write", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  {
+                    "href": "/f/productivity.saving.finance/{{params.id}}",
+                    "permission": "productivity.saving.write",
+                    "text": { "en": "Finance result", "fa": "نتیجه‌ی مالی" }
+                  },
                   { "href": "/productivity/saving", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }
@@ -273,13 +278,7 @@
               "to": "finance",
               "roles": ["Productivity.Specialist"]
             },
-            {
-              "slug": "return-to-the-author",
-              "title": { "en": "Return to the author", "fa": "بازگشت به تهیه‌کننده" },
-              "from": ["check"],
-              "to": "rejected",
-              "roles": ["Productivity.Specialist"]
-            },
+            { "slug": "return-to-the-author", "title": { "fa": "رد", "en": "Reject" }, "from": ["check"], "to": "rejected", "roles": ["Productivity.Specialist"] },
             {
               "slug": "finance-result-recorded",
               "title": { "en": "Finance result recorded", "fa": "نتیجه‌ی مالی ثبت شد" },

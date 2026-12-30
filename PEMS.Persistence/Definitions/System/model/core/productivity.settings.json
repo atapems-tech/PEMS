@@ -12,7 +12,7 @@
     "model": { "module": "productivity", "slug": "settings", "titleField": "title" },
     "menu": { "in": "productivity", "order": 17, "key": "productivity-settings", "title": { "en": "Settings", "fa": "تنظیمات" } },
     "fields": [
-      { "slug": "title", "maxLength": 100, "required": true },
+      { "slug": "title", "maxLength": 100, "required": true, "twin": "title-fa" },
       { "slug": "title-fa", "title": { "en": "Persian title", "fa": "عنوان فارسی" }, "maxLength": 100 },
       {
         "slug": "points-c1",

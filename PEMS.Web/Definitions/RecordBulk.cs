@@ -62,8 +62,8 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         return ids;
     }
 
-    /// <summary>The answer text: the definition's <c>result</c> (else the engine's) with {done}, {failed} and {failedLabels} filled in, in both
-    /// languages.</summary>
+    /// <summary>The answer text: the definition's <c>result</c> (else the engine's) with {done}, {failed}, {failedLabels} and {reasons} (the first
+    /// failed rows, each with its reason) filled in, in both languages.</summary>
     public static TranslatableText Result(JsonObject? parameters, int done, IReadOnlyList<string> failedLabels, string? choice = null,
         IReadOnlyList<TranslatableText?>? reasons = null)
     {
@@ -160,13 +160,17 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
     private async Task<(bool Ok, TranslatableText? Reason)> RunOneAsync(string actionKey, ActionInvocation inner, CancellationToken ct)
     {
         if (run is not null) return (await run(actionKey, inner, ct), null);
+        using var scope = scopes.CreateScope();
         try
         {
-            using var scope = scopes.CreateScope();
             var answer = await scope.ServiceProvider.GetRequiredService<ActionExecutor>().RunAsync(actionKey, inner, "core", ct);
             return (answer.Status == ActionStatus.Ok, answer.Outcome?.Reason);
         }
-        catch (Exception e) when (e is not OperationCanceledException) { return (false, null); }
+        catch (Exception fault) when (fault is not OperationCanceledException)
+        {
+            SideWork.Failed(scope.ServiceProvider.GetService<ILoggerFactory>(), fault, $"The action '{actionKey}' for the row '{inner.Values["id"]}'");
+            return (false, EngineText("error.generic"));
+        }
     }
 
     /// <summary>What the failed rows are called: the label field of each (read under the reader's rights and row access), else its id.</summary>

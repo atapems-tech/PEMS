@@ -688,7 +688,6 @@
         "title": { "en": "Maintenance strategies", "fa": "استراتژی‌های نگهداری" },
         "table": "def:related-table",
         "columns": [
-          { "key": "maintenanceStrategyId", "header": { "en": "Id", "fa": "شناسه" }, "width": 70, "type": "number" },
           { "key": "strategyType", "header": { "en": "Type", "fa": "نوع" } },
           { "key": "recommendedTriggerType", "header": { "en": "Trigger", "fa": "محرک" } },
           { "key": "frequency", "width": 110 },

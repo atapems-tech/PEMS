@@ -26,7 +26,7 @@
     "list": {
       "erm-event": {
         "columns": ["code", "occurredOn", { "key": "entryCode", "header": { "fa": "ریسک", "en": "Risk" } }, { "key": "description", "width": 280 }, "loss", "status"],
-        "buttons": ["edit", "toggle"],
+        "buttons": [{ "key": "open", "url": "/erm/event/{id}" }, "edit", "toggle"],
         "new": { "fa": "جدید: رخداد یا زیان", "en": "New: Risk event or loss" },
         "rows": {
           "title": { "fa": "فهرست رخدادها و زیان‌ها", "en": "Risk events and losses list" },

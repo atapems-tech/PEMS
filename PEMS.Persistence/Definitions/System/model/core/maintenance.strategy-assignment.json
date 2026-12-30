@@ -256,7 +256,7 @@
         "title": { "en": "Strategies assigned to a tag", "fa": "استراتژی‌های تخصیص‌یافته به تگ" },
         "table": "def:related-table",
         "columns": [
-          { "key": "maintenanceStrategyId", "width": 110, "type": "number", "header": { "en": "Strategy", "fa": "استراتژی" } },
+          { "key": "strategyType", "width": 200, "header": { "en": "Strategy", "fa": "استراتژی" } },
           { "key": "strategyVersion", "type": "number", "header": { "en": "Strategy Version", "fa": "نسخه‌ی استراتژی" }, "sortable": false, "filterable": false },
           { "key": "overrideStatus", "width": 130 },
           { "key": "planCount", "type": "number", "header": { "en": "Plan Count", "fa": "تعداد برنامه" }, "sortable": false, "filterable": false }
@@ -273,7 +273,10 @@
           "fields": ["strategy", "overrideStatus", { "name": "equipment", "hidden": true }],
           "where": { "equipment": "param:equipmentId", "is-active": true },
           "sort": ["strategy"],
-          "lookups": [{ "name": "strategyVersion", "field": "strategy", "label": "version-number", "labelAccess": "grid" }],
+          "lookups": [
+            { "name": "strategyType", "field": "strategy", "label": "strategy-type", "labelAccess": "grid" },
+            { "name": "strategyVersion", "field": "strategy", "label": "version-number", "labelAccess": "grid" }
+          ],
           "counts": { "use": "counts" },
           "as": { "maintenanceStrategyId": "strategy" }
         }

@@ -260,14 +260,28 @@ public sealed class ModelFieldLines
 
     /// <summary>The titles a page shows for the values of a choice or a status, by the name of the field; null for any other name.</summary>
     public string? ChoicesOf(string? name)
-        => name is not null && _record.Length > 0 && (_fields.ContainsKey(name) ? name : SlugOf(name, _record)) is var slug
-            && _fields.GetValueOrDefault(slug) is { } field && (field["choices"] is JsonArray || Word(field["type"]) == "status") ? $"{_record}.{slug}" : null;
+        => OwnSlug(name) is { } slug && _fields[slug] is var field && (field["choices"] is JsonArray || Word(field["type"]) == "status")
+            ? $"{_record}.{slug}" : null;
+
+    // the field of the model a page names by its slug, or by the camel case of it
+    private string? OwnSlug(string? name)
+        => name is not null && _record.Length > 0 && (_fields.ContainsKey(name) ? name : SlugOf(name, _record)) is var slug && _fields.ContainsKey(slug)
+            ? slug : null;
+
+    /// <summary>A page shows a file field of a record as a link to its file, which the engine's own action <c>m.x.file</c> opens.</summary>
+    public static void WriteFile(JsonObject shown, string record, string slug)
+    {
+        shown["type"] = "file";
+        shown["hrefTemplate"] = $"/a/{record}.file?id={{{{id}}}}&field={slug}";
+    }
 
     public JsonObject DetailField(string? name, IReadOnlyDictionary<string, string> names)
     {
         var (title, type, wide) = Shown(name, names);
-        return new() { ["key"] = name, ["label"] = title ?? TextOf(name), ["type"] = type, ["wide"] = wide ? true : null,
+        var shown = new JsonObject { ["key"] = name, ["label"] = title ?? TextOf(name), ["type"] = type, ["wide"] = wide ? true : null,
             ["labels"] = ChoicesOf(name) };
+        if (OwnSlug(name) is { } slug && Word(_fields[slug]["type"]) == "file") WriteFile(shown, _record, slug);
+        return shown;
     }
 
     public JsonObject ExportColumn(string? name, IReadOnlyDictionary<string, string> names)

@@ -340,6 +340,16 @@
           "success": { "fa": "تعیین تکلیف ثبت شد؛ NCR بحرانی در انتظار تأیید مدیر QA است.", "en": "Disposition recorded; a critical NCR waits for the QA manager approval." },
           "steps": [{ "as": "texts", "handler": "record.update", "required": ["disposition"] }]
         },
+        "load": { "source": "qc-ncr-for-disposition", "args": { "id": "param:id" } },
+        "reads": {
+          "qc-ncr-for-disposition": {
+            "title": { "en": "The disposition of an NCR for its form", "fa": "تعیین تکلیف یک NCR برای فرم آن" },
+            "permission": "Inspection.Create",
+            "fields": ["disposition", "rootCause", "correctiveAction", "preventiveAction"],
+            "where": { "id": "param:id" },
+            "limit": 1
+          }
+        },
         "fields": [
           { "field": "disposition", "required": true },
           { "field": "root-cause", "kind": "textArea", "span": null },

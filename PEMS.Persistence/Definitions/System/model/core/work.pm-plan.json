@@ -174,19 +174,42 @@
           { "key": "nextDueDate", "width": 120, "type": "date" },
           { "key": "lastExecutionDate", "header": { "en": "Last done", "fa": "آخرین اجرا" }, "width": 120, "type": "date" },
           { "key": "isOverdue", "header": { "en": "Overdue", "fa": "معوق" }, "width": 80, "type": "bool" },
-          { "key": "nextDueMeterReading", "header": { "en": "Next meter", "fa": "کنتور بعدی" }, "width": 100 }
+          { "key": "nextDueMeterReading", "header": { "en": "Next meter", "fa": "کنتور بعدی" }, "width": 100 },
+          { "key": "isActive", "width": 80 }
         ],
         "width": 130,
         "buttons": [
-          { "key": "wo", "label": { "en": "Generate work order", "fa": "ساخت دستور کار" }, "url": "/f/maintenance-plan-generate-wo?planId={id}" },
-          { "key": "meter", "label": { "en": "Record meter reading", "fa": "ثبت قرائت کنتور" }, "url": "/f/maintenance-plan-record-meter?planId={id}" },
+          {
+            "key": "wo",
+            "label": { "en": "Generate work order", "fa": "ساخت دستور کار" },
+            "url": "/f/maintenance-plan-generate-wo?planId={id}",
+            "showWhen": "row.isActive == true",
+            "permission": "MaintenancePlan.Edit"
+          },
+          {
+            "key": "meter",
+            "label": { "en": "Record meter reading", "fa": "ثبت قرائت کنتور" },
+            "url": "/f/maintenance-plan-record-meter?planId={id}",
+            "permission": "MaintenancePlan.Edit"
+          },
           {
             "key": "off",
             "label": { "en": "Deactivate", "fa": "غیرفعال" },
             "url": "/a/maintenance-plan-deactivate",
             "method": "post",
             "tone": "danger",
-            "confirm": { "en": "Deactivate this plan?", "fa": "این برنامه غیرفعال شود؟" }
+            "confirm": { "en": "Deactivate this plan?", "fa": "این برنامه غیرفعال شود؟" },
+            "showWhen": "row.isActive == true",
+            "permission": "MaintenancePlan.Edit"
+          },
+          {
+            "key": "on",
+            "label": { "en": "Activate", "fa": "فعال" },
+            "url": "/a/maintenance-plan-activate",
+            "method": "post",
+            "showWhen": "row.isActive == false",
+            "permission": "MaintenancePlan.Edit",
+            "confirm": { "en": "Activate this plan again?", "fa": "این برنامه دوباره فعال شود؟" }
           }
         ],
         "buttonsWidth": 300,
@@ -221,10 +244,10 @@
             "scheduleMode",
             "lastExecutionDate",
             "nextDueDate",
+            "isActive",
             { "name": "strategy-assignment", "hidden": true }
           ],
-          "where": { "is-active": true },
-          "sort": ["next-due-date"],
+          "sort": ["-is-active", "next-due-date"],
           "lookups": [
             { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "columns": { "equipmentName": "name" } },
             { "name": "strategyType", "field": "strategy", "label": "strategy-type", "labelAccess": "grid" }
@@ -236,7 +259,7 @@
                 "by-meter": "row['next-due-meter-reading'] != null && row['last-execution-meter-reading'] != null && row['last-execution-meter-reading'] >= row['next-due-meter-reading']"
               },
               "name": "isOverdue",
-              "expression": "(row['next-due-date'] != null && row['next-due-date'] < now()) || let.by-meter"
+              "expression": "row['is-active'] != false && ((row['next-due-date'] != null && row['next-due-date'] < now()) || let.by-meter)"
             },
             { "name": "hasAssignment", "expression": "row['strategy-assignment'] != null" }
           ],
@@ -251,6 +274,15 @@
             "handler": "record.delete",
             "deactivate": true,
             "gate": "edit"
+          },
+          "maintenance-plan-activate": {
+            "title": { "fa": "فعال‌سازی دوباره‌ی برنامه", "en": "Activate a plan again" },
+            "permission": "MaintenancePlan.Edit",
+            "success": { "fa": "برنامه دوباره فعال شد.", "en": "The plan is active again." },
+            "redirect": "/p/maintenance-plans",
+            "handler": "record.toggle",
+            "gate": "edit",
+            "deny": [{ "when": "row['is-active'] == true", "message": { "fa": "این برنامه از قبل فعال است.", "en": "This plan is already active." } }]
           }
         }
       },
@@ -671,8 +703,8 @@
               "label": { "column": "plan-number" },
               "result": { "en": "The due work orders were generated.", "fa": "دستور کارهای سررسید ساخته شدند." },
               "partial": {
-                "fa": "{done} دستور کار سررسید ساخته شد؛ برای {failed} برنامه ساخته نشد: {failedLabels}",
-                "en": "{done} due work orders were generated; {failed} plans got none: {failedLabels}"
+                "fa": "{done} دستور کار سررسید ساخته شد؛ برای {failed} برنامه ساخته نشد: {reasons}",
+                "en": "{done} due work orders were generated; {failed} plans got none: {reasons}"
               }
             }
           ]

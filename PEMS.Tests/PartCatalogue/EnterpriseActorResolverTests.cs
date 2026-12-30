@@ -10,7 +10,7 @@ using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.PartCatalogue;
 
-/// <summary>Enterprise Actor Resolver: Position/Role/Scope/Commodity/Manager، SoD، فعال‌بودن، اعتبار تخصیص، مجوز و انتخاب قطعی.</summary>
+/// <summary>Who may act: position, role, scope, commodity, manager, separation of duties, active or not, valid assignment, right, and a certain choice.</summary>
 public class EnterpriseActorResolverTests
 {
     private const string Key = "TestResp";
@@ -328,8 +328,8 @@ public class EnterpriseActorResolverTests
         for (var i = 0; i < 5; i++)
         {
             var r = await fx.Resolve();
-            Assert.Equal(3, Assert.Single(r.SelectedEmployeeIds));       // اولویت سمت، نه ترتیب EmployeeId
-            Assert.Equal(2, r.Candidates.Count);                           // هر دو واجد شرایط، یکی انتخاب شده
+            Assert.Equal(3, Assert.Single(r.SelectedEmployeeIds));       // by the priority of the position, not by EmployeeId
+            Assert.Equal(2, r.Candidates.Count);                           // both are suitable, one is chosen
         }
     }
 
@@ -338,7 +338,7 @@ public class EnterpriseActorResolverTests
     {
         var fx = await NewFx();
         var e2 = await fx.Emp(2, roles: "Reviewer"); var e3 = await fx.Emp(3, roles: "Reviewer");
-        // یک سمت دو بار با همان اولویت امکان ندارد؛ دو سمتِ هم‌اولویت از طریق دو ردیف مستقیم
+        // one position cannot stand twice with one priority; two positions with the same one, by two rows
         var pA = await fx.Position("A", e3); var pB = await fx.Position("B", e2);
         var r = await fx.Resp(strategy: ActorSelectionStrategies.SingleActor, positions: new[] { pA, pB });
         foreach (var p in fx.Db.WorkflowActorResponsibilityPositions) p.Priority = 1;
@@ -363,7 +363,7 @@ public class EnterpriseActorResolverTests
 
         var e = await fx.Resolve(ctx: Group(gE));
         Assert.Equal(2, Assert.Single(e.Candidates).EmployeeId);
-        Assert.Contains(e.Excluded, x => x.EmployeeId == 3 && x.Code == "WRONG_COMMODITY_SCOPE");   // تشخیصی
+        Assert.Contains(e.Excluded, x => x.EmployeeId == 3 && x.Code == "WRONG_COMMODITY_SCOPE");   // tells the reason
 
         var m = await fx.Resolve(ctx: Group(gM));
         Assert.Equal(3, Assert.Single(m.Candidates).EmployeeId);
@@ -382,7 +382,7 @@ public class EnterpriseActorResolverTests
 
         fx.Responsible(g1, pos);
         Assert.Equal("WRONG_COMMODITY_SCOPE", (await fx.Resolve(ctx: Group(g2))).State);
-        Assert.Equal(ActorResolutionStates.NoEligibleActor, (await fx.Resolve(ctx: new Dictionary<string, string?>())).State);   // بدون Commodity در Context
+        Assert.Equal(ActorResolutionStates.NoEligibleActor, (await fx.Resolve(ctx: new Dictionary<string, string?>())).State);   // no commodity in the context
     }
 
     [Fact]
@@ -402,7 +402,7 @@ public class EnterpriseActorResolverTests
         Assert.Equal(2, Assert.Single(r.Candidates).EmployeeId);
         Assert.Contains(r.Excluded, x => x.EmployeeId == 3 && x.Code == ActorResolutionStates.MissingPermission);
         Assert.Contains(r.Excluded, x => x.EmployeeId == Requester && x.Code == ActorResolutionStates.RequesterOnly);
-        Assert.DoesNotContain(r.Excluded, x => x.EmployeeId == 99);   // ردیف غیرفعال دیده نمی‌شود
+        Assert.DoesNotContain(r.Excluded, x => x.EmployeeId == 99);   // an inactive row is not seen
     }
 
     [Fact]
@@ -435,7 +435,7 @@ public class EnterpriseActorResolverTests
         resp.ManagerLevel = 2; await fx.Db.SaveChangesAsync();
         Assert.Equal(3, Assert.Single((await fx.Resolve()).Candidates).EmployeeId);   // Superior = grandparent
 
-        // «CEO» دیگر مفهومی در Resolver نیست: ثبت CEO در جدول قدیمی هیچ اثری ندارد
+        // "CEO" means nothing here: a CEO in the old table has no effect
         fx.InPool(3, "CEO");
         var still = await fx.Resolve();
         Assert.Equal(ActorResolutionStates.Resolved, still.State);
@@ -448,13 +448,13 @@ public class EnterpriseActorResolverTests
         var fx = await NewFx();
         var resp = await fx.Resp(ActorResponsibilityKinds.RequesterManager, level: 1);
 
-        // کارمند بدون سمت اصلی (و بدون هیچ جدول محلی) ⇒ نیازمند تکمیل ساختار؛ نه مدیر حدسی
+        // an employee without a main position: the structure must be completed, no manager is guessed
         var r1 = await fx.Resolve();
         Assert.Equal(ActorResolutionStates.OrganizationResolutionRequired, r1.State);
         Assert.Equal("EMPLOYEE_NO_PRIMARY_POSITION", r1.OrganizationIssue);
         Assert.Empty(r1.Candidates);
 
-        // مدیر مستقیم ریشه است ⇒ سطح ۲: Superior ندارد ⇒ NotApplicable (فرض مستند)
+        // the direct manager is the root, so level 2 has nobody above: NotApplicable
         await fx.Emp(2, roles: "Reviewer");
         await OrgSeed.ChainAsync(fx.Db, Requester, 2);
         resp.ManagerLevel = 2; await fx.Db.SaveChangesAsync();
@@ -462,7 +462,7 @@ public class EnterpriseActorResolverTests
         Assert.Equal(ActorResolutionStates.NotApplicable, r2.State);
         Assert.Equal("NoSuperiorManager", r2.SkipReason);
 
-        // خود درخواست‌دهنده ریشه است ⇒ سطح ۱: مدیر مستقیم ندارد ⇒ نیازمند تکمیل ساختار (نه Skip، نه تأیید خودکار)
+        // the requester is the root, so level 1 has no manager: the structure must be completed; no skip, no approval by itself
         resp.ManagerLevel = 1; await fx.Db.SaveChangesAsync();
         var r3 = await fx.Resolve(requester: 2);
         Assert.Equal(ActorResolutionStates.OrganizationResolutionRequired, r3.State);
@@ -482,7 +482,7 @@ public class EnterpriseActorResolverTests
         Assert.Equal(2, Assert.Single((await fx.Resolve()).Candidates).EmployeeId);
 
         fx.Rows.Rows[ShippedPersons.Pool].RemoveAll(r => r["employee"] is 2);
-        Assert.Equal(ActorResolutionStates.RequesterOnly, (await fx.Resolve()).State);   // دقیقاً حالت چهار خطای گزارش‌شده
+        Assert.Equal(ActorResolutionStates.RequesterOnly, (await fx.Resolve()).State);   // the case of the four reported errors
     }
 
     // ------------------------------------------------------------------ Data quality

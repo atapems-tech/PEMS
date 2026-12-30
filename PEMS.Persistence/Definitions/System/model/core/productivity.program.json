@@ -68,7 +68,7 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/productivity/program/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/productivity/program/{{params.id}}/edit", "permission": "productivity.program.write", "text": { "en": "Edit", "fa": "ویرایش" } },
                   { "href": "/productivity/program", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }

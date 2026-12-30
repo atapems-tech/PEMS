@@ -145,9 +145,17 @@
             {
               "id": "actions",
               "blocks": [
-                { "href": "/f/km-key-employee/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                { "href": "/f/km-key-knowledge", "text": { "fa": "افزودن دانش در اختیار", "en": "Add knowledge held" } },
-                { "href": "/f/km-exit-item", "text": { "fa": "افزودن بند چک‌لیست", "en": "Add a checklist line" } },
+                { "href": "/f/km-key-employee/{{params.id}}", "permission": "Knowledge.Edit", "text": { "fa": "ویرایش", "en": "Edit" } },
+                {
+                  "href": "/f/km-key-knowledge?key-employee={{params.id|url}}",
+                  "permission": "Knowledge.Edit",
+                  "text": { "fa": "افزودن دانش در اختیار", "en": "Add knowledge held" }
+                },
+                {
+                  "href": "/f/km-exit-item?key-employee={{params.id|url}}",
+                  "permission": "Knowledge.Edit",
+                  "text": { "fa": "افزودن بند چک‌لیست", "en": "Add a checklist line" }
+                },
                 { "href": "/p/km-key-employees", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },

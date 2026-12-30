@@ -17,7 +17,7 @@
     },
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },
-      { "slug": "name", "maxLength": 60 },
+      { "slug": "name", "maxLength": 60, "twin": "name-fa" },
       { "slug": "name-fa", "maxLength": 60 },
       { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Sort order" }, "default": 0 }
     ],

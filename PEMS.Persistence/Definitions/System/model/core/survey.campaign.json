@@ -9,7 +9,7 @@
     "menu": { "in": "survey", "order": 20, "key": "survey-campaign", "icon": "bi-calendar-range" },
     "fields": [
       { "slug": "questionnaire", "type": "lookup", "title": { "fa": "پرسشنامه", "en": "Questionnaire" }, "required": true, "target": "survey.questionnaire" },
-      { "slug": "title", "maxLength": 200, "required": true },
+      { "slug": "title", "maxLength": 200, "required": true, "twin": "title-fa" },
       { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 200 },
       { "slug": "period", "maxLength": 30, "required": true },
       {

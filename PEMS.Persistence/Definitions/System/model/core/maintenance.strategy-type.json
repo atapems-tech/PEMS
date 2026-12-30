@@ -20,7 +20,7 @@
     },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true },
-      { "slug": "name", "maxLength": 150, "required": true },
+      { "slug": "name", "maxLength": 150, "required": true, "twin": "name-fa" },
       { "slug": "name-fa", "maxLength": 150 },
       { "slug": "display-order", "type": "number", "default": 0 },
       { "slug": "system-default", "type": "bool", "title": { "en": "Shipped row", "fa": "ردیف پیش‌فرض سامانه" }, "default": false },

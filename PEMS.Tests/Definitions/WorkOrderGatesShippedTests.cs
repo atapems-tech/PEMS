@@ -169,7 +169,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
 {
     private WorkOrderPage Page(WorkOrderActor who) => new(this, who);
 
-    // ---- ساخت Work Order در هر فاز واقعی ----------------------------------------------------------------------------------
+    // ---- A work order in every real phase ----------------------------------------------------------------------------------
     private async Task<(string Phase, int Id)[]> BuildAllPhasesAsync()
     {
         var list = new List<(string, int)>();
@@ -319,7 +319,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
         Assert.Empty(Ctx.Set<WorkOrderChangeLog>());
     }
 
-    /// <summary>H27: بقیه‌ی POSTهای فرزند (حذف مهارت/متریال، برگشت قطعه، چک‌لیست، برنامه‌ریزی، تخصیص، زمان‌بندی) روی Created / In Execution / Completion / Verification / Closed.</summary>
+    /// <summary>H27: the other posts of the children (skill, material, part, checklist, planning, assignment, schedule) in each phase of the order.</summary>
     [Fact]
     public async Task Remaining_child_posts_are_rejected_with_a_message_and_change_nothing_in_the_phases_the_matrix_forbids()
     {
@@ -334,7 +334,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
         var cells = 0;
         foreach (var (phase, id) in phases)
         {
-            // داده‌ی فرزند موجود برای حذف/برگشت/چک‌لیست
+            // children to remove, return and check
             Ctx.Set<RequiredSkill>().Add(new RequiredSkill { WorkOrderId = id, SkillId = catalog.SkillId, CreatedDate = DateTime.Now });
             Ctx.Set<WorkOrderMaterial>().Add(new WorkOrderMaterial { WorkOrderId = id, MaterialItemId = catalog.MaterialId, RequiredQuantity = 1 });
             var task = new WorkOrderTask { WorkOrderId = id, TaskNumber = 1, Title = "T", IsCompleted = false };
@@ -364,7 +364,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
             }
             else
             {
-                await page.RemoveRequiredSkill(skillId, id); await page.RemoveRequiredMaterial(materialId, id);          // Created: مجاز
+                await page.RemoveRequiredSkill(skillId, id); await page.RemoveRequiredMaterial(materialId, id);          // Created: allowed
                 Assert.False(await Ctx.Set<RequiredSkill>().AnyAsync(x => x.RequiredSkillId == skillId)); Assert.False(await Ctx.Set<WorkOrderMaterial>().AnyAsync(x => x.WorkOrderMaterialId == materialId));
             }
 
@@ -381,20 +381,21 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
                 Assert.True((await Ctx.Set<WorkOrderTask>().AsNoTracking().SingleAsync(x => x.WorkOrderTaskId == task.WorkOrderTaskId)).IsCompleted);
             }
 
-            // برگشت قطعه: Editable فقط در Execution؛ در Completion/Verification اصلاح (با دلیل و مجوز) و در Closed ممنوع. بدون مبدأ Issue برگشت در سرویس رد می‌شود - فقط ممنوعیت فاز سنجیده می‌شود
+            // returning a part: open in execution, a correction in completion and verification, never when closed;
+            // without an issue to return to the service refuses, so only the refusal by phase is checked
             if (phase is "Created" or "Closed")
                 await Rejected(() => page.ReturnSpareUsage(usage.MaintenanceSpareUsageId, id, 1, "reason"), async () => (await Ctx.Set<MaintenanceSpareUsage>().AsNoTracking().SingleAsync(x => x.MaintenanceSpareUsageId == usage.MaintenanceSpareUsageId)).ReturnedQuantity is null or 0, "ReturnSpareUsage");
 
-            // برنامه‌ریزی / تخصیص / زمان‌بندی: فقط Planning/Preparation (دیسیپلین) و Preparation (تخصیص/زمان‌بندی)
+            // planning, assignment, schedule: only Planning/Preparation (discipline) and Preparation (assignment, schedule)
             var woBefore = await Ctx.Set<WorkOrder>().AsNoTracking().SingleAsync(w => w.WorkOrderId == id);
             await Rejected(() => planner.RunAsync("work-order-set-planning", ("id", id.ToString()), ("responsibleDisciplineId", Elec.ToString())), async () => (await Ctx.Set<WorkOrder>().AsNoTracking().SingleAsync(w => w.WorkOrderId == id)).ResponsibleDisciplineId == woBefore.ResponsibleDisciplineId, "SetPlanning");
             await Rejected(() => page.RunAsync("work-order-assign-executor", ("id", id.ToString()), ("employeeId", Executor.EmployeeId.ToString())), async () => (await Ctx.Set<WorkOrder>().AsNoTracking().SingleAsync(w => w.WorkOrderId == id)).AssignedEmployeeId == woBefore.AssignedEmployeeId, "AssignExecutor");
             await Rejected(() => page.RunAsync("work-order-set-schedule", ("id", id.ToString()), ("plannedStart", DateTime.Today.ToString("O")), ("plannedFinish", DateTime.Today.AddDays(1).ToString("O"))), async () => (await Ctx.Set<WorkOrder>().AsNoTracking().SingleAsync(w => w.WorkOrderId == id)).PlannedStart == woBefore.PlannedStart, "SetSchedule");
-            Assert.NotNull(page.Error);          // آخرین رد (SetSchedule) پیام مشخص دارد
+            Assert.NotNull(page.Error);          // the last refusal (SetSchedule) has a clear message
         }
         Assert.True(cells >= 25, $"only {cells} rejected cells were exercised");
 
-        // و در Closed هر رویداد امنیتی ثبت شده است
+        // when closed, every security event is written
         Assert.True(await Ctx.Set<WorkOrderChangeLog>().CountAsync(l => l.WorkOrderId == closed && l.Outcome == "Denied" && l.IsSecurityEvent) >= 6);
     }
 
@@ -470,7 +471,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
 
         Assert.Single(Ctx.Set<WorkOrderLabor>().Where(l => l.WorkOrderId == id));
         var labor = Ctx.Set<WorkOrderLabor>().Single(l => l.WorkOrderId == id);
-        Assert.Equal(100, labor.Rate); Assert.Equal(150, labor.OvertimeRate); Assert.Equal(4 * 100 + 1 * 150, labor.LaborCost);   // Snapshot نرخ
+        Assert.Equal(100, labor.Rate); Assert.Equal(150, labor.OvertimeRate); Assert.Equal(4 * 100 + 1 * 150, labor.LaborCost);   // the rate as it was then
         Assert.Single(Ctx.Set<MaintenanceSpareUsage>().Where(s => s.WorkOrderId == id));
 
         var logs = await Ctx.Set<WorkOrderChangeLog>().AsNoTracking().Where(l => l.WorkOrderId == id && l.Outcome == "Allowed" && l.Section != "ResponsibleDiscipline" && l.Section != "ExecutorAssignment").ToListAsync();   // without the planning of the arrangement
@@ -494,23 +495,23 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
         await executor.AddLaborEntry(id, emp, null, DateTime.Today, 2, 0, null, null);
         var originalRate = Ctx.Set<WorkOrderLabor>().Single().Rate;
 
-        // نرخ بعداً تغییر می‌کند؛ رکورد قبلی نباید عوض شود
+        // the rate changes later; the earlier record must not
         foreach (var r in Ctx.Set<EmployeeLaborRate>().ToList()) r.IsActive = false;
         Ctx.Set<EmployeeLaborRate>().Add(new EmployeeLaborRate { EmployeeId = emp, RateType = "Normal", Rate = 999, EffectiveFrom = DateTime.Today.AddDays(-1), IsActive = true });
         await Ctx.SaveChangesAsync();
 
-        await Do(id, "record-completion", Executor, null, Data()); await Do(id, "send-verification", Executor);     // → Verification (وضعیت Completed)
+        await Do(id, "record-completion", Executor, null, Data()); await Do(id, "send-verification", Executor);     // to verification (state Completed)
         var corrector = Page(DisciplineHead);
 
-        // بدون دلیل → رد؛ با دلیل → ثبت
+        // refused without a reason, written with one
         await corrector.AddLaborEntry(id, emp, null, DateTime.Today, 1, 0, "missed hour", null);
         Assert.Single(Ctx.Set<WorkOrderLabor>());
         Assert.Contains("reason", corrector.Error!, StringComparison.OrdinalIgnoreCase);
 
         await corrector.AddLaborEntry(id, emp, null, DateTime.Today, 1, 0, "missed hour", "forgot to log the second shift");
         Assert.Equal(2, Ctx.Set<WorkOrderLabor>().Count());
-        Assert.Equal(originalRate, Ctx.Set<WorkOrderLabor>().OrderBy(l => l.WorkOrderLaborId).First().Rate);          // رکورد قبلی دست‌نخورده
-        Assert.Equal(999, Ctx.Set<WorkOrderLabor>().OrderBy(l => l.WorkOrderLaborId).Last().Rate);                    // نرخ جدید فقط برای ثبت جدید
+        Assert.Equal(originalRate, Ctx.Set<WorkOrderLabor>().OrderBy(l => l.WorkOrderLaborId).First().Rate);          // the earlier record is untouched
+        Assert.Equal(999, Ctx.Set<WorkOrderLabor>().OrderBy(l => l.WorkOrderLaborId).Last().Rate);                    // the new rate counts for new hours only
 
         var log = await Ctx.Set<WorkOrderChangeLog>().AsNoTracking().SingleAsync(l => l.Outcome == "Allowed" && l.Section == "Labor" && l.Reason != null);
         Assert.Equal("forgot to log the second shift", log.Reason); Assert.Equal("Completed", log.WorkOrderStatus);
@@ -534,10 +535,10 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
         decimal Spares() => Ctx.Set<MaintenanceSpareUsage>().AsNoTracking().Where(s => s.WorkOrderId == id).Sum(s => s.TotalCost ?? 0);
         var history = await Ctx.Set<MaintenanceHistory>().AsNoTracking().SingleAsync(m => m.WorkOrderId == id);
         Assert.Equal(300 + 50, Labor() + Spares());
-        Assert.Equal(Labor() + Spares(), history.Cost);                                                   // MaintenanceHistory = مجموع نهایی منجمد
+        Assert.Equal(Labor() + Spares(), history.Cost);                                                   // MaintenanceHistory is the frozen final sum
         var frozenLabor = Labor(); var frozenSpares = Spares(); var frozenStock = Ctx.Set<MaterialStock>().AsNoTracking().Sum(s => s.OnHandQuantity);
 
-        // تلاش‌های متعدد روی WO بسته (کاربر مجاز و حتی دارای مجوز اصلاح)
+        // several tries on a closed order, by people with the right and even the right to correct
         foreach (var who in new[] { DisciplineHead, Executor, Manager })
         {
             var page = Page(who);
@@ -550,7 +551,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
         Assert.Equal(frozenLabor, Labor()); Assert.Equal(frozenSpares, Spares()); Assert.Equal(frozenStock, Ctx.Set<MaterialStock>().AsNoTracking().Sum(s => s.OnHandQuantity));
         Assert.Equal(history.Cost, (await Ctx.Set<MaintenanceHistory>().AsNoTracking().SingleAsync(m => m.WorkOrderId == id)).Cost);
         Assert.Empty(Ctx.Set<RequiredSkill>().Where(x => x.WorkOrderId == id));
-        Assert.True(await Ctx.Set<WorkOrderChangeLog>().CountAsync(l => l.WorkOrderId == id && l.Outcome == "Denied" && l.IsSecurityEvent && l.WorkOrderStatus == "Closed") >= 8);   // Executor و DisciplineHead × ۴ عمل؛ Manager پیش از دروازه به‌خاطر نبود WorkOrder.Edit Forbid می‌شود
+        Assert.True(await Ctx.Set<WorkOrderChangeLog>().CountAsync(l => l.WorkOrderId == id && l.Outcome == "Denied" && l.IsSecurityEvent && l.WorkOrderStatus == "Closed") >= 8);   // Executor and DisciplineHead, 4 actions each; Manager is refused before the gate, without WorkOrder.Edit
     }
 
     // SCRUM-554: an unknown or inactive material id is a message, not a foreign-key 500
@@ -600,7 +601,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
         await Ctx.SaveChangesAsync();
         var page = Page(DisciplineHead);
 
-        await page.RemoveRequiredSkill(Ctx.Set<RequiredSkill>().Single().RequiredSkillId, a);                   // رکورد WO دیگر، با workOrderId خودِ من
+        await page.RemoveRequiredSkill(Ctx.Set<RequiredSkill>().Single().RequiredSkillId, a);                   // a record of another order, sent with my own workOrderId
         await page.RemoveRequiredMaterial(Ctx.Set<WorkOrderMaterial>().Single().WorkOrderMaterialId, a);
 
         Assert.Single(Ctx.Set<RequiredSkill>()); Assert.Single(Ctx.Set<WorkOrderMaterial>());

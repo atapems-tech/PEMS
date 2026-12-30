@@ -275,8 +275,12 @@
             {
               "id": "actions",
               "blocks": [
-                { "href": "/f/km-lesson/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                { "href": "/f/km-lesson-score", "text": { "fa": "افزودن امتیاز خبره", "en": "Add an expert score" } },
+                { "href": "/f/km-lesson/{{params.id}}", "permission": "Knowledge.Edit", "text": { "fa": "ویرایش", "en": "Edit" } },
+                {
+                  "href": "/f/km-lesson-score?lesson={{params.id|url}}",
+                  "permission": "Knowledge.Review",
+                  "text": { "fa": "افزودن امتیاز خبره", "en": "Add an expert score" }
+                },
                 { "href": "/p/km-lessons", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },

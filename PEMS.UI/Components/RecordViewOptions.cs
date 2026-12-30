@@ -12,7 +12,8 @@ public sealed record RecordField
     /// <summary>The property of the row (camel case, as the grid endpoints write it).</summary>
     public required string Key { get; init; }
     public required TranslatableText Label { get; init; }
-    /// <summary>text (default), number, date, datetime, bool (shows the yes/no texts) or badge (the value as a badge).</summary>
+    /// <summary>text (default), number, date, datetime, bool (shows the yes/no texts), badge (the value as a badge) or file (the
+    /// words "Download the file" in place of its storage key; <see cref="HrefTemplate"/> leads to it).</summary>
     public string Type { get; init; } = "text";
     /// <summary>The text shown for a value the row holds (<c>Open</c> to its title), as the labels of a grid column; another value shows as it is.</summary>
     public IReadOnlyDictionary<string, TranslatableText>? Labels { get; init; }

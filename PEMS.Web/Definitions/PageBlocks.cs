@@ -10,22 +10,25 @@ public static class PageBlocks
 {
     private static readonly string[] Conditions = [ShowWhen, Permission, Step];
 
-    private const string Blocks = "blocks", ShowWhen = "showWhen", Permission = "permission", Step = "step";
+    private const string Blocks = "blocks", ShowWhen = "showWhen", Permission = "permission", Step = "step",
+        DeniedReason = "deniedReason";
 
     /// <summary>Takes the blocks the reader does not see out of <paramref name="options"/>; false when none is left. A block with <c>step</c> stays while one
-    /// of its steps is in <paramref name="openSteps"/>, the steps the reader may take on the record now.</summary>
+    /// of its steps is in <paramref name="openSteps"/>: open (null), or closed by a rule alone, then it is shown disabled with the reason.</summary>
     public static async Task<bool> KeepShownAsync(JsonObject options, ExpressionContext context, Func<string, string?, Task<bool>> granted,
-        IReadOnlySet<string>? openSteps = null)
+        IReadOnlyDictionary<string, string?>? openSteps = null)
     {
         if (options[Blocks] is not JsonArray blocks || !blocks.OfType<JsonObject>().Any(b => Conditions.Any(b.ContainsKey))) return true;
         foreach (var block in blocks.OfType<JsonObject>().ToList())
         {
-            var shown = (Word(block[Step]) is not { } step || openSteps?.Overlaps(ModelFlows.Listed(step)) == true)
+            var reasons = ModelFlows.Listed(Word(block[Step])).Where(s => openSteps?.ContainsKey(s) == true).Select(s => openSteps![s]).ToList();
+            var shown = (Word(block[Step]) is null || reasons.Count > 0)
                 && (Word(block[ShowWhen]) is not { } when
                     || ExpressionCompiler.Compile(when, PageRenderer.RecordExpressionRoots).EvaluateCondition(context))
                 && (Word(block[Permission]) is not { } permission || await granted(permission, Word(block["href"])));
             if (!shown) { blocks.Remove(block); continue; }
             foreach (var condition in Conditions) block.Remove(condition);
+            if (reasons.Count > 0 && !reasons.Contains(null)) block[DeniedReason] = reasons[0];
         }
         return blocks.Count > 0;
     }

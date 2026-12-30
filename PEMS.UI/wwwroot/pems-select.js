@@ -63,15 +63,18 @@
             shouldLoad: shouldLoad,
             firstUrl: function (q) { return pageUrl(q, startPage); },
             load: function (q, callback) {
-                var self = this;
-                var current = self.getUrl(q);
+                var self = this, current = self.getUrl(q), page = Number(new URL(current, location.href).searchParams.get('page') || startPage);
+                self.pemsFailed = false;
                 Dom.getJson(current)
                     .then(function (data) {
-                        var page = Number(new URL(current, location.href).searchParams.get('page') || startPage);
                         if (data.hasMore) self.setNextUrl(q, pageUrl(q, page + 1));
                         callback(toItems(data));
                     })
-                    .catch(function () { callback(); });
+                    .catch(function () {
+                        self.pemsFailed = true;
+                        if (page > startPage) self.setNextUrl(q, current);   // scrolling on asks this page again
+                        callback([]);
+                    });
             }
         };
     }
@@ -105,7 +108,7 @@
             placeholder: select.getAttribute('data-placeholder') || selectText('placeholder'),
             searchField: ['text'],
             render: {
-                no_results: function () { return messageDiv('no-results', selectText('no-results')); },
+                no_results: function () { return messageDiv('no-results', selectText(this.pemsFailed ? 'error' : 'no-results')); },
                 loading: function () { return messageDiv('spinner-text', selectText('loading')); }
             },
             onInitialize: function () {
@@ -123,6 +126,8 @@
             var plugins = settings.plugins;
             Object.assign(settings, remoteOptions(select));
             settings.plugins = settings.plugins.concat(plugins);
+            settings.render.loading_more = function () { return messageDiv('spinner-text', selectText(this.pemsFailed ? 'error' : 'loading')); };
+            settings.render.no_more_results = function () { return ''; };
             settings.render.option = function (item, escape) {
                 return '<div>' + escape(item.text) + (item.sub ? '<small class="d-block text-muted">' + escape(item.sub) + '</small>' : '') + '</div>';
             };

@@ -12,7 +12,7 @@ using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Security;
 
-/// <summary>محیط مشترک تست‌های بازیابی حساب مدیر (SCRUM-355/356): Identity روی InMemory، ساعت ثابت، اعلان‌های ضبط‌شده.</summary>
+/// <summary>The shared world of the recovery tests (SCRUM-355, 356): Identity in memory, a fixed clock, recorded notifications.</summary>
 internal sealed class RecoveryTestWorld
 {
     public const string OldPassword = "Old@pass12345";
@@ -77,7 +77,7 @@ internal sealed class RecoveryTestWorld
 
     public Task<ApplicationUser> Reload(int id) => Ctx.Users.AsNoTracking().SingleAsync(u => u.Id == id);
 
-    /// <summary>کانتکست دوم روی همان پایگاه InMemory (برای شبیه‌سازی درخواست هم‌زمان).</summary>
+    /// <summary>A second context on the same database in memory, for a request at the same time.</summary>
     public PEMSDbContext SecondContext() => PemsDbContextFactory.CreateInMemory(DbName);
 
     public static DefaultHttpContext SignedIn(ApplicationUser user)

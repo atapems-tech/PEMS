@@ -447,35 +447,40 @@
                   {
                     "label": { "en": "New tender", "fa": "مناقصه‌ی جدید" },
                     "href": "/f/tender-create?procurementPackageId={{procurementPackageId}}",
-                    "icon": "bi-plus-lg"
+                    "icon": "bi-plus-lg",
+                    "permission": "Tender.Create"
                   },
                   {
                     "label": { "en": "Move to a stage", "fa": "انتقال به مرحله" },
                     "href": "/f/procurement-package-advance?packageId={{procurementPackageId}}",
                     "icon": "bi-arrow-right-circle",
                     "modal": true,
-                    "when": "isOpen"
+                    "when": "isOpen",
+                    "permission": "ProcurementPackage.Edit"
                   },
                   {
                     "label": { "en": "Link existing MR", "fa": "پیوند MR موجود" },
                     "href": "/f/procurement-package-link-mr?packageId={{procurementPackageId}}",
                     "icon": "bi-link-45deg",
                     "modal": true,
-                    "when": "isOpen"
+                    "when": "isOpen",
+                    "permission": "ProcurementPackage.Edit"
                   },
                   {
                     "label": { "en": "Add clarification", "fa": "افزودن شفاف‌سازی" },
                     "href": "/f/procurement-package-add-communication?packageId={{procurementPackageId}}",
                     "icon": "bi-chat-left-text",
                     "modal": true,
-                    "when": "isOpen"
+                    "when": "isOpen",
+                    "permission": "ProcurementPackage.Edit"
                   },
                   {
                     "label": { "en": "Record approval", "fa": "ثبت تأیید" },
                     "href": "/f/procurement-package-approve?packageId={{procurementPackageId}}",
                     "icon": "bi-check2-square",
                     "modal": true,
-                    "when": "isOpen"
+                    "when": "isOpen",
+                    "permission": "ProcurementPackage.Approve"
                   },
                   {
                     "label": { "en": "Close out package", "fa": "بستن پکیج" },
@@ -483,7 +488,8 @@
                     "icon": "bi-flag",
                     "primary": true,
                     "modal": true,
-                    "when": "canCloseout"
+                    "when": "canCloseout",
+                    "permission": "ProcurementPackage.Approve"
                   }
                 ]
               }
@@ -553,7 +559,10 @@
             "model": "supply.tender",
             "fields": ["tenderNumber", "title", "tender-status", "awarded-bid", "awardedDate", "contract", "package"],
             "where": { "package": "param:id" },
-            "lookups": { "awardedBid": "awarded-bid.bid-number" },
+            "lookups": [
+              { "name": "awardedBid", "field": "awarded-bid", "label": "bid-number" },
+              { "name": "contractNo", "field": "contract", "label": "contract-no", "labelAccess": "grid" }
+            ],
             "as": { "status": "tender-status", "awardedBidId": "awarded-bid", "contractId": "contract", "procurementPackageId": "package", "tenderId": "id" }
           }
         }

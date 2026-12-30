@@ -30,7 +30,8 @@ assert.strictEqual(Dom.valueOf({ Title: 'a' }, 'title'), 'a');
 assert.strictEqual(Dom.valueOf({ Title: 'a', title: null }, 'title'), null);
 assert.strictEqual(Dom.valueOf(null, 'title'), '');
 
-assert.deepStrictEqual(['/p/x', '//host/x', '/\\host', 'https://host', '', null].map(Dom.isLocal), [true, false, false, false, false, false]);
+assert.deepStrictEqual(['/', '/p/x?q=a b', '/p/خانه'].map(Dom.isLocal), [true, true, true]);
+assert.deepStrictEqual(['//host/x', '/\\host', '/a\\b', '/\t/host', '/a\n', 'https://host', '', null].filter(Dom.isLocal), []);
 assert.strictEqual(Dom.withQuery('/d/x', 'q=1'), '/d/x?q=1');
 assert.strictEqual(Dom.withQuery('/d/x?a=2', 'q=1'), '/d/x?a=2&q=1');
 

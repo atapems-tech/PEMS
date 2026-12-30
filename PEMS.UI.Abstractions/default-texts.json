@@ -175,7 +175,8 @@
     "review": { "en": "Review", "fa": "بازبینی" },
     "deactivate": { "en": "Deactivate", "fa": "غیرفعال‌سازی" },
     "up": { "en": "Up", "fa": "بالا" },
-    "down": { "en": "Down", "fa": "پایین" }
+    "down": { "en": "Down", "fa": "پایین" },
+    "file": { "en": "Download the file", "fa": "دریافت فایل" }
   },
   "states": {
     "active": "columns.isActive",
@@ -222,7 +223,7 @@
   "rowActionIcons": {
     "edit": "bi-pencil", "change": "bi-pencil-square", "follow": "bi-bookmark", "view": "bi-eye", "details": "bi-eye",
     "open": "bi-box-arrow-up-right", "show": "bi-eye", "delete": "bi-trash", "remove": "bi-trash", "discard": "bi-trash", "dismiss": "bi-x-lg",
-    "read": "bi-check2", "download": "bi-download", "preview": "bi-eye", "history": "bi-clock-history", "pdf": "bi-file-earmark-pdf",
+    "read": "bi-check2", "download": "bi-download", "file": "bi-download", "preview": "bi-eye", "history": "bi-clock-history", "pdf": "bi-file-earmark-pdf",
     "approve": "bi-check-lg", "check": "bi-check2-square", "reject": "bi-x-lg", "activate": "bi-toggle-on", "deactivate": "bi-toggle-off",
     "toggle": "bi-toggle-on", "archive": "bi-archive", "reply": "bi-reply", "send": "bi-send", "submit": "bi-send-check", "refer": "bi-share",
     "refer-compose": "bi-forward", "sign": "bi-pen", "response": "bi-calendar-event", "return": "bi-arrow-return-left", "revise": "bi-arrow-repeat",
@@ -1242,8 +1243,8 @@
     },
     "record.computedValueCouldNotWorked": { "en": "The computed value '{0}' could not be worked out.", "fa": "مقدار محاسبه‌ای «{0}» به دست نیامد." },
     "record.doneDoneFailedFailedFailedlabels": {
-      "en": "{done} done, {failed} failed: {failedLabels}",
-      "fa": "{done} انجام شد، {failed} ناموفق: {failedLabels}"
+      "en": "{done} done, {failed} failed: {reasons}",
+      "fa": "{done} انجام شد، {failed} ناموفق: {reasons}"
     },
     "record.earlierRequestKeyDidNot": { "en": "The earlier request with this key did not finish.", "fa": "درخواست قبلی با همین کلید کامل نشده است." },
     "record.edgeLineRefersInvalidNode": {
@@ -1702,6 +1703,10 @@
       "en": "The layout '{0}' has no region '{1}', so its parts are not shown. It has: {2}.",
       "fa": "چیدمان «{0}» ناحیه‌ی «{1}» ندارد و بخش‌های آن دیده نمی‌شود. ناحیه‌های آن: {2}."
     },
+    "page.unknownStep": {
+      "en": "The workflow of '{0}' has no step '{1}', so this link would be shown to nobody.",
+      "fa": "گردش کار «{0}» گام «{1}» ندارد و این پیوند به هیچ‌کس نشان داده نمی‌شود."
+    },
     "list.comma": { "en": ", ", "fa": "، " },
     "impact.columnNothingFills": {
       "en": "'{0}' gets a column of its own in a table this model only reads, so nothing fills it.",
@@ -2004,6 +2009,7 @@
     "inputName.method": { "en": "Method", "fa": "روش فراخوانی" },
     "inputName.showWhen": { "en": "Shown when", "fa": "شرط نمایش" },
     "inputName.visible": "texts.inputName.showWhen",
+    "inputName.deniedReason": { "en": "Why it cannot be used", "fa": "دلیل غیرفعال بودن" },
     "inputName.confirm": { "en": "Question before it runs", "fa": "پرسش پیش از اجرا" },
     "inputName.values": { "en": "Values", "fa": "مقدارها" },
     "inputName.value": "texts.definition.value",
@@ -3233,6 +3239,10 @@
       "en": "The message could not be sent.",
       "fa": "پیام ارسال نشد."
     },
+    "ui.chatPanel.limited": {
+      "en": "Only the newest {0} of {1} messages are shown.",
+      "fa": "فقط {0} پیام آخر از {1} پیام نمایش داده می‌شود."
+    },
     "ui.chatPanel.you": {
       "en": "You",
       "fa": "شما"
@@ -3708,14 +3718,6 @@
       "fa": "نمایش"
     },
     "ui.pageFilters.all": "texts.ui.grid.all",
-    "ui.calendar.previous": {
-      "en": "Previous month",
-      "fa": "ماه قبل"
-    },
-    "ui.calendar.next": {
-      "en": "Next month",
-      "fa": "ماه بعد"
-    },
     "ui.commentsThread.expandAll": "texts.ui.orgChart.expandAll",
     "ui.commentsThread.collapseAll": "texts.ui.orgChart.collapseAll",
     "ui.contextDrawer.loading": "texts.ui.chatPanel.loading",
@@ -3906,6 +3908,10 @@
     "select.noResults": {
       "en": "No matching item",
       "fa": "موردی پیدا نشد"
+    },
+    "select.error": {
+      "en": "The list could not be loaded. Try again.",
+      "fa": "فهرست بارگذاری نشد. دوباره تلاش کنید."
     },
     "select.loading": {
       "en": "Searching…",
@@ -4362,6 +4368,8 @@
       "en": "The type \"{0}\" is not searchable. The types are: {1}",
       "fa": "نوع «{0}» در جستجو تعریف نشده است. نوع‌های موجود: {1}"
     },
+    "navigation.show": { "en": "Show", "fa": "نمایش" },
+    "navigation.hide": { "en": "Hide", "fa": "پنهان" },
     "navigation.roleDoesNotExist": { "en": "The role does not exist.", "fa": "این نقش وجود ندارد." },
     "permission.roleRequired": { "en": "The role is required.", "fa": "نقش الزامی است." },
     "permission.noSuchRole": { "en": "There is no such role.", "fa": "این نقش پیدا نشد." },

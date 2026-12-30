@@ -1,10 +1,11 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Uploads;
+using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>The pure parts of a model's file field, <c>{ "slug": "evidence", "type": "file", "profile": "attachment", "maxFileMb": 20 }</c>.</summary>
+/// <summary>The parts of a model's file field, <c>{ "slug": "evidence", "type": "file", "profile": "attachment", "maxFileMb": 20 }</c>.</summary>
 public static class RecordFiles
 {
     public const string FileType = "file";
@@ -63,6 +64,29 @@ public static class RecordFiles
     /// <summary>The <c>src</c> of a preview of a stored file: <c>/a/m.x.file?key=...&amp;id=...</c> (IB6 uses it for <c>def:entity-file-preview</c>).</summary>
     public static string PreviewSrc(string module, string model, string key, string? id = null)
         => Route + ActionKey(module, model) + "?key=" + Uri.EscapeDataString(key) + (string.IsNullOrEmpty(id) ? "" : "&id=" + Uri.EscapeDataString(id));
+
+    /// <summary>The storage key of a file the record <c>id</c> of the request holds: of the field it names (<c>field</c>), of the one that holds
+    /// <paramref name="key"/>, else of the first with a file. Null when there is none, or the user does not read the record or the field.</summary>
+    public static async Task<string?> KeyAsync(IServiceProvider services, string modelKey, string? key, ActionInvocation asked, CancellationToken ct)
+    {
+        var (type, may) = await RecordAccess.ReadGateAsync(services, new Dictionary<string, string?> { ["model"] = modelKey }, asked.Roles, ct);
+        if (type is null || !may || RecordLookups.Id(asked.Values.GetValueOrDefault("id")) is not { } id) return null;
+        var db = services.GetRequiredService<PEMSDbContext>();
+        if (await RecordFields.RowAsync(db, type, id, ct) is not { } row
+            || !await RecordRowAccess.CanSeeAsync(db, type, id, asked.Roles, asked.UserName, ct)) return null;
+        // a rule for the files of the model holds for this one too
+        if ((await ModelAttachments.SpecAsync(services, modelKey, ct))?.Access is { } access
+            && await ModelAttachments.MayOpenFileAsync(services, modelKey, access, id, asked.Roles, asked.UserName, ct) != true) return null;
+        return HeldKey(type, row, asked.Roles, asked.Values.GetValueOrDefault("field"), key);
+    }
+
+    /// <summary>The key a row holds in a file field these roles read; never one of the folder of another model. Pure.</summary>
+    public static string? HeldKey(RecordModel type, IReadOnlyDictionary<string, object?> row, IReadOnlyCollection<string> roles, string? field, string? key)
+        => type.Fields.Where(f => f.Type == FileType && f.CanRead(roles) && (string.IsNullOrEmpty(field) || f.Name == field))
+            .Select(f => row.GetValueOrDefault(f.Name) as string)
+            .FirstOrDefault(held => !string.IsNullOrEmpty(held) && (string.IsNullOrEmpty(key) || held == key) && FileDownloadAction.KeyAllowed(
+                held.StartsWith("m/", StringComparison.Ordinal) && RecordSql.IsModelKey(type.Key, out var module, out var model) ? Folder(module, model)
+                    : held.Split('/')[0], held));
 
     /// <summary>Whether a served file is shown in the page: PDF, raster images and text, the rule of <c>/Files/Preview</c>
     /// (<see cref="UploadPolicy.IsInlineSafe"/>); every other type is a download.</summary>

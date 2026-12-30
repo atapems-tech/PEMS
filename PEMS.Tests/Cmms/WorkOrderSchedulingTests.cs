@@ -3,9 +3,8 @@ using System.Linq;
 namespace PEMS.Tests.Cmms;
 
 /// <summary>
-/// طبق «PEMS — Work Request/Work Order Scheduling &amp; Maintenance Calendar»:
-/// گام‌های work-order-set-schedule و work-order-move-day هم‌الگو با work-order-assign-executor (همان مرحله/مجوز/اسکوپ دیسیپلین)
-/// - این تست‌ها همان ماتریس اعتبارسنجی/مجوز/گردش‌کار/Audit آن را برای زمان‌بندی پوشش می‌دهند.
+/// The steps work-order-set-schedule and work-order-move-day follow work-order-assign-executor (stage, right, discipline scope): the same checks of
+/// input, right, workflow and audit for scheduling.
 /// </summary>
 public class WorkOrderSchedulingTests : WorkOrderGovernanceTestBase
 {
@@ -73,7 +72,7 @@ public class WorkOrderSchedulingTests : WorkOrderGovernanceTestBase
     [Fact]
     public async Task Schedule_rejects_when_status_is_not_Assigned()
     {
-        // Open (پیش از Planning) - هنوز به مرحله‌ی Assigned نرسیده
+        // open, before planning: not assigned yet
         var id = await CreateAsync();
         var start = DateTime.Today.AddDays(1).AddHours(8);
 

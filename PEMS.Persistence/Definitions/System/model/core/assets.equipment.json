@@ -554,6 +554,7 @@
           ]
         },
         "record": "equipmentId",
+        "load": { "source": "equipment-for-edit", "args": { "id": "param:equipmentId" } },
         "fields": [
           { "field": "functional-location", "optionsFrom": "asset-location-options", "searched": true },
           { "field": "parent-equipment", "optionsFrom": "equipment-options", "searched": true },
@@ -640,14 +641,20 @@
                     "label": { "en": "Assign functional location / parent", "fa": "تخصیص مکان عملیاتی / تجهیز والد" },
                     "href": "/f/equipment-assign-foundation?equipmentId={{equipmentId}}",
                     "icon": "bi-diagram-2",
-                    "modal": true
+                    "modal": true,
+                    "permission": "Equipment.Edit"
                   },
                   {
                     "label": { "en": "Relationships", "fa": "روابط تجهیز" },
                     "href": "/p/relationship-explorer?kind=equipment&id={{equipmentId}}",
                     "icon": "bi-diagram-3"
                   },
-                  { "label": { "en": "Edit Equipment", "fa": "ویرایش تجهیز" }, "href": "/f/equipment/{{equipmentId}}", "icon": "bi-pencil" }
+                  {
+                    "label": { "en": "Edit Equipment", "fa": "ویرایش تجهیز" },
+                    "href": "/f/equipment/{{equipmentId}}",
+                    "icon": "bi-pencil",
+                    "permission": "Equipment.Edit"
+                  }
                 ]
               }
             },

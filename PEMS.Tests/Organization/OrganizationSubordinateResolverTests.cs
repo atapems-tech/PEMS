@@ -36,12 +36,12 @@ public class OrganizationSubordinateResolverTests
         Assert.Empty(manager.ManagerEmployeeIds);
 
         var engineer = await org.GetRelationsAsync(3);
-        Assert.Equal(new[] { 2, 1 }, engineer.ManagerEmployeeIds);   // از نزدیک به دور
+        Assert.Equal(new[] { 2, 1 }, engineer.ManagerEmployeeIds);   // from near to far
         Assert.Equal(new[] { 4 }, engineer.PeerEmployeeIds);
         Assert.Empty(engineer.Subordinates);
 
         Assert.Equal(2, (await org.GetSubordinatesAsync(2, includeIndirect: false)).Count);
-        // بدون سمت اصلی معتبر هیچ رابطه‌ای حدس زده نمی‌شود
+        // without a valid main position no relation is guessed
         var none = await org.GetRelationsAsync(7);
         Assert.Empty(none.Subordinates); Assert.Empty(none.ManagerEmployeeIds); Assert.Empty(none.PeerEmployeeIds);
     }
@@ -51,9 +51,9 @@ public class OrganizationSubordinateResolverTests
     {
         var ctx = World(nameof(OrgResolver_IgnoresExpiredAndInactiveAssignmentsAndCycles));
         Org(ctx);
-        // کارمند ۴: تخصیص منقضی → دیگر زیردست ۲ نیست
+        // the assignment of employee 4 has ended: no longer under 2
         ctx.EmployeeAssignments.Single(a => a.EmployeeId == 4).EndDate = DateTime.Today.AddDays(-1);
-        // دور: مدیر ← کارشناس
+        // a circle: the manager stands under the expert
         ctx.Positions.Single(p => p.PositionId == 11).ParentPositionId = 13;
         await ctx.SaveChangesAsync();
 

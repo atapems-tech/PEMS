@@ -362,7 +362,7 @@
                       "label": { "en": "Move employee", "fa": "جابه‌جایی کارمند" },
                       "url": "/f/team-position-move-employee?fromPositionId={id}&returnTeamId={{params.teamId|url}}"
                     },
-                    { "key": "edit", "url": "/f/team-position-update?positionId={id}&returnTeamId={{params.teamId|url}}&title={raw.title}&sortOrder={raw.sortOrder}" },
+                    { "key": "edit", "url": "/f/team-position-update?positionId={id}&returnTeamId={{params.teamId|url}}" },
                     { "key": "move", "label": { "en": "Move", "fa": "جابه‌جایی" }, "url": "/f/team-position-move?positionId={id}&returnTeamId={{params.teamId|url}}" },
                     {
                       "key": "deactivate",

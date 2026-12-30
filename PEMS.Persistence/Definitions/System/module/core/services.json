@@ -50,7 +50,11 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/services/{model}-line/new?{parent}={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  {
+                    "href": "/services/{model}-line/new?{parent}={{params.id}}",
+                    "permission": "services.{model}-line.write",
+                    "text": { "fa": "افزودن ردیف", "en": "Add a row" }
+                  },
                   { "href": "/services/{model}", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
@@ -68,8 +72,13 @@
               "title": { "fa": "ردیف‌ها", "en": "Rows" },
               "columns": "{row-columns}",
               "buttons": [
-                { "key": "edit", "url": "/services/{model}-line/{id}/edit" },
-                { "key": "delete", "url": "/a/services.{model}-line.delete", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" } }
+                { "key": "edit", "url": "/services/{model}-line/{id}/edit", "permission": "services.{model}-line.write" },
+                {
+                  "key": "delete",
+                  "url": "/a/services.{model}-line.delete",
+                  "permission": "services.{model}-line.delete",
+                  "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }
+                }
               ],
               "buttonsWidth": 180
             }
@@ -78,7 +87,7 @@
       },
       "fields-of-an-item": [
         { "slug": "code", "maxLength": 30, "required": true, "unique": true },
-        { "slug": "title", "maxLength": 100, "required": true },
+        { "slug": "title", "maxLength": 100, "required": true, "twin": "title-fa" },
         { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
         { "slug": "display-order", "type": "number" }
       ],

@@ -13,7 +13,8 @@ namespace PEMS.Web.Definitions;
 /// <summary><c>file.download</c>: a stored file for the user to download, by the key the upload gave. Parameters: <c>field</c> (the posted value that holds the
 /// key, default <c>key</c>), <c>prefix</c> (the logical folder the key must be in, for example <c>docs/comments</c>: a key outside it is refused, so a
 /// definition can only serve the files of the folder it names), <c>fileName</c> (optional name shown to the user; default the stored name), <c>maxMb</c>
-/// (default 50).</summary>
+/// (default 50). With <c>model</c> in place of <c>prefix</c> it is the file a record of that model holds, for who reads the record
+/// (<see cref="RecordFiles.KeyAsync"/>).</summary>
 public sealed class FileDownloadAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "file.download";
@@ -32,7 +33,14 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : Definition
     {
         if (parameters?["field"] is { } f && !(Str(f) is { } fs && FileUploadAction.FieldName.IsMatch(fs)))
             errors.Add(new("/field", "invalid-field", "Def_Err_Type", "field is the name of the posted value that holds the file key."));
-        if (Str(parameters?["prefix"]) is not { } prefix || !Prefix.IsMatch(prefix) || prefix.Contains("//", StringComparison.Ordinal))
+        if (parameters?["model"] is { } model)
+        {
+            if (!RecordSql.IsModelKey(Str(model), out _, out _))
+                errors.WrongType("/model", "model is the address of the model (m.x) whose record holds the file.");
+            if (parameters["prefix"] is not null || parameters["authorizeBy"] is not null)
+                errors.WrongType("/model", "The record of the model decides who opens its file, so prefix and authorizeBy do not stand beside model.");
+        }
+        else if (Str(parameters?["prefix"]) is not { } prefix || !Prefix.IsMatch(prefix) || prefix.Contains("//", StringComparison.Ordinal))
             errors.Required("/prefix", "prefix is the logical folder the files are in (lower-case letters, digits, / _ -).");
         if (parameters?["authorizeBy"] is { } by)
         {
@@ -50,13 +58,19 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : Definition
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        if (Str(p?["prefix"]) is not { } prefix) return ActionOutcome.NotSetUp;
+        var (prefix, model) = (Str(p?["prefix"]), Str(p?["model"]));
+        if (prefix is null && model is null) return ActionOutcome.NotSetUp;
         var field = Str(p?["field"]) ?? "key";
         var key = invocation.Values.GetValueOrDefault(field);
-        if (!KeyAllowed(prefix, key)) return ActionOutcome.Refused(field, EngineText("file.fileCannotDownloadedHere"));
+        if (model is null && !KeyAllowed(prefix!, key)) return ActionOutcome.Refused(field, EngineText("file.fileCannotDownloadedHere"));
 
         using var scope = ActionScope.Open(scopes);
-        if (p?["authorizeBy"] is JsonObject authorize)
+        if (model is not null)
+        {
+            key = await RecordFiles.KeyAsync(scope.ServiceProvider, model, key, invocation, ct);
+            if (key is null) return ActionOutcome.Refused(field, EngineText("file.fileCannotDownloadedHere"));
+        }
+        else if (p?["authorizeBy"] is JsonObject authorize)
         {
             var data = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
             var query = new List<KeyValuePair<string, string?>>

@@ -1243,6 +1243,7 @@
           ]
         },
         "columns": 2,
+        "load": { "source": "vdr-reviewers", "args": { "id": "param:vdrItemId" } },
         "reads": {
           "vdr-disciplines-opts": {
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
@@ -1251,6 +1252,14 @@
             "provider": "record-options",
             "model": "organization.discipline",
             "label": "name"
+          },
+          "vdr-reviewers": {
+            "title": { "en": "The reviewing disciplines of a vendor document for its form", "fa": "دیسیپلین‌های بازبین یک مدرک فروشنده برای فرم آن" },
+            "permission": "VDR.View",
+            "fields": ["review-disciplines"],
+            "where": { "id": "param:id" },
+            "limit": 1,
+            "as": { "disciplineIds": "review-disciplines" }
           }
         },
         "fields": [

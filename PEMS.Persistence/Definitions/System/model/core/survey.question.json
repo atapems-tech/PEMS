@@ -9,9 +9,9 @@
     "fields": [
       { "slug": "questionnaire", "type": "lookup", "title": { "fa": "پرسشنامه", "en": "Questionnaire" }, "required": true, "target": "survey.questionnaire" },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } },
-      { "slug": "group-name", "maxLength": 100 },
+      { "slug": "group-name", "maxLength": 100, "twin": "group-name-fa" },
       { "slug": "group-name-fa", "title": { "fa": "گروه فارسی", "en": "Persian group" }, "maxLength": 100 },
-      { "slug": "text", "title": { "fa": "پرسش", "en": "Question" }, "maxLength": 400, "required": true },
+      { "slug": "text", "title": { "fa": "پرسش", "en": "Question" }, "maxLength": 400, "required": true, "twin": "text-fa" },
       { "slug": "text-fa", "title": { "fa": "پرسش فارسی", "en": "Persian question" }, "maxLength": 400 },
       {
         "slug": "kind",

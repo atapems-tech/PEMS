@@ -4,11 +4,8 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Web;
 
 /// <summary>
-/// طبق «PEMS — Premium Three-Theme UI/UX Redesign»: پوشش رگرسیون سیستم Glass/Persian
-/// Geometry/Loading تازه - سیاه‌غالب‌بودن Turquoise، محدودبودن فیروزه به لهجه (نه سطح بزرگ)،
-/// وجود توکن‌های Glass/Elevation، حلقه‌ی فوکوس قابل‌مشاهده، و احترام به
-/// prefers-reduced-motion. مثل ThemeSystemTests، مستقیماً محتوای فایل را می‌خواند - بدون
-/// نیاز به DB/Host.
+/// The glass look of the themes: dark dominates in Turquoise and turquoise is only an accent, the glass and elevation tokens are there, the focus ring is
+/// visible and prefers-reduced-motion is respected. Reads the files, as ThemeSystemTests; no database or host.
 /// </summary>
 public class PremiumGlassSystemTests
 {
@@ -20,13 +17,13 @@ public class PremiumGlassSystemTests
     public void TurquoiseTheme_BackgroundIsVeryDark_InkTealBase()
     {
         var css = Ui("wwwroot", "tokens.css");   // the turquoise block moved to tokens.css (SCRUM-476)
-        // v3: انتخابگر :root[data-theme] (مشخصیت بالاتر از :root ی admin.css)؛ علت اصلی ظاهر خراب نسخه‌ی قبل
+        // v3: the selector is :root[data-theme], stronger than the :root of admin.css
         var start = css.IndexOf(":root[data-theme=\"turquoise\"] {", StringComparison.Ordinal);
         Assert.True(start >= 0, "turquoise token block must exist");
         var end = css.IndexOf("\n}", start, StringComparison.Ordinal);
         var block = css.Substring(start, end - start);
 
-        // پایه هنوز تیره‌ی غالب است (v3: جوهری-فیروزه‌ای، نه خاکستری خنثی - تا فیروزه یک رنگ «بومی» تم باشد)
+        // the base is still dark (v3: ink with turquoise, no neutral grey)
         Assert.Contains("--pems-bg: #061219;", block);
         Assert.Contains("color-scheme: dark;", block);
         Assert.Contains("--pems-elev-0", block);

@@ -10,7 +10,7 @@
     "storage": { "adopt": { "table": { "name": "PMTemplates", "key": "PMTemplateId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] } },
     "fields": [
       { "slug": "code", "maxLength": 50, "required": true },
-      { "slug": "name", "maxLength": 200, "required": true },
+      { "slug": "name", "maxLength": 200, "required": true, "twin": "name-fa" },
       { "slug": "name-fa", "maxLength": 200 },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class" },

@@ -8,6 +8,9 @@ Inputs: `python tools/definitions/inputs.py import.profile`, `action:record.impo
 - Many files at one record: `storage.attachments` of the model.
 - `file.upload` as a step returns `storageKey`, `fileName`, `extension` and `hash`; the next step writes them into the record.
 - `file.download` opens a stored file under the rights of its record. A file never has a public address.
+- A model with a file field has the action `m.x.file` by itself: `/a/m.x.file?id={id}` opens the file for who reads the record. A detail page that names the
+  field shows the link; in a list write the button `{ "key": "file", "url": "/a/m.x.file?id={id}", "showWhen": "!isEmpty(row.evidence)" }`.
+- `record.create` and `record.update` store the file of a file field themselves: name the field in `map`, with no `file.upload` before it.
 - `image.save` is for the user's own photo or drawn signature.
 
 ## 2. Out: exports, workbooks, PDF

@@ -191,8 +191,10 @@
     }
 
     /** Keeps the textarea, the form value, equal to what the editor shows; a required field is checked here, because its textarea is hidden. */
-    function followEditor(quill, textarea, holder, required, changed) {
-        var form = textarea.form || textarea.closest('form');
+    function followEditor(quill, textarea, holder, changed) {
+        var required = textarea.required, form = textarea.form || textarea.closest('form');
+        textarea.required = false;            // a hidden required control blocks the submit without showing why
+        textarea.pemsRequire = function (on) { required = on; };   // the rules of the form ask the editor
         function syncText() { textarea.value = isEmpty(quill) ? '' : quill.root.innerHTML; }
         quill.on('text-change', function () {
             syncText();
@@ -216,14 +218,13 @@
         textarea.dataset.pemsRteInit = 'done';
         register(Quill);
 
-        var readOnly = textarea.readOnly || textarea.disabled, isRtl = pageIsRtl(textarea), required = textarea.required;
+        var readOnly = textarea.readOnly || textarea.disabled, isRtl = pageIsRtl(textarea);
         var holder = window.PemsTemplate.clone('rte-box'), count = holder.querySelector('[data-slot="count"]');
         if (readOnly) holder.querySelector('[data-slot="footer"]').hidden = true;
         // the editor sits directly under its textarea, inside the field's own column
         textarea.parentNode.insertBefore(holder, textarea.nextSibling);
         textarea.hidden = true;
         textarea.style.display = 'none';      // a page rule giving the textarea a display would beat [hidden]
-        textarea.required = false;            // a hidden required control blocks the submit without showing why
         if (textarea.getAttribute('aria-invalid') === 'true') holder.classList.add('pems-rte-box--invalid');
 
         var quill = createEditor(Quill, holder.querySelector('.pems-rte-box__area'), textarea, source, readOnly);
@@ -233,7 +234,7 @@
 
         function showCount() { if (!readOnly) count.textContent = countText(quill, isRtl); }
         showCount();
-        followEditor(quill, textarea, holder, required, showCount);
+        followEditor(quill, textarea, holder, showCount);
         textarea.quillEditor = quill;
     }
 

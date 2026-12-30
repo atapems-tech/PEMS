@@ -4986,7 +4986,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/team-position-update?positionId={id}&returnTeamId={{params.teamId|url}}&title={raw.title}&sortOrder={raw.sortOrder}",
+                  "url": "/f/team-position-update?positionId={id}&returnTeamId={{params.teamId|url}}",
                   "values": {}
                 },
                 {

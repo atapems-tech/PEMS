@@ -76,12 +76,16 @@
           {
             "key": "approve",
             "label": { "en": "Set approved quantity", "fa": "تعیین مقدار تأییدشده" },
-            "url": "/f/store-requisition-set-approved?id={{params.id}}&lineId={id}&approved={raw.requested}"
+            "url": "/f/store-requisition-set-approved?id={{params.id}}&lineId={id}&approved={raw.requested}",
+            "showWhen": "row.requisitionState == 'submitted'",
+            "permission": "StoreRequisition.SetApprovedQuantity"
           },
           {
             "key": "issue",
             "label": { "en": "Issue this line", "fa": "تحویل این قلم" },
-            "url": "/f/store-requisition-issue-line?id={{params.id}}&lineId={id}&quantity={raw.remaining}"
+            "url": "/f/store-requisition-issue-line?id={{params.id}}&lineId={id}&quantity={raw.remaining}",
+            "showWhen": "row.remaining > 0 and (row.requisitionState == 'reserved' or row.requisitionState == 'partially-issued')",
+            "permission": "StoreRequisition.Issue"
           }
         ],
         "buttonsWidth": 320,
@@ -89,10 +93,17 @@
         "rows": {
           "title": { "fa": "ردیف‌های درخواست کالا", "en": "Store requisition lines" },
           "permission": "StoreRequisition.View",
-          "fields": ["id", "requested-quantity", "approved-quantity", "issued-quantity", { "name": "material-item", "hidden": true }],
+          "fields": [
+            "id",
+            "requested-quantity",
+            "approved-quantity",
+            "issued-quantity",
+            { "name": "material-item", "hidden": true },
+            { "name": "store-requisition", "hidden": true }
+          ],
           "where": { "store-requisition": "param:id", "is-active": true },
           "sort": ["id"],
-          "lookups": { "material": "material-item.{material-code} - {description}" },
+          "lookups": { "material": "material-item.{material-code} - {description}", "requisitionState": "store-requisition.state" },
           "computed": [{ "name": "remaining", "expression": "max(0, coalesce(row['approved-quantity'], row['requested-quantity']) - row['issued-quantity'])" }],
           "as": { "requested": "requested-quantity", "approved": "approved-quantity", "issued": "issued-quantity" }
         }

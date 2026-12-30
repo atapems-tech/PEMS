@@ -251,12 +251,13 @@ public sealed partial class PageDefinitionPart : IDefinitionPart
         // visible is an expression (ADR-0015): it must parse and read only the variables a page offers; checked at load, not at run time
         if (Str(inst["visible"]) is { } visible) errors.CheckExpression(visible, PageExpressionRoots, at + "/visible");
         else errors.Expect(inst["visible"], IsWord, at + "/visible", "visible is an expression (text).");
-        PageBlocks.Check(inst["inputs"], at + "/inputs/blocks", errors, inst["bindings"]?["openSteps"] is not null);
+        var bindings = inst["bindings"] as JsonObject;   // the check of the bindings says it when it is another kind of value
+        PageBlocks.Check(inst["inputs"], at + "/inputs/blocks", errors, bindings?["openSteps"] is not null);
         ValidatePlace(inst, at, errors);
         PageBindingCheck.Run(inst["bindings"], at + "/bindings", errors);
 
         if (!GroupsFit(inst, component, at, errors)) return;
-        foreach (var e in _catalog.Validate(component, ComponentSettings.Options(inst).ToJsonString(), Bound(component, inst["bindings"] as JsonObject)).Errors)
+        foreach (var e in _catalog.Validate(component, ComponentSettings.Options(inst).ToJsonString(), Bound(component, bindings)).Errors)
             errors.Add(new(at + "/" + GroupOf(component, e.Pointer) + e.Pointer, e.Code, e.MessageKey, e.Message));
     }
 
@@ -282,7 +283,7 @@ public sealed partial class PageDefinitionPart : IDefinitionPart
     {
         if (bindings is null) return [];
         var bound = FilledBy.Where(b => bindings.ContainsKey(b.Binding)).SelectMany(b => b.Options).ToList();
-        if (bindings["each"]?["map"] is JsonObject map) bound.AddRange(map.Select(x => x.Key.Split('.')[0]));
+        if ((bindings["each"] as JsonObject)?["map"] is JsonObject map) bound.AddRange(map.Select(x => x.Key.Split('.')[0]));
         if (bindings["fill"] is not JsonObject fill) return bound;
         if (Str(fill["into"]) is { } into) bound.Add(into);
         else if (_catalog.Get(component).Options.AsObject()["properties"] is JsonObject all) bound.AddRange(all.Select(x => x.Key));

@@ -102,7 +102,7 @@
                 { "key": "rating", "header": { "fa": "امتیاز", "en": "Score" }, "width": 80, "type": "number" },
                 { "key": "comment", "header": { "fa": "پاسخ یا توضیح", "en": "Answer or comment" }, "width": 260 }
               ],
-              "buttons": [{ "key": "edit", "label": { "fa": "پاسخ", "en": "Answer" }, "url": "/survey/answer/{id}/edit" }],
+              "buttons": [{ "key": "edit", "label": { "fa": "پاسخ", "en": "Answer" }, "url": "/survey/answer/{id}/edit", "permission": "survey.answer.write" }],
               "buttonsWidth": 120
             }
           ]

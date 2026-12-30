@@ -4,12 +4,8 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Engineering;
 
 /// <summary>
-/// طبق Phase E-01 (رفع P0 ممیزی شماره‌گذاری): این تست‌ها به یک SQL Server واقعی نیاز دارند چون
-/// NumberingService.IncrementAsync از T-SQL خام "UPDATE ... OUTPUT" استفاده می‌کند - نه InMemory
-/// و نه SQLite این را پشتیبانی می‌کنند. اگر دیتابیس در دسترس نباشد، تست با پیام واضح Fail
-/// می‌شود (نه Skip خاموش) - دلیل در PemsDbContextFactory.CreateSqlServerOrThrow مستند است.
-/// هر تست از یک ScopeKey تصادفی (GUID) استفاده می‌کند تا با داده‌ی واقعی/سایر اجراهای تست
-/// تداخل نکند و نیازی به Cleanup نداشته باشد.
+/// Needs a real SQL Server, because IncrementAsync uses "UPDATE ... OUTPUT"; without one the tests fail with a clear message (see
+/// PemsDbContextFactory.CreateSqlServerOrThrow). Each test takes a random ScopeKey, so it meets no other data and needs no clean-up.
 /// </summary>
 public class NumberingServiceTests
 {
@@ -43,13 +39,11 @@ public class NumberingServiceTests
     [Fact]
     public async Task GetNextValueAsync_ConcurrentCalls_NeverProduceDuplicates()
     {
-        // طبق درخواست ممیزی: این دقیقاً همان سناریوی باگ اصلی است - دو (اینجا ۱۰) کاربر هم‌زمان
-        // برای همون Project+Discipline+DocumentType شماره می‌گیرند.
+        // 10 users ask for a number of the same project, discipline and document type at once
         var scope = FreshScope();
         const int concurrentRequests = 10;
 
-        // هر Task باید DbContext/NumberingService مستقل خودش را داشته باشد - DbContext Thread-Safe
-        // نیست و نباید بین Task های موازی به اشتراک گذاشته شود.
+        // each task has its own DbContext, which is not thread-safe
         var tasks = Enumerable.Range(0, concurrentRequests).Select(async _ =>
         {
             await using var ctx = PemsDbContextFactory.CreateSqlServerOrThrow();

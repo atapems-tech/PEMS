@@ -156,7 +156,7 @@ export function generalSession() {
     sleep(randomThinkTime());
 
     // the global search: a common word, a rare word, a document number, a part of a title
-    const searchTerms = ['PI', 'DWG', 'J-80-PI-DWG-1300-0045', 'Datasheet', 'valve'];
+    const searchTerms = ['PI', 'DWG', 'DWG-1300', 'Datasheet', 'valve'];
     const term = searchTerms[randomInt(0, searchTerms.length - 1)];
     timedGet(`${BASE}/GlobalSearch?q=${encodeURIComponent(term)}`, searchTrend, 'Scenario04_GlobalSearch');
     sleep(randomThinkTime());

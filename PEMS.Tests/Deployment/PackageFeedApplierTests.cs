@@ -112,6 +112,17 @@ public sealed class PackageFeedApplierTests
     }
 
     [Fact]
+    public async Task The_first_refused_rows_are_told_with_their_reasons_and_the_rest_is_counted()
+    {
+        var rows = string.Join(", ", Enumerable.Range(1, 7).Select(i => $$"""{ "Code": "D{{i}}", "Secret": "x" }"""));
+        var (en, fa) = InBoth((await Apply(Applier(), Package("append", $"[ {rows} ]"))).Summary);
+        Assert.Contains("Department, row 5: 'Secret' is not a field a feed may write.", en);
+        Assert.DoesNotContain("row 6", en);
+        Assert.EndsWith("+2 more", en);
+        Assert.Contains("ردیف 5: ", fa);
+    }
+
+    [Fact]
     public async Task Overwrite_changes_only_what_differs_and_merge_fills_only_empty_fields()
     {
         await Apply(Applier(), Package("append", """[ { "Code": "D1", "Name": "One" } ]"""));

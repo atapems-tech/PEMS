@@ -163,8 +163,10 @@ class Model:
         return over({"key": name, "label": self.shown(name, names).get("title") or self.text_of(name)}, {})
 
     def detail_field(self, name: str, names: dict) -> dict:
-        c = self.shown(name, names)
-        return self.label(name, names) | over({"type": c.get("type"), "wide": c.get("long")}, {})
+        """A line of a record. A file field of the model is a link to its file, which the engine's own action `m.x.file` opens."""
+        c, slug = self.shown(name, names), name if name in self.fields else self.slug_of(name, self.record)
+        file = {"type": "file", "hrefTemplate": f"/a/{self.record}.file?id={{{{id}}}}&field={slug}"} if (self.fields.get(slug) or {}).get("type") == "file" else {}
+        return self.label(name, names) | over({"type": c.get("type"), "wide": c.get("long")}, file)
 
     def filter_line(self, written) -> dict:
         """A filter of a page: without a label it has the text of its name."""

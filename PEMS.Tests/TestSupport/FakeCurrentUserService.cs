@@ -3,9 +3,7 @@ using PEMS.Web.Security;
 namespace PEMS.Tests.TestSupport;
 
 /// <summary>
-/// پیاده‌سازی ساده‌ی ICurrentUserService برای تست کنترلرهایی که [RequirePermission]/
-/// HasPermissionAsync دارند (WorkOrder، WorkRequest، MaterialRequisition، ...) - طبق فاز ۶B
-/// Wave A، این کنترلرها باید بدون شکستن Authorization موجود تست شوند.
+/// A simple ICurrentUserService for tests of controllers that ask for a right.
 /// </summary>
 public class FakeCurrentUserService : ICurrentUserService
 {

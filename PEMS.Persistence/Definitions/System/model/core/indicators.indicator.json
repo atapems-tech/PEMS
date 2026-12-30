@@ -20,7 +20,7 @@
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
       { "slug": "process", "maxLength": 100, "required": true },
-      { "slug": "name", "title": { "en": "Indicator", "fa": "شاخص" }, "maxLength": 300, "required": true },
+      { "slug": "name", "title": { "en": "Indicator", "fa": "شاخص" }, "maxLength": 300, "required": true, "twin": "name-fa" },
       { "slug": "name-fa", "title": { "en": "Indicator (Persian)", "fa": "شاخص (فارسی)" }, "maxLength": 300 },
       { "slug": "formula", "title": { "en": "Formula", "fa": "فرمول" }, "multiline": true },
       { "slug": "uom", "title": { "en": "Unit", "fa": "واحد" }, "maxLength": 50 },
@@ -129,7 +129,7 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/indicators/indicator/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/indicators/indicator/{{params.id}}/edit", "permission": "indicators.indicator.write", "text": { "en": "Edit", "fa": "ویرایش" } },
                   { "href": "/indicators/indicator", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }

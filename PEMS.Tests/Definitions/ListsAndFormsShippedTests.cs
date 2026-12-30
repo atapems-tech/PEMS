@@ -6,7 +6,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>SCRUM-1385: what lists, forms and pages of shipped definitions ask, keep and show: rights of links, values that do not fit, histories, saved views.</summary>
-public sealed class ListsAndFormsShippedTests
+public sealed partial class ListsAndFormsShippedTests
 {
     private static JsonObject At(string kind, string key, string path)
     {
@@ -53,6 +53,62 @@ public sealed class ListsAndFormsShippedTests
         }
         var plan = Objects(ShippedDefinitions.Payload("page", "contract-details")).Single(o => ((string?)(o["href"] as JsonValue))?.StartsWith("/f/qc-itp-create", StringComparison.Ordinal) == true);
         Assert.Equal((string)At("model", "quality.itp", "forms/qc-itp-create/payload")["permission"]!, (string)plan["permission"]!);
+    }
+
+    /// <summary>A button in the head of a page that opens a form asks the right of its action, or has a condition of its own (<c>when</c>).</summary>
+    [Fact]
+    public void A_button_of_a_page_head_asks_the_right_of_the_form_it_opens()
+    {
+        var wrong = new List<string>();
+        foreach (var page in ShippedDefinitions.All("page"))
+            foreach (var button in Objects(page.Payload).Select(o => o["hero"]).OfType<JsonObject>().Select(h => h["actions"]).OfType<JsonArray>().SelectMany(a => a).OfType<JsonObject>())
+                if (button["when"] is null && RightOf((button["href"] as JsonValue)?.ToString()) is { } right && right != (string?)button["permission"])
+                    wrong.Add($"{page.Key}: {button["href"]} asks {right}");
+        Assert.Empty(wrong);
+    }
+
+    // the one right of the action behind a form of one way; null when it asks none or a choice of rights
+    private static string? RightOf(string? href)
+    {
+        if (href?.StartsWith("/f/", StringComparison.Ordinal) != true) return null;
+        var key = href[3..].Split('?', '/')[0];
+        if (!ShippedDefinitions.Exists("form", key) || ShippedDefinitions.Payload("form", key)["actionKey"] is not JsonValue action) return null;
+        return ShippedDefinitions.Exists("action", action.ToString()) && ShippedDefinitions.Payload("action", action.ToString())["permission"] is JsonValue right
+            && !right.ToString().Contains('|') ? right.ToString() : null;
+    }
+
+    /// <summary>A link to the derived form of a model names the right of the form, unless everyone who reads the model may do it.</summary>
+    [Fact]
+    public void A_link_to_the_form_of_a_model_names_the_right_the_form_asks()
+    {
+        var links = ShippedDefinitions.Containers("model", "module").SelectMany(Objects).Select(o => o["blocks"]).OfType<JsonArray>().SelectMany(b => b).OfType<JsonObject>()
+            .Where(b => b["permission"] is null).Select(b => (b["href"] as JsonValue)?.ToString() ?? "");
+        Assert.Empty(links.Where(h => ModelForm().Match(h) is { Success: true } form && !ForEveryone($"{form.Groups[1].Value}.{form.Groups[2].Value}", form.Groups[3].Value == "new" ? "create" : "edit")));
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex("^/([a-z{}-]+)/([a-z{}-]+)/(new(?=$|[?])|.+/edit$)")]
+    private static partial System.Text.RegularExpressions.Regex ModelForm();
+
+    private static bool ForEveryone(string model, string verb) => ShippedDefinitions.ContainerExists("model", model)
+        && ShippedDefinitions.ContainerPayload("model", model)["access"]?["everyone"] is JsonArray verbs && verbs.Any(v => (string?)v == verb);
+
+    [Theory]
+    [InlineData("maintenance-plans", "wo", "isActive", true, true)]
+    [InlineData("maintenance-plans", "wo", "isActive", false, false)]
+    [InlineData("maintenance-plans", "off", "isActive", false, false)]
+    [InlineData("maintenance-plans", "on", "isActive", false, true)]
+    [InlineData("maintenance-plans", "on", "isActive", true, false)]
+    [InlineData("findings", "close", "status", "Open", true)]
+    [InlineData("findings", "close", "status", "Closed", false)]
+    [InlineData("findings", "wr", "workRequestId", null, true)]
+    [InlineData("findings", "wr", "workRequestId", 7, false)]
+    public void A_row_button_shows_when_its_action_is_accepted(string page, string button, string column, object? value, bool shown)
+    {
+        var condition = Objects(ShippedDefinitions.Payload("page", page)).Select(o => o["actions"]).OfType<JsonArray>().SelectMany(a => a).OfType<JsonObject>()
+            .Single(a => (string?)(a["key"] as JsonValue) == button)["showWhen"]!;
+        var row = new Dictionary<string, object?> { [column] = value };
+        var context = new ExpressionContext(new Dictionary<string, object?> { ["row"] = row }, DateTime.Today);
+        Assert.Equal(shown, ExpressionCompiler.Compile((string)condition!, ["row"]).EvaluateCondition(context));
     }
 
     // ---------------------------------------------------------------- values as they are kept and shown

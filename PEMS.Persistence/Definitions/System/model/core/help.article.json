@@ -207,7 +207,7 @@
         "twin": "summary-fa"
       },
       { "slug": "content", "title": { "fa": "محتوا (انگلیسی)", "en": "Content (English)" }, "multiline": true, "sanitize": "rich-text", "twin": "content-fa" },
-      { "slug": "keywords", "title": { "fa": "کلیدواژه‌ها (انگلیسی)", "en": "Search keywords (English)" }, "maxLength": 1000 },
+      { "slug": "keywords", "title": { "fa": "کلیدواژه‌ها (انگلیسی)", "en": "Search keywords (English)" }, "maxLength": 1000, "twin": "keywords-fa" },
       { "slug": "title-fa", "maxLength": 300, "normalize": ["trim"] },
       { "slug": "summary-fa", "title": { "fa": "خلاصه (فارسی)", "en": "Summary (Persian)" }, "maxLength": 1000, "multiline": true, "normalize": ["trim"] },
       { "slug": "content-fa", "title": { "fa": "محتوا (فارسی)", "en": "Content (Persian)" }, "multiline": true, "sanitize": "rich-text" },

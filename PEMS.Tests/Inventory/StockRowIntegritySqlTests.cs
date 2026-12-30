@@ -9,8 +9,7 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Inventory;
 
 /// <summary>
-/// Phase 2 / P4 - اثبات روی SQL Server واقعیِ یک‌بارمصرف (PEMS_TEST_STOCKROW_*، هرگز PEMSDB): ایندکس یکتای NULL-location،
-/// و Migration (Pre-flight / ساخت ایندکس).
+/// On a throw-away SQL Server database (PEMS_TEST_STOCKROW_*): the unique index with an empty location, and the migration (its check before, and the index).
 /// </summary>
 public class StockRowIntegritySqlTests : IAsyncLifetime
 {
@@ -65,7 +64,7 @@ public class StockRowIntegritySqlTests : IAsyncLifetime
         return n == 1;
     }
 
-    // ───────── ایندکس ─────────
+    // ───────── The index ─────────
 
     [Fact]
     public async Task Index_RejectsADuplicateNullLocationRow_ButAllowsDistinctLocationsAndWarehouses()
@@ -79,11 +78,11 @@ public class StockRowIntegritySqlTests : IAsyncLifetime
 
         ctx.Set<MaterialStock>().Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh, IsActive = true });
         await ctx.SaveChangesAsync();
-        ctx.Set<MaterialStock>().Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh, StorageLocationId = loc.StorageLocationId, IsActive = true });   // محل متفاوت: مجاز
-        ctx.Set<MaterialStock>().Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh2, IsActive = true });                                             // انبار متفاوت: مجاز
+        ctx.Set<MaterialStock>().Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh, StorageLocationId = loc.StorageLocationId, IsActive = true });   // another place: allowed
+        ctx.Set<MaterialStock>().Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh2, IsActive = true });                                             // another store: allowed
         await ctx.SaveChangesAsync();
 
-        ctx.Set<MaterialStock>().Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh, IsActive = true });                                              // تکراری NULL-location
+        ctx.Set<MaterialStock>().Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh, IsActive = true });                                              // a second row with an empty location
         var ex = await Assert.ThrowsAsync<DbUpdateException>(() => ctx.SaveChangesAsync());
         Assert.Contains((ex.InnerException as SqlException)?.Number ?? 0, new[] { 2601, 2627 });
     }
@@ -108,7 +107,7 @@ public class StockRowIntegritySqlTests : IAsyncLifetime
         var ex = await Assert.ThrowsAnyAsync<Exception>(() => migrator.MigrateAsync());
         Assert.Contains("P4 pre-flight failed", Flatten(ex));
 
-        // هیچ ردیفی تغییر نکرد و Migration در تاریخچه ثبت نشد و ایندکس ساخته نشد
+        // no row changed, the migration is not in the history and there is no index
         Assert.False(await IndexExistsAsync());
         await using (var check = NewCtx())
         {
@@ -116,7 +115,7 @@ public class StockRowIntegritySqlTests : IAsyncLifetime
             Assert.DoesNotContain("20261010141504_MaterialStockNoLocationUniqueness", await check.Database.GetAppliedMigrationsAsync());
         }
 
-        // اصلاح دستی (کار انسان، نه Migration): ردیف تکراری با تأیید حذف می‌شود، سپس Migration موفق می‌شود
+        // a person removes the second row, not the migration; then the migration succeeds
         await ctx.Database.ExecuteSqlRawAsync("DELETE FROM MaterialStocks WHERE MaterialItemId = {0} AND OnHandQuantity = 9", item);
         await migrator.MigrateAsync();
         Assert.True(await IndexExistsAsync());

@@ -254,10 +254,10 @@ else
         }
     };
 
-    /// <summary>The actions that show for this record: those without a When property, and those whose When property is true.</summary>
+    /// <summary>The actions that show for this record: a page of this site, and no When property or one that is true.</summary>
     private IEnumerable<RecordHeroAction> Visible(IReadOnlyList<RecordHeroAction>? actions)
-        => (actions ?? []).Where(a => string.IsNullOrWhiteSpace(a.When)
-            || string.Equals(Options.Values?.GetValueOrDefault(a.When), "true", StringComparison.OrdinalIgnoreCase));
+        => (actions ?? []).Where(a => LocalAddress.Is(Merge(a.Href)) && (string.IsNullOrWhiteSpace(a.When)
+            || string.Equals(Options.Values?.GetValueOrDefault(a.When), "true", StringComparison.OrdinalIgnoreCase)));
 
     private string? Titled(IReadOnlyDictionary<string, TranslatableText>? labels, string value)
         => labels?.GetValueOrDefault(value) is { } title ? Locale.Text(title) : null;

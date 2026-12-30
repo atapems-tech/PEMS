@@ -23,7 +23,7 @@
         "description": null,
         "permission": "Supply.View",
         "columns": [
-          { "key": "vendorId", "width": 160 },
+          { "key": "vendorIdName", "width": 160 },
           "levelIdName",
           { "key": "effectiveFrom", "width": 160 },
           "reasonIdName",
@@ -40,7 +40,12 @@
           "title": { "fa": "فهرست تغییر سطح تأمین‌کننده", "en": "Supplier level change list" },
           "description": null,
           "fields": ["vendorId", "levelId", "effectiveFrom", "reasonId", "evaluationId", "decidedBy", "isActive"],
-          "lookups": { "levelIdName": "level.title", "reasonIdName": "reason.title", "evaluationIdName": "evaluation.code" }
+          "lookups": {
+            "vendorIdName": { "field": "vendor-id", "label": "name", "orId": true },
+            "levelIdName": "level.title",
+            "reasonIdName": "reason.title",
+            "evaluationIdName": "evaluation.code"
+          }
         }
       }
     },

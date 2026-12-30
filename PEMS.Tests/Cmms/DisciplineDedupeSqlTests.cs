@@ -7,8 +7,8 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Cmms;
 
 /// <summary>
-/// C18 روی دیتابیس SQL یک‌بارمصرف (Migration واقعی + داده‌ی HasData): Seeder جدید دیسیپلین تکراری نمی‌سازد و اسکریپت پاک‌سازی روی دیتابیس‌های «قبلاً تکراری‌شده»
-/// حالت dry-run دارد، فقط تکراری‌های بدون ارجاع را غیرفعال می‌کند و چیزی را حذف نمی‌کند. به PEMSDB هیچ‌چیز نوشته نمی‌شود.
+/// C18 on a throw-away SQL database: the seed makes no second discipline, and the clean-up script for databases that already have doubles has a dry run,
+/// switches off only doubles nobody refers to and deletes nothing.
 /// </summary>
 public class DisciplineDedupeSqlTests
 {
@@ -49,14 +49,14 @@ public class DisciplineDedupeSqlTests
 
             foreach (var name in new[] { "Electrical", "Process", "Piping", "Civil" })
                 Assert.Equal(1, await ctx.Disciplines.CountAsync(d => d.Name == name));
-            Assert.Equal(0, await ctx.Disciplines.CountAsync(d => d.Code == "ELEC"));              // نیاز به ELEC با Alias برآورده می‌شود
-            Assert.True(await ctx.Disciplines.AnyAsync(d => d.Code == "UTIL"));                    // موارد واقعاً جدید همچنان ساخته می‌شوند
+            Assert.Equal(0, await ctx.Disciplines.CountAsync(d => d.Code == "ELEC"));              // ELEC is met by an alias
+            Assert.True(await ctx.Disciplines.AnyAsync(d => d.Code == "UTIL"));                    // what is really new is still made
 
             await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(sp, "maintenance-groups");
-            Assert.True(await ctx.Set<MaintenanceGroup>().AnyAsync(g => g.Code == "ELEC-MOT"));          // گروه‌های وابسته به ELEC روی دیسیپلین قدیمی (EL) ساخته شدند
+            Assert.True(await ctx.Set<MaintenanceGroup>().AnyAsync(g => g.Code == "ELEC-MOT"));          // the groups of ELEC stand under the old discipline (EL)
         }
 
-        // دیتابیس «قبلاً تکراری‌شده»: Seeder قدیمی یک ELEC دوم ساخته بود
+        // a database that already has doubles: an old seed made a second ELEC
         await using (var conn = new SqlConnection(db.ConnectionString))
         {
             await conn.OpenAsync();
@@ -66,7 +66,7 @@ public class DisciplineDedupeSqlTests
             await cmd.ExecuteNonQueryAsync();
         }
         var procId = await db.ScalarIntAsync("SELECT DisciplineId FROM Disciplines WHERE Code = N'PROC'");
-        await using (var conn = new SqlConnection(db.ConnectionString))      // PROC دوم «استفاده‌شده» است (یک Employee به آن وصل شده)
+        await using (var conn = new SqlConnection(db.ConnectionString))      // the second PROC is in use (an employee refers to it)
         {
             await conn.OpenAsync();
             await using var cmd = conn.CreateCommand();
@@ -85,14 +85,14 @@ public class DisciplineDedupeSqlTests
         var report = await RunAsync(db.ConnectionString, script);                                 // dry-run (@Apply = 0)
         Assert.Contains(report, r => r.Contains("|ELEC|Electrical|") && r.Contains("unused"));
         Assert.Contains(report, r => r.Contains("|PROC|Process|") && r.Contains("referenced: manual merge required"));
-        Assert.Equal(before, await db.ScalarIntAsync(checksum));                                  // هیچ تغییری
+        Assert.Equal(before, await db.ScalarIntAsync(checksum));                                  // no change
 
         await RunAsync(db.ConnectionString, script.Replace("DECLARE @Apply bit = 0;", "DECLARE @Apply bit = 1;"));
-        Assert.Equal(0, await db.ScalarIntAsync("SELECT COUNT(*) FROM Disciplines WHERE Code = N'ELEC' AND IsActive = 1"));   // بدون ارجاع → غیرفعال
-        Assert.Equal(1, await db.ScalarIntAsync("SELECT COUNT(*) FROM Disciplines WHERE Code = N'ELEC'"));                    // حذف نشده
-        Assert.Equal(1, await db.ScalarIntAsync("SELECT COUNT(*) FROM Disciplines WHERE Code = N'PROC' AND IsActive = 1"));   // ارجاع‌دار دست‌نخورده
+        Assert.Equal(0, await db.ScalarIntAsync("SELECT COUNT(*) FROM Disciplines WHERE Code = N'ELEC' AND IsActive = 1"));   // nobody refers to it: switched off
+        Assert.Equal(1, await db.ScalarIntAsync("SELECT COUNT(*) FROM Disciplines WHERE Code = N'ELEC'"));                    // not deleted
+        Assert.Equal(1, await db.ScalarIntAsync("SELECT COUNT(*) FROM Disciplines WHERE Code = N'PROC' AND IsActive = 1"));   // referred to: untouched
 
-        // گزارش مشکوک‌های تست فقط‌خواندنی است و اجرا می‌شود
+        // the report of suspect test data only reads, and it runs
         var suspects = await RunAsync(db.ConnectionString, Script("Report-TestDataSuspects.sql"));
         Assert.NotNull(suspects);
     }

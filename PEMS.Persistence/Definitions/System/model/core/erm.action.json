@@ -36,11 +36,11 @@
     "list": {
       "erm-action": {
         "columns": ["code", "entryCode", { "key": "description", "width": 280 }, "doer", "dueOn", "progress", "actionState"],
-        "buttons": ["edit", "toggle"],
+        "buttons": ["edit", { "key": "file", "url": "/a/erm.action.file?id={id}", "showWhen": "!isEmpty(row.evidence)" }, "toggle"],
         "new": { "fa": "جدید: اقدام تیمار", "en": "New: Treatment action" },
         "rows": {
           "title": { "fa": "فهرست اقدام‌های تیمار", "en": "Treatment actions list" },
-          "fields": ["code", "entryId", "description", "descriptionFa", "unitId", "doer", "followUpOwner", "startOn", "dueOn", "progress", "actionState", "isActive"],
+          "fields": ["code", "entryId", "description", "descriptionFa", "unitId", "doer", "followUpOwner", "startOn", "dueOn", "progress", "actionState", "evidence", "isActive"],
           "search": ["code", "description", "description-fa"],
           "sort": ["code"],
           "lookups": { "entryCode": "entry.code", "unitName": "unit.title" }

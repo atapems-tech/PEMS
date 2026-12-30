@@ -14,8 +14,8 @@ using PEMS.Web.Controllers;
 namespace PEMS.Tests.Security;
 
 /// <summary>
-/// SCRUM-356 (۳۵۳.۳): break-glass روی سرور - بدون فایل بسته، با فایل باز، بعد از ۱۵ دقیقه بسته، از شبکه‌ی غیرمدیریتی مسدود (404)،
-/// یک‌بارمصرف؛ مسیر توکن فروشنده به‌طور پیش‌فرض خاموش.
+/// SCRUM-356: the emergency access on the server: closed without the file, open with it, closed after 15 minutes, 404 from outside the management
+/// network, used once; the way by a vendor token is off by default.
 /// </summary>
 public sealed class BreakGlassServiceTests : IDisposable
 {
@@ -42,7 +42,7 @@ public sealed class BreakGlassServiceTests : IDisposable
 
     private static BreakGlassService Service(RecoveryTestWorld w, BreakGlassOptions o) => new(w.Ctx, w.Users, w.Events, o);
 
-    /// <summary>فایل درخواست با زمان ایجاد/نوشتن «چند دقیقه پیش» نسبت به ساعت ثابت تست.</summary>
+    /// <summary>The request file, made and written some minutes before the fixed clock of the test.</summary>
     private void PlaceRequest(RecoveryTestWorld w, double minutesAgo)
     {
         File.WriteAllText(RequestFile, "reset please");
@@ -51,7 +51,7 @@ public sealed class BreakGlassServiceTests : IDisposable
         File.SetLastWriteTimeUtc(RequestFile, t);
     }
 
-    // ------------------------------------------------------------------ پنجره‌ی زمانی
+    // ------------------------------------------------------------------ The time window
 
     [Fact]
     public async Task WithoutTheFile_ThePageIsClosed_AndAResetIsRefused()
@@ -93,7 +93,7 @@ public sealed class BreakGlassServiceTests : IDisposable
         var svc = Service(w, Options());
         Assert.True(svc.GetWindow().IsOpen);
 
-        w.Clock.Now = w.Clock.Now.AddMinutes(0.2);                              // ۱۵ دقیقه و کمی بعد
+        w.Clock.Now = w.Clock.Now.AddMinutes(0.2);                              // a little more than 15 minutes
 
         Assert.False(svc.GetWindow().IsOpen);
         Assert.False(File.Exists(RequestFile));
@@ -108,7 +108,7 @@ public sealed class BreakGlassServiceTests : IDisposable
         Assert.False(BreakGlassRules.IsWithinWindow(now.AddMinutes(-15), now, 15));
     }
 
-    // ------------------------------------------------------------------ ریست و یک‌بارمصرف
+    // ------------------------------------------------------------------ The reset, and used once
 
     [Fact]
     public async Task Reset_WorksEndToEnd_AndTheRequestIsSingleUse()
@@ -131,14 +131,14 @@ public sealed class BreakGlassServiceTests : IDisposable
         Assert.Equal(w.Clock.Now.UtcDateTime.AddHours(24), fresh.TemporaryPasswordExpiresAt);
         Assert.True(fresh.MfaEnrollmentRequired);
         Assert.Null(await w.Users.GetLockoutEndDateAsync(fresh));
-        Assert.NotEqual(stampBefore, fresh.SecurityStamp);                      // نشست‌ها باطل شد
+        Assert.NotEqual(stampBefore, fresh.SecurityStamp);                      // the sessions are ended
 
         var ev = await w.Ctx.SecurityEvents.AsNoTracking().SingleAsync();
         Assert.Equal((RecoveryMethods.BreakGlass, RecoveryResults.Success, BreakGlassService.ServerOperatorActor, (int?)null, "127.0.0.1"),
             (ev.Method, ev.Result, ev.ActorUserName, ev.ActorUserId, ev.IpAddress));
         Assert.Equal(2, w.Notes.Sent.Count);
 
-        // یک بار مصرف: فایل حذف شد و درخواست دوم رد می‌شود
+        // used once: the file is gone and a second request is refused
         Assert.False(File.Exists(RequestFile));
         Assert.Empty(Directory.GetFiles(_folder));
         Assert.False(svc.GetWindow().IsOpen);
@@ -162,19 +162,19 @@ public sealed class BreakGlassServiceTests : IDisposable
         Assert.True((await svc.ResetAsync(admin.Id, null, "::1")).Succeeded);
     }
 
-    // ------------------------------------------------------------------ شبکه
+    // ------------------------------------------------------------------ The network
 
     [Theory]
     [InlineData("127.0.0.1", null, true)]
     [InlineData("::1", null, true)]
     [InlineData("::ffff:127.0.0.1", null, true)]
-    [InlineData("10.20.4.7", null, true)]                                     // شبکه‌ی مدیریتی
+    [InlineData("10.20.4.7", null, true)]                                     // the management network
     [InlineData("10.21.0.1", null, false)]
     [InlineData("203.0.113.9", null, false)]
-    [InlineData("127.0.0.1", "203.0.113.9", false)]                           // reverse proxy محلی جلوی کاربر اینترنتی
+    [InlineData("127.0.0.1", "203.0.113.9", false)]                           // a local reverse proxy before a user from the internet
     [InlineData("127.0.0.1", "10.20.0.8, 127.0.0.1", true)]
     [InlineData("127.0.0.1", "unknown", false)]
-    [InlineData("203.0.113.9", "127.0.0.1", false)]                           // جعل سرآیند کمکی نمی‌کند
+    [InlineData("203.0.113.9", "127.0.0.1", false)]                           // a false header does not help
     public void OnlyLocalhostAndTheManagementNetwork_AreAllowed(string remote, string? forwardedFor, bool allowed)
     {
         var networks = BreakGlassRules.ParseNetworks("10.20.0.0/16");
@@ -214,12 +214,12 @@ public sealed class BreakGlassServiceTests : IDisposable
         Assert.IsType<NotFoundResult>(await Controller("203.0.113.9").Index(default));
         Assert.IsType<NotFoundResult>(await Controller("127.0.0.1", "203.0.113.9").Index(default));
         Assert.IsType<NotFoundResult>(await Controller("203.0.113.9").Index(CodePagesRig.Post(("TargetUserId", admin.Id.ToString())), default));
-        Assert.True(File.Exists(RequestFile));                                    // تلاش مسدودشده درخواست را مصرف نکرد
+        Assert.True(File.Exists(RequestFile));                                    // the refused try did not use up the request
         Assert.Equal(RecoveryFailureReasons.NetworkNotAllowed, (await w.Ctx.SecurityEvents.AsNoTracking().SingleAsync()).FailureReason);
 
         var page = CodePagesRig.Html(await Controller("10.20.1.1").Index(default));
         Assert.Contains($"<option value=\"{admin.Id}\"", page);
-        Assert.DoesNotContain("VendorToken", page);                                 // پنجره باز است: توکن لازم نیست
+        Assert.DoesNotContain("VendorToken", page);                                 // the window is open: no token needed
 
         var unchosen = CodePagesRig.Html(await Controller("127.0.0.1").Index(CodePagesRig.Post(("VendorToken", "typed-token")), default));
         Assert.Contains("Choose the administrator account to reset.", unchosen);
@@ -230,7 +230,7 @@ public sealed class BreakGlassServiceTests : IDisposable
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(done, "data-secret-value"));
         Assert.Equal(("no-store", "no-cache"), (controller.Response.Headers.CacheControl.ToString(), controller.Response.Headers.Pragma.ToString()));
 
-        // پس از مصرف، صفحه حتی از localhost هم 404 است
+        // after use the page is 404 also from localhost
         Assert.IsType<NotFoundResult>(await Controller("127.0.0.1").Index(default));
     }
 
@@ -249,7 +249,7 @@ public sealed class BreakGlassServiceTests : IDisposable
         Assert.IsType<NotFoundResult>(await controller.Index(default));
     }
 
-    // ------------------------------------------------------------------ توکن فروشنده (اختیاری)
+    // ------------------------------------------------------------------ The vendor token (optional)
 
     [Fact]
     public void VendorTokenPath_IsDisabledByDefault_InEveryEnvironmentFile()
@@ -267,7 +267,7 @@ public sealed class BreakGlassServiceTests : IDisposable
             Assert.Equal("15", settings["Security:BreakGlass:WindowMinutes"]);
         }
 
-        // و در کد هم پیش‌فرض خاموش است
+        // off by default in the code too
         Assert.False(new BreakGlassOptions().VendorRecoveryEnabled);
         Assert.Equal(VendorTokenStatus.Disabled, VendorRecoveryTokenRules.Validate("x.y", new BreakGlassOptions(), DateTime.UtcNow, out _));
     }

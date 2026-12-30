@@ -170,7 +170,7 @@
           { "key": "issueDate", "width": 120, "type": "date" },
           { "key": "responseDeadline", "header": { "en": "Deadline", "fa": "مهلت" }, "width": 120, "type": "date" },
           { "key": "bidCount", "header": { "en": "Bids", "fa": "پیشنهادها" }, "width": 80, "type": "number" },
-          { "key": "contractId", "width": 90 }
+          { "key": "contractNo", "width": 140, "header": { "en": "Contract", "fa": "قرارداد" } }
         ],
         "buttons": [{ "key": "open", "url": "/p/tender-details?id={id}" }],
         "buttonsWidth": 120,
@@ -199,7 +199,7 @@
           "where": { "package": "param:procurementPackageId?" },
           "sort": ["-id"],
           "counts": [{ "name": "bidCount", "model": "supply.bid", "parent": "tender" }],
-          "more": { "fields": ["issueDate"] }
+          "more": { "fields": ["issueDate"], "lookups": [{ "name": "contractNo", "field": "contract", "label": "contract-no", "labelAccess": "grid" }] }
         }
       },
       "procurement-package-tenders": {
@@ -211,7 +211,7 @@
           { "key": "status", "width": 120 },
           { "key": "awardedBid", "width": 180 },
           { "key": "awardedDate", "width": 130, "type": "date" },
-          { "key": "contractId", "header": { "en": "Contract id", "fa": "قرارداد" }, "width": 110, "type": "number" }
+          { "key": "contractNo", "header": { "en": "Contract", "fa": "قرارداد" }, "width": 140 }
         ],
         "args": { "id": "pkgTenders", "idField": "tenderId" }
       },
@@ -606,30 +606,50 @@
                     "href": "/f/tender-open-for-bidding?tenderId={{id}}",
                     "modal": true,
                     "when": "canOpen",
-                    "primary": true
+                    "primary": true,
+                    "permission": "Tender.Edit"
                   },
                   {
                     "label": { "en": "Close bidding", "fa": "بستن" },
                     "href": "/f/tender-close-bidding?tenderId={{id}}",
                     "modal": true,
                     "when": "canClose",
-                    "primary": true
+                    "primary": true,
+                    "permission": "Tender.Edit"
                   },
-                  { "label": { "en": "Invite a vendor", "fa": "دعوت از فروشنده" }, "href": "/f/tender-invite-vendor?tenderId={{id}}", "modal": true, "when": "canInvite" },
+                  {
+                    "label": { "en": "Invite a vendor", "fa": "دعوت از فروشنده" },
+                    "href": "/f/tender-invite-vendor?tenderId={{id}}",
+                    "modal": true,
+                    "when": "canInvite",
+                    "permission": "Tender.Edit"
+                  },
                   {
                     "label": { "en": "Send invitations by email", "fa": "ارسال دعوت‌نامه با ایمیل" },
                     "href": "/f/tender-send-invitations?tenderId={{id}}",
                     "modal": true,
                     "when": "canSendInvitations"
                   },
-                  { "label": { "en": "Submit a bid", "fa": "ثبت پیشنهاد" }, "href": "/f/tender-submit-bid?tenderId={{id}}", "modal": true, "when": "canBid" },
-                  { "label": { "en": "Raise a clarification", "fa": "طرح شفاف‌سازی" }, "href": "/f/tender-raise-clarification?tenderId={{id}}", "modal": true },
+                  {
+                    "label": { "en": "Submit a bid", "fa": "ثبت پیشنهاد" },
+                    "href": "/f/tender-submit-bid?tenderId={{id}}",
+                    "modal": true,
+                    "when": "canBid",
+                    "permission": "Tender.Edit"
+                  },
+                  {
+                    "label": { "en": "Raise a clarification", "fa": "طرح شفاف‌سازی" },
+                    "href": "/f/tender-raise-clarification?tenderId={{id}}",
+                    "modal": true,
+                    "permission": "Tender.Edit"
+                  },
                   {
                     "label": { "en": "Create contract draft", "fa": "ایجاد پیش‌نویس قرارداد" },
                     "href": "/f/tender-create-contract?tenderId={{id}}",
                     "modal": true,
                     "when": "canCreateContract",
-                    "primary": true
+                    "primary": true,
+                    "permission": "Tender.Approve"
                   },
                   {
                     "label": { "en": "View contract", "fa": "مشاهده‌ی قرارداد" },
@@ -678,7 +698,7 @@
               },
               { "name": "emailOff", "expression": "!site.mail" },
               { "name": "inviteClosedHint", "expression": "hasPermission('Tender.Edit') and !(row['tender-status'] == 'Draft' or row['tender-status'] == 'Open')" },
-              { "name": "canCreateContract", "expression": "row['tender-status'] == 'Awarded' and isEmpty(row.contract)" },
+              { "name": "canCreateContract", "expression": "hasPermission('Contracts.Create') and row['tender-status'] == 'Awarded' and isEmpty(row.contract)" },
               { "name": "hasContract", "expression": "!isEmpty(row.contract)" },
               {
                 "name": "awardedTo",

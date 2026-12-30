@@ -7,8 +7,7 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Cmms;
 
 /// <summary>
-/// B10: مسیر کامل متریال روی Work Order: ثبت مصرف → کسر موجودی (تراکنش Issue) → برگشت (تراکنش Return و کاهش هزینه) → بستن و هزینه‌ی نهایی در MaintenanceHistory.
-/// حالت «Material Master خالی» در تست رندر (WorkOrderDetailsRenderTests) پوشش داده شده است.
+/// B10: material on a work order from start to end: use, stock taken (Issue), return (Return, less cost), closing, and the final cost in MaintenanceHistory.
 /// </summary>
 public class WorkOrderMaterialIntegrationTests : WorkOrderGovernanceTestBase
 {
@@ -30,31 +29,31 @@ public class WorkOrderMaterialIntegrationTests : WorkOrderGovernanceTestBase
 
         decimal OnHand() => Ctx.Set<MaterialStock>().AsNoTracking().Single().OnHandQuantity;
 
-        // 1) مصرف: موجودی کم می‌شود، تراکنش Issue و ردیف مصرف با هزینه ثبت می‌شود
+        // 1) use: the stock falls, an Issue and a usage row with its cost are written
         await page.AddSpareUsage(id, item.MaterialItemId, 4, 50, null);
         Assert.Equal(6, OnHand());
         var usage = await Ctx.Set<MaintenanceSpareUsage>().AsNoTracking().SingleAsync();
         Assert.Equal(200, usage.TotalCost);
         Assert.Single(Ctx.Set<InventoryTransaction>().Where(t => t.TransactionType == "Issue" && t.WorkOrderId == id));
 
-        // 2) مصرف بیش از موجودی: رد با پیام مشخص، موجودی دست‌نخورده
+        // 2) more than the stock: refused with a clear message, the stock stays
         await page.AddSpareUsage(id, item.MaterialItemId, 50, 50, null);
         Assert.Contains("Not enough stock", page.Error!);
         Assert.Contains("Mechanical seal\": 6", page.Error!);
         Assert.Equal(6, OnHand());
 
-        // 3) برگشت ۱ عدد: موجودی برمی‌گردد، هزینه‌ی خالص کم می‌شود
+        // 3) one returned: the stock rises, the net cost falls
         await page.ReturnSpareUsage(usage.MaintenanceSpareUsageId, id, 1, "unused");
         Assert.Equal(7, OnHand());
         Assert.Equal(150, (await Ctx.Set<MaintenanceSpareUsage>().AsNoTracking().SingleAsync()).TotalCost);
         Assert.Single(Ctx.Set<InventoryTransaction>().Where(t => t.TransactionType == "Return"));
 
-        // 4) برگشت بیش از مقدار مصرف‌شده رد می‌شود
+        // 4) returning more than was used is refused
         await page.ReturnSpareUsage(usage.MaintenanceSpareUsageId, id, 99, "x");
         Assert.NotNull(page.Error);
         Assert.Equal(7, OnHand());
 
-        // 5) ساعت‌کار + بستن: هزینه‌ی نهایی = ساعت‌کار + قطعه‌ی خالص (۳×۵۰) و منجمد
+        // 5) labour and closing: the final cost is labour plus the net part (3 x 50), and it is frozen
         await page.AddLaborEntry(id, emp, null, DateTime.Today, 2, 0, null);
         await Do(id, "record-completion", Executor, null, Data()); await Do(id, "send-verification", Executor);
         await Do(id, "verify", Verifier); await Do(id, "close", Approver);

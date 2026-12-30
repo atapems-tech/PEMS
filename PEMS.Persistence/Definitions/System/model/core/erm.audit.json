@@ -83,6 +83,7 @@
             "strengths",
             "weaknesses",
             "recommendations",
+            "reportFile",
             "status",
             "isActive"
           ],
@@ -103,26 +104,11 @@
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
             "redirect": "/p/erm-audit",
             "steps": [
-              { "as": "reportFile", "handler": "file.upload", "field": "report-file", "profile": "attachment", "folder": "erm" },
               {
                 "as": "row",
                 "handler": "record.create",
                 "unique": [{ "use": "erm.unique-code" }],
-                "values": { "reportFileKey": "step:reportFile.key" },
-                "map": [
-                  "code",
-                  "audit-kind",
-                  "unit",
-                  "auditor",
-                  "audited-on",
-                  "criteria",
-                  "score",
-                  "summary",
-                  "strengths",
-                  "weaknesses",
-                  "recommendations",
-                  { "reportFileKey": "report-file" }
-                ]
+                "map": ["code", "audit-kind", "unit", "auditor", "audited-on", "criteria", "score", "summary", "strengths", "weaknesses", "recommendations", "report-file"]
               },
               {
                 "as": "checks",
@@ -179,8 +165,14 @@
                 "strengths",
                 "weaknesses",
                 "recommendations",
+                "reportFile",
                 "status"
               ]
+            },
+            {
+              "id": "workflow",
+              "component": "def:entity-workflow",
+              "inputs": { "id": "erm.audit-workflow", "url": "/d/erm.audit.workflow?f.id={{params.id|url}}", "action": "/a/erm.audit.transition" }
             },
             {
               "id": "actions",

@@ -105,6 +105,80 @@ public class DefinitionGuardTests
         Assert.True(broken.Count == 0, "Links to a definition that does not exist: " + string.Join(", ", broken.Distinct()));
     }
 
+    /// <summary>SCRUM-1469: a link with a step the workflow does not have is shown to nobody.</summary>
+    [Fact]
+    public void Every_step_a_link_names_is_a_step_of_the_workflow_it_reads()
+    {
+        List<SectionedDefinition> Held(string kind) => All().Where(x => x.Kind == kind)
+            .Select(x => new SectionedDefinition(kind, x.Key, JsonNode.Parse(x.Text)!["payload"]!.ToJsonString(), null, null, null, "")).ToList();
+        var (flows, pages) = (Held("flow"), Held("page").Where(p => p.PayloadJson.Contains("\"openSteps\"")).ToList());
+
+        Assert.NotEmpty(pages);
+        Assert.All(pages, page =>
+        {
+            Assert.Empty(StepNames.Problems([page, .. flows]).Select(e => e.Message));
+            // the same page with other names is refused, so its source does name a shipped workflow
+            Assert.NotEmpty(StepNames.Problems([page with { PayloadJson = page.PayloadJson.Replace("\"step\":\"", "\"step\":\"no-") }, .. flows]));
+        });
+    }
+
+    /// <summary>SCRUM-1469: a file somebody uploaded to a record is kept in the record, and a page of the record gives it back.</summary>
+    [Fact]
+    public async Task The_file_of_a_record_is_kept_and_a_page_offers_it()
+    {
+        var all = All();
+        var store = new DerivedModelStore(new ShippedStore(all));
+        var files = all.Where(x => x.Kind == "model").SelectMany(x => (JsonNode.Parse(x.Text)!["payload"]!["fields"] as JsonArray ?? []).OfType<JsonObject>()
+            .Where(f => (string?)f["type"] == RecordFiles.FileType).Select(f => (Model: x.Key, Field: (string)f["slug"]!))).ToHashSet();
+        var pages = string.Join('\n', all.Where(x => x.Kind == "page").Select(x => x.Text));
+
+        Assert.NotEmpty(files);
+        foreach (var model in files.Select(f => f.Model).Distinct())
+            if (await store.GetPublishedAsync("action", model + "." + RecordFiles.ActionSlug) is not null) Assert.Contains($"/a/{model}.file?id=", pages);
+
+        // the write of a record stores the file of its own file field, so the key an earlier step gives would be lost
+        foreach (var step in all.Where(x => x.Kind == "action").SelectMany(x => Objects(JsonNode.Parse(x.Text))))
+            if (((step["parameters"] as JsonObject) ?? step) is { } written && written["map"] is JsonObject map && step["handler"]?.ToString() is "record.create" or "record.update")
+                Assert.All(map.Where(m => m.Value is JsonValue && files.Contains((written["model"]?.ToString() ?? "", m.Value.ToString()))),
+                    m => Assert.DoesNotContain("step:", step["values"]?[m.Key]?.ToString() ?? ""));
+    }
+
+    private static IEnumerable<JsonObject> Objects(JsonNode? node) => node switch
+    {
+        JsonObject o => o.SelectMany(p => Objects(p.Value)).Prepend(o),
+        JsonArray a => a.SelectMany(n => Objects(n)),
+        _ => [],
+    };
+
+    /// <summary>SCRUM-1469: a form that writes every field it shows onto a stored record opens with what the record holds, or a save empties the rest.</summary>
+    [Theory]
+    [InlineData("po-update-line", "lineId")]
+    [InlineData("equipment-assign-foundation", "equipmentId")]
+    [InlineData("criticality-assessment-set-scores", "id")]
+    [InlineData("qc-ncr-disposition", "id")]
+    [InlineData("mr-update-quotation", "mrqId")]
+    [InlineData("moc-mark-documents-updated", "mocId")]
+    [InlineData("team-position-update", "positionId")]
+    [InlineData("pc-admin-save-responsibility", "id")]
+    [InlineData("pc-admin-save-settings", null)]   // one row for the system
+    [InlineData("mechanical-equipment-classify-rotating", "mechanicalEquipmentId")]   // read from the equipment: the part may not be there yet
+    [InlineData("mechanical-equipment-classify-static", "mechanicalEquipmentId")]
+    [InlineData("vendor-qualification", "id", "newStatus", "reason")]   // the decision itself is asked each time
+    [InlineData("eng-doc-submit", "id", "comment")]
+    [InlineData("vdr-submit-review", "vdrItemId", "vendorTransmittalNo", "vendorActualIssuedDate", "purposeOfIssueCode")]
+    public void A_form_that_changes_a_record_opens_with_its_values(string key, string? address, params string[] asked)
+    {
+        var form = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("form", key);
+        var load = form["load"]!;
+        var read = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("data-source", (string)load["source"]!)["parameters"]!;
+        var names = read["fields"]!.AsArray().Select(f => (string?)(f as JsonObject)?["name"] ?? f!.ToString()).Concat(read["as"]?.AsObject().Select(a => a.Key) ?? [])
+            .Concat(read["counts"]?.AsArray().Select(c => (string?)c!["name"]) ?? []).ToHashSet();
+
+        Assert.Equal(address is null ? null : "param:" + address, (string?)load["args"]!["id"]);
+        Assert.Equal(address is null ? null : "param:id", (string?)read["where"]?["id"]);
+        Assert.All(form["fields"]!.AsArray().Where(f => (bool?)f!["hidden"] != true).Select(f => (string)f!["name"]!).Except(asked), name => Assert.Contains(name, names));
+    }
+
     /// <summary>The shipped definition files as a store (payload and title of each file), for the model engine's derived definitions.</summary>
     /// <summary>The model a form or a page stands in.</summary>
     private static readonly Lazy<Dictionary<(string, string), string>> ModelOf = new(() => PEMS.Tests.TestSupport.ShippedDefinitions.All(DefinitionSections.Model)

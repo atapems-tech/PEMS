@@ -358,8 +358,12 @@
             {
               "id": "actions",
               "blocks": [
-                { "href": "/f/km-suggestion/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                { "href": "/f/km-suggestion-score", "text": { "fa": "افزودن امتیاز معیار", "en": "Add a criterion score" } },
+                { "href": "/f/km-suggestion/{{params.id}}", "permission": "Knowledge.SuggestionReview", "text": { "fa": "ویرایش", "en": "Edit" } },
+                {
+                  "href": "/f/km-suggestion-score?suggestion={{params.id|url}}",
+                  "permission": "Knowledge.SuggestionReview",
+                  "text": { "fa": "افزودن امتیاز معیار", "en": "Add a criterion score" }
+                },
                 { "href": "/p/km-suggestions", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },

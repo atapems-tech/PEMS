@@ -27,8 +27,6 @@ public static class UiKeys
     public const string ChatPanel = "chat-panel";
     public const string OrgChart = "pems-org-chart";
     public const string StatusPanel = "status-panel";
-    public const string ChecklistCard = "checklist-card";
-    public const string Calendar = "calendar";
     public const string NotificationList = "notification-list";
     public const string Sidebar = "sidebar";
     public const string ContextButton = "context-button";

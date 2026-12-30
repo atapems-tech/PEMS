@@ -18,7 +18,7 @@
             clear = string.IsNullOrWhiteSpace(Options.ClearAction) ? null : "/a/" + Options.ClearAction,
             fields = Options.Fields, userRole = Options.UserRole, maxLength = Options.MaxLength, height = Options.Height,
             texts = new { placeholder = T(t.Placeholder), label = T(t.Label), send = T(t.Send), clear = T(t.Clear), empty = T(t.Empty), loading = T(t.Loading),
-            thinking = T(t.Thinking), error = T(t.Error), you = T(t.You), assistant = T(t.Assistant) }
+            thinking = T(t.Thinking), error = T(t.Error), limited = T(t.Limited), you = T(t.You), assistant = T(t.Assistant) }
         };
         return JsonSerializer.Serialize(config, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
             DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,

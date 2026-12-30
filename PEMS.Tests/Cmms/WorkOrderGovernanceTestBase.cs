@@ -31,7 +31,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
     protected int Mech, Elec, Instr, Civil, EquipmentId;
     protected int DeptMaint, DeptEng, DeptOps;
 
-    // (employeeId, roles) بازیگران
+    // the people (employeeId, roles)
     protected WorkOrderActor Creator = null!, Planner = null!, DisciplineHead = null!, Executor = null!, Ops = null!, Verifier = null!, Approver = null!, Manager = null!,
         EngVerifier = null!, EngApprover = null!, ElecExecutor = null!, EngManager = null!;
 
@@ -52,7 +52,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         Ctx.SaveChanges();
         ShippedPermissionSets.ApplyAsync(Ctx, AccessSet).GetAwaiter().GetResult();
 
-        // سازمان‌ها/بازیگران
+        // departments and people
         Creator = Actor(DeptMaint, Mech, "MNT.PlanningExpert");
         Planner = Actor(DeptMaint, Mech, "MNT.PlanningHead");
         DisciplineHead = Actor(DeptMaint, Mech, "MNT.DisciplineHead");
@@ -192,7 +192,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         await Do(id, "close", Approver);
     }
 
-    /// <summary>دیسیپلین/سازمان مبدأ را مستقیماً (Arrange) روی Engineering/Mechanical می‌گذارد؛ مسیر واقعی آن در تست تبدیل Work Request پوشش داده شده است.</summary>
+    /// <summary>Sets the discipline and the department of origin to Engineering/Mechanical directly; the real way is in the test that turns a work request into an order.</summary>
     protected async Task MakeEngineeringOriginAsync(int id)
     {
         var w = await Ctx.Set<WorkOrder>().FirstAsync(x => x.WorkOrderId == id);
@@ -200,7 +200,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         await Ctx.SaveChangesAsync();
     }
 
-    /// <summary>یک Team فعال زیر یک MaintenanceGroup تازه در دیسیپلین داده‌شده می‌سازد (برای تست اسکوپ دیسیپلین در تخصیص مجری و ثبت ساعت کار).</summary>
+    /// <summary>Makes an active team under a new maintenance group of the discipline (for the discipline scope of the executor and of the labour hours).</summary>
     protected int AddTeam(int disciplineId, string name = "Team")
     {
         var g = new MaintenanceGroup { Code = "G" + Guid.NewGuid().ToString("N")[..6], Name = name + "-Group", DisciplineId = disciplineId, IsActive = true };
