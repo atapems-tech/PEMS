@@ -3675,7 +3675,8 @@
       "rowLabelField": { "type": "string", "description": { "en": "The text of the row.", "fa": "متن ردیف." } },
       "columnLabelField": { "type": "string", "description": { "en": "The text of the column.", "fa": "متن ستون." } },
       "idField": { "type": "string", "description": { "en": "The id of the row behind a cell.", "fa": "شناسه‌ی ردیف پشت هر خانه." } },
-      "sort": { "type": "string", "description": { "en": "The order of the rows.", "fa": "ترتیب ردیف‌ها." } }
+      "sort": { "type": "string", "description": { "en": "The order of the rows.", "fa": "ترتیب ردیف‌ها." } },
+      "bands": { "type": "string", "description": { "en": "The local address of the rows { from, to, tone } that colour a cell, for limits kept in a record.", "fa": "نشانی محلی ردیف‌های { from, to, tone } که خانه را رنگ می‌کنند، برای مرزهایی که در یک رکورد نگه داشته می‌شوند." } }
     } },
     "binding.filterOption": { "type": "object", "required": ["field", "source", "valueField"], "description": { "en": "The choices of one filter.", "fa": "گزینه‌های یک فیلتر." }, "properties": {
       "field": { "type": "string", "description": { "en": "The name of the filter.", "fa": "نام فیلتر." } },

@@ -223,7 +223,7 @@
             var said = (toast && toast.textContent.trim()) || panelText(p, 'saved'), again = pageAfter(a.url, location.href);
             var elsewhere = new URL(a.url, location.href).pathname !== location.pathname;
             if (elsewhere && p.stay) again = location.href;
-            if (again) { rest(p); return reloadPage(p, said, again).then(function () { backTo(p, from); }); }
+            if (again) { rest(p); return reloadPage(p, said, again).then(function () { if (!p.opened) backTo(p, from); }); }   // not out of a form opened meanwhile
             if (!elsewhere || !p.partIds.some(function (id) { return a.doc.getElementById(id); })) { location.assign(a.url); return; }   // the save leads to another page
             rest(p);
             refreshParts(p, a.doc);

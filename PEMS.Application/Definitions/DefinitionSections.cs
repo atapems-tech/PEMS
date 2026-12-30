@@ -133,6 +133,7 @@ public static partial class DefinitionSections
         {
             var held = Expand(nest.Kind, nest.Key, NestedDefinitions.Named(key, whole, nest, inner), modules);
             problems.AddRange(held.Problems.Select(p => p with { Pointer = nest.At + p.Pointer }));
+            if (nest.Kind == Screen && held.Problems.Count == 0 && held.Definitions.All(d => d.Kind == MenuSection.Kind)) problems.Add(ScreenFields.Empty(nest.Entry));
             found.AddRange(held.Definitions.Select(d => d.In(nest, entry)));
         }
         foreach (var twice in found.Where(d => !d.Own).GroupBy(d => (d.Kind, d.Key, d.AppKey)).Where(g => g.Count() > 1))

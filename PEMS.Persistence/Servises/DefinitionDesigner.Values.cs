@@ -81,8 +81,14 @@ public sealed partial class DefinitionDesigner
         var posted = JsonSerializer.Deserialize<Dictionary<string, string?>>(valuesJson) ?? [];
         // a workflow or a screen that is added stands under the module of its home
         var nested = served.Held is null && JsonPointer.Segments(pointer) is [var section] && NestedDefinitions.IsSection(served.Row.Kind, section);
-        if (nested && posted.GetValueOrDefault(DefinitionParts.NameField)?.Trim() is { } name)
-            posted[DefinitionParts.NameField] = NestedDefinitions.KeyOf(served.Row.Key, name);
+        if (nested && posted.GetValueOrDefault(DefinitionParts.NameField)?.Trim() is { Length: > 0 } name)
+        {
+            if (NestedDefinitions.KeyOf(served.Row.Key, name, posted.GetValueOrDefault(DefinitionParts.FieldName("en", "title"))) is not { } key)
+                return (false, Say("designer.slugEmpty"));
+            if (!Slugs.TryParseKey(NestedDefinitions.KindIn(served.Row.Kind)!, key, out var module, out _, out _) || module != served.Row.Key.Split('.')[0])
+                return (false, Say("designer.slugRefused", key));
+            posted[DefinitionParts.NameField] = key;
+        }
         OperationAnswer? refused = null;
         OperationAnswer saved = await EditAsync(reference, actor, "Designer: part " + pointer, root =>
         {

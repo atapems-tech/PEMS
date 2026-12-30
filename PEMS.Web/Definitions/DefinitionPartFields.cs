@@ -28,7 +28,7 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
         if (shape == DefinitionParts.Entry)
             fields.Add(new() { Name = DefinitionParts.NameField, Label = EntryName, HelpText = EntryHelp, Required = true, MaxLength = 200, Dir = "ltr",
                 Options = await NamesAsync(scope.ServiceProvider, schema, request) });
-        fields.AddRange(inputs.SelectMany(i => Fixed(Fields(i, from), schema.Fixed.At(
+        fields.AddRange(inputs.SelectMany(i => Fixed(Fields(i, from, shape == DefinitionParts.Entry && i.Property.Required), schema.Fixed.At(
             shape == DefinitionParts.Whole && i.Name.Length > 0 ? JsonPointer.Append(pointer, i.Name) : pointer))));
         return fields;
     }
@@ -87,7 +87,7 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
     private static PartInput Own(string type, PartSchema schema)
         => new("", type, new SchemaProperty("", type, false, 0, 0, [], schema.Description, "value"), type == DefinitionParts.Lines ? schema.Node as JsonArray : null);
 
-    private static IEnumerable<FieldDescriptor> Fields(PartInput input, FormFieldsFrom from)
+    private static IEnumerable<FieldDescriptor> Fields(PartInput input, FormFieldsFrom from, bool required)
     {
         var source = input.Property.Of is { } of ? from.Names?.GetValueOrDefault(of) : null;
         if (input.Type == DefinitionParts.Names && source is null) input = input with { Type = DefinitionParts.Lines };   // the form does not know them
@@ -98,7 +98,7 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
                 ? EngineText(i == 0 ? "part.inEnglish" : "part.inPersian", InputName(input.Name))
                 : InputName(input.Name);
             var field = new FieldDescriptor { Name = name, Label = label, HelpText = i == 0 ? help
-                : null, Required = false, Default = text, Kind = KindOf(input, text), Dir = DirOf(input.Type, i) };
+                : null, Required = required, Default = text, Kind = KindOf(input, text), Dir = DirOf(input.Type, i) };
             yield return input.Type switch
             {
                 DefinitionValueTypes.YesNo => field with { Options = YesNo },

@@ -186,6 +186,9 @@ public sealed class DefinitionStudioTests
         // added in the form of the section: a name and a title are enough
         var added = await world.Designer.SavePartAsync(Stored, "/workflows", """{ "part-shape": "entry", "part-name": "Order approval", "part-en-title": "Approval", "part-fa-title": "تأیید" }""", User);
         Assert.True(added.Success, added.Error);
+        // a name the key cannot be made from is refused at once, not at publishing
+        foreach (var name in new[] { "تأیید", "other.approval", "shop." })
+            Assert.False((await world.Designer.SavePartAsync(Stored, "/workflows", $$"""{ "part-shape": "entry", "part-name": "{{name}}", "part-fa-title": "تأیید" }""", User)).Success, name);
         Assert.Equal([Flow, second], await FlowsOfModel.OfAsync(world.Definitions, Model));
         Done(await world.Designer.SaveWorkflowStatusAsync(second, new WorkflowStatusInput("", "", "Waiting", "منتظر"), User));
         async Task<IEnumerable<string>> StatusesAsync(string reference, string? pointer = null)

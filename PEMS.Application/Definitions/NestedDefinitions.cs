@@ -90,9 +90,14 @@ public static class NestedDefinitions
         return payload;
     }
 
-    /// <summary>The key a new entry gets by the name typed for it: under the module of <paramref name="holderKey"/> when it says none.</summary>
-    public static string KeyOf(string holderKey, string name)
-        => name.Length == 0 || name.Contains('.') ? name : $"{holderKey.Split('.')[0]}.{Slug.FromName(name)}";
+    /// <summary>The key a new entry gets by the name typed for it, or by its English title when the name has no Latin letter: under the module of
+    /// <paramref name="holderKey"/> when it says none; null when neither gives one.</summary>
+    public static string? KeyOf(string holderKey, string name, string? title)
+    {
+        if (name.Contains('.')) return name;
+        var slug = Slug.FromName(name) is { Length: > 0 } own ? own : Slug.FromName(title);
+        return slug.Length == 0 ? null : $"{holderKey.Split('.')[0]}.{slug}";
+    }
 
     /// <summary>Gives each entry without a payload the one it begins with, so it can be opened at once.</summary>
     public static void Begin(string kind, JsonObject payload)

@@ -1555,8 +1555,8 @@
                       { "level": 2, "text": { "en": "Who may do what", "fa": "چه کسی چه کاری می‌تواند بکند" } },
                       {
                         "text": {
-                          "en": "Every right of the models, flows and pages of the module, and the roles that get it when the module is published. A right without a role is nobody's, except the system administrator's.",
-                          "fa": "همه‌ی حق‌های مدل‌ها، گردش‌کارها و صفحه‌های ماژول و نقش‌هایی که با انتشار ماژول آن را می‌گیرند. حق بدون نقش از آن هیچ‌کس نیست، جز مدیر سامانه."
+                          "en": "Every right of the models, flows and pages of the module, and the roles that get it when the module is published. A right without a role is nobody's, except the system administrator's. The steps of a further workflow have no right here: their roles are chosen on the step.",
+                          "fa": "همه‌ی حق‌های مدل‌ها، گردش‌کارها و صفحه‌های ماژول و نقش‌هایی که با انتشار ماژول آن را می‌گیرند. حق بدون نقش از آن هیچ‌کس نیست، جز مدیر سامانه. گام‌های گردش‌کار دیگر یک مدل اینجا حقی ندارند: نقش‌هایشان روی خود گام انتخاب می‌شود."
                         }
                       }
                     ],

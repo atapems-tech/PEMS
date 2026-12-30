@@ -1329,7 +1329,10 @@
             "searchable": true,
             "optionsFrom": "designer-role-options",
             "maxLength": 4000,
-            "helpText": { "en": "Empty: whoever has the right of this step.", "fa": "خالی: هر کس که حق این گام را دارد." }
+            "helpText": {
+              "en": "Empty: whoever has the right of this step. In a further workflow, and in a model that names its own rights, a step has no right of its own: empty lets everyone take it who can open the record.",
+              "fa": "خالی: هر کس که حق این گام را دارد. در گردش‌کار دیگر مدل و در مدلی که حق‌هایش را خودش نام می‌برد، گام حق جداگانه ندارد: خالی یعنی هر کس که رکورد را باز می‌کند."
+            }
           },
           {
             "name": "conditionMatch",
@@ -1474,7 +1477,10 @@
             "searchable": true,
             "optionsFrom": "designer-role-options",
             "maxLength": 4000,
-            "helpText": { "en": "Empty: whoever has the right of this step.", "fa": "خالی: هر کس که حق این گام را دارد." }
+            "helpText": {
+              "en": "Empty: whoever has the right of this step. In a further workflow, and in a model that names its own rights, a step has no right of its own: empty lets everyone take it who can open the record.",
+              "fa": "خالی: هر کس که حق این گام را دارد. در گردش‌کار دیگر مدل و در مدلی که حق‌هایش را خودش نام می‌برد، گام حق جداگانه ندارد: خالی یعنی هر کس که رکورد را باز می‌کند."
+            }
           }
         ]
       },

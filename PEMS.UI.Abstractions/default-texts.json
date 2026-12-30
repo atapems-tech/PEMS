@@ -2096,6 +2096,7 @@
     "inputName.back": { "en": "Back to", "fa": "بازگشت به" },
     "inputName.templateName": { "en": "Name of the template file", "fa": "نام فایل الگو" },
     "inputName.template": { "en": "Template", "fa": "الگو" },
+    "inputName.bands": { "en": "Colours of the ranges", "fa": "رنگ بازه‌ها" },
     "inputName.batches": { "en": "Batches", "fa": "دسته‌ها" },
     "inputName.palette": { "en": "Command search", "fa": "جست‌وجوی فرمان" },
     "inputName.flow": { "en": "Workflow", "fa": "گردش‌کار" },
