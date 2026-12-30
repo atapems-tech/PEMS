@@ -507,10 +507,7 @@
         },
         "payload": {
           "flow": { "slug": "rcm-decision" },
-          "statuses": [
-            { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
-            { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" }, "final": true }
-          ],
+          "statuses": [{ "slug": "draft", "initial": true }, { "slug": "approved", "final": true }],
           "transitions": [
             {
               "slug": "approve",

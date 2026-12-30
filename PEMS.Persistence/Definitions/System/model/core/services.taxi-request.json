@@ -141,8 +141,8 @@
               "responsible": { "kind": "requester-manager", "level": 1, "skip": "approve-manager" }
             },
             { "slug": "head-approval", "title": { "fa": "تأیید رئیس خدمات", "en": "Services head approval" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true }
           ],
           "transitions": [
             { "slug": "approve-manager", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["manager-approval"], "to": "head-approval" },

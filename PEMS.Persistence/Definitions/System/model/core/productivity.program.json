@@ -153,9 +153,9 @@
             { "slug": "approval", "title": { "en": "Committee approval", "fa": "تصویب کمیته" }, "initial": true },
             { "slug": "running", "title": { "en": "Running", "fa": "در اجرا" } },
             { "slug": "sustaining", "title": { "en": "Sustainability monitoring", "fa": "پایش پایداری" } },
-            { "slug": "completed", "title": { "en": "Completed", "fa": "تکمیل‌شده" }, "final": true },
-            { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" }, "final": true },
-            { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true },
+            { "slug": "cancelled", "final": true }
           ],
           "transitions": [
             {

@@ -265,7 +265,7 @@
             { "slug": "awaiting-qc", "title": { "en": "Awaiting QC", "fa": "در انتظار کنترل کیفیت" } },
             { "slug": "released", "title": { "en": "Released", "fa": "آزادشده" } },
             { "slug": "blocked", "title": { "en": "Blocked", "fa": "مسدود" } },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
+            { "slug": "rejected" }
           ],
           "transitions": [
             {

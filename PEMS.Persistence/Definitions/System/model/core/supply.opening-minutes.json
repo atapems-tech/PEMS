@@ -92,8 +92,8 @@
           "flow": { "slug": "approval" },
           "statuses": [
             { "slug": "opened", "title": { "fa": "بازگشایی‌شده، در انتظار امضا", "en": "Opened, waiting for signatures" }, "initial": true },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "rejected", "final": true, "aside": true }
           ],
           "transitions": [
             { "slug": "approve", "from": ["opened"], "to": "completed", "action": "Approve", "roles": ["Supply.Committee"] },

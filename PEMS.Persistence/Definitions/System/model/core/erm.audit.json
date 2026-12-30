@@ -207,11 +207,11 @@
         "payload": {
           "flow": { "slug": "approval" },
           "statuses": [
-            { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
+            { "slug": "planned", "initial": true },
             { "slug": "in-progress", "title": { "fa": "در جریان", "en": "In progress" } },
             { "slug": "reported", "title": { "fa": "گزارش‌شده", "en": "Reported" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "rejected", "final": true, "aside": true }
           ],
           "transitions": [
             {

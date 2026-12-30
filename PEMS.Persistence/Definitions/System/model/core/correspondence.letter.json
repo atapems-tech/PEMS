@@ -6875,18 +6875,18 @@
             "people-of-the-letter": { "members": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "employee": "employee", "where": { "employee": { "null": false } } } }
           },
           "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
+            { "slug": "draft", "initial": true },
             { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید", "en": "Pending approval" } },
             { "slug": "returned", "title": { "fa": "برگشت برای اصلاح", "en": "Returned for revision" } },
-            { "slug": "approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true },
-            { "slug": "issued", "title": { "fa": "صادرشده", "en": "Issued" } },
-            { "slug": "sent", "title": { "fa": "ارسال‌شده", "en": "Sent" } },
+            { "slug": "approved" },
+            { "slug": "rejected", "final": true },
+            { "slug": "issued" },
+            { "slug": "sent" },
             { "slug": "acknowledged", "title": { "fa": "دریافت تأییدشده", "en": "Acknowledged" } },
             { "slug": "registered", "title": { "fa": "ثبت‌شده", "en": "Registered" } },
             { "slug": "under-review", "title": { "fa": "در دست بررسی", "en": "Under review" } },
             { "slug": "referred", "title": { "fa": "ارجاع‌شده", "en": "Referred" } },
-            { "slug": "closed", "title": { "fa": "بسته‌شده", "en": "Closed" } },
+            { "slug": "closed" },
             { "slug": "archived", "title": { "fa": "بایگانی‌شده", "en": "Archived" }, "final": true }
           ],
           "transitions": [

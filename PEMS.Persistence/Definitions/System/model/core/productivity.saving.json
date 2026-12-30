@@ -261,9 +261,9 @@
           "statuses": [
             { "slug": "check", "title": { "en": "Completeness check", "fa": "بررسی کامل‌بودن" }, "initial": true },
             { "slug": "finance", "title": { "en": "Finance review", "fa": "بررسی مالی" } },
-            { "slug": "completed", "title": { "en": "Completed", "fa": "تکمیل‌شده" }, "final": true },
-            { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" }, "final": true },
-            { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true },
+            { "slug": "cancelled", "final": true }
           ],
           "transitions": [
             {

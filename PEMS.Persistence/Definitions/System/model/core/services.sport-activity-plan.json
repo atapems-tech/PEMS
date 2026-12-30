@@ -241,8 +241,8 @@
           "statuses": [
             { "slug": "plan-approval", "title": { "fa": "تأیید برنامه توسط مدیر خدمات", "en": "Plan approval by the services manager" }, "initial": true },
             { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده: ثبت‌نام و اجرا", "en": "Planned: registration and running" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true }
           ],
           "transitions": [
             {

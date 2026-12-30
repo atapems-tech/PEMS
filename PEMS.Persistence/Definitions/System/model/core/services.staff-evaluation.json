@@ -103,8 +103,8 @@
           "statuses": [
             { "slug": "scoring", "title": { "fa": "امتیازدهی مسئول خدمات عمومی", "en": "Scoring by the general services officer" }, "initial": true },
             { "slug": "manager-approval", "title": { "fa": "تأیید مدیر خدمات", "en": "Services manager approval" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true }
           ],
           "transitions": [
             {

@@ -677,13 +677,13 @@
         "payload": {
           "flow": { "slug": "material-requisition" },
           "statuses": [
-            { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
-            { "slug": "submitted", "title": { "en": "Submitted", "fa": "ارسال‌شده" } },
+            { "slug": "draft", "initial": true },
+            { "slug": "submitted" },
             { "slug": "technical-review", "title": { "en": "Under Technical Review", "fa": "در حال بررسی فنی" } },
-            { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
+            { "slug": "approved" },
             { "slug": "issued", "title": { "en": "Issued to Procurement", "fa": "صادرشده برای خرید" } },
-            { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" }, "final": true },
-            { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" }, "final": true }
+            { "slug": "closed", "final": true },
+            { "slug": "cancelled", "final": true }
           ],
           "transitions": [
             { "slug": "submit", "title": { "en": "Submitted", "fa": "ارسال‌شده" }, "from": ["draft"], "to": "submitted", "gate": "edit", "inbox": false },

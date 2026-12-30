@@ -148,8 +148,8 @@
             { "slug": "services-approval", "title": { "fa": "تأیید خدمات", "en": "Services approval" }, "initial": true },
             { "slug": "security-approval", "title": { "fa": "تأیید ورود توسط حراست", "en": "Security approval of entry" } },
             { "slug": "attendance", "title": { "fa": "حضور و دستمزد", "en": "Attendance and wages" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true }
           ],
           "transitions": [
             {

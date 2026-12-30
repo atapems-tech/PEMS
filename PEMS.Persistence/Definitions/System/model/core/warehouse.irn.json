@@ -432,8 +432,8 @@
           "flow": { "slug": "irn-hold-resolution" },
           "statuses": [
             { "slug": "holdresolution", "title": { "fa": "تعیین تکلیف کالای نگه‌داشته", "en": "Hold resolution" }, "initial": true },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "cancelled", "final": true, "aside": true }
           ],
           "transitions": [
             { "slug": "complete", "from": ["holdresolution"], "to": "completed", "action": "Complete", "roles": ["WH.Manager"] },
@@ -491,11 +491,11 @@
             }
           },
           "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
-            { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
+            { "slug": "draft", "initial": true },
+            { "slug": "submitted" },
             { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید", "en": "Pending approval" } },
-            { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" } },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true }
+            { "slug": "closed" },
+            { "slug": "cancelled", "final": true }
           ],
           "transitions": [
             {

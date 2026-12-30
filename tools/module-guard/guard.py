@@ -189,10 +189,11 @@ def model_twins(payload: dict) -> set[str]:
 def check_bilingual(kind: str, payload: dict, bad, twins: dict[str, set[str]]) -> None:
     """SCRUM-1003: texts kept as plain strings come in fa and en (texts written as { fa, en } are checked by check_texts)."""
     if kind == "flow":
+        words = json.loads((ROOT / "PEMS.UI.Abstractions/default-texts.json").read_text(encoding="utf-8-sig"))["states"]   # StandardTexts.cs
         for section in ("statuses", "transitions"):
             for i, step in enumerate(payload.get(section) or []):
-                if isinstance(step, dict) and (section == "statuses" or "title" in step) and not isinstance(step.get("title"), dict):
-                    bad(f"/payload/{section}/{i}/title", "a status has a title, and a title is a text in fa and en")
+                if isinstance(step, dict) and ("title" in step or section == "statuses" and step.get("slug") not in words) and not isinstance(step.get("title"), dict):
+                    bad(f"/payload/{section}/{i}/title", "a status without a standard word has a title, and a title is a text in fa and en")
     for at, rows in _row_lists(payload, "/payload"):
         pairs = twins.get(rows.get("model") or "", set())
         for i, row in enumerate(rows["rows"]):

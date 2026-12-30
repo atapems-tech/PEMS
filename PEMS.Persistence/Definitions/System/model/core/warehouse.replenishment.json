@@ -1393,10 +1393,10 @@
             }
           },
           "statuses": [
-            { "slug": "open", "title": { "fa": "باز", "en": "Open" }, "initial": true },
+            { "slug": "open", "initial": true },
             { "slug": "dismissed", "title": { "fa": "ردشده", "en": "Dismissed" } },
             { "slug": "converted", "title": { "fa": "تبدیل‌شده", "en": "Converted" }, "final": true },
-            { "slug": "superseded", "title": { "fa": "جایگزین‌شده", "en": "Superseded" }, "final": true },
+            { "slug": "superseded", "final": true },
             { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" }, "final": true }
           ],
           "transitions": [

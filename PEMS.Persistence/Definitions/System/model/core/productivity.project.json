@@ -272,9 +272,9 @@
             { "slug": "running", "title": { "en": "In progress", "fa": "در حال اجرا" } },
             { "slug": "closing-review", "title": { "en": "Closing review", "fa": "بررسی پایان" } },
             { "slug": "standardization", "title": { "en": "Standardization", "fa": "استانداردسازی" } },
-            { "slug": "completed", "title": { "en": "Completed", "fa": "تکمیل‌شده" }, "final": true },
-            { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" }, "final": true },
-            { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true },
+            { "slug": "cancelled", "final": true }
           ],
           "transitions": [
             {

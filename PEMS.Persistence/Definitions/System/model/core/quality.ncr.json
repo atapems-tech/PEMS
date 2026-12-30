@@ -534,7 +534,7 @@
             ]
           },
           "statuses": [
-            { "slug": "open", "title": { "fa": "باز", "en": "Open" }, "initial": true },
+            { "slug": "open", "initial": true },
             { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید QA", "en": "Pending QA approval" } },
             { "slug": "dispositioned", "title": { "fa": "تعیین‌تکلیف‌شده", "en": "Dispositioned" } },
             { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" } }

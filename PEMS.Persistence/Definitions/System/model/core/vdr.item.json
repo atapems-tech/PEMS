@@ -1777,7 +1777,7 @@
             }
           },
           "statuses": [
-            { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
+            { "slug": "planned", "initial": true },
             {
               "slug": "discipline-review",
               "title": { "fa": "بازبینی موازی", "en": "Parallel Review" },
@@ -1797,7 +1797,7 @@
             },
             { "slug": "lead-review", "title": { "fa": "تصمیم نهایی", "en": "Final Decision" } },
             { "slug": "return-to-vendor", "title": { "fa": "بازگشت به فروشنده", "en": "Return to Vendor" } },
-            { "slug": "closed", "title": { "fa": "بسته‌شده", "en": "Closed" } },
+            { "slug": "closed" },
             { "slug": "pending-resubmission", "title": { "fa": "در انتظار ارسال مجدد", "en": "Pending Resubmission" } }
           ],
           "transitions": [

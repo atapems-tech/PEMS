@@ -565,10 +565,10 @@
         "payload": {
           "flow": { "slug": "transmittal" },
           "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
-            { "slug": "sent", "title": { "fa": "ارسال‌شده", "en": "Sent" } },
+            { "slug": "draft", "initial": true },
+            { "slug": "sent" },
             { "slug": "acknowledged", "title": { "fa": "تأییدشده", "en": "Acknowledged" } },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" } }
+            { "slug": "cancelled" }
           ],
           "transitions": [
             {

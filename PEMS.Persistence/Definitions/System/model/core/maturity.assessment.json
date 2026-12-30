@@ -177,9 +177,9 @@
           "flow": { "slug": "assessment" },
           "statuses": [
             { "slug": "approval", "title": { "en": "Process owner approval", "fa": "تأیید متولی فرآیند" }, "initial": true },
-            { "slug": "completed", "title": { "en": "Completed", "fa": "تکمیل‌شده" }, "final": true },
-            { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" }, "final": true },
-            { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true },
+            { "slug": "cancelled", "final": true }
           ],
           "transitions": [
             { "slug": "approve", "from": ["approval"], "to": "completed", "roles": ["Maturity.ProcessOwner"], "forbidInitiator": true, "requirePermission": true },

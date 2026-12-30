@@ -435,7 +435,7 @@
             {
               "id": "btn-new-permit",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "en": "New permit", "fa": "مجوز جدید" }, "icon": "bi-plus-lg", "href": "/f/permit-create" }
             }
           ],
@@ -1601,8 +1601,8 @@
             { "slug": "hse-review", "title": { "fa": "بازبینی HSE", "en": "HSE review" }, "initial": true },
             { "slug": "maintenance-approval", "title": { "fa": "تأیید نگهداری", "en": "Maintenance approval" } },
             { "slug": "operations-approval", "title": { "fa": "تأیید عملیات", "en": "Operations approval" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "rejected", "final": true, "aside": true }
           ],
           "transitions": [
             {
@@ -1692,16 +1692,16 @@
             }
           },
           "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
-            { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
+            { "slug": "draft", "initial": true },
+            { "slug": "submitted" },
             { "slug": "under-review", "title": { "fa": "در حال بررسی", "en": "Under review" } },
-            { "slug": "approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-            { "slug": "issued", "title": { "fa": "صادرشده", "en": "Issued" } },
-            { "slug": "active", "title": { "fa": "فعال", "en": "Active" } },
+            { "slug": "approved" },
+            { "slug": "issued" },
+            { "slug": "active" },
             { "slug": "suspended", "title": { "fa": "معلق", "en": "Suspended" } },
             { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" }, "final": true },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true },
+            { "slug": "cancelled", "final": true },
+            { "slug": "rejected", "final": true },
             { "slug": "revoked", "title": { "fa": "ابطال‌شده", "en": "Revoked" }, "final": true }
           ],
           "transitions": [

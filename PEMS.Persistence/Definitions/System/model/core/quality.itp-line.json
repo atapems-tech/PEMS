@@ -168,7 +168,7 @@
         "payload": {
           "flow": { "slug": "itp-line" },
           "statuses": [
-            { "slug": "pending", "title": { "fa": "در انتظار", "en": "Pending" }, "initial": true },
+            { "slug": "pending", "initial": true },
             { "slug": "notified", "title": { "fa": "اعلان‌شده", "en": "Notified" } },
             { "slug": "passed", "title": { "fa": "قبول", "en": "Passed" } },
             { "slug": "failed", "title": { "fa": "مردود", "en": "Failed" } }

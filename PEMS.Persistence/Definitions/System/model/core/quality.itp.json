@@ -319,11 +319,7 @@
         },
         "payload": {
           "flow": { "slug": "itp" },
-          "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
-            { "slug": "active", "title": { "fa": "فعال", "en": "Active" } },
-            { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" } }
-          ],
+          "statuses": [{ "slug": "draft", "initial": true }, { "slug": "active" }, { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" } }],
           "transitions": [
             {
               "slug": "approve",

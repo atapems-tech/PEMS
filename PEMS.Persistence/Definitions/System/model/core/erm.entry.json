@@ -233,10 +233,10 @@
         "payload": {
           "flow": { "slug": "approval" },
           "statuses": [
-            { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" }, "initial": true },
-            { "slug": "active", "title": { "fa": "فعال", "en": "Active" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+            { "slug": "submitted", "initial": true },
+            { "slug": "active" },
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "rejected", "final": true, "aside": true }
           ],
           "transitions": [
             {
