@@ -84,6 +84,11 @@
         try { return sel ? document.querySelector(sel) : null; } catch (e) { return null; }
     }
 
+    /** The input of a date a person sees: of a Jalali pair the one before the hidden value, else the control itself. */
+    function shown(el) {
+        return el.hasAttribute('data-pems-date-iso') ? pairs().filter(function (visible) { return hiddenOf(visible) === el; })[0] || el : el;
+    }
+
     function message() {
         return (document.body && document.body.getAttribute('data-pems-date-invalid')) || '';
     }
@@ -210,7 +215,7 @@
 
     window.PemsDate = {
         jalaliToIso: jalaliToIso, parseTyped: parseTyped, parseTypedDateTime: parseTypedDateTime, isoToJalaliText: isoToJalaliText,
-        value: dateValue, setValue: setValue
+        value: dateValue, setValue: setValue, shown: shown
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startDates); else startDates();
 })();

@@ -34,6 +34,8 @@ legend.pems-field__label {
     color: var(--label-text, var(--pems-text));
 }
 .pems-field__required { margin-inline-start: .25rem; color: var(--pems-chart-negative-text, var(--pems-text)); }
+.is-required .pems-field__label:not(:has(.pems-field__required))::after { content: "*"; margin-inline-start: .25rem;
+    color: var(--pems-chart-negative-text, var(--pems-text)); }
 .pems-field__help { margin-block-start: .25rem; color: var(--pems-text-muted); font-size: .85rem; }
 .pems-field__error { margin-block-start: .25rem; color: var(--field-error, var(--pems-chart-negative-text, var(--pems-text)));
     font-size: var(--field-error-size, .85rem); }
