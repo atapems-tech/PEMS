@@ -155,16 +155,28 @@ public class DefinitionGuardTests
     [InlineData("po-update-line", "lineId")]
     [InlineData("equipment-assign-foundation", "equipmentId")]
     [InlineData("criticality-assessment-set-scores", "id")]
-    public void A_form_that_changes_a_record_opens_with_its_values(string key, string address)
+    [InlineData("qc-ncr-disposition", "id")]
+    [InlineData("mr-update-quotation", "mrqId")]
+    [InlineData("moc-mark-documents-updated", "mocId")]
+    [InlineData("team-position-update", "positionId")]
+    [InlineData("pc-admin-save-responsibility", "id")]
+    [InlineData("pc-admin-save-settings", null)]   // one row for the system
+    [InlineData("mechanical-equipment-classify-rotating", "mechanicalEquipmentId")]   // read from the equipment: the part may not be there yet
+    [InlineData("mechanical-equipment-classify-static", "mechanicalEquipmentId")]
+    [InlineData("vendor-qualification", "id", "newStatus", "reason")]   // the decision itself is asked each time
+    [InlineData("eng-doc-submit", "id", "comment")]
+    [InlineData("vdr-submit-review", "vdrItemId", "vendorTransmittalNo", "vendorActualIssuedDate", "purposeOfIssueCode")]
+    public void A_form_that_changes_a_record_opens_with_its_values(string key, string? address, params string[] asked)
     {
         var form = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("form", key);
         var load = form["load"]!;
         var read = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("data-source", (string)load["source"]!)["parameters"]!;
-        var names = read["fields"]!.AsArray().Select(f => (string?)(f as JsonObject)?["name"] ?? f!.ToString()).Concat(read["as"]?.AsObject().Select(a => a.Key) ?? []).ToHashSet();
+        var names = read["fields"]!.AsArray().Select(f => (string?)(f as JsonObject)?["name"] ?? f!.ToString()).Concat(read["as"]?.AsObject().Select(a => a.Key) ?? [])
+            .Concat(read["counts"]?.AsArray().Select(c => (string?)c!["name"]) ?? []).ToHashSet();
 
-        Assert.Equal("param:" + address, (string?)load["args"]!["id"]);
-        Assert.Equal("param:id", (string?)read["where"]!["id"]);
-        Assert.All(form["fields"]!.AsArray().Where(f => (bool?)f!["hidden"] != true).Select(f => (string)f!["name"]!), name => Assert.Contains(name, names));
+        Assert.Equal(address is null ? null : "param:" + address, (string?)load["args"]!["id"]);
+        Assert.Equal(address is null ? null : "param:id", (string?)read["where"]?["id"]);
+        Assert.All(form["fields"]!.AsArray().Where(f => (bool?)f!["hidden"] != true).Select(f => (string)f!["name"]!).Except(asked), name => Assert.Contains(name, names));
     }
 
     /// <summary>The shipped definition files as a store (payload and title of each file), for the model engine's derived definitions.</summary>

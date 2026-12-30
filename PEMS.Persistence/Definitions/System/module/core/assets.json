@@ -29,6 +29,7 @@
         "openIn": "dialog",
         "warnOnLeave": true,
         "record": "mechanicalEquipmentId",
+        "load": { "source": "mechanical-equipment-{kind}-for-edit", "args": { "id": "param:mechanicalEquipmentId" } },
         "save": {
           "title": { "en": "Classify as {kind}", "fa": "ثبت زیررده {Kind}" },
           "permission": "Equipment.Edit",

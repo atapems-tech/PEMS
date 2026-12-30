@@ -287,6 +287,22 @@
           ]
         },
         "record": "id",
+        "load": { "source": "vendor-qualification-for-edit", "args": { "id": "param:id" } },
+        "reads": {
+          "vendor-qualification-for-edit": {
+            "title": { "en": "The qualification of a vendor for its form", "fa": "صلاحیت یک فروشنده برای فرم آن" },
+            "permission": "Vendors.Edit",
+            "fields": ["qualification-category", "qualification-effective-date", "qualification-expiry-date", "qualification-evidence-reference"],
+            "where": { "id": "param:id" },
+            "limit": 1,
+            "as": {
+              "category": "qualification-category",
+              "effectiveDate": "qualification-effective-date",
+              "expiryDate": "qualification-expiry-date",
+              "evidenceReference": "qualification-evidence-reference"
+            }
+          }
+        },
         "fields": [
           {
             "name": "newStatus",

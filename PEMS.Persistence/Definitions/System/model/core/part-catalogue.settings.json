@@ -95,6 +95,15 @@
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "save": { "permission": "PartCatalogue.Admin", "success": { "en": "Saved.", "fa": "ذخیره شد." }, "redirect": "/p/pc-admin", "handler": "record.save", "gate": "admin" },
         "columns": 1,
+        "load": { "source": "pc-admin-settings-for-edit", "args": {} },
+        "reads": {
+          "pc-admin-settings-for-edit": {
+            "title": { "en": "The part number settings for their form", "fa": "تنظیمات شماره‌ی قطعه برای فرم آن" },
+            "permission": "PartCatalogue.Admin",
+            "fields": ["partNoGenerationMethod", "partNoFormat"],
+            "limit": 1
+          }
+        },
         "fields": [
           {
             "field": "part-no-generation-method",
