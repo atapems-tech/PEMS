@@ -78,15 +78,7 @@
       "refuse-with-reason": { "take": "cancel", "comment": "reason", "deny": [{ "use": "employee-needed" }], "values": { "reason": "field:reason" } },
       "row": {
         "permission": "StoreRequisition.View",
-        "fields": [
-          "id",
-          "requisitionNumber",
-          "requestedDate",
-          "purpose",
-          { "name": "state", "hidden": true },
-          { "name": "warehouse", "hidden": true },
-          { "name": "requested-by", "hidden": true }
-        ],
+        "fields": ["id", "requisitionNumber", "requestedDate", "purpose", "state", { "name": "warehouse", "hidden": true }, { "name": "requested-by", "hidden": true }],
         "lookups": { "warehouseCode": "warehouse.code", "requestedBy": "requested-by.{first-name} {last-name}" },
         "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.store-requisition.state" }]
       },
@@ -252,16 +244,17 @@
           {
             "key": "status",
             "type": "badge",
+            "toneField": "state",
             "tones": {
-              "Closed": "success",
-              "Issued": "success",
-              "Rejected": "danger",
-              "Cancelled": "danger",
-              "Draft": "neutral",
-              "Submitted": "warning",
-              "Approved": "warning",
-              "Reserved": "warning",
-              "PartiallyIssued": "warning"
+              "closed": "success",
+              "issued": "success",
+              "rejected": "danger",
+              "cancelled": "danger",
+              "draft": "neutral",
+              "submitted": "warning",
+              "approved": "warning",
+              "reserved": "warning",
+              "partially-issued": "warning"
             }
           },
           { "key": "warehouseCode", "width": 110 },
@@ -310,7 +303,13 @@
         "settings": { "pageSize": 25 },
         "columns": [
           { "key": "material", "width": 300 },
-          { "key": "supply", "header": { "en": "Supply", "fa": "نوع تأمین" }, "type": "badge", "tones": { "Stock": "neutral", "DirectPurchase": "warning" } },
+          {
+            "key": "supply",
+            "header": { "en": "Supply", "fa": "نوع تأمین" },
+            "type": "badge",
+            "tones": { "Stock": "neutral", "DirectPurchase": "warning" },
+            "labels": "work.work-order-material.supply-code"
+          },
           { "key": "required", "header": { "en": "Required", "fa": "مورد نیاز" } },
           { "key": "sourced", "header": { "en": "Sourced", "fa": "تأمین‌شده" }, "width": 110 },
           { "key": "unsourced", "header": { "en": "Open", "fa": "باز" }, "width": 100, "type": "number" },
@@ -522,7 +521,7 @@
               "fields": [
                 { "key": "requisitionNumber", "label": { "en": "Number", "fa": "شماره" }, "mono": true },
                 "status",
-                { "key": "nextStatus", "label": { "en": "Next status", "fa": "وضعیت بعدی" } },
+                { "key": "nextStatus", "label": { "en": "Next status", "fa": "وضعیت بعدی" }, "labels": "warehouse.store-requisition.state" },
                 { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
                 "requestedBy",
                 "approvedBy",
@@ -592,11 +591,11 @@
         "parts": {
           "content": [
             {
-              "source": "/d/warehouse-intake-header?f.id={{params.id|url}}",
+              "source": "/d/warehouse-intake-figures?f.id={{params.id|url}}",
               "tiles": [
                 { "id": "t-wo", "value": "workOrderNumber", "label": { "en": "Work order", "fa": "دستور کار" }, "icon": "bi-wrench" },
-                { "id": "t-status", "value": "workOrderStatus", "label": { "en": "Work order status", "fa": "وضعیت دستور کار" }, "icon": "bi-flag" },
-                { "id": "t-state", "value": "state", "label": { "en": "Intake state", "fa": "وضعیت دریافت" }, "icon": "bi-inboxes" },
+                { "id": "t-status", "value": "statusText", "label": { "en": "Work order status", "fa": "وضعیت دستور کار" }, "icon": "bi-flag" },
+                { "id": "t-state", "value": "stateText", "label": { "en": "Intake state", "fa": "وضعیت دریافت" }, "icon": "bi-inboxes" },
                 { "id": "t-open", "value": "openLines", "label": { "en": "Open lines", "fa": "اقلام باز" }, "icon": "bi-list-check", "settings": { "tone": "warning" } }
               ]
             },
@@ -717,6 +716,27 @@
             "sets": { "use": "warehouse.intake-of-an-order", "lines": { "use": "warehouse.lines-of-intake" } },
             "rows": "lines",
             "columns": ["workOrderMaterialId", "material", "supply", "required", "sourced", "unsourced", "requisitions"]
+          },
+          "warehouse-intake-figures": {
+            "title": { "fa": "ارقام دریافت انبار", "en": "Warehouse intake figures" },
+            "permission": "StoreRequisition.View",
+            "source": "warehouse-intake-header",
+            "args": { "id": "param:id" },
+            "stages": [
+              {
+                "texts": {
+                  "statusText": { "of": "workOrderStatus", "texts": "work.work-order.status" },
+                  "stateText": {
+                    "of": "state",
+                    "texts": {
+                      "Open": { "en": "Waiting for the warehouse", "fa": "در انتظار انبار" },
+                      "Sourced": { "en": "Sourced", "fa": "تأمین‌شده" },
+                      "NotRequested": { "en": "Not requested", "fa": "درخواست نشده" }
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       }

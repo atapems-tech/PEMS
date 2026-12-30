@@ -140,12 +140,7 @@
           { "key": "discipline" },
           { "key": "title", "width": 280 },
           { "key": "stage", "width": 120 },
-          {
-            "key": "status",
-            "width": 110,
-            "type": "badge",
-            "tones": { "Closed": "success", "Open": "neutral", "InProgress": "warning", "Answered": "warning", "Cancelled": "danger" }
-          },
+          { "key": "status", "width": 110, "type": "badge", "tones": { "Closed": "success", "Open": "neutral", "InProgress": "warning", "Cancelled": "danger" } },
           { "key": "mrs", "header": { "en": "MRs", "fa": "MR" }, "width": 80, "type": "number" },
           { "key": "mrqs", "header": { "en": "MRQs", "fa": "درخواست استعلام بها" }, "width": 80, "type": "number" },
           { "key": "openCommunications", "header": { "en": "Open communications", "fa": "مکاتبات باز" }, "type": "number" },

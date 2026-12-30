@@ -373,7 +373,7 @@
                     "key": "riskLevel",
                     "tone": "neutral",
                     "prefix": { "en": "Risk", "fa": "ریسک" },
-                    "tones": { "Low": "success", "Medium": "warning", "High": "danger", "Critical": "danger" }
+                    "tones": { "Low": "success", "Medium": "warning", "High": "danger" }
                   },
                   {
                     "key": "qualificationStatus",

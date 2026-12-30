@@ -72,8 +72,22 @@
           { "key": "originalValue", "header": { "en": "Original", "fa": "اولیه" }, "sortable": false, "filterable": false },
           { "key": "negotiatedValue", "header": { "en": "Negotiated", "fa": "پس از مذاکره" }, "sortable": false, "filterable": false },
           { "key": "currency", "width": 80, "sortable": false, "filterable": false },
-          { "key": "technical", "header": { "en": "Technical", "fa": "فنی" }, "width": 100, "sortable": false, "filterable": false },
-          { "key": "commercial", "header": { "en": "Commercial", "fa": "بازرگانی" }, "width": 110, "sortable": false, "filterable": false }
+          {
+            "key": "technical",
+            "header": { "en": "Technical", "fa": "فنی" },
+            "width": 100,
+            "sortable": false,
+            "filterable": false,
+            "labels": "supply.mr-quotation.technical"
+          },
+          {
+            "key": "commercial",
+            "header": { "en": "Commercial", "fa": "بازرگانی" },
+            "width": 110,
+            "sortable": false,
+            "filterable": false,
+            "labels": "supply.mr-quotation.commercial"
+          }
         ],
         "width": 130,
         "buttons": [

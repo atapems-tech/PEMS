@@ -191,7 +191,15 @@
           { "key": "scheduledHours", "header": { "en": "Scheduled (h)", "fa": "ساعات برنامه‌ریزی" }, "type": "number" },
           { "key": "availableHours", "header": { "en": "Available (h)", "fa": "ظرفیت (ساعت)" }, "type": "number" },
           { "key": "utilizationPercent", "header": { "en": "Util %", "fa": "درصد اشغال" }, "width": 100, "type": "number" },
-          { "key": "loadStatus", "header": { "en": "Status", "fa": "وضعیت بار" } }
+          {
+            "key": "loadStatus",
+            "header": { "en": "Status", "fa": "وضعیت بار" },
+            "labels": {
+              "Overloaded": { "en": "Overloaded", "fa": "بیش از ظرفیت" },
+              "NearCapacity": { "en": "Near capacity", "fa": "نزدیک ظرفیت" },
+              "Normal": { "en": "Normal", "fa": "عادی" }
+            }
+          }
         ],
         "width": 120,
         "args": { "id": "work-center-load", "idField": "productionWorkCenterId" }
@@ -209,8 +217,18 @@
           { "key": "uomCode", "header": { "en": "Unit", "fa": "واحد" }, "width": 70 },
           { "key": "plannedStartDate", "header": { "en": "Start", "fa": "شروع" }, "type": "date" },
           { "key": "plannedFinishDate", "header": { "en": "Finish", "fa": "پایان" }, "type": "date" },
-          { "key": "status", "width": 110 },
-          { "key": "scheduleHealth", "header": { "en": "Health", "fa": "سلامت برنامه" }, "width": 110 }
+          { "key": "status", "width": 110, "labels": "production.order.status" },
+          {
+            "key": "scheduleHealth",
+            "header": { "en": "Health", "fa": "سلامت برنامه" },
+            "width": 110,
+            "labels": {
+              "Unscheduled": { "en": "Unscheduled", "fa": "زمان‌بندی‌نشده" },
+              "Delayed": { "en": "Delayed", "fa": "عقب‌افتاده" },
+              "AtRisk": { "en": "At risk", "fa": "در معرض تأخیر" },
+              "OnTrack": { "en": "On track", "fa": "طبق برنامه" }
+            }
+          }
         ],
         "width": 120,
         "buttons": [{ "key": "open", "url": "/p/production-order-details?id={id}" }],
@@ -267,7 +285,7 @@
           { "key": "availableQuantity", "header": { "en": "Available", "fa": "موجود آزاد" }, "type": "number" },
           { "key": "shortageQuantity", "header": { "en": "Shortage", "fa": "کسری" }, "type": "number" },
           { "key": "isCritical", "width": 80, "type": "boolean" },
-          { "key": "status" }
+          { "key": "status", "labels": { "Shortage": { "en": "Shortage", "fa": "کسری" }, "Available": { "en": "Available", "fa": "موجود" } } }
         ],
         "width": 110,
         "args": { "id": "order-shortage", "idField": "materialCode" },

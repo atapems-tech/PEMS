@@ -161,17 +161,15 @@
             "key": "status",
             "width": 160,
             "type": "badge",
+            "toneField": "state",
             "tones": {
-              "Evaluated": "success",
-              "Approved": "success",
-              "Closed": "success",
-              "Sent": "info",
-              "Submitted": "info",
-              "Cancelled": "danger",
-              "Rejected": "danger",
-              "Draft": "neutral",
-              "Under Technical Review": "warning",
-              "Issued to Procurement": "success"
+              "approved": "success",
+              "closed": "success",
+              "submitted": "info",
+              "cancelled": "danger",
+              "draft": "neutral",
+              "technical-review": "warning",
+              "issued": "success"
             }
           },
           { "key": "quotations", "header": { "en": "MRQs", "fa": "MRQها" }, "width": 110, "type": "number" },
@@ -210,7 +208,7 @@
             "description",
             "requiredDate",
             "created-at",
-            { "name": "state", "hidden": true },
+            "state",
             { "name": "project-id", "hidden": true },
             { "name": "discipline-id", "hidden": true }
           ],
@@ -552,14 +550,15 @@
                   {
                     "key": "status",
                     "tone": "neutral",
+                    "toneField": "state",
                     "tones": {
-                      "Draft": "neutral",
-                      "Submitted": "info",
-                      "Under Technical Review": "warning",
-                      "Approved": "success",
-                      "Issued to Procurement": "success",
-                      "Closed": "neutral",
-                      "Cancelled": "danger"
+                      "draft": "neutral",
+                      "submitted": "info",
+                      "technical-review": "warning",
+                      "approved": "success",
+                      "issued": "success",
+                      "closed": "neutral",
+                      "cancelled": "danger"
                     }
                   }
                 ],
@@ -604,7 +603,7 @@
               "description",
               "requiredDate",
               "equipmentTag",
-              { "name": "state", "hidden": true },
+              "state",
               { "name": "is-active", "hidden": true },
               { "name": "project-id", "hidden": true },
               { "name": "discipline-id", "hidden": true },

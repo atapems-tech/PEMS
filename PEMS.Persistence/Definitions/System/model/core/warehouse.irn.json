@@ -39,7 +39,7 @@
         "fields": [
           "id",
           "irnNumber",
-          { "name": "state", "hidden": true },
+          "state",
           "receivingDate",
           { "name": "vendor", "hidden": true },
           { "name": "warehouse", "hidden": true },
@@ -130,7 +130,8 @@
           {
             "key": "status",
             "type": "badge",
-            "tones": { "Submitted": "warning", "PendingApproval": "info", "Closed": "success", "Cancelled": "danger", "Draft": "neutral" }
+            "toneField": "state",
+            "tones": { "submitted": "warning", "pending-approval": "info", "closed": "success", "cancelled": "danger", "draft": "neutral" }
           },
           { "key": "vendorName", "header": { "en": "Vendor", "fa": "فروشنده" }, "width": 220 },
           { "key": "warehouseCode", "width": 110 },

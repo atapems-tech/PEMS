@@ -132,7 +132,8 @@
             "header": { "en": "Calibration", "fa": "کالیبراسیون" },
             "width": 125,
             "type": "badge",
-            "tones": { "Overdue": "danger", "DueSoon": "warning", "OK": "success" }
+            "tones": { "Overdue": "danger", "DueSoon": "warning", "OK": "success" },
+            "labels": { "use": "assets.calibration-words" }
           },
           { "key": "isActive", "width": 80 }
         ],
@@ -200,7 +201,7 @@
           "system",
           { "key": "processVariable", "width": 140 },
           { "key": "unit", "width": 70 },
-          { "key": "calibrationStatus", "header": { "en": "Calibration", "fa": "کالیبراسیون" }, "width": 110 },
+          { "key": "calibrationStatus", "header": { "en": "Calibration", "fa": "کالیبراسیون" }, "width": 110, "labels": { "use": "assets.calibration-words" } },
           { "key": "lastCalibrationDate", "width": 120, "type": "date" },
           { "key": "nextCalibrationDue", "header": { "en": "Next due", "fa": "سررسید بعدی" }, "width": 120, "type": "date" },
           { "key": "currentStatus", "header": { "en": "Status", "fa": "وضعیت" } }
@@ -433,7 +434,7 @@
                 { "key": "range", "label": { "en": "Range", "fa": "محدوده" } },
                 "unit",
                 "accuracy",
-                { "key": "calibrationStatus", "label": { "en": "Calibration status", "fa": "وضعیت کالیبراسیون" } },
+                { "key": "calibrationStatus", "label": { "en": "Calibration status", "fa": "وضعیت کالیبراسیون" }, "labels": { "use": "assets.calibration-words" } },
                 "calibrationInterval",
                 { "key": "lastCalibrationDate", "type": "date" },
                 { "key": "nextCalibrationDue", "label": { "en": "Next due", "fa": "سررسید بعدی" }, "type": "date" },

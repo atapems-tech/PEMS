@@ -1703,7 +1703,12 @@
                       { "key": "equipmentClassName", "width": 160, "header": { "en": "Equipment Class Name", "fa": "نام کلاس تجهیز" } },
                       { "field": "area", "width": 120 },
                       { "key": "unit", "width": 120 },
-                      { "key": "criticalityClass", "width": 110, "header": { "en": "Criticality Class", "fa": "طبقه‌ی بحرانی بودن" } },
+                      {
+                        "key": "criticalityClass",
+                        "width": 110,
+                        "header": { "en": "Criticality Class", "fa": "طبقه‌ی بحرانی بودن" },
+                        "labels": { "Unrated": { "en": "Unrated", "fa": "ارزیابی‌نشده" } }
+                      },
                       { "width": 120, "actions": [{ "key": "open", "url": "/p/strategy-tag?equipmentId={id}" }] }
                     ]
                   }

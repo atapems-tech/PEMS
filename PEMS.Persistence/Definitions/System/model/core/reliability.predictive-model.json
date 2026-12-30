@@ -39,8 +39,8 @@
         "layout": "detail-page",
         "permission": "Reliability.View",
         "columns": [
-          { "key": "engineStatus", "header": { "en": "Engine", "fa": "موتور" }, "width": null },
-          { "key": "productionModelStatus", "header": { "en": "Production model", "fa": "مدل تولید" }, "width": 160 },
+          { "key": "engineStatus", "header": { "en": "Engine", "fa": "موتور" }, "width": null, "labels": { "use": "reliability.data-words" } },
+          { "key": "productionModelStatus", "header": { "en": "Production model", "fa": "مدل تولید" }, "width": 160, "labels": { "use": "reliability.data-words" } },
           { "key": "modelCount", "header": { "en": "Models", "fa": "مدل‌ها" }, "type": "number" },
           { "key": "validatedModelCount", "header": { "en": "Validated", "fa": "اعتبارسنجی‌شده" }, "width": 130, "type": "number" },
           { "key": "resultCount", "header": { "en": "Results", "fa": "نتایج" }, "type": "number" },
@@ -107,7 +107,6 @@
         "table": "data-grid",
         "settings": { "pageSize": 25, "height": 320 },
         "columns": [
-          { "key": "predictiveMaintenanceModelId", "header": { "en": "Id", "fa": "شناسه" }, "width": 70, "type": "number" },
           { "key": "targetName", "width": 160 },
           "algorithm",
           { "key": "description", "width": 260, "header": null },

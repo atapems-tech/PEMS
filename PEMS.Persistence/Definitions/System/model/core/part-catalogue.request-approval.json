@@ -43,8 +43,8 @@
         "table": "data-grid",
         "columns": [
           { "key": "actionDate", "width": 150, "type": "date" },
-          { "key": "stepKey", "header": { "en": "Stage", "fa": "مرحله" }, "width": 140 },
-          "action",
+          { "key": "stepKey", "header": { "en": "Stage", "fa": "مرحله" }, "width": 140, "labels": { "use": "part-catalogue.step-words" } },
+          { "key": "action", "labels": { "use": "part-catalogue.action-words" } },
           { "key": "actor", "header": { "en": "Person", "fa": "فرد" }, "width": 180 },
           { "key": "comment", "width": 300 },
           { "key": "toStatus", "header": { "en": "To status", "fa": "وضعیت جدید" } }

@@ -10,7 +10,10 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "mechanical-equipment", "titleField": "tag-number" },
-    "shared": { "mechanical-count": { "model": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true } },
+    "shared": {
+      "mechanical-count": { "model": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true },
+      "sub-classes": { "Rotating": { "en": "Rotating", "fa": "دوار" }, "Static": { "en": "Static", "fa": "ثابت" }, "Unclassified": { "en": "Unclassified", "fa": "طبقه‌بندی‌نشده" } }
+    },
     "storage": {
       "adopt": {
         "entity": "MechanicalEquipment",
@@ -104,7 +107,7 @@
         "columns": [
           { "key": "tagNumber" },
           "equipmentType",
-          { "key": "subType", "header": { "en": "Sub-class", "fa": "زیررده" }, "width": 110 },
+          { "key": "subType", "header": { "en": "Sub-class", "fa": "زیررده" }, "width": 110, "labels": { "use": "sub-classes" } },
           "designPressure",
           { "key": "designTemperature", "width": 130 },
           { "key": "material", "width": 110 },
@@ -209,7 +212,7 @@
               "fields": [
                 "tagNumber",
                 "equipmentType",
-                { "key": "subType", "label": { "en": "Sub-class", "fa": "زیررده" } },
+                { "key": "subType", "label": { "en": "Sub-class", "fa": "زیررده" }, "labels": { "use": "sub-classes" } },
                 { "key": "equipmentTag", "label": { "en": "Equipment record", "fa": "رکورد تجهیز" }, "hrefTemplate": "/p/equipment-passport?id={{equipmentId}}" },
                 "isActive",
                 "manufacturer",

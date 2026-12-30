@@ -113,7 +113,16 @@
           { "key": "actualInputQuantity", "header": { "en": "Actual", "fa": "واقعی" }, "width": 120, "type": "number" },
           { "key": "varianceQuantity", "header": { "en": "Variance", "fa": "اختلاف" }, "type": "number" },
           { "key": "variancePercent", "header": { "en": "Var %", "fa": "درصد اختلاف" }, "width": 100, "type": "number" },
-          { "key": "status", "labels": { "UnitMismatch": { "en": "Units differ", "fa": "واحد متفاوت" } } }
+          {
+            "key": "status",
+            "labels": {
+              "UnitMismatch": { "en": "Units differ", "fa": "واحد متفاوت" },
+              "OnTarget": { "en": "As planned", "fa": "مطابق برنامه" },
+              "Over": { "en": "Over plan", "fa": "بیشتر از برنامه" },
+              "Under": { "en": "Under plan", "fa": "کمتر از برنامه" },
+              "Unplanned": { "en": "Unplanned", "fa": "خارج از برنامه" }
+            }
+          }
         ],
         "width": 110,
         "args": { "id": "variance", "idField": "materialCode" },
@@ -226,7 +235,11 @@
           { "key": "performancePercent", "header": { "en": "Performance %", "fa": "عملکرد ٪" }, "type": "number" },
           { "key": "qualityPercent", "header": { "en": "Quality %", "fa": "کیفیت ٪" }, "width": 110, "type": "number" },
           { "key": "oeePercent", "header": { "en": "OEE %", "fa": "OEE ٪" }, "width": 100, "type": "number" },
-          { "key": "oeeBand", "header": { "en": "Band", "fa": "سطح" }, "labels": { "Unavailable": { "en": "Unavailable", "fa": "در دسترس نیست" } } }
+          {
+            "key": "oeeBand",
+            "header": { "en": "Band", "fa": "سطح" },
+            "labels": { "Unavailable": { "en": "Unavailable", "fa": "در دسترس نیست" }, "NoData": { "en": "No data", "fa": "بدون داده" } }
+          }
         ],
         "args": { "id": "work-center-oee", "url": "/d/production-oee", "idField": "productionWorkCenterId" }
       }

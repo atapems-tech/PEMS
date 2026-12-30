@@ -7,6 +7,12 @@
   "payload": {
     "module": { "slug": "assets", "enabled": true },
     "shared": {
+      "calibration-words": {
+        "Unknown": { "en": "Unknown", "fa": "نامعلوم" },
+        "Overdue": { "en": "Overdue", "fa": "معوق" },
+        "DueSoon": { "en": "Due soon", "fa": "نزدیک سررسید" },
+        "OK": { "en": "OK", "fa": "معتبر" }
+      },
       "classification-rules": {
         "model": "assets.classification-rule",
         "where": { "tier": "{tier}" },

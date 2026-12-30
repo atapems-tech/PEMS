@@ -155,6 +155,11 @@
           "run": "run.id",
           "occurred-at": "now()"
         }
+      },
+      "closed-words": {
+        "CoveredByProcurement": { "en": "Covered by procurement", "fa": "با خرید پوشش داده شد" },
+        "ShortageResolved": { "en": "Shortage resolved", "fa": "کمبود برطرف شد" },
+        "NoRemainingDemand": { "en": "No remaining demand", "fa": "تقاضایی نمانده است" }
       }
     },
     "menu": { "in": "proc.sub.warehouse", "order": 60, "key": "proc.wh.replenishment", "title": { "en": "Replenishment", "fa": "توصیه‌های تأمین" }, "icon": "bi-cart-plus" },
@@ -255,7 +260,8 @@
             "key": "status",
             "width": 120,
             "type": "badge",
-            "tones": { "Open": "warning", "Dismissed": "neutral", "Closed": "success", "Converted": "success", "Superseded": "success" }
+            "tones": { "Open": "warning", "Dismissed": "neutral", "Closed": "success", "Converted": "success", "Superseded": "success" },
+            "labels": "warehouse.replenishment.state"
           },
           { "key": "definitive", "header": { "en": "Definitive", "fa": "قطعی" }, "width": 100, "type": "bool" },
           { "key": "lastEvaluated", "header": { "en": "Evaluated", "fa": "بررسی" }, "width": 160, "type": "date" }
@@ -289,12 +295,26 @@
         "columns": [
           { "key": "date", "width": 160, "type": "date" },
           { "key": "revision", "width": 100 },
-          { "key": "action", "width": 140 },
+          {
+            "key": "action",
+            "width": 140,
+            "labels": {
+              "Created": { "en": "Created", "fa": "ایجاد" },
+              "Updated": { "en": "Updated", "fa": "به‌روزرسانی" },
+              "NotDefinitive": { "en": "Not definitive any more", "fa": "دیگر قطعی نیست" },
+              "DefinitiveAgain": { "en": "Definitive again", "fa": "دوباره قطعی شد" },
+              "Closed": { "en": "Closed", "fa": "بسته شد" },
+              "Dismissed": { "en": "Dismissed", "fa": "رد شد" },
+              "Reopened": { "en": "Reopened", "fa": "بازگشایی" },
+              "AutoReopened": { "en": "Reopened by the calculation", "fa": "بازگشایی با محاسبه" },
+              "SentToProcurement": { "en": "Sent to procurement", "fa": "ارسال به خرید" }
+            }
+          },
           { "key": "status", "width": 180 },
           { "key": "shortage", "header": { "en": "Shortage", "fa": "کمبود" }, "type": "number" },
           { "key": "usable", "header": { "en": "Usable", "fa": "قابل استفاده" }, "type": "number" },
           { "key": "by", "width": 150 },
-          { "key": "note", "header": { "en": "Note", "fa": "یادداشت" }, "width": 240 }
+          { "key": "note", "header": { "en": "Note", "fa": "یادداشت" }, "width": 240, "labels": { "use": "closed-words" } }
         ],
         "width": 110,
         "args": { "id": "history", "idField": "index" }
@@ -445,7 +465,7 @@
                 { "key": "material", "wide": true },
                 "warehouse",
                 { "key": "revision", "type": null },
-                "status",
+                { "key": "status", "labels": "warehouse.replenishment.state" },
                 { "key": "definitive", "label": { "en": "Definitive", "fa": "قطعی" }, "type": "bool" },
                 { "key": "firstDetected", "label": { "en": "First detected", "fa": "اولین شناسایی" }, "type": "date" },
                 { "key": "lastEvaluated", "label": { "en": "Evaluated", "fa": "آخرین بررسی" }, "type": "date" },
@@ -463,7 +483,7 @@
                 { "key": "demandChanged", "label": { "en": "Demand changed", "fa": "تغییر تقاضا" }, "type": "date" },
                 { "key": "dismissedAt", "type": "date" },
                 { "key": "dismissedReason", "wide": true },
-                { "key": "closedReason", "wide": true }
+                { "key": "closedReason", "wide": true, "labels": { "use": "closed-words" } }
               ]
             },
             {
@@ -596,7 +616,7 @@
             "rows": "rows",
             "columns": ["index", "sourceType", "number", "gross", "covered", "unreserved"]
           },
-          "replenishment-history": {
+          "replenishment-history-rows": {
             "title": { "fa": "تاریخچه‌ی یک توصیه", "en": "History of a recommendation" },
             "permission": "ReplenishmentRecommendation.View",
             "provider": "record-sets",
@@ -624,16 +644,23 @@
               "rows": {
                 "from": "events",
                 "join": { "person": { "set": "people", "on": "row.actor" } },
-                "add": {
-                  "status": "(isEmpty(row.from) ? '' : row.from + ' → ') + row.to",
-                  "by": "coalesce(person.first + ' ' + person.last, '')",
-                  "note": "coalesce(row.note, '')"
-                },
+                "add": { "by": "coalesce(person.first + ' ' + person.last, '')", "note": "coalesce(row.note, '')" },
                 "number": "index"
               }
             },
             "rows": "rows",
-            "columns": ["index", "date", "revision", "action", "status", "shortage", "usable", "by", "note"]
+            "columns": ["index", "date", "revision", "action", "from", "to", "shortage", "usable", "by", "note"]
+          },
+          "replenishment-history": {
+            "title": { "fa": "تاریخچه‌ی یک توصیه", "en": "History of a recommendation" },
+            "permission": "ReplenishmentRecommendation.View",
+            "source": "replenishment-history-rows",
+            "args": { "id": "param:id" },
+            "stages": [
+              { "texts": { "fromText": { "of": "from", "texts": "warehouse.replenishment.state" }, "toText": { "of": "to", "texts": "warehouse.replenishment.state" } } },
+              { "compute": { "status": "if(isEmpty(row.fromText), '', row.fromText + ' → ') + row.toText" } },
+              { "select": ["index", "date", "revision", "action", "status", "shortage", "usable", "by", "note"] }
+            ]
           }
         }
       }
@@ -682,10 +709,10 @@
               "inputs": { "action": "replenishment-run", "label": { "en": "Run the calculation", "fa": "اجرای محاسبه" }, "icon": "bi-calculator" }
             },
             {
-              "source": "/d/replenishment-last-run",
+              "source": "/d/replenishment-last-run-texts",
               "tiles": [
                 { "id": "t-run", "value": "runId", "label": { "en": "Last run", "fa": "آخرین اجرا" }, "icon": "bi-hash" },
-                { "id": "t-run-status", "value": "status", "label": { "en": "Run status", "fa": "وضعیت اجرا" }, "icon": "bi-flag" },
+                { "id": "t-run-status", "value": "statusText", "label": { "en": "Run status", "fa": "وضعیت اجرا" }, "icon": "bi-flag" },
                 { "id": "t-run-evaluated", "value": "evaluated", "label": { "en": "Evaluated", "fa": "بررسی‌شده" }, "icon": "bi-search" },
                 { "id": "t-run-created", "value": "created", "label": { "en": "New", "fa": "جدید" }, "icon": "bi-plus-circle", "settings": { "tone": "success" } },
                 { "id": "t-run-updated", "value": "updated", "label": { "en": "Updated", "fa": "به‌روز" }, "icon": "bi-arrow-repeat" },
@@ -760,6 +787,12 @@
             "use": "note-row",
             "title": { "fa": "توصیه‌نشده", "en": "Not recommended" },
             "sets": { "notes": { "when": "not contains(row.text, 'RequiresWarehouseAttribution')" } }
+          },
+          "replenishment-last-run-texts": {
+            "title": { "fa": "آخرین اجرای محاسبه", "en": "Last replenishment run" },
+            "permission": "ReplenishmentRecommendation.View",
+            "source": "replenishment-last-run",
+            "stages": [{ "texts": { "statusText": { "of": "status", "texts": "warehouse.replenishment-run.status" } } }]
           }
         },
         "actions": {

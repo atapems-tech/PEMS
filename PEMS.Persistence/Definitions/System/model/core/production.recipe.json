@@ -12,7 +12,8 @@
         "fields": ["code", "name", "productCode", "productName", "versionNumber", "manufacturingMode", "baseOutputQuantity", "baseOutputUnit", "isActive"],
         "computed": [{ "name": "status", "expression": "if(row['is-active'] == true, \"Active\", \"Inactive\")" }],
         "as": { "productionRecipeId": "id" }
-      }
+      },
+      "in-use-or-not": { "Active": { "en": "Active", "fa": "فعال" }, "Inactive": { "en": "Inactive", "fa": "غیرفعال" } }
     },
     "storage": { "adopt": { "table": { "name": "ProductionRecipes", "key": "ProductionRecipeId" }, "write": true, "system": ["created-by", "is-active", "updated-by"] } },
     "fields": [
@@ -66,7 +67,7 @@
           { "key": "baseOutputQuantity", "header": { "en": "Base qty", "fa": "مقدار پایه" } },
           { "key": "baseOutputUnit", "header": { "en": "Unit", "fa": "واحد" }, "width": 70 },
           { "key": "itemCount", "header": { "en": "Items", "fa": "اقلام" }, "width": 80, "type": "number" },
-          "status"
+          { "key": "status", "labels": { "use": "in-use-or-not" } }
         ],
         "width": 100,
         "buttons": [{ "key": "open", "url": "/p/production-recipe-details?id={id}" }],
@@ -155,7 +156,7 @@
                 { "key": "code", "label": { "en": "Code", "fa": "کد" } },
                 { "key": "name", "label": { "en": "Name", "fa": "نام" } },
                 "versionNumber",
-                "status",
+                { "key": "status", "labels": { "use": "in-use-or-not" } },
                 { "key": "manufacturingMode", "label": { "en": "Mode", "fa": "حالت تولید" } },
                 { "key": "catalogProduct", "label": { "en": "Product (Operations catalog)", "fa": "محصول تولیدی (بهره‌برداری)" } },
                 "productCode",

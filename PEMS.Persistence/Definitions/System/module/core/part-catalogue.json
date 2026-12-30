@@ -45,7 +45,28 @@
           { "type": "text", "text": "Tel No: {{print.{who}Tel}}", "size": 8, "keepEmpty": true }
         ]
       },
-      "signer": { "width": 1, "border": 0.5, "padding": 2, "background": "#e0e0e0", "blocks": [{ "type": "text", "text": "{who}", "bold": true, "size": 8 }] }
+      "signer": { "width": 1, "border": 0.5, "padding": 2, "background": "#e0e0e0", "blocks": [{ "type": "text", "text": "{who}", "bold": true, "size": 8 }] },
+      "step-words": {
+        "DirectManager": { "en": "Direct manager", "fa": "مدیر مستقیم" },
+        "SuperiorManager": { "en": "Superior manager", "fa": "مدیر مافوق" },
+        "MaintenanceSupervisor": { "en": "Maintenance supervisor", "fa": "سرپرست تعمیرات" },
+        "SparePartsSpecialist": { "en": "Spare parts specialist", "fa": "کارشناس قطعات" },
+        "SourcingUnit": { "en": "Sourcing unit", "fa": "واحد سورسینگ" },
+        "CommodityGroupReview": { "en": "Product category", "fa": "گروه دسته‌بندی محصول" },
+        "PartCataloguer": { "en": "Part cataloguer", "fa": "کاتالوگر قطعات" },
+        "InventoryControl": { "en": "Inventory control", "fa": "کنترل موجودی" }
+      },
+      "action-words": {
+        "Create": { "en": "Create", "fa": "ایجاد" },
+        "Submit": { "en": "Submit", "fa": "ارسال" },
+        "Resubmit": { "en": "Resubmit", "fa": "ارسال دوباره" },
+        "RetryRouting": { "en": "Retry routing", "fa": "مسیریابی دوباره" },
+        "Approve": { "en": "Approve", "fa": "تأیید" },
+        "RegisterPartNumber": { "en": "Register the part number", "fa": "ثبت شماره‌ی قطعه" },
+        "Return": { "en": "Return", "fa": "برگشت" },
+        "Cancel": { "en": "Cancel", "fa": "لغو" },
+        "OrgResolutionRequired": { "en": "Approver not found", "fa": "تأییدکننده پیدا نشد" }
+      }
     },
     "permissions": {
       "part-catalogue-access": {
@@ -1094,14 +1115,14 @@
                     "columns": [
                       { "key": "date", "type": "date" },
                       { "key": "employeeName", "header": { "en": "Person", "fa": "فرد" }, "width": 180 },
-                      { "field": "action", "width": 120 },
-                      { "key": "stepKey", "header": { "en": "Step", "fa": "گام" }, "width": 120 },
+                      { "field": "action", "width": 120, "labels": { "use": "part-catalogue.action-words" } },
+                      { "key": "stepKey", "header": { "en": "Step", "fa": "گام" }, "width": 120, "labels": { "use": "part-catalogue.step-words" } },
                       { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 130 },
-                      { "key": "requestType", "header": { "en": "Type", "fa": "نوع" }, "width": 90 },
+                      { "key": "requestType", "header": { "en": "Type", "fa": "نوع" }, "width": 90, "labels": "part-catalogue.request.request-type" },
                       { "key": "manufacturerPartNumber", "header": { "en": "Manufacturer part no", "fa": "شماره قطعه‌ی سازنده" }, "width": 160 },
                       { "key": "assignedPartNumber", "header": { "en": "Part number", "fa": "شماره قطعه" }, "width": 130 },
                       { "field": "technicalClass", "width": 160 },
-                      { "key": "status", "width": 120 }
+                      { "key": "status", "width": 120, "labels": "part-catalogue.request.status" }
                     ],
                     "filtered": true
                   },
@@ -1142,7 +1163,7 @@
                       { "key": "equipmentTag", "header": { "en": "Equipment", "fa": "تجهیز" } },
                       { "key": "installedQuantity", "header": { "en": "Installed qty", "fa": "تعداد نصب" }, "width": 110, "type": "number" },
                       { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 130 },
-                      { "key": "status", "width": 110 },
+                      { "key": "status", "width": 110, "labels": "part-catalogue.request.status" },
                       { "key": "assignedPartNumber", "header": { "en": "Part number", "fa": "شماره قطعه" }, "width": 130 },
                       { "field": "manufacturerName", "width": 160 },
                       { "key": "manufacturerPartNumber", "header": { "en": "Manufacturer part no", "fa": "شماره قطعه‌ی سازنده" }, "width": 160 },

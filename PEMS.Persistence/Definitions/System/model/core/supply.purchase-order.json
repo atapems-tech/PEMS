@@ -240,7 +240,8 @@
           {
             "key": "status",
             "type": "badge",
-            "tones": { "Issued": "success", "Approved": "success", "Submitted": "warning", "Closed": "info", "Cancelled": "danger", "Draft": "neutral", "Rejected": "neutral" }
+            "toneField": "state",
+            "tones": { "issued": "success", "approved": "success", "submitted": "warning", "closed": "info", "cancelled": "danger", "draft": "neutral" }
           },
           { "key": "vdrItems", "header": { "en": "VDR items", "fa": "اقلام VDR" }, "width": 100, "type": "number" }
         ],
@@ -262,7 +263,7 @@
             "description",
             "value",
             { "name": "created-at", "hidden": true },
-            { "name": "state", "hidden": true },
+            "state",
             { "name": "project-id", "hidden": true },
             { "name": "vendor-id", "hidden": true },
             { "name": "contract-id", "hidden": true }
@@ -795,7 +796,8 @@
                   {
                     "key": "status",
                     "tone": "info",
-                    "tones": { "Draft": "neutral", "Submitted": "warning", "Approved": "success", "Issued": "success", "Closed": "neutral", "Cancelled": "danger" }
+                    "toneField": "state",
+                    "tones": { "draft": "neutral", "submitted": "warning", "approved": "success", "issued": "success", "closed": "neutral", "cancelled": "danger" }
                   }
                 ],
                 "notices": [
@@ -890,7 +892,7 @@
               "approvedBy",
               "rejectionReason",
               "createdBy",
-              { "name": "state", "hidden": true },
+              "state",
               { "name": "is-active", "hidden": true },
               { "name": "project-id", "hidden": true },
               { "name": "vendor-id", "hidden": true },
