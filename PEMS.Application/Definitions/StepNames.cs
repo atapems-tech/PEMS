@@ -40,7 +40,7 @@ public static class StepNames
     internal static IEnumerable<(JsonObject Part, string At)> Holders(JsonNode? node, string at, string property) => node switch
     {
         JsonObject o => (o.ContainsKey(property) ? new[] { (o, at) } : [])
-            .Concat(o.SelectMany(p => Holders(p.Value, at + "/" + DefinitionSections.Escape(p.Key), property))),
+            .Concat(o.SelectMany(p => Holders(p.Value, at + "/" + JsonPointer.Escape(p.Key), property))),
         JsonArray list => list.SelectMany((item, i) => Holders(item, $"{at}/{i}", property)),
         _ => [],
     };

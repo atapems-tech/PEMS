@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <Using Include="PEMS.Domain.Common.Clock" Alias="Clock" />
+    <Using Include="PEMS.UI.Abstractions.JsonPointer" Alias="JsonPointer" />
   </ItemGroup>
 
   <ItemGroup>

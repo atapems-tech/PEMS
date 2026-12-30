@@ -33,7 +33,7 @@ public sealed record SectionedDefinition(string Kind, string Key, string Payload
 
     /// <summary>True for a definition an entry of a readable section gives (<see cref="ModelSections"/>, <see cref="ModelImportSection"/>): its place is the
     /// whole entry, its document is made.</summary>
-    public bool Made => !Own && !MenuSection.Holds(this) && DefinitionSections.Parts(Pointer).Count == 2;
+    public bool Made => !Own && !MenuSection.Holds(this) && JsonPointer.Segments(Pointer).Count == 2;
 
     /// <summary>The title and the description with those of the container where the definition says none: the head and a page have both texts of the container,
     /// any other definition is described by its title.</summary>

@@ -5,6 +5,7 @@ using LateApexEarlySpeed.Json.Schema;
 using LateApexEarlySpeed.Json.Schema.Common;
 using PEMS.UI.Abstractions;
 using PEMS.UI.Rendering;
+using JsonPointer = PEMS.UI.Abstractions.JsonPointer;   // the schema library has a type of this name too
 
 namespace PEMS.UI.Manifest;
 
@@ -170,8 +171,8 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         missing = [];
         try
         {
-            var target = Navigate(instance, instancePointer);
-            var node = Navigate(schema, error.RelativeKeywordLocation?.ToString() ?? "");
+            var target = JsonPointer.Resolve(instance, instancePointer);
+            var node = JsonPointer.Resolve(schema, error.RelativeKeywordLocation?.ToString() ?? "");
             if (target is JsonObject obj && node is JsonArray names)
             {
                 foreach (var n in names) { var s = n?.GetValue<string>(); if (s is not null && !obj.ContainsKey(s)) missing.Add(s); }
@@ -180,17 +181,5 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         }
         catch { /* fall back to the object pointer */ }
         return false;
-    }
-
-    private static JsonNode? Navigate(JsonNode root, string pointer)
-    {
-        var node = root;
-        foreach (var raw in pointer.Split('/', StringSplitOptions.RemoveEmptyEntries))
-        {
-            var part = raw.Replace("~1", "/").Replace("~0", "~");
-            node = node switch { JsonObject o => o[part], JsonArray a => a[int.Parse(part)], _ => null };
-            if (node is null) return null;
-        }
-        return node;
     }
 }

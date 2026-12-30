@@ -157,7 +157,7 @@ public static partial class LostParts
         var regions = RegionsOf(JsonNode.Parse(layout)).ToHashSet(StringComparer.Ordinal);
         foreach (var name in filled.Where(r => !regions.Contains(r.Key) && r.Value is JsonArray { Count: > 0 }).Select(r => r.Key))
         {
-            yield return new(page.Kind, page.Key, name, DefinitionFieldError.Told(page.At(at + "/regions/" + DefinitionSections.Escape(name)), "unknown-region",
+            yield return new(page.Kind, page.Key, name, DefinitionFieldError.Told(page.At(at + "/regions/" + JsonPointer.Escape(name)), "unknown-region",
                 "Def_Err_UnknownField", InBoth("page.unknownRegion", Str(root["layout"]), name, Joined(regions))));
         }
     }

@@ -105,7 +105,7 @@ public static partial class ModelSections
 
     private static void WriteOut(JsonObject payload, IEnumerable<SectionedDefinition> given)
     {
-        var place = DefinitionSections.Parts(given.First().Pointer);
+        var place = JsonPointer.Segments(given.First().Pointer);
         foreach (var d in given)
         {
             var section = DefinitionSections.MemberSection(d.Kind);

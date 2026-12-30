@@ -88,6 +88,6 @@ public sealed class FixedPartCheck(string kind, FixedModels package) : IDefiniti
         if (part.Select(p => Str(p.Value)).OfType<string>().FirstOrDefault(v => package.Of(v) is not null) is { } model)
             foreach (var name in Lifts.Where(part.ContainsKey))
                 errors.Add(DefinitionFieldError.Told($"{at}/{name}", "fixed-access", "Def_Err_Type", InBoth("access.fixedForModel", model, name)));
-        foreach (var (name, child) in part) Walk(child, $"{at}/{DefinitionSections.Escape(name)}", errors);
+        foreach (var (name, child) in part) Walk(child, $"{at}/{JsonPointer.Escape(name)}", errors);
     }
 }

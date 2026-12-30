@@ -55,7 +55,7 @@ public sealed partial class DefinitionService
         if (published is JsonObject po && shipped is JsonObject so)
         {
             foreach (var key in po.Select(p => p.Key).Union(so.Select(p => p.Key)).OrderBy(k => k, StringComparer.Ordinal))
-                DiffNode(pointer + "/" + key.Replace("~", "~0").Replace("/", "~1"), po[key], so[key], into, cap);
+                DiffNode(pointer + "/" + JsonPointer.Escape(key), po[key], so[key], into, cap);
             return;
         }
         if (published is JsonArray pa && shipped is JsonArray sa)
