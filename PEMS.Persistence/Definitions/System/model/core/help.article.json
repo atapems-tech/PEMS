@@ -132,6 +132,15 @@
         "required": true,
         "optionsSource": { "kind": "provider", "provider": "record-options", "parameters": { "model": "help.category", "value": "id", "label": "name", "order": "display-order" } },
         "optionsFrom": null
+      },
+      "related-line": {
+        "name": "relatedArticleIds",
+        "kind": "multiSelect",
+        "label": { "en": "Related articles", "fa": "مقاله‌های مرتبط" },
+        "optionsSource": { "kind": "provider", "provider": "record-options", "parameters": { "model": "help.article", "value": "id", "label": "{code}: {title}", "order": "code" } },
+        "searched": true,
+        "maxLength": 500,
+        "span": 2
       }
     },
     "menu": {
@@ -534,13 +543,7 @@
           { "field": "summary-fa", "kind": "textArea", "required": true },
           { "field": "content-fa", "kind": "richText", "required": true },
           { "field": "keywords-fa", "name": "searchKeywordsFa", "maxLength": 500, "span": 2, "kind": null },
-          {
-            "name": "relatedArticleIds",
-            "label": { "en": "Related article ids (comma separated)", "fa": "شناسه‌ی مقاله‌های مرتبط" },
-            "maxLength": 500,
-            "span": 2,
-            "kind": null
-          }
+          { "use": "related-line" }
         ]
       },
       "help-standard": {
@@ -663,13 +666,7 @@
           { "field": "title-fa", "required": true, "kind": null },
           { "field": "summary-fa", "kind": "textArea", "required": true },
           { "field": "content-fa", "kind": "richText", "required": true },
-          {
-            "name": "relatedArticleIds",
-            "label": { "en": "Related article ids (comma separated)", "fa": "شناسه‌ی مقاله‌های مرتبط" },
-            "maxLength": 500,
-            "span": 2,
-            "kind": null
-          }
+          { "use": "related-line" }
         ]
       },
       "help-ask": {

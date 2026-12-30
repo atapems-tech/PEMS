@@ -28,6 +28,13 @@ public sealed class AskedByChoiceShippedTests
     }
 
     [Theory]
+    [InlineData("help-article", "relatedArticleIds")]
+    [InlineData("help-standard", "relatedArticleIds")]
+    [InlineData("cartable-settings", "hiddenColumns")]
+    public void Several_answers_are_chosen_and_not_written_with_commas(string form, string field)
+        => Assert.Equal("multiSelect", (string?)Line(form, field)["kind"]);
+
+    [Theory]
     [InlineData("work-order-workflow-action", "actionType")]
     [InlineData("work-order-complete", "actionType")]
     [InlineData("work-request-workflow-action", "actionType")]

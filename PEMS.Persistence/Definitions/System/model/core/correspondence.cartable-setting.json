@@ -140,8 +140,23 @@
           { "field": "frozen-columns", "default": "0", "max": 5 },
           {
             "name": "hiddenColumns",
-            "label": { "en": "Hidden columns (comma-separated)", "fa": "ستون‌های پنهان (با کاما)" },
+            "kind": "multiSelect",
+            "label": { "en": "Hidden columns", "fa": "ستون‌های پنهان" },
             "span": 2,
+            "options": [
+              { "value": "starred", "label": { "en": "Starred", "fa": "ستاره" } },
+              { "value": "number", "label": { "en": "Number", "fa": "شماره" } },
+              { "value": "typeText", "label": { "en": "Type", "fa": "نوع" } },
+              { "value": "senderReceiver", "label": { "en": "Sender / Receiver", "fa": "فرستنده / گیرنده" } },
+              { "value": "myRoleText", "label": { "en": "Role", "fa": "نقش" } },
+              { "value": "statusText", "label": { "en": "Status", "fa": "وضعیت" } },
+              { "value": "priorityText", "label": { "en": "Priority", "fa": "اولویت" } },
+              { "value": "responseDue", "label": { "en": "Response due", "fa": "مهلت پاسخ" } },
+              { "value": "attachments", "label": { "en": "Attachments", "fa": "پیوست‌ها" } },
+              { "value": "discipline", "label": { "en": "Discipline", "fa": "دیسیپلین" } },
+              { "value": "lastActivity", "label": { "en": "Last activity", "fa": "آخرین فعالیت" } },
+              { "value": "date", "label": { "en": "Date", "fa": "تاریخ" } }
+            ],
             "default": "discipline,attachments,lastActivity"
           },
           {
