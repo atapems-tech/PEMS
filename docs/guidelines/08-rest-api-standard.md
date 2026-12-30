@@ -40,7 +40,7 @@ Refuse with an outcome of the engine or an `ApiProblem`, never with a bare `new 
 | Kind | Status | Codes today | Other exceptions mapped to it |
 |---|---|---|---|
 | NotFound | 404 | `not-found` | `KeyNotFoundException` |
-| Conflict | 409 | `unique`, `concurrency`, `frozen`, `stage` (any code you pass) | SQL 2601/2627, `DbUpdateConcurrencyException`, `DocumentFrozenException` |
+| Conflict | 409 | `unique`, `concurrency`, `stage` (any code you pass) | SQL 2601/2627, `DbUpdateConcurrencyException` |
 | Validation | 422 | `validation` (+ field errors) | |
 | Forbidden | 403 | `forbidden` | `UnauthorizedAccessException` |
 | Unavailable | 503 + `Retry-After` | `deadlock`, `timeout`, `database-unavailable`, `storage` | SQL 1205, -2, 53/233/4060/40613 ..., `TimeoutException` |
