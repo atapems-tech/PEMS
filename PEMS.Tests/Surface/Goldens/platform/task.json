@@ -4537,7 +4537,7 @@
                   "method": "get",
                   "showWhen": "row.canRank == true",
                   "tone": "secondary",
-                  "url": "/f/tm-set-sprint?id={id}&key={{params.key}}",
+                  "url": "/f/tm-set-sprint?id={id}&key={{params.key|url}}",
                   "values": {}
                 }
               ],
@@ -4780,7 +4780,7 @@
                   "method": "get",
                   "showWhen": "row.canStart == true",
                   "tone": "secondary",
-                  "url": "/f/tm-start-sprint?sprintId={id}&key={{params.key}}",
+                  "url": "/f/tm-start-sprint?sprintId={id}&key={{params.key|url}}",
                   "values": {}
                 },
                 {
@@ -4793,7 +4793,7 @@
                   "method": "get",
                   "showWhen": "row.canComplete == true",
                   "tone": "secondary",
-                  "url": "/f/tm-complete-sprint?sprintId={id}&key={{params.key}}",
+                  "url": "/f/tm-complete-sprint?sprintId={id}&key={{params.key|url}}",
                   "values": {}
                 },
                 {
@@ -4806,7 +4806,7 @@
                   "method": "get",
                   "showWhen": "row.canManage == true",
                   "tone": "secondary",
-                  "url": "/f/tm-update-sprint?sprintId={id}&key={{params.key}}",
+                  "url": "/f/tm-update-sprint?sprintId={id}&key={{params.key|url}}",
                   "values": {}
                 }
               ],
@@ -4938,7 +4938,7 @@
                   "method": "get",
                   "showWhen": "row.canStart == true",
                   "tone": "secondary",
-                  "url": "/f/tm-start-sprint?sprintId={id}&key={{params.key}}",
+                  "url": "/f/tm-start-sprint?sprintId={id}&key={{params.key|url}}",
                   "values": {}
                 },
                 {
@@ -4951,7 +4951,7 @@
                   "method": "get",
                   "showWhen": "row.canComplete == true",
                   "tone": "secondary",
-                  "url": "/f/tm-complete-sprint?sprintId={id}&key={{params.key}}",
+                  "url": "/f/tm-complete-sprint?sprintId={id}&key={{params.key|url}}",
                   "values": {}
                 },
                 {
@@ -4964,7 +4964,7 @@
                   "method": "get",
                   "showWhen": "row.canManage == true",
                   "tone": "secondary",
-                  "url": "/f/tm-update-sprint?sprintId={id}&key={{params.key}}",
+                  "url": "/f/tm-update-sprint?sprintId={id}&key={{params.key|url}}",
                   "values": {}
                 }
               ],

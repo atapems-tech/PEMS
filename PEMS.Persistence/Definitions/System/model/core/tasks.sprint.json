@@ -85,14 +85,14 @@
         ],
         "width": 200,
         "buttons": [
-          { "key": "start", "url": "/f/tm-start-sprint?sprintId={id}&key={{params.key}}", "showWhen": "row.canStart == true", "label": { "en": "Start", "fa": "شروع" } },
+          { "key": "start", "url": "/f/tm-start-sprint?sprintId={id}&key={{params.key|url}}", "showWhen": "row.canStart == true", "label": { "en": "Start", "fa": "شروع" } },
           {
             "key": "complete",
-            "url": "/f/tm-complete-sprint?sprintId={id}&key={{params.key}}",
+            "url": "/f/tm-complete-sprint?sprintId={id}&key={{params.key|url}}",
             "showWhen": "row.canComplete == true",
             "label": { "en": "Complete", "fa": "تکمیل" }
           },
-          { "key": "edit", "url": "/f/tm-update-sprint?sprintId={id}&key={{params.key}}", "showWhen": "row.canManage == true" }
+          { "key": "edit", "url": "/f/tm-update-sprint?sprintId={id}&key={{params.key|url}}", "showWhen": "row.canManage == true" }
         ],
         "buttonsWidth": 360,
         "args": { "id": "task-backlog-sprints", "title": null },

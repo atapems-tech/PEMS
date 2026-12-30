@@ -856,7 +856,7 @@
           { "key": "open", "url": "/p/task-details?id={id}" },
           { "key": "up", "url": "/a/tm-rank-up", "showWhen": "row.canRank == true", "label": { "en": "Move up", "fa": "بالا" }, "method": "post" },
           { "key": "down", "url": "/a/tm-rank-down", "showWhen": "row.canRank == true", "label": { "en": "Move down", "fa": "پایین" }, "method": "post" },
-          { "key": "sprint", "url": "/f/tm-set-sprint?id={id}&key={{params.key}}", "showWhen": "row.canRank == true", "label": { "en": "Sprint", "fa": "اسپرینت" } }
+          { "key": "sprint", "url": "/f/tm-set-sprint?id={id}&key={{params.key|url}}", "showWhen": "row.canRank == true", "label": { "en": "Sprint", "fa": "اسپرینت" } }
         ],
         "buttonsWidth": 360,
         "args": {
