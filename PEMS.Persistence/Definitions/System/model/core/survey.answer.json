@@ -102,13 +102,31 @@
         "modes": ["edit"],
         "warnOnLeave": true,
         "actionKey": "survey.answer.save-back",
+        "load": { "source": "survey.answer.to-answer", "args": { "id": "param:id" } },
         "fields": [
+          { "name": "asked", "kind": "textArea", "label": { "fa": "پرسش", "en": "Question" }, "readOnly": true },
+          {
+            "name": "scale",
+            "kind": "number",
+            "label": { "fa": "مقیاس (بیشترین امتیاز؛ برای پرسش متنی خالی)", "en": "Scale (highest score; empty for a text question)" },
+            "readOnly": true
+          },
           {
             "name": "rating",
             "label": { "fa": "امتیاز (۱ تا مقیاس پرسش؛ برای پرسش متنی خالی)", "en": "Score (1 to the scale of the question; empty for a text question)" }
           },
           "comment"
-        ]
+        ],
+        "reads": {
+          "survey.answer.to-answer": {
+            "title": { "fa": "پاسخ همراه پرسش و مقیاس آن", "en": "An answer with its question and scale" },
+            "permission": "survey.answer.read",
+            "fields": ["rating", "comment", { "name": "kind", "hidden": true }, { "name": "scale-max", "hidden": true }],
+            "where": { "id": "param:id" },
+            "lookups": { "asked": "question.text" },
+            "computed": [{ "name": "scale", "expression": "row.kind == 'text' ? null : coalesce(row['scale-max'], 5)" }]
+          }
+        }
       }
     },
     "sources": {
