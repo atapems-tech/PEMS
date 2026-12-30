@@ -207,7 +207,7 @@ public sealed class DesignerStudioPagesTests
 
     private static IEnumerable<JsonObject> Parts(JsonNode? node) => node switch
     {
-        JsonObject o => (o.ContainsKey("component") || o.ContainsKey("grid") ? [o] : Enumerable.Empty<JsonObject>()).Concat(o.SelectMany(p => Parts(p.Value))),
+        JsonObject o => (o.ContainsKey("component") || o.ContainsKey("grid") || o.ContainsKey("inputId") ? [o] : Enumerable.Empty<JsonObject>()).Concat(o.SelectMany(p => Parts(p.Value))),
         JsonArray a => a.SelectMany(Parts),
         _ => [],
     };

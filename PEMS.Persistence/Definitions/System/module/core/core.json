@@ -1224,11 +1224,10 @@
             "sections": {
               "id": "sections",
               "component": "card-list",
+              "settings": { "collapsible": "{folded}", "showHeader": true },
               "inputs": {
                 "id": "studio-sections-{tab}",
                 "label": { "en": "Everything this tab can say", "fa": "همه‌ی آنچه این زبانه می‌تواند بگوید" },
-                "collapsible": "{folded}",
-                "showHeader": true,
                 "empty": { "en": "Nothing more belongs to this tab.", "fa": "چیز دیگری به این زبانه تعلق ندارد." }
               },
               "bindings": {
@@ -1240,7 +1239,8 @@
             "place": {
               "id": "place",
               "component": "card-list",
-              "inputs": { "id": "studio-{show}", "label": "{label}", "layout": "{layout}", "css": "{css}", "showHeader": "{named}", "empty": "{empty}" },
+              "settings": { "layout": "{layout}", "css": "{css}", "showHeader": "{named}" },
+              "inputs": { "id": "studio-{show}", "label": "{label}", "empty": "{empty}" },
               "bindings": {
                 "fill": {
                   "source": "/d/designer-sections?f.ref=eq:{shown}|url}}@stored&f.show=eq:{show}&f.at=eq:{{params.at|url}}&f.module=eq:{{params.module|url}}&f.model=eq:{{params.key|url}}"
