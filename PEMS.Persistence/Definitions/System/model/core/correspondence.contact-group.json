@@ -199,11 +199,11 @@
             "gate": "edit",
             "fields": ["id", "name", "owner", "employees", "parties"],
             "where": { "id": "param:id", "is-active": true },
-            "computed": [{ "name": "personal", "expression": "row.owner != null" }],
             "as": { "employeeIds": "employees", "partyIds": "parties" }
           }
         },
         "fields": [
+          { "name": "id", "hidden": true },
           "name",
           {
             "name": "personal",
@@ -212,7 +212,8 @@
               "en": "Personal group (only for me); off: organizational, needs the approve permission",
               "fa": "گروه شخصی (فقط برای من)؛ خاموش: سازمانی، نیازمند مجوز تأیید"
             },
-            "default": "true"
+            "default": "true",
+            "visible": "isEmpty(values.id)"
           },
           {
             "name": "employeeIds",

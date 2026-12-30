@@ -56,7 +56,7 @@
           { "key": "responsible", "header": { "en": "Responsible", "fa": "مسئول" }, "width": 160 },
           { "key": "dueDate", "header": { "en": "Due", "fa": "سررسید" }, "type": "date" },
           { "key": "status", "type": "badge", "tones": { "Open": "info", "InProgress": "info", "Completed": "success" } },
-          { "key": "overdue", "width": 100 },
+          { "key": "overdue", "width": 100, "type": "bool" },
           {
             "key": "_actions",
             "header": { "en": "Status", "fa": "وضعیت" },
@@ -65,9 +65,21 @@
             "sortable": false,
             "filterable": false,
             "actions": [
-              { "key": "open", "label": { "en": "Open", "fa": "باز" }, "url": "/a/discipline-task-open", "method": "post" },
-              { "key": "progress", "label": { "en": "In progress", "fa": "در جریان" }, "url": "/a/discipline-task-in-progress", "method": "post" },
-              { "key": "done", "label": { "en": "Completed", "fa": "تکمیل" }, "url": "/a/discipline-task-completed", "method": "post" }
+              { "key": "open", "label": { "en": "Open", "fa": "باز" }, "url": "/a/discipline-task-open", "method": "post", "showWhen": "row.status != 'Open'" },
+              {
+                "key": "progress",
+                "label": { "en": "In progress", "fa": "در جریان" },
+                "url": "/a/discipline-task-in-progress",
+                "method": "post",
+                "showWhen": "row.status != 'InProgress'"
+              },
+              {
+                "key": "done",
+                "label": { "en": "Completed", "fa": "تکمیل" },
+                "url": "/a/discipline-task-completed",
+                "method": "post",
+                "showWhen": "row.status != 'Completed'"
+              }
             ]
           }
         ],
@@ -118,7 +130,7 @@
         "sort": ["due-date"],
         "where": { "is-active": true },
         "lookups": { "projectText": "project.project-name", "responsible": "responsible-employee.{first-name} {last-name}" },
-        "computed": [{ "name": "overdue", "expression": "if(row.status != \"Completed\" and diffDays(row['due-date'], today()) <= 0, \"Yes\", \"\")" }]
+        "computed": [{ "name": "overdue", "expression": "row.status != 'Completed' and row['due-date'] < today()" }]
       }
     },
     "actions": {

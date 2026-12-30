@@ -26,7 +26,24 @@
           { "slug": "password-help", "title": { "en": "Help with a forgotten password", "fa": "کمک برای گذرواژه‌ی فراموش‌شده" }, "value": "PasswordHelp" }
         ]
       },
-      { "slug": "method", "maxLength": 32, "required": true },
+      {
+        "slug": "method",
+        "maxLength": 32,
+        "required": true,
+        "choices": [
+          { "slug": "second-admin-reset", "title": { "en": "Reset by another administrator", "fa": "ریست توسط مدیر دیگر" }, "value": "SecondAdminReset" },
+          { "slug": "recovery-code", "title": { "en": "Recovery code", "fa": "کد بازیابی" }, "value": "RecoveryCode" },
+          { "slug": "break-glass", "title": { "en": "Emergency access on the server", "fa": "دسترسی اضطراری روی سرور" }, "value": "BreakGlass" },
+          { "slug": "vendor-token", "title": { "en": "Vendor token", "fa": "توکن فروشنده" }, "value": "VendorToken" },
+          { "slug": "admin-console", "title": { "en": "Edit of the user by an administrator", "fa": "ویرایش کاربر در پنل مدیریت" }, "value": "AdminConsole" },
+          {
+            "slug": "forgot-password",
+            "title": { "en": "Request on the page of the forgotten password", "fa": "درخواست از صفحه‌ی فراموشی گذرواژه" },
+            "value": "ForgotPassword"
+          },
+          { "slug": "unknown", "title": { "en": "Unknown", "fa": "نامشخص" }, "value": "Unknown" }
+        ]
+      },
       {
         "slug": "result",
         "maxLength": 16,
@@ -36,7 +53,29 @@
           { "slug": "failure", "title": { "en": "Failed", "fa": "ناموفق" }, "value": "Failure" }
         ]
       },
-      { "slug": "failure-reason", "title": { "en": "Reason", "fa": "دلیل" }, "maxLength": 64 },
+      {
+        "slug": "failure-reason",
+        "title": { "en": "Reason", "fa": "دلیل" },
+        "maxLength": 64,
+        "choices": [
+          { "slug": "invalid-code", "title": { "en": "The code is not valid", "fa": "کد معتبر نیست" }, "value": "InvalidCode" },
+          { "slug": "self-reset-not-allowed", "title": { "en": "No one resets the own account", "fa": "بازنشانی حساب خود مجاز نیست" }, "value": "SelfResetNotAllowed" },
+          { "slug": "target-not-admin", "title": { "en": "The account is not an administrator", "fa": "حساب هدف مدیر نیست" }, "value": "TargetNotAdmin" },
+          { "slug": "actor-not-admin", "title": { "en": "The person is not an administrator", "fa": "انجام‌دهنده مدیر نیست" }, "value": "ActorNotAdmin" },
+          { "slug": "unknown-target", "title": { "en": "The account was not found", "fa": "حساب هدف پیدا نشد" }, "value": "UnknownTarget" },
+          { "slug": "network-not-allowed", "title": { "en": "The network is not allowed", "fa": "این شبکه مجاز نیست" }, "value": "NetworkNotAllowed" },
+          { "slug": "window-closed", "title": { "en": "The time for it is over", "fa": "مهلت انجام آن گذشته است" }, "value": "WindowClosed" },
+          { "slug": "rate-limited", "title": { "en": "Too many attempts", "fa": "تلاش بیش از حد مجاز" }, "value": "RateLimited" },
+          { "slug": "token-invalid", "title": { "en": "The token is not valid", "fa": "توکن معتبر نیست" }, "value": "TokenInvalid" },
+          { "slug": "password-rejected", "title": { "en": "The password was refused", "fa": "گذرواژه پذیرفته نشد" }, "value": "PasswordRejected" },
+          {
+            "slug": "session-revocation-failed",
+            "title": { "en": "The open sessions could not be ended", "fa": "نشست‌های باز بسته نشدند" },
+            "value": "SessionRevocationFailed"
+          },
+          { "slug": "other", "title": { "en": "Another reason", "fa": "دلیل دیگر" }, "value": "Other" }
+        ]
+      },
       { "slug": "actor-user-name", "title": { "en": "By", "fa": "انجام‌دهنده" }, "maxLength": 256 },
       { "slug": "target-user-name", "title": { "en": "On user", "fa": "روی کاربر" }, "maxLength": 256 },
       { "slug": "ip-address", "maxLength": 64 },
