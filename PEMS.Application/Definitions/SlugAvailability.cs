@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
@@ -81,16 +80,9 @@ public sealed class SlugAvailability(IDefinitionStore store, ISlugDrafts? drafts
     {
         var key = Slug.Address(module, model);
         var found = new List<JsonObject>();
-        if (Parse((await store.GetPublishedAsync(kind, key, "core", ct))?.PayloadJson) is { } published) found.Add(published);
-        if (drafts is not null && Parse(await drafts.DraftPayloadAsync(kind, key, "core", ct)) is { } draft) found.Add(draft);
+        if (ServedDefinitions.Parse((await store.GetPublishedAsync(kind, key, "core", ct))?.PayloadJson) is { } published) found.Add(published);
+        if (drafts is not null && ServedDefinitions.Parse(await drafts.DraftPayloadAsync(kind, key, "core", ct)) is { } draft) found.Add(draft);
         return found;
-    }
-
-    private static JsonObject? Parse(string? json)
-    {
-        if (string.IsNullOrEmpty(json)) return null;
-        try { return JsonNode.Parse(json) as JsonObject; }
-        catch (JsonException) { return null; }
     }
 }
 

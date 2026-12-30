@@ -54,11 +54,7 @@ public static class ModuleSettings
         => (await store.ListPublishedAsync(ModuleSwitch.Kind, "core", ct)).OrderBy(d => d.Key, StringComparer.Ordinal)
             .SelectMany(m => Settings(m.PayloadJson)?[group] as JsonArray ?? []).Select(Str).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
 
-    private static JsonObject? Settings(string payloadJson)
-    {
-        try { return JsonNode.Parse(payloadJson) is JsonObject root ? root["settings"] as JsonObject : null; }
-        catch (System.Text.Json.JsonException) { return null; }
-    }
+    private static JsonObject? Settings(string payloadJson) => ServedDefinitions.Parse(payloadJson)?["settings"] as JsonObject;
 
     /// <summary>The text of a <c>{ fa, en }</c> value in the language (the other one when it has none); empty when it is not one.</summary>
     public static string Text(JsonNode? node, string language)

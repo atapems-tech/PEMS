@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
@@ -31,8 +30,6 @@ public static partial class ModelTargets
         var words = IsPlatform(target) ? WordEnd().Replace(target[Platform.Length..], " ") : target;
         var ending = "." + Slug.FromName(words);
         var model = models.FirstOrDefault(m => IsPlatform(target) ? m.Key.EndsWith(ending, StringComparison.Ordinal) : m.Key == target);
-        try { if (model?.TitleJson is { } title && JsonNode.Parse(title) is JsonObject named) return named; }
-        catch (JsonException) { /* a title that is no JSON: the name in words */ }
-        return JsonValue.Create(words)!;
+        return ServedDefinitions.Parse(model?.TitleJson) ?? (JsonNode)JsonValue.Create(words)!;   // no title: the name in words
     }
 }

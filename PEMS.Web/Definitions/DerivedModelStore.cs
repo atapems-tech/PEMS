@@ -185,19 +185,13 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         return index.Faults.TryGetValue(model.Key, out var fault) ? throw Unreadable(model.Key, fault) : index;
     }
 
-    private static JsonObject? PayloadOf(PublishedDefinition definition)
-    {
-        try { return JsonNode.Parse(definition.PayloadJson) as JsonObject; }
-        catch (JsonException) { return null; }
-    }
-
     private async Task<List<(PublishedDefinition Screen, JsonObject Payload, string? Purpose)>> ScreensAsync(ModelInfo model, string appKey,
         CancellationToken ct)
     {
         var prefix = model.Key + ".";
         var screens = new List<(PublishedDefinition, JsonObject, string?)>();
         foreach (var s in await inner.ListPublishedAsync(SlugKinds.Screen, appKey, ct))
-            if (s.Key.StartsWith(prefix, StringComparison.Ordinal) && s.Key.IndexOf('.', prefix.Length) < 0 && PayloadOf(s) is { } payload)
+            if (s.Key.StartsWith(prefix, StringComparison.Ordinal) && s.Key.IndexOf('.', prefix.Length) < 0 && ServedDefinitions.Parse(s.PayloadJson) is { } payload)
                 screens.Add((s, payload, Str(payload["purpose"])));
         return screens;
     }
@@ -245,7 +239,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         }
         foreach (var d in await inner.ListPublishedAsync("form", appKey, ct))
         {
-            if (!d.PayloadJson.Contains(saveKey, StringComparison.Ordinal) || PayloadOf(d) is not { } payload) continue;
+            if (!d.PayloadJson.Contains(saveKey, StringComparison.Ordinal) || ServedDefinitions.Parse(d.PayloadJson) is not { } payload) continue;
             Offer(payload);
             written = true;
             hash.Append("form ").Append(d.Key).Append(':').Append(d.ContentHash).Append(';');

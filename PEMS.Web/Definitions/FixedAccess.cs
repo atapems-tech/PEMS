@@ -49,9 +49,7 @@ public sealed class FixedModelCheck(FixedModels package) : IDefinitionKeyedCheck
 
     private IEnumerable<DefinitionFieldError> Problems(string key, string payloadJson)
     {
-        JsonObject? root;
-        try { root = JsonNode.Parse(payloadJson) as JsonObject; } catch (JsonException) { return []; }   // the kind's own check says it
-        if (root is null) return [];
+        if (ServedDefinitions.Parse(payloadJson) is not { } root) return [];   // the kind's own check says it
         if (package.PlatformOf(key) is { } shipped) return ReadOnlyParts.Changed(Kind, shipped, root, platform: true);
         if (root[FixedModels.Property] is not null)
         {

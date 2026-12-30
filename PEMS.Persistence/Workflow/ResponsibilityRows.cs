@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -77,9 +76,7 @@ public static class ResponsibilityRows
     /// a payload that does not parse.</summary>
     public static IReadOnlyList<ShippedResponsible> OfModelFlow(string payloadJson)
     {
-        JsonObject? root;
-        try { root = JsonNode.Parse(payloadJson) as JsonObject; }
-        catch (JsonException) { return []; }
+        var root = ServedDefinitions.Parse(payloadJson);
         var owners = new List<ShippedResponsible>();
         foreach (var status in (root?["statuses"] as JsonArray ?? []).OfType<JsonObject>())
         {

@@ -39,7 +39,7 @@ public sealed partial class DerivedModelStore
                 if (faults.ContainsKey(modelKey)) continue;
                 try
                 {
-                    if (PayloadOf(s) is not { } payload || Str(payload["purpose"]) != "list") continue;
+                    if (ServedDefinitions.Parse(s.PayloadJson) is not { } payload || Str(payload["purpose"]) != "list") continue;
                     if (!lists.TryGetValue(modelKey, out var of)) lists[modelKey] = of = [];
                     of.Add((s.Key, ScreenArrangement.From(payload)));
                 }

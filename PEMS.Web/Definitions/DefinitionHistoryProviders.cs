@@ -35,7 +35,7 @@ public static class PayloadDiff
             case (JsonObject fo, JsonObject to2):
                 foreach (var key in fo.Select(p => p.Key).Concat(to2.Select(p => p.Key)).Distinct(StringComparer.Ordinal))
                     Walk(fo.TryGetPropertyValue(key, out var a) ? a : null, to2.TryGetPropertyValue(key, out var b) ? b
-                        : null, pointer + "/" + key.Replace("~", "~0").Replace("/", "~1"), rows);
+                        : null, pointer + "/" + JsonPointer.Escape(key), rows);
                 break;
             case (JsonArray fa, JsonArray ta):
                 for (var i = 0; i < Math.Max(fa.Count, ta.Count); i++) Walk(i < fa.Count ? fa[i] : null, i < ta.Count ? ta[i] : null, pointer + "/" + i, rows);
