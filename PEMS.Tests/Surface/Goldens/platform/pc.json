@@ -14309,6 +14309,24 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "kind",
+              "labels": {
+                "Eligible": {
+                  "en": "Eligible",
+                  "fa": "واجد شرایط"
+                },
+                "Excluded": {
+                  "en": "Excluded",
+                  "fa": "کنارگذاشته"
+                },
+                "Selected": {
+                  "en": "Selected",
+                  "fa": "انتخاب‌شده"
+                },
+                "State": {
+                  "en": "State",
+                  "fa": "وضعیت"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -14332,6 +14350,48 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "name",
+              "labels": {
+                "INACTIVE_ACTOR": {
+                  "en": "The person is not active",
+                  "fa": "فرد غیرفعال است"
+                },
+                "MISSING_PERMISSION": {
+                  "en": "Without the needed right",
+                  "fa": "بدون دسترسی لازم"
+                },
+                "MULTIPLE_ELIGIBLE_ACTORS": {
+                  "en": "Several eligible people",
+                  "fa": "چند فرد واجد شرایط"
+                },
+                "NOT_APPLICABLE": {
+                  "en": "Not needed",
+                  "fa": "لازم نیست"
+                },
+                "NO_CONFIGURATION": {
+                  "en": "Not set up",
+                  "fa": "تنظیم نشده"
+                },
+                "NO_ELIGIBLE_ACTOR": {
+                  "en": "Nobody eligible",
+                  "fa": "هیچ فرد واجد شرایطی نیست"
+                },
+                "ORGANIZATION_RESOLUTION_REQUIRED": {
+                  "en": "The organization chart must be completed",
+                  "fa": "ساختار سازمانی باید تکمیل شود"
+                },
+                "REQUESTER_ONLY": {
+                  "en": "Only the requester",
+                  "fa": "فقط خود درخواست‌دهنده"
+                },
+                "RESOLVED": {
+                  "en": "Found",
+                  "fa": "پیدا شد"
+                },
+                "WRONG_ORGANIZATION_SCOPE": {
+                  "en": "Outside the organization unit",
+                  "fa": "خارج از واحد سازمانی"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

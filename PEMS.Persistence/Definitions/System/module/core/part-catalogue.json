@@ -557,9 +557,31 @@
                         "header": { "en": "Result", "fa": "نتیجه" },
                         "width": 120,
                         "type": "badge",
-                        "tones": { "State": "info", "Selected": "success", "Eligible": "neutral", "Excluded": "warning" }
+                        "tones": { "State": "info", "Selected": "success", "Eligible": "neutral", "Excluded": "warning" },
+                        "labels": {
+                          "State": { "en": "State", "fa": "وضعیت" },
+                          "Selected": { "en": "Selected", "fa": "انتخاب‌شده" },
+                          "Eligible": { "en": "Eligible", "fa": "واجد شرایط" },
+                          "Excluded": { "en": "Excluded", "fa": "کنارگذاشته" }
+                        }
                       },
-                      { "key": "name", "header": { "en": "Person or state", "fa": "فرد یا وضعیت" }, "width": 260 },
+                      {
+                        "key": "name",
+                        "header": { "en": "Person or state", "fa": "فرد یا وضعیت" },
+                        "width": 260,
+                        "labels": {
+                          "RESOLVED": { "en": "Found", "fa": "پیدا شد" },
+                          "MULTIPLE_ELIGIBLE_ACTORS": { "en": "Several eligible people", "fa": "چند فرد واجد شرایط" },
+                          "NO_CONFIGURATION": { "en": "Not set up", "fa": "تنظیم نشده" },
+                          "NO_ELIGIBLE_ACTOR": { "en": "Nobody eligible", "fa": "هیچ فرد واجد شرایطی نیست" },
+                          "REQUESTER_ONLY": { "en": "Only the requester", "fa": "فقط خود درخواست‌دهنده" },
+                          "INACTIVE_ACTOR": { "en": "The person is not active", "fa": "فرد غیرفعال است" },
+                          "WRONG_ORGANIZATION_SCOPE": { "en": "Outside the organization unit", "fa": "خارج از واحد سازمانی" },
+                          "MISSING_PERMISSION": { "en": "Without the needed right", "fa": "بدون دسترسی لازم" },
+                          "ORGANIZATION_RESOLUTION_REQUIRED": { "en": "The organization chart must be completed", "fa": "ساختار سازمانی باید تکمیل شود" },
+                          "NOT_APPLICABLE": { "en": "Not needed", "fa": "لازم نیست" }
+                        }
+                      },
                       { "field": "detail", "width": 480 }
                     ],
                     "texts": {
