@@ -19,7 +19,7 @@
         "new": { "fa": "پیوند هدف راهبردی و هدف کلان جدید", "en": "New objective and macro goal link" },
         "rows": {
           "title": { "fa": "ردیف‌های پیوند هدف راهبردی و هدف کلان", "en": "Objective and macro goal link rows" },
-          "search": ["objective"],
+          "search": ["objective.title", "macro-goal.title"],
           "sort": ["objective"],
           "lookups": { "objectiveName": "objective.title", "macroGoalName": "macro-goal.title" },
           "as": ["objectiveId", "macroGoalId", "isActive"]

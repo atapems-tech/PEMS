@@ -35,7 +35,7 @@
         },
         "rows": {
           "title": { "fa": "ردیف‌های مورد ذی‌نفع", "en": "Stakeholder item rows" },
-          "search": ["stakeholder"],
+          "search": ["stakeholder.title", "item-type.title", "review-period.title", "item-owner"],
           "sort": ["stakeholder"],
           "lookups": { "stakeholderName": "stakeholder.title", "itemTypeName": "item-type.title", "reviewPeriodName": "review-period.title" },
           "as": ["stakeholderId", "itemType", "textFa", "itemOwner", "reviewPeriod", "isActive"]

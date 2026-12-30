@@ -3417,7 +3417,8 @@
         ],
         "model": "corp-strategy.action-component",
         "search": [
-          "action"
+          "action.title",
+          "component-type.title"
         ],
         "sort": [
           "action"
@@ -3459,7 +3460,8 @@
         ],
         "model": "corp-strategy.action-cost",
         "search": [
-          "action"
+          "action.title",
+          "cost-type.title"
         ],
         "sort": [
           "action"
@@ -3701,7 +3703,9 @@
         ],
         "model": "corp-strategy.body-meeting",
         "search": [
-          "body"
+          "body.title",
+          "decision",
+          "decision-fa"
         ],
         "sort": [
           "body"
@@ -3741,7 +3745,11 @@
         ],
         "model": "corp-strategy.body-member",
         "search": [
-          "body"
+          "body.title",
+          "post",
+          "post-fa",
+          "body-role",
+          "body-role-fa"
         ],
         "sort": [
           "body"
@@ -4187,7 +4195,8 @@
         ],
         "model": "corp-strategy.macro-strategy-goal",
         "search": [
-          "macro-strategy"
+          "macro-strategy.title",
+          "macro-goal.title"
         ],
         "sort": [
           "macro-strategy"
@@ -4310,7 +4319,8 @@
         ],
         "model": "corp-strategy.map-link",
         "search": [
-          "from-objective"
+          "from-objective.title",
+          "to-objective.title"
         ],
         "sort": [
           "from-objective"
@@ -4545,7 +4555,8 @@
         ],
         "model": "corp-strategy.objective-goal",
         "search": [
-          "objective"
+          "objective.title",
+          "macro-goal.title"
         ],
         "sort": [
           "objective"
@@ -4652,7 +4663,8 @@
         ],
         "model": "corp-strategy.objective-strategy",
         "search": [
-          "objective"
+          "objective.title",
+          "macro-strategy.title"
         ],
         "sort": [
           "objective"
@@ -4686,7 +4698,7 @@
         ],
         "model": "corp-strategy.objective-target",
         "search": [
-          "objective"
+          "objective.title"
         ],
         "sort": [
           "objective"
@@ -4790,7 +4802,7 @@
         ],
         "model": "corp-strategy.risk-notice",
         "search": [
-          "unit-strategy"
+          "unit-strategy.title"
         ],
         "sort": [
           "unit-strategy"
@@ -5037,7 +5049,10 @@
         ],
         "model": "corp-strategy.stakeholder-item",
         "search": [
-          "stakeholder"
+          "stakeholder.title",
+          "item-type.title",
+          "review-period.title",
+          "item-owner"
         ],
         "sort": [
           "stakeholder"
@@ -5085,7 +5100,8 @@
         ],
         "model": "corp-strategy.stakeholder-review",
         "search": [
-          "stakeholder"
+          "stakeholder.title",
+          "trend.title"
         ],
         "sort": [
           "stakeholder"
@@ -5173,7 +5189,9 @@
         ],
         "model": "corp-strategy.survey-response",
         "search": [
-          "factor"
+          "factor.title",
+          "respondent-group.title",
+          "respondent"
         ],
         "sort": [
           "factor"

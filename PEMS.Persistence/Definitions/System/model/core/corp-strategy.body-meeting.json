@@ -21,7 +21,7 @@
         "new": { "fa": "جلسه‌ی نهاد جدید", "en": "New body meeting" },
         "rows": {
           "title": { "fa": "ردیف‌های جلسه‌ی نهاد", "en": "Body meeting rows" },
-          "search": ["body"],
+          "search": ["body.title", "decision", "decision-fa"],
           "sort": ["body"],
           "lookups": { "bodyName": "body.title", "meetingName": "meeting.title" },
           "as": ["meetingId", "decisionFa", "isActive"]

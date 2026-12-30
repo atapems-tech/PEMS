@@ -36,7 +36,7 @@
         },
         "rows": {
           "title": { "fa": "ردیف‌های پایش ذی‌نفع", "en": "Stakeholder review rows" },
-          "search": ["stakeholder"],
+          "search": ["stakeholder.title", "trend.title"],
           "sort": ["stakeholder"],
           "lookups": { "stakeholderName": "stakeholder.title", "trendName": "trend.title" },
           "as": ["stakeholderId", "reviewYear", "findingFa", "followUp", "followUpFa", "isActive"]

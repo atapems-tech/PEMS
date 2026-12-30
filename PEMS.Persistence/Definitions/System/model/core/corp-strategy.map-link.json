@@ -21,7 +21,7 @@
         "new": { "fa": "پیوند نقشه‌ی استراتژی جدید", "en": "New strategy map link" },
         "rows": {
           "title": { "fa": "ردیف‌های پیوند نقشه‌ی استراتژی", "en": "Strategy map link rows" },
-          "search": ["from-objective"],
+          "search": ["from-objective.title", "to-objective.title"],
           "sort": ["from-objective"],
           "lookups": { "fromObjectiveName": "from-objective.title", "toObjectiveName": "to-objective.title" },
           "as": ["fromObjectiveId", "toObjectiveId", "logicFa", "isActive"]

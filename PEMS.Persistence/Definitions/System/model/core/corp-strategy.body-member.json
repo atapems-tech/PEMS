@@ -24,7 +24,7 @@
         "new": { "fa": "عضو نهاد جدید", "en": "New body member" },
         "rows": {
           "title": { "fa": "ردیف‌های عضو نهاد", "en": "Body member rows" },
-          "search": ["body"],
+          "search": ["body.title", "post", "post-fa", "body-role", "body-role-fa"],
           "sort": ["body"],
           "lookups": { "bodyName": "body.title" },
           "as": ["postFa", "bodyRole", "bodyRoleFa", "basisFa", "isActive"]

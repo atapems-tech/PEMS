@@ -20,7 +20,7 @@
         "new": { "fa": "هدف سالانه جدید", "en": "New yearly target" },
         "rows": {
           "title": { "fa": "ردیف‌های هدف سالانه", "en": "Yearly target rows" },
-          "search": ["objective"],
+          "search": ["objective.title"],
           "sort": ["objective"],
           "lookups": { "objectiveName": "objective.title" },
           "as": ["objectiveId", "planYear", "isActive"]
