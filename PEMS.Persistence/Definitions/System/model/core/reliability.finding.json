@@ -148,8 +148,8 @@
               "name": "source",
               "expression": "isEmpty(row['condition-reading']) ? (isEmpty(row['inspection-record']) ? '' : 'inspection') : 'reading'",
               "texts": {
-                "inspection": { "en": "Inspection #{inspection-record}", "fa": "بازرسی شماره {inspection-record}" },
-                "reading": { "en": "Reading #{condition-reading}", "fa": "قرائت شماره {condition-reading}" }
+                "inspection": { "en": "Inspection", "fa": "بازرسی" },
+                "reading": { "en": "Condition reading", "fa": "قرائت پایش وضعیت" }
               }
             },
             { "name": "statusText", "expression": "row.status", "texts": "reliability.finding.status" }
