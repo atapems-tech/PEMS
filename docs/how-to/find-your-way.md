@@ -42,6 +42,10 @@ What no file says is derived from the model: lists, forms and pages by `ModelDef
 | Not there, or only switched off | `SwitchedOff.cs` (`store.IsOff...`): both read as null from the store |
 | A value that is refused | `rules` of the model, read by `RecordRules.cs` |
 | The text of a stored value | `RecordLookups.Texts.cs` for rows, `StandardTexts.cs` for a common word |
+| What a message calls a field | `RecordFields.Label`, or `Named()` of the field: its title in both languages, never the slug |
+| A day without a time in a filter ("to" counts the whole day) | `WhereDays.Whole` |
+| The order of two values of any type in rows worked out in memory | `GridRows.ByValue` |
+| The approval of a record as rows | `WorkflowRows.cs`: a condition compares `status`, a page shows `statusText` |
 | What a list says about a column | `ModelFieldLines.cs`, from the field |
 | Rows a module ships once and the customer keeps | a list and a form of their model, linked from the page of the module: the pieces `maintenance.catalogue-list` and `part-catalogue.reference-list` show how; `faults.py --class 14` finds one without |
 | A screen part in the browser | one script `PEMS.UI/wwwroot/pems-<part>.js` beside its component |
