@@ -97,7 +97,7 @@
             {
               "id": "actions",
               "blocks": [
-                { "href": "/f/production-recipe-create", "text": { "en": "New recipe", "fa": "فرمول جدید" } },
+                { "href": "/f/production-recipe", "text": { "en": "New recipe", "fa": "فرمول جدید" } },
                 { "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
                 { "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
               ]
@@ -201,7 +201,7 @@
             {
               "id": "actions",
               "blocks": [
-                { "href": "/f/production-recipe/{{params.id}}", "text": { "en": "Edit the recipe", "fa": "ویرایش فرمول" } },
+                { "href": "/f/production-recipe/{{params.id}}", "text": { "en": "Edit the recipe", "fa": "ویرایش فرمول" }, "permission": "Production.Edit" },
                 { "href": "/f/production-recipe-add-item?productionRecipeId={{params.id}}", "text": { "en": "Add component", "fa": "افزودن قلم BOM" } },
                 { "href": "/p/production-recipes", "text": { "en": "All recipes", "fa": "همه فرمول‌ها" } }
               ]

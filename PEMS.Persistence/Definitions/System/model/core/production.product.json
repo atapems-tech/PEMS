@@ -61,7 +61,7 @@
             {
               "id": "actions",
               "blocks": [
-                { "href": "/f/production-product-create", "text": { "en": "New product", "fa": "محصول جدید" } },
+                { "href": "/f/production-product", "text": { "en": "New product", "fa": "محصول جدید" } },
                 { "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
                 { "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
                 { "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }

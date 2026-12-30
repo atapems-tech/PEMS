@@ -375,7 +375,8 @@
                 {
                   "href": "/f/production-run-record-stop?productionRunId={{params.id}}",
                   "text": { "en": "Record a stop", "fa": "ثبت توقف" },
-                  "showWhen": "record.state != 'completed' and record.state != 'cancelled'"
+                  "showWhen": "record.state != 'completed' and record.state != 'cancelled'",
+                  "permission": "Production.Create"
                 }
               ]
             },

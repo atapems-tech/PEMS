@@ -47,7 +47,7 @@
             {
               "id": "actions",
               "blocks": [
-                { "href": "/f/production-work-center-create", "text": { "en": "New work center", "fa": "مرکز کار جدید" } },
+                { "href": "/f/production-work-center", "text": { "en": "New work center", "fa": "مرکز کار جدید" } },
                 { "href": "/p/production-work-center-help", "text": { "en": "Work Center Guide (Help)", "fa": "راهنمای کامل مرکز کار" } },
                 { "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
                 { "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
@@ -154,7 +154,7 @@
                     }
                   },
                   { "href": "/p/production-work-centers", "text": { "en": "Back to Work Centers", "fa": "بازگشت به مراکز کار" } },
-                  { "href": "/f/production-work-center-create", "text": { "en": "Create New Work Center", "fa": "تعریف مرکز کار جدید" } }
+                  { "href": "/f/production-work-center", "text": { "en": "Create New Work Center", "fa": "تعریف مرکز کار جدید" } }
                 ]
               }
             }

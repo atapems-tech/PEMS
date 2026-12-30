@@ -67,6 +67,8 @@ Read it before every push. Each fault happened here. **The numbers stay**; a mis
 - **124.** `notExists` in a gate refuses everybody under row access. Read the record in a step (`optional`) and refuse on what it found.
 - **125.** `optionsArgs` takes only what the address gives when the form opens. Choices that follow another field use `dependsOn` and `dependsArg`.
 - **126.** A stored word (`{status}`) or an inner number in a message is English for every reader. Say the rule in words, or give the step `texts`.
+- **127.** Choices of roles by `record-options` on the role model are empty for everybody but the system administrator. Use the provider `role-options`.
+- **128.** A lookup from a model to itself takes a loop (a location under itself) unless the field says `"tree": true`. A chain of versions needs none: a step writes it.
 
 ## Imports
 
