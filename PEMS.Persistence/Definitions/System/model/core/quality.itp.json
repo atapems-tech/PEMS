@@ -229,7 +229,7 @@
                 {
                   "href": "/f/qc-itp-approve?id={{params.id}}",
                   "text": { "en": "Approve and activate", "fa": "تأیید و فعال‌سازی" },
-                  "showWhen": "record.canApprove == true"
+                  "showWhen": "record.canApprove == true and record.state == 'draft'"
                 },
                 { "href": "/f/qc-itp-add-line-item?itpId={{params.id}}", "text": { "en": "Add a line item", "fa": "افزودن ردیف" }, "permission": "Inspection.Create" },
                 { "href": "/p/qc-itps", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
@@ -261,7 +261,8 @@
               "equipment": "equipmentName",
               "package": "packageName",
               "contract": "contractName",
-              "referenceCodeStandard": "reference-standard"
+              "referenceCodeStandard": "reference-standard",
+              "state": "status"
             }
           }
         }

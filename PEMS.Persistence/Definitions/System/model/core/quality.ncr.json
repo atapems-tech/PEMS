@@ -387,9 +387,13 @@
                 {
                   "href": "/f/qc-ncr-approve?id={{params.id}}",
                   "text": { "en": "Approve or reject the disposition (QA manager)", "fa": "تأیید یا رد تعیین تکلیف (مدیر QA)" },
-                  "showWhen": "record.canApprove == true"
+                  "showWhen": "record.canApprove == true and record.state == 'pending-approval'"
                 },
-                { "href": "/f/qc-ncr-close?id={{params.id}}", "text": { "en": "Close the NCR", "fa": "بستن NCR" }, "showWhen": "record.canClose == true" },
+                {
+                  "href": "/f/qc-ncr-close?id={{params.id}}",
+                  "text": { "en": "Close the NCR", "fa": "بستن NCR" },
+                  "showWhen": "record.canClose == true and record.state == 'dispositioned'"
+                },
                 { "href": "/p/qc-ncrs", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             }
@@ -425,7 +429,14 @@
               { "name": "lineItem", "field": "itp-line", "label": "activity" }
             ],
             "computed": [{ "name": "canDisposition", "gate": "disposition" }, { "name": "canApprove", "gate": "quality-manager" }, { "name": "canClose", "gate": "approve" }],
-            "as": { "discipline": "disciplineName", "equipment": "equipmentName", "severity": "severityName", "status": "statusName", "disposition": "dispositionName" }
+            "as": {
+              "discipline": "disciplineName",
+              "equipment": "equipmentName",
+              "severity": "severityName",
+              "status": "statusName",
+              "disposition": "dispositionName",
+              "state": "status"
+            }
           }
         }
       }
@@ -515,7 +526,12 @@
         "payload": {
           "flow": { "slug": "ncr" },
           "shared": {
-            "disposition": [{ "kind": "set-field", "field": "dispositioned-by", "value": "user.employee" }, { "kind": "set-field", "field": "dispositioned-date", "value": "now()" }]
+            "disposition": [
+              { "kind": "set-field", "field": "dispositioned-by", "value": "user.employee" },
+              { "kind": "set-field", "field": "dispositioned-date", "value": "now()" },
+              { "kind": "set-field", "field": "closed-by" },
+              { "kind": "set-field", "field": "closed-date" }
+            ]
           },
           "statuses": [
             { "slug": "open", "title": { "fa": "باز", "en": "Open" }, "initial": true },
