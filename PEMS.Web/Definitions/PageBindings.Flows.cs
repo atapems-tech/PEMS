@@ -76,11 +76,17 @@ internal sealed partial class PageBindings
         return true;
     }
 
-    /// <summary>The steps the user may take on the record now, read from the workflow of its model (<c>openSteps</c>); a block of the part names its own with
-    /// <c>step</c>.</summary>
-    public async Task<IReadOnlySet<string>> OpenStepsAsync(PageRender part, JsonObject binding)
-        => (await RowsAsync(part, binding, "open steps", null) ?? []).Where(r => Cell(r, "part") == "action" && Cell(r, "allowed") is "true" or "True")
-            .Select(r => Cell(r, "actionType")).ToHashSet(StringComparer.Ordinal);
+    /// <summary>The steps the user may take on the record now, read from the workflow of its model (<c>openSteps</c>), each with null, and those only a rule
+    /// of the step closes, each with its reason; a block of the part names its own with <c>step</c>.</summary>
+    public async Task<IReadOnlyDictionary<string, string?>> OpenStepsAsync(PageRender part, JsonObject binding)
+    {
+        static bool Yes(JsonObject row, string name) => Cell(row, name) is "true" or "True";
+        var steps = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var row in await RowsAsync(part, binding, "open steps", null) ?? [])
+            if (Cell(row, "part") == "action" && (Yes(row, "allowed") || Yes(row, "byRule")))
+                steps[Cell(row, "actionType")] = Yes(row, "allowed") ? null : Cell(row, "deniedReason");
+        return steps;
+    }
 
     private async Task<bool> WorkflowActionsAsync(PageRender part, JsonObject binding, JsonObject options)
     {

@@ -305,7 +305,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         {
             ["part"] = "action", ["instanceId"] = id, ["actionType"] = t.Slug, ["label"] = t.Title(culture),
             ["tone"] = t.Action is { } act ? WorkflowComponents.Tone(act) : flow.Status(t.To) is { Final: true } ? "success" : "primary",
-            ["allowed"] = check.Allowed, ["deniedReason"] = check.Allowed ? null : check.Reason?.Resolve(ShownIn(culture)),
+            ["allowed"] = check.Allowed, ["deniedReason"] = check.Allowed ? null : check.Reason?.Resolve(ShownIn(culture)), ["byRule"] = check.ByRule,
             ["target"] = TitleOf(flow, t.To, culture),
             ["requireComment"] = t.CommentRequired || WorkflowActionRules.ActionRequiresReason(t.Action),
             ["confirm"] = WorkflowComponents.Question(t.Action)?.Resolve(ShownIn(culture)),

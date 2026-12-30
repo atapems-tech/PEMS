@@ -359,7 +359,7 @@
       "href": { "type": "string", "description": { "en": "A path of this site; {field} is a value of the row.", "fa": "مسیری از همین سایت؛ {field} مقداری از ردیف است." } },
       "actionLabel": { "type": ["string", "object"], "description": { "en": "The text of the link of a row.", "fa": "متن پیوند ردیف." } }
     } },
-    "binding.openSteps": { "type": "object", "description": { "en": "The steps of the workflow the user may take on the record now; a link of the part names its own with step and shows only while it is open.", "fa": "گام‌هایی از گردش‌کار که کاربر اکنون روی رکورد می‌تواند بردارد؛ هر پیوند بخش گام خود را با step می‌نویسد و فقط وقتی آن گام باز است دیده می‌شود." }, "properties": {
+    "binding.openSteps": { "type": "object", "description": { "en": "The steps of the workflow the user may take on the record now; a link of the part names its own with step and shows only while it is open, or disabled with the reason while only a guard or a deny rule closes it.", "fa": "گام‌هایی از گردش‌کار که کاربر اکنون روی رکورد می‌تواند بردارد؛ هر پیوند بخش گام خود را با step می‌نویسد و فقط وقتی آن گام باز است دیده می‌شود؛ اگر تنها یک شرط یا قاعده‌ی منع آن را بسته باشد، غیرفعال و با دلیل دیده می‌شود." }, "properties": {
       "source": { "type": "string", "required": true, "description": { "en": "The address of the workflow of the record: /d/{model}.workflow?f.id={{params.id|url}}&f.part=actions.", "fa": "نشانی گردش‌کار رکورد: /d/{model}.workflow?f.id={{params.id|url}}&f.part=actions." } }
     } },
     "binding.workflowHistory": { "type": "object", "description": { "en": "The timeline of a flow.", "fa": "خط زمانی یک گردش‌کار." }, "properties": {
@@ -1294,7 +1294,7 @@
       "actions": { "type": "object", "description": { "en": "The value of choose to the key of the action it runs.", "fa": "مقدارِ choose به کلیدِ اقدامی که اجرا می‌کند." } },
       "pass": { "type": "object", "description": { "en": "A value of the inner action to a posted value; id is always the row.", "fa": "مقدارِ اقدامِ درونی به مقدارِ فرستاده‌شده؛ id همیشه خودِ ردیف است." } },
       "label": { "type": "object", "description": { "en": "{ model, field }: the field that names a failed row in {failedLabels}.", "fa": "{ model, field }: فیلدی که ردیفِ ناموفق را در {failedLabels} نام می‌برد." } },
-      "result": { "type": "object", "description": { "en": "The message, with {done}, {failed} and {failedLabels}.", "fa": "پیام، با {done}، {failed} و {failedLabels}." } },
+      "result": { "type": "object", "description": { "en": "The message, with {done}, {failed}, {failedLabels} and {reasons}: the first failed rows, each with its reason.", "fa": "پیام، با {done}، {failed}، {failedLabels} و {reasons}: نخستین ردیف‌های ناموفق، هرکدام با دلیلش." } },
       "unknown": { "type": "object", "description": { "en": "The message when the chosen action is not one of the list.", "fa": "پیام وقتی کنش انتخاب‌شده در فهرست نیست." } },
       "source": { "type": "string", "description": { "en": "In place of ids: the key of the grid data source whose rows the action runs for.", "fa": "به‌جای ids: کلید منبع داده‌ی جدولی که کنش برای ردیف‌هایش اجرا می‌شود." } },
       "args": { "type": "object", "description": { "en": "With source: a filter of the source to param:value (a value of the step), param:value? or literal:text.", "fa": "همراه source: فیلتر منبع به param:value (مقدار گام)، param:value? یا literal:text." } },

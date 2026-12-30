@@ -41,6 +41,7 @@ public sealed class RecordViewTests
         public string Key => "fake-wf";
         public IReadOnlyCollection<string>? AllowedRoles => null;
         public string Status { get; set; } = "review";
+        public bool ByRule { get; set; }
         public Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
         {
             if (request.Grid.Filters.FirstOrDefault(f => f.Field == "id")?.Value != "7") return Task.FromResult(((IReadOnlyList<object>)[], 0));
@@ -49,7 +50,7 @@ public sealed class RecordViewTests
                   "transitions": [ { "slug": "submit", "from": ["draft"], "to": "review", "action": "Submit", "title": { "en": "Submit", "fa": "ارسال" } }, { "slug": "approve", "from": ["review"], "to": "approved", "action": "Approve", "title": { "en": "Approve", "fa": "تأیید" } },
                                    { "slug": "reject", "from": ["review"], "to": "draft", "action": "Reject", "title": { "en": "Reject", "fa": "رد" } } ] }
                 """)!;
-            var checks = flow.Leaving(Status).Select(t => (t, t.Slug == "approve" ? new FlowCheck(true, true, null) : new FlowCheck(false, true, TranslatableText.Of(("en", "Not yours"), ("fa", "از آن شما نیست"))))).ToList();
+            var checks = flow.Leaving(Status).Select(t => (t, t.Slug == "approve" ? new FlowCheck(true, true, null) : new FlowCheck(false, true, TranslatableText.Of(("en", "Not yours"), ("fa", "از آن شما نیست"))) { ByRule = ByRule })).ToList();
             var submitted = new Dictionary<string, object?> { ["transition"] = "submit", ["from-status"] = "draft", ["to-status"] = "review", ["created-by"] = "sara", ["created-at"] = new DateTime(2026, 11, 10), ["comment"] = "<i>ready</i>" };
             IReadOnlyList<object> rows = ModelWorkflowProvider.Rows(flow, 7, Status, "en", request.Grid.Filters.FirstOrDefault(f => f.Field == "part")?.Value, checks, [submitted], new Dictionary<string, string> { ["sara"] = "Sara Ahmadi" });
             return Task.FromResult((rows, rows.Count));
@@ -469,6 +470,26 @@ public sealed class RecordViewTests
         var none = await _renderer.RenderAsync(Page(WorkflowPage), Request("8"), En);
         Assert.Empty(none.Problems);
         Assert.DoesNotContain("instanceId", none.Html);
+    }
+
+    [Fact]
+    public async Task A_link_of_a_step_is_shown_open_or_with_its_reason_and_an_unknown_step_is_told()   // SCRUM-1469
+    {
+        _store["data-source/shop.thing.workflow"] = _store["data-source/thing-workflow"];
+        _store["flow/shop.thing"] = "{\"transitions\":[{\"slug\":\"approve\"},{\"slug\":\"reject\"}]}";
+        var page = Page("{\"layout\":\"detail-page\",\"regions\":{\"content\":[{\"id\":\"a\",\"component\":\"content-blocks\",\"bindings\":{\"openSteps\":{\"source\":\"/d/shop.thing.workflow?f.id={{params.id|url}}\"}}," +
+            "\"inputs\":{\"blocks\":[{\"href\":\"/f/yes\",\"text\":\"Yes\",\"step\":\"approve\"},{\"href\":\"/f/no\",\"text\":\"No\",\"step\":\"reject\"},{\"href\":\"/f/lost\",\"text\":\"Lost\",\"step\":\"aprove\"}]}}]}}");
+
+        var hidden = await _renderer.RenderAsync(page, Request("7"), En);
+        _workflow.ByRule = true;
+        var shown = await _renderer.RenderAsync(page, Request("7"), En);
+
+        Assert.Contains("href=\"/f/yes\"", hidden.Html);
+        Assert.DoesNotContain("Not yours", hidden.Html);
+        Assert.Contains("No: Not yours", shown.Html);
+        Assert.DoesNotContain("/f/no", shown.Html);
+        Assert.Contains("aprove", Assert.Single(shown.Problems));
+        Assert.DoesNotContain("/f/lost", shown.Html);
     }
 
     [Theory]

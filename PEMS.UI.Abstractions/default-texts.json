@@ -2003,6 +2003,7 @@
     "inputName.method": { "en": "Method", "fa": "روش فراخوانی" },
     "inputName.showWhen": { "en": "Shown when", "fa": "شرط نمایش" },
     "inputName.visible": "texts.inputName.showWhen",
+    "inputName.deniedReason": { "en": "Why it cannot be used", "fa": "دلیل غیرفعال بودن" },
     "inputName.confirm": { "en": "Question before it runs", "fa": "پرسش پیش از اجرا" },
     "inputName.values": { "en": "Values", "fa": "مقدارها" },
     "inputName.value": "texts.definition.value",

@@ -55,10 +55,10 @@ else
                             aria-label="@Locale.Text(Options.Blocks[bi].Text)">
                             @foreach (var (run, primary) in ButtonRun(bi))
                             {
-                                <a class="@Join("btn", "btn-sm", primary ? "btn-primary" : "btn-outline-secondary", run.Tab.Css)" href="@run.Href"
-                                    aria-current="@(run.Active ? "page" : null)">@Locale.Text(run.Tab.Text)</a>
+                                @LinkOf(run.Tab, run.Href, primary ? "btn btn-sm btn-primary" : "btn btn-sm btn-outline-secondary", run.Active)
                             }
                         </div>
+                        @DeniedOf(RunFrom(bi))
                     }
                     break;
                 case "link" when IsTabRun(bi):
@@ -67,16 +67,17 @@ else
                         <nav class="nav nav-tabs mb-3 pems-content-blocks__tabs" aria-label="@Locale.Text(Options.Blocks[bi].Text)">
                             @foreach (var (tab, tabHref, active) in TabsFrom(bi))
                             {
-                                <a class="@Join("nav-link", active ? "active" : null, tab.Css)" href="@tabHref"
-                                    aria-current="@(active ? "page" : null)">@Locale.Text(tab.Text)</a>
+                                @LinkOf(tab, tabHref, active ? "nav-link active" : "nav-link", active)
                             }
                         </nav>
+                        @DeniedOf(RunFrom(bi))
                     }
                     break;
                 case "link":
                     @if (LocalAddress.OrNull(block.Href) is { } href)
                     {
-                        <p class="mb-3"><a class="@Join("link-primary", block.Css)" href="@href">@Locale.Text(block.Text)</a></p>
+                        <p class="mb-3">@LinkOf(block, href, block.DeniedReason is null ? "link-primary" : "text-muted")</p>
+                        @DeniedOf([block])
                     }
                     break;
                 case "command" when block.Command is "print" or "back":
@@ -130,10 +131,30 @@ else
     private List<((ContentBlock Tab, string Href, bool Active) Run, bool Primary)> ButtonRun(int i)
     {
         var run = TabsFrom(i).ToList();
-        var primaryAt = Math.Max(0, run.FindIndex(t => t.Active));
+        var primaryAt = Math.Max(run.FindIndex(t => t.Active), run.FindIndex(t => t.Tab.DeniedReason is null));
         return run.Select((t, n) => (t, n == primaryAt)).ToList();
     }
     [Parameter, EditorRequired] public ContentBlocksOptions Options { get; set; } = default!;
+
+    /// <summary>A link; one that is denied has no address, stays in the order of the keyboard and says why.</summary>
+    private RenderFragment LinkOf(ContentBlock block, string href, string css, bool active = false) => @<text>
+        @if (block.DeniedReason is { } reason)
+        {
+            <a class="@Join(css, "disabled", block.Css)" role="link" aria-disabled="true" tabindex="0" title="@reason">@Locale.Text(block.Text)</a>
+        }
+        else
+        {
+            <a class="@Join(css, block.Css)" href="@href" aria-current="@(active ? "page" : null)">@Locale.Text(block.Text)</a>
+        }
+    </text>;
+
+    /// <summary>The reasons of the denied links, readable without a mouse.</summary>
+    private RenderFragment DeniedOf(IEnumerable<ContentBlock> links) => @<text>
+        @foreach (var link in links.Where(l => !string.IsNullOrWhiteSpace(l.DeniedReason)))
+        {
+            <p class="small text-muted mb-2">@Locale.Text(link.Text): @link.DeniedReason</p>
+        }
+    </text>;
 
     private string CurrentPath =>
         ((Services.GetService(typeof(Microsoft.AspNetCore.Http.IHttpContextAccessor)) as Microsoft.AspNetCore.Http.IHttpContextAccessor)
@@ -145,12 +166,13 @@ else
     private bool IsRunStart(int i) => IsTabRun(i) && !IsLink(i - 1);
     private IEnumerable<ContentBlock> RunFrom(int i) { for (var j = i; IsLink(j); j++) yield return Options.Blocks[j]; }
     private IEnumerable<(ContentBlock Block, int Index)> Indexed() => Options.Blocks.Select((x, i) => (x, i));
-    /// <summary>The link blocks as links of a toolbar, with the class each has among the blocks: one of a row of links, or one alone.</summary>
+    /// <summary>The link blocks as links of a toolbar, with the class each has among the blocks: one of a row of links, or one alone. A toolbar has no room
+    /// for a reason, so a denied link is left out.</summary>
     internal static List<GridLink> LinksOf(ContentBlocksOptions options)
     {
         var blocks = options.Blocks;
         bool Link(int i) => i >= 0 && i < blocks.Count && blocks[i].Type == "link";
-        return blocks.Select((block, i) => (block, i)).Where(b => Link(b.i) && LocalAddress.OrNull(b.block.Href) is not null)
+        return blocks.Select((block, i) => (block, i)).Where(b => Link(b.i) && b.block.DeniedReason is null && LocalAddress.OrNull(b.block.Href) is not null)
             .Select(b => new GridLink(b.block.Href!, b.block.Text ?? TranslatableText.Empty, Join(Link(b.i - 1) || Link(b.i + 1) ? "nav-link" : "link-primary",
                 b.block.Css), null)).ToList();
     }

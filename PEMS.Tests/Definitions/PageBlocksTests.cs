@@ -47,10 +47,23 @@ public sealed class PageBlocksTests
             { "blocks": [ { "href": "/f/order-close", "step": "close" }, { "href": "/f/order-hold", "step": "hold,hold-running" }, { "href": "/p/orders" } ] }
             """)!;
 
-        await PageBlocks.KeepShownAsync(options, new ExpressionContext(new Dictionary<string, object?>(), DateTime.Now), (_, _) => Task.FromResult(true), new HashSet<string> { open });
+        await PageBlocks.KeepShownAsync(options, new ExpressionContext(new Dictionary<string, object?>(), DateTime.Now), (_, _) => Task.FromResult(true), new Dictionary<string, string?> { [open] = null });
 
         Assert.Equal(links, string.Join(" ", ((JsonArray)options["blocks"]!).Select(b => (string)b!["href"]!)));
         Assert.DoesNotContain("step", options.ToJsonString());
+    }
+
+    [Fact]
+    public async Task A_link_whose_steps_are_closed_by_a_rule_alone_stays_with_the_reason()
+    {
+        var options = (JsonObject)JsonNode.Parse("""
+            { "blocks": [ { "href": "/f/order-close", "step": "close" }, { "href": "/f/order-hold", "step": "hold,hold-running" }, { "href": "/f/order-cancel", "step": "cancel" } ] }
+            """)!;
+
+        await PageBlocks.KeepShownAsync(options, new ExpressionContext(new Dictionary<string, object?>(), DateTime.Now), (_, _) => Task.FromResult(true),
+            new Dictionary<string, string?> { ["close"] = "A run is open.", ["hold"] = "Not yet.", ["hold-running"] = null });
+
+        Assert.Equal(["/f/order-close A run is open.", "/f/order-hold "], ((JsonArray)options["blocks"]!).Select(b => $"{b!["href"]} {b["deniedReason"]}"));
     }
 
     [Fact]

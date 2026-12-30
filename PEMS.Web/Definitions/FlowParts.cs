@@ -259,4 +259,7 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
 public sealed record FlowCheck(bool Allowed, bool Offered, TranslatableText? Reason)
 {
     public static readonly FlowCheck Yes = new(true, true, null);
+
+    /// <summary>The status and the rights of the user are right, and only a guard or a deny rule of the step is not met.</summary>
+    public bool ByRule { get; init; }
 }

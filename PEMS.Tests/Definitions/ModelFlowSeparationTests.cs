@@ -256,6 +256,21 @@ public sealed class ModelFlowSeparationTests
 
     private static string? En(FlowCheck check) => check.Reason?.Resolve(CultureInfo.GetCultureInfo("en"));
 
+    [Theory]
+    [InlineData("", "Desk.Approver", 6, true)]
+    [InlineData("", "Desk.Other", 6, false)]                                                  // the role closes it
+    [InlineData("", "Desk.Approver", 5, false)]                                               // so does the separation of duties
+    [InlineData(", \"condition\": \"record.title == 'Other'\"", "Desk.Approver", 6, false)]   // and the condition
+    public async Task CheckAsync_says_when_a_deny_rule_alone_closes_the_step(string condition, string role, int actor, bool byRule)   // SCRUM-1469
+    {
+        await using var db = PemsDbContextFactory.CreateInMemory("flow-rule-" + Guid.NewGuid().ToString("N"));
+        var json = Workflow.Replace("\"forbidInitiator\": true", "\"forbidInitiator\": true, \"deny\": [ { \"when\": \"row.title == 'Printer'\", \"message\": { \"en\": \"Not a printer.\", \"fa\": \"چاپگر نه.\" } } ]" + condition);
+
+        var check = await CheckAsync(Services(db, json), "approve", new FlowParties(actor, 5), json, [role]);
+
+        Assert.Equal((false, byRule), (check.Allowed, check.ByRule));
+    }
+
     [Fact]
     public async Task CheckAsync_refuses_the_initiator_with_the_given_parties()
     {

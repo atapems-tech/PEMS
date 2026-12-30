@@ -38,6 +38,9 @@ public sealed record ContentBlock
     /// <summary>The step of the workflow the link takes, or several with commas: the page engine leaves the block out while the user may take none of them on
     /// the record (the part reads the open ones by its binding <c>openSteps</c>).</summary>
     public string? Step { get; init; }
+    /// <summary>Why the link cannot be used now: it is shown disabled, with this text beside it. The page engine gives it for a <see cref="Step"/> that only a
+    /// rule of the workflow closes.</summary>
+    public string? DeniedReason { get; init; }
     /// <summary>What the block is. Left out, a block with an <see cref="Href"/> is a link, one with a <see cref="Level"/> a heading, any other a
     /// text.</summary>
     public string Type { get => _type ?? (Href is not null ? "link" : _level is not null ? "heading" : "text"); init => _type = value; }
