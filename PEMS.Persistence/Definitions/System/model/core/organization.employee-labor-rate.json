@@ -67,7 +67,16 @@
               "as": "closed",
               "handler": "record.update-where",
               "where": { "employee": "param:employeeId", "rate-type": "param:rateType", "is-active": true, "effective-to": null },
-              "set": { "effective-to": "addDays(values.effectiveFrom, -1)" }
+              "set": { "effective-to": "addDays(values.effectiveFrom, -1)" },
+              "refuse": [
+                {
+                  "when": "dateOf(values.effectiveFrom) <= dateOf(row['effective-from'])",
+                  "message": {
+                    "fa": "نرخ تازه باید از روزی بعد از شروع نرخ جاری همین نوع آغاز شود.",
+                    "en": "The new rate must start after the start of the open rate of this type."
+                  }
+                }
+              ]
             },
             {
               "as": "rate",
