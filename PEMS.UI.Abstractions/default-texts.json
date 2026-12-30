@@ -1709,6 +1709,10 @@
       "en": "Leave empty for the automatic number, or enter your own unique number.",
       "fa": "برای شماره‌ی خودکار خالی بگذارید، یا شماره‌ی یکتای خود را وارد کنید."
     },
+    "form.choicesNotRead": {
+      "en": "The choices could not be read; there may be too many of them. Narrow them, for example to one project, and open the form again.",
+      "fa": "گزینه‌ها خوانده نشد؛ شاید تعدادشان بیش از اندازه است. آن‌ها را محدود کنید، برای نمونه به یک پروژه، و فرم را دوباره باز کنید."
+    },
     "form.moduleIsOff": {
       "en": "The choices of this field come from a module that is switched off.",
       "fa": "گزینه‌های این فیلد از ماژولی می‌آید که خاموش است."
