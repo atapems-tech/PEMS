@@ -3,7 +3,7 @@
 @inject IPemsLocale Locale
 @* Reusable pre-closure / milestone gate checklist card. Supports RTL/LTR, Light/Dark tokens, minimal variant, status pills, optional note and 1-click completion trigger. *@
 <section @attributes="Options.Attributes" id="@Options.Id"
-    class="@Join("pems-checklist-card", Options.Css)"
+    class="@FrameMarkup.Join("pems-checklist-card", Options.Css)"
     data-pems-variant="@(string.IsNullOrWhiteSpace(Options.Variant) ? "default" : Options.Variant)"
     data-pems-size="@(string.IsNullOrWhiteSpace(Options.Size) ? "md" : Options.Size)">
     @if (Options.Title is not null)
@@ -22,7 +22,7 @@
         <ul class="pems-checklist-card__list" role="list">
             @foreach (var item in Options.Items)
             {
-                <li class="@Join("pems-checklist-card__item", item.Done ? "is-done" : "is-pending")">
+                <li class="@FrameMarkup.Join("pems-checklist-card__item", item.Done ? "is-done" : "is-pending")">
                     <span class="pems-checklist-card__icon" aria-hidden="true">
                         <i class="@(item.Done ? "bi bi-check-circle-fill" : "bi bi-circle")"></i>
                     </span>
@@ -36,7 +36,7 @@
                     <div class="pems-checklist-card__end">
                         @if (item.StatusText is not null)
                         {
-                            <span class="@Join("badge", item.Done ? "pems-badge--success" : "pems-badge--warning")">@Locale.Text(item.StatusText)</span>
+                            <span class="@FrameMarkup.Join("badge", item.Done ? "pems-badge--success" : "pems-badge--warning")">@Locale.Text(item.StatusText)</span>
                         }
                         @if (!item.Done && OfThisSite(item.ActionHref) && item.ActionLabel is not null)
                         {
@@ -54,8 +54,6 @@
     [Parameter, EditorRequired] public ChecklistCardOptions Options { get; set; } = default!;
 
     private int DoneCount => Options.Items.Count(i => i.Done);
-
-    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 
     private static bool OfThisSite(string? url) => url is not null && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal);
 }
