@@ -104,8 +104,7 @@ public sealed class AccountsProvider(IServiceScopeFactory? scopes = null) : Defi
         var account = await db.Users.AsNoTracking().Where(u => u.EmployeeId == employeeId).OrderBy(u => u.Id).Select(u => new { u.Id, u.UserName, u.IsActive })
             .FirstOrDefaultAsync(ct);
         if (account is null) return ([], 0);
-        var roles = await (from ur in db.UserRoles join r in db.Roles on ur.RoleId equals r.Id where ur.UserId == account.Id orderby r.Name select r.Name!)
-            .ToListAsync(ct);
+        var roles = await FlowUser.RolesAsync(db, account.Id, ct);
         return ([new Dictionary<string, object?>(StringComparer.Ordinal) { ["id"] = account.Id, ["userName"] = account.UserName,
             ["isActive"] = account.IsActive, ["roles"] = string.Join(", ", roles) }], 1);
     }

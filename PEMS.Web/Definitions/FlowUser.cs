@@ -51,6 +51,11 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
         return found is null ? user : user with { Id = found.Id, FullName = string.IsNullOrWhiteSpace(found.FullName) ? user.Name : found.FullName };
     }
 
+    /// <summary>The roles of an account by name, as its sign-in gives them.</summary>
+    public static Task<List<string>> RolesAsync(PEMSDbContext db, int userId, CancellationToken ct)
+        => (from held in db.UserRoles join role in db.Roles on held.RoleId equals role.Id where held.UserId == userId orderby role.Name select role.Name!)
+            .ToListAsync(ct);
+
     /// <summary>The user with name and roles only (no expression names the employee or the discipline).</summary>
     public static FlowUser Of(string? name, IReadOnlyCollection<string> roles) => new(name, roles);
 

@@ -48,6 +48,34 @@ public sealed class LetterAccessShippedTests
         Assert.Null(Letters("Correspondence.Approve").Rows);   // an approver reads every letter
     }
 
+    private sealed class ReaderMayView : IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
+            => Task.FromResult(permission is null || permission == "Correspondence.View" && roles.Contains("Reader"));
+    }
+
+    /// <summary>SCRUM-1469: the rules a person made run on the letters that person may read, by the roles the account holds, and on no other.</summary>
+    [Fact]
+    public async Task The_rules_of_a_person_run_on_the_letters_the_person_finds()
+    {
+        using var db = PemsDbContextFactory.CreateInMemory("letter-rules-" + Guid.NewGuid());
+        var role = new PEMS.Persistence.Identity.ApplicationRole { Name = "Reader", NormalizedName = "READER" };
+        db.Roles.Add(role);
+        await db.SaveChangesAsync();
+        db.UserRoles.Add(new Microsoft.AspNetCore.Identity.IdentityUserRole<int> { UserId = 7, RoleId = role.Id });
+        await db.SaveChangesAsync();
+        var services = new ServiceCollection().AddSingleton<IDefinitionAccess, ReaderMayView>().AddSingleton<IDefinitionStore>(ShippedFiles.Store)
+            .AddSingleton<RecordModelRegistry>().AddSingleton(db).BuildServiceProvider();
+        var letter = Letters().Type with { RowBound = null };
+        async Task<string> Seen(int person)
+            => (await RecordPersonalRules.SeenSqlAsync(services, letter, 3, "sara", await FlowUser.RolesAsync(db, person, default), [], default))!;
+
+        var level = RecordSql.Column(letter, "confidentiality");       // stands in the rules of the view right, as the receivers do
+        Assert.Contains(level, await Seen(7));
+        Assert.DoesNotContain(level, await Seen(8));                   // without the right: the own letters only
+        Assert.All([await Seen(7), await Seen(8)], sql => Assert.Contains(RecordSql.Column(letter, "registered-by"), sql));
+    }
+
     [Fact]
     public void A_reminder_is_made_only_on_a_letter_the_user_finds()
     {
