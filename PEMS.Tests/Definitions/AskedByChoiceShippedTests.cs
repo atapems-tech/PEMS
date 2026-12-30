@@ -30,4 +30,13 @@ public sealed class AskedByChoiceShippedTests
     [InlineData("work-order-complete", "actionType")]
     [InlineData("work-request-workflow-action", "actionType")]
     public void What_the_button_gives_is_not_asked_again(string form, string field) => Assert.True((bool?)Line(form, field)["hidden"]);
+
+    [Theory]
+    [InlineData("reliability-cm-profile-assign", "evaluationProfileId", "evaluation-profile")]
+    [InlineData("team-node-move", "newParentTeamId", "parent-team")]
+    public void A_form_that_may_empty_a_value_opens_with_the_stored_one(string form, string field, string stored)
+    {
+        var source = (string?)ShippedDefinitions.Payload("form", form)["load"]!["source"];
+        Assert.Equal(stored, (string?)ShippedDefinitions.Payload("data-source", source!)["parameters"]!["as"]![field]);
+    }
 }

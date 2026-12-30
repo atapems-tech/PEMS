@@ -531,6 +531,17 @@
           ]
         },
         "columns": 1,
+        "load": { "source": "condition-point-profile-now", "args": { "id": "param:pointId" } },
+        "reads": {
+          "condition-point-profile-now": {
+            "title": { "en": "The profile a point has", "fa": "پروفایلی که نقطه دارد" },
+            "permission": "Reliability.Edit",
+            "fields": ["evaluation-profile"],
+            "where": { "id": "param:id" },
+            "limit": 1,
+            "as": { "evaluationProfileId": "evaluation-profile" }
+          }
+        },
         "record": "pointId",
         "fields": [
           {

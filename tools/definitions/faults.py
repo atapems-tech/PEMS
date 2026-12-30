@@ -50,8 +50,7 @@ ACCEPTED = {
         "forms/eng-doc-comment-reply", "forms/vdr-comment-reply", "forms/eng-intel-comment-response"],
     (2, "one value is chosen anew, the page beside it shows the old one"): [
         "forms/eng-doc-comment-action", "forms/vdr-comment-action", "forms/eng-intel-comment-action", "forms/procurement-package-communication-status",
-        "forms/procurement-package-advance", "forms/reliability-cm-profile-assign", "forms/work-order-set-supply-code", "forms/work-order-legacy-assign",
-        "forms/team-position-move", "forms/team-node-move"],
+        "forms/procurement-package-advance", "forms/work-order-set-supply-code", "forms/work-order-legacy-assign", "forms/team-position-move"],
     (3, "the number of the installation is its name"): ["pages/license args/installId"],
     (3, "a log names its own entry, and records of every kind, by number"): [
         "pages/audit-log args/auditLogId", "pages/authorization-audit args/authorizationAuditLogId",

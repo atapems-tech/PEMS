@@ -218,6 +218,17 @@
             }
           ]
         },
+        "load": { "source": "team-parent-now", "args": { "id": "param:teamId" } },
+        "reads": {
+          "team-parent-now": {
+            "title": { "en": "The parent a team has", "fa": "والدی که تیم دارد" },
+            "permission": "Team.Edit",
+            "fields": ["parent-team"],
+            "where": { "id": "param:id" },
+            "limit": 1,
+            "as": { "newParentTeamId": "parent-team" }
+          }
+        },
         "record": "teamId",
         "fields": [
           {
