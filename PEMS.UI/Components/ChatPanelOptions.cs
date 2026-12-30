@@ -26,6 +26,8 @@ public sealed record ChatPanelTexts
     public TranslatableText Loading { get; init; } = DefaultTexts.Text("ui.chatPanel.loading");
     public TranslatableText Thinking { get; init; } = DefaultTexts.Text("ui.chatPanel.thinking");
     public TranslatableText Error { get; init; } = DefaultTexts.Text("ui.chatPanel.error");
+    /// <summary>Tells that only the newest {0} of {1} messages are shown.</summary>
+    public TranslatableText Limited { get; init; } = DefaultTexts.Text("ui.chatPanel.limited");
     public TranslatableText You { get; init; } = DefaultTexts.Text("ui.chatPanel.you");
     public TranslatableText Assistant { get; init; } = DefaultTexts.Text("ui.chatPanel.assistant");
 }
@@ -34,7 +36,8 @@ public sealed record ChatPanelTexts
 public sealed record ChatPanelOptions : FrameOptions
 {
     public required string Id { get; init; }
-    /// <summary>The key of the data source that lists the messages of the user (<c>/d/{key}</c>, <c>{ items: [...] }</c>).</summary>
+    /// <summary>The key of the data source that lists the messages of the user (<c>/d/{key}</c>, <c>{ items, total }</c>); it can be sorted by
+    /// <c>id</c>, the order in which they were written.</summary>
     public required string HistorySource { get; init; }
     /// <summary>The key of the action that takes the question and stores the answer (<c>/a/{key}</c>).</summary>
     public required string AskAction { get; init; }

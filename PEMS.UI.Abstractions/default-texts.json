@@ -1697,6 +1697,10 @@
       "en": "The layout '{0}' has no region '{1}', so its parts are not shown. It has: {2}.",
       "fa": "چیدمان «{0}» ناحیه‌ی «{1}» ندارد و بخش‌های آن دیده نمی‌شود. ناحیه‌های آن: {2}."
     },
+    "page.unknownStep": {
+      "en": "The workflow of '{0}' has no step '{1}', so this link would be shown to nobody.",
+      "fa": "گردش کار «{0}» گام «{1}» ندارد و این پیوند به هیچ‌کس نشان داده نمی‌شود."
+    },
     "list.comma": { "en": ", ", "fa": "، " },
     "impact.columnNothingFills": {
       "en": "'{0}' gets a column of its own in a table this model only reads, so nothing fills it.",
@@ -2342,6 +2346,10 @@
     "ui.chatPanel.error": {
       "en": "The message could not be sent.",
       "fa": "پیام ارسال نشد."
+    },
+    "ui.chatPanel.limited": {
+      "en": "Only the newest {0} of {1} messages are shown.",
+      "fa": "فقط {0} پیام آخر از {1} پیام نمایش داده می‌شود."
     },
     "ui.chatPanel.you": {
       "en": "You",

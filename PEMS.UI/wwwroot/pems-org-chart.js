@@ -116,11 +116,12 @@
         c.nodes = [];
         if (!s.url) { showState(c, 'empty', chartText(c, 'empty')); return; }
         // the tree is narrowed by its source, rows are narrowed here
-        var chosen = chartPart(c, 'filter').value, asks = 'page=1&pageSize=500';
-        if (s.tree) asks = chosen ? encodeURIComponent(s.tree.filter.parameter) + '=' + encodeURIComponent(chosen) : '';
-        Dom.getJson(asks ? Dom.withQuery(s.url, asks) : s.url).then(function (data) {
+        var chosen = chartPart(c, 'filter').value, url = s.url;
+        if (s.tree && chosen) url = Dom.withQuery(url, encodeURIComponent(s.tree.filter.parameter) + '=' + encodeURIComponent(chosen));
+        (s.tree ? Dom.getJson(url) : Dom.getAll(url)).then(function (data) {
             var items = Array.isArray(data) ? data : data.items || [];
             c.rows = s.tree ? Logic.rowsOfTree(items, s.tree, chartText(c, 'vacant')) : items;
+            chartPart(c, 'missing').textContent = data.total > items.length ? Dom.fmt(chartText(c, 'limited'), items.length, data.total) : '';
             if (s.filter) { c.choices = Logic.rowOptions(c.rows, s.filter); writeChoices(c, ''); }
             redrawChart(c);
         }).catch(function () { showState(c, 'error', chartText(c, 'error')); });

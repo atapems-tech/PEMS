@@ -26,7 +26,7 @@ public sealed class OrgChartTests
         Assert.Contains("\"parameter\":\"kindId\"", html);
         Assert.Contains("\"itemUrl\":\"/p/team?id={teamId}\"", html);
         Assert.Contains("{size} posts", html);
-        foreach (var name in new[] { "empty", "error", "vacant", "root", "view-details", "filter-empty" })
+        foreach (var name in new[] { "empty", "error", "vacant", "root", "view-details", "filter-empty", "limited" })
             Assert.Contains($"data-{name}-text=\"", html);
     }
 

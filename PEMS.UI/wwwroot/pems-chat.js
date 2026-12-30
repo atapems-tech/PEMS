@@ -1,6 +1,6 @@
 // PEMS.UI chat panel (component "chat-panel"). <div data-pems-chat data-config="{...}"> is written by the component; this script reads the history of the user
-// from a data source (GET cfg.history -> { items }), posts a question to a stored action (POST cfg.ask { <askField>: text }, JSON, antiforgery token) and shows
-// the history again, because the action stores the answer. Clear posts to cfg.clear. Enter sends, Shift+Enter is a new line. Messages are text, never markup.
+// from a data source (GET cfg.history -> { items, total }, newest first), posts a question to a stored action (POST cfg.ask { <askField>: text }, JSON,
+// antiforgery token) and shows the history again, because the action stores the answer. Clear posts to cfg.clear. Enter sends, Shift+Enter is a new line. Messages are text, never markup.
 // All markup is a registered script template (chat-*). Logical properties only: RTL and LTR.
 (function () {
     'use strict';
@@ -40,12 +40,11 @@
         return m;
     }
 
-    function showMessages(c, items) {
-        var F = c.cfg.fields, user = text(c.cfg.userRole).toLowerCase();
-        function timeOf(item) { return text(item[F.time] || ''); }
-        var rows = items.slice().sort(function (a, b) { return timeOf(a) < timeOf(b) ? -1 : timeOf(a) > timeOf(b) ? 1 : 0; });
+    /** The rows come newest first; the log reads from the oldest to the newest. */
+    function showMessages(c, items, total) {
+        var F = c.cfg.fields, user = text(c.cfg.userRole).toLowerCase(), rows = items.slice().reverse();
         c.log.textContent = '';
-        sayChat(c, rows.length ? '' : c.T.empty);
+        sayChat(c, !rows.length ? c.T.empty : total > rows.length ? Dom.fmt(c.T.limited, rows.length, total) : '');
         if (!rows.length) return;
         rows.forEach(function (item) {
             var own = text(item[F.role] || '').toLowerCase() === user;
@@ -57,8 +56,8 @@
     function loadMessages(c) {
         var mine = ++c.generation;
         sayChat(c, c.T.loading);
-        return Dom.getJson(Dom.withQuery(c.cfg.history, 'page=1&pageSize=500'))
-            .then(function (data) { if (mine === c.generation) showMessages(c, data.items || []); })
+        return Dom.getPage(c.cfg.history, { page: '1', pageSize: '500', sort: '-id' })
+            .then(function (data) { if (mine === c.generation) showMessages(c, data.items || [], data.total); })
             .catch(function () { if (mine === c.generation) sayChat(c, c.T.error, true); });
     }
 
