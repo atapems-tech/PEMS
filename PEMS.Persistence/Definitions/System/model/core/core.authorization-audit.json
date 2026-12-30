@@ -44,7 +44,7 @@
         "description": { "en": "Authorization audit list (page definition)", "fa": "فهرست ممیزی دسترسی (تعریف صفحه)" },
         "columns": [
           { "key": "authorizationAuditLogId", "width": 80, "header": { "en": "Id", "fa": "شناسه" }, "type": "number" },
-          { "key": "timestamp", "header": { "en": "When", "fa": "زمان" } },
+          { "key": "timestamp", "header": { "en": "When", "fa": "زمان" }, "href": "/p/authorization-audit-details?id={id}" },
           { "key": "user", "width": 150 },
           "resourceName",
           { "key": "actionName", "width": 120, "header": { "en": "Action", "fa": "عملیات" } },

@@ -62,6 +62,8 @@ ACCEPTED = {
         "pages/reliability-ram regions/content/weibull/inputs/methodologyVersion"],
     (7, "the editor of the definitions shows the words a definition stores"): [
         "forms/designer-set-scalar", "forms/designer-workflow-transition"],
+    (12, "only the vendor's own installation signs a package, every other one refuses; docs/deployment/SCRUM-767-rehearsal names the addresses"): [
+        "forms/packager-definitions", "forms/packager-feed", "forms/packager-feed-preview", "forms/packager-install", "forms/packager-update"],
 }
 
 

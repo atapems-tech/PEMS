@@ -5,7 +5,9 @@ from __future__ import annotations
 import ast
 import json
 import re
+import subprocess
 from functools import lru_cache
+from pathlib import Path
 from typing import NamedTuple
 
 from expression_tree import Unknown, names_in, parsed, path_of, value
@@ -292,12 +294,19 @@ def in_the_menu(s: Shipped):
                 yield from (m.key for m in s.of("pages") if m.path == path and not m.key.endswith("-details"))
 
 
+def named_by_the_program() -> set[str]:
+    """What the shell, a script or a class opens: an address or a component said as a text of the code."""
+    asked_ = ["git", "grep", "-ohE", r"""["'](/[pf]/|def:)[a-z][a-z0-9-]+""", "--", *(f"{d}/*{e}" for d in ("PEMS.Web", "PEMS.UI") for e in (".cs", ".cshtml", ".js"))]
+    said = subprocess.run(asked_, cwd=Path(__file__).resolve().parents[2], capture_output=True, text=True, check=True).stdout
+    return {re.split("[/:]", line)[-1] for line in said.split()}
+
+
 def nobody_reaches(s: Shipped):
-    """12. A page, form or component no menu, link, button or part names (sources and actions: LostLinksShippedTests)."""
+    """12. A page, form or component no menu, link, button, part or line of the program names (sources and actions: LostLinksShippedTests)."""
     known = member_users.users(s.docs)
     worked_out = {w for t in s.texts if "'" in t for w in re.findall(r"'([\w.-]+)'", t)}
     details = {address(str(e.get("page")))[1] for d in s.docs.values() if isinstance(e := d["payload"].get("detail"), dict) and address(str(e.get("page")))}
-    known_ = {*in_the_menu(s), *worked_out, *details, *(str(m.payload.get("template")) for m in s.held.values())}
+    known_ = {*in_the_menu(s), *named_by_the_program(), *worked_out, *details, *(str(m.payload.get("template")) for m in s.held.values())}
     for section in ("pages", "forms", "components"):
         for m in s.of(section):
             if not known.get((section, m.key)) and m.key not in known_:
