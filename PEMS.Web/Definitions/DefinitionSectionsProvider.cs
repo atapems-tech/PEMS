@@ -123,6 +123,9 @@ public sealed class DefinitionSectionsProvider(IServiceScopeFactory scopes, Comp
                 : FormUrl(place, type == DefinitionValueTypes.Empty ? DefinitionValueTypes.Text : type, at);
             var card = Card(at, property.Name, TitleOf(property.Name), part.Fixed.At(place)?.Reason(view.Persian) ?? property.AsText ?? property.Description, url);
             if (tell || value is not null) card["marks"] = Marks(place, value);
+            // a section stays, as does what the part cannot be without
+            if (value is not null && !property.Required && Changes(place, part) && at != "/" && !at.EndsWith("/" + Payload, StringComparison.Ordinal))
+                card["buttons"] = Buttons();
             return card;
         }
 
@@ -138,9 +141,11 @@ public sealed class DefinitionSectionsProvider(IServiceScopeFactory scopes, Comp
             var card = Card(at, name, title, part.Fixed.At(place)?.Reason(view.Persian) ?? told,
                 !changes ? null : opens ? Url("openUrl", ("at", place)) : FormUrl(place, DefinitionValueTypes.Of(value), at));
             card["marks"] = Marks(place, value);
-            if (changes) card["buttons"] = DefinitionCardsProvider.Buttons(view, Json(request, "buttons"));
+            if (changes) card["buttons"] = Buttons();
             return card;
         }
+
+        private JsonArray Buttons() => DefinitionCardsProvider.Buttons(view, Json(request, "buttons"));
 
         private JsonArray Marks(string place, JsonNode? value)
         {

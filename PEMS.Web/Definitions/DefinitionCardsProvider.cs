@@ -37,7 +37,8 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
     {
         var slug = Str(item["slug"]) ?? Str(item["name"]) ?? "";
         var type = Str(item["type"]) is { } named ? Json(request, "types")?[named] as JsonObject : null;
-        (string, string)[] values = [("slug", slug), ("item", owner), ("pointer", pointer)];
+        (string, string)[] values = [("slug", slug), ("item", owner), ("pointer", pointer), ("inModule", WorkbenchRows.FilterValue(request, "module")),
+            ("inModel", WorkbenchRows.FilterValue(request, "model"))];
         var card = new JsonObject
         {
             ["key"] = $"{view.Reference}|{JsonPointer.Parent(pointer)}|{JsonPointer.Segments(pointer)[^1]}",

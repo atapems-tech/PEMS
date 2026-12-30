@@ -1231,11 +1231,10 @@
             "sections": {
               "id": "sections",
               "component": "card-list",
+              "settings": { "collapsible": "{folded}", "showHeader": true },
               "inputs": {
                 "id": "studio-sections-{tab}",
                 "label": { "en": "Everything this tab can say", "fa": "همه‌ی آنچه این زبانه می‌تواند بگوید" },
-                "collapsible": "{folded}",
-                "showHeader": true,
                 "empty": { "en": "Nothing more belongs to this tab.", "fa": "چیز دیگری به این زبانه تعلق ندارد." }
               },
               "bindings": {
@@ -1247,7 +1246,8 @@
             "place": {
               "id": "place",
               "component": "card-list",
-              "inputs": { "id": "studio-{show}", "label": "{label}", "layout": "{layout}", "css": "{css}", "showHeader": "{named}", "empty": "{empty}" },
+              "settings": { "layout": "{layout}", "css": "{css}", "showHeader": "{named}" },
+              "inputs": { "id": "studio-{show}", "label": "{label}", "empty": "{empty}" },
               "bindings": {
                 "fill": {
                   "source": "/d/designer-sections?f.ref=eq:{shown}|url}}@stored&f.show=eq:{show}&f.at=eq:{{params.at|url}}&f.module=eq:{{params.module|url}}&f.model=eq:{{params.key|url}}"
@@ -1256,7 +1256,7 @@
             },
             "problems": {
               "id": "problems",
-              "grid": "/d/definition-problems-grid?f.ref=eq:{shown}|url}}",
+              "grid": "/d/definition-problems-grid?f.ref=eq:{shown}|url}}@stored",
               "inputId": "studio-problems",
               "idField": "rowId",
               "columns": [
@@ -1838,7 +1838,7 @@
                     "id": "flows",
                     "component": "side-panel-nav",
                     "settings": { "variant": "toolbar-strip" },
-                    "inputs": { "label": { "en": "Workflows of the model", "fa": "گردش‌کارهای مدل" }, "current": "{{params.flow}}" },
+                    "inputs": { "id": "studio-flows", "label": { "en": "Workflows of the model", "fa": "گردش‌کارهای مدل" }, "current": "{{params.flow}}" },
                     "visible": "!isEmpty(params.key) && params.part == 'workflow'",
                     "bindings": {
                       "navItems": {
@@ -1861,7 +1861,7 @@
                     "id": "steps",
                     "component": "side-panel-nav",
                     "settings": { "variant": "toolbar-strip" },
-                    "inputs": { "label": { "en": "Steps of the workflow", "fa": "گام‌های گردش‌کار" }, "current": "{{params.step}}" },
+                    "inputs": { "id": "studio-steps", "label": { "en": "Steps of the workflow", "fa": "گام‌های گردش‌کار" }, "current": "{{params.step}}" },
                     "visible": "!isEmpty(params.key) && params.part == 'workflow' && !isEmpty(params.step)",
                     "bindings": {
                       "navItems": {
@@ -1883,7 +1883,7 @@
                     },
                     "bindings": {
                       "fill": {
-                        "source": "/d/designer-effect-cards?f.ref=eq:core:model:{{params.key|url}}&f.flow=eq:{{params.flow|url}}&f.list=eq:effects&f.item=eq:{{params.step|url}}",
+                        "source": "/d/designer-effect-cards?f.ref=eq:core:model:{{params.key|url}}&f.module=eq:{{params.module|url}}&f.model=eq:{{params.key|url}}&f.flow=eq:{{params.flow|url}}&f.list=eq:effects&f.item=eq:{{params.step|url}}",
                         "into": "items"
                       }
                     },
@@ -1968,7 +1968,7 @@
                       "empty": { "en": "No rule yet: only required fields and types are checked.", "fa": "هنوز قاعده‌ای نیست: فقط فیلدهای الزامی و نوع‌ها بررسی می‌شوند." },
                       "moveUrl": "/a/designer-move-to"
                     },
-                    "bindings": { "fill": { "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/rules/validation", "into": "items" } },
+                    "bindings": { "fill": { "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.module=eq:{{params.module|url}}&f.model=eq:{{params.key|url}}&f.pointer=eq:/rules/validation", "into": "items" } },
                     "visible": "!isEmpty(params.key) && params.part == 'rules'"
                   },
                   {
@@ -1992,7 +1992,7 @@
                       "empty": { "en": "Every value may repeat.", "fa": "هر مقداری می‌تواند تکرار شود." },
                       "moveUrl": "/a/designer-move-to"
                     },
-                    "bindings": { "fill": { "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/rules/unique", "into": "items" } },
+                    "bindings": { "fill": { "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.module=eq:{{params.module|url}}&f.model=eq:{{params.key|url}}&f.pointer=eq:/rules/unique", "into": "items" } },
                     "visible": "!isEmpty(params.key) && params.part == 'rules'"
                   },
                   {
@@ -2242,6 +2242,8 @@
                         "studio-form-lines",
                         "studio-form-rest",
                         "studio-flow",
+                        "studio-flows",
+                        "studio-steps",
                         "studio-statuses",
                         "studio-effects",
                         "studio-rules",
@@ -2470,7 +2472,7 @@
               "description": { "en": "The validation rules of a model with their messages (f.ref, f.pointer).", "fa": "قاعده‌های اعتبارسنجی مدل با پیام‌هایشان (f.ref، f.pointer)." },
               "permission": "Definitions.View",
               "provider": "definition-cards",
-              "url": "/f/designer-part?ref={ref}&pointer={pointer}&back=%2Frules",
+              "url": "/p/definition-studio?module={inModule}&key={inModel}&part=inside&at={pointer}",
               "icon": "bi-shield-check",
               "buttons": [
                 {
@@ -2572,7 +2574,7 @@
               "description": { "en": "The effects of a step as sentences (f.ref, f.list=effects, f.item).", "fa": "اثرهای یک گام به‌صورت جمله (f.ref، f.list=effects، f.item)." },
               "permission": "Definitions.View",
               "provider": "definition-cards",
-              "url": "/f/designer-part?ref={ref}&pointer={pointer}&back=%2F",
+              "url": "/p/definition-studio?module={inModule}&key={inModel}&part=inside&at=%2Fworkflows%2F{module}.{model}%2Fpayload{pointer}",
               "icon": "bi-lightning",
               "buttons": [
                 {

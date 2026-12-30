@@ -30,6 +30,9 @@ public sealed record ServedPayload(DefinitionVersionInfo Info, string RowPayload
 {
     /// <summary>The definition's own document as JSON; null when the payload does not hold it.</summary>
     public JsonObject? Root => ServedDefinitions.Parse(OwnJson);
+
+    /// <summary>The keys of the workflows or screens the row holds in its published version; the others are only being made.</summary>
+    public IReadOnlySet<string> Published { get; init; } = new HashSet<string>();
 }
 
 /// <summary>The one lookup by which a definition is read and changed under its own kind and key, wherever it is stored. The editor, the designers, the
@@ -106,11 +109,17 @@ public static class ServedDefinitions
 
     // a workflow or screen that only the open draft of its model or module has
     private static async Task<ServedDefinition?> InDraftOfHomeAsync(IDefinitionService definitions, string appKey, string kind, string key, CancellationToken ct)
-        => NestedDefinitions.HomeOf(kind, key) is { } home && await definitions.FindAsync(appKey, home.Kind, home.Key, ct) is { HasDraft: true } row
-            && await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft } && Parse(draft.PayloadJson) is { } root
-            && DefinitionSections.Locate(row.Kind, row.Key, root, kind, key) is { } own
-            ? new(row, new(new(kind, key, appKey, draft.Info.Number, own.PayloadJson, "", own.TitleJson), row.Kind, row.Key, row.AppKey, own.DescriptionJson))
-            : null;
+    {
+        if (NestedDefinitions.HomeOf(kind, key) is not { } home) return null;
+        // the row its name leads to first; a second workflow of a model has a name of its own
+        var rows = (await definitions.ListAsync(new(home.Kind, appKey, null, null, [], 1, int.MaxValue), ct)).Items.Where(r => r.HasDraft);
+        foreach (var row in rows.OrderBy(r => r.Key != home.Key))
+            if (await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft } && Parse(draft.PayloadJson) is { } root
+                && DefinitionSections.Locate(row.Kind, row.Key, root, kind, key) is { } own)
+                return new(row, new(new(kind, key, appKey, draft.Info.Number, own.PayloadJson, "", own.TitleJson), row.Kind, row.Key, row.AppKey,
+                    own.DescriptionJson));
+        return null;
+    }
 
     private static string? PartOf(DefinitionSummary row, string payloadJson, string kind, string key)
         => row.Kind == kind ? DefinitionSections.HeadOf(row.Kind, row.Key, payloadJson)
@@ -121,7 +130,13 @@ public static class ServedDefinitions
     {
         var draft = await definitions.GetDraftAsync(served.Row.Id, ct);
         var version = draft.Success ? draft.Value : await PublishedAsync(definitions, served.Row, ct);
-        return version is null ? null : new(version.Info, version.PayloadJson, served.DocumentIn(version.PayloadJson), draft.Success);
+        if (version is null) return null;
+        var row = served.Row;
+        var held = NestedDefinitions.KindIn(row.Kind) is { } kind ? await definitions.HeldAsync(row.AppKey, kind, ct) : [];
+        return new(version.Info, version.PayloadJson, served.DocumentIn(version.PayloadJson), draft.Success)
+        {
+            Published = held.Where(h => h.ContainerKind == row.Kind && h.ContainerKey == row.Key).Select(h => h.Definition.Key).ToHashSet(StringComparer.Ordinal),
+        };
     }
 
     public static async Task<DefinitionVersionPayload?> PublishedAsync(IDefinitionService definitions, DefinitionSummary row, CancellationToken ct = default)

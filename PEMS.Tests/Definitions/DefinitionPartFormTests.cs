@@ -73,6 +73,20 @@ public sealed class DefinitionPartFormTests
         Assert.False(Write(P("""{"a":{}}"""), "/", DefinitionParts.Entry, null, (DefinitionParts.NameField, ""), ("part-text-x", "1"))!.Success);
     }
 
+    [Fact]
+    public void Names_are_posted_with_commas_and_a_list_that_no_name_fits_is_typed()
+    {
+        SchemaProperty[] names = [new("fields", DefinitionValueTypes.List, false, 0, 0, [], null, "schema") { Of = "fields", ItemType = DefinitionValueTypes.Text }];
+        var part = P("""{"fields":["code","due"]}""").AsObject();
+        Assert.Equal(DefinitionParts.Names, Assert.Single(DefinitionParts.Inputs(part, names)).Type);
+        Assert.Equal(DefinitionParts.Lines, Assert.Single(DefinitionParts.Inputs(P("""{"fields":["a, b"]}""").AsObject(), names)).Type);
+        var root = P("""{"a":{"fields":["code","due"]}}""");
+        Assert.Null(Write(root, "/a", DefinitionParts.Whole, null, ("part-names-fields", "due,code")));
+        Assert.Equal("""["due","code"]""", Texts(root["a"]!["fields"]));
+        Assert.Null(Write(root, "/a", DefinitionParts.Whole, null, ("part-names-fields", "")));
+        Assert.Null(root["a"]!["fields"]);
+    }
+
     private static readonly FormFieldsFrom From = new() { Source = "definition-part", Names = new Dictionary<string, string> { ["fields"] = "field-choices" }, NameArgs = new Dictionary<string, string> { ["ref"] = "ref" } };
 
     private static Task<IReadOnlyList<FieldDescriptor>> FieldsAsync(HeldMemberWorld.Request r, string pointer, string? add = null)

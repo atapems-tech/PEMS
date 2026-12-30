@@ -102,6 +102,16 @@ public sealed class DefinitionSchemasTests
     }
 
     [Fact]
+    public void An_input_is_offered_where_it_says_something_and_shown_where_it_is_written()
+    {
+        var value = DefinitionSchemas.FromSchema(P("""{"properties":{"kind":{"type":"string"},"value":{"type":"string","for":{"kind":["set"]}}}}"""), "/")[1];
+        Assert.True(value.Fits(P("""{"kind":"set"}""").AsObject()));
+        Assert.True(value.Fits(P("{}").AsObject()));
+        Assert.False(value.Fits(P("""{"kind":"tell"}""").AsObject()));
+        Assert.True(value.Fits(P("""{"kind":"tell","value":"1"}""").AsObject()));
+    }
+
+    [Fact]
     public void Declared_properties_come_first_and_the_inferred_ones_fill_the_rest()
     {
         IReadOnlyList<SchemaProperty> declared = [new("name", DefinitionValueTypes.Text, true, 0, 0, [], "d", "schema"), new("hint", DefinitionValueTypes.Empty, false, 0, 0, [], null, "schema")];

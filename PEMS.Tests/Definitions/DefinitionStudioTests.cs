@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Application.Grids;
+using PEMS.Persistence.Definitions;
 using PEMS.Persistence.Services;
 using PEMS.Web.Definitions;
 
@@ -174,6 +175,33 @@ public sealed class DefinitionStudioTests
         Done(await world.Designer.UndoDraftAsync(Model, User));
         Assert.Equal(0, Assert.Single(await world.Designer.PublishSummaryAsync(Model, "en")).Count);
         Assert.False((await world.Designer.UndoDraftAsync(Model, User)).Success);
+    }
+
+    [Fact]
+    public async Task A_second_workflow_is_found_before_it_is_published_and_only_the_published_one_has_fixed_basics()
+    {
+        var world = await NewAsync(("module", """{ "module": { "slug": "shop" } }"""), ("model", WithLife));
+        Assert.True((await world.Workbench.PublishAsync(Model, User)).Success);
+        const string second = "core:flow:shop.order-approval", places = "/workflows/shop.order-approval";
+        Done(await world.Designer.SetValueAsync(Stored, places,
+            """{ "title": { "en": "Approval", "fa": "تأیید" }, "payload": { "flow": { "slug": "approval" } } }""", User));
+        Assert.Equal([Flow, second], await FlowsOfModel.OfAsync(world.Definitions, Model));
+        Assert.Equal(Model, await FlowsOfModel.ModelOfAsync(world.Definitions, second));
+
+        var served = (await ServedDefinitions.FindAsync(world.Definitions, Stored))!;
+        var fixedPlaces = ReadOnlyPlaces.Of(served, await ServedDefinitions.CurrentAsync(world.Definitions, served));
+        Assert.NotNull(fixedPlaces.At("/workflows/shop.order/payload/flow/of"));   // also what it does not say
+        Assert.Null(fixedPlaces.At(places + "/payload/flow/model"));
+    }
+
+    [Fact]
+    public async Task The_last_item_takes_its_list_along()
+    {
+        var world = await NewAsync(("model", Order.TrimEnd()[..^1] + """, "rules": { "unique": [ { "fields": [ "code" ] }, { "fields": [ "due" ] } ] } }"""));
+        Done(await world.Designer.RemoveRowAsync(Stored + "|/rules/unique|0", User));
+        Assert.Single((JsonArray)(await world.DraftAsync("model"))["rules"]!["unique"]!);
+        Done(await world.Designer.RemoveRowAsync(Stored + "|/rules/unique|0", User));
+        Assert.Null((await world.DraftAsync("model"))["rules"]!["unique"]);
     }
 
     private const string Shown = """
