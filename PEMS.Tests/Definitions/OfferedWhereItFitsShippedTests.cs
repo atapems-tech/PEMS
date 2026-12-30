@@ -1,6 +1,5 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Common;
-using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Application.Numbering;
 using PEMS.Tests.TestSupport;
@@ -51,10 +50,12 @@ public sealed class OfferedWhereItFitsShippedTests
     [InlineData("cartable-group-create")]
     public void Personal_or_shared_is_chosen_only_for_a_new_record(string form)
     {
-        var payload = ShippedDefinitions.Payload("form", form);
-        bool Asks(string mode) => FormModes.Apply(payload, mode)["fields"]!.AsArray().Any(f => (string?)f!["name"] == "personal");
-        Assert.True(Asks(FormModes.Create));
-        Assert.False(Asks(FormModes.Edit));
+        var fields = ShippedDefinitions.Payload("form", form)["fields"]!.AsArray();
+        Assert.Contains(fields, f => (string?)f!["name"] == "id" && (bool?)f["hidden"] == true);   // the condition reads it
+        var asked = ExpressionCompiler.Compile((string)fields.Single(f => (string?)f!["name"] == "personal")!["visible"]!, ["values"]);
+        bool Asks(string? id) => asked.EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["values"] = new Dictionary<string, object?> { ["id"] = id } }, Now));
+        Assert.True(Asks(null));
+        Assert.False(Asks("7"));
     }
 
     [Fact]
