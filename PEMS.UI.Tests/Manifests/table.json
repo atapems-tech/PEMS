@@ -86,9 +86,6 @@
                   ],
                   "pattern": "^-?(?:0|[1-9]\\d*)$"
                 },
-                "sortable": {
-                  "type": "boolean"
-                },
                 "kind": {
                   "enum": [
                     "auto",
