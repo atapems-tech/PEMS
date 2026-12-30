@@ -1,14 +1,12 @@
 using System.Text.Json.Nodes;
 using PEMS.Persistence.Identity;
 using PEMS.Tests.TestSupport;
-using PEMS.Web.Definitions;
 using PEMS.Web.Security;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1374: the import center is a fixed list of the source import-center-grid, and the imports of employees and instruments are the one-step import record.import. Each role sees the imports it
-/// saw from the import catalogue of the code; an import with a module permission also asks that permission. Pure: no database.
+/// SCRUM-1374: each role sees its own imports in the import center, an import with a module permission also asks that permission, and every step of an import asks its own right. No database.
 /// </summary>
 public sealed class ImportCenterShippedTests
 {
@@ -28,7 +26,7 @@ public sealed class ImportCenterShippedTests
     [InlineData(SystemRoles.ContractManager, 1)]
     [InlineData(SystemRoles.DisciplineEngineer, 1)]
     [InlineData(SystemRoles.QAManager, 0)]
-    public void A_role_sees_the_imports_it_saw_before(string role, int count)
+    public void A_role_sees_only_its_own_imports(string role, int count)
     {
         Assert.Equal(count, Seen(Views, role).Count);
         Assert.Equal(count > 0, ShippedMenu.All.Single(i => i.Key == "importcenter").VisibilityRule.Split('|').Contains("Role:" + role));   // the menu shows the page to the same roles
@@ -58,14 +56,30 @@ public sealed class ImportCenterShippedTests
     [Theory]
     [InlineData("employee-import", "organization.employee", new[] { SystemRoles.SystemAdmin })]
     [InlineData("instrument-import", "assets.instrument", new[] { SystemRoles.SystemAdmin, SystemRoles.EngineeringManager, SystemRoles.MaintenanceEngineer, SystemRoles.EngineeringSupervisor })]
-    public void The_direct_imports_run_on_the_one_step_import_for_the_roles_of_their_card(string action, string model, string[] roles)
+    public void A_direct_import_is_open_to_the_roles_of_its_card_only(string action, string model, string[] roles)
     {
-        var payload = (JsonObject)ShippedDefinitions.Load("action", action)["payload"]!;
-        Assert.Equal(RecordImportAction.HandlerKey, (string?)payload["handler"]);
-        var parameters = (JsonObject)payload["parameters"]!;
-        Assert.Empty(new RecordImportAction(null!, null!).ValidateParameters(parameters));
+        var parameters = (JsonObject)ShippedDefinitions.Payload("action", action)["parameters"]!;
         Assert.Equal(model, (string?)parameters["model"]);
         var gate = ShippedDefinitions.ContainerPayload("model", model)["access"]!["gates"]![(string)parameters["gate"]!]!;
         Assert.Equal(roles.Order(), gate["roles"]!.AsArray().Select(r => (string)r!).Order());
     }
+
+    /// <summary>SCRUM-1086, SCRUM-1250, SCRUM-1350: to stage, to commit, to discard and to read an import are four rights; who may stage a workbook may not commit it by that.</summary>
+    [Theory]
+    [InlineData("efla", "EquipmentFunctionalLocationAssignment")]
+    [InlineData("equipment-scan", "EquipmentImport")]
+    [InlineData("equipment-import", "EquipmentImport")]
+    [InlineData("fl-import", "FunctionalLocationImport")]
+    [InlineData("reading-import", "ConditionReadingImport")]
+    public void Each_step_of_an_import_asks_its_own_right(string import, string module)
+    {
+        var permissions = ShippedDefinitions.Payload("action", import + "-stage")["parameters"]!["permissions"]!;
+
+        Assert.Equal([module + ".Create", module + ".Approve", module + ".Approve", module + ".Delete", module + ".View"],
+            new[] { "stage", "commit", "reject", "discard", "read" }.Select(step => (string?)permissions[step]));
+    }
+
+    [Fact]
+    public void To_replace_the_location_of_an_equipment_asks_the_right_of_the_commit()
+        => Assert.Equal("EquipmentFunctionalLocationAssignment.Approve", (string?)ShippedDefinitions.Payload("action", "efla-row-replace")["permission"]);
 }

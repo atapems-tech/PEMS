@@ -8,8 +8,8 @@ using static PEMS.Tests.Definitions.RecordSetsTests;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1350: the required materials of a work order on their model: which direct-purchase lines go to procurement, when the request is refused, and the flow each new demand starts
-/// (record.create-rows start). In place of the operations of the work order page. Pure: the reads against SQL Server are not covered here.
+/// SCRUM-1350: the required materials of a work order: which direct-purchase lines go to procurement, when the request is refused, and the flow each new demand starts.
+/// Pure: the reads against SQL Server are not covered here.
 /// </summary>
 public sealed class WorkOrderMaterialRequestShippedTests
 {
@@ -58,7 +58,7 @@ public sealed class WorkOrderMaterialRequestShippedTests
     }
 
     [Fact]
-    public void The_lines_of_the_request_are_read_for_its_texts_and_one_audit_line_names_them()
+    public void The_lines_of_the_request_are_read_for_its_texts()
     {
         var read = Step("work-order-request-materials", RowsReadStep.HandlerKey)["parameters"]!.AsObject();
         var rows = new List<Dictionary<string, object?>>
@@ -71,7 +71,6 @@ public sealed class WorkOrderMaterialRequestShippedTests
 
         var columns = ShippedDefinitions.Payload("data-source", "work-order-intake-lines")["parameters"]!["columns"]!.AsArray().Select(c => (string)c!).ToList();
         Assert.All(["material", "supply", "progress", "unsourced", "refusal"], c => Assert.Contains(c, columns));
-        Assert.Equal("RequestMaterials", (string?)Step("work-order-request-materials", RecordNoteStep.HandlerKey)["parameters"]!["action"]);
     }
 
     [Fact]

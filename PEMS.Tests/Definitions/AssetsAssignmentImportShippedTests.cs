@@ -7,8 +7,8 @@ using C = PEMS.Web.Definitions.StagedImportClassifier;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1086: the workbook that assigns equipment to functional locations and the PDF tag scan are import sections of the model <c>assets.equipment</c> on the generic staged import, in
-/// place of the deleted services and their tests. Spec tests on the SHIPPED profiles; no database.
+/// SCRUM-1086: the workbook that assigns equipment to functional locations and the PDF tag scan, both imports of the model <c>assets.equipment</c>, run over the shipped profiles without a
+/// database. The rights of their steps are in <see cref="ImportCenterShippedTests"/>.
 /// </summary>
 public sealed class AssetsAssignmentImportShippedTests
 {
@@ -32,31 +32,8 @@ public sealed class AssetsAssignmentImportShippedTests
     private static C.SourceRow Row(int n, string? tag, string? code, string? plant = null, string? area = null, string? unit = null)
         => new("S", n, new Dictionary<string, string?> { ["tag-number"] = tag, ["functional-location"] = code, ["location-plant"] = plant, ["location-area"] = area, ["location-unit"] = unit });
 
-    [Theory]
-    [InlineData("efla", "efla-upload")]
-    [InlineData("equipment-scan", "equipment-scan-pdf")]
-    public void The_shipped_profiles_are_valid_and_their_actions_and_forms_exist(string import, string upload)
-    {
-        Assert.Empty(new StagedImportStageAction(null!, null!).ValidateParameters(Profile(import)));
-        foreach (var verb in new[] { "stage", "commit", "discard", "reject", "errors", "template", "row-include", "row-exclude" })
-            Assert.True(ShippedDefinitions.Exists("action", import + "-" + verb), import + "-" + verb);
-        foreach (var form in new[] { "commit", "discard", "reject" }) Assert.True(ShippedDefinitions.Exists("form", import + "-" + form), import + "-" + form);
-        Assert.Equal(import + "-stage", (string?)ShippedDefinitions.Payload("form", upload)["actionKey"]);
-    }
-
     [Fact]
-    public void The_permissions_are_the_ones_the_operations_had()
-    {
-        var assign = Profile("efla")["permissions"]!;
-        const string module = "EquipmentFunctionalLocationAssignment";
-        Assert.Equal([module + ".Create", module + ".Approve", module + ".Delete", module + ".View"], new[] { "stage", "commit", "discard", "read" }.Select(v => (string?)assign[v]));
-        Assert.Equal(module + ".Approve", (string?)ShippedDefinitions.Payload("action", "efla-row-replace")["permission"]);
-        var scan = Profile("equipment-scan")["permissions"]!;
-        Assert.Equal(["EquipmentImport.Create", "EquipmentImport.Approve"], new[] { "stage", "commit" }.Select(v => (string?)scan[v]));
-    }
-
-    [Fact]
-    public void The_header_is_found_by_any_of_its_old_names_in_the_first_rows()
+    public void The_header_is_found_by_any_of_its_names_in_the_first_rows()
     {
         using var wb = new XLWorkbook();
         var sheet = wb.Worksheets.Add("Assign");
@@ -75,7 +52,7 @@ public sealed class AssetsAssignmentImportShippedTests
     }
 
     [Fact]
-    public void Each_row_gets_the_status_of_the_old_import_and_only_an_exact_row_is_included()
+    public void Each_row_gets_its_status_and_only_an_exact_row_is_included()
     {
         var rows = C.Classify(Equipment, Profile("efla"),
         [
@@ -112,10 +89,6 @@ public sealed class AssetsAssignmentImportShippedTests
         Assert.False(StagedImportConfirm.Overtaken(Profile("efla"), false, changes, new Dictionary<string, object?> { ["functional-location"] = null }));
         Assert.True(StagedImportConfirm.Overtaken(Profile("efla"), false, changes, new Dictionary<string, object?> { ["functional-location"] = 21 }));
         Assert.False(StagedImportConfirm.Overtaken(Profile("efla"), true, changes, new Dictionary<string, object?> { ["functional-location"] = 21 }));
-
-        var set = ShippedDefinitions.Payload("action", "efla-row-replace")["parameters"]!["defaults"]!;
-        Assert.True((bool)set["replace-existing"]!);
-        Assert.False((bool)ShippedDefinitions.Payload("action", "efla-row-exclude")["parameters"]!["defaults"]!["replace-existing"]!);
     }
 
     [Fact]
@@ -127,17 +100,6 @@ public sealed class AssetsAssignmentImportShippedTests
 
         Assert.Equal(["80-PSH-601305", "88-B-9001"], rows.Select(r => r.Values["tag-number"]));
         Assert.Empty(StagedImportTextRows.Rows(spec, "  "));
-    }
-
-    [Fact]
-    public void The_list_of_equipment_imports_holds_the_scans_and_opens_each_with_its_own_import()   // SCRUM-1386
-    {
-        var source = ShippedDefinitions.Payload("data-source", "equipment-import-batches")["parameters"]!;
-        Assert.Equal(["equipment-import-stage", "equipment-scan-stage"], source["where"]!["profile-key"]!["in"]!.AsArray().Select(v => (string)v!));
-        var page = ShippedDefinitions.Payload("page", "equipment-import").ToJsonString();
-        foreach (var import in new[] { "equipment-import", "equipment-scan" }) Assert.Equal(import + "-stage", (string?)Profile(import)["profile"]);
-        Assert.Contains("import=equipment-scan", page);
-        Assert.Contains("row.profileKey", page);
     }
 
     [Fact]

@@ -111,7 +111,7 @@ public sealed class QualityRightsShippedTests
     [InlineData("QAManager", true)]
     [InlineData("EngineeringManager", false)]
     [InlineData("MaintenanceEngineer", false)]
-    public async Task A_critical_ncr_is_still_decided_by_the_quality_manager_only(string role, bool may)
+    public async Task A_critical_ncr_is_decided_by_the_quality_manager_only(string role, bool may)
     {
         Assert.Equal(may, await MayAsync("ncr", "approve", role));
         Assert.Equal(may, await MayAsync("ncr", "reject", role));

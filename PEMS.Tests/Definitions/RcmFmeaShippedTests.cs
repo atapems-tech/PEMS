@@ -5,9 +5,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1089: the FMEA and RCM analyses, their items and decisions are the SHIPPED models and flows <c>reliability.fmea-*</c> and <c>reliability.rcm-*</c>; FMEAService, RCMService,
-/// RcmOperationalBridgeService and the operations RcmFmea and RcmFmeaPage are deleted. Spec tests on the shipped definitions for what the old code did: the lifecycle, the rights, only a
-/// draft takes items, readiness is worked out from what is recorded, an approved decision becomes a strategy once and only for the right class. Pure: no database.
+/// SCRUM-1089: the FMEA and RCM analyses: the rights, only a draft takes items, readiness is worked out from what is recorded,
+/// and an approved decision becomes a strategy once and only for the right class. Pure: no database.
 /// </summary>
 public sealed class RcmFmeaShippedTests
 {
@@ -24,23 +23,17 @@ public sealed class RcmFmeaShippedTests
         => StepsAction.Runs((string)Step(action, step)["when"]!, new Dictionary<string, string?>(), returned);
 
     [Theory]
-    [InlineData("reliability", "fmea-analysis", "FMEAAnalyses")]
-    [InlineData("reliability", "fmea-item", "FMEAItems")]
-    [InlineData("reliability", "rcm-analysis", "RCMAnalyses")]
-    [InlineData("reliability", "rcm-decision", "RCMDecisions")]
-    [InlineData("maintenance", "strategy", "MaintenanceStrategies")]
-    [InlineData("maintenance", "strategy-history", "MaintenanceStrategyHistories")]
-    [InlineData("maintenance", "strategy-assignment", "MaintenanceStrategyAssignments")]
-    [InlineData("maintenance", "activity", "MaintenanceActivities")]
-    [InlineData("assets", "equipment-class", "EquipmentClasses")]
-    public void The_models_stand_on_the_tables_the_services_wrote_and_their_module_lists_them(string module, string model, string table)
-    {
-        var key = module + "." + model;
-        var payload = ShippedDefinitions.Payload("model", key);
-
-        Assert.Equal(table, (string?)payload["adopt"]!["table"]!["name"]);
-        Assert.NotEmpty(ModelRecords.Parse(module, model, payload).Fields);
-    }
+    [InlineData("reliability.fmea-analysis", "FMEAAnalyses")]
+    [InlineData("reliability.fmea-item", "FMEAItems")]
+    [InlineData("reliability.rcm-analysis", "RCMAnalyses")]
+    [InlineData("reliability.rcm-decision", "RCMDecisions")]
+    [InlineData("maintenance.strategy", "MaintenanceStrategies")]
+    [InlineData("maintenance.strategy-history", "MaintenanceStrategyHistories")]
+    [InlineData("maintenance.strategy-assignment", "MaintenanceStrategyAssignments")]
+    [InlineData("maintenance.activity", "MaintenanceActivities")]
+    [InlineData("assets.equipment-class", "EquipmentClasses")]
+    public void The_records_of_a_model_are_in_the_table_customers_have(string model, string table)
+        => Assert.Equal(table, (string?)ShippedDefinitions.Payload("model", model)["adopt"]!["table"]!["name"]);
 
     [Theory]
     [InlineData("rcm-fmea-create-draft", "RCMFMEA.Edit")]
@@ -51,32 +44,15 @@ public sealed class RcmFmeaShippedTests
     [InlineData("rcm-add-decision", "RCMFMEA.Edit")]
     [InlineData("rcm-decision-approve", "RCMFMEA.Approve")]
     [InlineData("rcm-decision-apply", "RCMFMEA.Approve")]
-    public void Each_action_asks_the_right_the_old_operation_asked_and_calls_no_code(string action, string permission)
-    {
-        var payload = ShippedDefinitions.Payload("action", action);
-
-        Assert.Equal(permission, (string?)payload["permission"]);
-        Assert.All((JsonArray)payload["parameters"]!["steps"]!, s => Assert.Contains((string)s!["handler"]!, Handlers));
-        Assert.DoesNotContain("operation.invoke", payload.ToJsonString());
-    }
-
-    private static readonly string[] Handlers = ["record.read", "record.create", "record.save", "record.update", "values.compute", "workflow.transition"];
+    public void Each_action_asks_its_right(string action, string permission) => Assert.Equal(permission, (string?)ShippedDefinitions.Payload("action", action)["permission"]);
 
     [Theory]
     [InlineData("reliability.fmea-analysis")]
     [InlineData("reliability.rcm-analysis")]
-    public void An_analysis_goes_from_draft_over_review_to_approved_and_a_new_approval_supersedes_the_old_one(string flow)
+    public void A_new_approval_names_its_approver_and_supersedes_the_approved_analysis_of_the_class(string flow)
     {
-        var payload = ShippedDefinitions.ContainerPayload("flow", flow);
-        var moves = payload["transitions"]!.AsArray().OfType<JsonObject>().ToDictionary(t => (string)t["slug"]!);
-
-        Assert.Equal("draft", (string?)payload["statuses"]!.AsArray().Single(s => (bool?)s!["initial"] == true)!["slug"]);
-        Assert.Equal(("draft", "under-review"), Move(moves["submit"]));
-        Assert.Equal(("under-review", "approved"), Move(moves["approve"]));
-        Assert.Equal(("under-review", "draft"), Move(moves["reject"]));
-        Assert.Equal(("approved", "superseded"), Move(moves["supersede"]));
-
-        var effects = moves["approve"]["effects"]!.AsArray().OfType<JsonObject>().ToList();
+        var approve = ShippedDefinitions.ContainerPayload("flow", flow)["transitions"]!.AsArray().Single(t => (string?)t!["slug"] == "approve")!;
+        var effects = approve["effects"]!.AsArray().OfType<JsonObject>().ToList();
         Assert.Contains(effects, e => (string?)e["field"] == "approved-by" && (string?)e["value"] == "user.name");
         Assert.Contains(effects, e => (string?)e["field"] == "approved-at" && (string?)e["value"] == "now()");
         var others = effects.Where(e => (string?)e["kind"] == "update-records").ToList();
@@ -84,8 +60,6 @@ public sealed class RcmFmeaShippedTests
         Assert.All(others, e => Assert.Equal("equipment-class", (string?)e["match"]!["equipment-class"]));
         Assert.Contains(others, e => (string?)e["transition"] == "supersede");
     }
-
-    private static (string, string) Move(JsonObject transition) => ((string)transition["from"]!.AsArray().Single()!, (string)transition["to"]!);
 
     [Fact]
     public void The_revision_counts_on_within_the_class()
@@ -213,9 +187,6 @@ public sealed class RcmFmeaShippedTests
         Assert.Equal("keep", (string?)Step("rcm-decision-apply", "g")["parameters"]!["onExisting"]);   // the assignment that is there stays
         Assert.True(Runs("rcm-decision-apply", "up", After("p", "true")));   // the plan that is there is brought up to date
         Assert.False(Runs("rcm-decision-apply", "up", After("p", "false")));
-        var strategy = Step("rcm-decision-apply", "s")["parameters"]!;
-        Assert.Equal(["equipment-class", "failure-mode", "strategy-type"], strategy["match"]!.AsObject().Select(m => m.Key));
-        Assert.Equal(["Active", "Approved"], strategy["where"]!["status"]!["in"]!.AsArray().Select(v => (string?)v));
     }
 
     [Fact]

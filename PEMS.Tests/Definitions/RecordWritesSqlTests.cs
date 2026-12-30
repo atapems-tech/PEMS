@@ -20,7 +20,7 @@ public sealed class RecordWritesSqlTests
     private static readonly JsonObject Map = new() { ["subject"] = "subject", ["priority"] = "priority" };
 
     [Fact]
-    public async Task Create_and_update_through_the_actions_write_the_same_rows_as_before()
+    public async Task Create_and_update_through_the_actions_write_their_rows()
     {
         await using var h = await ModelSqlHarness.StartAsync(("ticket", Ticket));
         var first = await h.CreateAsync("ticket", Map, new Dictionary<string, string?> { ["subject"] = "Printer", ["priority"] = null });

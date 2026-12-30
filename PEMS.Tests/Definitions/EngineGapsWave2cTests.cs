@@ -6,7 +6,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (wave 2c, Vdr leftovers), the generic engine inputs of guideline 15 (section "Wave 2c as built"): the SQL form of addWorkingDays, an expression in an exists, a child pick,
+/// SCRUM-1250 (wave 2c, Vdr leftovers): generic engine inputs: the SQL form of addWorkingDays, an expression in an exists, a child pick,
 /// a days measure, a distinct count and a default sort with a limit of an aggregate. Pure parts; synthetic slugs only.
 /// </summary>
 public sealed class EngineGapsWave2cTests

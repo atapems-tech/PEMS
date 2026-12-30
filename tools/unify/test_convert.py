@@ -15,8 +15,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import convert as cv   # noqa: E402
 import model_sections as ms   # noqa: E402
 import readable   # noqa: E402
-import short_labels   # noqa: E402
-import shorten   # noqa: E402
 
 T = lambda en, fa: {"en": en, "fa": fa}   # noqa: E731
 
@@ -145,13 +143,6 @@ class ConvertTests(unittest.TestCase):
                 self.assertEqual(ms.whole_storage(container["payload"])["storage"]["adopt"]["columns"], container["columns"])
             if "fields" in container:   # the titles the names and the values give
                 self.assertEqual(ms.whole(container["payload"], container["key"])["fields"], container["fields"])
-            long = readable.lengthened({k: v for k, v in container.items() if k not in ("gives", "columns", "fields")})
-            short = shorten.shorten(long, readable.users({"x": long}))
-            self.assertTrue(shorten.same_documents(long, short), "shortened, it gives the same")
-            self.assertLess(len(ms.norm(short["payload"])), len(ms.norm(long["payload"])))
-            if "fields" in container:
-                self.assertEqual({k: short["payload"][k] for k in ("fields", "views")}, {k: container["payload"][k] for k in ("fields", "views")},
-                    "each label a default gives is out again")
         old = copy.deepcopy(model)
         old["payload"] = {k: v for k, v in old["payload"].items() if k not in ms.SECTIONS}
         for name, member in example["gives"].items():
@@ -164,28 +155,9 @@ class ConvertTests(unittest.TestCase):
             {s: sorted(k for k, e in model["payload"][s].items() if isinstance(e, dict)) for s in ms.SECTIONS})
         self.assertEqual(new["payload"]["list"]["shop-order"]["columns"], model["payload"]["list"]["shop-order"]["columns"])
 
-    def test_a_label_is_left_out_only_where_a_default_gives_the_same(self):
+    def test_a_standard_label_is_found_by_the_name(self):
         self.assertEqual([ms.standard(n) for n in ("status", "statusText", "project-id", "title-fa", "Id", "caliber", None)],
                          [ms.STANDARD["status"], ms.STANDARD["status"], ms.STANDARD["project"], ms.STANDARD["titleFa"], None, None, None])
-        for field in ({"slug": "status", "title": T("State", "وضعیت")}, {"slug": "caliber", "title": T("Size", "اندازه")}, {"slug": "status", "title": None}):
-            self.assertEqual(short_labels.bare_field(field), field)
-        self.assertEqual(short_labels.bare_field({"slug": "status", "title": ms.STANDARD["status"],
-            "choices": [{"slug": "a", "value": "A", "title": T("A", "A")}, {"slug": "b", "title": T("b", "b")}]}),
-                         {"slug": "status", "choices": [{"slug": "a", "value": "A"}, {"slug": "b", "title": T("b", "b")}]})
-        kept = {"key": "status", "type": "badge"}   # a column without a header stays as it is: the grid heads it
-        self.assertEqual(short_labels.short_column(ms.Model("shop.x", doc("screen", "shop.x", {})), kept, None), kept)
-
-    def test_a_page_leaves_the_texts_of_its_container_out_and_gets_them_back(self):
-        screen = doc("screen", "shop.lines", {"screen": {"module": "shop", "slug": "lines"}, "pages": {
-            "same": {"title": T("Lines", "ردیف‌ها"), "description": T("All lines", "همه"), "layout": "x"}, "own": {"title": T("Mine", "من"), "layout": "x"},
-            "described": {"title": T("Lines", "ردیف‌ها"), "layout": "x"}},
-            "sources": {"rows": {"title": T("Lines", "ردیف‌ها"), "kind": "grid", "provider": "x"}}})
-        screen |= {"title": T("Lines", "ردیف‌ها"), "description": T("All lines", "همه")}
-        short = shorten.untitled(screen)
-        self.assertEqual({k: sorted(e) for s in ("pages", "sources") for k, e in short["payload"][s].items()},
-                         {"same": ["layout"], "own": ["layout", "title"], "described": ["layout", "title"], "rows": ["kind", "provider"]},
-                         "a page described by its title keeps it")
-        self.assertEqual(ms.norm(cv.unpack(short)), ms.norm(cv.unpack(screen)))
 
     def test_a_table_beside_other_parts_goes_into_the_model_of_its_rows_and_the_page_names_it(self):
         model = doc("model", "shop.line",
@@ -287,6 +259,9 @@ class ConvertTests(unittest.TestCase):
         by = {("pages", "review")}
         self.assertEqual({k: v for k, v in used.items() if k[0] != "pages"},
             {("actions", "goods-row-take"): by, ("actions", "tools-row-take"): by, ("sources", "line-label"): by})
+        placed = readable.users({"model/core/shop.line.json": doc("model", "shop.line", {"menu": {"badge": "source:line-label:danger"},
+            "sources": {"line-label": action}})})
+        self.assertEqual(placed[("sources", "line-label")], {"model/core/shop.line.json"}, "the number of a menu entry")
 
 
 if __name__ == "__main__":

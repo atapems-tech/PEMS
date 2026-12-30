@@ -868,7 +868,7 @@
         "computed": [
           {
             "expression": "if(row['response-required'] == true, 'x', null)",
-            "name": "responseRequiredText",
+            "name": "responseRequired",
             "texts": {
               "x": {
                 "en": "Yes",
@@ -2153,7 +2153,7 @@
             "responseDue",
             "responseOverdue",
             "responseReceived",
-            "responseNote"
+            "response-note"
           ],
           "fields": {
             "cancelled": {
@@ -2209,6 +2209,14 @@
                 "fa": "صدور مجدد از"
               }
             },
+            "response-note": {
+              "key": "response-note",
+              "label": {
+                "en": "Response note",
+                "fa": "یادداشت پاسخ"
+              },
+              "wide": true
+            },
             "responseDue": {
               "key": "responseDue",
               "label": {
@@ -2216,14 +2224,6 @@
                 "fa": "سررسید پاسخ"
               },
               "type": "date"
-            },
-            "responseNote": {
-              "key": "responseNote",
-              "label": {
-                "en": "Response note",
-                "fa": "یادداشت پاسخ"
-              },
-              "wide": true
             },
             "responseOverdue": {
               "key": "responseOverdue",

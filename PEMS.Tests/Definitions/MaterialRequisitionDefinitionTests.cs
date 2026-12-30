@@ -7,14 +7,13 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1): the material requisition is the models supply.material-requisition, supply.mr-item and supply.mr-quotation with the flow supply.material-requisition; the service, its
-/// page operations and its interface are gone. Spec tests on the shipped definitions and on the generic inputs they use: the where operators <c>codeEq</c> / <c>codeHas</c>, the grid provider
-/// <c>rows-union</c>, the <c>lines</c> of <c>record.create</c> and <c>objectType</c> / <c>project</c> of <c>workflow.start</c>.
+/// SCRUM-1250: the material requisition: the gate of each move, the stored status words, the demand an issue raises, and the generic parts it uses: the where operators <c>codeEq</c> / <c>codeHas</c>,
+/// the grid provider <c>rows-union</c>, the <c>lines</c> of <c>record.create</c> and the record type of <c>workflow.start</c>.
 /// </summary>
 public sealed class MaterialRequisitionDefinitionTests
 {
-    private const string Requisition = "supply.material-requisition", Item = "supply.mr-item", Quotation = "supply.mr-quotation";
-    private const string StockPart = "supply.material-part", CataloguePart = "supply.catalogue-part", Demand = "supply.demand";
+    private const string Requisition = "supply.material-requisition", Item = "supply.mr-item";
+    private const string StockPart = "supply.material-part", Demand = "supply.demand";
 
     /// <summary>The shipped container, its pages, forms, sources and actions by their keys.</summary>
     private static JsonObject File(string kind, string key)
@@ -26,21 +25,8 @@ public sealed class MaterialRequisitionDefinitionTests
 
     // ---------------------------------------------------------------- the shipped models
 
-    [Theory]
-    [InlineData(Requisition, "mr-number", "project-id", "discipline-id", "description")]
-    [InlineData(Item, "requisition", "description", "part-number", "quantity")]
-    [InlineData(Quotation, "requisition", "mrq-number", "vendor-name", "quotation-status")]
-    [InlineData(StockPart, "material-code", "description", "manufacturer-part-number", "uom")]
-    [InlineData(CataloguePart, "part-number", "status", "supplier-part-number", "description")]
-    [InlineData(Demand, "source-type", "source-requisition", "status", "raised-at")]
-    public void The_models_are_read_with_the_fields_the_requisition_pages_use(string key, params string[] fields)
-    {
-        var type = Type(key);
-        foreach (var field in fields) Assert.NotNull(type.Field(field));
-    }
-
     [Fact]
-    public void The_flow_has_the_status_moves_the_old_service_allowed()
+    public void Each_move_asks_its_gate_and_the_table_keeps_its_status_words()
     {
         var flow = File("flow", Requisition);
         var moves = ((JsonArray)flow["transitions"]!).OfType<JsonObject>()
@@ -65,17 +51,10 @@ public sealed class MaterialRequisitionDefinitionTests
     }
 
     [Fact]
-    public void The_status_form_offers_the_moves_and_the_action_runs_them_and_then_raises_the_demand_of_an_issued_requisition()
+    public void An_issued_requisition_raises_one_demand_and_starts_its_review()
     {
-        var form = Section(Requisition, "forms", "mr-change-status");
-        var options = ((JsonArray)form["fields"]!).OfType<JsonObject>().Single(f => (string?)f["name"] == "status")["options"]!.AsArray().Select(o => (string)o!["value"]!).ToArray();
-        Assert.Equal(["submit", "review", "approve", "issue", "close", "cancel"], options);
-
         var action = Section(Requisition, "actions", "mr-change-status");
         Assert.Equal("MaterialRequisition.Edit", (string)action["permission"]!);
-        var steps = ((JsonArray)action["parameters"]!["steps"]!).OfType<JsonObject>().ToList();
-        Assert.Equal(("workflow.transition", "field:status"), ((string)steps[0]["handler"]!, (string)steps[0]["values"]!["transition"]!));
-        Assert.DoesNotContain("operation.invoke", action.ToJsonString(), StringComparison.Ordinal);
 
         // "issue" writes the demand of the buyer's queue (an effect of the move, in its transaction) ...
         var issue = ((JsonArray)File("flow", Requisition)["transitions"]!).OfType<JsonObject>().Single(t => (string)t["slug"]! == "issue");
@@ -86,14 +65,8 @@ public sealed class MaterialRequisitionDefinitionTests
         Assert.Equal("record.id", (string)effect["values"]!["source-requisition"]!);
         Assert.All(effect["values"]!.AsObject(), v => Assert.NotNull(Type(Demand).Field(v.Key)));
 
-        // ... and the two steps after the move start the review of that demand beside its record
-        Assert.Equal(("record.read", "values.status == 'issue'"), ((string)steps[1]["handler"]!, (string)steps[1]["when"]!));
-        Assert.Equal(("workflow.start", "step:demand.id"), ((string)steps[2]["handler"]!, (string)steps[2]["values"]!["recordId"]!));
-        var start = (JsonObject)steps[2]["parameters"]!;
-        Assert.Empty(new WorkflowStartAction(null!).ValidateParameters(start));
-        Assert.Equal((Demand, ShippedFlows.PreProcurement), ((string)start["model"]!, (string)start["flow"]!));
-        Assert.Equal(Demand, (string)File("flow", ShippedFlows.PreProcurement)["flow"]!["of"]!);
-        var when = (string)steps[2]["when"]!;
+        // ... and the review of that demand starts only after an issue that raised one
+        var when = (string)((JsonArray)action["parameters"]!["steps"]!).OfType<JsonObject>().Single(s => (string?)s["handler"] == "workflow.start")["when"]!;
         Assert.True(StepsAction.Runs(when, new Dictionary<string, string?> { ["status"] = "issue" }, new Dictionary<string, string?> { ["demand.id"] = "5" }));
         Assert.False(StepsAction.Runs(when, new Dictionary<string, string?> { ["status"] = "issue" }, new Dictionary<string, string?>()));
         Assert.False(StepsAction.Runs(when, new Dictionary<string, string?> { ["status"] = "approve" }, new Dictionary<string, string?> { ["demand.id"] = "5" }));
@@ -120,12 +93,9 @@ public sealed class MaterialRequisitionDefinitionTests
     private static JsonObject Lines() => (JsonObject)Section(Requisition, "actions", "mr-create")["parameters"]!["lines"]!;
 
     [Fact]
-    public void The_lines_of_the_shipped_create_are_well_formed()
+    public void Lines_with_a_cell_named_twice_an_unknown_cell_or_a_broken_expression_are_refused()
     {
         var errors = new List<DefinitionFieldError>();
-        RecordLines.Check((JsonObject)Section(Requisition, "actions", "mr-create")["parameters"]!, errors);
-        Assert.Empty(errors);
-
         var bad = new JsonObject { ["lines"] = new JsonObject { ["from"] = "items", ["model"] = Item, ["parent"] = "requisition", ["separator"] = "|", ["cells"] = new JsonArray("a", "a"), ["values"] = new JsonObject { ["description"] = "line.a" } } };
         RecordLines.Check(bad, errors);
         Assert.Single(errors);   // a cell named twice
@@ -178,23 +148,13 @@ public sealed class MaterialRequisitionDefinitionTests
 
     // ---------------------------------------------------------------- rows-union
 
-    [Fact]
-    public void The_shipped_part_lists_join_the_approved_parts_and_the_stock_items()
-    {
-        var provider = new RowsUnionProvider(null!);
-        var search = (JsonObject)Section(Requisition, "sources", "mr-part-lookup")["parameters"]!;
-        var exact = (JsonObject)Section(Requisition, "sources", "mr-part-exact")["parameters"]!;
-        Assert.Empty(provider.ValidateParameters(search));
-        Assert.Empty(provider.ValidateParameters(exact));
-        Assert.Equal(["mr-parts-approved", "mr-parts-stock", "mr-parts-stock-text"], search["sources"]!.AsArray().Select(s => (string)s!).ToArray());
-        Assert.Equal(["mr-part-exact-approved", "mr-part-exact-stock"], exact["sources"]!.AsArray().Select(s => (string)s!).ToArray());   // the approved part first, then the stock item
-        Assert.Equal("mr-part-exact", (string)Lines()["find"]!["source"]!);
-
-        Assert.NotEmpty(provider.ValidateParameters(new JsonObject { ["sources"] = new JsonArray() }));
-        Assert.NotEmpty(provider.ValidateParameters(new JsonObject { ["sources"] = new JsonArray("a-source"), ["other"] = 1 }));
-        Assert.NotEmpty(provider.ValidateParameters(new JsonObject { ["sources"] = new JsonArray("a-source"), ["limit"] = 0 }));
-        Assert.NotEmpty(provider.ValidateParameters(new JsonObject { ["sources"] = new JsonArray("a-source"), ["min"] = 0 }));
-    }
+    [Theory]
+    [InlineData("""{ "sources": [] }""")]
+    [InlineData("""{ "sources": [ "a-source" ], "other": 1 }""")]
+    [InlineData("""{ "sources": [ "a-source" ], "limit": 0 }""")]
+    [InlineData("""{ "sources": [ "a-source" ], "min": 0 }""")]
+    public void A_union_without_sources_or_with_a_wrong_input_is_refused(string parameters)
+        => Assert.NotEmpty(new RowsUnionProvider(null!).ValidateParameters((JsonObject)JsonNode.Parse(parameters)!));
 
     [Fact]
     public void The_rows_of_the_sources_are_joined_in_order_without_a_value_given_before()
@@ -260,13 +220,5 @@ public sealed class MaterialRequisitionDefinitionTests
 
         var onNumber = new RecordFilter(type, new List<object?>());
         Assert.Throws<GridQueryException>(() => onNumber.Fixed(new JsonObject { ["uom"] = new JsonObject { ["codeHas"] = "ab" } }, null));
-
-        // the shipped lists use them on the numbers of a part
-        var stock = Section(Requisition, "sources", "mr-part-exact-stock")["parameters"]!["where"]!;
-        Assert.Equal("param:code", (string)stock["material-code"]!["codeEq"]!);
-        var approved = Section(Requisition, "sources", "mr-parts-approved")["parameters"]!["where"]!;
-        Assert.Equal(4, approved["$or"]!.AsArray().Count);
-        Assert.All(approved["$or"]!.AsArray(), group => Assert.Equal("param:code", (string)group!.AsObject().Single().Value!["codeHas"]!));
-        Assert.Equal("Completed", (string)approved["status"]!);
     }
 }

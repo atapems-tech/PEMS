@@ -44,12 +44,4 @@ public sealed class BadgeTonesShippedTests
         Assert.Equal("assets.equipment.status", (string?)status["labels"]);
         Assert.DoesNotContain(Badges(), b => b.Place == "assets.equipment: status" && b.Column.ContainsKey("labels"));
     }
-
-    [Theory]
-    [InlineData("admin.change-set", "statusText", "status")]
-    [InlineData("admin.change-set", "severityText", "severity")]
-    [InlineData("documents.item", "statusText", "statusKey")]
-    [InlineData("correspondence.letter", "reason", "reasonKey")]
-    public void A_translated_state_takes_its_tone_from_the_row(string file, string key, string field)
-        => Assert.Contains(Badges(), b => b.Place == file + ": " + key && (string?)b.Column["toneField"] == field);
 }

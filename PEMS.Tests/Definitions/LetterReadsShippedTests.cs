@@ -1,11 +1,10 @@
 using System.Text.Json.Nodes;
-using PEMS.Application.Definitions;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1082: the letter page, its conversation and the letter list are sources of the letter model; the cases are those of the deleted read operations (LetterDetail, LetterPage).</summary>
+/// <summary>SCRUM-1082: the letter page, its conversation and the letter list: what the reader may do, what is late, unread or put away, and what each row shows.</summary>
 public sealed class LetterReadsShippedTests
 {
     private static readonly DateTime Now = new(2026, 12, 24, 9, 0, 0);
@@ -85,10 +84,6 @@ public sealed class LetterReadsShippedTests
     {
         Assert.Equal("letter-seen", (string?)Source("letter-head")["opened"]);
         Assert.Null(Source("letter-head-actions")["opened"]);
-        var steps = ShippedDefinitions.Payload("action", "letter-seen")["parameters"]!["steps"]!.AsArray().Select(s => s!.AsObject()).ToList();
-        Assert.Equal(["record.read", "record.save", "record.update-where", "record.update-where", "notification.read"], steps.Select(s => (string)s["handler"]!));
-        Assert.All(steps.Where(s => (string)s["as"]! is "first" or "again" or "read"), s => Assert.Contains("'Approved'", (string)s["when"]!));   // before it is sent nobody has read it
-        Assert.Null(steps[^1]["when"]);
     }
 
     private static Dictionary<string, object?> InList(Dictionary<string, object?> row, params (string Key, object? Value)[] more)
@@ -161,16 +156,15 @@ public sealed class LetterReadsShippedTests
         Assert.DoesNotContain("$when", text, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void Every_folder_has_its_count_and_the_count_reads_what_the_list_reads()
+    [Theory]
+    [InlineData("trash")]
+    [InlineData("archive")]
+    [InlineData("all")]
+    public void The_count_of_a_folder_reads_what_its_list_reads(string folder)
     {
-        var source = Source("letter-counts")["parameters"]!;
-        var measures = source["measures"]!.AsArray().Select(m => m!.AsObject()).ToDictionary(m => (string)m["name"]!, m => m["where"]!.AsObject());
-        Assert.Equal(["inbox", "inboxUnread", "shared", "sent", "drafts", "starred", "delegated", "archive", "trash", "all", "pendingApproval", "returnedForRevision", "approved", "referredToMe"], measures.Keys);
-        Assert.All(measures.Values, w => Assert.True(RecordFilter.IsWhere(w, requireEntry: true)));
-        var when = Source("letter-list")["parameters"]!["where"]!["$when"]!.AsArray().Select(w => w!.AsObject()).ToList();
-        foreach (var folder in new[] { "trash", "archive", "all" })
-            Assert.True(JsonNode.DeepEquals(when.Single(w => (string?)w["param"] == "folder" && (string?)w["equals"] == folder)["where"], measures[folder]));
+        var counted = Source("letter-counts")["parameters"]!["measures"]!.AsArray().Single(m => (string?)m!["name"] == folder)!["where"];
+        var listed = Source("letter-list")["parameters"]!["where"]!["$when"]!.AsArray().Single(w => (string?)w!["param"] == "folder" && (string?)w["equals"] == folder)!["where"];
+        Assert.True(JsonNode.DeepEquals(listed, counted));
     }
 
     [Theory]

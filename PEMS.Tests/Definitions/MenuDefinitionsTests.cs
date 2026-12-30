@@ -153,7 +153,7 @@ public sealed class MenuDefinitionsTests
     }
 
     [Fact]
-    public async Task A_menu_without_hidden_maps_and_syncs_exactly_as_before()
+    public async Task A_menu_without_hidden_shows_every_entry()
     {
         // B12 (SCRUM-1142): "hidden" is additive; a feed that does not name it gives the same records, and the sync inserts every row switched on
         var items = MenuDefinitions.From([new PublishedDefinition("menu", "m", "core", 1, Feed, "h")]);

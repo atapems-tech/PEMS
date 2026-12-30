@@ -84,7 +84,7 @@ class Model:
         head = doc["payload"].get("model") or {}
         self.record = (None if "model" not in doc["payload"] else f"{head['module']}.{head['slug']}"
             if head.get("module") and head.get("slug") else key)
-        self.fields = {f.get("slug") or f.get("name"): whole_field(f) for f in doc["payload"].get("fields") or []}
+        self.fields = {f.get("slug") or f.get("name"): whole_field(f) for f in doc["payload"].get("fields") or [] if isinstance(f, dict)}
         self.payload = doc["payload"]
         self.lists = doc["payload"].get("list") or {}
 

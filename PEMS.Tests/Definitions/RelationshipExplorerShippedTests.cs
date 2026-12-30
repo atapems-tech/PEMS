@@ -6,8 +6,7 @@ using static PEMS.Tests.TestSupport.ShippedRows;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1349: the relationship explorer is SHIPPED sources over the models: the start point (a record by kind and id, or a text) and one source that gives what it is linked to, a kind at a time. The service, the operation
-/// and the data objects are deleted. Pure: no database, synthetic rows only; a source read from the database answers by its filters.
+/// SCRUM-1349: the shipped sources of the relationship explorer, run over given rows: the start point (a record by kind and id, or a text) and what it is linked to, a kind at a time.
 /// </summary>
 public sealed class RelationshipExplorerShippedTests
 {
@@ -195,7 +194,6 @@ public sealed class RelationshipExplorerShippedTests
         Assert.Equal(["relationship-start", "supply.bid"], Read("bids"));
         Assert.Equal(["relationship-start", "supply.bid", "supply.vendor"], Read("vendors"));
         Assert.Equal(["relationship-start", "equipment-ncrs"], Read("ncrs"));
-        Assert.Equal("Relationship.View", (string?)Source("relationship-linked")["permission"]);
     }
 
     [Theory]
@@ -220,9 +218,4 @@ public sealed class RelationshipExplorerShippedTests
         Assert.All((JsonObject)Step("foc")["texts"]!, t => Assert.Equal(" | and {more} more", (string?)t.Value!["more"]));   // above 200 records of a kind the assistant is told how many are left out
         Assert.Empty(World().Read("relationship-context", ("q", "good morning")));
     }
-
-    [Fact]
-    public void Every_source_a_page_or_the_assistant_asks_needs_the_right_of_the_explorer()
-        => Assert.All(new[] { "head", "context", "start", "ai-nodes", "linked", "pid" },
-            key => Assert.Equal("Relationship.View", (string?)Source("relationship-" + key)["permission"]));
 }

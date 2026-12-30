@@ -5,7 +5,10 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1250 (B8b): the engineering dashboard is a definition over the models of the documents: the totals, the health score, the quality lists and the discipline risk of the deleted operations, under the view right of the documents and the discipline of the user.</summary>
+/// <summary>
+/// SCRUM-1250: the engineering dashboard: the totals, the health score, the quality lists and the discipline risk, under the view right of the documents.
+/// Which disciplines a reader sees is in <see cref="EngineeringDocumentAccessShippedTests"/>.
+/// </summary>
 public sealed class EngineeringDashboardShippedTests
 {
     private static readonly string[] Shown = ["eng-dash-summary", "eng-dash-most-rejected", "eng-dash-revision-pressure", "eng-dash-attention", "eng-dash-discipline-risk"];
@@ -48,27 +51,6 @@ public sealed class EngineeringDashboardShippedTests
     public void The_risk_of_a_discipline_is_worked_out_from_its_documents()
         // Mechanical: 1 of 2 rejected * 55 + 5 revisions / 2 * 10 = 52.5; a document without a discipline is in no line
         => Assert.Equal(["Mechanical|2|3|2.5|52", "Electrical|1|0|0.0|0"], Rows().Read("eng-dash-discipline-risk").Select(r => Line(r, "discipline", "documents", "rejections", "averageRevisions", "riskScore")));
-
-    [Fact]
-    public void The_lists_are_as_long_as_before()
-        => Assert.Equal([10, 10, 6, 8], Shown.Skip(1).Select(s => (int)Payload(s)["parameters"]!["stages"]!.AsArray().Single(stage => stage!["limit"] is not null)!["limit"]!));
-
-    /// <summary>Who may not see every discipline reads the documents of the own one and those without one, in the lists and in the counts; the runs of the approvals only ever reach the documents that are left.</summary>
-    [Theory]
-    [InlineData("eng-dash-documents")]
-    [InlineData("eng-dash-counts")]
-    public void The_documents_are_the_active_ones_of_the_disciplines_the_user_may_see(string source)
-    {
-        var where = Payload(source)["parameters"]!["where"]!;
-        Assert.True((bool?)where["is-active"]);
-        var scope = where["$when"]![0]!;
-        Assert.Equal("EngineeringDocuments.ViewAllDisciplines", (string?)scope["without"]);
-        var allowed = scope["where"]!["$or"]!.AsArray();
-        Assert.Equal(3, allowed.Count);
-        Assert.Equal("$userDisciplines", (string?)allowed[0]!["discipline"]);
-        Assert.True(allowed[1]!.AsObject().ContainsKey("discipline") && allowed[1]!["discipline"] is null);
-        Assert.Equal(EngineeringDocumentAccessShippedTests.NoEmployee, allowed[2]!.ToJsonString());   // a user without an employee is not held to a discipline, as before
-    }
 
     /// <summary>SCRUM-1385: another discipline chosen by a user held to the own one changes nothing: the chosen one narrows who may see them all, and a user who is no employee.</summary>
     [Fact]

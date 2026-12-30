@@ -45,7 +45,7 @@ public sealed class LetterAccessShippedTests
         Assert.Contains(own, with);
         Assert.Contains(level, with);            // with it: the levels every reader may see, and only after sending
         Assert.Contains(status, with);
-        Assert.Null(Letters("Correspondence.Approve").Rows);   // an approver reads every letter, as before
+        Assert.Null(Letters("Correspondence.Approve").Rows);   // an approver reads every letter
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public sealed class LetterAccessShippedTests
         var payload = ShippedDefinitions.Payload("data-source", source);
         var parameters = payload["parameters"]!.AsObject();
         Assert.Equal((permission, permission, "param:id"), ((string?)payload["permission"], (string?)parameters["permission"], (string?)parameters["where"]![link]));
-        Assert.True((bool)parameters["where"]!["is-active"]!);   // SCRUM-1367: a deactivated letter is not listed, as before
+        Assert.True((bool)parameters["where"]!["is-active"]!);   // SCRUM-1367: a deactivated letter is not listed
         Assert.Empty(new RecordGridProvider(null!).ValidateParameters(parameters));
     }
 
@@ -81,7 +81,7 @@ public sealed class LetterAccessShippedTests
     }
 
     [Fact]
-    public async Task A_reader_of_requisitions_sees_the_related_letters_without_the_letter_right()   // SCRUM-1367, owner 2026-12-24: as before
+    public async Task A_reader_of_requisitions_sees_the_related_letters_without_the_letter_right()   // SCRUM-1367
     {
         var asked = (string?)ShippedDefinitions.Payload("data-source", "mr-letters")["parameters"]!["permission"];
         async Task<RecordModel?> As(string held, string? permission)

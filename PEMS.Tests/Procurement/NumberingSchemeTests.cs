@@ -111,9 +111,9 @@ public class NumberingSchemeTests
     }
 
     [Fact]
-    public async Task Without_an_active_scheme_the_typed_number_is_used_as_before()
+    public async Task Without_an_active_scheme_the_typed_number_is_used()
     {
-        await using var ctx = PemsDbContextFactory.CreateInMemory(nameof(Without_an_active_scheme_the_typed_number_is_used_as_before));
+        await using var ctx = PemsDbContextFactory.CreateInMemory(nameof(Without_an_active_scheme_the_typed_number_is_used));
         ctx.NumberingSchemes.Add(new NumberingScheme { DocumentType = "Contract", Pattern = "CT-{YYYY}-{SEQ}", IsActive = false });
         await ctx.SaveChangesAsync();
         INumberingService numbering = new NumberingService(ctx);

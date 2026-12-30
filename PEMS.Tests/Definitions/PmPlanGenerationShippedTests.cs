@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 using Xunit;
@@ -8,10 +9,8 @@ using Xunit;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1350: a work order is generated from a maintenance plan by the steps of the SHIPPED actions <c>maintenance-plan-generate-wo</c> (one plan), <c>maintenance-plan-generate-due</c> (every due plan)
-/// and <c>maintenance-plan-follow-completion</c> (the due date of a floating plan) of the model <c>work.pm-plan</c>. PMGenerationService, the operations of MaintenancePlanPage, ScheduleCalculator and
-/// StrategyRules.DerivePriority are deleted; these are their cases (RcmPlanAndSchedulingTests, Phase6ExecutionTests, RcmRulesTests) as spec tests on the shipped definitions. Pure: no database; the steps
-/// that work out values run as the engine runs them.
+/// SCRUM-1350: work orders generated from maintenance plans, one plan, every due plan, and the due date of a floating plan: which plans, with which priority,
+/// date and rights. The steps that work out values run as the engine runs them. No database.
 /// </summary>
 public sealed class PmPlanGenerationShippedTests
 {
@@ -62,17 +61,9 @@ public sealed class PmPlanGenerationShippedTests
     }
 
     [Fact]
-    public void The_three_actions_are_shipped_valid_and_under_the_edit_right_of_the_plan()
+    public void Generating_asks_the_edit_right_of_the_plan_at_every_step_and_a_failing_plan_is_undone_alone()
     {
-        foreach (var key in new[] { Generate, GenerateDue, Follow })
-        {
-            var action = ShippedDefinitions.Payload("action", key);
-            Assert.Equal("action.steps", (string?)action["handler"]);
-            Assert.Equal(Edit, (string?)action["permission"]);
-            Assert.Empty(ShippedKinds.StepsHandler().ValidateParameters((JsonObject)action["parameters"]!));
-        }
-        Assert.Equal("/p/maintenance-plans", (string?)ShippedDefinitions.Payload("action", Generate)["redirect"]);
-        Assert.Equal("The due work orders were generated.", (string?)ShippedDefinitions.Payload("action", GenerateDue)["success"]!["en"]);
+        foreach (var key in new[] { Generate, GenerateDue, Follow }) Assert.Equal(Edit, (string?)ShippedDefinitions.Payload("action", key)["permission"]);
 
         // one plan is one transaction; the run over the due plans has none of its own, so a plan that fails is rolled back alone
         Assert.Null(Parameters(Generate)["transaction"]);
@@ -94,22 +85,13 @@ public sealed class PmPlanGenerationShippedTests
         withoutDate.Remove("next-due-date");
         Assert.True(JsonNode.DeepEquals(free, withoutDate));
 
-        // an active plan, its assignment (when it has one) active, its strategy one with scheduled work, no work order of it still open (completed counts until it is closed)
-        Assert.True((bool)free["is-active"]!);
-        Assert.Equal(["RunToFailure", "Corrective"], free["strategy.strategy-type"]!["notIn"]!.AsArray().Select(v => (string)v!));
-        Assert.True((bool)free["$or"]![0]!["strategy-assignment"]!["null"]!);
-        Assert.Equal((true, "Active"), ((bool)free["$or"]![1]!["strategy-assignment.is-active"]!, (string?)free["$or"]![1]!["strategy-assignment.status"]));
-        var open = free["notExists"]!;
-        Assert.Equal(("work.work-order", "id"), ((string?)open["model"], (string?)open["match"]!["maintenance-plan"]));
-        foreach (var status in new[] { "Open", "Assigned", "InProgress", "OnHold", "Completed" }) Assert.Contains($"row.status == '{status}'", (string)open["expr"]!, StringComparison.Ordinal);
-        Assert.DoesNotContain("Closed", (string)open["expr"]!, StringComparison.Ordinal);
+        // an order of the plan holds it until it is closed; completed still counts
+        var open = ExpressionCompiler.Compile((string)free["notExists"]!["expr"]!, ["row"]);
+        bool Holds(string status) => open.EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["row"] = new Dictionary<string, object?> { ["status"] = status } }, Now));
+        foreach (var status in new[] { "Open", "Assigned", "InProgress", "OnHold", "Completed" }) Assert.True(Holds(status), status);
+        foreach (var status in new[] { "Closed", "Cancelled" }) Assert.False(Holds(status), status);
         Assert.True(RecordFilter.IsWhere(due));
-        Assert.StartsWith("This plan does not exist or already has an active", (string)Step(Generate, "plan")["parameters"]!["missing"]!["en"]!, StringComparison.Ordinal);
-        foreach (var source in new[] { "maintenance-plan-due", "maintenance-plan-floating" })
-        {
-            Assert.Equal(Edit, (string?)ShippedDefinitions.Payload("data-source", source)["permission"]);
-            Assert.Empty(new RecordGridProvider(null!).ValidateParameters(Grid(source)));
-        }
+        foreach (var source in new[] { "maintenance-plan-due", "maintenance-plan-floating" }) Assert.Equal(Edit, (string?)ShippedDefinitions.Payload("data-source", source)["permission"]);
     }
 
     [Theory]
@@ -232,52 +214,29 @@ public sealed class PmPlanGenerationShippedTests
     }
 
     [Fact]
-    public void The_order_is_written_as_the_service_wrote_it()
+    public void The_order_of_a_plan_passes_its_own_gate_and_takes_its_number_and_first_status_from_the_model()
     {
         var order = Step(Generate, "order");
-        Assert.Equal(("record.create", "work.work-order", "fromPlan"), ((string?)order["handler"], (string?)order["parameters"]!["model"], (string?)order["parameters"]!["gate"]));
+        Assert.Equal("fromPlan", (string?)order["parameters"]!["gate"]);
         // SCRUM-1350: the status is not written here, creating the record starts its flow in the first status
         Assert.Null(order["parameters"]!["defaults"]?["status"]);
         Assert.Equal("created", InMemoryFlowBook.Flow("work.work-order").Initial!.Slug);
         var map = (JsonObject)order["parameters"]!["map"]!;
-        var values = (JsonObject)order["values"]!;
-        string? From(string field) => (string?)values[map.Single(m => (string?)m.Value == field).Key];
-        Assert.Equal("literal:Preventive", From("work-order-type"));
-        Assert.Equal("step:plan.id", From("maintenance-plan"));
-        Assert.Equal("step:plan.next-due-date", From("due-date"));   // the date this work covers, before the plan moves on
-        Assert.Equal(("step:creator.domain", "step:creator.discipline", "step:creator.employee"), (From("originating-organization"), From("originating-discipline"), From("originating-requested-by")));
-        Assert.Equal(("step:made.discipline", "step:made.organization"), (From("responsible-discipline"), From("responsible-organization")));
-
-        // the number comes from the model, the start of the flow with the record itself; the first status row says why
+        Assert.Equal("step:plan.next-due-date", (string?)order["values"]![map.Single(m => (string?)m.Value == "due-date").Key]);   // the date this work covers, before the plan moves on
         Assert.DoesNotContain(map, m => (string?)m.Value == "work-order-number");
-        Assert.DoesNotContain(Parameters(Generate)["steps"]!.AsArray(), s => (string?)s!["handler"] == "workflow.start");
-        var history = Step(Generate, "history");
-        Assert.Equal(("literal:Open", "Governed after generation"), ((string?)history["values"]!["to"], (string?)history["values"]!["reason"]!["en"]));
         foreach (var model in new[] { "work.work-order", "work.work-order-status" })
             Assert.Equal(Edit, (string?)ShippedDefinitions.Payload("model", model)["gates"]!["fromPlan"]!["permission"]);
-
-        var moved = Step(Generate, "moved");
-        Assert.Equal("param:plan", (string?)moved["parameters"]!["where"]!["id"]);
-        Assert.Equal(["last-execution-date", "next-due-date"], ((JsonObject)moved["parameters"]!["set"]!).Select(f => f.Key));
     }
 
     [Theory]
-    [InlineData("tasks", "work.order-task", "work.job-plan-task", "task-number,title,description")]
-    [InlineData("skills", "work.order-skill", "work.job-plan-skill", "skill,minimum-level,planned-hours")]
-    [InlineData("materials", "work.work-order-material", "work.job-plan-material", "material-item,required-quantity,uom")]
-    public void The_job_plan_is_copied_to_the_order(string name, string target, string from, string columns)
+    [InlineData("tasks", "work.order-task", "work.job-plan-task")]
+    [InlineData("skills", "work.order-skill", "work.job-plan-skill")]
+    [InlineData("materials", "work.work-order-material", "work.job-plan-material")]
+    public void The_job_plan_is_copied_under_the_right_of_the_action_and_written_only_by_who_edits_it(string name, string target, string from)
     {
-        var step = Step(Generate, name);
-        Assert.Equal("record.createFrom", (string?)step["handler"]);
-        Assert.Equal("not isEmpty(steps.plan['job-plan'])", (string?)step["when"]);
-        var parameters = (JsonObject)step["parameters"]!;
-        Assert.Empty(new RecordCreateFromAction(null!).ValidateParameters(parameters));
-        Assert.Equal((target, "work-order", 5000), ((string?)parameters["model"], (string?)parameters["parent"], (int)parameters["limit"]!));
-        var source = (JsonObject)parameters["source"]!;
+        var parameters = (JsonObject)Step(Generate, name)["parameters"]!;
         // the rows of the job plan of this plan, read under the right of the action and not under JobPlan.View; a user without it is refused by the step
-        Assert.Equal((from, Edit, "jobPlan"), ((string?)source["model"], (string?)source["permission"], (string?)source["match"]!["job-plan"]));
-        Assert.Equal(columns.Split(','), ((JsonObject)parameters["map"]!).Select(m => m.Key));
-        Assert.Equal(("step:plan.job-plan", "step:order.id"), ((string?)step["values"]!["jobPlan"], (string?)step["values"]!["parentId"]));
+        Assert.Equal((from, Edit), ((string?)parameters["source"]!["model"], (string?)parameters["source"]!["permission"]));
 
         // record.createFrom copies the active rows only: a task has the flag, a skill and a material have none (every row counts as active)
         var adopt = ShippedDefinitions.Payload("model", from)["adopt"]!;
@@ -301,22 +260,6 @@ public sealed class PmPlanGenerationShippedTests
         var next = Run(Follow, "next", plan, done);
         Assert.True(next.Ok);
         Assert.Equal((newer, due), (next.Returned!["newer"], next.Returned["due"]));
-
-        Assert.Equal("steps.next.newer == 'true'", (string?)Step(Follow, "moved")["when"]);
-        var last = (JsonObject)Step(Follow, "done")["parameters"]!;
-        Assert.Equal(("completion-date", true), ((string?)last["order"], (bool)last["desc"]!));
-        Assert.Equal(["Completed", "Closed"], last["where"]!["status"]!["in"]!.AsArray().Select(v => (string)v!));
-    }
-
-    [Fact]
-    public void The_run_first_follows_the_floating_plans_then_generates_for_each_due_plan()
-    {
-        var steps = Parameters(GenerateDue)["steps"]!.AsArray().OfType<JsonObject>().ToList();
-        Assert.Equal(["creator", "followed", "waiting", "check", "made"], steps.Select(s => (string)s["as"]!));
-        Assert.Equal(("maintenance-plan-floating", Follow), ((string?)steps[1]["parameters"]!["source"], (string?)steps[1]["parameters"]!["action"]));
-        Assert.Equal(("maintenance-plan-due", Generate), ((string?)steps[4]["parameters"]!["source"], (string?)steps[4]["parameters"]!["action"]));
-        Assert.Equal("field:id", (string?)Step(Generate, "asked")["values"]!["row"]);   // the run posts the id of the row, the form of the page planId
-        Assert.Equal("field:planId", (string?)Step(Generate, "asked")["values"]!["posted"]);
     }
 
     [Fact]

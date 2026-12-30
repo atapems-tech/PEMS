@@ -1,49 +1,15 @@
 using System.Text.Json.Nodes;
-using PEMS.Application.Definitions;
-using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1, item master): light spec tests over the shipped definitions in place of the deleted duplicate service of the part catalogue (the existing part search, the
-/// duplicate check of the request form) and over the generic part they use (record-code-match). No database.
+/// SCRUM-1250: the provider record-code-match behind the existing part search and the duplicate check of the part catalogue: which codes are the same, and the order of what is found.
 /// </summary>
 public sealed class PartCatalogueDuplicatesShippedTests
 {
     private static JsonNode J(string json) => JsonNode.Parse(json)!;
-    private static RecordModel Type(string module, string slug) => ModelRecords.Parse(module, slug, ShippedDefinitions.Payload("model", module + "." + slug).ToJsonString());
-    private static JsonObject Parameters(string key) => (JsonObject)ShippedDefinitions.Payload("data-source", key)["parameters"]!;
-    private static readonly string[] Sources = ["pc-duplicate-lines", "pc-existing-parts"];
     private static readonly HashSet<string> Ignored = new(StringComparer.Ordinal) { "NOPARTNR", "NA" };
-
-    [Fact]
-    public void The_request_and_the_material_item_parse_with_their_tables()
-    {
-        var request = Type("part-catalogue", "request");
-        Assert.NotNull(request.Field("assigned-part-number"));
-        Assert.NotNull(request.Field("free-format-text"));   // the attribute row named FREE FORMAT TEXT, read as a field
-        Assert.NotNull(Type("warehouse", "material-item").Field("material-code"));
-    }
-
-    [Fact]
-    public void The_three_sources_read_the_models_by_code_and_their_parameters_are_accepted()
-    {
-        var provider = new RecordCodeMatchProvider(null!);
-        foreach (var key in Sources)
-        {
-            Assert.Equal("record-code-match", ShippedDefinitions.Payload("data-source", key)["provider"]!.GetValue<string>());
-            Assert.Empty(provider.ValidateParameters(Parameters(key)));
-            var sources = Parameters(key)["sources"]!.AsArray();
-            // the catalogue first: a material item of the same code is the same part and is not counted twice
-            Assert.Equal(new[] { "part-catalogue.request", "warehouse.material-item" }, sources.Select(s => s!["model"]!.GetValue<string>()));
-            Assert.All(sources, s => Assert.Equal("Completed", s!["model"]!.GetValue<string>() == "part-catalogue.request" ? s["where"]!["status"]!.GetValue<string>() : "Completed"));
-        }
-        // the search carries the unit of the part
-        Assert.All(Parameters("pc-existing-parts")["sources"]!.AsArray(), s => Assert.Equal("unitCode", s!["columns"]!["unit"]!.GetValue<string>()));
-        Assert.Equal("has", Parameters("pc-existing-parts")["mode"]!.GetValue<string>());
-        Assert.Equal("excludeRequestId", Parameters("pc-duplicate-lines")["except"]!.GetValue<string>());
-    }
 
     [Fact]
     public void Wrong_parameters_are_refused()

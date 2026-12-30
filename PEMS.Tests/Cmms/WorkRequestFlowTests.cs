@@ -1,7 +1,5 @@
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
-using PEMS.Application.DTOs;
-using PEMS.Domain.Common;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Identity;
 using PEMS.Tests.TestSupport;
@@ -10,8 +8,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Cmms;
 
 /// <summary>
-/// SCRUM-1350: the lifecycle of a work request is the shipped flow work.work-request and its conversion the shipped steps work-request-convert. These tests run them (they replace the tests of the deleted
-/// WorkRequestService): the legal moves, who may take them, the reasons, the separation of duties with its logged override, the history and what reaches the work order.
+/// SCRUM-1350: runs the shipped flow of a work request and its conversion to a work order: the legal moves, who may take them, the reasons, the separation
+/// of duties with its logged override, the history and what reaches the work order.
 /// </summary>
 public class WorkRequestFlowTests : WorkOrderGovernanceTestBase
 {
@@ -145,7 +143,7 @@ public class WorkRequestFlowTests : WorkOrderGovernanceTestBase
     }
 
     [Fact]
-    public async Task The_steps_ask_the_permission_of_the_old_service()
+    public async Task Each_step_asks_its_own_permission()
     {
         var id = await RequestAsync();
         await RefusedAsync(id, "submit", _reader);
@@ -271,7 +269,7 @@ public class WorkRequestFlowTests : WorkOrderGovernanceTestBase
     public async Task The_step_form_does_not_convert()
         => Assert.Contains("Convert to Work Order", await RefusedAsync(await RequestAsync("Planned"), "convert", _approver));
 
-    /// <summary>The stored words are the old ones, so the lists, the counters and the old rows go on.</summary>
+    /// <summary>Stored data: the words of the status column stay, so lists, counters and older rows go on.</summary>
     [Fact]
     public void Every_status_of_the_flow_has_its_stored_word_and_the_old_rows_are_mapped()
     {

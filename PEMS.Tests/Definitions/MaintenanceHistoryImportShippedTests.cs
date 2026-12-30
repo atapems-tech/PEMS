@@ -8,10 +8,8 @@ using C = PEMS.Web.Definitions.StagedImportClassifier;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1): the maintenance history workbook import is the import <c>history-import</c> of the SHIPPED model <c>work.maintenance-history</c> on the generic staged import; its
-/// own service, operations and review page are deleted. Spec tests on the shipped profile for what the old service did: the header row found by its words, the header aliases, the equipment
-/// resolved by its tag (none: unresolved, several: conflict), a work order that is not found leaves a warning and no link, the key equipment + day + action + technician against the file and
-/// against the stored rows, and the old status words. Pure: a workbook built in the test, no database.
+/// SCRUM-1250: the import of a maintenance history workbook with the shipped profile: how the header, the equipment and the work order are found,
+/// and which rows are new, wrong or a duplicate. A workbook built in the test, no database.
 /// </summary>
 public sealed class MaintenanceHistoryImportShippedTests
 {
@@ -20,21 +18,7 @@ public sealed class MaintenanceHistoryImportShippedTests
     private static RecordModel Type() => ModelRecords.Parse("work", "maintenance-history", ShippedDefinitions.Payload("model", "work.maintenance-history"));
 
     [Fact]
-    public void The_shipped_profile_is_valid_and_its_actions_sources_and_pages_exist()
-    {
-        Assert.Empty(new StagedImportStageAction(null!, null!).ValidateParameters(Profile()));
-        Assert.Equal("work.maintenance-history", (string?)Profile()["model"]);
-        foreach (var verb in new[] { "commit", "discard", "reject", "errors", "template", "row-include", "row-exclude" })
-            Assert.True(ShippedDefinitions.Exists("action", "history-import-" + verb), verb);
-        Assert.True(ShippedDefinitions.Exists("data-source", "history-import-batches-grid"));
-        Assert.True(ShippedDefinitions.Exists("page", "history-import"));   // the page of the screen core.history-import
-        Assert.False(ShippedDefinitions.Exists("page", "history-import-review"));   // the generic review page took it over
-        foreach (var form in new[] { "upload", "commit", "discard", "reject" })
-            Assert.True(ShippedDefinitions.Exists("form", "history-import-" + form), form);
-    }
-
-    [Fact]
-    public void The_rights_of_the_old_import_are_the_rights_of_the_profile()
+    public void Each_stage_of_the_import_asks_its_own_right()
     {
         var permissions = (JsonObject)Profile()["permissions"]!;
         Assert.Equal("MaintenanceHistoryImport.Create", (string?)permissions["stage"]);
@@ -60,7 +44,7 @@ public sealed class MaintenanceHistoryImportShippedTests
     }
 
     [Fact]
-    public void The_header_row_is_found_by_its_words_and_the_old_header_aliases_are_read()
+    public void The_header_row_is_found_by_its_words_and_the_other_names_of_a_column_are_read()
     {
         var result = StagedImportReader.Read(Book(), ".xlsx", StagedImportReader.Options.From(Profile(), ["execution-date"]));
 
@@ -102,7 +86,7 @@ public sealed class MaintenanceHistoryImportShippedTests
         Assert.Equal("New", row.Status);
         Assert.True(row.Include);
         Assert.Equal(C.Levels.Valid, row.Level);
-        Assert.Equal(7, row.Values["equipment"]);     // the tag is matched without case and outer spaces, as the old import did
+        Assert.Equal(7, row.Values["equipment"]);     // the tag is matched without case and outer spaces
         Assert.Equal(70, row.Values["work-order"]);
         Assert.Equal(3.5m, Convert.ToDecimal(row.Values["duration-hours"], System.Globalization.CultureInfo.InvariantCulture));
     }

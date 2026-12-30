@@ -7,44 +7,14 @@ using C = PEMS.Web.Definitions.StagedImportClassifier;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1, assets): the functional location workbook import is the <c>import</c> section of the model <c>assets.functional-location</c> on the generic staged import.
-/// Spec tests on the SHIPPED profile in place of the deleted import service and its tests: the header by its words, a code cell with several codes split under a parent row made from
-/// the area name, the statuses New / Existing / Conflict / Invalid against the table and the file, and the old permissions. No database.
+/// SCRUM-1250: the functional location workbook import of the model <c>assets.functional-location</c>, run over the shipped profile without a database: the header, a cell with several
+/// codes split under a parent row of the area name, and the statuses New / Existing / Conflict / Invalid against the table and the file.
 /// </summary>
 public sealed class AssetsLocationImportShippedTests
 {
     private static JsonObject Profile() => (JsonObject)ShippedDefinitions.Payload("action", "fl-import-stage")["parameters"]!;
 
     private static readonly RecordModel Location = ModelRecords.Parse("assets", "functional-location", ShippedDefinitions.Payload("model", "assets.functional-location").ToJsonString());
-
-    [Fact]
-    public void The_shipped_profile_is_valid_and_its_actions_forms_and_batch_lists_exist()
-    {
-        Assert.Empty(new StagedImportStageAction(null!, null!).ValidateParameters(Profile()));
-        foreach (var import in new[] { "fl-import", "equipment-import" })
-        {
-            foreach (var verb in new[] { "stage", "commit", "discard", "reject", "errors", "template", "row-include", "row-exclude" })
-                Assert.True(ShippedDefinitions.Exists("action", import + "-" + verb), import + "-" + verb);
-            foreach (var form in new[] { "upload", "commit", "discard", "reject" })
-                Assert.True(ShippedDefinitions.Exists("form", import + "-" + form), import + "-" + form);
-            var batches = ShippedDefinitions.Payload("data-source", import + "-batches");
-            Assert.Equal("record", (string?)batches["provider"]);
-            Assert.Empty(new RecordGridProvider(null!).ValidateParameters((JsonObject)batches["parameters"]!));
-        }
-        Assert.Equal("fl-import-stage", (string?)ShippedDefinitions.Payload("form", "fl-import-upload")["actionKey"]);
-        Assert.False(ShippedDefinitions.Exists("page", "fl-import-review"));   // the review is the generic staged import review
-    }
-
-    [Fact]
-    public void The_permissions_are_the_ones_the_operations_had()
-    {
-        var permissions = Profile()["permissions"]!;
-
-        Assert.Equal("FunctionalLocationImport.Create", (string?)permissions["stage"]);
-        Assert.Equal("FunctionalLocationImport.Approve", (string?)permissions["commit"]);
-        Assert.Equal("FunctionalLocationImport.Delete", (string?)permissions["discard"]);
-        Assert.Equal("FunctionalLocationImport.View", (string?)permissions["read"]);
-    }
 
     [Fact]
     public void The_first_sheet_is_read_by_the_header_row_its_two_words_find()
@@ -114,15 +84,5 @@ public sealed class AssetsLocationImportShippedTests
         Assert.Equal(C.Levels.Warning, rows[3].Level);
         Assert.Equal(C.Levels.Error, rows[4].Level);     // a contradiction of the source
         Assert.Equal(1, rows[0].TargetRecordId);
-    }
-
-    [Fact]
-    public void The_commit_writes_parents_first_and_links_a_child_by_the_parent_field()
-    {
-        var options = StagedImportCommit.Options.From(Profile());
-
-        Assert.Equal("parent", options.ParentKey);
-        Assert.NotNull(Location.Field(options.ParentKey!));
-        Assert.Equal("code", (string?)Profile()["split"]!["field"]);   // a child whose parent row is not written finds the existing parent by this field
     }
 }

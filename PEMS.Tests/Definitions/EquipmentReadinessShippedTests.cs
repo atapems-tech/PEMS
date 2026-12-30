@@ -4,8 +4,8 @@ using static PEMS.Tests.TestSupport.ShippedRows;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1090: how ready the equipment is to run maintenance, and what each class is covered by, are SHIPPED sources over the equipment, its criticality, strategies and plans; the readiness and class
-/// coverage services are deleted. Spec tests on the shipped definitions for what the services worked out. Pure: no database, synthetic rows only.
+/// SCRUM-1090: how ready the equipment is to run maintenance, and what each class is covered by, worked out over the equipment, its criticality, strategies and plans.
+/// No database, rows made here.
 /// </summary>
 public sealed class EquipmentReadinessShippedTests
 {

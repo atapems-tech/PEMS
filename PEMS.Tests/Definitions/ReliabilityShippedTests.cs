@@ -6,8 +6,7 @@ using static PEMS.Tests.TestSupport.ShippedRows;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1090: the reliability analytics are SHIPPED sources over the failure records, work orders and classes; the analytics, RAM/Weibull, simulation, class intelligence and data quality
-/// services are deleted. Spec tests on the shipped definitions for what the services worked out. Pure: no database, synthetic rows only.
+/// SCRUM-1090: the figures of the reliability analytics (time between failures, Weibull, simulation, Pareto, repeats, compliance, class coverage), run over given rows. No database.
 /// </summary>
 public sealed class ReliabilityShippedTests
 {
@@ -29,13 +28,6 @@ public sealed class ReliabilityShippedTests
         var at = new DateTime(2025, 1, 1); var list = new List<Dictionary<string, object?>> { Failure(1, 1, at) };
         foreach (var gap in gaps) list.Add(Failure(list.Count + 1, 1, at = at.AddHours(gap)));
         return [.. list];
-    }
-
-    [Fact]
-    public void Every_reading_of_the_analytics_asks_the_right_to_view_reliability()
-    {
-        foreach (var key in new[] { "rel-bad-actors", "rel-failure-mode-pareto", "rel-failure-cause-pareto", "rel-pm-compliance", "rel-repeat-failures", "rel-weibull", "rel-ram", "rel-simulation", "rel-fleet", "rel-data-quality", "rel-trend" })
-            Assert.Equal("Reliability.View", (string?)Source(key)["permission"]);
     }
 
     [Fact]

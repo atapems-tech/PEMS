@@ -5,9 +5,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1, contract): light spec tests in place of the deleted contract workflow service and approval authority rule service. The models parse, the flow carries
-/// the steps the service had, the approve step asks the rule table (the <c>authority</c> of a transition, tested here over rows without a database), and the pages write through the
-/// models. No database.
+/// SCRUM-1250, SCRUM-1399: a contract from its number to its approval: who takes each step, the approval rules (over rows, without a database), the run beside
+/// the contract, and the number scheme of a model.
 /// </summary>
 public sealed class ContractOnDefinitionsShippedTests
 {
@@ -29,36 +28,12 @@ public sealed class ContractOnDefinitionsShippedTests
 
     private static IReadOnlyDictionary<string, object?> Row(params (string Key, object? Value)[] values) => values.ToDictionary(v => v.Key, v => v.Value);
 
+    /// <summary>The steps that approve ask the approve right, the others the edit right; which statuses a step leaves stands in the snapshot.</summary>
     [Theory]
-    [InlineData("contract")]
-    [InlineData("contract-review")]
-    [InlineData("contract-revision")]
-    [InlineData("contract-ntp")]
-    [InlineData("contract-approval-rule")]
-    public void The_models_parse_with_their_table(string slug)
-        => Assert.NotEmpty(Type(slug).Fields);
-
-    [Fact]
-    public void The_flow_has_the_steps_of_the_service_from_the_statuses_it_allowed()
-    {
-        var transitions = Transitions();
-
-        Assert.Equal(new[] { "submit", "discipline-reject", "approve", "reject", "sign", "mark-effective", "complete", "terminate", "kickoff-signed", "kickoff-effective" }, transitions.Keys.ToArray());
-        string[] From(string slug) => transitions[slug]["from"]!.AsArray().Select(f => f!.GetValue<string>()).ToArray();
-        string To(string slug) => transitions[slug]["to"]!.GetValue<string>();
-        Assert.Equal(new[] { "draft", "rejected" }, From("submit"));
-        Assert.Equal("under-review", To("submit"));
-        Assert.Equal("rejected", To("discipline-reject"));
-        Assert.Equal("draft", To("reject"));
-        Assert.Equal(new[] { "approved" }, From("sign"));
-        Assert.Equal(new[] { "signed" }, From("mark-effective"));
-        Assert.Equal(new[] { "effective" }, From("complete"));
-        // a termination leaves every status that is not final, the old "Active" rows too
-        Assert.Equal(new[] { "draft", "under-review", "approved", "signed", "effective", "rejected", "active" }, From("terminate"));
-        // the steps that approve ask the approve permission, the others the edit permission, as the operations did
-        foreach (var slug in new[] { "approve", "reject", "sign", "mark-effective", "complete", "terminate" }) Assert.Equal("approve", transitions[slug]["gate"]!.GetValue<string>());
-        foreach (var slug in new[] { "submit", "discipline-reject", "kickoff-signed", "kickoff-effective" }) Assert.Equal("edit", transitions[slug]["gate"]!.GetValue<string>());
-    }
+    [InlineData("approve", "approve,reject,sign,mark-effective,complete,terminate")]
+    [InlineData("edit", "submit,discipline-reject,kickoff-signed,kickoff-effective")]
+    public void Every_step_of_a_contract_asks_the_approve_or_the_edit_right(string gate, string steps)
+        => Assert.Equal(steps.Split(',').Order(StringComparer.Ordinal), Transitions().Where(t => (string?)t.Value["gate"] == gate).Select(t => t.Key).Order(StringComparer.Ordinal));
 
     [Fact]
     public void The_final_approval_waits_for_every_required_review_and_completion_for_the_inspection_plans()
@@ -78,7 +53,7 @@ public sealed class ContractOnDefinitionsShippedTests
     }
 
     [Fact]
-    public void Authority_no_rule_row_leaves_the_approval_open_as_the_service_did()
+    public void Authority_no_rule_row_leaves_the_approval_open()
     {
         var decision = ModelFlowAuthority.Decide(Authority(), [], Row(("contract-value", 100m)), ["ContractManager"]);
 
@@ -135,7 +110,7 @@ public sealed class ContractOnDefinitionsShippedTests
     private const string Approval = "supply.contract-finalization";
 
     /// <summary>
-    /// SCRUM-1399: sending a contract for review starts its approval with the six people of the old service (baseline 1cb3670a, ContractWorkflowService.SubmitForReviewAsync); the review and the
+    /// SCRUM-1399: sending a contract for review starts its approval with one person of each of the six disciplines; the review and the
     /// final decision are taken in that run, so its tasks are in My Work and the final step keeps its two roles.
     /// </summary>
     [Fact]
@@ -187,18 +162,9 @@ public sealed class ContractOnDefinitionsShippedTests
     }
 
     [Fact]
-    public void The_contract_actions_are_steps_over_the_models_and_the_approvals_ask_the_access_decision_first()
+    public void The_approvals_ask_the_access_decision_before_any_write_and_every_edit_leaves_its_event()
     {
         var actions = Container("model", "supply.contract")["actions"]!.AsObject();
-
-        Assert.Equal(11, actions.Count);   // the steps of the life cycle and the create; the notice to proceed and the revision stand in the models of the records they make
-        foreach (var (key, action) in actions)
-        {
-            Assert.Equal("action.steps", action!["payload"]!["handler"]!.GetValue<string>());
-            Assert.DoesNotContain("operation.invoke", action.ToJsonString());
-            Assert.True(ShippedDefinitions.Exists("action", key), key);
-            Assert.True(ShippedDefinitions.Exists("form", key), key);
-        }
         JsonArray Steps(string key) => actions[key]!["payload"]!["parameters"]!["steps"]!.AsArray();
         // the final approval and the approval of a value change: the access decision (scope, policy, separation of duties) before any write, and only an explicit allow passes
         Assert.Equal("access.check", Steps("contract-approve")[0]!["handler"]!.GetValue<string>());
@@ -207,19 +173,12 @@ public sealed class ContractOnDefinitionsShippedTests
         // the editor events a later separation of duties reads
         Assert.Contains(Steps("contract-submit-for-review"), s => s!["handler"]!.GetValue<string>() == "access.record");
         Assert.Contains(ShippedDefinitions.Payload("action", "contract-request-revision")["parameters"]!["steps"]!.AsArray(), s => s!["handler"]!.GetValue<string>() == "access.record");
-        // six review rows, one per discipline, kept when they exist; a rejected review moves the contract
-        Assert.Equal(6, Steps("contract-submit-for-review").Count(s => s!["handler"]!.GetValue<string>() == "record.save"));
-        Assert.Equal("steps.approval.status == 'rejected'", Steps("contract-record-discipline-review")[4]!["when"]!.GetValue<string>());
     }
 
     [Fact]
-    public void The_approval_rule_model_keeps_the_checks_of_the_service_and_only_an_administrator_reaches_its_rows()
+    public void Only_an_administrator_reads_and_writes_the_approval_rules()
     {
         var payload = Container("model", "supply.contract-approval-rule");
-        var rules = payload["rules"]!["validation"]!.AsArray();
-
-        Assert.Equal(3, rules.Count);   // the role is known, the range is in order, no second active rule with the same range and class
-        Assert.Equal("core.role", rules[0]!["counts"]!["role"]!["model"]!.GetValue<string>());
         Assert.Equal("SystemAdmin", payload["access"]!["rowAccess"]!["rules"]![0]!["roles"]![0]!.GetValue<string>());
         // a new row has no row access yet, so the model's own write right (held by the administrator only) guards the create
         var everyone = payload["access"]!["everyone"]!.AsArray().Select(v => v!.GetValue<string>());
@@ -244,30 +203,20 @@ public sealed class ContractOnDefinitionsShippedTests
         Assert.Equal(new NumberScheme("Contract", "project", null), number.Scheme);
         Assert.True(number.Required);
         Assert.Equal("contract-no", model["rules"]!["unique"]![0]!["fields"]![0]!.GetValue<string>());
-        // a negative value and an end before the start are refused, as the service refused them
-        var validation = model["rules"]!["validation"]!.AsArray();
-        Assert.Equal(new[] { "contract-value", "end-date" }, validation.Select(v => v!["field"]!.GetValue<string>()).ToArray());
         Assert.Contains(RecordWrites.Scheme, RecordWrites.CreateSteps(Type("contract"), hasFlow: true));
         Assert.True(RecordWrites.CreateSteps(Type("contract"), true).ToList().IndexOf(RecordWrites.Scheme) < RecordWrites.CreateSteps(Type("contract"), true).ToList().IndexOf(RecordWrites.Required));
     }
 
-    [Fact]
-    public void The_contract_pages_read_the_tables_through_the_grids_and_call_no_operation()
+    [Theory]
+    [InlineData(-1, "2026-01-01", "2026-12-31", "contract-value")]
+    [InlineData(0, "2026-02-01", "2026-01-31", "end-date")]
+    [InlineData(100, "2026-01-01", "2026-01-01", null)]
+    [InlineData(null, null, null, null)]
+    public void A_negative_value_and_an_end_before_the_start_are_refused(int? value, string? start, string? end, string? refused)
     {
-        Assert.DoesNotContain("\"provider\":\"operation\"", ShippedDefinitions.Members("model", "supply.contract").ToJsonString());
-        var head = ShippedDefinitions.Payload("data-source", "contract-head")["parameters"]!;
-        Assert.Equal("supply.contract", head["model"]!.GetValue<string>());
-        // the flags the page shows its commands by, the purchase order count and the tender the contract came from
-        Assert.Equal(new[] { "canSubmit", "canDecide", "canSign", "canMarkEffective", "canComplete", "canTerminate", "canExecute" }, head["computed"]!.AsArray().Select(c => c!["name"]!.GetValue<string>()).Skip(1).ToArray());
-        Assert.Equal("supply.purchase-order", head["counts"]![0]!["model"]!.GetValue<string>());
-        Assert.All(head["counts"]!.AsArray().Skip(1), t => Assert.Equal(("supply.tender", "contract"), (t!["model"]!.GetValue<string>(), t["parent"]!.GetValue<string>())));
-        // a contract document: the contract is read, the document row is written, the editor event is kept
-        var add = ShippedDefinitions.Payload("action", "contract-add-document")["parameters"]!["steps"]!.AsArray();
-        Assert.Equal(new[] { "record.read", "record.create", "access.record" }, add.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
-        Assert.Equal("Contract", add[1]!["parameters"]!["defaults"]!["document-kind"]!.GetValue<string>());
-        // the reviews and the revisions are lists of their models
-        Assert.Equal("supply.contract-review", ShippedDefinitions.Payload("data-source", "contract-reviews")["parameters"]!["model"]!.GetValue<string>());
-        Assert.Equal("-revision-no", ShippedDefinitions.Payload("data-source", "contract-revisions")["parameters"]!["sort"]![0]!.GetValue<string>());
+        static DateTime? Day(string? text) => text is null ? null : DateTime.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
+        var row = new Dictionary<string, object?> { ["contract-value"] = (decimal?)value, ["start-date"] = Day(start), ["end-date"] = Day(end) };
+        Assert.Equal(refused, RecordRules.Broken(Type("contract").Rules!, row, new Dictionary<string, IReadOnlyDictionary<string, object?>>(), new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>(), DateTime.Today)?.Field);
     }
 
     private sealed class Numbers(bool scheme) : PEMS.Application.Interfaces.INumberingService

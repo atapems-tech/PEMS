@@ -6,8 +6,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1120, 1122, 1123, 1124: spec tests over the shipped permit definitions in place of the deleted permit services: the models parse with their tables, the execution gate and the authority check answer
-/// as the services did, every action keeps its permission and its confirmation, and the module seeds the rules the seeders wrote. No database.
+/// SCRUM-1120, 1122, 1123, 1124: the permits: what the execution gate and the authority check answer, the right, the confirmation and the authority check of
+/// every action, and the rules the module brings. No database.
 /// </summary>
 public sealed class PermitModelsShippedTests
 {
@@ -31,12 +31,8 @@ public sealed class PermitModelsShippedTests
     [InlineData("isolation-history")]
     [InlineData("gas-test-history")]
     [InlineData("simops-history")]
-    public void The_models_parse_with_their_table(string slug)
-    {
-        var type = ModelRecords.Parse("permits", slug, ShippedDefinitions.Payload("model", "permits." + slug).ToJsonString());
-        Assert.NotEmpty(type.Fields);
-        Assert.NotNull(type.Adopt);
-    }
+    public void Every_model_of_a_permit_stands_on_the_table_that_holds_its_stored_rows(string slug)
+        => Assert.NotNull(ModelRecords.Parse("permits", slug, ShippedDefinitions.Payload("model", "permits." + slug).ToJsonString()).Adopt);
 
     // ---- who counts the permit rows outside the module
 
@@ -194,7 +190,7 @@ public sealed class PermitModelsShippedTests
         Assert.True(steps.Keys.ToList().IndexOf("eligible") < steps.Keys.ToList().IndexOf("move"));
     }
 
-    // ---- the rules the seeders wrote
+    // ---- the rules the module brings
 
     [Theory]
     [InlineData("permits-execution-requirement", 9)]

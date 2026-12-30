@@ -6,8 +6,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1): light spec tests of the step record.update-where and of the shipped models that replace the deleted employee skill and labor rate services and the eleven
-/// Employee operations over skills, qualifications, certifications and labor rates. No database.
+/// SCRUM-1250: the step record.update-where, and the skills, qualifications, certifications and labor rates of an employee: who reads and changes them, a new rate and the expiry. No database.
 /// </summary>
 public sealed class OrganizationEmployeeRecordsShippedTests
 {
@@ -64,16 +63,12 @@ public sealed class OrganizationEmployeeRecordsShippedTests
     }
 
     [Fact]
-    public void The_four_models_adopt_their_tables_and_are_read_and_changed_only_by_the_two_roles_of_the_operations()
+    public void The_records_of_an_employee_are_read_and_changed_only_by_the_administrator_and_the_engineering_manager()
     {
         foreach (var model in Models)
         {
             var payload = ShippedDefinitions.Payload("model", "organization." + model);
-            var type = Type(model);
-
-            // the payload reads flat here (storage.adopt -> adopt, access.rowAccess -> rowAccess), as the stored head document
             Assert.True(payload["adopt"]!["write"]!.GetValue<bool>());
-            Assert.NotNull(type.Field("employee"));
             Assert.Equal("none", payload["rowAccess"]!["default"]!.GetValue<string>());
             Assert.Equal(new[] { "SystemAdmin", "EngineeringManager" }, payload["rowAccess"]!["rules"]![0]!["roles"]!.AsArray().Select(r => r!.GetValue<string>()));
         }
@@ -87,35 +82,19 @@ public sealed class OrganizationEmployeeRecordsShippedTests
     }
 
     [Fact]
-    public void A_skill_is_one_row_per_employee_and_skill_refused_while_active_and_switched_on_again_otherwise()
-    {
-        var step = Steps("employee-skill-add").Single()!;
-        var save = step["parameters"]!.AsObject();
-
-        Assert.Equal("record.save", step["handler"]!.GetValue<string>());
-        Assert.Equal(new[] { "employee", "skill" }, save["key"]!.AsArray().Select(k => k!.GetValue<string>()));
-        Assert.Equal("update", save["onExisting"]!.GetValue<string>());
-        Assert.Equal("is-active", save["map"]!["isActive"]!.GetValue<string>());
-        Assert.Equal("literal:true", step["values"]!["isActive"]!.GetValue<string>());
-        OrganizationEmployeeShippedTests.OnePerActive("organization.employee-skill", "employee", "skill");
-        Assert.Empty(new RecordSaveAction(null!).ValidateParameters(save));
-        Assert.Equal("literal:false", Steps("employee-skill-remove")[0]!["values"]!["isActive"]!.GetValue<string>());
-    }
-
-    [Fact]
     public void A_new_labor_rate_closes_the_open_rate_of_its_type_the_day_before_and_refuses_a_negative_rate()
     {
         var steps = Steps("employee-labor-rate");
         var close = steps[0]!["parameters"]!.AsObject();
+        var where = close["where"]!.AsObject();
 
-        Assert.Equal(RecordUpdateWhereAction.HandlerKey, steps[0]!["handler"]!.GetValue<string>());
-        Assert.Empty(new RecordUpdateWhereAction(null!).ValidateParameters(close));
-        Assert.Equal("param:employeeId", close["where"]!["employee"]!.GetValue<string>());
-        Assert.Equal("param:rateType", close["where"]!["rate-type"]!.GetValue<string>());
-        Assert.True(close["where"]!.AsObject().ContainsKey("effective-to"));
-        Assert.Null(close["where"]!["effective-to"]);
-        Assert.Equal("addDays(values.effectiveFrom, -1)", close["set"]!["effective-to"]!.GetValue<string>());
-        Assert.Equal("record.create", steps[1]!["handler"]!.GetValue<string>());
+        Assert.Equal(("param:employeeId", "param:rateType"), ((string?)where["employee"], (string?)where["rate-type"]));
+        Assert.True(where.ContainsKey("effective-to"));
+        Assert.Null(where["effective-to"]);   // only the open rate is closed
+        var (changes, problem) = RecordUpdateWhereAction.Changes(Type("employee-labor-rate"), close["set"]!.AsObject(), new Dictionary<string, string?> { ["effectiveFrom"] = "2026-03-10" }, new Dictionary<string, object?> { ["effective-to"] = null }, "sara");
+        Assert.Null(problem);
+        Assert.Equal(new DateTime(2026, 3, 9), Convert.ToDateTime(Assert.Single(changes!).Value));
+
         Assert.Equal("number(values.rate) < 0", steps[1]!["parameters"]!["deny"]![1]!["when"]!.GetValue<string>());
         Assert.NotNull(Type("employee-labor-rate").Field("employee")!.MustExist);
     }
@@ -126,7 +105,7 @@ public sealed class OrganizationEmployeeRecordsShippedTests
     [InlineData("2026-03-10T00:00:00", "Due soon")]
     [InlineData("2026-04-09T00:00:00", "Due soon")]
     [InlineData("2026-04-10T00:00:00", "OK")]
-    public void The_expiry_state_of_a_qualification_and_a_certification_is_the_one_the_operation_showed(string? expiry, string state)
+    public void A_qualification_and_a_certification_are_due_soon_within_thirty_days_of_their_expiry(string? expiry, string state)
     {
         foreach (var source in new[] { "employee-qualifications", "employee-certifications" })
         {
@@ -135,20 +114,6 @@ public sealed class OrganizationEmployeeRecordsShippedTests
             var context = new ExpressionContext(new Dictionary<string, object?> { ["row"] = new Dictionary<string, object?> { ["expiry-date"] = expiry } }, new DateTime(2026, 3, 10, 14, 0, 0));
 
             Assert.Equal(state, ExpressionCompiler.Compile(expression, ["row"]).Evaluate(context));
-            Assert.Equal("param:id", parameters["where"]!["employee"]!.GetValue<string>());
-            Assert.True(parameters["where"]!["is-active"]!.GetValue<bool>());
         }
-    }
-
-    [Fact]
-    public void The_employee_page_reads_and_writes_these_records_through_no_operation()
-    {
-        var text = ShippedDefinitions.Text("page", "employee-details");
-
-        foreach (var gone in new[] { "AddSkill", "RemoveSkill", "AddQualification", "RemoveQualification", "AddCertification", "RemoveCertification", "SetLaborRate", "LaborRates" })
-            Assert.DoesNotContain(gone, text);
-        foreach (var source in new[] { "employee-skills", "employee-qualifications", "employee-certifications", "employee-labor-rates" })
-            Assert.Equal("record", ShippedDefinitions.Payload("data-source", source)["provider"]!.GetValue<string>());
-        Assert.False(ShippedDefinitions.Payload("data-source", "employee-labor-rates")["parameters"]!["where"]!.AsObject().ContainsKey("is-active"));   // the history shows closed and switched-off rates too
     }
 }

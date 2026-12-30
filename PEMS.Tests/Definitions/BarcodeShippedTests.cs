@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
-using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
 using PEMS.Application.Numbering;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
@@ -10,8 +10,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1374: the barcode of a record is the model barcode.identity: its reads are data sources, its commands steps, its pictures and labels the engine's. The rules are those of the old service: one active
-/// code per record, a code nobody can guess, a code that is disabled, revoked or replaced and never used again, and each address with its old permission.
+/// SCRUM-1374: the barcode of a record: one active code per record, a code nobody can guess, a code that is disabled, revoked or replaced and never used again,
+/// the right of each address, and the engine parts behind the pictures and labels.
 /// </summary>
 public sealed class BarcodeShippedTests
 {
@@ -183,7 +183,7 @@ public sealed class BarcodeShippedTests
     [InlineData("action", "barcode-disable", "Barcode.Delete")]
     [InlineData("action", "barcode-revoke", "Barcode.Delete")]
     [InlineData("action", "barcode-replace", "Barcode.Delete")]
-    public void Every_address_keeps_its_permission(string kind, string key, string permission) => Assert.Equal(permission, (string?)ShippedDefinitions.Payload(kind, key)["permission"]);
+    public void Every_address_asks_its_right(string kind, string key, string permission) => Assert.Equal(permission, (string?)ShippedDefinitions.Payload(kind, key)["permission"]);
 
     [Fact]
     public void The_model_opens_no_address_of_its_own_and_shows_rows_only_to_a_holder_of_a_barcode_right()
@@ -194,15 +194,15 @@ public sealed class BarcodeShippedTests
         Assert.All(access["rowAccess"]!["rules"]!.AsArray(), rule => Assert.StartsWith("Barcode.", (string?)rule!["permission"]));
     }
 
-    [Fact]
-    public void A_bulk_makes_codes_only_for_equipment_without_one_and_leads_to_their_labels()
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    public void A_bulk_makes_codes_only_for_equipment_without_one(int? marked, bool made)
     {
-        var action = ShippedDefinitions.Payload("action", "barcode-bulk-generate");
-        var steps = action["parameters"]!["steps"]!.AsArray();
-        var make = steps.Single(s => (string?)s!["handler"] == "record.create-rows")!["parameters"]!;
-        Assert.Equal("number(coalesce(row.marked, 0)) == 0", (string?)make["where"]);
-        Assert.NotNull(make["empty"]);
-        Assert.Equal("/x/barcode-label-sheet?ids={made.ids}", (string?)action["redirect"]);
+        var make = ShippedDefinitions.Payload("action", "barcode-bulk-generate")["parameters"]!["steps"]!.AsArray().Single(s => (string?)s!["handler"] == "record.create-rows")!["parameters"]!;
+        var context = new ExpressionContext(new Dictionary<string, object?> { ["row"] = new Dictionary<string, object?> { ["marked"] = marked } }, Now);
+        Assert.Equal(made, ExpressionCompiler.Compile((string)make["where"]!, ["row"]).EvaluateCondition(context));
     }
 
     // ---- the engine parts

@@ -6,6 +6,7 @@ import re
 import model_sections as ms
 
 URL = re.compile(r"(?:^|[^A-Za-z0-9_])/(p|f|d|a|x)/([A-Za-z0-9][A-Za-z0-9._-]*)")
+BADGE = re.compile(r"source:([A-Za-z0-9][A-Za-z0-9._-]*)(?::\w+)?")   # the number beside a menu entry
 URL_SECTION = {"p": "pages", "f": "forms", "d": "sources", "a": "actions", "x": "sources"}
 BUILT = re.compile(r"/(p|f|d|a|x)/\{\{params\.(\w+)[^}]*\}\}([A-Za-z0-9._-]*)")   # an address the page puts together from a parameter
 GIVEN = re.compile(r"[?&;](\w+)=([A-Za-z0-9][A-Za-z0-9._-]*)")   # a parameter an address hands over
@@ -32,6 +33,8 @@ def named(node, prop=None) -> set[tuple[str, str]]:
         return set()
     if node.startswith(DEF):
         return {(ms.TABLES, node.removeprefix(DEF))}
+    if badge := BADGE.fullmatch(node):
+        return {("sources", badge[1])}
     return {(URL_SECTION[a], b.rstrip(".")) for a, b in URL.findall(node)} | ({("", node)} if prop not in NO_KEY else set())
 
 

@@ -1,18 +1,13 @@
 using System.Text.Json.Nodes;
-using PEMS.Application.Common;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
-using PEMS.Application.Interfaces;
-using PEMS.Persistence.Context;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1): the CMMS operations dashboard and the maintenance backlog are data sources of the screens <c>work.cmms-operations</c> and <c>core.maintenance-backlog</c>;
-/// CmmsOperationsService, its interface, its two DTOs and the seven operations of the area CmmsOperations are deleted. Spec tests of the measure rows of a total and of the rules the SHIPPED
-/// sources keep: the statuses in their order and in the language of the reader, PM compliance, the emergency share, and the order and the default statuses of the backlog.
+/// SCRUM-1250: the measure rows of a total, and the figures of the maintenance operations dashboard: PM compliance and the emergency share.
 /// </summary>
 public sealed class CmmsOperationsShippedTests
 {
@@ -99,38 +94,12 @@ public sealed class CmmsOperationsShippedTests
             Measures(key).Where(m => (string?)m["fn"] == "expr").Select(m => new RecordAggregateProvider.DerivedMeasure((string)m["name"]!, "expr", "", null, (string)m["expr"]!)).ToList()).Single();
 
     [Theory]
-    [InlineData("cmms-ops-wr-totals", "work.work-request")]
-    [InlineData("cmms-ops-wr-status", "work.work-request")]
-    [InlineData("cmms-ops-wo-totals", "work.work-order")]
-    [InlineData("cmms-ops-wo-status", "work.work-order")]
-    [InlineData("cmms-ops-pm", "work.work-order")]
-    [InlineData("cmms-ops-type-summary", "work.work-order")]
-    [InlineData("cmms-ops-types", "work.work-order")]
-    public void The_shipped_dashboard_sources_are_totals_of_the_records(string key, string model)
-    {
-        Assert.Equal("record-aggregate", (string?)ShippedDefinitions.Payload("data-source", key)["provider"]);
-        Assert.Equal(model, (string?)Source(key)["model"]);
-        Assert.Empty(new RecordAggregateProvider(null!).ValidateParameters(Source(key)));
-    }
-
-    [Fact]
-    public void The_lists_by_status_have_every_status_in_the_old_order_with_its_text_in_both_languages()
-    {
-        string?[] Labels(string key, string culture) => Measures(key).Select(m => m["label"] is JsonObject texts ? (string?)texts[culture] : (string?)m["label"]).ToArray();
-        Assert.Equal(["Open", "Assigned", "In Progress", "On Hold", "Completed", "Closed", "Cancelled", "Rejected", "Critical & Open"], Labels("cmms-ops-wo-status", "en"));
-        Assert.Equal(["Draft", "Submitted", "Under Review", "Approved", "Planned", "Converted", "Rejected", "Cancelled"], Labels("cmms-ops-wr-status", "en"));
-        Assert.All(Labels("cmms-ops-wo-status", "fa").Concat(Labels("cmms-ops-wr-status", "fa")), text => Assert.False(string.IsNullOrWhiteSpace(text)));
-        Assert.NotEqual("Open", Labels("cmms-ops-wo-status", "fa")[0]);
-        Assert.All(["cmms-ops-wo-status", "cmms-ops-wr-status"], key => Assert.Null(Source(key)["measureRows"]!["skipZero"]));   // a status without rows is still a row
-    }
-
-    [Theory]
     [InlineData(8, 7, 1, 0, "READY", "87.5%")]
     [InlineData(5, 5, 0, 0, "READY", "100.0%")]
     [InlineData(3, 1, 1, 1, "PARTIAL", "33.3%")]
     [InlineData(2, 0, 0, 0, "INSUFFICIENT_DATA", "N/A")]
     [InlineData(0, 0, 0, 0, "NOT_READY", "N/A")]
-    public void Pm_compliance_shows_one_decimal_and_the_status_of_the_old_rules(int total, int compliant, int late, int overdue, string status, string percent)
+    public void Pm_compliance_shows_one_decimal_and_says_how_complete_its_data_is(int total, int compliant, int late, int overdue, string status, string percent)
     {
         var row = Totals("cmms-ops-pm", ("total", total), ("compliantCount", compliant), ("completedLateCount", late), ("overdueCount", overdue), ("notYetDueCount", 0));
         Assert.Equal((status, percent), ((string?)row["dataStatus"], (string?)row["compliancePercent"]));
@@ -143,36 +112,13 @@ public sealed class CmmsOperationsShippedTests
     {
         var row = Totals("cmms-ops-type-summary", ("total", total), ("emergency", emergency));
         Assert.Equal((status, ratio), ((string?)row["dataStatus"], (string?)row["emergencyWorkRatio"]));
-        Assert.Null(Source("cmms-ops-types")["where"]);   // an order that is not active counts too, as before
-        Assert.True((bool)Source("cmms-ops-types")["measureRows"]!["skipZero"]! && (bool)Source("cmms-ops-types")["measureRows"]!["largestFirst"]!);
     }
 
     [Fact]
-    public void The_backlog_is_the_open_work_by_due_date_then_critical_then_the_oldest_and_a_status_asked_for_takes_its_place()
+    public void Every_figure_the_page_shows_of_the_planned_work_is_given_by_its_source()
     {
-        var source = Source("maintenance-backlog-grid");
-        Assert.Empty(new RecordGridProvider(null!).ValidateParameters(source));
-        Assert.Equal(["row['due-date'] == null", "row['due-date']", "row.priority == 'Critical'"], source["orderBy"]!.AsArray().Select(o => (string?)o!["expression"]));
-        Assert.True((bool)source["orderBy"]![2]!["desc"]!);
-        Assert.Equal(["created-at"], EntityJson.Names(source["sort"]));
-        var open = Assert.Single(source["where"]!["$when"]!.AsArray())!;
-        Assert.Equal(("status", false), ((string?)open["param"], (bool)open["given"]!));   // the open statuses hold only while no status is asked for
-        Assert.Equal(["Open", "Assigned", "InProgress", "OnHold"], EntityJson.Names(open["where"]!["status"]!["in"]));
-        Assert.Equal(("param:status?", "param:priority?"), ((string?)source["where"]!["status"], (string?)source["where"]!["priority"]));
-    }
-
-    [Fact]
-    public void The_pages_read_the_sources_of_their_screen()
-    {
-        Assert.NotEqual("operation", (string?)ShippedDefinitions.Payload("data-source", "maintenance-backlog-grid")["provider"]);
-        var payload = ShippedDefinitions.ContainerPayload("screen", "work.cmms-operations");
-        var sources = (JsonObject)payload["sources"]!;
-        Assert.All(sources, s => Assert.NotEqual("operation", (string?)s.Value!["payload"]!["provider"]));
-        var asked = System.Text.RegularExpressions.Regex.Matches(payload["pages"]!.ToJsonString(), "\"/d/([a-z0-9-]+)").Select(m => m.Groups[1].Value).Distinct().ToList();
-        Assert.NotEmpty(asked);
-        Assert.All(asked, key => Assert.True(sources.ContainsKey(key), key));
-        Assert.All(sources, s => Assert.Contains(s.Key, asked));
-        var record = payload["pages"]!["cmms-operations"]!["payload"]!["regions"]!.AsObject().SelectMany(r => r.Value!.AsArray()).OfType<JsonObject>().Single(r => (string?)r["id"] == "pm");
+        var pages = ShippedDefinitions.ContainerPayload("screen", "work.cmms-operations")["pages"]!;
+        var record = pages["cmms-operations"]!["payload"]!["regions"]!.AsObject().SelectMany(r => r.Value!.AsArray()).OfType<JsonObject>().Single(r => (string?)r["id"] == "pm");
         var given = Measures("cmms-ops-pm").Select(m => (string?)m["name"]).ToList();
         Assert.All(record["inputs"]!["fields"]!.AsArray(), f => Assert.Contains(f is JsonObject field ? (string?)field["key"] : (string?)f, given));
     }

@@ -90,34 +90,27 @@ public class SurfaceAndPackageTests
         Assert.Empty(licensing.GetMethods().Where(m => m.Name is "Sign" or "GenerateKeyPair"));
     }
 
+    /// <summary>The source files below a folder; build output and packages are not entered.</summary>
+    private static IEnumerable<string> Sources(string folder, params string[] endings)
+        => Directory.EnumerateFiles(folder).Where(f => endings.Any(e => f.EndsWith(e, StringComparison.Ordinal)))
+            .Concat(Directory.EnumerateDirectories(folder).Where(d => Path.GetFileName(d) is not ("obj" or "bin" or ".git" or "node_modules" or "graphify-out" or "legacy-trash" or "vendor-data")).SelectMany(d => Sources(d, endings)));
+
     [Fact]
     public void No_bypass_flag_exists_in_product_sources()
     {
-        foreach (var project in new[] { "PEMS.Web", "PEMS.Licensing", "PEMS.Persistence", "PEMS.Application" })
-            foreach (var file in Directory.EnumerateFiles(Path.Combine(Root(), project), "*.*", SearchOption.AllDirectories)
-                         .Where(f => (f.EndsWith(".cs") || f.EndsWith(".cshtml") || f.EndsWith(".json")) && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")))
-            {
-                var text = File.ReadAllText(file);
-                Assert.DoesNotContain("LICENSE_BYPASS", text, StringComparison.OrdinalIgnoreCase);
-                Assert.DoesNotContain("LICENCE_BYPASS", text, StringComparison.OrdinalIgnoreCase);
-                Assert.DoesNotContain("SkipLicense", text, StringComparison.OrdinalIgnoreCase);
-            }
+        string[] flags = ["LICENSE_BYPASS", "LICENCE_BYPASS", "SkipLicense"];
+        var found = new[] { "PEMS.Web", "PEMS.Licensing", "PEMS.Persistence", "PEMS.Application" }.SelectMany(p => Sources(Path.Combine(Root(), p), ".cs", ".cshtml", ".json"))
+            .Where(f => File.ReadAllText(f) is var text && flags.Any(flag => text.Contains(flag, StringComparison.OrdinalIgnoreCase)));
+        Assert.Empty(found);
     }
 
     [Fact]
     public void No_private_key_material_is_committed_in_the_repository_sources()
     {
-        var root = Root();
-        var skip = new[] { $"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", $"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", $"{Path.DirectorySeparatorChar}.git{Path.DirectorySeparatorChar}", "node_modules", "graphify-out", "legacy-trash", "vendor-data" };
-        foreach (var file in Directory.EnumerateFiles(root, "*.*", SearchOption.AllDirectories)
-                     .Where(f => (f.EndsWith(".cs") || f.EndsWith(".json") || f.EndsWith(".env") || f.EndsWith(".md") || f.EndsWith(".pem") || f.EndsWith(".key")) && !skip.Any(f.Contains)))
-        {
-            var name = Path.GetFileName(file);
-            Assert.False(name.EndsWith(".pem") || name.StartsWith("vendor-key-") || name == "install.key", $"Key file committed: {file}");
-            if (file.Contains($"{Path.DirectorySeparatorChar}PEMS.Tests{Path.DirectorySeparatorChar}")) continue;
-            Assert.DoesNotContain("BEGIN PRIVATE KEY", File.ReadAllText(file));
-            Assert.DoesNotContain("BEGIN EC PRIVATE KEY", File.ReadAllText(file));
-        }
+        var tests = $"{Path.DirectorySeparatorChar}PEMS.Tests{Path.DirectorySeparatorChar}";
+        var found = Sources(Root(), ".cs", ".json", ".env", ".md", ".pem", ".key").Where(f => Path.GetFileName(f) is var name && (name.EndsWith(".pem") || name.StartsWith("vendor-key-") || name == "install.key")
+            || !f.Contains(tests) && File.ReadAllText(f) is var text && (text.Contains("BEGIN PRIVATE KEY", StringComparison.Ordinal) || text.Contains("BEGIN EC PRIVATE KEY", StringComparison.Ordinal)));
+        Assert.Empty(found);
     }
 
     [Fact]

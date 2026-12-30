@@ -19,7 +19,7 @@ public sealed class ServicesRowAccessShippedTests
             Assert.Contains("[requester]", sql);
             Assert.Contains("[admin].[workflow-candidate]", sql);
             Assert.Contains(" OR ", sql);
-            Assert.Null(RecordRowAccess.Condition(type, ["Services.Manager"], "u1", _ => "@p"));   // any other role sees every request, as before
+            Assert.Null(RecordRowAccess.Condition(type, ["Services.Manager"], "u1", _ => "@p"));   // any other role sees every request
         }
     }
 

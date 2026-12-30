@@ -10026,7 +10026,6 @@
             "nodeType",
             "label",
             "subLabel",
-            "relationshipType",
             "isAIProposed",
             "isConfirmed",
             "plannedOrDueDate",
@@ -10134,23 +10133,6 @@
               "sortable": true,
               "type": "text",
               "width": 100
-            },
-            "relationshipType": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Relationship",
-                "fa": "رابطه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "relationshipType",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 130
             },
             "subLabel": {
               "actions": [],
@@ -10184,7 +10166,6 @@
             "nodeType",
             "label",
             "subLabel",
-            "relationshipType",
             "isAIProposed",
             "isConfirmed",
             "plannedOrDueDate",
@@ -10292,23 +10273,6 @@
               "sortable": true,
               "type": "text",
               "width": 100
-            },
-            "relationshipType": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Relationship",
-                "fa": "رابطه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "relationshipType",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 130
             },
             "subLabel": {
               "actions": [],
@@ -10554,7 +10518,6 @@
             "nodeType",
             "label",
             "subLabel",
-            "relationshipType",
             "isAIProposed",
             "isConfirmed",
             "plannedOrDueDate",
@@ -10662,23 +10625,6 @@
               "sortable": true,
               "type": "text",
               "width": 100
-            },
-            "relationshipType": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Relationship",
-                "fa": "رابطه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "relationshipType",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 130
             },
             "subLabel": {
               "actions": [],
@@ -10712,7 +10658,6 @@
             "nodeType",
             "label",
             "subLabel",
-            "relationshipType",
             "isAIProposed",
             "isConfirmed",
             "plannedOrDueDate",
@@ -10820,23 +10765,6 @@
               "sortable": true,
               "type": "text",
               "width": 100
-            },
-            "relationshipType": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Relationship",
-                "fa": "رابطه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "relationshipType",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 130
             },
             "subLabel": {
               "actions": [],
@@ -12118,7 +12046,6 @@
             "nodeType",
             "label",
             "subLabel",
-            "relationshipType",
             "isAIProposed",
             "isConfirmed",
             "plannedOrDueDate",
@@ -12227,23 +12154,6 @@
               "sortable": true,
               "type": "text",
               "width": 100
-            },
-            "relationshipType": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Relationship",
-                "fa": "رابطه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "relationshipType",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 130
             },
             "subLabel": {
               "actions": [],
@@ -12277,7 +12187,6 @@
             "nodeType",
             "label",
             "subLabel",
-            "relationshipType",
             "isAIProposed",
             "isConfirmed",
             "plannedOrDueDate",
@@ -12386,23 +12295,6 @@
               "sortable": true,
               "type": "text",
               "width": 100
-            },
-            "relationshipType": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Relationship",
-                "fa": "رابطه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "relationshipType",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 130
             },
             "subLabel": {
               "actions": [],

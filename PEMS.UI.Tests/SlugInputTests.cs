@@ -57,7 +57,7 @@ public sealed class SlugInputTests
     }
 
     [Fact]
-    public void A_field_without_the_inputs_renders_as_before()
+    public void A_field_without_the_inputs_renders_plain()
     {
         var plain = RawRender(Slug);
         Assert.DoesNotContain("data-pems-slug", plain);

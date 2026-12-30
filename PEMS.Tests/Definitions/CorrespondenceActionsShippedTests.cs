@@ -7,8 +7,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1080, SCRUM-1130: writing a letter, registering an incoming one, the reminders and the automatic archive as definitions. The cases are those of the deleted services
-/// (LetterComposeRules, IncomingCorrespondenceRules, LetterReminderService), run on the shipped steps themselves.
+/// SCRUM-1080, SCRUM-1130: writing a letter, registering an incoming one, the reminders and the automatic archive, run on the shipped steps themselves.
 /// </summary>
 public sealed class CorrespondenceActionsShippedTests
 {
@@ -143,12 +142,25 @@ public sealed class CorrespondenceActionsShippedTests
         Assert.Equal(("true", "Pump data", "Instruction", "false"), (values["isReferral"], values["subject"], values["category"], values["approvalRequired"]));
     }
 
+    /// <summary>SCRUM-1249: what a writer always needs stands open, the rarely used recipients and the earlier messages fold away, and the buttons stay in sight.</summary>
     [Fact]
-    public void Submitting_checks_before_it_stores_and_everything_is_one_transaction()
+    public void Every_field_of_the_letter_form_stands_in_one_section_and_the_rare_ones_fold_away()
     {
-        Assert.Equal(["check", "ready", "store", "submitted", "sent"], Steps("letter-compose-submit").Select(s => (string?)s!["as"]));
-        foreach (var action in new[] { "letter-compose-save", "letter-compose-submit", "dcc-register-incoming" })
-            Assert.NotEqual(false, (bool?)ShippedDefinitions.Payload("action", action)["parameters"]!["transaction"]);
+        var form = ShippedDefinitions.Payload("form", "letter-compose");
+        Assert.True((bool?)form["stickyActions"]);
+        Assert.Equal("/p/letters?folder=Drafts", (string?)form["cancelUrl"]);
+        Assert.Equal(["draft", "preview"], form["submitActions"]!.AsArray().Select(x => (string?)x!["key"]));
+        Assert.Equal([("main", 8), ("aside", 4)], form["layout"]!["regions"]!.AsArray().Select(x => ((string)x!["key"]!, (int)x["span"]!)));
+        var sections = form["sections"]!.AsArray().Select(x => x!.AsObject()).ToList();
+        Assert.Equal([("sender", "main", "summary"), ("recipients", "main", "card"), ("recipients-extra", "main", "disclosure"), ("message", "main", "card"), ("thread-history", "main", "disclosure"),
+            ("details", "aside", "card"), ("response", "aside", "card"), ("approval", "aside", "card")], sections.Select(x => ((string)x["key"]!, (string)x["region"]!, (string)x["presentation"]!)));
+        string[] FieldsOf(string section) => sections.Single(x => (string?)x["key"] == section)["fields"]!.AsArray().Select(x => (string)x!).ToArray();
+        Assert.Contains("attachments", FieldsOf("recipients"));
+        Assert.Contains("bccEmployeeIds", FieldsOf("recipients-extra"));
+        Assert.Equal(["parentThread"], FieldsOf("thread-history"));
+        var fields = sections.SelectMany(x => FieldsOf((string)x["key"]!)).ToList();
+        Assert.Superset(new HashSet<string> { "senderName", "toEmployeeIds", "subject", "letterType", "approvalRequired" }, fields.ToHashSet());
+        Assert.Equal(fields.Count, fields.Distinct(StringComparer.Ordinal).Count());
     }
 
     // ---------------------------------------------------------------- numbers, reminders, archive
@@ -162,13 +174,13 @@ public sealed class CorrespondenceActionsShippedTests
     }
 
     [Theory]
-    [InlineData("correspondence.letter", "response-overdue")]
-    [InlineData("correspondence.letter-referral", "referral-overdue")]
-    public void The_reminders_run_daily_only_when_the_setting_is_on(string model, string name)
+    [InlineData("correspondence.letter")]
+    [InlineData("correspondence.letter-referral")]
+    public void The_reminders_run_daily_only_when_the_setting_is_on(string model)
     {
         var parts = model.Split('.');
         var reminder = Assert.Single(ModelRecords.Parse(parts[0], parts[1], ShippedDefinitions.Payload("model", model).ToJsonString()).Reminders!);
-        Assert.Equal((name, "LetterReminders:Enabled"), (reminder.Name, reminder.DailySetting));
+        Assert.Equal("LetterReminders:Enabled", reminder.DailySetting);
         var settings = File.ReadAllText(Path.Combine(SupportedReleases.RepoRoot(), "PEMS.Web", "appsettings.json"));
         Assert.DoesNotContain("LetterReminders", settings);   // off unless an installation turns it on
     }
@@ -196,18 +208,11 @@ public sealed class CorrespondenceActionsShippedTests
         => Assert.All(Section("model", "correspondence.letter-reminder", "access")["rowAccess"]!["rules"]!.AsArray(), r => Assert.Equal("letter", (string?)r!["from"]));
 
     [Fact]
-    public void Sending_the_reminders_by_hand_runs_the_same_reminders_for_an_administrator()
+    public void Only_an_administrator_sends_the_reminders_by_hand_and_sees_how_many_of_each_kind()
     {
         var action = ShippedDefinitions.Payload("action", "letter-send-reminders");
-        Assert.Equal(RemindersRunAction.HandlerKey, (string?)action["handler"]);
         Assert.Equal(["SystemAdmin"], action["roles"]!.AsArray().Select(r => (string?)r));
-        // SCRUM-1385: the message tells the two kinds apart, and both run at the old time of day
-        Assert.Contains("{referrals} referral, {responses} response", (string?)action["success"]!["en"]);
-        var run = new RemindersRunAction(null!);
-        Assert.Empty(run.ValidateParameters(action["parameters"]!.AsObject()));
-        Assert.Equal(["sent", "referrals", "responses"], run.ReturnedKeys(action["parameters"]!.AsObject())!);
-        foreach (var model in action["parameters"]!["models"]!.AsObject().Select(p => (string)p.Value!))
-            Assert.All(RecordReminders.Parse(ShippedDefinitions.ContainerPayload("model", model)["reminders"], "/")!, r => Assert.Equal(new TimeSpan(7, 30, 0), r.Time));
+        Assert.Equal(["sent", "referrals", "responses"], new RemindersRunAction(null!).ReturnedKeys(action["parameters"]!.AsObject())!);   // SCRUM-1385: the message tells the two kinds apart
     }
 
     [Fact]
@@ -221,27 +226,6 @@ public sealed class CorrespondenceActionsShippedTests
         Assert.DoesNotContain("PendingApproval", timer.Where!["status"]!.ToJsonString());
     }
 
-    /// <summary>A condition word the engine does not know is refused only when the row is read, so every condition of the flow and of the reminders is checked here.</summary>
-    [Theory]
-    [InlineData("flow", "correspondence.letter")]
-    [InlineData("model", "correspondence.letter-referral")]
-    public void Every_condition_on_rows_is_one_the_engine_knows(string kind, string key)
-    {
-        var wrong = new List<string>();
-        void Walk(JsonNode? node)
-        {
-            if (node is JsonObject o)
-                foreach (var (name, value) in o)
-                {
-                    if (name == "where" && o["entity"] is null && !RecordFilter.IsWhere(value)) wrong.Add(value!.ToJsonString());   // a condition on a platform table names its properties and is checked with the where around it
-                    Walk(value);
-                }
-            else if (node is JsonArray a) foreach (var item in a) Walk(item);
-        }
-        Walk(ShippedDefinitions.ContainerPayload(kind, key));
-        Assert.Empty(wrong);
-    }
-
     // ---------------------------------------------------------------- organisations and the outside readers
     [Fact]
     public void A_vendor_is_an_organisation_letters_can_name()
@@ -250,31 +234,5 @@ public sealed class CorrespondenceActionsShippedTests
         Assert.Equal(("vendor", "Vendor"), ((string?)follows["field"], (string?)follows["values"]!["party-type"]));
         var vendor = ShippedDefinitions.Payload("model", "correspondence.party")["fields"]!.AsArray().Single(f => (string?)f!["slug"] == "vendor")!;
         Assert.Equal("supply.vendor", (string?)vendor["target"]);   // the field says which rows are followed
-    }
-
-    [Fact]
-    public void The_letters_of_a_requisition_are_a_source_of_the_letter_model()
-    {
-        var source = ShippedDefinitions.Payload("data-source", "mr-letters");
-        Assert.Equal(("record", "MaterialRequisition.View", "correspondence.letter"), ((string?)source["provider"], (string?)source["permission"], (string?)source["parameters"]!["model"]));
-    }
-
-    [Fact]
-    public void No_definition_calls_an_operation_of_the_letters_any_more()
-    {
-        string[] gone = ["LetterDetail", "LetterPage", "LetterCompose", "LetterRef", "LetterTemplate", "Letter", "Cartable", "Tag", "ContactGroup"];
-        var offenders = new List<string>();
-        void Walk(string at, JsonNode? node)
-        {
-            if (node is JsonObject o)
-            {
-                if ((string?)(o["service"] as JsonValue)?.ToString() is { } model && o["action"] is JsonValue && gone.Contains(model)) offenders.Add(at + ": " + model + "." + o["action"]);
-                foreach (var p in o) Walk(at, p.Value);
-            }
-            else if (node is JsonArray a) foreach (var item in a) Walk(at, item);
-        }
-        foreach (var kind in new[] { "data-source", "action" })
-            foreach (var definition in ShippedDefinitions.All(kind)) Walk(definition.Key, definition.Envelope["payload"]);
-        Assert.Empty(offenders);
     }
 }

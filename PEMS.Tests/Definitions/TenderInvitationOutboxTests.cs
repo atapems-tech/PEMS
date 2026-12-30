@@ -193,7 +193,7 @@ public sealed class TenderInvitationOutboxTests
     }
 
     [Fact]
-    public void The_mail_step_names_the_outbox_fields_and_the_job_follows_the_old_rules()
+    public void The_mail_step_names_the_outbox_fields_and_the_job_sends_them()
     {
         var p = Step("mail")["parameters"]!.AsObject();
         Assert.Empty(new RecordMailStep(null!).ValidateParameters(p));

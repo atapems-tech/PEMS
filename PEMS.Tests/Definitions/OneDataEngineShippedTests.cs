@@ -6,7 +6,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1398: the shipped definitions read and write every table with a model through the record engine, by names the model has, and the moved writes keep the rules they had.</summary>
+/// <summary>SCRUM-1398: every shipped source and step on records names a model and fields that exist, and a create asks its required fields and its unique sets.</summary>
 public sealed class OneDataEngineShippedTests
 {
     private static readonly Lazy<Dictionary<string, RecordModel>> Models = new(() => ShippedDefinitions.All("model")
@@ -50,7 +50,35 @@ public sealed class OneDataEngineShippedTests
             .SelectMany(s => RecordSchemaApplier.Usage(s.Key, (JsonObject)s.Step["parameters"]!, Models.Value)));
     }
 
-    /// <summary>The required fields and the unique sets each create had on the entity engine, by the names of the model.</summary>
+    private static IEnumerable<JsonObject> Objects(JsonNode? node) => node switch
+    {
+        JsonObject o => o.SelectMany(p => Objects(p.Value)).Prepend(o),
+        JsonArray a => a.SelectMany(Objects),
+        _ => [],
+    };
+
+    /// <summary>A gate no model has lets nobody through, and nothing says so before a user presses the button.</summary>
+    [Fact]
+    public void Every_gate_that_is_asked_is_a_gate_of_its_model()
+    {
+        var asked = ShippedDefinitions.All("action").Concat(ShippedDefinitions.All("data-source")).SelectMany(d => Objects(d.Payload)
+            .Where(o => JsonText.Str(o["gate"]) is not null && OnModel(o)).Select(o => (d.Key, Model: (string)o["model"]!, Gate: (string)o["gate"]!))).Distinct().ToList();
+        Assert.True(asked.Count > 200, asked.Count.ToString());
+        NoProblems(asked.Where(a => Models.Value.GetValueOrDefault(a.Model)?.Gates?.Gates.ContainsKey(a.Gate) != true).Select(a => $"{a.Key}: {a.Gate} of {a.Model}"));
+    }
+
+    /// <summary>A condition word the engine does not know is refused only when the rows are read.</summary>
+    [Fact]
+    public void Every_condition_on_rows_is_one_the_engine_knows()
+    {
+        // the columns of an adopted table and the rights of a model have checks of their own; a setting stands in the text only until the source is read
+        var conditions = ShippedDefinitions.Containers("model", "module").SelectMany(c => c.Where(p => p.Key is not ("storage" or "access")).SelectMany(p => Objects(p.Value)))
+            .Where(o => o["where"] is JsonObject && o["entity"] is null).Select(o => o["where"]!).Where(w => !w.ToJsonString().Contains("settings[", StringComparison.Ordinal)).ToList();
+        Assert.True(conditions.Count > 200, conditions.Count.ToString());
+        NoProblems(conditions.Where(w => !RecordFilter.IsWhere(w)).Select(w => w.GetPath() + " " + w.ToJsonString()));
+    }
+
+    /// <summary>The required fields and the unique sets of a create, of the model and of the action together.</summary>
     [Theory]
     [InlineData("departments-create", "organization.department", "name", "name|code")]
     [InlineData("disciplines-create", "organization.discipline", "code,name", "code|name|import-aliases")]
@@ -67,10 +95,9 @@ public sealed class OneDataEngineShippedTests
     [InlineData("storage-locations-create", "warehouse.storage-location", "code,name,warehouse", "warehouse,code")]
     [InlineData("production-work-center-create", "production.work-center", "code,name,functional-location", "code")]
     [InlineData("production-recipe-create", "production.recipe", "code,name,base-output-quantity", "code,version-number")]
-    public void A_moved_create_keeps_its_right_its_required_fields_and_its_unique_sets(string action, string model, string required, string unique)
+    public void A_create_asks_its_gate_its_required_fields_and_its_unique_sets(string action, string model, string required, string unique)
     {
         var p = Parameters(action);
-        Assert.Empty(new RecordCreateAction(null!).ValidateParameters(p));
         Assert.Equal((model, "create"), ((string?)p["model"], (string?)p["gate"]));
         var asked = Models.Value[model].Fields.Where(f => f.Required).Select(f => f.Name).Concat(EntityJson.Names(p["required"]));   // of the model, and what this action adds
         Assert.Empty(required.Split(',', StringSplitOptions.RemoveEmptyEntries).Except(asked));
@@ -80,19 +107,16 @@ public sealed class OneDataEngineShippedTests
     }
 
     [Fact]
-    public void A_prepared_shift_handover_takes_the_state_of_the_plant_as_its_items()
+    public void Only_the_outgoing_employee_prepares_a_shift_handover_and_its_items_name_fields_that_exist()
     {
         var steps = Parameters("shift-handover-prepare")["steps"]!.AsArray().OfType<JsonObject>().ToDictionary(s => (string)s["as"]!);
-        Assert.Equal(["before", "at", "upd", "items", "history"], steps.Keys);
         var denied = steps["upd"]["parameters"]!["deny"]!.AsArray();
         Assert.Equal("Only the outgoing employee may prepare this shift handover.", (string?)denied[0]!["message"]!["en"]);
         Assert.Equal("row['status'] != 'Draft'", (string?)denied[^1]!["when"]);
 
         var items = (JsonObject)steps["items"]["parameters"]!;
-        Assert.Empty(new RecordCreateManyAction(null!).ValidateParameters(items));
         Assert.Equal("ShiftHandover.Prepare", (string?)items["permission"]);
         var sources = items["sources"]!.AsArray().OfType<JsonObject>().ToList();
-        Assert.Equal(["ActivePermit", "SuspendedPermit", "OpenWorkOrder", "ActiveIsolation", "ValidGasTest", "OpenApproval", "OutstandingHazard", "OutstandingAction"], sources.Select(s => (string?)s["map"]!["item-type"]!["value"]));
         Assert.All(sources.Where(s => !RecordCreateManySources.IsLines(s)), source =>
         {
             Assert.True((bool)source["where"]!["is-active"]!);

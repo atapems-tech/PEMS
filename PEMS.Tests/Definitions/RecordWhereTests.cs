@@ -48,7 +48,7 @@ public sealed class RecordWhereTests
     }
 
     [Fact]
-    public void A_where_of_the_old_grammar_reads_as_before()
+    public void A_where_of_field_and_value_is_read()
     {
         var (sql, parameters) = Read("""{ "title": "Pump", "sprint": null, "assigned-to": { "notIn": [3, 4] }, "owner-user": "$user" }""");
         Assert.Equal(" WHERE [title] = @p0 AND [sprint] IS NULL AND ([assigned-to] IS NULL OR [assigned-to] NOT IN (@p1, @p2)) AND [owner-user] = @p3", sql);
@@ -136,7 +136,7 @@ public sealed class RecordWhereTests
     }
 
     [Fact]
-    public void An_unknown_field_is_refused_as_before()
+    public void An_unknown_field_is_refused()
         => Assert.Throws<PEMS.Application.Grids.GridQueryException>(() => Read("""{ "nope": 1 }"""));
 
     private static async Task<(string Sql, List<object?> Parameters)> Bound(string where, Dictionary<string, string?> request)

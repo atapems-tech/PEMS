@@ -5,18 +5,14 @@ using PEMS.Persistence.Context;
 namespace PEMS.Tests.TestSupport;
 
 /// <summary>
-/// Throw-away databases for the migrator tests (never PEMSDB): server = PEMS_TEST_CONNECTION (only the server part is used)
-/// or LocalDB. Fails loudly when no SQL Server is reachable instead of silently passing.
+/// Throw-away databases for the migrator tests (never PEMSDB): the server of all SQL tests (<see cref="PemsDbContextFactory.ConnectionString"/>). Fails loudly when no SQL Server is reachable instead of silently passing.
 /// Shared by <c>DatabaseUpdateServiceSqlTests</c> and <c>DatabaseUpgradePathSqlTests</c> (SCRUM-280).
 /// </summary>
 public static class ThrowawaySqlServer
 {
     public static string ServerConnection()
     {
-        var env = Environment.GetEnvironmentVariable("PEMS_TEST_CONNECTION");
-        var csb = env is null
-            ? new SqlConnectionStringBuilder { DataSource = "(localdb)\\MSSQLLocalDB", IntegratedSecurity = true }
-            : new SqlConnectionStringBuilder(env);
+        var csb = new SqlConnectionStringBuilder(PemsDbContextFactory.ConnectionString);
         csb.TrustServerCertificate = true;
         csb.ConnectTimeout = 30;
         csb.InitialCatalog = "master";
@@ -28,7 +24,7 @@ public static class ThrowawaySqlServer
         catch (Exception ex)
         {
             throw new InvalidOperationException(
-                "This test needs a reachable SQL Server (LocalDB by default, or PEMS_TEST_CONNECTION).", ex);
+                "This test needs the local SQLEXPRESS, or the server PEMS_TEST_CONNECTION names.", ex);
         }
         return csb.ConnectionString;
     }

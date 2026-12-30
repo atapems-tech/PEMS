@@ -11,7 +11,7 @@ public sealed class PemsDatesTests
     [InlineData("en")]
     [InlineData("fa")]
     [InlineData("")]
-    public void Every_format_equals_the_old_ToString_in_the_current_culture(string culture)
+    public void Every_format_equals_ToString_in_the_current_culture(string culture)
     {
         var old = CultureInfo.CurrentCulture;
         try

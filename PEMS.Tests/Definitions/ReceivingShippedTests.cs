@@ -3,16 +3,14 @@ using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Tests.Procurement;
-using PEMS.Domain.Entities;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1350 (ERP round 1): receiving against purchase order lines is on definitions: the read-only model warehouse.order-line (no price) with the quantities per line, the over / short / damaged
-/// report and the actions of warehouse.irn-line and the inspection release of supply.po-line (the hold task of the receipt: IrnFlowShippedTests). The quantities are held against
-/// <see cref="PoLineSupply"/>, the one rule set they had (net demand still uses it).
+/// SCRUM-1350: receiving against purchase order lines: what the receipt, the decision on a rejected line and the inspection release refuse, the quantities per line and the over / short report.
+/// The quantities are held against <see cref="PoLineSupply"/>, the rule set the net demand uses (the hold task of the receipt: IrnFlowShippedTests).
 /// </summary>
 public sealed class ReceivingShippedTests
 {
@@ -20,38 +18,20 @@ public sealed class ReceivingShippedTests
     private static JsonObject Parameters(string model, string source) => (JsonObject)Model(model)["sources"]![source]!["payload"]!["parameters"]!;
     private static JsonObject Action(string model, string action) => (JsonObject)Model(model)["actions"]![action]!["payload"]!;
     private static List<JsonObject> Steps(string model, string action) => ((JsonArray)Action(model, action)["parameters"]!["steps"]!).OfType<JsonObject>().ToList();
-    private static string[] Refusals(string model, string action) => Steps(model, action)
-        .SelectMany(s => ((JsonArray?)s["parameters"]?["refuse"] ?? []).Select(r => (string)r!["message"]!["en"]!).Concat(s["parameters"]?["missing"] is JsonObject m ? [(string)m["en"]!] : [])).ToArray();
+    /// <summary>What a values.compute step of a shipped action refuses these values with; null when it does not.</summary>
+    private static string? Refusal(string model, string action, string step, Dictionary<string, string?> values)
+        => new ValuesComputeStep().ExecuteAsync(new ActionInvocation(values, "en", [], "buyer", (JsonObject)Steps(model, action).Single(s => (string?)s["as"] == step)["parameters"]!), default)
+            .GetAwaiter().GetResult().FormError?.Texts["en"];
 
-    private static readonly (string Model, string Action, string Permission)[] Actions =
-    [
-        ("warehouse.irn-line", "irn-receive-from-po", "IRN.Create"), ("warehouse.irn-line", "irn-decide-rejection", "PurchaseOrder.Edit"), ("supply.po-line", "po-release-inspection", "PurchaseOrder.View"),
-    ];
-
-    [Fact]
-    public void Every_step_and_source_is_accepted_by_the_part_it_names_and_keeps_its_permission()
-    {
-        var handlers = ShippedKinds.ActionHandlers().GroupBy(h => h.Key).ToDictionary(g => g.Key, g => g.First());
-        foreach (var (model, action, permission) in Actions)
-        {
-            Assert.Equal(permission, (string)Action(model, action)["permission"]!);
-            Assert.Empty(ShippedKinds.StepsHandler().ValidateParameters((JsonObject)Action(model, action)["parameters"]!).Select(e => $"{action}{e.Pointer}: {e.Message}"));
-            foreach (var step in Steps(model, action))
-            {
-                Assert.NotEqual("operation.invoke", (string)step["handler"]!);
-                Assert.Empty(handlers[(string)step["handler"]!].ValidateParameters(step["parameters"] as JsonObject).Select(e => $"{action}/{(string?)step["as"]}{e.Pointer}: {e.Message}"));
-            }
-        }
-        foreach (var (model, source, permission) in new[] { ("warehouse.order-line", "irn-po-lines", "IRN.View"), ("warehouse.order-line", "purchase-order-receiving", "PurchaseOrder.View"), ("warehouse.irn-line", "irn-osd", "IRN.View") })
-        {
-            Assert.Equal(permission, (string)Model(model)["sources"]![source]!["payload"]!["permission"]!);
-            var p = Parameters(model, source);
-            var errors = new List<DefinitionFieldError>();
-            RecordReadColumns.Check(p, ((JsonArray)p["fields"]!).Select(f => f is JsonObject o ? (string)o["name"]! : (string)f!)
-                .Concat(((JsonArray)p["lookups"]!).SelectMany(l => new[] { (string)l!["name"]! }.Concat((l["columns"] as JsonObject ?? []).Select(c => c.Key)))), errors);
-            Assert.Empty(errors.Select(e => $"{source}{e.Pointer}: {e.Message}"));
-        }
-    }
+    [Theory]
+    [InlineData("warehouse.irn-line", "actions", "irn-receive-from-po", "IRN.Create")]
+    [InlineData("warehouse.irn-line", "actions", "irn-decide-rejection", "PurchaseOrder.Edit")]
+    [InlineData("supply.po-line", "actions", "po-release-inspection", "PurchaseOrder.View")]
+    [InlineData("warehouse.order-line", "sources", "irn-po-lines", "IRN.View")]
+    [InlineData("warehouse.order-line", "sources", "purchase-order-receiving", "PurchaseOrder.View")]
+    [InlineData("warehouse.irn-line", "sources", "irn-osd", "IRN.View")]
+    public void Each_action_and_source_asks_its_right(string model, string section, string name, string permission)
+        => Assert.Equal(permission, (string)Model(model)[section]![name]!["payload"]!["permission"]!);
 
     [Fact]
     public void The_warehouse_sees_an_order_line_without_its_price_and_cannot_write_it()
@@ -63,16 +43,39 @@ public sealed class ReceivingShippedTests
         Assert.DoesNotContain("UnitPrice", ((JsonObject)adopt["columns"]!).Select(c => (string)c.Value!));
     }
 
-    [Fact]
-    public void The_refusals_of_receiving_are_the_ones_the_service_gave()
-    {
-        Assert.Equal(["Not found.", "Lines can only be added while the receipt is in Draft (current status: {state}).", "This receipt is not linked to a purchase order.", "Enter a quantity for at least one line.", "Quantities cannot be negative.",
-            "Not found.", "The purchase order is not issued (current status: {status}).", "The receipt vendor differs from the PO vendor.", "A line does not belong to the PO of this receipt.", "A non-catalogued PO line cannot be received into stock.",
-            "A non-catalogued PO line cannot be received into stock."], Refusals("warehouse.irn-line", "irn-receive-from-po"));
-        Assert.Equal(["Not found.", "Not found.", "Unknown decision.", "This receipt line is not linked to a PO line.", "The decision is possible after the disposition is approved (current status: {state}).", "Nothing was rejected on this line."],
-            Refusals("warehouse.irn-line", "irn-decide-rejection"));
-        Assert.Equal(["Not found.", "Not found.", "The purchase order is not issued (current status: {status}).", "This line is already released for shipment (at {released}).", "The selected ITP was not found."], Refusals("supply.po-line", "po-release-inspection"));
-    }
+    [Theory]
+    [InlineData("head", "state=draft;order=5;quantity=2", null)]
+    [InlineData("head", "state=submitted;order=5;quantity=2", "Lines can only be added while the receipt is in Draft (current status: submitted).")]
+    [InlineData("head", "state=draft;order=;quantity=2", "This receipt is not linked to a purchase order.")]
+    [InlineData("head", "state=draft;order=5;quantity=0", "Enter a quantity for at least one line.")]
+    [InlineData("head", "state=draft;order=5;quantity=-1", "Quantities cannot be negative.")]
+    [InlineData("order", "status=Issued;orderVendor=7;vendor=7", null)]
+    [InlineData("order", "status=Approved;orderVendor=7;vendor=7", "The purchase order is not issued (current status: Approved).")]
+    [InlineData("order", "status=Issued;orderVendor=7;vendor=8", "The receipt vendor differs from the PO vendor.")]
+    [InlineData("item", "material=9", null)]
+    [InlineData("item", "material=", "A non-catalogued PO line cannot be received into stock.")]
+    public void A_line_is_received_on_a_draft_receipt_of_an_issued_order_of_its_vendor(string step, string values, string? refusal)
+        => Assert.Equal(refusal, Refusal("warehouse.irn-line", "irn-receive-from-po", step, Values(values)));
+
+    [Theory]
+    [InlineData("decision=Replace;orderLine=4;state=closed;rejected=1;held=", null)]
+    [InlineData("decision=CloseShort;orderLine=4;state=closed;rejected=;held=2", null)]
+    [InlineData("decision=Keep;orderLine=4;state=closed;rejected=1;held=", "Unknown decision.")]
+    [InlineData("decision=Replace;orderLine=;state=closed;rejected=1;held=", "This receipt line is not linked to a PO line.")]
+    [InlineData("decision=Replace;orderLine=4;state=draft;rejected=1;held=", "The decision is possible after the disposition is approved (current status: draft).")]
+    [InlineData("decision=Replace;orderLine=4;state=closed;rejected=0;held=", "Nothing was rejected on this line.")]
+    public void Only_a_rejected_quantity_of_a_closed_receipt_is_decided(string values, string? refusal)
+        => Assert.Equal(refusal, Refusal("warehouse.irn-line", "irn-decide-rejection", "c", Values(values)));
+
+    [Theory]
+    [InlineData("status=Issued;released=", null)]
+    [InlineData("status=Draft;released=", "The purchase order is not issued (current status: Draft).")]
+    [InlineData("status=Issued;released=2026-12-01", "This line is already released for shipment (at 2026-12-01).")]
+    public void A_line_of_an_issued_order_is_released_for_shipment_once(string values, string? refusal)
+        => Assert.Equal(refusal, Refusal("supply.po-line", "po-release-inspection", "c", Values(values)));
+
+    private static Dictionary<string, string?> Values(string text)
+        => text.Split(';').Select(v => v.Split('=')).ToDictionary(v => v[0], v => v[1].Length == 0 ? null : v[1]);
 
     // ------------------------------------------------------------------ the quantities, against PoLineSupply
 
@@ -144,7 +147,7 @@ public sealed class ReceivingShippedTests
         Assert.Equal((0, 0, 0), ((int)Number(free["ordered"]), (int)Number(free["over"]), (int)Number(free["short"])));   // a line without an order line is neither over nor short
     }
 
-    // ------------------------------------------------------------------ the two words of a count this unit added
+    // ------------------------------------------------------------------ the two words of a count: running and everyRow
 
     private static RecordModel Line() => ModelRecords.Parse("wq", "line", """
         { "model": { "module": "wq", "slug": "line" }, "fields": [ { "slug": "order", "type": "lookup", "target": "wq.order" }, { "slug": "delivery", "type": "number" }, { "slug": "points", "type": "decimal" } ] }

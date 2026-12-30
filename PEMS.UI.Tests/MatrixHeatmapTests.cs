@@ -48,7 +48,7 @@ public sealed class MatrixHeatmapTests
     }
 
     [Fact]
-    public void Without_a_type_the_matrix_is_the_editable_grid_as_before()
+    public void Without_a_type_the_matrix_is_the_editable_grid()
     {
         var html = Render(Risk("value") with { Variant = null, CellType = "number" });
         Assert.Contains("data-pems-matrix=\"/a/ignored\"", html);

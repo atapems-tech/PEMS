@@ -30,7 +30,7 @@ public sealed class HelpSeedTests
     }
 
     [Fact]
-    public void The_shipped_articles_keep_the_checks_the_old_kind_made()
+    public void The_shipped_articles_pass_their_checks()
     {
         var articles = Lists("help.article").SelectMany(l => ((JsonArray)l.Payload["rows"]!).OfType<JsonObject>().Select(r => (List: l.Key, Row: r, Ensure: ((JsonArray)l.Payload["ensure"]!)[0]!.AsObject()))).ToList();
         Assert.True(articles.Count >= 130);

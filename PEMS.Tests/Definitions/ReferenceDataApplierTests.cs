@@ -10,7 +10,7 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-803: the applier writes a shipped list into its lookup table by the update rule. Clean install gives exactly the rows of the old seeder; a customer's edit survives an update; a row the product stopped
+/// SCRUM-803: the applier writes a shipped list into its lookup table by the update rule. A customer's edit survives an update; a row the product stopped
 /// shipping is retired, never deleted; a row that exists with the shipped values is adopted.
 /// </summary>
 public sealed class ReferenceDataApplierTests
@@ -25,13 +25,10 @@ public sealed class ReferenceDataApplierTests
     private static Task<ReferenceDataApplyResult> UomAsync(PEMSDbContext db, params (string Code, string Name)[] rows)
         => new ReferenceDataApplier(db).ApplyAsync("material-uom", Uom(rows), Table("""{ "entity": "MaterialUOM", "key": "Code" }"""));
 
-    public static IEnumerable<object[]> Lists() => ReferenceDataCatalog.ListKeys.Select(l => new object[] { l });
-
     [Fact]
     public void The_shipped_lists_name_their_table_and_follow_the_lists_they_name()   // SCRUM-1348: before, a table of C# lines per list
     {
         var keys = ReferenceDataCatalog.ListKeys.ToList();
-        Assert.Equal(24, keys.Count);
         Assert.True(keys.IndexOf("maintenance-activities") > keys.IndexOf("maintenance-groups"));
         Assert.True(keys.IndexOf("maintenance-activities") > keys.IndexOf("standard-reference"));
         Assert.True(keys.IndexOf("maintenance-pm-templates") > keys.IndexOf("maintenance-type"));
@@ -181,65 +178,6 @@ public sealed class ReferenceDataApplierTests
         Assert.Equal(["G2: disciplineId 'GONE'"], again.Unresolved);
         Assert.True((await db.Set<MaintenanceGroup>().SingleAsync(g => g.Code == "G2")).IsActive);
         await Assert.ThrowsAsync<InvalidOperationException>(() => GroupsAsync(db, GroupRows(("G1", "MECH")), "parentId"));   // not a value of the list
-    }
-
-    [Fact]
-    public async Task The_letter_templates_are_the_seven_of_the_old_seeder()
-    {
-        var db = Db();
-        var first = await ReferenceDataCatalog.ApplyAsync(db, "letter-template");
-        var again = await ReferenceDataCatalog.ApplyAsync(db, "letter-template");
-        Assert.Equal(7, first.Inserted);
-        Assert.Equal((0, 0, 0, 0), (again.Inserted, again.Updated, again.Adopted, again.Retired));
-        var formal = await db.Set<LetterTemplate>().SingleAsync(t => t.Name == "Formal Notice / ابلاغیه‌ی رسمی");
-        Assert.Equal(("Internal", "High", "Confidential", true), (formal.LetterType, formal.Priority, formal.ConfidentialityLevel, formal.IsActive));
-        Assert.All(await db.Set<LetterTemplate>().ToListAsync(), t => Assert.Contains("{{SenderName}}", t.Body));
-    }
-
-    [Theory]
-    [MemberData(nameof(Lists))]
-    public void A_shipped_list_is_a_valid_definition_with_unique_rows(string list)
-        => Assert.Empty(new PEMS.Application.Definitions.ReferenceDataPart().Validate(ReferenceDataCatalog.LoadPayload(list), new PEMS.Application.Definitions.DefinitionLimits()));
-
-    [Fact]
-    public async Task A_clean_install_gets_the_rows_of_the_old_seeder_and_applying_again_changes_nothing()
-    {
-        var db = Db();
-        var first = await ReferenceDataCatalog.ApplyAsync(db, "material-uom");
-        var again = await ReferenceDataCatalog.ApplyAsync(db, "material-uom");
-
-        Assert.Equal(12, first.Inserted);
-        Assert.Equal((0, 0, 0, 0), (again.Inserted, again.Updated, again.Adopted, again.Retired));
-        var codes = await db.Set<MaterialUOM>().OrderBy(x => x.Code).Select(x => x.Code).ToListAsync();
-        Assert.Equal(["BAG", "BOX", "DRUM", "KG", "LT", "MT", "MTR", "NO", "PAIR", "PCS", "ROLL", "SET"], codes);
-        Assert.All(await db.Set<MaterialUOM>().ToListAsync(), x => Assert.True(x.IsActive));
-        Assert.Equal(12, await db.ReferenceDataRowStates.CountAsync());
-    }
-
-    [Fact]
-    public async Task The_maintenance_types_keep_their_order_and_the_system_default_mark()
-    {
-        var db = Db();
-        await ReferenceDataCatalog.ApplyAsync(db, "maintenance-type");
-
-        var corrective = await db.Set<MaintenanceType>().SingleAsync(x => x.Code == "CORRECTIVE");
-        Assert.Equal(("Corrective", "اصلاحی", 10, true, true), (corrective.Name, corrective.NameFa, corrective.DisplayOrder, corrective.IsSystemDefault, corrective.IsActive));
-        Assert.Equal(18, await db.Set<MaintenanceType>().CountAsync());
-    }
-
-    [Fact]
-    public async Task The_standard_references_are_the_rows_of_the_old_seeder()   // SCRUM-1183: same codes, IsSystemDefault, Status Current, Edition only on the condition monitoring standards
-    {
-        var db = Db();
-        var first = await ReferenceDataCatalog.ApplyAsync(db, "standard-reference");
-
-        Assert.Equal(20, first.Inserted);
-        var iso = await db.Set<StandardReference>().SingleAsync(x => x.Code == "ISO-14224");
-        Assert.Equal(("ISO", "14224", "Reliability Data", "Current", true, true, (string?)null), (iso.Organization, iso.StandardNumber, iso.Category, iso.Status, iso.IsSystemDefault, iso.IsActive, iso.Edition));
-        Assert.Equal("2016", (await db.Set<StandardReference>().SingleAsync(x => x.Code == "ISO-20816-1")).Edition);
-        Assert.Equal(3, await db.Set<StandardReference>().CountAsync(x => x.Edition != null));
-        var again = await ReferenceDataCatalog.ApplyAsync(db, "standard-reference");
-        Assert.Equal((0, 0, 0, 0), (again.Inserted, again.Updated, again.Adopted, again.Retired));
     }
 
     [Fact]

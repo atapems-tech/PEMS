@@ -776,6 +776,12 @@
             "name": "equipmentType"
           },
           {
+            "field": "discipline",
+            "label": "name",
+            "name": "discipline",
+            "via": "equipment"
+          },
+          {
             "field": "suggested-class",
             "label": "name",
             "name": "suggestedClass"

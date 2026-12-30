@@ -6,8 +6,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (wave 2d): the meeting's action items and the open-task count keep the access they had before the Tasks service went: every active task related to the meeting is listed and a task can be
-/// added to a meeting without Task.Create; the count of one's own open tasks needs no Task.View. The input behind it is <c>allRows</c> of a record source, which is refused without a bound where.
+/// SCRUM-1250: every active task of a meeting is listed and a task is added to a meeting without Task.Create; the count of one's own open tasks needs no Task.View.
+/// The input behind it is <c>allRows</c> of a record source, refused without a bound where.
 /// </summary>
 public sealed class TasksMeetingAccessShippedTests
 {
@@ -34,18 +34,18 @@ public sealed class TasksMeetingAccessShippedTests
     }
 
     [Fact]
-    public void The_shipped_open_count_and_add_action_read_and_write_as_the_service_did()
+    public void The_count_of_the_own_tasks_and_a_task_of_a_meeting_need_no_task_right()
     {
         var count = ShippedDefinitions.Payload("data-source", "task-open-count");
-        Assert.Null(count["permission"]);   // no permission, as before: the user's own tasks
+        Assert.Null(count["permission"]);   // the user's own tasks
         Assert.True(count["parameters"]!["allRows"]!.GetValue<bool>());
         Assert.Empty(Checked(count["parameters"]!.ToJsonString()));
         var add = ShippedDefinitions.Payload("action", "task-add-meeting-item");
         var create = add["parameters"]!["steps"]![0]!["parameters"]!.AsObject();
-        Assert.Null(create["gate"]);                                                  // no Task.Create gate, as before
+        Assert.Null(create["gate"]);                                                  // no Task.Create gate
         Assert.Equal("Meeting", create["defaults"]!["related-type"]!.GetValue<string>());   // fixed: a caller cannot name another type
         Assert.DoesNotContain(create["map"]!.AsObject(), m => m.Value!.GetValue<string>() == "related-type");
-        Assert.Single(add["parameters"]!["steps"]!.AsArray());                          // no watcher rows (they need Task.Edit; the service wrote none)
+        Assert.Single(add["parameters"]!["steps"]!.AsArray());                          // no watcher rows: they need Task.Edit
         // the personal task form keeps its gate
         Assert.Equal("create-personal", ShippedDefinitions.Payload("action", "task-create")["parameters"]!["steps"]![0]!["parameters"]!["gate"]!.GetValue<string>());
     }

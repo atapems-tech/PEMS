@@ -12,7 +12,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Cmms;
 
 /// <summary>
-/// SCRUM-1350: the lifecycle of a work order as the shipped flow work.work-order declares it (the rules the old lifecycle service and its workflow seeders held): who may take each step by right, organization
+/// SCRUM-1350: the lifecycle of a work order as the shipped flow work.work-order declares it: who may take each step by right, organization
 /// and discipline, the separation of duties, the steps that ask for a reason, the way through the flow and round it, the older lifecycle, and the start of a new order. The rules of a step are evaluated by the
 /// engine's own classes; the ways through the flow run the shipped actions. The release, completion and review rules are in <see cref="WorkOrderActionsShippedTests"/>.
 /// </summary>

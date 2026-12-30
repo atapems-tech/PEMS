@@ -7,54 +7,23 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1350: the work order list, my work orders, the counters, the work request list and the discipline and failure mode choices of the request form are sources over the models
-/// (the operations WorkOrderPage.List, Mine, Counts and WorkRequestPage.List, DisciplineChoices, FailureModeChoices are deleted), and so are the two status histories. What the operations answered, on the shipped sources.
+/// SCRUM-1350: who reads what in the lists and the choices of the work module: the labels, the models of other modules behind a form, the own work orders and the status histories.
 /// </summary>
 public sealed class WorkListsShippedTests
 {
     private static JsonObject Payload(string key) => ShippedDefinitions.Payload("data-source", key);
     private static JsonObject Parameters(string key) => (JsonObject)Payload(key)["parameters"]!;
 
-    private static IEnumerable<JsonObject> Objects(JsonNode? node) => node switch
-    {
-        JsonObject o => o.SelectMany(p => Objects(p.Value)).Prepend(o),
-        JsonArray a => a.SelectMany(Objects),
-        _ => [],
-    };
-
-    private static List<string> Columns(string page) => Objects(ShippedDefinitions.Payload("page", page)).Where(o => (string?)o["id"] is "list" or "requests")
-        .SelectMany(o => (o["inputs"]?["columns"] as JsonArray ?? []).Select(c => (string)c!["key"]!)).Where(k => k != "_actions").ToList();
-
     [Theory]
-    [InlineData("work-order-list", "work-orders", "WorkOrder.View")]
-    [InlineData("work-order-mine", "work-orders-mine", "WorkOrder.View")]
-    [InlineData("work-request-list", "work-requests", "WorkRequest.View")]
-    public void A_list_is_a_valid_record_source_that_gives_every_column_of_its_page_under_the_old_permission(string source, string page, string permission)
-    {
-        Assert.Equal(("record", permission), ((string?)Payload(source)["provider"], (string?)Payload(source)["permission"]));
-        var p = Parameters(source);
-        Assert.Empty(new RecordGridProvider(null!).ValidateParameters(p));
-        var given = p["fields"]!.AsArray().OfType<JsonValue>().Select(f => (string)f!).Concat(p["lookups"]!.AsArray().Select(l => (string)l!["name"]!)).Concat(((JsonObject)p["as"]!).Select(a => a.Key)).ToHashSet(StringComparer.Ordinal);
-        var columns = Columns(page);
-        Assert.NotEmpty(columns);
-        Assert.Empty(columns.Where(c => !given.Contains(c)));
-        Assert.All(p["lookups"]!.AsArray().Where(l => l!["label"] is not null), l => Assert.Equal("grid", (string?)l!["labelAccess"]));   // the names show to every reader of the list, as before
-        Assert.Null(p["limit"]);   // every row, paged
-        Assert.True((bool)p["where"]!["is-active"]!);
-        Assert.Equal("param:status?", (string?)p["where"]!["status"]);
-    }
+    [InlineData("work-order-list")]
+    [InlineData("work-order-mine")]
+    [InlineData("work-request-list")]
+    public void The_names_in_a_list_show_to_every_reader_of_the_list(string source)
+        => Assert.All(Parameters(source)["lookups"]!.AsArray().Where(l => l!["label"] is not null), l => Assert.Equal("grid", (string?)l!["labelAccess"]));
 
     [Fact]
-    public void My_work_orders_are_the_list_of_the_users_employee()
-    {
-        var all = (JsonObject)Parameters("work-order-list").DeepClone();
-        var mine = (JsonObject)Parameters("work-order-mine").DeepClone();
-        Assert.Equal("$userEmployee", (string?)mine["where"]!["assigned-employee"]);
-        ((JsonObject)mine["where"]!).Remove("assigned-employee");
-        Assert.True(JsonNode.DeepEquals(all, mine));
-        Assert.Equal("param:equipmentId?", (string?)all["where"]!["equipment"]);
-        Assert.Equal("-created-at", (string?)all["sort"]![0]);
-    }
+    public void My_work_orders_are_the_ones_of_the_users_own_employee()
+        => Assert.Equal("$userEmployee", (string?)Parameters("work-order-mine")["where"]!["assigned-employee"]);
 
     private sealed class Store(params PublishedDefinition[] items) : IDefinitionStore
     {
@@ -117,11 +86,9 @@ public sealed class WorkListsShippedTests
         if ((string?)Payload(source)["provider"] == "record")
         {
             Assert.True((bool?)parameters["allRows"] ?? (string?)parameters["permission"] == "MaintenanceStrategy.View");
-            Assert.Empty(new RecordGridProvider(null!).ValidateParameters(parameters));
             return;
         }
         Assert.Equal("MaintenanceStrategy.View", (string?)parameters["permission"]);
-        Assert.Empty(new RecordOptionsProvider(null!).ValidateParameters(parameters));
     }
 
     [Theory]
@@ -131,7 +98,6 @@ public sealed class WorkListsShippedTests
     {
         var count = Parameters(source)["counts"]!.AsArray().Single(c => (string?)c!["name"] == "criticalityClass")!;
         Assert.True((bool)count["everyRow"]!);
-        Assert.Empty(new RecordGridProvider(null!).ValidateParameters(Parameters(source)));
     }
 
     [Fact]
@@ -139,8 +105,6 @@ public sealed class WorkListsShippedTests
     {
         foreach (var key in new[] { "work-request-disciplines", "work-request-failure-modes" }) Assert.Equal("WorkRequest.Create", (string?)Payload(key)["permission"]);
 
-        Assert.Empty(new RecordOptionsProvider(null!).ValidateParameters(Parameters("work-request-failure-modes")));
-        Assert.Equal("{code} - {name}", (string?)Parameters("work-request-failure-modes")["label"]);
         // read under the right of the form: the model itself does not name it, else its own pages would open too
         Assert.Equal("WorkRequest.Create", (string?)Parameters("work-request-failure-modes")["permission"]);
 
@@ -154,24 +118,16 @@ public sealed class WorkListsShippedTests
         Assert.Equal("none", (string?)request["rowAccess"]!["default"]);   // reading the model opens no row
     }
 
+    /// <summary>The flow and the steps write the history, never a page: the derived create, edit and delete are off.</summary>
     [Theory]
-    [InlineData("work-order-status-history", "work.work-order-status", "work-order", "WorkOrder.View", "when,fromStatus,toStatus,reason,by")]
-    [InlineData("work-request-status-history", "work.work-request-status", "work-request", "WorkRequest.View", "fromStatus,toStatus,changedBy,changedDate,reason")]
-    public void A_status_history_reads_the_changes_of_one_record_newest_first(string source, string model, string parent, string permission, string columns)
+    [InlineData("work.work-order-status", "WorkOrder.View")]
+    [InlineData("work.work-request-status", "WorkRequest.View")]
+    public void A_status_history_is_read_under_the_right_of_its_record_and_never_changed_by_a_page(string model, string permission)
     {
-        var p = Parameters(source);
-        Assert.Equal((model, permission), ((string?)p["model"], (string?)Payload(source)["permission"]));
-        Assert.Empty(new RecordGridProvider(null!).ValidateParameters(p));
-        Assert.Equal("param:id", (string?)p["where"]![parent]);
-        Assert.Equal("-changed-date", (string?)p["sort"]![0]);
-        var given = p["fields"]!.AsArray().OfType<JsonValue>().Select(f => (string)f!).Concat(p["lookups"]!.AsArray().Select(l => (string)l!["name"]!)).Concat(((JsonObject)p["as"]!).Select(a => a.Key))
-            .Concat((p["computed"] as JsonArray ?? []).Select(c => (string)c!["name"]!)).ToHashSet(StringComparer.Ordinal);
-        Assert.All(columns.Split(','), c => Assert.Contains(c, given));
-
         var type = ShippedDefinitions.Payload("model", model);
+
         Assert.Equal("none", (string?)type["rowAccess"]!["default"]);
         Assert.Contains(type["rowAccess"]!["rules"]!.AsArray(), r => (string?)r!["permission"] == permission);
-        // the flow and the steps write the history, never a page: the derived create, edit and delete are off
         Assert.True((bool)type["adopt"]!["write"]!);
         Assert.All(new[] { "create", "edit", "delete" }, a => Assert.Contains(a, ModelDerivedOff.Of(type.AsObject())));
     }

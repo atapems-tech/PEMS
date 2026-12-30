@@ -343,7 +343,7 @@ public sealed class ScreenViewsTests
     }
 
     [Fact]
-    public void A_screen_without_a_view_is_checked_as_before()
+    public void A_screen_without_a_view_is_checked()
     {
         // parity: the view adds rules only to a screen that has one
         Assert.Empty(Validate("""{ "purpose": "list", "fields": [ "title" ], "sort": "-created-at" }"""));

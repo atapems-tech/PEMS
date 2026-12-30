@@ -9,31 +9,14 @@ using C = PEMS.Web.Definitions.StagedImportClassifier;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1350 (ERP round 1, e08): the condition reading workbook import is the import <c>reading-import</c> of the SHIPPED model <c>reliability.condition-reading</c> on the generic staged
-/// import; its own service, operations, staging tables and review page are deleted. Spec tests on the shipped profile for what the old service did: the header row found by its words, the
-/// header aliases, a row without tags and date skipped, the point resolved by the equipment tag and the point tag (none: unresolved, several: conflict, an inactive point is no match), a field
-/// error before a failed lookup, the key point + reading date against the file and against the stored readings, the old status words, and at the commit the alarm flag from the point's
-/// thresholds and the evaluation by the worst active limit that holds the value. Pure: a workbook built in the test, no database.
+/// SCRUM-1350: the condition reading workbook import of the model <c>reliability.condition-reading</c>, run over the shipped profile without a database: the header, the point of a row, the
+/// key point + reading date against the file and the stored readings, and at the commit the alarm flag and the evaluation by the worst active limit that holds the value.
 /// </summary>
 public sealed class ConditionReadingImportShippedTests
 {
     private static JsonObject Profile() => (JsonObject)ShippedDefinitions.Payload("action", "reading-import-stage")["parameters"]!;
 
     private static RecordModel Type() => ModelRecords.Parse("reliability", "condition-reading", ShippedDefinitions.Payload("model", "reliability.condition-reading"));
-
-    [Fact]
-    public void The_shipped_profile_is_valid_and_its_actions_sources_and_pages_exist()
-    {
-        Assert.Empty(new StagedImportStageAction(null!, null!).ValidateParameters(Profile()));
-        Assert.Equal("reliability.condition-reading", (string?)Profile()["model"]);
-        foreach (var verb in new[] { "commit", "discard", "reject", "errors", "template", "row-include", "row-exclude" })
-            Assert.True(ShippedDefinitions.Exists("action", "reading-import-" + verb), verb);
-        Assert.True(ShippedDefinitions.Exists("data-source", "reading-import-batches-grid"));
-        Assert.True(ShippedDefinitions.Exists("page", "reading-import"));   // the page of the screen core.reading-import
-        Assert.False(ShippedDefinitions.Exists("page", "reading-import-review"));   // the generic review page took it over
-        foreach (var form in new[] { "upload", "commit", "discard", "reject" })
-            Assert.True(ShippedDefinitions.Exists("form", "reading-import-" + form), form);
-    }
 
     [Fact]
     public void The_model_adopts_the_readings_table_by_name()
@@ -44,16 +27,6 @@ public sealed class ConditionReadingImportShippedTests
         Assert.Equal("ConditionMonitoringPointId", (string?)adopt["columns"]!["point"]);
     }
 
-    [Fact]
-    public void The_rights_of_the_old_import_are_the_rights_of_the_profile()
-    {
-        var permissions = (JsonObject)Profile()["permissions"]!;
-        Assert.Equal("ConditionReadingImport.Create", (string?)permissions["stage"]);
-        Assert.Equal("ConditionReadingImport.Approve", (string?)permissions["commit"]);
-        Assert.Equal("ConditionReadingImport.Delete", (string?)permissions["discard"]);
-        Assert.Equal("ConditionReadingImport.View", (string?)permissions["read"]);
-    }
-
     private static MemoryStream Book()
     {
         using var wb = new XLWorkbook();
@@ -62,7 +35,7 @@ public sealed class ConditionReadingImportShippedTests
         string[] head = ["Equipment Tag", "Point Tag", "Measurement Date", "Reading", "Source", "Remarks"];
         for (var c = 0; c < head.Length; c++) sheet.Cell(2, c + 1).Value = head[c];
         sheet.Cell(3, 1).Value = "P-101"; sheet.Cell(3, 2).Value = "VIB-DE"; sheet.Cell(3, 3).Value = "2026-03-01"; sheet.Cell(3, 4).Value = "4.5"; sheet.Cell(3, 5).Value = "Route"; sheet.Cell(3, 6).Value = "ok";
-        sheet.Cell(4, 4).Value = "9.9"; sheet.Cell(4, 6).Value = "a note without tags and date";   // skipped without a word, as the old import did
+        sheet.Cell(4, 4).Value = "9.9"; sheet.Cell(4, 6).Value = "a note without tags and date";   // skipped without a word
         sheet.Cell(5, 1).Value = "P-102"; sheet.Cell(5, 2).Value = "VIB-DE"; sheet.Cell(5, 3).Value = "2026-03-02"; sheet.Cell(5, 4).Value = "2.1";
         var ms = new MemoryStream();
         wb.SaveAs(ms);
@@ -71,7 +44,7 @@ public sealed class ConditionReadingImportShippedTests
     }
 
     [Fact]
-    public void The_header_row_is_found_by_its_words_the_old_aliases_are_read_and_a_row_without_tags_and_date_is_skipped()
+    public void The_header_row_is_found_by_its_words_and_a_row_without_tags_and_date_is_skipped()
     {
         var result = StagedImportReader.Read(Book(), ".xlsx", StagedImportReader.Options.From(Profile(), ["reading-date"]));
 
@@ -113,7 +86,7 @@ public sealed class ConditionReadingImportShippedTests
         var rows = Classify([Row(3, " p-101 ", " vib-de ", "2026-03-01T08:00:00", "1,234.5"), Row(4, "P-102", "VIB-DE", "2026-03-01T08:00:00", source: " Route ")]);
 
         Assert.All(rows, r => { Assert.Equal("New", r.Status); Assert.True(r.Include); Assert.Equal(C.Levels.Valid, r.Level); });
-        Assert.Equal(1, rows[0].Values["point"]);     // the tags are matched without case and outer spaces, as the old import did
+        Assert.Equal(1, rows[0].Values["point"]);     // the tags are matched without case and outer spaces
         Assert.Equal(2, rows[1].Values["point"]);     // the same point tag on another equipment is another point
         Assert.Equal(1234.5m, Convert.ToDecimal(rows[0].Values["value"], System.Globalization.CultureInfo.InvariantCulture));
         Assert.Equal("Manual", rows[0].Values["source"]);     // an empty source is Manual
@@ -131,7 +104,7 @@ public sealed class ConditionReadingImportShippedTests
         ]);
 
         Assert.Equal(["ValidationError", "ValidationError", "ValidationError", "ValidationError", "UnresolvedPoint", "UnresolvedPoint", "ConflictPoint", "UnresolvedPoint", "ValidationError"],
-            rows.Select(r => r.Status));   // an inactive point is not a match; a value that is no number is reported before the point that is not found (the old order of the checks)
+            rows.Select(r => r.Status));   // an inactive point is not a match; a value that is no number is reported before the point that is not found
         Assert.All(rows, r => { Assert.False(r.Include); Assert.Equal(C.Levels.Error, r.Level); });
     }
 
@@ -255,7 +228,7 @@ public sealed class ConditionReadingImportShippedTests
     }
 
     [Fact]
-    public void Without_invalid_first_a_failed_lookup_names_the_outcome_as_before()
+    public void Without_invalid_first_a_failed_lookup_is_the_outcome_of_the_row()
     {
         var profile = Profile();
         profile.Remove("invalidFirst");

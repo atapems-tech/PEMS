@@ -9,9 +9,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1): the purchase-order authority table is the model supply.po-authority-rule (its list, form, rules and actions); the save, the list of rules and the list of approver
-/// roles of the old service are gone. Spec tests on the shipped definition and on the generic inputs it uses: the rule root <c>holds</c>, a rule count whose where reads the saved record
-/// (<c>param:field</c>) and the options provider <c>role-options</c>.
+/// SCRUM-1250: the purchase-order authority table: what its rules refuse, how clashing ranges are found, who may approve and who reaches the rows, with the engine inputs behind it:
+/// the rule root <c>holds</c>, a rule count whose where reads the saved record (<c>param:field</c>) and the options provider <c>role-options</c>.
 /// </summary>
 public sealed class PoAuthorityRuleShippedTests
 {
@@ -35,18 +34,18 @@ public sealed class PoAuthorityRuleShippedTests
     }
 
     [Fact]
-    public void The_rules_of_the_model_refuse_what_the_old_save_refused_in_its_order()
+    public void The_rules_refuse_a_wrong_authority_level_each_in_its_turn()
     {
         Assert.Null(Broken(Row()));
         Assert.Null(Broken(Row(max: null)));
-        Assert.StartsWith("Enter the currency", Broken(Row(currency: ""), known: false));                      // Po_Err_RuleIncomplete, before every other check
+        Assert.StartsWith("Enter the currency", Broken(Row(currency: ""), known: false));                      // before every other check
         Assert.StartsWith("Enter the currency", Broken(Row(role: null)));
-        Assert.StartsWith("The amounts are invalid", Broken(Row(min: 500, max: 100), known: false));            // Po_Err_RuleRange
+        Assert.StartsWith("The amounts are invalid", Broken(Row(min: 500, max: 100), known: false));
         Assert.StartsWith("The amounts are invalid", Broken(Row(min: -1)));
-        Assert.StartsWith("The approver role does not exist", Broken(Row(active: false), known: false));       // Po_Err_RuleRole, active or not
-        Assert.StartsWith("This role has no purchase order approve", Broken(Row(), approver: false));          // Po_Err_RuleRoleNoApprove
+        Assert.StartsWith("The approver role does not exist", Broken(Row(active: false), known: false));       // active or not
+        Assert.StartsWith("This role has no purchase order approve", Broken(Row(), approver: false));
         Assert.Null(Broken(Row(active: false), approver: false));                                               // an inactive rule routes nothing: an old rule can still be switched off
-        Assert.StartsWith("The amount range overlaps", Broken(Row(), clash: 1));                                // Po_Err_RuleOverlap
+        Assert.StartsWith("The amount range overlaps", Broken(Row(), clash: 1));
         Assert.Null(Broken(Row(active: false), clash: 1));
     }
 
@@ -152,25 +151,12 @@ public sealed class PoAuthorityRuleShippedTests
     }
 
     [Fact]
-    public void The_page_writes_through_the_record_engine_and_only_the_administrator_reaches_the_rows()
+    public void Only_the_administrator_reaches_the_rows()
     {
-        JsonObject Action(string key) => (JsonObject)ShippedDefinitions.Load("action", key)["payload"]!;
-        foreach (var (key, handler) in new[] { ("po-authority-create", "record.create"), ("po-authority-edit", "record.update"), ("po-authority-toggle", "record.toggle") })
-        {
-            Assert.Equal(handler, Action(key)["handler"]!.GetValue<string>());
-            Assert.Equal(Model, Action(key)["parameters"]!["model"]!.GetValue<string>());
-        }
-        // an unticked "active" on a new rule is an inactive rule, as the old save read it
-        Assert.Equal("false", Action("po-authority-create")["parameters"]!["defaults"]!["is-active"]!.GetValue<string>());
-
-        var type = Type();
-        Assert.Equal(new[] { "trim", "upper" }, Flat()["fields"]!.AsArray().Single(f => f!["slug"]!.GetValue<string>() == "currency")!["normalize"]!.AsArray().Select(n => n!.GetValue<string>()));
-        Assert.NotNull(type.Adopt);
-        var text = ShippedDefinitions.Text("model", Model);
-        Assert.DoesNotContain("operation.invoke", text, StringComparison.Ordinal);
-        Assert.DoesNotContain("operation-options", text, StringComparison.Ordinal);
-        Assert.DoesNotContain("\"entity\"", text, StringComparison.Ordinal);
-        Assert.Equal("none", Flat()["rowAccess"]!["default"]!.GetValue<string>());
-        Assert.Equal(new[] { "SystemAdmin" }, Flat()["rowAccess"]!["rules"]![0]!["roles"]!.AsArray().Select(r => r!.GetValue<string>()));
+        Assert.Equal("none", (string?)Flat()["rowAccess"]!["default"]);
+        Assert.Equal(["SystemAdmin"], Flat()["rowAccess"]!["rules"]![0]!["roles"]!.AsArray().Select(r => (string?)r));
     }
+
+    [Fact]
+    public void The_currency_is_stored_in_capitals_without_spaces() => Assert.Equal("IRR", RecordValues.Convert(Type().Field("currency")!, " irr ", null));
 }

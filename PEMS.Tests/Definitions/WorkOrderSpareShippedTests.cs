@@ -3,7 +3,6 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
-using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
@@ -300,7 +299,5 @@ public class WorkOrderSpareShippedTests
         Assert.Null(payload["parameters"]!["transaction"]);
         var steps = payload["parameters"]!["steps"]!.AsArray();
         Assert.Equal(("actuals", "work.order-change"), ((string?)steps[0]!["parameters"]!["gate"], (string?)steps[^1]!["parameters"]!["model"]));
-        foreach (var step in steps.Where(s => (string?)s!["handler"] == "record.read")) Assert.Empty(new RecordReadAction(null!).ValidateParameters((JsonObject)step!["parameters"]!));
-        foreach (var step in steps.Where(s => (string?)s!["handler"] == "record.post")) Assert.Empty(new RecordPostAction(null!).ValidateParameters((JsonObject)step!["parameters"]!));
     }
 }

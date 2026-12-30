@@ -51,7 +51,7 @@ public sealed class ModelFlowActorsTests
     // ---- validation
 
     [Fact]
-    public void A_status_may_name_its_owner_in_the_old_stage_shape()
+    public void A_status_may_name_its_owner_as_a_stage_does()
     {
         Assert.Empty(Validate(Workflow));
         var flow = Flow();
@@ -251,7 +251,7 @@ public sealed class ModelFlowActorsTests
     }
 
     [Fact]
-    public async Task A_skip_loop_stops_at_the_old_limit()
+    public async Task A_skip_loop_stops_at_its_limit()
     {
         var loop = Workflow.Replace("\"from\": [ \"manager-approval\" ], \"to\": \"receipt\"", "\"from\": [ \"manager-approval\" ], \"to\": \"manager-approval\"");
         var entry = new FakeEntry(s => new FlowResolution(FlowResolutionKind.Skipped, ActorResolutionStates.NotApplicable, [], null, null, "approve"));

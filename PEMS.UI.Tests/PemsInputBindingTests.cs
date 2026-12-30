@@ -118,7 +118,7 @@ public sealed class PemsInputBindingTests(SpikeHost host) : IClassFixture<SpikeH
     [Theory]
     [InlineData("")]
     [InlineData(Fa)]
-    public async Task A_latin_thousands_comma_is_refused_exactly_as_before(string query)
+    public async Task A_latin_thousands_comma_is_refused(string query)
     {
         // The built-in converters do not accept a thousands separator for integers or decimals; the binder must not start to.
         var r = await PostTypedAsync(query, new Dictionary<string, string> { ["Quantity"] = "1,234", ["Price"] = "1,234.5" });

@@ -74,7 +74,7 @@ public sealed partial class EditableModelsShippedTests
     [InlineData("corp-strategy.limits", "corp-strategy.cycle", "ie-column", "ife", "1.99|3 2|2 2.99|2 3|1")]
     [InlineData("corp-strategy.limits", "corp-strategy.cycle", "ie-row", "efe", "1.99|3 2|2 2.99|2 3|1")]
     [InlineData("erm.limits", "erm.audit", "result", "score", "59|INEFFECTIVE 60|WEAK 70|ACCEPTABLE 80|GOOD 89|GOOD 90|VERY_GOOD")]
-    public void The_limits_as_delivered_give_the_levels_as_before(string limits, string model, string field, string from, string levels)
+    public void The_delivered_limits_give_the_levels(string limits, string model, string field, string from, string levels)
     {
         var settings = RecordRules.Unsaved(Type(limits))!;
         var computed = Type(model).Field(field)!;

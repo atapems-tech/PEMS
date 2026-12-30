@@ -7,38 +7,14 @@ using C = PEMS.Web.Definitions.StagedImportClassifier;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1, assets): the equipment workbook import is the <c>import</c> section of the model <c>assets.equipment</c> on the generic staged import. Spec tests on the SHIPPED
-/// profile in place of the deleted import service: the header found by its words on every sheet, the columns by their aliases, the key (project, tag, description or name), what a new row
-/// takes, what an update keeps, and the repeat inside the file. No database.
+/// SCRUM-1250: the equipment workbook import of the model <c>assets.equipment</c>, run over the shipped profile without a database: the header and the columns, the key (project, tag,
+/// description or name), what a new row takes, what an update keeps, and the repeat inside the file.
 /// </summary>
 public sealed class AssetsEquipmentImportShippedTests
 {
     private static JsonObject Profile() => (JsonObject)ShippedDefinitions.Payload("action", "equipment-import-stage")["parameters"]!;
 
     private static readonly RecordModel Equipment = ModelRecords.Parse("assets", "equipment", ShippedDefinitions.Payload("model", "assets.equipment").ToJsonString());
-
-    [Fact]
-    public void The_shipped_profile_is_valid_and_its_actions_and_forms_exist()
-    {
-        Assert.Empty(new StagedImportStageAction(null!, null!).ValidateParameters(Profile()));
-        foreach (var verb in new[] { "commit", "discard", "reject", "errors", "template", "row-include", "row-exclude" })
-            Assert.True(ShippedDefinitions.Exists("action", "equipment-import-" + verb), verb);
-        foreach (var form in new[] { "upload", "commit", "discard", "reject" })
-            Assert.True(ShippedDefinitions.Exists("form", "equipment-import-" + form), form);
-        Assert.Equal("equipment-import-stage", (string?)ShippedDefinitions.Payload("form", "equipment-import-upload")["actionKey"]);
-        Assert.False(ShippedDefinitions.Exists("page", "equipment-import-review"));   // the review is the generic staged import review
-    }
-
-    [Fact]
-    public void The_permissions_are_the_ones_the_operations_had()
-    {
-        var permissions = Profile()["permissions"]!;
-
-        Assert.Equal("EquipmentImport.Create", (string?)permissions["stage"]);
-        Assert.Equal("EquipmentImport.Approve", (string?)permissions["commit"]);
-        Assert.Equal("EquipmentImport.Delete", (string?)permissions["discard"]);
-        Assert.Equal("EquipmentImport.View", (string?)permissions["read"]);
-    }
 
     private static MemoryStream Book()
     {
@@ -78,7 +54,7 @@ public sealed class AssetsEquipmentImportShippedTests
         Assert.Equal("", pump["description"]);
         var transmitter = result.Rows[1].Values;
         Assert.Equal("FT-200", transmitter["tag-number"]);
-        Assert.Equal("Flow transmitter", transmitter["name"]);          // the description column is the name too, as the old import read it
+        Assert.Equal("Flow transmitter", transmitter["name"]);          // the description column is the name too
         Assert.Equal("Flow transmitter", transmitter["description"]);
         Assert.Equal("Transmitter", transmitter["equipment-type"]);
     }
@@ -112,7 +88,7 @@ public sealed class AssetsEquipmentImportShippedTests
         Assert.Equal("Active", rows[0].Values["status"]);
         Assert.Equal(4, rows[1].Values["discipline"]);
         Assert.Equal("Fan", rows[1].Values["equipment-type"]);
-        Assert.Equal(C.Outcomes.Invalid, rows[2].Outcome);   // the model asks a name; the old import wrote an equipment with none
+        Assert.Equal(C.Outcomes.Invalid, rows[2].Outcome);   // the model asks a name
         Assert.Contains(rows[2].Messages, m => m.Field == "name");
     }
 
@@ -135,7 +111,7 @@ public sealed class AssetsEquipmentImportShippedTests
         Assert.Equal(7, rows[0].TargetRecordId);
         var changes = rows[0].Changes!;
         Assert.Equal("U2", changes["area"]);
-        Assert.Null(changes["manufacturer"]);          // an empty cell empties the field, as before
+        Assert.Null(changes["manufacturer"]);          // an empty cell empties the field
         Assert.True(changes.ContainsKey("manufacturer"));
         Assert.False(changes.ContainsKey("discipline"));       // not named in the file: the record keeps its own, not the first of the list
         Assert.False(changes.ContainsKey("equipment-type"));

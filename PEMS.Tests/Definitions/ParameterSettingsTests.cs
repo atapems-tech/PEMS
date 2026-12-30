@@ -117,7 +117,7 @@ public sealed class ParameterSettingsTests
     [InlineData("84.9", "84.90", "B")]
     [InlineData("69.99", "69.99", "C")]
     [InlineData("44", "44", "D")]
-    public void The_shipped_weights_and_limits_grade_a_supplier_as_before(string score, string total, string grade)
+    public void The_shipped_weights_and_limits_grade_a_supplier(string score, string total, string grade)
     {
         var type = ModelRecords.Parse("supply", "supplier-evaluation", ShippedDefinitions.Payload("model", "supply.supplier-evaluation"));
         var row = new[] { "quality", "delivery", "commercial", "service", "documentation", "hse" }.ToDictionary(n => n + "-score", _ => (object?)decimal.Parse(score, System.Globalization.CultureInfo.InvariantCulture));
