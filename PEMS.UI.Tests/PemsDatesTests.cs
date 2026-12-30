@@ -2,26 +2,26 @@ using System.Globalization;
 
 namespace PEMS.UI.Tests;
 
-/// <summary>SCRUM-385: PemsDates writes exactly what the views' own format strings wrote, in every culture, and converts instants with daylight saving.</summary>
+/// <summary>PemsDates writes a date in the calendar and the digits of the reader.</summary>
 public sealed class PemsDatesTests
 {
     private static readonly DateTime Sample = new(2026, 11, 5, 9, 7, 3);
 
     [Theory]
-    [InlineData("en")]
-    [InlineData("fa")]
-    [InlineData("")]
-    public void Every_format_equals_ToString_in_the_current_culture(string culture)
+    [InlineData("en", "2026-11-05", "09:07")]
+    [InlineData("", "2026-11-05", "09:07")]
+    [InlineData("fa", "۱۴۰۵/۰۸/۱۴", "۰۹:۰۷")]
+    public void A_date_is_written_in_the_calendar_and_the_digits_of_the_reader(string culture, string day, string time)
     {
-        var old = CultureInfo.CurrentCulture;
+        var old = CultureInfo.CurrentUICulture;
         try
         {
-            CultureInfo.CurrentCulture = culture == "" ? CultureInfo.InvariantCulture : new CultureInfo(culture);
-            Assert.Equal(Sample.ToString("yyyy-MM-dd"), PemsDates.Date(Sample));
-            Assert.Equal(Sample.ToString("yyyy-MM-dd HH:mm"), PemsDates.DateTime(Sample));
-            Assert.Equal(Sample.ToString("HH:mm"), PemsDates.Time(Sample));
+            CultureInfo.CurrentUICulture = new CultureInfo(culture);
+            Assert.Equal(day, PemsDates.Date(Sample));
+            Assert.Equal(day + " " + time, PemsDates.DateTime(Sample));
+            Assert.Equal(time, PemsDates.Time(Sample));
         }
-        finally { CultureInfo.CurrentCulture = old; }
+        finally { CultureInfo.CurrentUICulture = old; }
     }
 
     [Fact]

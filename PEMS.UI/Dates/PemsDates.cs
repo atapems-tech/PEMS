@@ -3,31 +3,47 @@ using System.Globalization;
 namespace PEMS.UI;
 
 /// <summary>
-/// The one place where a view turns a date or an instant into display text. Views call <c>@PemsDates.Date(x)</c>, <c>DateTime</c> or <c>Time</c>
-/// and never write a format string, so the calendar, the user's time zone and the presets can change here without touching 400 view expressions. Today the
-/// output is exactly what <c>x.ToString("yyyy-MM-dd")</c> wrote (current culture); a null value gives null (the old <c>x?.ToString(...)</c>), which a page
-/// can still replace with <c>?? "-"</c>. The values are DateTime, DateTimeOffset, DateOnly, TimeOnly or null; a dynamic value works because the parameter
-/// is <c>object</c>.
+/// The one place that turns a date or an instant into display text: Jalali with Persian digits for a Persian reader, ISO for any other. Views call
+/// <c>@PemsDates.Date(x)</c>, <c>DateTime</c> or <c>Time</c> and never write a format string. A null value gives null, which a page can replace with
+/// <c>?? "-"</c>. The values are DateTime, DateTimeOffset, DateOnly, TimeOnly or null; a dynamic value works because the parameter is <c>object</c>.
 /// </summary>
 public static class PemsDates
 {
-    public const string DateFormat = "yyyy-MM-dd";
-    public const string DateTimeFormat = "yyyy-MM-dd HH:mm";
-    public const string TimeFormat = "HH:mm";
+    private static readonly PersianCalendar Calendar = new();
 
-    /// <summary>A date: <c>2026-11-15</c>.</summary>
-    public static string? Date(object? value) => Format(value, DateFormat);
+    private static bool Persian => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
+
+    /// <summary>A date: <c>2026-11-15</c>, in Persian <c>۱۴۰۵/۰۸/۲۴</c>.</summary>
+    public static string? Date(object? value) => Moment(value) is { } at ? Shown(Day(at, Persian)) : value?.ToString();
 
     /// <summary>A date and a time to the minute: <c>2026-11-15 09:30</c>.</summary>
-    public static string? DateTime(object? value) => Format(value, DateTimeFormat);
+    public static string? DateTime(object? value) => Moment(value) is { } at ? Shown(Day(at, Persian) + " " + Clock(at)) : value?.ToString();
 
     /// <summary>A time to the minute: <c>09:30</c>.</summary>
-    public static string? Time(object? value) => Format(value, TimeFormat);
+    public static string? Time(object? value) => Moment(value) is { } at ? Shown(Clock(at)) : value?.ToString();
 
-    private static string? Format(object? value, string format) => value switch
+    /// <summary>The day in Latin digits, <c>yyyy/MM/dd</c> of the Persian calendar or <c>yyyy-MM-dd</c>; a day the Persian calendar does not know is ISO.</summary>
+    internal static string Day(System.DateTime at, bool persian)
+        => persian && at >= Calendar.MinSupportedDateTime && at <= Calendar.MaxSupportedDateTime
+            ? $"{Calendar.GetYear(at):D4}/{Calendar.GetMonth(at):D2}/{Calendar.GetDayOfMonth(at):D2}"
+            : at.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    internal static string Clock(System.DateTime at) => at.ToString("HH:mm", CultureInfo.InvariantCulture);
+
+    /// <summary>The text with its Latin digits as Persian ones; no separator is added.</summary>
+    internal static string PersianDigits(string text) => string.Create(text.Length, text, static (span, from) =>
     {
-        null => null,
-        IFormattable f => f.ToString(format, CultureInfo.CurrentCulture),
-        _ => value.ToString()
+        for (var i = 0; i < from.Length; i++) span[i] = from[i] is >= '0' and <= '9' ? (char)('\u06F0' + (from[i] - '0')) : from[i];
+    });
+
+    private static string Shown(string text) => Persian ? PersianDigits(text) : text;
+
+    private static System.DateTime? Moment(object? value) => value switch
+    {
+        System.DateTime at => at,
+        DateTimeOffset at => at.DateTime,
+        DateOnly day => day.ToDateTime(TimeOnly.MinValue),
+        TimeOnly time => System.DateTime.MinValue + time.ToTimeSpan(),
+        _ => null
     };
 }

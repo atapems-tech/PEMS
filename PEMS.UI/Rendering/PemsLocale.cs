@@ -10,8 +10,6 @@ namespace PEMS.UI.Rendering;
 /// </summary>
 public sealed class PemsLocale(PemsUiOptions options, IStoredWords? words = null) : IPemsLocale
 {
-    private static readonly PersianCalendar Persian = new();
-
     public CultureInfo Culture => CultureInfo.CurrentUICulture;
     public string DefaultLanguage => options.DefaultLanguage;
     public bool IsRightToLeft => Culture.TextInfo.IsRightToLeft;
@@ -52,19 +50,8 @@ public sealed class PemsLocale(PemsUiOptions options, IStoredWords? words = null
     {
         var usePersian = options.Calendar == CalendarMode.Persian
             || (options.Calendar == CalendarMode.Auto && Culture.TwoLetterISOLanguageName == "fa");
-        var inPersianRange = date >= Persian.MinSupportedDateTime && date <= Persian.MaxSupportedDateTime;
-        var day = usePersian && inPersianRange
-            ? $"{Persian.GetYear(date):0000}/{Persian.GetMonth(date):00}/{Persian.GetDayOfMonth(date):00}"
-            : date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        return withTime ? day + " " + date.ToString("HH:mm", CultureInfo.InvariantCulture) : day;
+        return PemsDates.Day(date, usePersian) + (withTime ? " " + PemsDates.Clock(date) : "");
     }
 
-    public string Digits(string s)
-    {
-        if (!options.UseNativeDigits || Culture.TwoLetterISOLanguageName != "fa") return s;
-        return string.Create(s.Length, s, static (span, src) =>
-        {
-            for (var i = 0; i < src.Length; i++) span[i] = src[i] is >= '0' and <= '9' ? (char)('۰' + (src[i] - '0')) : src[i];
-        });
-    }
+    public string Digits(string s) => options.UseNativeDigits && Culture.TwoLetterISOLanguageName == "fa" ? PemsDates.PersianDigits(s) : s;
 }

@@ -5,7 +5,6 @@ namespace PEMS.UI;
 /// <summary>A date, with or without its time, given as ISO text, as a date field shows and posts it. An empty or unreadable text gives an empty text.</summary>
 public static class DateTimeText
 {
-    private static readonly PersianCalendar Persian = new();
     private static readonly string[] Formats =
         ["yyyy-MM-dd'T'HH:mm", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ss.FFFFFFF", "yyyy-MM-dd HH:mm", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd"];
 
@@ -15,7 +14,7 @@ public static class DateTimeText
 
     /// <summary>The Jalali text <c>yyyy/MM/dd HH:mm</c>, or <c>yyyy/MM/dd</c>.</summary>
     public static string Jalali(string? text, bool time = true) => Parse(text) is { } d
-        ? $"{Persian.GetYear(d):D4}/{Persian.GetMonth(d):D2}/{Persian.GetDayOfMonth(d):D2}{(time ? d.ToString(" HH:mm", CultureInfo.InvariantCulture) : "")}"
+        ? PemsDates.Day(d, persian: true) + (time ? " " + PemsDates.Clock(d) : "")
         : "";
 
     private static DateTime? Parse(string? text)
