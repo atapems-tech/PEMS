@@ -1736,8 +1736,8 @@
                       "id": "studio-list-lines",
                       "label": { "en": "Columns", "fa": "ستون‌ها" },
                       "empty": {
-                        "en": "No columns are chosen here: users see a list made from the fields of the model, unless a page of its own shows it (Advanced says where). To choose the columns, add a list under Everything this tab can say.",
-                        "fa": "ستونی اینجا انتخاب نشده است: کاربران فهرستی را می‌بینند که از فیلدهای مدل ساخته می‌شود، مگر صفحه‌ای جداگانه آن را نشان دهد (بخش پیشرفته می‌گوید کجا). برای انتخاب ستون‌ها، در «همه‌ی آنچه این زبانه می‌تواند بگوید» یک فهرست بیفزایید."
+                        "en": "No columns are chosen here: users see a list made from the fields of the model, unless a page of its own shows it (Advanced says where). To choose the columns, add a list under Everything this tab can say, then a field below.",
+                        "fa": "ستونی اینجا انتخاب نشده است: کاربران فهرستی را می‌بینند که از فیلدهای مدل ساخته می‌شود، مگر صفحه‌ای جداگانه آن را نشان دهد (بخش پیشرفته می‌گوید کجا). برای انتخاب ستون‌ها، در «همه‌ی آنچه این زبانه می‌تواند بگوید» یک فهرست و سپس فیلدی از پایین بیفزایید."
                       },
                       "moveUrl": "/a/designer-move-to"
                     },
@@ -1798,8 +1798,8 @@
                       "id": "studio-form-lines",
                       "label": { "en": "Fields of the form", "fa": "فیلدهای فرم" },
                       "empty": {
-                        "en": "No fields are chosen here: users see a form made from the fields of the model, unless a page of its own shows it (Advanced says where). To choose the fields, add a form under Everything this tab can say.",
-                        "fa": "فیلدی اینجا انتخاب نشده است: کاربران فرمی را می‌بینند که از فیلدهای مدل ساخته می‌شود، مگر صفحه‌ای جداگانه آن را نشان دهد (بخش پیشرفته می‌گوید کجا). برای انتخاب فیلدها، در «همه‌ی آنچه این زبانه می‌تواند بگوید» یک فرم بیفزایید."
+                        "en": "No fields are chosen here: users see a form made from the fields of the model, unless a page of its own shows it (Advanced says where). To choose the fields, add a form under Everything this tab can say, then a field below.",
+                        "fa": "فیلدی اینجا انتخاب نشده است: کاربران فرمی را می‌بینند که از فیلدهای مدل ساخته می‌شود، مگر صفحه‌ای جداگانه آن را نشان دهد (بخش پیشرفته می‌گوید کجا). برای انتخاب فیلدها، در «همه‌ی آنچه این زبانه می‌تواند بگوید» یک فرم و سپس فیلدی از پایین بیفزایید."
                       },
                       "moveUrl": "/a/designer-move-to"
                     },

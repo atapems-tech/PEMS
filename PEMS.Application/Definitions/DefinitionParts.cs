@@ -181,6 +181,14 @@ public static partial class DefinitionParts
         return Put(root, pointer, new JsonArray(item));
     }
 
+    /// <summary>The address of a new entry by the name typed for it, or by its English title when the name has no Latin letter; null when neither gives
+    /// one.</summary>
+    public static string? AddressOf(string name, string? title)
+        => Address().IsMatch(name) ? name : new[] { Slug.FromName(name), Slug.FromName(title) }.FirstOrDefault(s => s.Length > 0);
+
+    [GeneratedRegex("^[a-z0-9][a-z0-9._-]{0,80}$")]
+    private static partial Regex Address();
+
     private static OperationAnswer? AddEntry(JsonObject root, string pointer, string name, JsonNode? entry)
     {
         if (entry is null) return Refuse("part.valueMissing");

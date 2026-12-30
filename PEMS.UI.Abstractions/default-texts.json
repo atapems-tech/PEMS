@@ -514,6 +514,10 @@
     "designer.noItem": { "en": "There is no '{0}' here.", "fa": "«{0}» اینجا وجود ندارد." },
     "designer.noTransition": { "en": "The workflow has no transition '{0}'.", "fa": "گردش‌کار گذار «{0}» را ندارد." },
     "designer.notADesignerList": { "en": "'{0}' is not a designer list.", "fa": "«{0}» از فهرست‌های طراح نیست." },
+    "designer.lineMoved": {
+      "en": "'{0}' is not at this place any more: it was moved or taken out. Open it again.",
+      "fa": "«{0}» دیگر در این جا نیست: جابه‌جا یا برداشته شده است. دوباره بازش کنید."
+    },
     "designer.slugEmpty": {
       "en": "The slug is made from the English name: give a name with Latin letters or digits.",
       "fa": "شناسه از نام انگلیسی ساخته می‌شود؛ نامی با حرف لاتین یا رقم بنویسید."
@@ -1699,6 +1703,20 @@
       "fa": "برای شماره‌ی خودکار خالی بگذارید، یا شماره‌ی یکتای خود را وارد کنید."
     },
     "form.noAction": { "en": "This form has no action.", "fa": "این فرم کنشی ندارد." },
+    "page.needsLayout": { "en": "A page needs a layout.", "fa": "صفحه به یک چیدمان نیاز دارد." },
+    "page.needsRegions": {
+      "en": "A page needs regions, each with its parts, or a template.",
+      "fa": "صفحه به ناحیه‌هایی با بخش‌هایشان، یا به یک الگو نیاز دارد."
+    },
+    "page.partNeedsId": { "en": "A part needs an id.", "fa": "بخش صفحه به یک شناسه نیاز دارد." },
+    "page.partNeedsComponent": {
+      "en": "A part needs a component, or says table, grid, record, tiles or blocks.",
+      "fa": "بخش صفحه به یک مؤلفه نیاز دارد، یا باید table، grid، record، tiles یا blocks بگوید."
+    },
+    "screen.empty": {
+      "en": "A screen holds a whole page or form with at least one part; without it there is nothing to show at its address.",
+      "fa": "صفحه‌ی ماژول یک صفحه یا فرم کامل با دست‌کم یک بخش دارد؛ بدون آن چیزی در نشانی‌اش دیده نمی‌شود."
+    },
     "page.unknownRegion": {
       "en": "The layout '{0}' has no region '{1}', so its parts are not shown. It has: {2}.",
       "fa": "چیدمان «{0}» ناحیه‌ی «{1}» ندارد و بخش‌های آن دیده نمی‌شود. ناحیه‌های آن: {2}."
@@ -3797,6 +3815,10 @@
     },
     "ui.sidePanel.loading": "texts.ui.field.treeLoading",
     "ui.sidePanel.saved": "texts.success.saved",
+    "ui.sidePanel.unsaved": {
+      "en": "Save or close the open form first.",
+      "fa": "نخست فرم باز را ذخیره کنید یا ببندید."
+    },
     "ui.sidePanel.failed": {
       "en": "That failed. Try again, or reload the page.",
       "fa": "انجام نشد. دوباره تلاش کنید یا صفحه را تازه کنید."

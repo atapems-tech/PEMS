@@ -62,6 +62,10 @@ public interface IDefinitionDesigner
     [PemsOperation("Designer", "SlugOptions", "Definitions.View")]
     Task<List<SlugOption>> SlugOptionsAsync(string reference, string list, string? culture = null, string? pointer = null);
 
+    /// <summary>The published definitions of a kind as choices: the key, with <paramref name="prefix"/> in front, and the name.</summary>
+    [PemsOperation("Designer", "KeyOptions", "Definitions.View")]
+    Task<List<SlugOption>> KeyOptionsAsync(string kind, string? prefix = null, string? culture = null);
+
     /// <summary>The workflows of a model: their references and names, its own first; the one that is <paramref name="open"/> is marked, else the first.</summary>
     [PemsOperation("Designer", "Flows", "Definitions.View")]
     Task<List<FlowOption>> FlowsAsync(string reference, string? culture = null, string? open = null);
@@ -177,7 +181,7 @@ public interface IDefinitionDesigner
     /// <summary>Saves the heading and the width (a column) or the label and whether it is wide (a form field); a line with nothing of its own is the name of
     /// the field again.</summary>
     [PemsOperation("Designer", "SaveLine", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> SaveLineAsync(string row, string? titleEn, string? titleFa, int? width, string? wide, string actor);
+    Task<(bool Success, string? Error)> SaveLineAsync(string row, string? titleEn, string? titleFa, int? width, string? wide, string actor, string? name = null);
 
     /// <summary>Takes a column or a form field (<c>rowId</c>) away; the field of the model and its data stay.</summary>
     [PemsOperation("Designer", "RemoveLine", "Definitions.Edit")]

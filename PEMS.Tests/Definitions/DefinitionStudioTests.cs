@@ -332,7 +332,8 @@ public sealed class DefinitionStudioTests
         const string row = Stored + "|/list/orders/columns|0";
         Done(await world.Designer.SaveLineAsync(row, "Number", "شماره", 120, null, User));
         Assert.Equal(("list", "orders", "code", "Number", "120"), (await world.Designer.LineAsync(row)) is [var line] ? (line.Part, line.View, line.Name, line.TitleEn, line.Width) : default);
-        Done(await world.Designer.SaveLineAsync(row, "", "", null, null, User));
+        Assert.False((await world.Designer.SaveLineAsync(row, "Number", "شماره", 120, null, User, "another")).Success);   // it was moved since
+        Done(await world.Designer.SaveLineAsync(row, "", "", null, null, User, "code"));
         Assert.Equal("code", (string?)(await world.DraftAsync("model"))["list"]!["orders"]!["columns"]![0]);
         Assert.False((await world.Designer.SaveLineAsync(row, "Only English", "", null, null, User)).Success);
         Assert.False((await world.Designer.SaveLineAsync(row, null, null, 5000, null, User)).Success);

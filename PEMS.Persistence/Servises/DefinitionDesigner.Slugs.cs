@@ -98,6 +98,10 @@ public sealed partial class DefinitionDesigner
             .Select(f => new FlowOption(f.Reference, TitleOr(f.Row.Key, ParseOrNull(f.Row.TitleJson), culture), f.Reference == shown)).Where(f => flows.Contains(f.Value)).OrderBy(f => flows.IndexOf(f.Value)).ToList();
     }
 
+    public async Task<List<SlugOption>> KeyOptionsAsync(string kind, string? prefix = null, string? culture = null)
+        => store is null ? [] : (await store.ListPublishedAsync(kind)).OrderBy(d => d.Key, StringComparer.Ordinal)
+            .Select(d => new SlugOption(prefix + d.Key, Label(d.Key, ParseOrNull(d.TitleJson), culture))).ToList();
+
     public async Task<List<SlugOption>> ModelOptionsAsync(string? culture = null)
     {
         var options = (await AllAsync(SlugKinds.Model)).Where(d => Slug.TryParseKey(SlugKinds.Model, d.Key, out _, out _, out _))

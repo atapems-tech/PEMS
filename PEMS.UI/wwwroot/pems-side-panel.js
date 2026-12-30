@@ -233,7 +233,14 @@
     }
 
     /** An action button of a refreshed part: posted as the page would post it, the answer read as JSON. */
+    /** A part of the page may change only while no changed form stands open: the form is of a place the change could move. */
+    function mayChange(p) {
+        if (isChanged(p)) sayPanel(p, 'unsaved');
+        return !isChanged(p);
+    }
+
     function postAction(p, form) {
+        if (!mayChange(p)) return;
         fetch(form.getAttribute('action'), { method: 'POST', body: new FormData(form), credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
             .then(function (r) { return r.json(); })
             .then(function (a) {
@@ -273,8 +280,10 @@
             mayLeave(p).then(function (yes) { if (yes) { rest(p); backTo(p, from); } });
         });
         panel.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !p.close.hidden && !e.defaultPrevented) p.close.click(); });
+        window.addEventListener('pems:changing', function (e) { if (!mayChange(p)) e.preventDefault(); });
         window.addEventListener('pems:changed', function (e) {
             var detail = e.detail || {};
+            if (!isChanged(p)) rest(p);   // the place it was opened for may have moved
             reloadPage(p, detail.message).then(function () { if (detail.then) detail.then(); });
         });
     }

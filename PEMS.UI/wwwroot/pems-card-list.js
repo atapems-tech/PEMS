@@ -42,7 +42,7 @@
     function isMoving(list) { return list.getAttribute('aria-busy') === 'true'; }
 
     function saveMove(list, key, to, moved) {
-        if (isMoving(list)) return Promise.resolve();
+        if (isMoving(list) || window.dispatchEvent(new CustomEvent('pems:changing', { cancelable: true })) === false) return Promise.resolve();
         var data = new FormData();
         data.append('rowId', key);
         data.append('to', String(to));

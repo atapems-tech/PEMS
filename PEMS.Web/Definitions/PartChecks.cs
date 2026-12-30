@@ -196,7 +196,7 @@ public sealed partial class PageDefinitionPart : IDefinitionPart
         var root = (JsonObject)JsonNode.Parse(ParameterSettings.CheckedLists(payloadJson))!;
         errors.ExpectOnly(root, Allowed, "", "a property of a page");
         if (root[PageDetails.Property] is { } detailsNode) ValidateDetails(detailsNode, limits, errors);   // the details page this list page holds
-        if (string.IsNullOrWhiteSpace(Str(root["layout"]))) errors.Required("/layout", "A page needs a layout key.");
+        if (string.IsNullOrWhiteSpace(Str(root["layout"]))) errors.Add(DefinitionFieldError.Told("/layout", "required", "Def_Err_Required", EngineWords.InBoth("page.needsLayout")));
         ValidateHead(root, errors);
 
         // a page may be a template (a component definition that supplies the regions) with its arguments; its own regions are added after the template's
@@ -207,7 +207,7 @@ public sealed partial class PageDefinitionPart : IDefinitionPart
         if (root["args"] is not null && template is null) errors.Overlap("/args", "args needs a template.");
         if (root["regions"] is null && template is not null) return errors;
         if (root["regions"] is not JsonObject regions)
-            { errors.Required("/regions", "A page needs regions (an object of instance lists) or a template."); return errors; }
+            { errors.Add(DefinitionFieldError.Told("/regions", "required", "Def_Err_Required", EngineWords.InBoth("page.needsRegions"))); return errors; }
 
         var ids = new HashSet<string>(StringComparer.Ordinal);
         var count = 0;
@@ -234,13 +234,13 @@ public sealed partial class PageDefinitionPart : IDefinitionPart
         errors.ExpectOnly(inst, AllowedInstance, at, "a property of a component instance");
 
         var id = Str(inst["id"]);
-        if (string.IsNullOrWhiteSpace(id)) errors.Required(at + "/id", "An instance needs an id.");
+        if (string.IsNullOrWhiteSpace(id)) errors.Add(DefinitionFieldError.Told(at + "/id", "required", "Def_Err_Required", EngineWords.InBoth("page.partNeedsId")));
         else if (!ids.Add(id)) errors.Duplicate(at + "/id", $"The instance id '{id}' is used twice on this page.");
 
         errors.Expect(inst["permission"], IsWord, at + "/permission", "The permission of an instance must be text.");
 
         var component = Str(inst["component"]);
-        if (string.IsNullOrWhiteSpace(component)) { errors.Required(at + "/component", "An instance needs a component key."); return; }
+        if (string.IsNullOrWhiteSpace(component)) { errors.Add(DefinitionFieldError.Told(at + "/component", "required", "Def_Err_Required", EngineWords.InBoth("page.partNeedsComponent"))); return; }
         if (ComponentTemplate.IsDefinitionRef(component)) return;   // a component definition: its arguments are checked when it is expanded
         if (!_registry.Keys.Contains(component, StringComparer.OrdinalIgnoreCase))
         {

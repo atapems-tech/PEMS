@@ -81,11 +81,13 @@ public sealed partial class DefinitionDesigner
         var posted = JsonSerializer.Deserialize<Dictionary<string, string?>>(valuesJson) ?? [];
         // a workflow or a screen that is added stands under the module of its home
         var nested = served.Held is null && JsonPointer.Segments(pointer) is [var section] && NestedDefinitions.IsSection(served.Row.Kind, section);
-        if (nested && posted.GetValueOrDefault(DefinitionParts.NameField)?.Trim() is { Length: > 0 } name)
+        if (posted.GetValueOrDefault(DefinitionParts.NameField)?.Trim() is { Length: > 0 } name && (nested || IsAddress(served, pointer)))
         {
-            if (NestedDefinitions.KeyOf(served.Row.Key, name, posted.GetValueOrDefault(DefinitionParts.FieldName("en", "title"))) is not { } key)
+            var title = posted.GetValueOrDefault(DefinitionParts.FieldName("en", "title"));
+            if ((nested ? NestedDefinitions.KeyOf(served.Row.Key, name, title) : DefinitionParts.AddressOf(name, title)) is not { } key)
                 return (false, Say("designer.slugEmpty"));
-            if (!Slug.TryParseKey(NestedDefinitions.KindIn(served.Row.Kind)!, key, out var module, out _, out _) || module != served.Row.Key.Split('.')[0])
+            if (nested && (!Slug.TryParseKey(NestedDefinitions.KindIn(served.Row.Kind)!, key, out var module, out _, out _)
+                || module != served.Row.Key.Split('.')[0]))
                 return (false, Say("designer.slugRefused", key));
             posted[DefinitionParts.NameField] = key;
         }
@@ -99,6 +101,14 @@ public sealed partial class DefinitionDesigner
             return refused?.Error;
         });
         return refused ?? saved;
+    }
+
+    // whether the entries at this place are named by an address (the names of its catalog line)
+    private static bool IsAddress(ServedDefinition served, string pointer)
+    {
+        var (kind, stored) = (served.Summary.Kind, served.Held is null);
+        return Str((DefinitionSchemas.SchemaAt(DefinitionCatalog.Root, DefinitionCatalog.SchemaFor(kind, null, stored), JsonPointer.Segments(pointer))
+            as JsonObject)?["names"]) == "address";
     }
 
     /// <summary>Takes a property or an item of a list out of the draft; the last item takes its list along, as an empty one says nothing.</summary>

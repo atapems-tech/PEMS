@@ -58,7 +58,7 @@ public sealed class NestedDefinitionsTests
     public void A_screen_that_shows_nothing_yet_is_told_at_its_entry()
     {
         var module = Module();
-        module["screens"]!["desk.new"] = Entry(NestedDefinitions.New("screen", "new"));
+        module["screens"]!["desk.new"] = Entry(new JsonObject { ["screen"] = new JsonObject { ["slug"] = "new" } });
         var problem = Assert.Single(DefinitionSections.Expand("module", "desk", module).Problems);
         Assert.Equal(("/screens/desk.new", "module-screen-empty"), (problem.Pointer, problem.Code));
     }

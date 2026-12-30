@@ -521,7 +521,7 @@
         "fieldsFrom": {
           "source": "definition-part",
           "rest": { "en": "More settings", "fa": "تنظیمات بیشتر" },
-          "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "navigation-menu-permissions", "roles": "designer-role-options", "menus": "navigation-menu-parents" },
+          "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "navigation-menu-permissions", "roles": "designer-role-options", "menus": "navigation-menu-parents", "layouts": "designer-layout-options", "components": "designer-component-options", "rows": "designer-row-options" },
           "nameArgs": { "ref": "ref", "pointer": "pointer" }
         },
         "links": [{ "label": { "en": "As JSON", "fa": "به شکل JSON" }, "href": "/f/designer-set-value?ref={ref}&pointer={pointer}&back={back}" }],
@@ -989,7 +989,7 @@
           "handler": "operation.invoke",
           "service": "Designer",
           "action": "SaveLine",
-          "args": { "row": "field:row", "titleEn": "field:titleEn", "titleFa": "field:titleFa", "width": "field:width", "wide": "field:wide", "actor": "context:userName" }
+          "args": { "row": "field:row", "titleEn": "field:titleEn", "titleFa": "field:titleFa", "width": "field:width", "wide": "field:wide", "name": "field:name", "actor": "context:userName" }
         },
         "fields": [
           { "name": "row", "label": { "en": "Line", "fa": "خط" }, "hidden": true, "maxLength": 400 },
@@ -997,6 +997,7 @@
           { "name": "model", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 120 },
           { "name": "part", "label": { "en": "Part", "fa": "بخش" }, "hidden": true, "maxLength": 20 },
           { "name": "view", "label": { "en": "List or form", "fa": "فهرست یا فرم" }, "hidden": true, "maxLength": 400 },
+          { "name": "name", "label": { "en": "Field", "fa": "فیلد" }, "hidden": true, "maxLength": 200 },
           {
             "name": "titleEn",
             "label": { "en": "Its name here (English)", "fa": "نام آن اینجا (انگلیسی)" },
@@ -1636,6 +1637,40 @@
         "args": { "culture": "context:culture" },
         "value": "value",
         "label": "label"
+      },
+      "designer-layout-options": {
+        "title": { "en": "Designer: layouts of a page", "fa": "طراح: چیدمان‌های صفحه" },
+        "description": { "en": "Every layout as a choice (value: its key).", "fa": "همه‌ی چیدمان‌ها به‌عنوان گزینه (مقدار: کلید آن)." },
+        "permission": "Definitions.View",
+        "kind": "provider",
+        "provider": "operation-options",
+        "service": "Designer",
+        "action": "KeyOptions",
+        "args": { "kind": "literal:layout", "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
+      },
+      "designer-row-options": {
+        "title": { "en": "Designer: rows a part can show", "fa": "طراح: ردیف‌هایی که یک بخش نشان می‌دهد" },
+        "description": { "en": "The rows of every model as a choice (value: their address /d/module.model).", "fa": "ردیف‌های هر مدل به‌عنوان گزینه (مقدار: نشانی آن‌ها /d/module.model)." },
+        "permission": "Definitions.View",
+        "kind": "provider",
+        "provider": "operation-options",
+        "service": "Designer",
+        "action": "KeyOptions",
+        "args": { "kind": "literal:model", "prefix": "literal:/d/", "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
+      },
+      "designer-component-options": {
+        "title": { "en": "Designer: components", "fa": "طراح: مؤلفه‌ها" },
+        "description": { "en": "Every registered component as a choice (value: its key).", "fa": "همه‌ی مؤلفه‌های ثبت‌شده به‌عنوان گزینه (مقدار: کلید آن)." },
+        "permission": "Definitions.View",
+        "kind": "provider",
+        "provider": "rows-options",
+        "source": "component-catalog-grid",
+        "value": "key",
+        "label": "key"
       },
       "designer-role-options": {
         "title": { "en": "Designer: roles", "fa": "طراح: نقش‌ها" },

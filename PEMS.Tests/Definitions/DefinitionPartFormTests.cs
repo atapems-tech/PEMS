@@ -170,6 +170,29 @@ public sealed class DefinitionPartFormTests
         Assert.Equal(DefinitionParts.Item, (await FieldsAsync(world.New(), parts + "/content"))[0].Default);
     }
 
+    [Theory]
+    [InlineData("order-list", null, "order-list")]
+    [InlineData("Shop.Order list", null, "shop-order-list")]
+    [InlineData("سفارش‌ها", "Open orders", "open-orders")]
+    [InlineData("سفارش‌ها", "", null)]
+    public void The_name_of_a_page_becomes_an_address(string name, string? title, string? expected) => Assert.Equal(expected, DefinitionParts.AddressOf(name, title));
+
+    [Fact]
+    public async Task A_new_list_gets_an_address_and_a_screen_is_checked_as_the_page_it_holds()
+    {
+        var world = await HeldMemberWorld.ShippedAsync();
+        var saved = await world.New().Designer.SavePartAsync(Stored, "/list", """{ "part-shape": "entry", "part-name": "Late tasks", "part-en-title": "Late", "part-fa-title": "دیر" }""", User);
+        Assert.True(saved.Success, saved.Error);
+        Assert.Contains("late-tasks", ((JsonObject)(await world.New().DraftAsync("model", "desk.task"))!["list"]!).Select(l => l.Key));
+
+        var registry = new PEMS.UI.Rendering.PemsComponentRegistry();
+        var check = new ScreenPartCheck([new PageDefinitionPart(registry, new PEMS.UI.Manifest.ComponentManifestCatalog(registry))], new DefinitionLimits());
+        async Task<IEnumerable<string>> FoundAsync(string page) => (await check.CheckAsync("core", "desk.wall", $$"""{ "page": {{page}} }""")).Select(e => e.Pointer);
+        Assert.Equal(["/page/regions"], await FoundAsync("""{ "layout": "dashboard-page" }"""));
+        Assert.Equal(["/page/regions"], await FoundAsync("""{ "layout": "dashboard-page", "regions": { "main": [] } }"""));
+        Assert.Equal(["/page/layout", "/page/regions/main/0/component"], await FoundAsync("""{ "regions": { "main": [ { "id": "a", "component": "no-such" } ] } }"""));
+    }
+
     private sealed class OneField : IFormFieldsSource
     {
         public string Key => "one";

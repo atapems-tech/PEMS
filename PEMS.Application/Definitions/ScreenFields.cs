@@ -140,8 +140,8 @@ public static partial class ScreenFields
     }
 
     /// <summary>The finding on a module screen that shows nothing.</summary>
-    public static DefinitionFieldError Empty(string pointer) => new(pointer, "module-screen-empty", "Def_Err_Type",
-        "A module screen holds a whole page or form (a dashboard); without one there is nothing to show at its address.");
+    public static DefinitionFieldError Empty(string pointer) => DefinitionFieldError.Told(pointer, "module-screen-empty", "Def_Err_Type",
+        InBoth("screen.empty"));
 
     /// <summary>A slug, or slugs joined by dots with at most <see cref="MaxHops"/> lookups followed.</summary>
     public static bool IsPath(string? path)

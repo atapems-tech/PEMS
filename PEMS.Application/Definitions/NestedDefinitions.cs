@@ -85,7 +85,9 @@ public static class NestedDefinitions
     /// <summary>The payload a new definition of a kind inside another one begins with.</summary>
     public static JsonObject New(string kind, string slug)
     {
-        var payload = new JsonObject { [kind] = new JsonObject { ["slug"] = slug } };
+        var head = new JsonObject { ["slug"] = slug };
+        var payload = new JsonObject { [kind] = head };
+        if (kind == DefinitionSections.Screen) head["page"] = new JsonObject { ["layout"] = "dashboard-page" };   // the usual one; another can be chosen
         if (kind == DefinitionSections.Flow) (payload["statuses"], payload["transitions"]) = (new JsonArray(), new JsonArray());
         return payload;
     }

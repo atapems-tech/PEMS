@@ -80,20 +80,22 @@ public sealed partial class DefinitionDesigner
             line?["span"]?.ToString() == "2" ? "true" : "")];
     }
 
-    public Task<(bool Success, string? Error)> SaveLineAsync(string row, string? titleEn, string? titleFa, int? width, string? wide, string actor)
+    public Task<(bool Success, string? Error)> SaveLineAsync(string row, string? titleEn, string? titleFa, int? width, string? wide, string actor,
+        string? name = null)
     {
         if (Row(row) is not { Index: { } index } at) return Refuse(Gone);
         if (Halved(titleEn, titleFa) is { } halved) return Refuse(halved);
         if (width is < 40 or > 1000) return Refuse(Say("designer.widthRange"));
         return EditAsync(at.Reference, actor, "Designer: a line of " + at.Pointer, (root, _) =>
         {
-            if (JsonPointer.Resolve(root, at.Pointer) is not JsonArray lines || index >= lines.Count || NameOf(lines[index]) is not { } name) return Gone;
+            if (JsonPointer.Resolve(root, at.Pointer) is not JsonArray lines || index >= lines.Count || NameOf(lines[index]) is not { } own) return Gone;
+            if (Clean(name) is { } asked && asked != own) return Say("designer.lineMoved", asked);   // moved or taken out since the form was opened
             var section = JsonPointer.Segments(at.Pointer)[0];
             var isPart = PartTable.At(root, at.Pointer) is not null;   // a column of a part keeps the type of its field by naming it
-            var line = lines[index] as JsonObject ?? new JsonObject { [section == "form" ? "name" : isPart ? ModelFieldLines.Fills : "key"] = name };
+            var line = lines[index] as JsonObject ?? new JsonObject { [section == "form" ? "name" : isPart ? ModelFieldLines.Fills : "key"] = own };
             Keep(line, TitleIn(section), Clean(titleEn) is { } en ? InBoth(en, titleFa!) : null);
             if (section == "form") Keep(line, "span", IsOn(wide) ? 2 : null); else Keep(line, "width", width);
-            lines[index] = line.Count == 1 && (isPart || !line.ContainsKey(ModelFieldLines.Fills)) ? name : line.DeepClone();
+            lines[index] = line.Count == 1 && (isPart || !line.ContainsKey(ModelFieldLines.Fills)) ? own : line.DeepClone();
             return null;
         });
     }
