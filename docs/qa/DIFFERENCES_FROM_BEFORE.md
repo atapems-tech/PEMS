@@ -1047,3 +1047,13 @@ Words that changed (page or form: before → now):
 | LP9 | Improvement | Boards, trees, gantts and calendars showed only the first page of the rows | They show all rows up to 5000, and say so when there are more | Task board, equipment tree, maintenance calendar |
 | LP10 | Improvement | Just after midnight the calendar marked the day before as today | It marks the day of the user | Calendars |
 | LP11 | Improvement | Results of a data feed and refusals of a package were only in English | Persian and English | Update center |
+| LP12 | Improvement | Buttons in the head of a contract, tender, package, requisition, vendor and equipment showed to everyone who read the page and were then refused | They show to who holds the right of the step | Pages of these records |
+| LP13 | Improvement | Row buttons of contract revisions, production, IRN, store requisition, order lines, findings and failures showed in every status | A row shows a button in the status in which its action is accepted | These lists |
+| LP14 | Improvement | The work request of an inspection and the source of a finding were written in English for everyone | They are in the language of the user | Inspections, findings |
+| LP15 | Limitation | A maintenance plan that was switched off left its list, so nobody could switch it on again | It stays in the list, after the active plans, with "Activate" | Maintenance plans |
+| LP16 | Improvement | A production recipe showed today as the day it was made | It shows the day of its first entry in the audit log; empty when that is not there | Production recipe |
+| LP17 | Improvement | Lists showed the number of the parent category, strategy, contract, work request and supplier | They show the name or the document number | Material categories, strategies of a tag, tenders, findings, supplier levels |
+| LP18 | Improvement | A Persian reader saw the English item, question, stage or failure mode though the Persian text was filled | The Persian text shows in lists and choices | Services, surveys, productivity, maturity, maintenance master data, parts catalogue |
+| LP19 | Improvement | The answer form of a survey did not show the question | It shows the question and its scale | Survey answers |
+| LP20 | Improvement | "Edit" and "Add a row" showed to people who may only read | They show to who holds the right of the form | Maturity, productivity, services, surveys, knowledge |
+| LP21 | Improvement | "Add" on a knowledge page asked again which record it belongs to | It is filled from the page | Interview, key employee, lesson, suggestion, transfer plan |
