@@ -11,11 +11,19 @@
   "payload": {
     "model": { "module": "warehouse", "slug": "movement", "titleField": "transaction-type" },
     "shared": {
+      "document-numbers": {
+        "workOrderNumber": { "from": "reference-id", "target": "work.work-order", "label": "work-order-number" },
+        "requisitionNumber": { "from": "reference-id", "target": "warehouse.store-requisition", "label": "requisition-number" },
+        "receiptNumber": { "from": "reference-id", "target": "warehouse.irn", "label": "irn-number" }
+      },
+      "reference": {
+        "name": "reference",
+        "expression": "if(row['reference-type'] == 'WorkOrder', row.workOrderNumber, if(row['reference-type'] == 'StoreRequisition', row.requisitionNumber, if(row['reference-type'] == 'IrnReceipt', row.receiptNumber, null)))"
+      },
       "movements": {
-        "lookups": { "material": "material-item.{material-code} - {description}", "warehouseText": "warehouse.code" },
+        "lookups": { "material": "material-item.{material-code} - {description}", "warehouseText": "warehouse.code", "use": "document-numbers" },
         "as": { "warehouse": "warehouseText", "inventoryTransactionId": "id" }
       },
-      "reference": { "name": "reference", "expression": "coalesce(row['reference-type'], '-') + if(row['reference-id'] == null, '', ' ' + text(row['reference-id']))" },
       "what-moved": ["transactionDate", "materialItemId", "transactionType", "warehouseId", "quantity", "referenceType", "referenceId"]
     },
     "menu": { "in": "proc.sub.warehouse", "order": 40, "key": "proc.wh.ledger", "title": { "en": "Transaction Ledger", "fa": "دفتر تراکنش‌ها" }, "icon": "bi-list-ul" },
@@ -107,7 +115,8 @@
           { "key": "transactionType", "width": 120 },
           { "key": "warehouse", "width": 110 },
           { "key": "quantity", "header": { "en": "Qty", "fa": "تعداد" }, "width": 100 },
-          { "key": "reference" },
+          { "key": "referenceType", "header": { "en": "Reference", "fa": "مرجع" }, "width": 140 },
+          { "key": "reference", "header": { "en": "Document number", "fa": "شماره‌ی سند" } },
           "by",
           { "key": "reasonShown", "header": { "en": "Reason", "fa": "دلیل" }, "width": 240 }
         ],
@@ -172,7 +181,8 @@
           { "key": "transactionType", "width": 120 },
           { "key": "warehouse", "width": 110 },
           { "key": "quantity", "header": { "en": "Qty", "fa": "تعداد" }, "width": 100 },
-          { "key": "reference" }
+          { "key": "referenceType", "header": { "en": "Reference", "fa": "مرجع" }, "width": 140 },
+          { "key": "reference", "header": { "en": "Document number", "fa": "شماره‌ی سند" } }
         ],
         "width": 160,
         "args": { "id": "recent", "idField": "inventoryTransactionId" },
@@ -186,7 +196,8 @@
           { "key": "type", "width": 120 },
           { "key": "warehouseCode", "width": 110 },
           { "key": "quantity", "header": { "en": "Qty", "fa": "تعداد" }, "width": 100 },
-          { "key": "reference" },
+          { "key": "referenceType", "header": { "en": "Reference", "fa": "مرجع" }, "width": 140 },
+          { "key": "reference", "header": { "en": "Document number", "fa": "شماره‌ی سند" } },
           { "key": "by", "width": 150 },
           { "key": "reasonText", "header": { "en": "Reason", "fa": "دلیل" }, "width": 240 }
         ],
@@ -210,13 +221,13 @@
           "where": { "material-item": "param:materialItemId" },
           "sort": ["-transaction-date"],
           "limit": 20,
-          "lookups": { "warehouseCode": "warehouse.code", "employeeName": "employee.{first-name} {last-name}", "material": "material-item.material-code" },
+          "lookups": { "warehouseCode": "warehouse.code", "employeeName": "employee.{first-name} {last-name}", "material": "material-item.material-code", "use": "document-numbers" },
           "computed": [
-            { "name": "reference", "expression": "coalesce(row['reference-type'], '-') + (row['reference-id'] == null ? '' : ' ' + text(row['reference-id']))" },
+            { "use": "reference" },
             { "name": "by", "expression": "coalesce(row.employeeName, '-')" },
             { "name": "reasonText", "expression": "coalesce(row.reason, '-')" }
           ],
-          "as": { "inventoryTransactionId": "id", "date": "transaction-date", "type": "transaction-type" }
+          "as": { "inventoryTransactionId": "id", "date": "transaction-date", "type": "transaction-type", "referenceType": "reference-type" }
         }
       }
     }
