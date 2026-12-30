@@ -4476,8 +4476,8 @@
             ]
           },
           "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
-            { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
+            { "slug": "draft", "initial": true },
+            { "slug": "submitted" },
             {
               "slug": "idc-review",
               "title": { "fa": "بازبینی IDC", "en": "IDC Review" },
@@ -4497,9 +4497,9 @@
               }
             },
             { "slug": "checked", "title": { "fa": "بررسی‌شده", "en": "Checked" } },
-            { "slug": "approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-            { "slug": "issued", "title": { "fa": "صادرشده", "en": "Issued" } },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" } },
+            { "slug": "approved" },
+            { "slug": "issued" },
+            { "slug": "rejected" },
             { "slug": "revise", "title": { "fa": "اصلاح و ارسال مجدد", "en": "Revise & resubmit" } },
             { "slug": "client-approved", "title": { "fa": "تأیید کارفرما", "en": "Client Approved" }, "final": true },
             { "slug": "archived", "title": { "fa": "بایگانی‌شده", "en": "Archived" }, "final": true },

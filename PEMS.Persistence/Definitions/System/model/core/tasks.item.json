@@ -1480,12 +1480,7 @@
             "resolve": ["TaskItem", "model:tasks.item"],
             "notify": [{ "use": "reporter-told" }]
           },
-          "statuses": [
-            { "slug": "open", "title": { "fa": "باز", "en": "Open" }, "initial": true },
-            { "slug": "in-progress", "title": { "fa": "در حال انجام", "en": "In progress" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true }
-          ],
+          "statuses": [{ "slug": "open", "initial": true }, { "slug": "in-progress" }, { "slug": "completed", "final": true }, { "slug": "cancelled", "final": true }],
           "transitions": [
             {
               "slug": "to-open",

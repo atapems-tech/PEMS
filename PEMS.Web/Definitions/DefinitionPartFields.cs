@@ -31,6 +31,25 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
         return fields;
     }
 
+    /// <summary>The part the form edits, by its name.</summary>
+    public TranslatableText? Title(PipelineRequest request)
+    {
+        var names = JsonPointer.Segments(request.Parameters?.GetValueOrDefault("pointer")).Where(n => n != "payload" && !n.All(char.IsAsciiDigit)).ToList();
+        return names.Count == 0 ? null : request.Parameters?.GetValueOrDefault("add") == "yes" ? EngineText("part.newIn", InputName(names[^1])) : InputName(names[^1]);
+    }
+
+    // what has a value or is required stands open; with less than this, the first inputs of the catalog too, as they are the main ones
+    private const int Open = 8;
+
+    /// <summary>The inputs that say nothing yet, for the fold at the end of the form: a new part opens with its main inputs, an old one with what it
+    /// says.</summary>
+    public IReadOnlyList<string> Seldom(IReadOnlyList<FieldDescriptor> fields)
+    {
+        var inputs = fields.Where(f => !f.Hidden).GroupBy(f => DefinitionParts.PropertyOf(f.Name) ?? f.Name, StringComparer.Ordinal).ToList();
+        var empty = inputs.Where(i => i.All(f => string.IsNullOrEmpty(f.Default) && !f.Required)).ToList();
+        return empty.Skip(Math.Max(0, Open - (inputs.Count - empty.Count))).SelectMany(i => i.Select(f => f.Name)).ToList();
+    }
+
     private static IEnumerable<FieldDescriptor> Fixed(IEnumerable<FieldDescriptor> fields, ReadOnlyPart? part)
         => part is null ? fields : fields.Select(f => f with { ReadOnly = true, HelpText = Msg(part.Reason(persian: false), part.Reason(persian: true)) });
 
@@ -40,7 +59,7 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
     {
         if (schema.Type == DefinitionValueTypes.List)
         {
-            if (!add && schema.Short is null && (schema.Node is null ? schema.Properties.Count == 0 : DefinitionParts.IsPlain(schema.Node)))
+            if (!add && schema.IsLines)
                 return (DefinitionParts.Values, [Own(DefinitionParts.Lines, schema)]);
             return (DefinitionParts.Item, schema.Properties.Count > 0 ? DefinitionParts.Inputs(null, schema.Properties)
                 : [Own(DefinitionValueTypes.Text, schema)]);
@@ -73,7 +92,7 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
                 DefinitionValueTypes.YesNo => field with { Options = YesNo },
                 DefinitionValueTypes.Number => field with { Step = "any" },
                 DefinitionParts.Lines => field with { Rows = 4, Span = 2 },
-                DefinitionValueTypes.Text when input.Property.Choices.Count > 0 => field with { Options = Choices(input.Property.Choices, text) },
+                DefinitionValueTypes.Text when input.Property.Choices.Count > 0 => field with { Options = Choices(input, text) },
                 DefinitionValueTypes.Text when source is not null => field with { OptionsFrom = source, OptionsArgs = from.NameArgs },
                 _ => field.Kind == FieldKind.TextArea ? field with { Rows = 3, Span = 2 } : field,
             };
@@ -108,9 +127,13 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
     }
 
     // a value the list does not know stays a choice, so an old value is never lost
-    private static List<FieldOption> Choices(IReadOnlyList<string> choices, string value)
-        => choices.Concat(value.Length > 0 && !choices.Contains(value) ? new[] { value } : [])
-            .Select(c => new FieldOption { Value = c, Label = TranslatableText.Literal(c) }).ToList();
+    private static List<FieldOption> Choices(PartInput input, string value)
+    {
+        var choices = input.Property.Choices;
+        return choices.Concat(value.Length > 0 && !choices.Contains(value) ? new[] { value } : [])
+            .Select(c => new FieldOption { Value = c, Label = input.Property.ChoicesIn is { } group ? DefinitionCatalog.WordsOf(group, c)
+                : ChoiceName(input.Name, c) }).ToList();
+    }
 
     private static IReadOnlyList<FieldOption> YesNo =>
     [

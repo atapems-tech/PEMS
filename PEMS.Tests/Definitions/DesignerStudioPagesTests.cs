@@ -47,7 +47,7 @@ public sealed class DesignerStudioPagesTests
     {
         const string page = "definition-studio";
         var world = await DefinitionStudioTests.NewAsync(definitions);
-        IGridDataProvider[] providers = [new DefinitionStateProvider(world.Scopes), new FlowDiagramProvider(world.Scopes), new DefinitionCardsProvider(world.Scopes), new DefinitionLinesProvider(world.Scopes), new ProductLinesProvider(world.Scopes),
+        IGridDataProvider[] providers = [new DefinitionStateProvider(world.Scopes), new FlowDiagramProvider(world.Scopes), new DefinitionCardsProvider(world.Scopes), new DefinitionLinesProvider(world.Scopes), new DefinitionSectionsProvider(world.Scopes), new ProductLinesProvider(world.Scopes),
             new OperationGridProvider(new OperationReader(world.Scopes, OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly)))];
         var renderer = new PageRenderer(_ui.GetRequiredService<IPemsComponentRenderer>(), _catalog, Files, new DataSourceExecutor(Files, new Allow(), providers), access: new Allow());
         var published = (await Files.GetPublishedAsync("page", page))!;
@@ -137,12 +137,24 @@ public sealed class DesignerStudioPagesTests
         Assert.Single(Regex.Matches(html, "class=\"btn[^\"]*btn-pems-solid[^\"]*\" href=\"/f/designer-publish"));
     }
 
+    [Fact]
+    public async Task A_part_opens_inside_the_screen_with_the_way_back_and_its_tab_marked()
+    {
+        var tab = await DrawAsync(Asked("workflow"), ("model", Model));
+        Assert.Contains("part=inside&at=%2Freminders", tab);
+        var html = await DrawAsync(Asked("inside", ("at", "/reminders")), ("model", Model));
+        Assert.Contains("id=\"studio-way\"", html);
+        Assert.Contains("id=\"studio-more\"", html);
+        Assert.DoesNotContain("id=\"studio-fields\"", html);
+        Assert.Matches("class=\"nav-link active\"[^>]*part=workflow\"", html);
+    }
+
     [Theory]
     [InlineData(null, "id=\"studio-settings\"")]
     [InlineData("menu", "id=\"studio-menu-items\"")]
     [InlineData("screens", "id=\"studio-screens\"")]
     [InlineData("access", "id=\"studio-rights\"")]
-    [InlineData("advanced", "id=\"studio-parts\"")]
+    [InlineData("advanced", "id=\"studio-sections-advanced\"")]
     public async Task Without_a_model_the_module_itself_is_shown(string? part, string shown)
     {
         var asked = Asked(part);
@@ -184,14 +196,18 @@ public sealed class DesignerStudioPagesTests
     [Fact]
     public void The_panel_reads_again_only_what_the_page_has()
     {
-        var text = ShippedDefinitions.ContainerText("screen", "core.definition-studio");
-        var panel = Parts(JsonNode.Parse(text)!).Single(p => (string?)p["component"] == "side-panel");
-        Assert.All((JsonArray)panel["inputs"]!["refresh"]!, id => Assert.Matches($"\"(id|inputId)\": \"{id}\"", text));
+        var parts = Parts(SharedPieces.Whole((JsonObject)JsonNode.Parse(ShippedDefinitions.ContainerText("screen", "core.definition-studio"))!["payload"]!, [])).ToList();
+        var read = ((JsonArray)parts.Single(p => (string?)p["component"] == "side-panel")["inputs"]!["refresh"]!).Select(id => (string)id!).ToHashSet();
+        var shown = parts.Select(p => (string?)p["inputs"]?["id"] ?? (string?)p["inputId"]).OfType<string>().ToHashSet();
+        Assert.Empty(read.Except(shown));
+        // and every list with something to change is read again
+        Assert.Empty(parts.Where(p => (string?)p["component"] == "card-list" && p["bindings"]?["fill"] is not null).Select(p => (string)p["inputs"]!["id"]!)
+            .Except(read).Except(["studio-fixed", "studio-access-fixed", "studio-basic-fields", "studio-list-page"]));
     }
 
     private static IEnumerable<JsonObject> Parts(JsonNode? node) => node switch
     {
-        JsonObject o => (o.ContainsKey("component") ? [o] : Enumerable.Empty<JsonObject>()).Concat(o.SelectMany(p => Parts(p.Value))),
+        JsonObject o => (o.ContainsKey("component") || o.ContainsKey("grid") ? [o] : Enumerable.Empty<JsonObject>()).Concat(o.SelectMany(p => Parts(p.Value))),
         JsonArray a => a.SelectMany(Parts),
         _ => [],
     };

@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Common;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Application.Definitions;
 
@@ -23,6 +24,9 @@ public static partial class DefinitionParts
     public const string Prefix = "part-", ShapeField = Prefix + "shape", NameField = Prefix + "name";
 
     public static string FieldName(string type, string property) => $"{Prefix}{type}-{property}";
+
+    /// <summary>The property a field of the form writes; null for a field that is no input.</summary>
+    public static string? PropertyOf(string field) => InputField().Match(field) is { Success: true } input ? input.Groups[2].Value : null;
 
     /// <summary>A list of plain texts only (an empty one too): it is written as lines, not opened as parts.</summary>
     public static bool IsPlain(JsonNode? node) => node is JsonArray list && list.All(i => Str(i) is not null);
@@ -58,7 +62,8 @@ public static partial class DefinitionParts
     {
         var type = present && value is not null ? DefinitionValueTypes.Of(value) : property.Type;
         if (type == DefinitionValueTypes.List)
-            return property.Short is null && (present ? IsPlain(value) : property.ItemType == DefinitionValueTypes.Text) ? Lines : null;
+            return property.Short is null && (value is JsonArray { Count: > 0 } ? IsPlain(value) : property.ItemType == DefinitionValueTypes.Text
+                || present && property.ItemType == DefinitionValueTypes.Empty) ? Lines : null;   // an empty list is what it is declared to be
         if (type == DefinitionValueTypes.Empty) return property.Of is null && property.Choices.Count == 0 ? null : DefinitionValueTypes.Text;
         return type == DefinitionValueTypes.Object ? null : type;
     }
@@ -122,6 +127,9 @@ public static partial class DefinitionParts
 
     private static OperationAnswer Refuse(string key, params object?[] values) => InBoth(key, values) is var (en, fa) ? new(false, en, fa) : new(false);
 
+    // the value itself has no name of its own
+    private static TranslatableText TitleOf(string property) => property.Length == 0 ? DefaultTexts.Text("definition.value") : InputName(property);
+
     private static string Normal(string? text) => (text ?? "").Replace("\r\n", "\n");
 
     private static OperationAnswer? WriteValue(JsonObject part, string property, string type, string given)
@@ -152,7 +160,7 @@ public static partial class DefinitionParts
         if (Shown(DefinitionValueTypes.Texts, property, part[property]).Select(s => Normal(s.Text).Trim()).SequenceEqual([english, persian])) return null;
         if (english.Length == 0 && persian.Length == 0) { part.Remove(property); return null; }
         if (english.Length == 0 || persian.Length == 0)
-            return Refuse("part.textNeedsBoth", property);
+            return Refuse("part.textNeedsBoth", TitleOf(property));
         if (part[property] is not JsonObject texts) part[property] = texts = new JsonObject();
         if (TextOf(texts["en"]) != english) texts["en"] = english;
         if (TextOf(texts["fa"]) != persian) texts["fa"] = persian;

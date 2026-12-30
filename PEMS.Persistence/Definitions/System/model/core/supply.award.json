@@ -89,8 +89,8 @@
             { "slug": "proposed", "title": { "fa": "پیشنهاد کمیسیون", "en": "Proposed by the committee" }, "initial": true },
             { "slug": "approval", "title": { "fa": "تأیید مرجع مجاز", "en": "Approval by authority" } },
             { "slug": "notification", "title": { "fa": "ابلاغ برنده", "en": "Award letter" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "rejected", "final": true, "aside": true }
           ],
           "transitions": [
             {

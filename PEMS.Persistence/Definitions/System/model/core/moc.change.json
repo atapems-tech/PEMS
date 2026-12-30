@@ -664,11 +664,11 @@
               }
             },
             { "slug": "senior-approved", "title": { "fa": "تأیید ارشد شد", "en": "Senior approved" } },
-            { "slug": "approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
+            { "slug": "approved" },
             { "slug": "implementing", "title": { "fa": "در حال اجرا", "en": "Implementing" } },
             { "slug": "pending-closure", "title": { "fa": "در انتظار بستن", "en": "Pending closure" } },
             { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" }, "final": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true }
+            { "slug": "rejected", "final": true }
           ],
           "transitions": [
             {

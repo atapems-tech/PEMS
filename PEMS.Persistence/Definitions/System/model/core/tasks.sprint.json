@@ -240,7 +240,7 @@
           "flow": { "slug": "sprint" },
           "statuses": [
             { "slug": "future", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
-            { "slug": "active", "title": { "fa": "فعال", "en": "Active" } },
+            { "slug": "active" },
             { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" }, "final": true }
           ],
           "transitions": [

@@ -100,6 +100,10 @@ public sealed class DefinitionPartFormTests
         Assert.True((await r.Designer.SavePartAsync(Stored, "/list/desk-tasks/columns", Posted(("part-text-key", "name"), ("part-number-width", "140")), User)).Success);
         Assert.Equal("""["name",{"key":"name","width":140}]""", Texts((await world.New().DraftAsync("model", "desk.task"))!["list"]!["desk-tasks"]!["columns"]));
 
+        // the form says what it edits
+        TranslatableText? Title(params (string, string)[] asked) => new DefinitionPartFields(null!).Title(new("form", "designer-part", "core", "en", [], User, asked.ToDictionary(a => a.Item1, a => a.Item2)));
+        Assert.Equal("Columns: new", Title(("pointer", "/list/desk-tasks/columns"), ("add", "yes"))!.Texts["en"]);
+        Assert.Null(Title());
         // a column written short opens with its field
         var column = (await FieldsAsync(world.New(), "/list/desk-tasks/columns/0")).ToDictionary(f => f.Name);
         Assert.Equal((DefinitionParts.Whole, "name"), (column[DefinitionParts.ShapeField].Default, column["part-text-key"].Default));

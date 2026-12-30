@@ -34,6 +34,11 @@ public static partial class EngineWords
     public static TranslatableText InputName(string name) => DefaultTexts.Find("inputName." + name)
         ?? TranslatableText.Of(("en", Capital().Replace(char.ToUpperInvariant(name[0]) + name[1..], m => " " + m.Value.ToLowerInvariant())), ("fa", name));
 
+    /// <summary>What a fixed value of an input is called (<c>choiceName.*</c>, with the name of the input in front when one word means two things); one
+    /// without a title is the value itself.</summary>
+    public static TranslatableText ChoiceName(string input, string value) => DefaultTexts.Find($"choiceName.{input}.{value}")
+        ?? DefaultTexts.Find("choiceName." + value) ?? TranslatableText.Literal(value);
+
     [GeneratedRegex("(?<=[a-z0-9])[A-Z]")]
     private static partial Regex Capital();
 

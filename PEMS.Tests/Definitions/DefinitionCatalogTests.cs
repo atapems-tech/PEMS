@@ -15,7 +15,7 @@ public sealed class DefinitionCatalogTests
     private const string User = HeldMemberWorld.User;
 
     // declared, and read by the engines, but used by no shipped definition yet (they have a default)
-    private static readonly HashSet<string> Unused = new(StringComparer.Ordinal) { "model/access/of", "model/access/derivedOff", "model/import/*/review", "model/import/*/back", "module/module/license", "model/storage/changed", "screen/screen/form", "screen/screen/openIn", "model/list/*/buttons/0/group", "model/list/*/buttons/0/inDialog" };   // SCRUM-1424: the product ships its forms in the model, a screen stored at a customer still has them; access.derivedOff: the word of customer definitions before access.derived; storage.changed: the editor writes it when a user changes a type (SCRUM-1418)
+    private static readonly HashSet<string> Unused = new(StringComparer.Ordinal) { "model/access/of", "model/access/derivedOff", "module/module/license", "model/storage/changed", "screen/screen/form", "screen/screen/openIn" };   // SCRUM-1424: the product ships its forms in the model, a screen stored at a customer still has them; access.derivedOff: the word of customer definitions before access.derived; storage.changed: the editor writes it when a user changes a type (SCRUM-1418)
 
     private static IReadOnlyList<JsonObject> Shipped(string kind)
         => ShippedDefinitions.Keys(kind).Select(key => JsonNode.Parse(ShippedDefinitions.ContainerText(kind, key))?["payload"] as JsonObject).OfType<JsonObject>().ToList();
@@ -23,7 +23,7 @@ public sealed class DefinitionCatalogTests
     private static HashSet<string> Names(IEnumerable<SchemaProperty> properties) => properties.Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The members of a section: whole ones, or (SCRUM-1429) a page, form, source or action that may stand in the short form.</summary>
-    private static bool IsMembers(string? reference) => reference is "#/definitions/members" or "#/definitions/pageMembers" or "#/definitions/formMembers" or "#/definitions/sourceMembers" or "#/definitions/actionMembers";
+    private static bool IsMembers(string? reference) => reference is "#/definitions/members" or "#/definitions/seedMembers" or "#/definitions/componentMembers" or "#/definitions/permissionMembers" or "#/definitions/layoutMembers" or "#/definitions/pageMembers" or "#/definitions/formMembers" or "#/definitions/sourceMembers" or "#/definitions/actionMembers";
 
     [Fact]
     public void The_engines_read_their_sections_from_the_catalog()
@@ -104,9 +104,9 @@ public sealed class DefinitionCatalogTests
         Assert.Null(DefinitionCatalog.HeadSchema("form"));
 
         // which schema the editor takes for a document: all the sections of a definition as it is stored, else its head
-        Assert.Same(DefinitionCatalog.Schema("model"), DefinitionCatalog.SchemaFor("model", HeldMemberWorld.Model(), stored: true));
+        Assert.Same(DefinitionCatalog.Schema("model"), DefinitionCatalog.SchemaFor("model", new JsonObject { ["fields"] = new JsonArray() }, stored: true));
         Assert.Same(DefinitionCatalog.HeadSchema("model"), DefinitionCatalog.SchemaFor("model", new JsonObject { ["fields"] = new JsonArray() }, stored: false));
-        Assert.Same(DefinitionCatalog.Schema("flow"), DefinitionCatalog.SchemaFor("flow", HeldMemberWorld.Flow(), stored: true));
+        Assert.Same(DefinitionCatalog.Schema("flow"), DefinitionCatalog.SchemaFor("flow", null, stored: true));
         Assert.Null(DefinitionCatalog.SchemaFor("form", new JsonObject { ["fields"] = new JsonArray() }, stored: false));   // SCRUM-1362: an action, a data source and a page are declared now (documents)
     }
 

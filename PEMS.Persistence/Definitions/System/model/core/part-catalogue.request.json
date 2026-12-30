@@ -2485,7 +2485,7 @@
             "CommodityGroup2Id": { "field": "commodity-group-2" }
           },
           "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
+            { "slug": "draft", "initial": true },
             {
               "slug": "returned",
               "title": { "fa": "برگشت برای اصلاح", "en": "Returned" },
@@ -2564,7 +2564,6 @@
             },
             {
               "slug": "completed",
-              "title": { "fa": "تکمیل‌شده", "en": "Completed" },
               "final": true,
               "enter": [
                 { "kind": "set-field", "field": "status", "value": "'Completed'" },
@@ -2586,7 +2585,6 @@
             },
             {
               "slug": "cancelled",
-              "title": { "fa": "لغوشده", "en": "Cancelled" },
               "final": true,
               "enter": [
                 { "use": "notices-done" },

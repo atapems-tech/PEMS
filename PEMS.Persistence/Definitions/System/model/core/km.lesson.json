@@ -327,8 +327,8 @@
             { "slug": "expert-review", "title": { "fa": "ارزیابی خبرگان", "en": "Expert review" } },
             { "slug": "publication", "title": { "fa": "انتشار", "en": "Publication" } },
             { "slug": "in-action", "title": { "fa": "در دست اقدام", "en": "In action" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "rejected", "final": true, "aside": true }
           ],
           "transitions": [
             {

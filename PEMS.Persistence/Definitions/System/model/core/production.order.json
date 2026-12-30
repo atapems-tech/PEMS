@@ -773,14 +773,14 @@
             "held-event": { "use": "production.event", "with": { "event": "OrderHeld" }, "values": { "details": "record['hold-reason']" } }
           },
           "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
+            { "slug": "draft", "initial": true },
             { "slug": "planned", "title": { "en": "Planned", "fa": "زمان‌بندی‌شده" } },
             { "slug": "released", "title": { "en": "Released", "fa": "آزادشده" } },
-            { "slug": "in-progress", "title": { "en": "In progress", "fa": "در حال انجام" } },
+            { "slug": "in-progress" },
             { "slug": "on-hold", "title": { "fa": "معلق", "en": "On hold" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } },
-            { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" } },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" } }
+            { "slug": "completed" },
+            { "slug": "closed" },
+            { "slug": "cancelled" }
           ],
           "transitions": [
             {

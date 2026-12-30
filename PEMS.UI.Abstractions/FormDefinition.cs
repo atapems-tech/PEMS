@@ -75,6 +75,8 @@ public sealed record FormFieldsFrom
     public required string Source { get; init; }
     public IReadOnlyDictionary<string, string>? Names { get; init; }
     public IReadOnlyDictionary<string, string>? NameArgs { get; init; }
+    /// <summary>The heading under which the fields the source calls seldom used stand folded; null shows every field.</summary>
+    public TranslatableText? Rest { get; init; }
 }
 
 /// <summary>One pane of a form's side panel, bound to the field <see cref="Field"/>.</summary>

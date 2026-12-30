@@ -814,9 +814,9 @@
               }
             },
             { "slug": "final-approval", "title": { "fa": "تأیید نهایی", "en": "Final approval" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "rejected", "final": true, "aside": true },
+            { "slug": "cancelled", "final": true, "aside": true }
           ],
           "transitions": [
             {
@@ -899,15 +899,15 @@
             ]
           },
           "statuses": [
-            { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
+            { "slug": "draft", "initial": true },
             { "slug": "under-review", "title": { "en": "Under review", "fa": "در حال بررسی" } },
-            { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
+            { "slug": "approved" },
             { "slug": "signed", "title": { "en": "Signed", "fa": "امضاشده" } },
             { "slug": "effective", "title": { "en": "Effective", "fa": "مؤثر" } },
-            { "slug": "completed", "title": { "en": "Completed", "fa": "تکمیل‌شده" }, "final": true },
+            { "slug": "completed", "final": true },
             { "slug": "terminated", "title": { "en": "Terminated", "fa": "فسخ‌شده" }, "final": true },
-            { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" } },
-            { "slug": "active", "title": { "en": "Active", "fa": "فعال" } }
+            { "slug": "rejected" },
+            { "slug": "active" }
           ],
           "transitions": [
             {

@@ -520,6 +520,7 @@
         "warnOnLeave": true,
         "fieldsFrom": {
           "source": "definition-part",
+          "rest": { "en": "More settings", "fa": "تنظیمات بیشتر" },
           "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "navigation-menu-permissions" },
           "nameArgs": { "ref": "ref" }
         },
@@ -538,7 +539,23 @@
           { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "required": true, "hidden": true, "maxLength": 300 },
           { "name": "pointer", "hidden": true, "maxLength": 300, "default": "/" },
           { "name": "back", "label": { "en": "Back to", "fa": "بازگشت به" }, "hidden": true, "maxLength": 300, "default": "/" }
-        ]
+        ],
+        "reads": {
+          "designer-field-options": {
+            "title": { "en": "Designer: fields of a model", "fa": "طراح: فیلدهای یک مدل" },
+            "description": {
+              "en": "The fields of a model (or of the model of a workflow) as choices (the form passes ref).",
+              "fa": "فیلدهای یک مدل (یا مدلِ یک گردش‌کار) به‌عنوان گزینه (فرم ref را می‌فرستد)."
+            },
+            "kind": "provider",
+            "provider": "operation-options",
+            "service": "Designer",
+            "action": "SlugOptions",
+            "args": { "reference": "param:ref", "list": "literal:fields", "culture": "context:culture" },
+            "value": "value",
+            "label": "label"
+          }
+        }
       },
       "designer-module-create": {
         "title": { "en": "Create a module", "fa": "ساخت ماژول" },
@@ -642,12 +659,7 @@
           "action": "SaveName",
           "args": { "reference": "field:ref", "titleEn": "field:titleEn", "titleFa": "field:titleFa", "actor": "context:userName" }
         },
-        "fields": [
-          { "use": "reference" },
-          { "name": "module", "hidden": true, "maxLength": 60 },
-          { "name": "key", "hidden": true, "maxLength": 180 },
-          { "use": "names" }
-        ]
+        "fields": [{ "use": "reference" }, { "name": "module", "hidden": true, "maxLength": 60 }, { "name": "key", "hidden": true, "maxLength": 180 }, { "use": "names" }]
       },
       "designer-module-settings": {
         "title": { "en": "Module settings", "fa": "تنظیمات ماژول" },
@@ -936,7 +948,19 @@
             "slugFrom": "titleEn",
             "slugCheck": { "url": "/d/slug-available?f.kind=eq:field", "scope": { "module": "module", "model": "model", "taken": "taken" } }
           }
-        ]
+        ],
+        "actions": {
+          "designer-save-model-field": {
+            "title": { "en": "Save a field of a model", "fa": "ذخیره‌ی فیلد مدل" },
+            "description": { "en": "Save a field of a model in its draft", "fa": "ذخیره‌ی فیلد یک مدل در پیش‌نویس آن" },
+            "success": { "en": "The field was saved in the draft.", "fa": "فیلد در پیش‌نویس ذخیره شد." },
+            "redirect": "/p/definition-studio?module={module}&key={module}.{model}",
+            "handler": "operation.invoke",
+            "service": "Designer",
+            "action": "SaveModelField",
+            "args": { "reference": "field:ref", "actor": "context:userName" }
+          }
+        }
       },
       "designer-line": {
         "columns": 1,
@@ -1026,7 +1050,23 @@
             "optionsFrom": "designer-save-steps",
             "optionsArgs": { "ref": "ref", "lines": "lines" }
           }
-        ]
+        ],
+        "reads": {
+          "designer-save-steps": {
+            "title": { "en": "Designer: steps of a form that could save a field", "fa": "طراح: گام‌های یک فرم که می‌توانند فیلدی را ذخیره کنند" },
+            "description": {
+              "en": "The steps of a form as choices, in plain words (the form passes ref and lines).",
+              "fa": "گام‌های یک فرم به‌عنوان گزینه، به زبان ساده (فرم ref و lines را می‌فرستد)."
+            },
+            "kind": "provider",
+            "provider": "operation-options",
+            "service": "Designer",
+            "action": "SaveSteps",
+            "args": { "reference": "param:ref", "pointer": "param:lines", "culture": "context:culture" },
+            "value": "value",
+            "label": "label"
+          }
+        }
       },
       "designer-field-type": {
         "columns": 1,
@@ -1210,7 +1250,19 @@
             "slugFrom": "titleEn",
             "slugCheck": { "url": "/d/slug-available?f.kind=eq:status", "scope": { "module": "module", "model": "model", "taken": "taken" } }
           }
-        ]
+        ],
+        "actions": {
+          "designer-save-workflow-status": {
+            "title": { "en": "Save a status of a workflow", "fa": "ذخیره‌ی وضعیت گردش‌کار" },
+            "description": { "en": "Save a status in the draft of a workflow", "fa": "ذخیره‌ی یک وضعیت در پیش‌نویس گردش‌کار" },
+            "success": { "en": "The status was saved in the draft.", "fa": "وضعیت در پیش‌نویس ذخیره شد." },
+            "redirect": "/p/definition-studio?module={module}&key={module}.{model}&part=workflow",
+            "handler": "operation.invoke",
+            "service": "Designer",
+            "action": "SaveWorkflowStatus",
+            "args": { "reference": "field:ref", "actor": "context:userName" }
+          }
+        }
       },
       "designer-workflow-transition": {
         "columns": 1,
@@ -1352,7 +1404,19 @@
             "slugFrom": "titleEn",
             "slugCheck": { "url": "/d/slug-available?f.kind=eq:transition", "scope": { "module": "module", "model": "model", "taken": "taken" } }
           }
-        ]
+        ],
+        "actions": {
+          "designer-save-workflow-transition": {
+            "title": { "en": "Save a transition of a workflow", "fa": "ذخیره‌ی گذار گردش‌کار" },
+            "description": { "en": "Save a transition in the draft of a workflow", "fa": "ذخیره‌ی یک گذار در پیش‌نویس گردش‌کار" },
+            "success": { "en": "The step was saved in the draft.", "fa": "گام در پیش‌نویس ذخیره شد." },
+            "redirect": "/p/definition-studio?module={module}&key={module}.{model}&part=workflow",
+            "handler": "operation.invoke",
+            "service": "Designer",
+            "action": "SaveWorkflowTransition",
+            "args": { "reference": "field:ref", "actor": "context:userName" }
+          }
+        }
       },
       "designer-next-status": {
         "columns": 1,
@@ -1541,6 +1605,42 @@
           { "name": "textEn", "label": { "en": "Message (English)", "fa": "پیام (انگلیسی)" }, "maxLength": 500, "visible": "values.kind == 'notify'" },
           { "name": "textFa", "label": { "en": "Message (Persian)", "fa": "پیام (فارسی)" }, "maxLength": 500, "visible": "values.kind == 'notify'" }
         ]
+      }
+    },
+    "sources": {
+      "designer-model-options": {
+        "title": { "en": "Designer: models", "fa": "طراح: مدل‌ها" },
+        "description": { "en": "Every model as a choice for a lookup (value: its address module.model).", "fa": "همه‌ی مدل‌ها به‌عنوان گزینه‌ی یک ارجاع (مقدار: نشانی ماژول.مدل)." },
+        "kind": "provider",
+        "provider": "operation-options",
+        "service": "Designer",
+        "action": "ModelOptions",
+        "args": { "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
+      },
+      "designer-status-options": {
+        "title": { "en": "Designer: statuses of a workflow", "fa": "طراح: وضعیت‌های یک گردش‌کار" },
+        "description": { "en": "The statuses of a workflow draft as choices (the form passes ref).", "fa": "وضعیت‌های پیش‌نویس یک گردش‌کار به‌عنوان گزینه (فرم ref را می‌فرستد)." },
+        "kind": "provider",
+        "provider": "operation-options",
+        "service": "Designer",
+        "action": "SlugOptions",
+        "args": { "reference": "param:ref", "list": "literal:statuses", "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
+      },
+      "designer-field-list": {
+        "title": { "en": "Designer: fields to choose from", "fa": "طراح: فیلدها برای انتخاب" },
+        "description": {
+          "en": "The fields of a model (or of the model of a workflow) as rows, for the conditions of a step (f.ref).",
+          "fa": "فیلدهای یک مدل (یا مدلِ یک گردش‌کار) به‌صورت ردیف، برای شرط‌های یک گام (f.ref)."
+        },
+        "permission": "Definitions.View",
+        "provider": "operation",
+        "service": "Designer",
+        "action": "SlugOptions",
+        "args": { "reference": "param:ref", "list": "literal:fields", "culture": "context:culture" }
       }
     },
     "actions": {

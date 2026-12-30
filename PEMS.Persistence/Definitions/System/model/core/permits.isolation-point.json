@@ -274,7 +274,7 @@
             { "slug": "isolated", "title": { "fa": "ایزوله‌شده", "en": "Isolated" } },
             { "slug": "verified", "title": { "fa": "تأییدشده", "en": "Verified" } },
             { "slug": "deisolated", "title": { "fa": "ایزوله برداشته‌شده", "en": "De-isolated" }, "final": true },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true }
+            { "slug": "cancelled", "final": true }
           ],
           "transitions": [
             {

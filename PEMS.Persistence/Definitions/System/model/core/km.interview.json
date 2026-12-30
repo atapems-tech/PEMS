@@ -134,7 +134,7 @@
           "statuses": [
             { "slug": "held", "title": { "fa": "مصاحبه انجام شد", "en": "Interview held" }, "initial": true },
             { "slug": "draft-approval", "title": { "fa": "تأیید پیش‌نویس", "en": "Draft approval" }, "slaHours": 240, "escalationRole": "Knowledge.ProcessOwner" },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true }
           ],
           "transitions": [
             {

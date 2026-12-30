@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Application.Definitions;
 
@@ -12,6 +13,9 @@ public static class DefinitionCatalog
 
     private static readonly Lazy<JsonObject> Loaded = new(Load);
     private static readonly ConcurrentDictionary<string, JsonNode?> HeadSchemas = new(StringComparer.Ordinal);
+
+    // the inputs of what a part names (its handler, provider or component) stand on the part itself
+    private const string Inline = "inline";
 
     private static JsonObject Load()
     {
@@ -37,6 +41,7 @@ public static class DefinitionCatalog
         foreach (var other in include.Select(i => i?.ToString()).Where(i => !string.IsNullOrEmpty(i)).Select(i => i!).ToList())
         {
             Include(inputs, other, done, depth + 1);
+            if (entry[Inline] is null && inputs[other]?[Inline] is { } inline) entry[Inline] = inline.DeepClone();
             foreach (var (name, line) in (inputs[other] as JsonObject)?["properties"] as JsonObject ?? new JsonObject())
                 if (!properties.ContainsKey(name)) properties[name] = line?.DeepClone();
         }
@@ -56,9 +61,10 @@ public static class DefinitionCatalog
         var required = (entry["required"] as JsonArray)?.Select(r => r?.ToString()).ToHashSet(StringComparer.Ordinal) ?? [];
         return new CatalogInputs(k, (entry["properties"] as JsonObject ?? new JsonObject()).Select(p =>
         {
-            var line = p.Value as JsonObject;
-            return new CatalogInput(p.Key, DefinitionValueTypes.OfSchema(Resolve(line)), required.Contains(p.Key) || On(line?["required"]),
-                line?["default"]?.DeepClone(), Text(line?["description"], "en") ?? "", Text(line?["description"], "fa") ?? "");
+            var (line, whole) = (p.Value as JsonObject, Resolve(p.Value));
+            string Said(string culture) => Text(line?["description"] ?? (whole as JsonObject)?["description"], culture) ?? "";
+            return new CatalogInput(p.Key, DefinitionValueTypes.OfSchema(whole), required.Contains(p.Key) || On(line?["required"]),
+                line?["default"]?.DeepClone(), Said("en"), Said("fa"));
         }));
     });
 
@@ -77,29 +83,51 @@ public static class DefinitionCatalog
         return changed ? exact : schema;
     }
 
+    private const int MaxDepth = 24;
+
     private static JsonNode? Exact(JsonNode? schema, JsonNode? document, int depth, ref bool changed)
     {
-        if (depth > 12 || document is not JsonObject values || Resolve(schema) is not JsonObject declared
-            || declared["properties"] is not JsonObject properties) return schema;
+        if (depth > MaxDepth || document is not JsonObject values || Resolve(schema) is not JsonObject declared) return schema;
+        var (properties, others) = (declared["properties"] as JsonObject, declared["additionalProperties"] as JsonObject);
         JsonObject? copy = null;
-        foreach (var (name, line) in properties)
+        JsonObject Written()
         {
-            if (!values.TryGetPropertyValue(name, out var value) || value is null) continue;
+            copy ??= (JsonObject)declared.DeepClone();
+            if (copy["properties"] is not JsonObject written) copy["properties"] = written = new JsonObject();
+            return written;
+        }
+        // an entry that is written with a part for those inputs has them there
+        var apart = properties?.Any(p => p.Value?["select"] is not null && values[p.Key] is not null) == true;
+        foreach (var (name, line) in (apart ? null : Named(declared[Inline] as JsonObject, values))?["properties"] as JsonObject ?? new JsonObject())
+        {
+            if (properties?.ContainsKey(name) == true) continue;
+            Written()[name] = line?.DeepClone();
+            changed = true;
+        }
+        foreach (var (name, value) in values)
+        {
+            if (value is null || (Of(copy?["properties"], name) ?? Of(properties, name) ?? others) is not { } line) continue;
             var chosen = Chosen(line, values);
             var target = chosen ?? line;
             var inner = false;
             var exact = value is JsonArray items && Resolve(target) is JsonObject list && list["items"] is { } item
                 ? ExactItems(target, list, item, items, depth, ref inner) : Exact(target, value, depth + 1, ref inner);
             if (chosen is null && !inner) continue;
-            copy ??= (JsonObject)declared.DeepClone();
             var written = exact?.Parent is null && !ReferenceEquals(exact, target) ? exact : exact?.DeepClone();
             if (chosen is not null && written is JsonObject w && line is JsonObject own && own["description"] is { } described && !w.ContainsKey("description"))
                 w["description"] = described.DeepClone();
-            ((JsonObject)copy["properties"]!)[name] = written;
+            Written()[name] = written;
             changed = true;
         }
         return copy ?? schema;
     }
+
+    private static JsonNode? Of(JsonNode? properties, string name) => (properties as JsonObject)?[name];
+
+    // the inputs of the handler, provider or component a part names; without a name, of the one its values stand for, else of the usual one
+    private static JsonObject? Named(JsonObject? inline, JsonObject values)
+        => inline is null || (Str(values[inline["by"]?.ToString() ?? ""]) ?? Str((inline["when"] as JsonObject)?.FirstOrDefault(w => values[w.Key] is not null).Value)
+            ?? Str(inline["else"])) is not { } named ? null : (Loaded.Value["inputs"] as JsonObject)?[inline["in"]?.ToString() + named] as JsonObject;
 
     // the inputs a line with select takes for the value the document chose; null when it has none
     private static JsonObject? Chosen(JsonNode? line, JsonObject values)
@@ -165,7 +193,15 @@ public static class DefinitionCatalog
     /// <summary>The declared schema of the document the editor shows for <paramref name="kind"/>: with <paramref name="stored"/> the definition with all its
     /// sections, otherwise its head or a part. Null when the catalog declares nothing for it (a form: learned from the published definitions).</summary>
     public static JsonNode? SchemaFor(string kind, JsonObject? document, bool stored)
-        => (stored ? Schema(kind) : null) ?? HeadSchema(kind) ?? Specialise((Loaded.Value["documents"] as JsonObject)?[kind], document);
+        => Specialise((stored ? Schema(kind) : null) ?? HeadSchema(kind) ?? (Loaded.Value["documents"] as JsonObject)?[kind], document);
+
+    /// <summary>A handler or provider as a choice: its key, then what the catalog says it does.</summary>
+    public static TranslatableText WordsOf(string group, string key)
+        => (Loaded.Value["inputs"] as JsonObject)?[group + key]?["description"] is { } said
+            ? TranslatableText.Of(("en", $"{key}: {Text(said, "en")}"), ("fa", $"{key}: {Text(said, "fa")}")) : TranslatableText.Literal(key);
+
+    /// <summary>The tab of the definition editor a section of a kind is shown in (its <c>tab</c>); null when the catalog names none.</summary>
+    public static string? TabOf(string kind, string section) => Str((Schema(kind)?["properties"] as JsonObject)?[section]?["tab"]);
 
     /// <summary>A description of the catalog in the language asked: a <c>{ fa, en }</c> map (the language, then en, then fa) or a plain text.</summary>
     public static string? Text(JsonNode? node, string? culture) => node switch

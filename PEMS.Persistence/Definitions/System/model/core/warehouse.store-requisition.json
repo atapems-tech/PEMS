@@ -832,15 +832,15 @@
             }
           },
           "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
-            { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
-            { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
+            { "slug": "draft", "initial": true },
+            { "slug": "submitted" },
+            { "slug": "approved" },
             { "slug": "reserved", "title": { "fa": "رزروشده", "en": "Reserved" } },
             { "slug": "partially-issued", "title": { "fa": "تحویل بخشی", "en": "Partially issued" } },
-            { "slug": "issued", "title": { "en": "Issued", "fa": "صادرشده" } },
-            { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" }, "final": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true }
+            { "slug": "issued" },
+            { "slug": "closed", "final": true },
+            { "slug": "rejected", "final": true },
+            { "slug": "cancelled", "final": true }
           ],
           "transitions": [
             { "slug": "submit", "title": { "fa": "ارسال", "en": "Submit" }, "from": ["draft"], "to": "submitted", "gate": "submit", "effects": [{ "use": "log" }] },

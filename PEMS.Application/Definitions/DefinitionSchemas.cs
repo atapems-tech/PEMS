@@ -25,6 +25,12 @@ public sealed record SchemaProperty(string Name, string Type, bool Required, int
     /// <summary>The values a declared line allows (its <c>enum</c>).</summary>
     public IReadOnlyList<string> Choices { get; init; } = [];
 
+    /// <summary>What the values allowed are names of in the catalog (<c>action:</c>, <c>source:</c>): each has its own words there.</summary>
+    public string? ChoicesIn { get; init; }
+
+    /// <summary>Why the value is only edited as text (the <c>asText</c> of a catalog line); null for every other one.</summary>
+    public string? AsText { get; init; }
+
     /// <summary>The value type of the items of a list; empty when it is not known.</summary>
     public string ItemType { get; init; } = DefinitionValueTypes.Empty;
 
@@ -81,7 +87,8 @@ public static class DefinitionValueTypes
         };
         return type switch
         {
-            "object" => s["additionalProperties"] is JsonObject ap && ap["type"]?.ToString() == "string" && !s.ContainsKey("properties") ? Texts : Object,
+            // a text in each language holds at least one; any other object of texts is a map
+            "object" => s["additionalProperties"] is JsonObject ap && ap["type"]?.ToString() == "string" && s.ContainsKey("minProperties") ? Texts : Object,
             "array" => List,
             "string" => Text,
             "number" or "integer" => Number,
@@ -244,16 +251,21 @@ public static class DefinitionSchemas
         if (node is not JsonObject obj || Deref(root, obj)?["properties"] is not JsonObject properties) return [];
         var required = (Deref(root, obj)?["required"] as JsonArray)?.Select(r => r?.ToString()).ToHashSet(StringComparer.Ordinal)
             ?? new HashSet<string?>(StringComparer.Ordinal);
+        var named = (Deref(root, obj)?["inline"] ?? properties.Select(p => (p.Value as JsonObject)?["select"]).FirstOrDefault(s => s is not null)) as JsonObject;
         return properties.Select(p =>
         {
             var ps = Deref(root, p.Value) as JsonObject;
             var examples = (ps?["enum"] as JsonArray)?.Where(e => e is not null).Take(MaxExamples)
                 .Select(e => AsText(e)!).ToList() ?? new List<string>();
             var description = DefinitionCatalog.Text((p.Value as JsonObject)?["description"], culture) ?? DefinitionCatalog.Text(ps?["description"], culture);
+            var group = p.Key == Str(named?["by"]) ? Str(named?["in"]) : null;
             string? Hint(string name) => ((p.Value as JsonObject)?[name] ?? ps?[name])?.ToString();
             return new SchemaProperty(p.Key, DefinitionValueTypes.OfSchema(ps), required.Contains(p.Key), 0, 0, examples, description, "schema")
             {
-                Of = Hint("of"), Short = Hint("short"), Choices = (ps?["enum"] as JsonArray)?.OfType<JsonValue>().Select(e => e.ToString()).ToList() ?? [],
+                Of = Hint("of"), Short = Hint("short"), AsText = DefinitionCatalog.Text((p.Value as JsonObject)?["asText"] ?? ps?["asText"], culture),
+                ChoicesIn = group, Choices = group is not null ? DefinitionCatalog.InputKeys.Where(k => k.StartsWith(group, StringComparison.Ordinal))
+                    .Select(k => k[group.Length..]).Order(StringComparer.Ordinal).ToList()
+                    : (ps?["enum"] as JsonArray)?.OfType<JsonValue>().Select(e => e.ToString()).ToList() ?? [],
                 ItemType = ps?["items"] is { } items ? DefinitionValueTypes.OfSchema(Deref(root, items)) : DefinitionValueTypes.Empty,
             };
         }).ToList();

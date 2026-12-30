@@ -145,8 +145,8 @@
               "title": { "fa": "تأیید تحویل‌گیرنده", "en": "Receiver confirmation" },
               "responsible": { "kind": "record-field", "field": "receiver", "skip": "confirm-receipt" }
             },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true }
           ],
           "transitions": [
             { "slug": "delivered", "title": { "fa": "تحویل شد", "en": "Delivered" }, "from": ["delivery"], "to": "receipt", "roles": ["Services.AccommodationOfficer"] },

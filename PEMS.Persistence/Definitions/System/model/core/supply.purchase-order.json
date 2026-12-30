@@ -1047,9 +1047,9 @@
               "initial": true,
               "vote": { "participants": { "given": true }, "strategy": "all", "empty": "approve", "approve": "approve", "reject": "reject" }
             },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "rejected", "final": true, "aside": true },
+            { "slug": "cancelled", "final": true, "aside": true }
           ],
           "transitions": [
             { "slug": "approve", "from": ["approval"], "to": "completed", "action": "Approve" },
@@ -1090,12 +1090,12 @@
             }
           },
           "statuses": [
-            { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
-            { "slug": "submitted", "title": { "en": "Submitted", "fa": "ارسال‌شده" } },
-            { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
-            { "slug": "issued", "title": { "en": "Issued", "fa": "صادرشده" } },
-            { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" }, "final": true },
-            { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" }, "final": true }
+            { "slug": "draft", "initial": true },
+            { "slug": "submitted" },
+            { "slug": "approved" },
+            { "slug": "issued" },
+            { "slug": "closed", "final": true },
+            { "slug": "cancelled", "final": true }
           ],
           "transitions": [
             {

@@ -45,6 +45,8 @@ a.pems-cards__title:focus-visible::before { outline: 2px solid var(--pems-primar
 .pems-cards__tools { display: flex; align-items: center; gap: .25rem; }
 .pems-cards__move { padding: .1rem .3rem; }
 .pems-cards--row .pems-cards__list { flex-direction: row; overflow-x: auto; padding-block-end: .5rem; }
+/* a row that is read, not moved: every card is seen */
+.pems-cards--wrap .pems-cards__list { flex-wrap: wrap; overflow-x: visible; }
 .pems-cards--row .pems-cards__item { flex: 0 0 auto; min-inline-size: 9rem; max-inline-size: 15rem; flex-wrap: wrap; align-items: flex-start; }
 .pems-cards--tiles .pems-cards__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
 .pems-cards--row .pems-cards__item--before::before, .pems-cards--row .pems-cards__item--after::after,
