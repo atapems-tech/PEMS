@@ -33,6 +33,13 @@ class ShortForms(unittest.TestCase):
                     "save": {"redirect": f"/p/order-details?id={{{fs.record_of(form)}}}", "steps": [step]}}, whole)
                 self.assertEqual(form, fs.short_form(whole, ORDER))
 
+    def test_a_file_field_of_a_record_is_a_link_to_its_file(self):
+        model = ms.Model(OWN, {"payload": {"model": {"module": "shop", "slug": "order"}, "fields": [{"slug": "signed-copy", "type": "file", "title": {"en": "Copy"}}]}})
+        link = {"type": "file", "hrefTemplate": "/a/shop.order.file?id={{id}}&field=signed-copy", "label": {"en": "Copy"}}
+        for name in ("signed-copy", "signedCopy"):
+            self.assertEqual({"key": name, **link}, model.detail_field(name, {}))
+        self.assertNotIn("hrefTemplate", ORDER.detail_field("due-date", {}))
+
     def test_the_steps_of_the_save_run_first(self):
         first = {"as": "a", "handler": "record.update"}
         form = {"step": "close", "redirect": "/p/orders", "save": {"steps": [first]}, "fields": ["id"]}
