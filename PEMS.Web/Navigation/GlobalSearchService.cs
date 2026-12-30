@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
+using PEMS.UI.Abstractions;
 using PEMS.Web.Security;
 
 namespace PEMS.Web.Navigation;
@@ -38,7 +39,7 @@ public sealed class GlobalSearchService(IEnumerable<ISearchableEntityProvider> p
             try
             {
                 var (items, total) = await find();
-                var linked = items.Where(i => !string.IsNullOrWhiteSpace(i.Url) && IsLocalUrl(i.Url!)).ToList();
+                var linked = items.Where(i => LocalAddress.Is(i.Url)).ToList();
                 if (linked.Count > 0)
                     groups.Add(new GlobalSearchGroupDto { EntityType = type, Title = title, Icon = icon, TotalCount = total, Items = linked });
             }
@@ -56,10 +57,6 @@ public sealed class GlobalSearchService(IEnumerable<ISearchableEntityProvider> p
 
         return groups.OrderByDescending(g => g.Items.Max(i => i.Score)).ToList();
     }
-
-    // Results only open pages of this application (a notification link is stored data).
-    private static bool IsLocalUrl(string url) => url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal)
-        && !url.StartsWith("/\\", StringComparison.Ordinal);
 
     public async Task<GlobalSearchResponseDto> SearchAsync(string entityType, string query, int page = 1, int pageSize = 20, int? projectId = null)
     {

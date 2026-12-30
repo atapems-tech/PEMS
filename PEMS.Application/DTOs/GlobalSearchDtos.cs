@@ -1,24 +1,24 @@
 ﻿namespace PEMS.Application.DTOs;
 
-/// <summary>یک نتیجه‌ی جستجو - مستقل از نوع موجودیت، برای نمایش یکسان در کامپوننت JS مشترک.</summary>
+/// <summary>One search result, the same shape for every kind of record.</summary>
 public class GlobalSearchResultItemDto
 {
     public string EntityType { get; set; } = "";
     public int Id { get; set; }
 
-    // متن اصلی نمایش (مثلاً TagNumber) - با <mark> دور بخش منطبق‌شده
+    // the text shown (such as a tag number), with <mark> around the part that matched
     public string HighlightedLabel { get; set; } = "";
 
-    // متن اصلی بدون Highlight (برای وقتی کاربر نتیجه رو انتخاب می‌کنه و باید توی Input بشینه)
+    // the same text without marks, for the input after the user chose the result
     public string Label { get; set; } = "";
 
-    // توضیح کمکی زیر Label (مثلاً "Pump - Unit 100 - Mechanical")
+    // a helping line below the label (such as "Pump - Unit 100 - Mechanical")
     public string? SubLabel { get; set; }
 
-    // لینک به صفحه‌ی جزئیات (برای وقتی جستجو یک Navigation است، نه فقط انتخاب مقدار)
+    // the address of the detail page, when the search is used to go there
     public string? Url { get; set; }
 
-    // امتیاز تطبیق - برای مرتب‌سازی بر اساس Relevance (Exact > StartsWith > Contains > Fuzzy)
+    // how well it matched, for sorting (Exact > StartsWith > Contains > Fuzzy)
     public int Score { get; set; }
 
     // the icon of a hit when its model declares one (search.icon); null = the icon of the group

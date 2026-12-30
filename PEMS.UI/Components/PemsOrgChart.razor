@@ -145,14 +145,14 @@
     /// <summary>The kinds of the legend in their order: the script gives the nodes the colours of the swatches.</summary>
     private string? LegendJson => Options.Legend is null ? null
         : System.Text.Json.JsonSerializer.Serialize(Options.Legend.Select(l => new { l.Kind, l.Also, l.State }), PemsJson.Options);
-    private OrgChartTree? TreeSource => Options.Tree is { } tree && PemsContentBlocks.SafeHref(tree.Url) is not null ? tree : null;
+    private OrgChartTree? TreeSource => Options.Tree is { } tree && LocalAddress.Is(tree.Url) ? tree : null;
 
     private string? TreeJson(OrgChartTree? tree) => tree is null ? null : System.Text.Json.JsonSerializer.Serialize(tree with
     {
-        Filter = tree.Filter is { } choices && PemsContentBlocks.SafeHref(choices.Url) is not null ? choices : null,
+        Filter = tree.Filter is { } choices && LocalAddress.Is(choices.Url) ? choices : null,
         Levels = tree.Levels.ToDictionary(l => l.Key, l => l.Value with
         {
-            Badge = l.Value.Badge is null ? null : X(l.Value.Badge), ItemUrl = PemsContentBlocks.SafeHref(l.Value.ItemUrl)
+            Badge = l.Value.Badge is null ? null : X(l.Value.Badge), ItemUrl = LocalAddress.OrNull(l.Value.ItemUrl)
         })
     }, PemsJson.Options);
 
@@ -163,7 +163,7 @@
         var json = new Dictionary<string, object?>
         {
             ["id"] = r.Id, ["parent"] = r.Parent, ["title"] = r.Title, ["subtitle"] = r.Subtitle, ["badge"] = r.Badge,
-            ["itemUrl"] = r.ItemUrl is { Length: > 1 } u && u[0] == '/' && u[1] != '/' && u[1] != '\\' ? u : null,
+            ["itemUrl"] = LocalAddress.OrNull(r.ItemUrl),
             ["kind"] = r.Kind is null ? null : Locale.Text(r.Kind)
         };
         if (FilterOf(r) is { } filter) json["filter"] = filter;

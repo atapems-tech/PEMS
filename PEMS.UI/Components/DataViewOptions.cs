@@ -66,6 +66,8 @@ public sealed record ViewTexts
     public TranslatableText InvalidMove { get; init; } = DefaultTexts.Text("ui.view.invalidMove");
     /// <summary>The "and {0} more" line of a crowded calendar day.</summary>
     public required TranslatableText MoreItems { get; init; }
+    /// <summary>Told when there are more rows than a view draws at once: {0} is what it shows, {1} the total.</summary>
+    public TranslatableText Limited { get; init; } = DefaultTexts.Text("ui.view.limited");
     /// <summary>The toggle of a tree node (collapse, expand): the text a screen reader hears.</summary>
     public TranslatableText Collapse { get; init; } = DefaultTexts.Text("ui.view.collapse");
     public TranslatableText Expand { get; init; } = DefaultTexts.Text("ui.view.expand");

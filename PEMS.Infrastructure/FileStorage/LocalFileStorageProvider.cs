@@ -25,8 +25,7 @@ public class LocalFileStorageProvider : IFileStorageService
         var physicalPath = ResolvePhysicalPath(key);
         Directory.CreateDirectory(Path.GetDirectoryName(physicalPath)!);
 
-        // CreateNew نه Create - هرگز نباید بی‌صدا رونویسی کند؛ چون storedName خودمان GUID تولید
-        // می‌کنیم، برخورد عملاً غیرممکن است، ولی اگر رخ داد باید صریح خطا بدهد نه رونویسی خاموش
+        // CreateNew, not Create: a file is never overwritten in silence. Two equal GUID names are all but impossible; if it happens, it must be an error
         await using var fs = new FileStream(physicalPath, FileMode.CreateNew, FileAccess.Write);
         await content.CopyToAsync(fs);
 
@@ -59,7 +58,7 @@ public class LocalFileStorageProvider : IFileStorageService
     private static string NormalizeFolder(string logicalFolder) =>
         logicalFolder.Trim('/', '\\').Replace('\\', '/');
 
-    // پیشوند قدیمی "/uploads/" را نادیده می‌گیرد تا مقادیر موجود دیتابیس بدون تغییر کار کنند
+    // skips the old prefix "/uploads/", so the values already in the database keep working
     private string ResolvePhysicalPath(string key)
     {
         var normalized = key.Replace('\\', '/').TrimStart('/');

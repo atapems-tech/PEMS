@@ -2,20 +2,20 @@
 
 namespace PEMS.Persistence.Identity;
 
-/// <summary>نقش سیستم بر پایه‌ی ASP.NET Core Identity (جدول AspNetRoles).</summary>
+/// <summary>A role of the system, on ASP.NET Core Identity (table AspNetRoles).</summary>
 public class ApplicationRole : IdentityRole<int>
 {
     public ApplicationRole() { }
 
     public ApplicationRole(string roleName) : base(roleName) { }
 
-    // نام قابل‌نمایش فارسی/توضیحی نقش (Name خود Identity باید بدون فاصله/انگلیسی باشد)
+    // the name people see; the Name of Identity itself is English without spaces
     public string? DisplayName { get; set; }
 
     public string? Description { get; set; }
 
-    // متادیتای Role Catalog (افزودنی). Name همچنان کلید پایدار و بی‌زبان است؛ Domain/Category
-    // فقط توصیف مسئولیت‌اند (دامنه‌ی سازمانی/دیسیپلین «Scope» است و در نقش کدگذاری نمی‌شود).
+    // What the role catalogue says about the role. Name stays the fixed key; Domain and Category only describe the responsibility (an organization or a
+    // discipline is a scope and is never part of a role).
     public string? Domain { get; set; }
 
     public string? Category { get; set; }

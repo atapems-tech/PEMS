@@ -1,6 +1,6 @@
 namespace PEMS.Application.Exceptions;
 
-/// <summary>باید در لایه‌ی Persistence/Application پرتاب شود - نه فقط با پنهان‌کردن دکمه در View، چون درخواست مستقیم HTTP باید هم همین‌جا رد شود.</summary>
+/// <summary>Thrown where the document is saved, not only a hidden button in a view: a direct HTTP request must be refused too.</summary>
 public class DocumentFrozenException : Exception
 {
     public DocumentFrozenException(string message) : base(message)

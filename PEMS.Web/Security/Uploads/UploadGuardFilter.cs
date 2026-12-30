@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.Localization;
 using PEMS.Application.Uploads;
+using PEMS.UI.Abstractions;
 using PEMS.Web.Resources;
 
 namespace PEMS.Web.Security.Uploads;
@@ -115,6 +116,6 @@ public sealed class UploadGuardFilter : IAsyncResourceFilter
         if (!Uri.TryCreate(referer, UriKind.Absolute, out var uri)) return false;
         if (!string.Equals(uri.Host, http.Request.Host.Host, StringComparison.OrdinalIgnoreCase)) return false;
         local = string.IsNullOrEmpty(uri.PathAndQuery) ? "/" : uri.PathAndQuery;
-        return local.StartsWith('/') && !local.StartsWith("//") && !local.StartsWith("/\\");
+        return LocalAddress.Is(local);
     }
 }

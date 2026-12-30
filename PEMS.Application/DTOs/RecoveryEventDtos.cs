@@ -1,6 +1,6 @@
 namespace PEMS.Application.DTOs;
 
-/// <summary>یک تلاش بازیابی حساب مدیر.</summary>
+/// <summary>One try to recover an administrator account.</summary>
 public sealed record RecoveryAttempt(
     string Method,
     int? TargetUserId,

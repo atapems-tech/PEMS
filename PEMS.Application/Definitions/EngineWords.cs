@@ -61,6 +61,13 @@ public static partial class EngineWords
         => TranslatableText.Of(DefaultTexts.Languages
             .Select(l => (l, (string?)string.Join(DefaultTexts.In(DefaultTexts.Text("list.comma"), l), words))).ToArray());
 
+    /// <summary>These texts one after the other, in each language; an empty one is left out.</summary>
+    public static TranslatableText Joined(string separator, IEnumerable<TranslatableText> texts)
+    {
+        var told = texts.Where(t => !t.IsEmpty).ToList();
+        return TranslatableText.Of(DefaultTexts.Languages.Select(l => (l, (string?)string.Join(separator, told.Select(t => DefaultTexts.In(t, l))))).ToArray());
+    }
+
     /// <summary>The text the program ships: what the engines write into a definition does not follow a text an administrator changed.</summary>
     public static JsonObject Shipped(string key)
         => DefaultTexts.Shipped(key) is { } text ? ModelFieldLines.Text(DefaultTexts.In(text, "fa"), DefaultTexts.In(text, "en"))

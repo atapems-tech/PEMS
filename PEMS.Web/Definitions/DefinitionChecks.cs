@@ -71,11 +71,10 @@ internal static class DefinitionChecks
         => text is not null && (text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6
             || text.StartsWith("literal:", StringComparison.Ordinal));
 
-    public static bool IsLocalPath(JsonNode? node) => Str(node) is { } path && path.StartsWith('/') && !path.StartsWith("//");
+    public static bool IsLocalPath(JsonNode? node) => LocalAddress.Is(Str(node));
 
     /// <summary>A local address a link leads to (at most 300 characters).</summary>
-    public static bool IsAddress(JsonNode? node) => Str(node) is { Length: > 0 and <= 300 } url && url.StartsWith('/')
-        && !url.StartsWith("//", StringComparison.Ordinal);
+    public static bool IsAddress(JsonNode? node) => Str(node) is { Length: <= 300 } url && LocalAddress.Is(url);
 
     public static bool IsIcon(JsonNode? node) => Regex.IsMatch(Str(node) ?? "", "^bi-[a-z0-9-]{1,40}$");
 

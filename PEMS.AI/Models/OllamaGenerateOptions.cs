@@ -6,6 +6,6 @@ public class OllamaGenerateOptions
     public bool JsonMode { get; set; } = false;
     public double Temperature { get; set; } = 0.1;
 
-    // سقف طول پاسخ - اگر مشخص نشود، بدون محدودیت (رفتار قبلی)
+    // the longest answer; without it there is no limit
     public int? MaxResponseTokens { get; set; }
 }

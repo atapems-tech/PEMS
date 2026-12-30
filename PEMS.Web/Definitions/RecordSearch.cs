@@ -151,10 +151,10 @@ public static class RecordSearch
     private static void CheckAddress(JsonObject o, RecordModel type, List<DefinitionFieldError> errors)
     {
         if (!RecordSearchTyped.OwnAddress(o, type) && o["url"] is not null
-            && (Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\')
+            && (!IsAddress(o["url"]) || Str(o["url"]) is not { } url
             || System.Text.RegularExpressions.Regex.IsMatch(url, @"^/\{(?!id\})[^|}]*\}")
             || !(url.Contains("{id}", StringComparison.Ordinal) || UrlFields(url).Any(f => RecordFields.Of(type, f) is not null))
-            || UrlFields(url).Any(f => RecordFields.Of(type, f) is null) || url.Length > 300))
+            || UrlFields(url).Any(f => RecordFields.Of(type, f) is null)))
             errors.Required("/search/url", "search.url is a local address with {id} or {field} of the model ({field|url} escaped; a raw {field} may not "
                 + "be the first part of the address, where a value could turn it into //host), for example /p/x-view?id={id}.");
     }

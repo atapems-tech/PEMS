@@ -22,7 +22,7 @@ else
                 @Form
             </div>
         </details>
-        @if (ActiveCount > 0 && OfThisSite(Options.ResetUrl))
+        @if (ActiveCount > 0 && LocalAddress.Is(Options.ResetUrl))
         {
             <a class="pems-page-filters__reset" href="@Options.ResetUrl" title="@Locale.Text(Reset)" aria-label="@Locale.Text(Reset)">
                 <i class="bi bi-x-lg" aria-hidden="true"></i>
@@ -50,7 +50,7 @@ else
                     @if (item.Kind == "select")
                     {
                         <select class="form-select form-select-sm" id="@InputId(item)" name="@item.Name"
-                            data-pems-select-url="@(OfThisSite(item.SearchUrl) ? item.SearchUrl : null)">
+                            data-pems-select-url="@LocalAddress.OrNull(item.SearchUrl)">
                             <option value="">@Locale.Text(item.AllText ?? Options.All)</option>
                             @foreach (var option in item.Options)
                             {
@@ -67,7 +67,7 @@ else
             }
             <div class="col-12 col-md-auto d-flex gap-2">
                 <button type="submit" class="btn btn-sm btn-primary">@Locale.Text(Options.Submit)</button>
-                @if (OfThisSite(Options.ResetUrl))
+                @if (LocalAddress.Is(Options.ResetUrl))
                 {
                     <a class="btn btn-sm btn-outline-secondary" href="@Options.ResetUrl">@Locale.Text(Reset)</a>
                 }
@@ -78,9 +78,7 @@ else
 
     private static TranslatableText Reset => DefaultTexts.Text("ui.id.reset");
 
-    private static bool OfThisSite(string? url) => url is not null && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal);
-
-    private string? FormAction => OfThisSite(Options.ResetUrl) ? Options.ResetUrl!.Split('?', 2)[0] : null;
+    private string? FormAction => LocalAddress.Is(Options.ResetUrl) ? Options.ResetUrl.Split('?', 2)[0] : null;
 
     private string InputId(PageFilterField field) => (Options.Id ?? "filters") + "-" + field.Name;
 }

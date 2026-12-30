@@ -30,7 +30,6 @@
           "fields": ["code", "name", "nameFa", "isActive", "displayOrder"],
           "search": ["code", "name", "name-fa"],
           "sort": ["display-order", "name"],
-          "where": { "is-active": true },
           "asStored": true,
           "as": { "maintenanceTypeId": "id" }
         }

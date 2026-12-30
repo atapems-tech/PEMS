@@ -1,6 +1,6 @@
 namespace PEMS.Application.Interfaces;
 
-/// <summary>هم‌ترازسازی «آینه‌ی» نقش‌های Identity (AspNetUserRoles) با RoleAssignments.</summary>
+/// <summary>Keeps the role assignments equal to the Identity roles (AspNetUserRoles) they mirror.</summary>
 public interface IUserRoleAssignmentSynchronizer
 {
     Task<int> SyncAsync(int userId, CancellationToken ct = default);

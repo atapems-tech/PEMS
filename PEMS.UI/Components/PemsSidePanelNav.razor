@@ -7,7 +7,7 @@
     {
         <div class="pems-sidenav__head">
             <span class="pems-sidenav__heading">@Locale.Text(Options.Label)</span>
-            @if (SafeHref(Options.HeadingHref) is { } hHref)
+            @if (LocalAddress.OrNull(Options.HeadingHref) is { } hHref)
             {
                 <a class="pems-sidenav__head-action" href="@hHref" aria-label="@Locale.Text(Options.Label)">
                     <i class="bi @(string.IsNullOrWhiteSpace(Options.HeadingIcon) ? "bi-gear" : Options.HeadingIcon)" aria-hidden="true"></i>
@@ -85,8 +85,6 @@
         return each with { Active = each.Active || (!string.IsNullOrEmpty(activeKey)
             && string.Equals(each.Key, activeKey, StringComparison.OrdinalIgnoreCase)) };
     }
-    private static string? SafeHref(string? href) => !string.IsNullOrWhiteSpace(href) && href.StartsWith('/')
-        && !href.StartsWith("//", StringComparison.Ordinal) && !href.Contains('\\') ? href : null;
     private static string SafeToken(string token) => token.ToLowerInvariant() switch
     {
         "primary" or "secondary" or "success" or "danger" or "warning" or "info" or "dark" or "accent" or "neutral" => token.ToLowerInvariant(),

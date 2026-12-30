@@ -118,7 +118,7 @@ public class DisciplineMasterService : IDisciplineMasterService
         if (others.Any(o => o.Code.Equals(c, StringComparison.OrdinalIgnoreCase))) return ("Disc_Err_DuplicateCode", c, n, null, null);
         if (others.Any(o => o.Name.Equals(n, StringComparison.OrdinalIgnoreCase))) return ("Disc_Err_DuplicateName", c, n, null, null);
 
-        // Alias یا Code/Name خودش با هر شناسه‌ی دیسیپلین دیگر نباید برابر باشد (وگرنه Import مبهم می‌شود)
+        // an alias, a code or a name may not equal any of another discipline, or an import could not tell them apart
         var foreign = others.SelectMany(o => new[] { o.Code, o.Name }.Concat((o.ImportAliases ?? "")
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);

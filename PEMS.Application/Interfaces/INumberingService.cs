@@ -4,7 +4,7 @@ namespace PEMS.Application.Interfaces;
 /// (<c>PO-{PROJECT}-####</c>). <paramref name="MayType"/>: the scheme lets a number be typed.</summary>
 public sealed record NextNumber(string Text, bool MayType);
 
-/// <summary>هیچ Controller/Service دیگری نباید مستقیماً شماره تولید کند - همه از اینجا می‌گیرند.</summary>
+/// <summary>The only place that makes numbers: no controller or other service makes one itself.</summary>
 public interface INumberingService
 {
     Task<int> GetNextValueAsync(string documentType, string scopeKey) =>

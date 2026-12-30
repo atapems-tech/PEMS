@@ -6,6 +6,8 @@
     var Views = window.PemsViewParts = window.PemsViewParts || {};
 
     var DAY = 86400000;
+    var LARGEST_PAGE = 500;   // GridRequest.MaxPageSize
+    var MOST_ROWS = 5000;     // a view that draws its rows at once reads no more and says so
     var TONES = ['primary', 'accent', 'success', 'danger', 'warning', 'info', 'neutral'];
 
     // ---- dates: a day is a UTC date, its key is the ISO text
@@ -43,15 +45,40 @@
 
     // ---- the status line and the requests
 
-    function sayView(v, message) { v.el.status.textContent = message || ''; }
+    /** Shows a message; without one the line tells when rows are missing. */
+    function sayView(v, message) { v.el.status.textContent = message || v.missing || ''; }
+
+    function readPage(v, query) { return Dom.getJson(Dom.withQuery(v.cfg.url, new URLSearchParams(query).toString())); }
+
+    /** Reads page after page until the total or MOST_ROWS, or until the view shows something else. */
+    function readAll(v, query, isCurrent) {
+        var rows = [];
+        function next(page) {
+            return readPage(v, Object.assign({ page: String(page), pageSize: String(LARGEST_PAGE) }, query)).then(function (data) {
+                var items = data.items || [];
+                rows = rows.concat(items);
+                return isCurrent() && items.length && rows.length < Math.min(data.total, MOST_ROWS) ? next(page + 1) : { items: rows, total: data.total };
+            });
+        }
+        return next(1);
+    }
 
     /** Reads rows and gives them to draw; the answer of an older request, or of a view that shows something else by now, is dropped. */
-    function loadRows(v, query, draw, before) {
+    function loadRows(v, query, draw, before, read) {
         var mine = ++v.generation;
+        function isCurrent() { return mine === v.generation; }
         sayView(v, v.T.loading);
-        Promise.resolve(before).then(function () { return Dom.getJson(Dom.withQuery(v.cfg.url, new URLSearchParams(query).toString())); })
-            .then(function (data) { if (mine === v.generation) draw(data.items || [], data.total); })
-            .catch(function () { if (mine === v.generation) sayView(v, v.T.error); });
+        Promise.resolve(before).then(function () { return (read || readPage)(v, query, isCurrent); })
+            .then(function (data) { if (isCurrent()) draw(data.items || [], data.total); })
+            .catch(function () { if (isCurrent()) sayView(v, v.T.error); });
+    }
+
+    /** As loadRows, with the rows of all pages: for a view that draws its rows at once. */
+    function loadAll(v, query, draw, before) {
+        loadRows(v, query, function (items, total) {
+            v.missing = total > items.length ? Dom.fmt(v.T.limited, items.length, total) : '';
+            draw(items);
+        }, before, readAll);
     }
 
     // ---- a row
@@ -168,8 +195,8 @@
 
     Object.assign(Views, {
         iso: iso, utc: utc, addDays: addDays, daysBetween: daysBetween, dateKey: dateKey, dayOf: dayOf, today: today, jparts: jparts, jFirst:
-        jFirst, formatter: formatter, say: sayView, load: loadRows, idOf: itemId, field: fieldText, setLink: setLink, keepMoveFields: keepMoveFields, toneOf:
-        knownTone, flagsOf: flagsOf, markFlags: markFlags, cardFor: cardFor, loadGroups: loadGroups, grouped: grouped, move: moveCard, draggable:
+        jFirst, formatter: formatter, say: sayView, load: loadRows, loadAll: loadAll, idOf: itemId, field: fieldText, setLink: setLink, keepMoveFields:
+        keepMoveFields, toneOf: knownTone, flagsOf: flagsOf, markFlags: markFlags, cardFor: cardFor, loadGroups: loadGroups, grouped: grouped, move: moveCard, draggable:
         draggable, droppable: droppable, arrows: arrows
     });
 })();

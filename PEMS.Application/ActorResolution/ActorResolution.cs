@@ -1,6 +1,6 @@
 namespace PEMS.Application.ActorResolution;
 
-/// <summary>وضعیت‌های تشخیصیِ حل بازیگر (جایگزین پیام عمومی «No approver»).</summary>
+/// <summary>What the search for an actor found, or why it found nobody.</summary>
 public static class ActorResolutionStates
 {
     public const string Resolved = "RESOLVED";
@@ -38,18 +38,18 @@ public sealed class ActorResolutionResult
     public List<int> SelectedEmployeeIds { get; } = new();
     public List<ActorExclusion> Excluded { get; } = new();
 
-    /// <summary>برای NOT_APPLICABLE: دلیل Skip (مثل RequesterIsCEO).</summary>
+    /// <summary>For NOT_APPLICABLE: why the step is skipped (such as RequesterIsCEO).</summary>
     public string? SkipReason { get; set; }
 
     public string? Detail { get; set; }
 
-    // --- توضیح‌پذیری حل مدیر (ساختار سازمانی) ---
-    /// <summary>برای ORGANIZATION_RESOLUTION_REQUIRED: کد مشکل (PEMS.Application.Organization.OrganizationIssueCodes).</summary>
+    // --- how the manager was found (organization structure) ---
+    /// <summary>For ORGANIZATION_RESOLUTION_REQUIRED: the code of the problem (PEMS.Application.Organization.OrganizationIssueCodes).</summary>
     public string? OrganizationIssue { get; set; }
     public int? RequesterPositionId { get; set; }
     public int? ResolvedPositionId { get; set; }
 
-    /// <summary>مسیر حل، مثل «Employee → Primary Position → Parent Position → Holder».</summary>
+    /// <summary>The path to the answer, such as "Employee → Primary Position → Parent Position → Holder".</summary>
     public List<string> ResolutionPath { get; } = new();
 
     public bool IsUsable => ActorResolutionStates.IsUsable(State);
@@ -68,7 +68,7 @@ public sealed class ActorResolutionResult
 
 public sealed record ActorDataQualityFinding(string Severity, string Code, string ResponsibilityKey, string Message);
 
-/// <summary>Enterprise Actor Resolution: «چه کسی برای این مرحله و این موجودیت واجد شرایط اقدام است؟».</summary>
+/// <summary>Answers who may act on this step for this record.</summary>
 public interface IEnterpriseActorResolver
 {
     Task<ActorResolutionResult> ResolveAsync(ActorResolutionRequest request, CancellationToken ct = default);

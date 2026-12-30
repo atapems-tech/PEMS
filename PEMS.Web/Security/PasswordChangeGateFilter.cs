@@ -4,10 +4,9 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace PEMS.Web.Security;
 
-/// <summary>قبلاً MustChangePassword فقط لحظه‌ی Login بررسی می‌شد (AccountController.Login) - بعد از آن کاربر می‌توانست مستقیماً به هر URL دیگری برود و این
-/// بررسی را دور بزند. این Filter به‌صورت سراسری (در Program.cs، بعد از AuthorizeFilter) روی همه‌ی درخواست‌ها اجرا می‌شود. AccountController کلاً استثنا است
-/// (نه فقط ChangePassword) چون Login/Logout/AccessDenied/ ForgotPassword هم باید همیشه در دسترس بمانند - وگرنه کاربر در یک حلقه‌ی Redirect گیر
-/// می‌کند.</summary>
+/// <summary>Runs on every request (after the AuthorizeFilter in Program.cs), so a user who must change the password cannot go round it with another address.
+/// The whole AccountController is left out, not only ChangePassword: sign-in, sign-out, access denied and forgot password must always open, or the user would
+/// be redirected in a circle.</summary>
 public class PasswordChangeGateFilter : IAsyncAuthorizationFilter
 {
     public Task OnAuthorizationAsync(AuthorizationFilterContext context)

@@ -416,7 +416,7 @@
               "handler": "values.compute",
               "refuse": [
                 {
-                  "when": "values.trigger in ['Meter', 'Both'] and not (values.metertype in ['RunningHours', 'Cycles', 'ProductionUnits'])",
+                  "when": "values.trigger in ['Meter', 'Both'] and isEmpty(values.metertype)",
                   "message": { "fa": "برای تریگر مبتنی بر شمارنده، نوع شمارنده الزامی است.", "en": "The meter type is required for a meter-based trigger." }
                 },
                 {

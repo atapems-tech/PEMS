@@ -53,7 +53,7 @@
           "gate": "create",
           "required": ["priority"]
         },
-        "fields": [{ "name": "condition", "maxLength": 500 }, { "name": "priority", "required": true }],
+        "fields": [{ "name": "condition" }, { "name": "priority", "required": true }],
         "columns": 1
       },
       "mmd-update-condition-priority-mapping": {

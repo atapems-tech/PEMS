@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -90,8 +91,7 @@ public sealed record RecordSearchTyped(string Type)
     private static string? WholeField(string url) => Slot.Match(url) is { Success: true } slot && slot.Length == url.Length ? slot.Groups[1].Value : null;
 
     private static bool Address(string? url, RecordModel type)
-        => url is not null && url.Length <= 300 && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal)
-            && !url.StartsWith("/{", StringComparison.Ordinal) && !url.Contains('\\')
+        => LocalAddress.Is(url) && url.Length <= 300 && !url.StartsWith("/{", StringComparison.Ordinal)
             && RecordSearch.UrlFields(url).All(f => RecordFields.Of(type, f) is not null);
 
     internal static void Validate(JsonObject search, RecordModel type, List<DefinitionFieldError> errors)

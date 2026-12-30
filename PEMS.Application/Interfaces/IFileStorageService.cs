@@ -1,10 +1,10 @@
 namespace PEMS.Application.Interfaces;
 
-/// <summary>Key برگشتی یک رشته‌ی نسبی است (نه مسیر فیزیکی مطلق، نه URL عمومی) - تنها از طریق این سرویس قابل تبدیل به بایت واقعی است.</summary>
+/// <summary>The returned key is a relative text, neither a physical path nor a public address: only this service turns it into bytes.</summary>
 public interface IFileStorageService
 {
-    /// <summary>ذخیره‌ی محتوا؛ logicalFolder فقط برای سازمان‌دهی است (مثل پوشه‌بندی امروز: vdr/comments، letters، moc،...) - نام فایل فیزیکی همیشه GUID
-    /// تولیدشده توسط خودِ سرویس است، هرگز از ورودی کاربر مشتق نمی‌شود (جلوگیری ساختاری از Path Traversal).</summary>
+    /// <summary>Saves the content. logicalFolder only sorts the files (such as vdr/comments or letters); the file name is always a GUID this service makes,
+    /// never the user's input, so no path can be smuggled in.</summary>
     Task<string> SaveAsync(string logicalFolder, string originalFileName, Stream content);
 
     Task<Stream> OpenReadAsync(string key);

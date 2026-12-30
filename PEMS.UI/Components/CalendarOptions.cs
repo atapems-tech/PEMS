@@ -2,7 +2,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-/// <summary>Generic schedule calendar grid (Maintenance Calendar, Production Schedule, Permit Validity).</summary>
+/// <summary>One Gregorian month with events the page gives it. For the rows of a model, for Jalali days or for weeks take <see cref="PemsDataView"/> with the
+/// calendar view.</summary>
 public sealed record CalendarOptions
 {
     public string? Id { get; init; }

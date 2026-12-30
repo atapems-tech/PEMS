@@ -4,12 +4,8 @@
 // Write your JavaScript code.
 
 // ==============================================================================
-// طبق «PEMS — Engineering Documents Density/Search Consolidation» بند ۵۸: قبلاً هیچ
-// نقطه‌ی مرکزی برای فعال‌سازی Tooltip های Bootstrap وجود نداشت - هر صفحه‌ای که لازم داشت
-// باید خودش یک بلوک <script> جدا می‌نوشت. این‌جا فقط یک نقطه‌ی مشترک و Idempotent است
-// (بررسی می‌کند که یک المان قبلاً Instance نگرفته باشد، قبل از دوباره init کردنش) - هر
-// صفحه‌ای که بعداً محتوای پویا اضافه می‌کند (مثلاً بعد از باز شدن یک Modal) می‌تواند
-// window.PemsTooltips.init() را دوباره صدا بزند، بدون خطر Double-Init.
+// The one place that starts the tooltips of Bootstrap. An element that has one is left alone, so a page that adds content later (such as in a modal) may call
+// window.PemsTooltips.init() again.
 // ==============================================================================
 window.PemsTooltips = {
     init: function (root) {

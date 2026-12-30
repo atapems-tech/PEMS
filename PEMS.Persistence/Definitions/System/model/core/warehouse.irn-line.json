@@ -316,7 +316,8 @@
           { "name": "accepted", "label": { "en": "Accepted quantity", "fa": "مقدار پذیرفته" }, "kind": "number", "required": true },
           { "name": "rejected", "label": { "en": "Rejected quantity", "fa": "مقدار ردشده" }, "kind": "number", "required": true },
           { "name": "notes", "kind": "textArea", "maxLength": 1000 }
-        ]
+        ],
+        "actions": {}
       },
       "irn-disposition-line": {
         "title": { "fa": "ثبت تعیین تکلیف یک قلم", "en": "Record the disposition of one line" },
@@ -482,7 +483,19 @@
               "fa": "مقدار رسیده برای هر ردیف را وارد کنید؛ برای ردیف‌هایی که نرسیده‌اند ۰ بگذارید. بیشتر از مقدار باز مجاز است ولی گزارش می‌شود."
             }
           }
-        ]
+        ],
+        "reads": {
+          "irn-order-lines": {
+            "title": { "en": "Lines of the order of a receipt", "fa": "ردیف‌های سفارش یک رسید" },
+            "permission": "IRN.Create",
+            "kind": "provider",
+            "provider": "record-options",
+            "model": "warehouse.order-line",
+            "label": "{line-no} - {description}",
+            "order": "line-no",
+            "where": { "order": { "inRows": { "model": "warehouse.irn", "take": "purchase-order", "where": { "id": "param:id" } } } }
+          }
+        }
       }
     }
   }

@@ -6,8 +6,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>پیاده‌سازی CRUD روی NavigationVisibilityOverride - عمداً بدون هیچ وابستگی به IAccessControlService (Visibility هرگز تصمیم Authorization نمی‌گیرد
-/// و نمی‌خواند).</summary>
+/// <summary>Reads and writes NavigationVisibilityOverride. It does not know IAccessControlService on purpose: what is seen never decides what is
+/// allowed.</summary>
 public class NavigationVisibilityOverrideService : INavigationVisibilityOverrideService
 {
     private readonly PEMSDbContext _context;

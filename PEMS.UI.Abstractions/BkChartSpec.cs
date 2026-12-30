@@ -3,7 +3,7 @@ using System.Text.Json;
 // Moved from PEMS.Web so the chart component of PEMS.UI can take it. The namespace is kept on purpose, so no page or controller has to change.
 namespace PEMS.Web.Models;
 
-/// <summary>توصیف یک نمودار Bklit برای صفحه‌های گزارش و KPI.</summary>
+/// <summary>Describes a Bklit chart for the report and KPI pages.</summary>
 public sealed class BkChartSpec
 {
     public const string Primary = "var(--pems-chart-primary, #3b82f6)";

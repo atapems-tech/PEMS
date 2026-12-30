@@ -5,9 +5,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>پیاده‌سازی - GetEffectivePermissionsForRolesAsync عیناً منطق منتقل‌شده از AuthorizationController. BuildRoleRowsAsync خصوصی سابق است (رفتار باید
-/// کاملاً یکسان بماند - AuthorizationController اکنون خودش هم از همین متد استفاده می‌کند). GetSoDExposureForRolesAsync ترکیب دو منبع موجود است (SoDPolicies
-/// فعال + همین Effective Permissions) - نه یک موتور SoD تازه.</summary>
+/// <summary>What the roles of a user allow, and which conflicts of duties they hold: the active SoD policies compared with those permissions, not a second
+/// engine for duties.</summary>
 public class UserAuthorizationSummaryService : IUserAuthorizationSummaryService
 {
     private readonly PEMSDbContext _context;
@@ -52,7 +51,7 @@ public class UserAuthorizationSummaryService : IUserAuthorizationSummaryService
         if (activePolicies.Count == 0 || roleList.Length == 0)
             return new List<SoDExposureDto>();
 
-        // فقط دو طرف سیاست‌های فعال بررسی می‌شود، نه کل کاتالوگ
+        // only the two sides of the active policies are checked, not the whole catalogue
         var sides = activePolicies.SelectMany(p => new[] { p.PermissionA!, p.PermissionB! }).DistinctBy(p => p.PermissionId).ToList();
         var held = sides.Zip(await _accessControlService.AuthorizeForRolesAsync(roleList, sides)).Where(x => x.Second.Allowed)
             .Select(x => x.First.PermissionId).ToHashSet();

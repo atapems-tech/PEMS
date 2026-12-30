@@ -3,7 +3,8 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>سایدبار داده‌محور: Key یکتا؛ والد با Key (نه FK) تا جابه‌جایی بین بخش‌ها ساده و بدون Cascade بماند.</summary>
+/// <summary>The sidebar items: Key is unique, and the parent is named by its key, not a foreign key, so an item moves between sections without a
+/// cascade.</summary>
 public sealed class NavigationMenuItemConfiguration() : Mapping<NavigationMenuItem>(builder =>
 {
     builder.HasIndex(x => x.Key).IsUnique();

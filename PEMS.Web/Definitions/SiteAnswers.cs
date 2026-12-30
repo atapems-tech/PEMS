@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -79,12 +80,8 @@ public sealed class LinkToProvider(IEnumerable<ILinkTarget> targets) : Definitio
                 $"'{target}' is not a target of link-to; there is: {string.Join(", ", targets.Select(t => t.Key).Order(StringComparer.Ordinal))}."));
         if (Str(p["id"]) is not { } id || !id.StartsWith("param:", StringComparison.Ordinal) || id.Length == 6)
             errors.Required("/id", "id is param:name, the request value that holds the id.");
-        if (p["else"] is { } other && Local(Str(other)) is null) errors.WrongType("/else", "else is a path of this site.");
+        if (p["else"] is { } other && !IsLocalPath(other)) errors.WrongType("/else", "else is a path of this site.");
     }
-
-    /// <summary>The path when it stays on this site (no open redirect), else null. Pure.</summary>
-    public static string? Local(string? path) => !string.IsNullOrWhiteSpace(path) && path.StartsWith('/') && !path.StartsWith("//", StringComparison.Ordinal)
-        && !path.Contains('\\') ? path : null;
 
     public async Task<FileReply> ReplyAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
         => await PathAsync(services, parameters, request, ct) is { } path ? new() { Path = path } : FileReply.Missing;
@@ -96,6 +93,6 @@ public sealed class LinkToProvider(IEnumerable<ILinkTarget> targets) : Definitio
         if (!int.TryParse(asked, NumberStyles.None, CultureInfo.InvariantCulture, out var id)) return null;
         var target = Str(parameters["target"]);
         var path = services.GetServices<ILinkTarget>().FirstOrDefault(t => t.Key == target) is { } to ? await to.PathAsync(services, id, request, ct) : null;
-        return Local(path) ?? Local(Str(parameters["else"]));
+        return LocalAddress.OrNull(path) ?? LocalAddress.OrNull(Str(parameters["else"]));
     }
 }

@@ -2,8 +2,8 @@ using PEMS.Application.DTOs;
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>Semantic Search / RAG واقعی طبق AI Architecture (Volume VIII - Bible): بدون Vector Database جداگانه، Embedding ها محلی (Ollama) تولید و در همان SQL
-/// Server نگه‌داری می‌شوند.</summary>
+/// <summary>Search by meaning and answers from the documents (RAG): the embeddings are made locally by Ollama and kept in the same SQL Server, without a vector
+/// database.</summary>
 public interface IKnowledgeBaseService
 {
     Task IndexAsync(string sourceType, int sourceId, string content);

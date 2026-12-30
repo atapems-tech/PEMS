@@ -1,7 +1,6 @@
 ﻿namespace PEMS.Application.DTOs;
 
-/// <summary>الگوی استاندارد Pagination برای کل برنامه - طبق توصیه‌ی گزارش ممیزی فیلترینگ ("همان الگوی Audit Log که تنها صفحه‌ی دارای Pagination واقعی بود را به
-/// استاندارد کل برنامه تبدیل کن").</summary>
+/// <summary>One page of rows with the total: the paging contract of the whole program.</summary>
 public class PagedResult<T>
 {
     public List<T> Items { get; set; } = new();

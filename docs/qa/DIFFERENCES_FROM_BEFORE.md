@@ -1031,3 +1031,19 @@ Words that changed (page or form: before → now):
 | NG10 | Improvement | A new subtask asked for the numbers of the space, the type and the sprint; from the task page nothing was filled in | Type and sprint are choices of the space of the parent task, and the space is always that of the parent | New subtask |
 | NG11 | Limitation | Anybody could type the number of a document, an equipment or an employee they had no right to see | The list offers only what the user may see: it is empty for documents without the right to write letters, for equipment without any right that reads equipment, for employees without the right to create tasks; these fields may stay empty | New technical query, new MOC, meetings |
 | NG12 | Limitation | An inactive document, work order, project or employee could be linked by its number, and a parent task from another space | Only active ones are offered, and as parent only tasks of the same space; a parent already stored stays | The same forms, edit a task |
+
+## Last points of the quality table (SCRUM-1469)
+
+| No. | Kind | Before | Now | Where to look |
+|---|---|---|---|---|
+| LP1 | Improvement | The step buttons of production, receipt, store requisition, replenishment, criticality and shift handover showed in every status and were then refused | A button shows only while its step is open for the user | Pages of these records |
+| LP2 | Improvement | Approve and close of an NCR, an inspection plan and a change showed in every status or to every role | They show in the right status and to the roles of the step | NCR, inspection plan, MOC |
+| LP3 | Improvement | An NCR that was opened again kept the name and date of its earlier closing | The next disposition clears them; rows already stored are not changed | NCR |
+| LP4 | Improvement | Several approvals of enterprise risk, supply and general services waited in "My work", and their page had no button for the step | The page shows the steps the user may take, with the roles and rights they always had | Risk register, supplier, taxi, travel cost and similar |
+| LP5 | Limitation | A row that was switched off left its list, so nobody could switch it on again | It stays in the list with "Active: no"; the materials have the filter "Only active" | Maintenance master data, assets, instruments, materials |
+| LP6 | Improvement | A new tender without a package in its address could not be saved | The form asks the package | New tender |
+| LP7 | Improvement | A new line of a supply plan, opening or audit asked its record again | It is filled from the page | Supply plan, opening minutes, supplier audit |
+| LP8 | Improvement | A refused edit of a user said "saved" | The reason is told and nothing is kept | Users |
+| LP9 | Improvement | Boards, trees, gantts and calendars showed only the first page of the rows | They show all rows up to 5000, and say so when there are more | Task board, equipment tree, maintenance calendar |
+| LP10 | Improvement | Just after midnight the calendar marked the day before as today | It marks the day of the user | Calendars |
+| LP11 | Improvement | Results of a data feed and refusals of a package were only in English | Persian and English | Update center |

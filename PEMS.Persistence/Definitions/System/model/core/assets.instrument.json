@@ -133,7 +133,8 @@
             "width": 125,
             "type": "badge",
             "tones": { "Overdue": "danger", "DueSoon": "warning", "OK": "success" }
-          }
+          },
+          { "key": "isActive", "width": 80 }
         ],
         "width": 160,
         "buttons": [
@@ -157,8 +158,8 @@
           "use": "row",
           "key": "instrument-grid",
           "title": { "en": "Instrument list", "fa": "فهرست ابزار دقیق" },
-          "where": { "is-active": true },
-          "sort": ["equipment.tag-number"]
+          "sort": ["equipment.tag-number"],
+          "more": { "fields": ["isActive"] }
         },
         "actions": {
           "instrument-export": {
@@ -176,7 +177,8 @@
               { "field": "model", "header": { "en": "Model", "fa": "مدل" } },
               "lastCalibrationDate",
               { "field": "nextCalibrationDue", "header": { "en": "Next due", "fa": "سررسید بعدی" } },
-              { "field": "calibrationStatus", "header": { "en": "Status", "fa": "وضعیت" } }
+              { "field": "calibrationStatus", "header": { "en": "Status", "fa": "وضعیت" } },
+              "isActive"
             ]
           },
           "instrument-toggle-active": {

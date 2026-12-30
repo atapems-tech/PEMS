@@ -1,6 +1,6 @@
 namespace PEMS.Application.Organization;
 
-/// <summary>نتیجه‌ی پیمایش سلسله‌مراتب: یا دارندگان معتبر، یا یک مشکل ساختاری (IssueCode)، یا «مافوق ندارد» (NoSuperior).</summary>
+/// <summary>The result of a walk up the tree: valid holders, a fault in the structure (IssueCode), or nobody above (NoSuperior).</summary>
 public sealed class ManagerChainResult
 {
     public string? IssueCode { get; set; }
@@ -13,7 +13,7 @@ public sealed class ManagerChainResult
     public bool Resolved => IssueCode == null && !NoSuperior && HolderEmployeeIds.Count > 0;
 }
 
-/// <summary>کدهای تشخیصی ساختار سازمانی (مشترک بین Validator، Resolver، Import و صفحه‌ی Diagnostics).</summary>
+/// <summary>The codes of faults in the organization structure, shared by the validator, the resolver, the import and the diagnostics page.</summary>
 public static class OrganizationIssueCodes
 {
     public const string SelfParent = "SELF_PARENT";

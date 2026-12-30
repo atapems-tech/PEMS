@@ -252,6 +252,20 @@
               }
             ]
           },
+          "limited": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
           "collapse": {
             "oneOf": [
               {

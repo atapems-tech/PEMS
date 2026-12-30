@@ -13,8 +13,8 @@ using PEMS.Web.Resources;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>کدهای بازیابی یکبارمصرف در پروفایل مدیر - تعداد باقی‌مانده و تولید مجموعه‌ی جدید (با رمز فعلی). کدها فقط در پاسخ همان POST نمایش داده می‌شوند
-/// (no-store) و پس از آن قابل دیدن نیستند.</summary>
+/// <summary>The one-time recovery codes in the profile of an administrator: how many are left, and a new set (with the current password). The codes are shown
+/// only in the answer of that POST (no-store) and never again.</summary>
 [Authorize(Roles = SystemRoles.SystemAdmin)]
 public class RecoveryCodesController : Controller
 {
@@ -54,7 +54,7 @@ public class RecoveryCodesController : Controller
         if (user == null) return Forbid();
         var posted = await _pages.ReadAsync("recovery-codes", form, new ModelStateDictionary());   // empty or wrong: the one answer below
 
-        // تولید مجموعه‌ی جدید کدهای قبلی را باطل می‌کند؛ با نشست رهاشده نباید ممکن باشد
+        // a new set makes the old codes invalid, so a session left open must not be enough
         if (posted["CurrentPassword"] is not { } currentPassword || !await _userManager.CheckPasswordAsync(user, currentPassword))
         {
             ModelState.AddModelError("CurrentPassword", _localizer["The current password is not correct."]);

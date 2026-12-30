@@ -28,7 +28,7 @@ public class AccessDecision
     public string Detail { get; set; } = string.Empty;
     public string? MatchedRoleName { get; set; }
 
-    // طبق سند بخش ۱۱ (فاز ۲): کدام Scope دقیقاً منجر به Allow شد - برای Audit/Simulator آینده
+    // the scope that led to Allow, for the audit log
     public string? MatchedScopeType { get; set; }
     public string? MatchedScopeValue { get; set; }
 

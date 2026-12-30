@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Interfaces;
 using PEMS.Application.Migration;
+using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Services;
@@ -65,15 +66,15 @@ public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPack
         var asText = array.OfType<JsonObject>()
             .Select(o => (IReadOnlyDictionary<string, string?>)o.ToDictionary(p => p.Key, p => p.Value is null ? null : p.Value is JsonValue v
             && v.TryGetValue<string>(out var t) ? t : p.Value.ToJsonString(), StringComparer.Ordinal)).ToList();
-        string? Validate(IReadOnlyDictionary<string, string?> row)
+        TranslatableText? Validate(IReadOnlyDictionary<string, string?> row)
         {
             if (registration is null) return null;
             foreach (var (name, value) in row)
             {
                 if (!registration.Writable.Contains(name) && !keys.Contains(name))
-                    return Say("package.fieldNotFed", name);
-                if (!registration.Columns.TryGetValue(name, out var type)) return Say("package.fieldUnknown", name, registration.Name);
-                if (EntityJson.Convert(type, value) is EntityJson.NotConvertible) return Say("package.valueDoesNotFit", name);
+                    return DefaultTexts.Format("package.fieldNotFed", name);
+                if (!registration.Columns.TryGetValue(name, out var type)) return DefaultTexts.Format("package.fieldUnknown", name, registration.Name);
+                if (EntityJson.Convert(type, value) is EntityJson.NotConvertible) return DefaultTexts.Format("package.valueDoesNotFit", name);
             }
             return null;
         }

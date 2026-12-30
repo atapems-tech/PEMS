@@ -27,7 +27,7 @@ public static partial class FormEngine
             Text(form.PageTitle, "/pageTitle");
             Text(form.SubmitLabel, "/submitLabel");
             Text(form.CancelLabel, "/cancelLabel");
-            if (form.CancelUrl is { } cancel && (!cancel.StartsWith('/') || cancel.StartsWith("//", StringComparison.Ordinal)))
+            if (form.CancelUrl is { } cancel && !LocalAddress.Is(cancel))
                 errors.WrongPattern("/cancelUrl", "cancelUrl is a local path.");
             Sections();
             Panels();

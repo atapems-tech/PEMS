@@ -2045,7 +2045,7 @@
                   "maxConsumption": "if(row.maximum == null, '', text(row.maximum))",
                   "installedQuantity": "coalesce(row.quantities, '')",
                   "wantedDay": "dateOf(row.wanted)",
-                  "wantedReceiptDate": "if(isEmpty(row.wanted), 'UnPlaned', row.wantedDay)",
+                  "wantedReceiptDate": "if(isEmpty(row.wanted), 'Unplanned', row.wantedDay)",
                   "storageVolume": "coalesce(row.volume, '')",
                   "critical": "if(row.isCritical == true, 'YES', 'NO')",
                   "originatorDate": "dateOf(row.submitted)",
@@ -2058,8 +2058,8 @@
                   "partCataloguerTel": "''",
                   "inventoryControllerTel": "''",
                   "determinedLine": "if(isEmpty(row.wanted), '', 'Determined Date: ' + row.wantedDay)",
-                  "plannedLine": "if(isEmpty(row.wanted), '', 'Planed  ✔')",
-                  "unplannedLine": "if(isEmpty(row.wanted), 'UnPlaned  ✔', '')"
+                  "plannedLine": "if(isEmpty(row.wanted), '', 'Planned  ✔')",
+                  "unplannedLine": "if(isEmpty(row.wanted), 'Unplanned  ✔', '')"
                 }
               }
             ]

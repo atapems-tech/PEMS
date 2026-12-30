@@ -3,8 +3,8 @@ using PEMS.Application.Common;
 
 namespace PEMS.Web.Security;
 
-/// <summary>محدودیت نرخ صفحه‌های بازیابی حساب مدیر بدون ورود (کد بازیابی و break-glass): پنجره‌ی ثابت برای هر IP، فقط روی درخواست‌های POST (باز
-/// کردن فرم سهمیه را مصرف نمی‌کند). قفل حساب Identity جداگانه حدس زدن کد برای یک حساب را محدود می‌کند. پاسخ رد = 429 (صفحه‌ی خطای دوستانه از
+/// <summary>The rate limit of the recovery pages without sign-in (recovery code and break-glass): a fixed window for each IP, only for POST, so opening the
+/// form costs nothing. The account lock of Identity limits guessing for one account besides. A refusal is a 429 (the friendly error page comes from
 /// UseStatusCodePagesWithReExecute).</summary>
 public static class RecoveryRateLimiting
 {

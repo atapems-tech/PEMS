@@ -123,7 +123,7 @@ public sealed class ActionDefinitionPart(IEnumerable<IActionHandler> handlers) :
         errors.Expect(root["redirectBack"], IsYesNo, "/redirectBack",
             "redirectBack is true or false: go back to the local address the form posted as returnUrl (else to redirect).");
         var redirect = Str(root["redirect"]);
-        if (redirect is not null && (!redirect.StartsWith('/') || redirect.StartsWith("//") || redirect.Contains('\\')))
+        if (redirect is not null && !LocalAddress.Is(redirect))
             errors.Add(new("/redirect", "invalid-redirect", "Def_Err_Redirect", "redirect is a path of this site (starts with one /)."));
         return errors;
     }

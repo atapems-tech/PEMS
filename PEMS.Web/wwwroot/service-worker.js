@@ -1,6 +1,5 @@
-// طبق سند PEMS-SEC-PERMIT-AUTH-001 بند ۱۴: پایه‌ی حداقلی PWA برای تجربه‌ی موبایل قابل‌نصب.
-// عمداً بدون Cache-first برای درخواست‌های API/فرم‌های حساس - PEMS یک سیستم ایمنی‌محور است و
-// نباید داده‌ی قدیمی/آفلاین برای تصمیمات Permit نمایش دهد.
+// The least a phone needs to install the site. Nothing is kept for offline use on purpose: PEMS is about safety and must not show old data for the decision on
+// a permit.
 self.addEventListener("install", () => {
     self.skipWaiting();
 });
@@ -10,5 +9,5 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", () => {
-    // بدون Intercept - همه‌ی درخواست‌ها مستقیم به شبکه می‌روند.
+    // nothing is intercepted: every request goes to the network
 });

@@ -54,8 +54,7 @@ public class FilesController : Controller
 
     private async Task<IActionResult> ServeAttachmentAsync(int id, bool preview)
     {
-        // ۱. Attachment Lookup - طبق بند صریح ممیزی: تنها ورودی، یک شناسه‌ی عددی داخلی است؛
-        // هرگز نام فایل/مسیر از کاربر گرفته نمی‌شود - این ساختاری از Path Traversal جلوگیری می‌کند
+        // 1. The attachment: the only input is an internal number, never a file name or a path from the user, so no path can be smuggled in
         var attachment = await _context.DocumentAttachments
             .FirstOrDefaultAsync(x => x.AttachmentId == id && x.IsActive);
 
@@ -68,11 +67,8 @@ public class FilesController : Controller
             return Forbid();
         }
 
-        // ۴. Storage Resolution + ۵. Secure Streaming - هرگز مسیر فیزیکی افشا نمی‌شود، هرگز
-        // مستقیم System.IO.File با ورودی خام کاربر خوانده نمی‌شود. طبق بند صریح ممیزی (Path
-        // Traversal): حتی اگر یک مقدار FilePath ناسالم در دیتابیس بنشیند (مثلاً از یک مسیر Legacy
-        // آلوده)، LocalFileStorageProvider آن را رد می‌کند - این‌جا آن رد را به پاسخ امن (نه ۵۰۰
-        // خام که جزئیات داخلی را افشا می‌کند) ترجمه می‌کنیم
+        // 4. and 5. The storage and the stream: the physical path is never told and no file is read by raw input. LocalFileStorageProvider refuses a bad
+        // FilePath in the database; here that refusal becomes a safe answer, not a raw 500 that tells inner details
         bool exists;
         try
         {

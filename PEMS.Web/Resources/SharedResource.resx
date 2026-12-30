@@ -818,4 +818,5 @@
   <data name="System roles cannot be deleted." xml:space="preserve"><value>System roles cannot be deleted.</value></data>
   <data name="This role is still used and cannot be deleted." xml:space="preserve"><value>This role is still used and cannot be deleted.</value></data>
   <data name="The role could not be saved: {0}" xml:space="preserve"><value>The role could not be saved: {0}</value></data>
+  <data name="NotRequested"><value>Not requested</value></data>
 </root>

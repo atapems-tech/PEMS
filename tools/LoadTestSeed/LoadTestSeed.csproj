@@ -5,11 +5,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <!-- ابزار خارجی و مجزا طبق دستورالعمل P0 Load Baseline بند ۲.۱۱: کد تولید هرگز تغییر
-         نمی‌کند، این پروژه فقط برای ساخت حساب‌های تست ایزوله (LoadTestUserNNN) از طریق همان
-         زیرساخت واقعی ASP.NET Identity (UserManager/RoleManager) است، نه یک درج خام SQL که
-         فرمت Hash رمز را نادرست بسازد. عمداً به PEMS.sln اضافه نشده، با dotnet run مستقل
-         از این پوشه اجرا می‌شود. -->
+    <!-- Makes separate test accounts (LoadTestUserNNN) for a load test, by the real ASP.NET Identity (UserManager, RoleManager) and not by SQL, which would
+    store a wrong password hash. Not in the solution on purpose: run it from this folder with dotnet run. -->
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 

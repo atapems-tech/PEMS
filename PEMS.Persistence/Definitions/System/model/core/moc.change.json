@@ -480,14 +480,14 @@
                     "href": "/f/moc-mark-documents-updated?mocId={{params.id}}",
                     "icon": "bi-file-earmark-check",
                     "modal": true,
-                    "when": "canClose"
+                    "when": "canPrepareClosing"
                   },
                   {
                     "label": { "en": "Training completed", "fa": "آموزش تکمیل شد" },
                     "href": "/f/moc-mark-training-completed?mocId={{params.id}}",
                     "icon": "bi-mortarboard",
                     "modal": true,
-                    "when": "canClose"
+                    "when": "canPrepareClosing"
                   },
                   {
                     "label": { "en": "Close", "fa": "بستن" },
@@ -564,9 +564,16 @@
             ],
             "computed": [
               { "name": "canAssessRisk", "expression": "row.status == 'pending-risk-assessment'" },
-              { "name": "canApproveOrReject", "expression": "row.status in ['pending-approval', 'pending-senior-approval']" },
+              {
+                "name": "canApproveOrReject",
+                "expression": "('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles) and row.status in ['pending-approval', 'pending-senior-approval'] or 'EngineeringSupervisor' in user.roles and row.status == 'pending-approval'"
+              },
               { "name": "canImplement", "expression": "row.status in ['approved', 'implementing']" },
-              { "name": "canClose", "expression": "row.status in ['approved', 'implementing', 'pending-closure', 'senior-approved']" },
+              { "name": "canPrepareClosing", "expression": "row.status in ['approved', 'implementing', 'pending-closure', 'senior-approved']" },
+              {
+                "name": "canClose",
+                "expression": "('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles) and row.canPrepareClosing or 'QAManager' in user.roles and row.status in ['approved', 'implementing', 'pending-closure']"
+              },
               { "name": "canAttach", "expression": "row.status != 'closed' and row.status != 'rejected'" }
             ],
             "as": { "mocId": "id", "workflowStage": "statusName" }
@@ -656,7 +663,7 @@
                 "eachVote": true
               }
             },
-            { "slug": "senior-approved", "title": { "fa": "در انتظار تأیید ارشد", "en": "Pending senior approval" } },
+            { "slug": "senior-approved", "title": { "fa": "تأیید ارشد شد", "en": "Senior approved" } },
             { "slug": "approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
             { "slug": "implementing", "title": { "fa": "در حال اجرا", "en": "Implementing" } },
             { "slug": "pending-closure", "title": { "fa": "در انتظار بستن", "en": "Pending closure" } },

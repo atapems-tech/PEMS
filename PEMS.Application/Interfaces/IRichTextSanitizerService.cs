@@ -1,10 +1,10 @@
 ﻿namespace PEMS.Application.Interfaces;
 
-/// <summary>پاک‌سازی HTML تولیدشده توسط ادیتور متن غنی (Rich Text Editor) پیش از ذخیره - جلوگیری از XSS.</summary>
+/// <summary>Cleans the HTML of the rich text editor before it is saved, against XSS.</summary>
 public interface IRichTextSanitizerService
 {
     string Sanitize(string? html);
 
-    // برای PDF/Export که فرمت غنی پشتیبانی نمی‌شود - متن ساده بدون تگ HTML
+    // for a PDF or an export without rich text: plain text without HTML tags
     string ToPlainText(string? html);
 }

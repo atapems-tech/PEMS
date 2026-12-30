@@ -2,14 +2,14 @@ using System.Security.Cryptography;
 
 namespace PEMS.Application.Common;
 
-/// <summary>قواعد خالص بازیابی حساب مدیر توسط مدیر دیگر: انقضای رمز موقت و تولید رمز موقتِ تصادفی.</summary>
+/// <summary>Rules for resetting an administrator by another one: how long a temporary password lives and how a random one is made.</summary>
 public static class AdminAccountRules
 {
     public const int TemporaryPasswordLifetimeHours = 24;
 
     public const int TemporaryPasswordLength = 16;
 
-    // حروف مبهم (I, l, O, 0, 1) عمداً حذف شده‌اند تا رمز موقت هنگام چاپ/خواندن اشتباه نشود
+    // letters that look alike (I, l, O, 0, 1) are left out, so a printed password is not misread
     private const string Upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
     private const string Lower = "abcdefghijkmnpqrstuvwxyz";
     private const string Digits = "23456789";
@@ -32,7 +32,7 @@ public static class AdminAccountRules
         var all = Upper + Lower + Digits + Symbols;
         while (chars.Count < TemporaryPasswordLength) chars.Add(Pick(all));
 
-        // Fisher-Yates تا جای حروف دسته‌ها قابل پیش‌بینی نباشد
+        // Fisher-Yates, so nobody can guess where the letters of each group stand
         for (var i = chars.Count - 1; i > 0; i--)
         {
             var j = RandomNumberGenerator.GetInt32(i + 1);

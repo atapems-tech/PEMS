@@ -42,7 +42,7 @@ public static class NavigationBadges
     public static string? SourceSlug(string key) => Source.Match(key) is { Success: true } m ? m.Groups["slug"].Value : null;
 }
 
-/// <summary>محاسبه‌ی شمارنده‌ها برای کاربر جاری؛ فقط کلیدهایی که در سایدبار همین کاربر نمایان‌اند درخواست می‌شوند.</summary>
+/// <summary>Computes the counters of the current user; only the keys visible in this user's sidebar are asked for.</summary>
 public class NavigationBadgeService(IMyWorkService myWork, INotificationService notifications, PEMS.Web.Definitions.IDefinedReads reads,
     INavigationMenuService menu)
 {

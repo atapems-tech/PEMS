@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace PEMS.Application.Common;
 
-/// <summary>تبدیل‌های تاریخ جلالی (شمسی) برای شماره‌گذاری و نمایش.</summary>
+/// <summary>Jalali dates for numbering and display.</summary>
 public static class JalaliDate
 {
     private static readonly PersianCalendar Calendar = new();

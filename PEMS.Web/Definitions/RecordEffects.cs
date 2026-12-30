@@ -42,7 +42,7 @@ public static class RecordNotify
         if (effect["about"] is { } about && !RecordSql.IsName(Str(about)))
             errors.InvalidName(at + "/about", "about is a lookup field of the record: the notification is about the record it points to.");
         if (effect["title"] is { } title) DataSourceDefinitionPart.CheckLabel(title, at + "/title", errors);
-        if (effect["link"] is { } link && (Str(link) is not { } path || !path.StartsWith('/') || path.StartsWith("//")))
+        if (effect["link"] is { } link && !IsLocalPath(link))
             errors.Add(new(at + "/link", "invalid-redirect", "Def_Err_Redirect", "link is a path of this site (it takes {id} and {field})."));
     }
 

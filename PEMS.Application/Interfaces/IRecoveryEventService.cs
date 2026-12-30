@@ -2,7 +2,7 @@ using PEMS.Application.DTOs;
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>سرویس مشترک هر سه مسیر بازیابی حساب مدیر: ریست توسط مدیر دیگر، کد بازیابی، break-glass.</summary>
+/// <summary>Shared by the three ways to recover an administrator account: reset by another administrator, recovery code, break-glass.</summary>
 public interface IRecoveryEventService
 {
     Task<RecoveryOutcome> CompleteSuccessAsync(RecoveryAttempt attempt, CancellationToken ct = default);

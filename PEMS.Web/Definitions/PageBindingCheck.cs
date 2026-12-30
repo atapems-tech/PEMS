@@ -62,8 +62,7 @@ internal static class PageBindingCheck
         Source(ni["source"], at, errors);
         if (Word(ni["labelField"]) is null)
             errors.Required(at + "/labelField", "labelField names the row property of the labels.");
-        if (!(Str(ni["href"]) is { } nh && nh.StartsWith('/')
-            && !nh.StartsWith("//", StringComparison.Ordinal))) errors.Add(new(at + "/href", "invalid", "Def_Err_Binding",
+        if (!IsLocalPath(ni["href"])) errors.Add(new(at + "/href", "invalid", "Def_Err_Binding",
             "href is a path of this site; {field} is replaced by the value of the row."));
         errors.ExpectOnly(ni, CatalogInputs.Of("binding.navItems"), at, "a property of a navItems binding");
     }
@@ -77,8 +76,7 @@ internal static class PageBindingCheck
         foreach (var need in new[] { "authorField", "textField", "whenField" })
             if (Word(ti[need]) is null)
                 errors.Required(at + "/" + need, need + " names a row property.");
-        if (ti["href"] is { } th && !(Str(th) is { } thv && thv.StartsWith('/')
-            && !thv.StartsWith("//", StringComparison.Ordinal))) errors.Add(new(at + "/href", "invalid", "Def_Err_Binding",
+        if (ti["href"] is { } th && !IsLocalPath(th)) errors.Add(new(at + "/href", "invalid", "Def_Err_Binding",
             "href is a path of this site; {field} is replaced by the value of the row."));
         errors.ExpectOnly(ti, CatalogInputs.Of("binding.threadItems"), at, "a property of a threadItems binding");
     }

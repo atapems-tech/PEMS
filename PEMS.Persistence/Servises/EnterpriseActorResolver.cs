@@ -6,9 +6,9 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>Enterprise Actor Resolver (مشترک بین همه‌ی گردش‌کارها). خط لوله‌ی قطعی: مسئولیت (پیکربندی) ← کاندیدهای پایه (Position/Role/Manager/فیلد
-/// رکورد/منبع اشخاص) ← حذف درخواست‌دهنده (SoD) ← کارمند فعال ← اعتبار تخصیص ← Scope سازمانی ← نقش ← مجوز ← راهبرد انتخاب. هیچ‌جا از FirstOrDefault روی
-/// مجموعه‌ی نامرتب استفاده نمی‌شود؛ ترتیب انتخاب: Priority سمت، سپس EmployeeId. این کلاس گردش‌کار را اجرا نمی‌کند و داده‌ی سازمانی را تغییر نمی‌دهد. A kind
+/// <summary>Finds who may act, for all workflows, always in this order: the configured responsibility, the candidates (position, role, manager, field of the
+/// record, source of persons), without the requester (separation of duties), active employee, valid assignment, scope, role, permission, and the way to choose.
+/// It never takes the first of an unsorted set: the order is the priority of the position, then EmployeeId. It runs no workflow and changes no data. A kind
 /// or a scope this class does not know itself is a model that says it is a source of persons (<see cref="PersonSources"/>), so no module is named
 /// here.</summary>
 public partial class EnterpriseActorResolver(PEMSDbContext ctx, IPermissionService permissions, PersonSources sources)
@@ -143,9 +143,9 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IPermissionServi
         return null;
     }
 
-    /// <summary>مدیر مستقیم/مافوق فقط از سلسله‌مراتب سازمانی: درخواست‌دهنده ← سمت اصلیِ معتبر ← ParentPosition ← دارنده‌ی معتبر. بدون میان‌بر مدیرعامل، بدون
-    /// Admin/Department/Team Supervisor/اولین مدیر موجود. هر شکستِ ساختاری = ORGANIZATION_RESOLUTION_REQUIRED با کد مشکل و مسیر قابل‌توضیح. سطح ۲ (Superior)
-    /// = ParentPosition ِ ParentPosition.</summary>
+    /// <summary>The manager comes only from the position tree: requester, valid primary position, parent position, valid holder. There is no short cut to the
+    /// CEO, an administrator, a department, a team supervisor or the first manager found. A fault in the structure gives ORGANIZATION_RESOLUTION_REQUIRED
+    /// with its code and path. Level 2 (superior) is the parent of the parent position.</summary>
     private async Task<Stop?> FromManagersAsync(WorkflowActorResponsibility cfg, ActorResolutionRequest req, DateTime now, Found found,
         ActorResolutionResult result, CancellationToken ct)
     {

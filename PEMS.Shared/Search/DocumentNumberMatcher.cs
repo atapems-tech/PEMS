@@ -12,7 +12,7 @@ public static class DocumentNumberMatcher
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     /// <summary>
-    /// حذف پسوند صریح رویژن از انتهای شماره (فقط وقتی کلمه‌ی Rev/Revision واقعاً وجود دارد).
+    /// Removes a written revision from the end of a number (only when the word Rev or Revision is really there).
     /// </summary>
     public static string StripRevisionKeyword(string? raw)
     {
@@ -23,9 +23,8 @@ public static class DocumentNumberMatcher
     }
 
     /// <summary>
-    /// چک دوتایی ساده (بدون انتخاب از میان چند نامزد) - برای وقتی باید همه‌ی نامزدهای
-    /// منطبق نگه داشته شوند (مثلاً همه‌ی تجهیزاتی که یک مدرک را P&amp;ID خود می‌دانند)، نه
-    /// فقط یک «بهترین» مورد.
+    /// Compares two numbers without choosing among candidates, for when every match must be kept (such as all equipment that names a document as its P&amp;ID),
+    /// not only the best one.
     /// </summary>
     public static bool IsMatch(string? a, string? b)
     {
@@ -44,8 +43,7 @@ public static class DocumentNumberMatcher
     }
 
     /// <summary>
-    /// بهترین تطبیق را از میان نامزدها پیدا می‌کند - یا null اگر هیچ‌کدام حتی در لایه‌ی
-    /// محتاط‌ترین (تطبیق ابتدایی) هم منطبق نبودند.
+    /// The best match among the candidates; null when none matches, not even by its beginning.
     /// </summary>
     public static T? FindBestMatch<T>(IReadOnlyList<T> candidates, string? target, Func<T, string?> numberSelector)
         where T : class
@@ -54,12 +52,12 @@ public static class DocumentNumberMatcher
 
         var t = target.Trim();
 
-        // لایه ۱: تطبیق کامل
+        // step 1: equal
         var exact = candidates.FirstOrDefault(c =>
             string.Equals(numberSelector(c)?.Trim(), t, StringComparison.OrdinalIgnoreCase));
         if (exact != null) return exact;
 
-        // لایه ۲: بعد از حذف پسوند صریح رویژن
+        // step 2: equal without the written revision
         var tStripped = StripRevisionKeyword(t);
         if (!string.Equals(tStripped, t, StringComparison.OrdinalIgnoreCase))
         {
@@ -68,8 +66,7 @@ public static class DocumentNumberMatcher
             if (strippedMatch != null) return strippedMatch;
         }
 
-        // لایه ۳: تطبیق ابتدایی دوطرفه - با اولویت بیشترین شباهت (برای وقتی چند نامزد
-        // هم‌زمان این شرط را دارند، مثلاً "PID-100" و "PID-1005" هر دو با "PID-100" شروع می‌شوند)
+        // step 3: one begins with the other; when several do, the most similar wins ("PID-100" and "PID-1005" both begin with "PID-100")
         var prefixMatches = candidates
             .Where(c =>
             {

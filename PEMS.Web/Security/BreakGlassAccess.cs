@@ -2,8 +2,8 @@ using PEMS.Application.Common;
 
 namespace PEMS.Web.Security;
 
-/// <summary>صفحه‌ی break-glass فقط از localhost یا شبکه‌ی مدیریتی پیکربندی‌شده. آدرس اتصال و همه‌ی آدرس‌های X-Forwarded-For / Forwarded باید مجاز باشند
-/// (قاعده در <see cref="BreakGlassRules.IsAddressAllowed"/>).</summary>
+/// <summary>The break-glass page is only for localhost or the configured management network. The address of the connection and every address in
+/// X-Forwarded-For and Forwarded must be allowed (the rule is <see cref="BreakGlassRules.IsAddressAllowed"/>).</summary>
 public static class BreakGlassAccess
 {
     public static bool IsAllowed(HttpContext context, BreakGlassOptions options)

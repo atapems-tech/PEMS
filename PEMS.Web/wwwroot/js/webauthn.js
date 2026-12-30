@@ -1,6 +1,5 @@
-// طبق سند PEMS-SEC-PERMIT-AUTH-001: مراسم WebAuthn سمت کلاینت - هرگز داده‌ی بیومتریک را
-// نمی‌بیند یا لمس نمی‌کند؛ فقط API استاندارد navigator.credentials مرورگر (که خودِ سیستم‌عامل/
-// Authenticator دستگاه را صدا می‌زند) و Assertion رمزنگاری‌شده‌ی حاصل را به سرور می‌فرستد.
+// The browser side of a passkey: it never sees biometric data, only calls navigator.credentials (which asks the device) and sends the signed answer to the
+// server.
 
 function base64urlToBuffer(base64url) {
     const padding = "=".repeat((4 - (base64url.length % 4)) % 4);

@@ -5,8 +5,8 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>پیاده‌سازی پاک‌سازی HTML با HtmlSanitizer (کتابخانه‌ی Ganss.Xss) - تگ‌ها و ویژگی‌های موردنیاز ادیتور متن غنی
-/// (Bold/Italic/Underline/Font/Size/Color/Alignment/RTL-LTR/Lists/ Table/Link) مجاز هستند؛ هر اسکریپت یا رویداد جاوااسکریپت حذف می‌شود.</summary>
+/// <summary>Cleans HTML with HtmlSanitizer (Ganss.Xss): what the rich text editor needs is allowed (bold, italic, underline, font, size, colour, alignment,
+/// direction, lists, table, link); every script and event is removed.</summary>
 public class RichTextSanitizerService : IRichTextSanitizerService
 {
     private readonly HtmlSanitizer _sanitizer;

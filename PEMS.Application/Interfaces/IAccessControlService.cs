@@ -6,11 +6,11 @@ namespace PEMS.Application.Interfaces;
 /// <summary>The central authorization decision: Authorize(user, resource, action, resourceId, context).</summary>
 public interface IAccessControlService
 {
-    /// <summary>تصمیم کامل و آگاه از کاربر - نقش‌ها از AspNetUserRoles ∪ RoleAssignment فعال/غیرمنقضی حل می‌شوند، یک ردیف AuthorizationAuditLog ثبت
-    /// می‌شود.</summary>
+    /// <summary>The full decision for a user: the roles come from AspNetUserRoles and the active, not expired role assignments, and one AuthorizationAuditLog
+    /// row is written.</summary>
     Task<AccessDecision> AuthorizeAsync(AccessControlRequest request);
 
-    /// <summary>تصمیم فقط بر اساس فهرست نقش (بدون Scope/SoD/انقضا/ثبت Audit) - برای HasPermissionAsync که فقط فهرست نقش را دارد، نه UserId.</summary>
+    /// <summary>A decision from a list of roles alone (no scope, duties, expiry or audit), for a caller that knows the roles but not the user.</summary>
     Task<AccessDecision> AuthorizeForRolesAsync(IEnumerable<string> roles, string resourceName, string actionName);
 
     /// <summary>The same decision on many permissions at once, in the order given.</summary>
@@ -21,7 +21,7 @@ public interface IAccessControlService
         return decisions;
     }
 
-    /// <summary>ثبت یک تلاش «ردشده» که پیش از رسیدن به AuthorizeAsync متوقف شده (رد فقط-نقش، هویت نامشخص) در همان جدول AuthorizationAuditLog.</summary>
+    /// <summary>Writes a refusal that came before AuthorizeAsync (refused by role alone, unknown identity) to the same AuthorizationAuditLog.</summary>
     Task RecordDenialAsync(int? userId, string resourceName, string actionName, string? resourceId, string? ipAddress,
         AccessDecisionReason reason, string detail) => Task.CompletedTask;
 }

@@ -1,6 +1,6 @@
 namespace PEMS.Application.DTOs;
 
-/// <summary>نتیجه‌ی تولید مجموعه‌ی کد بازیابی.</summary>
+/// <summary>The result of making a set of recovery codes.</summary>
 public sealed class RecoveryCodeSetResult
 {
     public bool Succeeded { get; init; }

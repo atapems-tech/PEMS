@@ -585,6 +585,7 @@
     "workbench.noDraftToDiscard": { "en": "There is no draft to discard.", "fa": "پیش‌نویسی برای کنار گذاشتن نیست." },
     "workbench.definitionDoesNotExist": { "en": "The definition {0}/{1} does not exist.", "fa": "تعریف {0}/{1} وجود ندارد." },
 
+    "packageProblem.noManifest": { "en": "The package has no manifest.json.", "fa": "بسته فایل manifest.json ندارد." },
     "packageProblem.manifestNotObject": { "en": "The manifest is not a JSON object.", "fa": "فهرست بسته یک شیء JSON نیست." },
     "packageProblem.fileMissing": { "en": "The file '{0}' listed in the manifest is missing.", "fa": "فایل «{0}» در فهرست بسته هست، ولی در بسته نیست." },
     "packageProblem.fileChanged": { "en": "The file '{0}' does not match its checksum.", "fa": "فایل «{0}» با کد کنترلی خود نمی‌خواند." },
@@ -1910,6 +1911,20 @@
     },
     "package.fieldUnknown": { "en": "'{0}' is not a field of {1}.", "fa": "«{0}» فیلدی از {1} نیست." },
     "package.valueDoesNotFit": { "en": "'{0}' has a value that does not fit.", "fa": "مقدار «{0}» با فیلد آن نمی‌خواند." },
+    "package.fieldNeedsValue": { "en": "'{0}' needs a value.", "fa": "«{0}» باید مقدار داشته باشد." },
+    "package.valueTooLong": { "en": "'{0}' is longer than {1} characters.", "fa": "«{0}» بلندتر از {1} نویسه است." },
+    "package.rowNoKey": { "en": "The row has no value for the key ({0}).", "fa": "ردیف برای کلید ({0}) مقداری ندارد." },
+    "package.rowKeyTwice": { "en": "The key appears twice in the file.", "fa": "این کلید دو بار در فایل آمده است." },
+    "package.noTable": { "en": "The database has no table '{0}'.", "fa": "پایگاه داده جدول «{0}» را ندارد." },
+    "package.mayNotAdd": { "en": "You may not add {0} rows.", "fa": "شما اجازه‌ی افزودن ردیف به {0} را ندارید." },
+    "package.mayNotChange": { "en": "You may not change {0} rows.", "fa": "شما اجازه‌ی تغییر ردیف‌های {0} را ندارید." },
+    "package.fed": {
+      "en": "{0} ({1}): {2} added, {3} changed, {4} skipped, {5} refused.",
+      "fa": "{0} ({1}): {2} ردیف افزوده شد، {3} ردیف تغییر کرد، {4} ردیف کنار گذاشته شد، {5} ردیف پذیرفته نشد."
+    },
+    "package.fedAgain": { "en": "Fed again: {0}", "fa": "تغذیهٔ دوباره: {0}" },
+    "package.nothingFed": { "en": "{0} row(s) were refused; nothing was written.", "fa": "{0} ردیف پذیرفته نشد؛ چیزی نوشته نشد." },
+    "package.feedNotWritten": { "en": "The feed could not be written; nothing was changed.", "fa": "داده‌ها نوشته نشد؛ چیزی تغییر نکرد." },
     "package.nameADefinition": {
       "en": "Name at least one definition (appKey:kind:key).",
       "fa": "دست‌کم یک تعریف را نام ببرید (appKey:kind:key)."
@@ -3421,6 +3436,10 @@
     "ui.view.invalidMove": {
       "en": "This move is not allowed.",
       "fa": "این انتقال مجاز نیست."
+    },
+    "ui.view.limited": {
+      "en": "Only the first {0} of {1} rows are shown.",
+      "fa": "فقط {0} ردیف اول از {1} ردیف نمایش داده می‌شود."
     },
     "ui.view.collapse": {
       "en": "Collapse",
