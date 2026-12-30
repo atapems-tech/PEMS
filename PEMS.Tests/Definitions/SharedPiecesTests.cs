@@ -150,6 +150,25 @@ public class SharedPiecesTests
         Assert.False(Upgraded(ModelOf("a"), Titled(null)).ContainsKey("access"));
     }
 
+    /// <summary>SCRUM-1541: a new part of the product used a new piece the customized model did not get, so the whole update was left out.</summary>
+    [Fact]
+    public void A_product_update_of_a_customized_model_brings_its_shared_pieces_one_by_one()
+    {
+        JsonObject Model(string titleField, string gone, string shared)
+        {
+            var model = ModelOf("a");
+            (model["model"]!["titleField"], model["shared"]) = (titleField, O(shared));
+            if (gone.Length > 0) model["model"]![gone] = true;
+            return model;
+        }
+        var before = Model("code", "softDelete", """{ "same": { "v": 1 }, "mine": { "v": 1 }, "dropped": { "v": 1 } }""");
+        var customer = Model("name", "softDelete", """{ "same": { "v": 1 }, "mine": { "v": 7 }, "dropped": { "v": 1 }, "own": { "v": 9 } }""");
+        var now = Model("code", "", """{ "same": { "v": 2 }, "mine": { "v": 2 }, "new": { "v": 2 } }""");
+        var merged = O(DefinitionMembers.Upgrade("model", "access-of-test.a", before, customer, now).PayloadJson);
+        Assert.True(JsonNode.DeepEquals(O("""{ "same": { "v": 2 }, "mine": { "v": 7 }, "new": { "v": 2 }, "dropped": { "v": 1 }, "own": { "v": 9 } }"""), merged["shared"]), merged.ToJsonString());
+        Assert.Equal("name", (string?)merged["model"]!["titleField"]);
+    }
+
     [Fact]
     public void An_edit_leaves_the_access_to_the_module_until_it_changes_it()
     {

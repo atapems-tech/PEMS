@@ -19,6 +19,7 @@ public static class DefinitionChanges
             var (was, now) = (published?[name], current[name]);
             if (JsonNode.DeepEquals(was, now)) continue;
             if (Items(was) is { } before && Items(now) is { } after && (before.Count > 0 || after.Count > 0)) changes.AddRange(OfList(name, before, after, fa));
+            else if (Held(was) is { } held && Held(now) is { } holds) changes.AddRange(OfHeld(name, held, holds, culture));
             else changes.Add(new(name, "", "changed", Say(fa, "definitionChange.changed", Named(name, fa))));
         }
         return changes;
@@ -50,6 +51,26 @@ public static class DefinitionChanges
         if (!kept.SequenceEqual(after.Select(Slug).Where(kept.Contains), StringComparer.Ordinal))
             yield return new(list, "", "moved", Say(fa, "definitionChange.moved", what));
     }
+
+    /// <summary>The changes inside the definitions another one holds: the workflows of a model, the screens of a module.</summary>
+    private static IEnumerable<DefinitionChange> OfHeld(string list, JsonObject before, JsonObject after, string? culture)
+    {
+        var fa = IsPersian(culture);
+        foreach (var key in before.Select(p => p.Key).Union(after.Select(p => p.Key), StringComparer.Ordinal))
+        {
+            var (was, now) = (before[key] as JsonObject, after[key] as JsonObject);
+            if (JsonNode.DeepEquals(was, now)) continue;
+            var name = $"{Named(list, fa)} {Quoted(TitleOf((now ?? was)!, fa), fa)}";
+            var inside = was is null || now is null ? [] : Of((JsonObject)was["payload"]!, (JsonObject)now["payload"]!, culture);
+            if (inside.Count > 0) foreach (var change in inside) yield return change with { Text = $"{name}: {change.Text}" };
+            else yield return was is null ? new(list, key, "added", Say(fa, "definitionChange.added", name))
+                : now is null ? new(list, key, "removed", Say(fa, "definitionChange.removed", name))
+                : new(list, key, "changed", Say(fa, "definitionChange.changed", name));
+        }
+    }
+
+    private static JsonObject? Held(JsonNode? node)
+        => node is null ? [] : node is JsonObject entries && entries.All(e => e.Value is JsonObject entry && entry["payload"] is JsonObject) ? entries : null;
 
     private static IEnumerable<string> Differing(JsonObject was, JsonObject now)
         => was.Select(p => p.Key).Union(now.Select(p => p.Key), StringComparer.Ordinal).Where(p => !JsonNode.DeepEquals(was[p], now[p]));

@@ -81,9 +81,16 @@ public sealed class EveryModelEditedTests
                 if (error?.Contains("in a way of its own", StringComparison.Ordinal) != true) await TryAsync("form", () => Task.FromResult((added, error)));
             }
             if (fields.FirstOrDefault(f => f["choices"] is JsonArray) is { } choice)
-                await TryAsync("option", () => _designer.SaveModelChoiceAsync(Reference, (string)choice["slug"]!, null, "trial-option", "Trial option", "گزینه آزمایشی", User, (string?)choice["type"] is "number" or "decimal" ? "987" : null));
+                await TryAsync("option", () => SaveAgainAsync((string)choice["slug"]!, "\nTrial option | گزینه آزمایشی | trial-option" + ((string?)choice["type"] is "number" or "decimal" ? " | 987" : "")));
             if (FixedModels.Shipped.PlatformOf(key) is null && fields.FirstOrDefault(f => Plain.Contains((string?)f["type"]) && IsFree(before, f)) is { } plain)
                 await TryAsync("type", () => _designer.SaveTypeChangeAsync(Reference, (string)plain["slug"]!, "text", "convert", User));
+        }
+
+        /// <summary>Saves a field with what its form shows, and more choices.</summary>
+        private async Task<(bool Success, string? Error)> SaveAgainAsync(string slug, string moreChoices = "")
+        {
+            var v = (FieldItemValues)(await _designer.SlugItemAsync(Reference, "fields", slug)).Single();
+            return await _designer.SaveModelFieldAsync(Reference, new ModelFieldInput(v.Self, v.Slug, v.TitleEn, v.TitleFa, Type: v.Type, MaxLength: v.MaxLength, Precision: v.Precision, Scale: v.Scale, Required: v.Required, DefaultValue: v.DefaultValue, Target: v.Target, Formula: v.Formula, ReadRoles: v.ReadRoles, WriteRoles: v.WriteRoles, HelpEn: v.HelpEn, HelpFa: v.HelpFa, Choices: v.Choices + moreChoices), User);
         }
 
         /// <summary>Opening a field and saving it as it is refuses nothing and changes nothing.</summary>
@@ -91,10 +98,9 @@ public sealed class EveryModelEditedTests
         {
             foreach (var slug in fields.Select(f => (string)f["slug"]!))
             {
-                var v = (FieldItemValues)(await _designer.SlugItemAsync(Reference, "fields", slug)).Single();
                 await TryAsync("field as it is", async () =>
                 {
-                    var (saved, error) = await _designer.SaveModelFieldAsync(Reference, new ModelFieldInput(v.Self, v.Slug, v.TitleEn, v.TitleFa, Type: v.Type, MaxLength: v.MaxLength, Precision: v.Precision, Scale: v.Scale, Required: v.Required, DefaultValue: v.DefaultValue, Target: v.Target, Formula: v.Formula, ReadRoles: v.ReadRoles, WriteRoles: v.WriteRoles, HelpEn: v.HelpEn, HelpFa: v.HelpFa, Choices: v.Choices), User);
+                    var (saved, error) = await SaveAgainAsync(slug);
                     return (saved, $"{slug}: {error}");
                 });
             }
@@ -157,26 +163,27 @@ public sealed class EveryModelEditedTests
     private static async Task<List<string>> EditAsync(string kind, Func<Editor, Task> change, string added, Dictionary<string, int> done)
     {
         var refused = new List<string>();
-        foreach (var file in Directory.GetFiles(Path.Combine(ShippedDefinitions.Folder, kind, "core"), "*.json").Order(StringComparer.Ordinal))
+        void Refuse(params IEnumerable<string> lines) => refused.AddRange(lines);
+        foreach (var key in ShippedDefinitions.Keys(kind).Where(Batch.Takes))
         {
-            var key = Path.GetFileNameWithoutExtension(file);
             var db = new DefinitionTestWorld().NewContext();
             var store = new DefinitionStore(db, new MemoryCache(new MemoryCacheOptions()));
             var service = new DefinitionService(db, Kinds, new DefinitionLimits(), store, null, null, ShippedPackageWorld.ModelChecks(store));
             var payload = (JsonObject)JsonNode.Parse(ShippedDefinitions.ContainerText(kind, key))!["payload"]!;   // as the file holds it, with its short entries
             if (DefinitionSections.Expand(kind, key, payload).Definitions.FirstOrDefault(d => d.Kind == kind) is not { } shown) continue;   // it holds lists and actions only
             var made = await service.CreateAsync(new CreateDefinition(kind, key, "core", """{"en":"Trial","fa":"آزمایش"}""", null, payload.ToJsonString(), "shipped"), User);
-            if (!made.Success) { refused.Add($"{kind} {key}, stored: {string.Join("; ", made.Errors?.Select(e => $"{e.Pointer} {e.Message}") ?? [])}"); continue; }
+            if (!made.Success) { Refuse($"{kind} {key}, stored: {string.Join("; ", made.Errors?.Select(e => $"{e.Pointer} {e.Message}") ?? [])}"); continue; }
             var editor = new Editor(service, kind, key, $"core:{shown.Kind}:{shown.Key}");
             await editor.PublishAsync("published as shipped");
             await change(editor);
             await editor.PublishAsync("published");
-            if (!(await editor.StoredAsync()).ToJsonString().Contains($"\"{added}\"", StringComparison.Ordinal)) refused.Add($"{kind} {key}: '{added}' is not there after the publish.");
-            if (kind == "model" && (await store.GetPublishedAsync(kind, key))?.PayloadJson.Contains($"\"{added}\"", StringComparison.Ordinal) == false) refused.Add($"{kind} {key}: the users do not get '{added}'.");
+            if (!(await editor.StoredAsync()).ToJsonString().Contains($"\"{added}\"", StringComparison.Ordinal)) Refuse($"{kind} {key}: '{added}' is not there after the publish.");
+            if (kind == "model" && (await store.GetPublishedAsync(kind, key))?.PayloadJson.Contains($"\"{added}\"", StringComparison.Ordinal) == false) Refuse($"{kind} {key}: the users do not get '{added}'.");
             if (kind == "model") { await editor.SavedByTheFormsAsync(); await editor.ShownByTheListsAsync(); }
-            refused.AddRange(editor.Refused);
+            Refuse(editor.Refused);
             foreach (var what in editor.Done) done[what] = done.GetValueOrDefault(what) + 1;
         }
+        refused.Sort(StringComparer.Ordinal);
         return refused;
     }
 
@@ -186,7 +193,7 @@ public sealed class EveryModelEditedTests
         var done = new Dictionary<string, int>();
         var refused = await EditAsync("model", e => e.ModelAsync(), "trial-word", done);
         Assert.True(refused.Count == 0, $"{string.Join(", ", done)}\n{refused.Count} refused\n{string.Join('\n', refused)}");
-        Assert.True(done["published"] > 390 && done["field as it is"] > 3500 && done["type"] > 100 && done["option"] > 90 && done["column"] > 70 && done["list shows"] == done["column"] && done["form saves"] > 140, string.Join(", ", done));   // it tried what it says
+        Assert.True(!Batch.Whole || done["published"] > 390 && done["field as it is"] > 3500 && done["type"] > 100 && done["option"] > 90 && done["column"] > 70 && done["list shows"] == done["column"] && done["form saves"] > 140, string.Join(", ", done));   // it tried what it says
     }
 
     [Fact]

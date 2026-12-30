@@ -122,7 +122,8 @@ internal sealed class RecordGridRead
         await FillAsync(rows);
         if (nodeParent is not null) await NodesAsync(rows, nodeParent, LabelOf(nodes!));
         if (Json("rowsFrom") is { } rowsFrom) rows = RecordRowsFrom.Apply(rows, rowsFrom as JsonObject);
-        foreach (var helper in EntityJson.HiddenNames(Json("fields")))   // helper columns are read, not sent
+        // helper columns are read, not sent; a second name that takes the name of one is a column of its own
+        foreach (var helper in EntityJson.HiddenNames(Json("fields")).Except(_aliases.Select(a => a.Name), StringComparer.Ordinal))
             foreach (var row in rows) row.Remove(helper);
         return (rows.Cast<object>().ToList(), total);
     }

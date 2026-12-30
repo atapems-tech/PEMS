@@ -38,6 +38,6 @@ public sealed class ReferenceDataOwnerTableTests
         // SCRUM-1250 (U2): the workflow seeders moved to flows; every flow a row names is shipped
         var flows = moved.Where(g => g[1].Value == "flow/core").Select(g => g[2].Value).ToList();
         Assert.Equal(17, flows.Count);
-        Assert.All(flows, f => Assert.True(File.Exists(Path.Combine(ShippedDefinitions.Folder, "flow", "core", f + ".json")), f));
+        Assert.All(flows, f => Assert.True(ShippedDefinitions.ContainerExists("flow", f), f));
     }
 }

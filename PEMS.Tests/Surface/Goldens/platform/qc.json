@@ -3538,6 +3538,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "quality.itp.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3658,6 +3659,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "disposition",
+              "labels": "quality.ncr.disposition",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3726,6 +3728,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "severity",
+              "labels": "quality.ncr.severity",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3743,6 +3746,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "quality.ncr.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3911,6 +3915,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "inspectionCategory",
+              "labels": "quality.itp-line.inspection-category",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3979,6 +3984,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "quality.itp-line.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4120,6 +4126,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "inspectionCategory",
+              "labels": "quality.itp-line.inspection-category",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4188,6 +4195,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "quality.itp-line.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4291,7 +4299,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "quality.itp.status"
             },
             "title": {
               "key": "title",
@@ -4460,6 +4469,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "quality.itp.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4860,7 +4870,8 @@
               "label": {
                 "en": "Disposition",
                 "fa": "تعیین تکلیف"
-              }
+              },
+              "labels": "quality.ncr.disposition"
             },
             "dispositionedDate": {
               "key": "dispositionedDate",
@@ -4920,14 +4931,16 @@
               "label": {
                 "en": "Severity",
                 "fa": "شدت"
-              }
+              },
+              "labels": "quality.ncr.severity"
             },
             "status": {
               "key": "status",
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "quality.ncr.status"
             }
           }
         }
@@ -5039,6 +5052,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "disposition",
+              "labels": "quality.ncr.disposition",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5107,6 +5121,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "severity",
+              "labels": "quality.ncr.severity",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5124,6 +5139,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "quality.ncr.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

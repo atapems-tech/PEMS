@@ -1556,7 +1556,7 @@
               "Applicable",
               "OfficialSourceVerified",
               "ConceptuallyMapped",
-              "PEMS.Persistence/Definitions/System/flow/core/quality.ncr.json (independent QA manager approval of a Critical NCR, ISO 9001 §8.7)"
+              "PEMS.Persistence/Definitions/System/model/core/quality.ncr.json, workflows (independent QA manager approval of a Critical NCR, ISO 9001 §8.7)"
             ],
             [
               "standard-api-510",

@@ -1419,6 +1419,522 @@
         "label": "{name} ({code})",
         "order": "name"
       }
+    },
+    "screens": {
+      "maintenance.master-data": {
+        "title": { "en": "Maintenance Master Data", "fa": "داده‌های پایه‌ی نگهداری" },
+        "description": {
+          "en": "Groups, skills, qualifications, certifications, types, classes, standards, activities, failure modes, templates, evaluation profiles and priority mappings",
+          "fa": "گروه‌ها، مهارت‌ها، صلاحیت‌ها، گواهینامه‌ها، انواع، کلاس‌ها، استانداردها، فعالیت‌ها، حالت‌های خرابی، قالب‌ها، پروفایل‌های ارزیابی و نگاشت اولویت"
+        },
+        "payload": {
+          "screen": { "module": "maintenance", "slug": "master-data" },
+          "menu": {
+            "in": "sec.cmms",
+            "order": 120,
+            "key": "cmms.masterdata",
+            "title": { "en": "Maintenance Master Data", "fa": "داده‌های پایه نگهداری" },
+            "icon": "bi-collection"
+          },
+          "pages": {
+            "maintenance-master-data": {
+              "parts": {
+                "content": [
+                  {
+                    "id": "h-groups",
+                    "tab": { "key": "groups", "label": { "en": "Maintenance Groups", "fa": "گروه‌های تعمیراتی" }, "icon": "bi-diagram-3", "default": true, "showCount": true },
+                    "blocks": [{ "text": { "en": "Maintenance groups", "fa": "گروه‌های تعمیراتی" }, "level": 3 }]
+                  },
+                  {
+                    "id": "new-groups",
+                    "tab": { "key": "groups" },
+                    "blocks": [
+                      { "href": "/f/mmd-create-group", "text": { "en": "Create group", "fa": "ایجاد گروه تعمیراتی" } },
+                      { "href": "/f/mmd-create-sub-group", "text": { "en": "Create sub group", "fa": "ایجاد زیرگروه تعمیراتی" } },
+                      { "href": "/f/mmd-move-group", "text": { "en": "Move group", "fa": "جابه‌جایی گروه تعمیراتی" } }
+                    ]
+                  },
+                  { "id": "g-groups", "component": "def:mmd-groups", "tab": { "key": "groups" } },
+                  {
+                    "id": "h-skills",
+                    "tab": { "key": "skills", "label": { "en": "Skills", "fa": "مهارت‌ها" }, "icon": "bi-mortarboard", "showCount": true },
+                    "blocks": [{ "text": { "en": "Skills", "fa": "مهارت‌ها" }, "level": 3 }]
+                  },
+                  { "id": "new-skills", "tab": { "key": "skills" }, "blocks": [{ "href": "/f/mmd-create-skill", "text": { "en": "Create skill", "fa": "ایجاد مهارت" } }] },
+                  { "id": "g-skills", "component": "def:mmd-skills", "tab": { "key": "skills" } },
+                  {
+                    "id": "h-qualifications",
+                    "tab": { "key": "qualifications", "label": { "en": "Qualifications", "fa": "صلاحیت‌ها" }, "icon": "bi-patch-check", "showCount": true },
+                    "blocks": [{ "text": { "en": "Qualifications", "fa": "صلاحیت‌ها" }, "level": 3 }]
+                  },
+                  {
+                    "id": "new-qualifications",
+                    "tab": { "key": "qualifications" },
+                    "blocks": [{ "href": "/f/mmd-create-qualification", "text": { "en": "Create qualification", "fa": "ایجاد صلاحیت" } }]
+                  },
+                  { "id": "g-qualifications", "component": "def:mmd-qualifications", "tab": { "key": "qualifications" } },
+                  {
+                    "id": "h-certifications",
+                    "tab": { "key": "certifications", "label": { "en": "Certifications", "fa": "گواهینامه‌ها" }, "icon": "bi-award", "showCount": true },
+                    "blocks": [{ "text": { "en": "Certifications", "fa": "گواهینامه‌ها" }, "level": 3 }]
+                  },
+                  {
+                    "id": "new-certifications",
+                    "tab": { "key": "certifications" },
+                    "blocks": [{ "href": "/f/mmd-create-certification", "text": { "en": "Create certification", "fa": "ایجاد گواهینامه" } }]
+                  },
+                  { "id": "g-certifications", "component": "def:mmd-certifications", "tab": { "key": "certifications" } },
+                  {
+                    "id": "h-maintenance-types",
+                    "tab": { "key": "maintenance-types", "label": { "en": "Maintenance Types", "fa": "انواع نگهداری" }, "icon": "bi-tags", "showCount": true },
+                    "blocks": [{ "text": { "en": "Maintenance types", "fa": "انواع نگهداری" }, "level": 3 }]
+                  },
+                  {
+                    "id": "new-maintenance-types",
+                    "tab": { "key": "maintenance-types" },
+                    "blocks": [{ "href": "/f/mmd-create-maintenance-type", "text": { "en": "Create maintenance type", "fa": "ایجاد نوع تعمیرات" } }]
+                  },
+                  { "id": "g-maintenance-types", "component": "def:mmd-maintenance-types", "tab": { "key": "maintenance-types" } },
+                  {
+                    "id": "h-strategy-types",
+                    "tab": { "key": "strategy-types", "label": { "en": "Strategy Types", "fa": "انواع استراتژی" }, "icon": "bi-diagram-2", "showCount": true },
+                    "blocks": [{ "text": { "en": "Strategy types", "fa": "انواع استراتژی" }, "level": 3 }]
+                  },
+                  {
+                    "id": "new-strategy-types",
+                    "tab": { "key": "strategy-types" },
+                    "blocks": [{ "href": "/f/mmd-create-maintenance-strategy-type", "text": { "en": "Create maintenance strategy type", "fa": "ایجاد نوع استراتژی تعمیرات" } }]
+                  },
+                  { "id": "g-strategy-types", "component": "def:mmd-strategy-types", "tab": { "key": "strategy-types" } },
+                  {
+                    "id": "h-equipment-classes",
+                    "tab": { "key": "equipment-classes", "label": { "en": "Equipment Classes", "fa": "کلاس‌های تجهیز" }, "icon": "bi-gear", "showCount": true },
+                    "blocks": [{ "text": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" }, "level": 3 }]
+                  },
+                  {
+                    "id": "new-equipment-classes",
+                    "tab": { "key": "equipment-classes" },
+                    "blocks": [{ "href": "/f/mmd-create-equipment-class", "text": { "en": "Create equipment class", "fa": "ایجاد کلاس تجهیز" } }]
+                  },
+                  { "id": "g-equipment-classes", "component": "def:mmd-equipment-classes", "tab": { "key": "equipment-classes" } },
+                  {
+                    "id": "h-standards",
+                    "tab": { "key": "standards", "label": { "en": "Standard References", "fa": "مراجع استاندارد" }, "icon": "bi-journal-check", "showCount": true },
+                    "blocks": [{ "text": { "en": "Standard references", "fa": "استانداردهای مرجع" }, "level": 3 }]
+                  },
+                  {
+                    "id": "new-standards",
+                    "tab": { "key": "standards" },
+                    "blocks": [{ "href": "/f/mmd-create-standard-reference", "text": { "en": "Create standard reference", "fa": "ایجاد استاندارد مرجع" } }]
+                  },
+                  { "id": "g-standards", "component": "def:mmd-standards", "tab": { "key": "standards" } },
+                  {
+                    "id": "h-activities",
+                    "tab": { "key": "activities", "label": { "en": "Activities", "fa": "فعالیت‌ها" }, "icon": "bi-list-task", "showCount": true },
+                    "blocks": [{ "text": { "en": "Maintenance activities", "fa": "فعالیت‌های نگهداری" }, "level": 3 }]
+                  },
+                  {
+                    "id": "new-activities",
+                    "tab": { "key": "activities" },
+                    "blocks": [{ "href": "/f/mmd-create-maintenance-activity", "text": { "en": "Create maintenance activity", "fa": "ایجاد فعالیت تعمیراتی" } }]
+                  },
+                  { "id": "g-activities", "component": "def:mmd-activities", "tab": { "key": "activities" } },
+                  {
+                    "id": "h-failure-modes",
+                    "tab": { "key": "failure-modes", "label": { "en": "Failure Modes", "fa": "حالت‌های خرابی" }, "icon": "bi-exclamation-triangle", "showCount": true },
+                    "blocks": [{ "text": { "en": "Failure modes", "fa": "حالت‌های خرابی" }, "level": 3 }]
+                  },
+                  { "id": "g-failure-modes", "component": "def:mmd-failure-modes", "tab": { "key": "failure-modes" } },
+                  {
+                    "id": "h-pm-templates",
+                    "tab": { "key": "pm-templates", "label": { "en": "PM Templates", "fa": "قالب‌های نگهداری پیشگیرانه" }, "icon": "bi-calendar-check", "showCount": true },
+                    "blocks": [{ "text": { "en": "PM templates", "fa": "قالب‌های نگهداری پیشگیرانه" }, "level": 3 }]
+                  },
+                  { "id": "g-pm-templates", "component": "def:mmd-pm-templates", "tab": { "key": "pm-templates" } },
+                  {
+                    "id": "h-evaluation-profiles",
+                    "tab": { "key": "evaluation-profiles", "label": { "en": "Evaluation Profiles", "fa": "پروفایل‌های ارزیابی" }, "icon": "bi-sliders", "showCount": true },
+                    "blocks": [{ "text": { "en": "Evaluation profiles", "fa": "پروفایل‌های ارزیابی" }, "level": 3 }]
+                  },
+                  {
+                    "id": "new-evaluation-profiles",
+                    "tab": { "key": "evaluation-profiles" },
+                    "blocks": [
+                      { "href": "/f/mmd-create-evaluation-profile", "text": { "en": "Create evaluation profile", "fa": "ایجاد پروفایل ارزیابی" } },
+                      { "href": "/f/mmd-add-evaluation-limit", "text": { "en": "Add evaluation limit", "fa": "افزودن آستانه‌ی ارزیابی" } }
+                    ]
+                  },
+                  { "id": "g-evaluation-profiles", "component": "def:mmd-evaluation-profiles", "tab": { "key": "evaluation-profiles" } },
+                  {
+                    "id": "h-evaluation-limits",
+                    "tab": { "key": "evaluation-profiles" },
+                    "blocks": [{ "text": { "en": "Evaluation limits", "fa": "حدود ارزیابی" }, "level": 3 }]
+                  },
+                  { "id": "g-evaluation-limits", "component": "def:mmd-evaluation-limits", "tab": { "key": "evaluation-profiles", "countInTab": false } },
+                  {
+                    "id": "h-condition-priorities",
+                    "tab": { "key": "priority-mappings", "label": { "en": "Priority Mapping", "fa": "نگاشت اولویت" }, "icon": "bi-flag", "showCount": true },
+                    "blocks": [{ "text": { "en": "Condition to priority", "fa": "وضعیت به اولویت" }, "level": 3 }]
+                  },
+                  {
+                    "id": "new-condition-priorities",
+                    "tab": { "key": "priority-mappings" },
+                    "blocks": [
+                      { "href": "/f/mmd-create-condition-priority-mapping", "text": { "en": "Create condition priority mapping", "fa": "ایجاد نگاشت وضعیت به اولویت" } },
+                      { "href": "/f/mmd-update-condition-priority-mapping", "text": { "en": "Update condition priority mapping", "fa": "ویرایش نگاشت وضعیت به اولویت" } }
+                    ]
+                  },
+                  { "id": "g-condition-priorities", "component": "def:mmd-condition-priorities", "tab": { "key": "priority-mappings" } }
+                ]
+              },
+              "layout": "detail-page",
+              "permission": "MaintenanceMasterData.View",
+              "reads": {
+                "mmd-disciplines-choices": {
+                  "title": { "en": "Disciplines", "fa": "رشته‌ها" },
+                  "kind": "provider",
+                  "provider": "record-options",
+                  "model": "organization.discipline",
+                  "label": "name"
+                },
+                "mmd-groups-choices": {
+                  "title": { "en": "Groups", "fa": "گروه‌های تعمیراتی" },
+                  "kind": "provider",
+                  "provider": "record-options",
+                  "model": "organization.maintenance-group",
+                  "label": "name"
+                }
+              }
+            }
+          }
+        }
+      },
+      "maintenance.strategy-coverage": {
+        "title": { "en": "Strategy coverage", "fa": "پوشش استراتژی" },
+        "description": {
+          "en": "How much of the equipment has an approved or active maintenance strategy, by class and criticality, and the critical equipment without one.",
+          "fa": "چه بخشی از تجهیزات استراتژی نگهداری تأییدشده یا فعال دارد، به تفکیک کلاس و بحرانیت، و تجهیزات بحرانی بدون استراتژی."
+        },
+        "payload": {
+          "screen": { "module": "maintenance", "slug": "strategy-coverage" },
+          "shared": {
+            "counts": {
+              "totalEquipment": { "calc": "count" },
+              "withApprovedStrategy": { "calc": "count", "when": "row.covered" },
+              "withoutStrategy": { "calc": "count", "when": "not row.covered" }
+            },
+            "percent": {
+              "select": {
+                "key": "key",
+                "totalEquipment": "totalEquipment",
+                "withApprovedStrategy": "withApprovedStrategy",
+                "withoutStrategy": "withoutStrategy",
+                "coveragePercent": "coveragePercent"
+              }
+            }
+          },
+          "pages": {
+            "strategy-coverage": {
+              "parts": {
+                "content": [
+                  {
+                    "id": "intro",
+                    "blocks": [
+                      {
+                        "text": {
+                          "en": "Coverage is based on assignments: equipment counts as covered when it has an active assignment to an approved or active strategy.",
+                          "fa": "پوشش بر اساس تخصیص‌ها محاسبه می‌شود: تجهیز زمانی پوشش‌داده‌شده است که تخصیص فعال به یک استراتژی تأییدشده یا فعال داشته باشد."
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "links",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "strategy-coverage-links",
+                      "blocks": [
+                        { "href": "/p/strategy-list", "text": { "en": "Back to the strategies", "fa": "بازگشت به استراتژی‌ها" } },
+                        {
+                          "href": "/a/strategy-uncovered-csv",
+                          "text": { "en": "Download the critical equipment without a strategy (CSV)", "fa": "دریافت تجهیزات بحرانی بدون استراتژی (CSV)" }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "strategy-coverage-figures",
+                    "record": "/d/strategy-coverage-summary",
+                    "bindings": { "record": { "source": "/d/strategy-coverage-summary", "id": "1" } },
+                    "fields": [
+                      { "key": "totalEquipment", "label": { "en": "Total equipment", "fa": "کل تجهیزات" } },
+                      { "key": "coveredEquipment", "label": { "en": "Covered equipment", "fa": "تجهیزات پوشش‌یافته" } },
+                      { "key": "coveredPercent", "label": { "en": "Covered (%)", "fa": "پوشش (٪)" } },
+                      { "key": "unratedEquipment", "label": { "en": "Unrated", "fa": "بدون رتبه‌ی بحرانیت" } },
+                      { "key": "unclassifiedEquipment", "label": { "en": "Unclassified", "fa": "بدون کلاس" } },
+                      { "key": "criticalWithoutStrategyTotal", "label": { "en": "Critical without a strategy", "fa": "بحرانی بدون استراتژی" } },
+                      { "key": "allUnrated", "type": "bool", "label": { "en": "Warning: fleet unassessed", "fa": "هشدار: ناوگان هنوز ارزیابی بحرانیت نشده است" } }
+                    ]
+                  },
+                  {
+                    "id": "strategy-coverage-by-criticality",
+                    "table": "/d/strategy-coverage-by-criticality",
+                    "idField": "key",
+                    "columns": [
+                      { "key": "key", "width": 160, "header": { "en": "Criticality", "fa": "بحرانیت" } },
+                      { "key": "totalEquipment", "width": 110, "type": "number", "header": { "en": "Total Equipment", "fa": "کل تجهیزات" } },
+                      { "key": "withApprovedStrategy", "width": 130, "type": "number", "header": { "en": "With Approved Strategy", "fa": "با استراتژی تأییدشده" } },
+                      { "key": "withoutStrategy", "width": 130, "type": "number", "header": { "en": "Without Strategy", "fa": "بدون استراتژی" } },
+                      { "key": "coveragePercent", "width": 110, "type": "number", "header": { "en": "Coverage Percent", "fa": "درصد پوشش" } }
+                    ]
+                  },
+                  {
+                    "id": "strategy-coverage-by-class",
+                    "table": "/d/strategy-coverage-by-class",
+                    "idField": "key",
+                    "columns": [
+                      { "key": "key", "width": 220, "header": { "en": "Equipment class (ISO 14224)", "fa": "کلاس تجهیز (ISO 14224)" } },
+                      { "key": "totalEquipment", "width": 110, "type": "number", "header": { "en": "Total Equipment", "fa": "کل تجهیزات" } },
+                      { "key": "withApprovedStrategy", "width": 130, "type": "number", "header": { "en": "With Approved Strategy", "fa": "با استراتژی تأییدشده" } },
+                      { "key": "withoutStrategy", "width": 130, "type": "number", "header": { "en": "Without Strategy", "fa": "بدون استراتژی" } },
+                      { "key": "coveragePercent", "width": 110, "type": "number", "header": { "en": "Coverage Percent", "fa": "درصد پوشش" } }
+                    ]
+                  },
+                  {
+                    "id": "strategy-uncovered-critical",
+                    "table": "/d/strategy-uncovered-critical",
+                    "idField": "equipmentId",
+                    "columns": [
+                      "tag",
+                      { "key": "name", "width": 220 },
+                      { "key": "equipmentClassName", "width": 160, "header": { "en": "Equipment Class Name", "fa": "نام کلاس تجهیز" } },
+                      { "field": "area", "width": 120 },
+                      { "key": "unit", "width": 120 },
+                      { "key": "criticalityClass", "width": 110, "header": { "en": "Criticality Class", "fa": "طبقه‌ی بحرانی بودن" } },
+                      { "width": 120, "actions": [{ "key": "open", "url": "/p/strategy-tag?equipmentId={id}" }] }
+                    ]
+                  }
+                ]
+              },
+              "layout": "detail-page",
+              "permission": "MaintenanceStrategy.View",
+              "reads": {
+                "strategy-coverage-by-class": {
+                  "title": { "en": "Strategy coverage by class", "fa": "پوشش استراتژی بر اساس کلاس" },
+                  "permission": "MaintenanceStrategy.View",
+                  "parameters": {
+                    "source": "strategy-coverage-rows",
+                    "permission": "MaintenanceStrategy.View",
+                    "maxRows": 50000,
+                    "stages": [
+                      { "compute": { "key": "if(isEmpty(row.equipmentClassName), '', row.equipmentClassName)" } },
+                      { "group": { "by": ["key"], "measures": { "use": "counts" } } },
+                      { "compute": { "coveragePercent": "if(row.totalEquipment == 0, 0, round(row.withApprovedStrategy * 100 / row.totalEquipment, 1))" } },
+                      { "sort": ["-withoutStrategy", "key"] },
+                      { "use": "percent" }
+                    ]
+                  }
+                },
+                "strategy-coverage-by-criticality": {
+                  "title": { "en": "Strategy coverage by criticality", "fa": "پوشش استراتژی بر اساس بحرانیت" },
+                  "permission": "MaintenanceStrategy.View",
+                  "parameters": {
+                    "source": "strategy-coverage-rows",
+                    "permission": "MaintenanceStrategy.View",
+                    "maxRows": 50000,
+                    "stages": [
+                      { "group": { "by": ["criticalityClass"], "measures": { "use": "counts" } } },
+                      {
+                        "compute": {
+                          "key": "row.criticalityClass",
+                          "place": "if(row.criticalityClass == 'Unrated', 'Z', row.criticalityClass)",
+                          "coveragePercent": "if(row.totalEquipment == 0, 0, round(row.withApprovedStrategy * 100 / row.totalEquipment, 1))"
+                        }
+                      },
+                      { "sort": ["place"] },
+                      { "use": "percent" }
+                    ]
+                  }
+                },
+                "strategy-coverage-summary": {
+                  "title": { "en": "Strategy coverage figures", "fa": "شاخص‌های پوشش استراتژی" },
+                  "permission": "MaintenanceStrategy.View",
+                  "parameters": {
+                    "source": "strategy-coverage-rows",
+                    "permission": "MaintenanceStrategy.View",
+                    "maxRows": 50000,
+                    "stages": [
+                      {
+                        "group": {
+                          "by": [],
+                          "measures": {
+                            "totalEquipment": { "calc": "count" },
+                            "coveredEquipment": { "calc": "count", "when": "row.covered" },
+                            "unratedEquipment": { "calc": "count", "when": "not row.rated" },
+                            "unclassifiedEquipment": { "calc": "count", "when": "isEmpty(row.equipmentClassId)" },
+                            "criticalWithoutStrategyTotal": { "calc": "count", "when": "row.criticalityClass == 'A' and not row.covered" }
+                          }
+                        }
+                      },
+                      {
+                        "compute": {
+                          "id": "1",
+                          "coveredPercent": "if(row.totalEquipment == 0, 0, round(row.coveredEquipment * 100 / row.totalEquipment, 1))",
+                          "allUnrated": "row.totalEquipment > 0 and row.unratedEquipment == row.totalEquipment"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "strategy-uncovered-critical": {
+                  "title": { "en": "Critical equipment without a strategy", "fa": "تجهیزات بحرانی بدون استراتژی" },
+                  "permission": "MaintenanceStrategy.View",
+                  "parameters": { "source": "strategy-uncovered-rows", "permission": "MaintenanceStrategy.View", "maxRows": 50000, "stages": [{ "limit": 100 }] }
+                },
+                "strategy-coverage-equipment": {
+                  "title": { "en": "Active equipment for the coverage", "fa": "تجهیزات فعال برای پوشش" },
+                  "permission": "MaintenanceStrategy.View",
+                  "parameters": {
+                    "model": "assets.equipment",
+                    "permission": "MaintenanceStrategy.View",
+                    "fields": ["tagNumber", "name", "equipment-class", "functional-location", "area"],
+                    "where": { "is-active": true },
+                    "as": { "equipmentClassId": "equipment-class", "functionalLocationId": "functional-location", "equipmentId": "id" }
+                  }
+                },
+                "strategy-coverage-places": {
+                  "title": { "en": "Places of the equipment", "fa": "محل‌های تجهیزات" },
+                  "permission": "MaintenanceStrategy.View",
+                  "parameters": { "model": "assets.functional-location", "permission": "MaintenanceStrategy.View", "fields": ["area", "unit"], "as": { "functionalLocationId": "id" } }
+                },
+                "strategy-coverage-usable": {
+                  "title": { "en": "Approved and active strategies", "fa": "استراتژی‌های تأییدشده و فعال" },
+                  "permission": "MaintenanceStrategy.View",
+                  "parameters": {
+                    "model": "maintenance.strategy",
+                    "permission": "MaintenanceStrategy.View",
+                    "fields": ["status"],
+                    "where": { "is-active": true, "status": { "in": ["Approved", "Active"] } }
+                  }
+                },
+                "strategy-coverage-assignments": {
+                  "title": { "en": "Active assignments of tags", "fa": "تخصیص‌های فعال تگ‌ها" },
+                  "permission": "MaintenanceStrategy.View",
+                  "parameters": {
+                    "model": "maintenance.strategy-assignment",
+                    "permission": "MaintenanceStrategy.View",
+                    "fields": ["equipment", "strategy"],
+                    "where": { "is-active": true, "status": "Active" },
+                    "as": { "equipmentId": "equipment", "strategyId": "strategy" }
+                  }
+                },
+                "strategy-coverage-covered": {
+                  "title": { "en": "Equipment with a usable strategy", "fa": "تجهیزات دارای استراتژی قابل استفاده" },
+                  "permission": "MaintenanceStrategy.View",
+                  "parameters": {
+                    "source": "strategy-coverage-assignments",
+                    "pass": ["equipmentId"],
+                    "permission": "MaintenanceStrategy.View",
+                    "maxRows": 50000,
+                    "stages": [
+                      { "join": { "source": "strategy-coverage-usable", "match": { "strategyId": "id" }, "columns": { "usable": "id" } } },
+                      { "where": "not isEmpty(row.usable)" },
+                      { "group": { "by": ["equipmentId"], "measures": { "strategies": { "calc": "count" } } } }
+                    ]
+                  }
+                },
+                "strategy-coverage-rows": {
+                  "title": { "en": "Each active equipment with its criticality and coverage", "fa": "هر تجهیز فعال با بحرانیت و پوشش آن" },
+                  "permission": "MaintenanceStrategy.View",
+                  "parameters": {
+                    "source": "strategy-coverage-equipment",
+                    "permission": "MaintenanceStrategy.View",
+                    "maxRows": 50000,
+                    "stages": [
+                      {
+                        "join": {
+                          "source": "strategy-coverage-covered",
+                          "args": { "equipmentId": "rows:equipmentId" },
+                          "match": { "equipmentId": "equipmentId" },
+                          "columns": { "coveredBy": "equipmentId" }
+                        }
+                      },
+                      {
+                        "join": {
+                          "source": "equipment-published-criticality",
+                          "args": { "equipmentId": "rows:equipmentId" },
+                          "match": { "equipmentId": "equipmentId" },
+                          "columns": ["criticalityClass"]
+                        }
+                      },
+                      { "join": { "source": "class-all-rows", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClassName": "name" } } },
+                      {
+                        "compute": {
+                          "covered": "not isEmpty(row.coveredBy)",
+                          "rated": "not isEmpty(row.criticalityClass)",
+                          "criticalityClass": "if(isEmpty(row.criticalityClass), 'Unrated', row.criticalityClass)"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "strategy-uncovered-rows": {
+                  "title": { "en": "Critical equipment without a strategy, all rows", "fa": "تجهیزات بحرانی بدون استراتژی، همه‌ی ردیف‌ها" },
+                  "permission": "MaintenanceStrategy.View",
+                  "parameters": {
+                    "source": "strategy-coverage-rows",
+                    "permission": "MaintenanceStrategy.View",
+                    "maxRows": 50000,
+                    "stages": [
+                      { "where": "row.criticalityClass == 'A' and not row.covered" },
+                      {
+                        "join": {
+                          "source": "strategy-coverage-places",
+                          "args": { "functionalLocationId": "rows:functionalLocationId" },
+                          "match": { "functionalLocationId": "functionalLocationId" },
+                          "columns": ["unit", { "placeArea": "area" }]
+                        }
+                      },
+                      { "compute": { "area": "if(isEmpty(row.placeArea), row.area, row.placeArea)" } },
+                      { "sort": ["tagNumber"] },
+                      {
+                        "select": {
+                          "equipmentId": "equipmentId",
+                          "tag": "tagNumber",
+                          "name": "name",
+                          "equipmentClassName": "equipmentClassName",
+                          "area": "area",
+                          "unit": "unit",
+                          "criticalityClass": "criticalityClass"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "actions": {
+                "strategy-uncovered-csv": {
+                  "title": { "en": "Critical equipment without a strategy (CSV)", "fa": "تجهیزات بحرانی بدون استراتژی (CSV)" },
+                  "permission": "MaintenanceStrategy.View",
+                  "handler": "file.export",
+                  "dataSource": "strategy-uncovered-rows",
+                  "format": "csv",
+                  "fileName": "critical-equipment-without-strategy",
+                  "get": true,
+                  "columns": [
+                    { "field": "tag", "header": { "en": "Tag", "fa": "تگ" } },
+                    { "field": "name", "header": { "en": "Name", "fa": "نام" } },
+                    { "field": "equipmentClassName", "header": { "en": "Class", "fa": "کلاس" } },
+                    { "field": "area", "header": { "en": "Area", "fa": "منطقه" } },
+                    { "field": "unit", "header": { "en": "Unit", "fa": "واحد" } },
+                    { "field": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانیت" } }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

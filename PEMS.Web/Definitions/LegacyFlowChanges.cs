@@ -39,7 +39,8 @@ public static class LegacyFlowChanges
         var done = await services.GetRequiredService<IDefinitionShipper>()
             .CarryAsync(new StoredContainer(SlugKinds.Flow, $"{old.Module}/{old.Context}", published.AppKey, version.VersionNumber, "{}", null),
             new MovedMember(published.Kind, published.Key, new SectionedDefinition(published.Kind, published.Key, payload, null, null, null, ""),
-                new HeldDefinition(published, DefinitionSections.Flow, published.Key, published.AppKey, null)), "system", ct);
+                await services.GetRequiredService<IDefinitionService>().HolderAsync(published.AppKey, published.Kind, published.Key, ct)
+                    ?? new HeldDefinition(published, DefinitionSections.Flow, published.Key, published.AppKey, null)), "system", ct);
         foreach (var left in done.Left) logger.LogWarning("The changes this installation made in {Left} They stay readable in the old workflow tables.", left);
         foreach (var carried in done.Carried) logger.LogInformation("The changes this installation made in {Carried} were carried over.", carried);
         return done.Carried.Count == 0 ? null : (ModelFlow.Parse(published.Key, payload)!, CutoverLegacy.Of(JsonNode.Parse(payload))!);

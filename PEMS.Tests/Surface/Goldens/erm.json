@@ -22132,6 +22132,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "erm.appetite.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -22581,6 +22582,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "erm.audit.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -23255,7 +23257,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "erm.audit.status"
             },
             "strengths": {
               "key": "strengths",
@@ -24331,6 +24334,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "erm.criteria.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -26047,6 +26051,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "erm.entry.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -26932,6 +26937,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "erm.event.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -27036,6 +27042,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "erm.event.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -27600,7 +27607,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "erm.entry.status"
             },
             "strategy": {
               "key": "strategy",
@@ -27796,6 +27804,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "erm.event.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -29394,6 +29403,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "erm.quarterly.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

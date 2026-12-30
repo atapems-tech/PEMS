@@ -8282,7 +8282,9 @@
           "department": {},
           "employee": {},
           "external-name": {},
-          "is-read": {},
+          "is-read": {
+            "default": false
+          },
           "letter": {},
           "read-date": {},
           "type": {
@@ -8346,7 +8348,9 @@
           "due-date": {},
           "employee": {},
           "instructions": {},
-          "is-read": {},
+          "is-read": {
+            "default": false
+          },
           "letter": {},
           "read-date": {},
           "referral-letter": {},
@@ -8848,7 +8852,9 @@
       "correspondence.party": {
         "fields": {
           "code": {},
-          "is-provisional": {},
+          "is-provisional": {
+            "default": false
+          },
           "name": {},
           "party-type": {
             "choices": [

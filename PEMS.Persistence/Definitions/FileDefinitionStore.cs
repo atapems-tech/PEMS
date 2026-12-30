@@ -102,7 +102,8 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
             // What a file gives belongs to the module of the file; known once every module is read
             foreach (var (file, keys) in fileKeys)
                 foreach (var key in keys.Where(found.ContainsKey))
-                    found[key] = found[key] with { Module = modules.ModuleOf(KindOf(file), Path.GetFileNameWithoutExtension(file)) };
+                    found[key] = found[key] with { Module = found[key].Kind == DefinitionSections.Flow ? modules.ModuleOf(DefinitionSections.Flow, found[key].Key)
+                        : modules.ModuleOf(KindOf(file), Path.GetFileNameWithoutExtension(file)) };
             _snapshot = new Snapshot(found, found.Values.OrderBy(d => d.AppKey).ThenBy(d => d.Kind).ThenBy(d => d.Key).ToList(),
                 problems, fileKeys);
             Interlocked.Increment(ref _generation);
@@ -152,7 +153,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
         var given = new List<PublishedDefinition>();
         foreach (var held in container.Definitions)
         {
-            var at = "/payload" + held.Pointer;
+            var at = "/payload" + held.Place;
             if (!_kinds.TryGetValue(held.Kind, out var handler)) { bad(at, $"\"{held.Kind}\" is not a registered part of a definition."); continue; }
             if (Encoding.UTF8.GetByteCount(held.PayloadJson) > _limits.MaxPayloadBytes)
             {
@@ -161,7 +162,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
             }
             foreach (var e in handler.Validate(held.PayloadJson, _limits)) bad("/payload" + held.At(e.Pointer), $"{held.Kind} '{held.Key}': {e.Message}");
             given.Add(new PublishedDefinition(held.Kind, held.Key, held.AppKey ?? file.AppKey, held.Version ?? file.VersionNumber, held.PayloadJson,
-                Hash(held.PayloadJson), held.TextsIn(file.TitleJson, null).Title) { Model = file.Kind == DefinitionSections.Model ? file.Key : null });
+                Hash(held.PayloadJson), held.TextsIn(file.TitleJson, null).Title) { Model = held.OwnerIn(file.Kind, file.Key) is (DefinitionSections.Model, var model) ? model : null });
         }
         return given;
     }

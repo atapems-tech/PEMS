@@ -267,6 +267,64 @@
         ],
         "as": { "status": "statusWord", "raisedBy": "raisedByName" }
       }
+    },
+    "workflows": {
+      "permits.simops-conflict": {
+        "title": { "fa": "چرخه‌ی تعارض SIMOPS", "en": "SIMOPS conflict lifecycle" },
+        "description": { "fa": "احتمالی، تأییدشده، رفع‌شده یا پذیرفته با ریسک.", "en": "Potential, confirmed, resolved, or accepted with its risk." },
+        "payload": {
+          "flow": { "slug": "simops-conflict" },
+          "statuses": [
+            { "slug": "potential", "title": { "fa": "احتمالی", "en": "Potential" }, "initial": true },
+            { "slug": "confirmed", "title": { "fa": "تأییدشده", "en": "Confirmed" } },
+            { "slug": "resolved", "title": { "fa": "رفع‌شده", "en": "Resolved" }, "final": true },
+            { "slug": "accepted-risk", "title": { "fa": "ریسک پذیرفته‌شده", "en": "Accepted risk" }, "final": true }
+          ],
+          "transitions": [
+            {
+              "slug": "confirm",
+              "title": { "fa": "تأیید", "en": "Confirm" },
+              "from": ["potential"],
+              "to": "confirmed",
+              "gate": "confirm",
+              "inbox": false,
+              "effects": [
+                { "kind": "set-field", "field": "assessed-by", "value": "user.employee" },
+                { "kind": "set-field", "field": "assessed-date", "value": "now()" },
+                { "kind": "create-record", "model": "permits.simops-history", "field": "simops-conflict", "values": { "use": "permits.the-change" } }
+              ]
+            },
+            {
+              "slug": "resolve",
+              "title": { "fa": "رفع", "en": "Resolve" },
+              "from": ["confirmed"],
+              "to": "resolved",
+              "gate": "resolve",
+              "inbox": false,
+              "effects": [
+                { "kind": "set-field", "field": "resolved-by", "value": "user.employee" },
+                { "kind": "set-field", "field": "resolved-date", "value": "now()" },
+                { "kind": "set-field", "field": "resolution-notes", "value": "posted.reason", "when": "!isEmpty(posted.reason)" },
+                { "kind": "create-record", "model": "permits.simops-history", "field": "simops-conflict", "values": { "use": "permits.the-change" } }
+              ]
+            },
+            {
+              "slug": "accept-risk",
+              "title": { "fa": "پذیرش ریسک", "en": "Accept the risk" },
+              "from": ["potential", "confirmed"],
+              "to": "accepted-risk",
+              "gate": "accept-risk",
+              "inbox": false,
+              "effects": [
+                { "kind": "set-field", "field": "accepted-by", "value": "user.employee" },
+                { "kind": "set-field", "field": "accepted-date", "value": "now()" },
+                { "kind": "set-field", "field": "acceptance-justification", "value": "posted.reason", "when": "!isEmpty(posted.reason)" },
+                { "kind": "create-record", "model": "permits.simops-history", "field": "simops-conflict", "values": { "use": "permits.the-change" } }
+              ]
+            }
+          ]
+        }
+      }
     }
   }
 }

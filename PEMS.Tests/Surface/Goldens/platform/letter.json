@@ -18194,6 +18194,7 @@
                 "en": "Category",
                 "fa": "نوع محتوا"
               },
+              "labels": "correspondence.letter.category",
               "section": {
                 "en": "Routing & metadata",
                 "fa": "اطلاعات و مسیریابی"
@@ -20246,7 +20247,8 @@
               "label": {
                 "en": "Confidentiality",
                 "fa": "سطح محرمانگی"
-              }
+              },
+              "labels": "correspondence.letter.confidentiality"
             },
             "number": {
               "key": "number",

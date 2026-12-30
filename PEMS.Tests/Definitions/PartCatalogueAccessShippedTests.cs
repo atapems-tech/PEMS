@@ -14,10 +14,10 @@ public sealed class PartCatalogueAccessShippedTests
 {
     private const string Admin = "PartCatalogue.Admin", Create = "PartCatalogue.Create", Any = "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin";
 
-    private static readonly string[] Files = Directory.EnumerateFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories)
-        .Where(f => Path.GetFileName(f) is var name && (name.StartsWith("part-catalogue", StringComparison.Ordinal) || name.StartsWith("core.pc-", StringComparison.Ordinal))).ToArray();
+    private static readonly (string Kind, string Key)[] Parts = DefinitionSections.ContainerKinds
+        .SelectMany(kind => ShippedDefinitions.Keys(kind).Where(k => k.StartsWith("part-catalogue", StringComparison.Ordinal)).Select(k => (kind, k))).ToArray();
 
-    private static readonly string[] Models = Files.Where(f => Path.GetFileName(Path.GetDirectoryName(Path.GetDirectoryName(f))) == "model").Select(f => Path.GetFileNameWithoutExtension(f)).Where(k => k.StartsWith("part-catalogue.", StringComparison.Ordinal) && k != "part-catalogue.limits").Distinct().ToArray();
+    private static readonly string[] Models = Parts.Where(p => p.Kind == DefinitionSections.Model && p.Key is not "part-catalogue.limits").Select(p => p.Key).ToArray();
 
     private static RecordModel Type(string key) => ModelRecords.Parse("part-catalogue", key["part-catalogue.".Length..], ShippedDefinitions.Payload("model", key).ToJsonString());
 
@@ -72,8 +72,8 @@ public sealed class PartCatalogueAccessShippedTests
         => Assert.Equal("/p/pc-request-details?id={id}", ShippedDefinitions.Payload("model", "part-catalogue.request")["detailPage"]!.GetValue<string>());
 
     /// <summary>The actions of a container, those its lists and forms give included.</summary>
-    private static JsonObject Actions(string file)
-        => ShippedDefinitions.Members(Path.GetFileName(Path.GetDirectoryName(Path.GetDirectoryName(file)))!, Path.GetFileNameWithoutExtension(file))["actions"] as JsonObject ?? [];
+    private static JsonObject Actions(string kind, string key)
+        => ShippedDefinitions.Members(kind, key)["actions"] as JsonObject ?? [];
 
     /// <summary>The right of the model a write step asks.</summary>
     private static IEnumerable<string?> Asked(RecordModel type, string handler) => handler switch
@@ -92,8 +92,8 @@ public sealed class PartCatalogueAccessShippedTests
         string[] byAnyone = ["pc-request-execute", "pc-request-retry-routing", "pc-request-add-note", "pc-request-attachment"];   // the gate, the candidates or the row access decide further
         var actions = 0;
         var problems = new List<string>();
-        foreach (var file in Files)
-            foreach (var (key, action) in Actions(file))
+        foreach (var part in Parts)
+            foreach (var (key, action) in Actions(part.Kind, part.Key))
             {
                 actions++;
                 var payload = action!["payload"]!.AsObject();
@@ -111,7 +111,7 @@ public sealed class PartCatalogueAccessShippedTests
     [Fact]
     public void A_model_opens_only_the_verbs_an_action_of_the_module_uses()
     {
-        var used = Files.SelectMany(f => Actions(f).Select(a => a.Value!["payload"]!.AsObject()))
+        var used = Parts.SelectMany(p => Actions(p.Kind, p.Key).Select(a => a.Value!["payload"]!.AsObject()))
             .SelectMany(p => p["parameters"]?["steps"] is JsonArray list ? list.OfType<JsonObject>() : [p])
             .Select(s => (Model: s["parameters"]?["model"]?.GetValue<string>() ?? "", Handler: s["handler"]!.GetValue<string>())).ToHashSet();
         bool Uses(string model, params string[] handlers) => handlers.Any(h => used.Contains((model, h)));

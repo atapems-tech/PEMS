@@ -57,6 +57,9 @@ public sealed class DefinitionCutoverTests
         }
 
         public IReadOnlyList<ShippedDefinition> PackageItems() => SystemDefinitionSeeder.LoadContainers(Package);
+
+        /// <summary>The layouts and one model with its forms: enough for a rule about one definition (one install of the whole package takes a quarter of a minute).</summary>
+        public IReadOnlyList<ShippedDefinition> FewItems() => PackageItems().Where(i => IsLayouts(i) || i.Key is "organization.department").ToList();
     }
 
     /// <summary>The module that holds the layouts of the pages.</summary>
@@ -112,15 +115,8 @@ public sealed class DefinitionCutoverTests
             Assert.NotNull(read);
             Assert.False(string.IsNullOrEmpty(read!.TitleJson));      // the runtime read side carries the title (page host, form host)
         }
-    }
 
-    [Fact]
-    public async Task Shipping_again_changes_nothing_so_install_and_every_start_are_the_same_code()
-    {
-        var f = new Fixture();
-        var items = f.PackageItems();
-        var (service, _, db) = f.NewService();
-        await service.ShipAsync(items, "system");
+        // install and every start are the same code: shipping again changes nothing
         var before = await db.DefinitionVersions.CountAsync();
         var again = await f.NewService().Service.ShipAsync(items, "system");
         Assert.True(again.Ok, string.Join("; ", again.Problems));
@@ -132,7 +128,7 @@ public sealed class DefinitionCutoverTests
     public async Task A_new_shipped_version_upgrades_the_definition_nobody_changed()
     {
         var f = new Fixture();
-        var items = f.PackageItems().ToList();
+        var items = f.FewItems().ToList();
         var (service, store, db) = f.NewService();
         await service.ShipAsync(items, "system");
 
@@ -153,7 +149,7 @@ public sealed class DefinitionCutoverTests
     public async Task A_definition_a_customer_changed_is_never_overwritten_by_an_upgrade()
     {
         var f = new Fixture();
-        var items = f.PackageItems().Where(IsLayouts).ToList();   // the test is about one layout; shipping the whole package (thousands of definitions, one save each) exhausts the test host
+        var items = f.FewItems().Where(IsLayouts).ToList();
         var (service, store, db) = f.NewService();
         await service.ShipAsync(items, "system");
 
@@ -185,7 +181,7 @@ public sealed class DefinitionCutoverTests
     private static async Task<(Fixture F, List<ShippedDefinition> Items, int Id)> CustomisedLayoutAsync(bool shipUpgrade)
     {
         var f = new Fixture();
-        var items = f.PackageItems().ToList();
+        var items = f.FewItems().ToList();
         var (service, _, db) = f.NewService();
         await service.ShipAsync(items, "system");
         var def = await db.Definitions.AsNoTracking().SingleAsync(d => d.Kind == "module" && d.Key == "admin");
@@ -232,7 +228,7 @@ public sealed class DefinitionCutoverTests
     {
         var f = new Fixture();
         var (service, _, db) = f.NewService();
-        await service.ShipAsync(f.PackageItems(), "system");
+        await service.ShipAsync(f.FewItems(), "system");
         var id = (await db.Definitions.AsNoTracking().FirstAsync(d => d.Kind == "module")).DefinitionId;
         var upstream = (await service.GetUpstreamAsync(id)).Value!;
         Assert.False(upstream.Customized);
@@ -270,7 +266,7 @@ public sealed class DefinitionCutoverTests
     public async Task A_key_a_customer_created_themselves_is_not_touched()
     {
         var f = new Fixture();
-        var items = f.PackageItems();
+        var items = f.FewItems();
         var (service, store, _) = f.NewService();
         var layouts = items.Single(IsLayouts);
         var created = await service.CreateAsync(new CreateDefinition(layouts.Kind, layouts.Key, layouts.AppKey, layouts.TitleJson, null, layouts.PayloadJson, "mine"), "customer");
@@ -307,8 +303,8 @@ public sealed class DefinitionCutoverTests
     {
         var f = new Fixture();
         var (service, dbStore, _) = f.NewService();
-        await service.ShipAsync(f.PackageItems(), "system");
-        using var files = new FileDefinitionStore(f.Kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Package, Watch = false });
+        await service.ShipAsync(f.FewItems(), "system");
+        var files = ShippedFiles.Store;
         var renderer = f.Ui.GetRequiredService<IPemsComponentRenderer>();
         var catalog = f.Ui.GetRequiredService<ComponentManifestCatalog>();
         var fromFiles = new PageRenderer(renderer, catalog, files);
@@ -376,8 +372,8 @@ public sealed class DefinitionCutoverTests
     {
         var f = new Fixture();
         var (service, dbStore, _) = f.NewService();
-        await service.ShipAsync(f.PackageItems(), "system");
-        using var files = new FileDefinitionStore(f.Kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Package, Watch = false });
+        await service.ShipAsync(f.FewItems(), "system");
+        var files = ShippedFiles.Store;
         foreach (var culture in new[] { "en", "fa" })
         {
             var a = Html(await Host(f, files, culture).Index("departments-create", null, CancellationToken.None));

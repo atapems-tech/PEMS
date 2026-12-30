@@ -120,7 +120,7 @@ public sealed class JobPlanModelShippedTests
     public void No_shipped_definition_calls_a_job_plan_operation_any_more()
     {
         foreach (var kind in new[] { "module", "model", "screen" })
-            foreach (var file in Directory.EnumerateFiles(Path.Combine(ShippedDefinitions.Folder, kind), "*.json", SearchOption.AllDirectories))
-                Assert.DoesNotContain("\"service\": \"JobPlan\"", File.ReadAllText(file));
+            foreach (var key in ShippedDefinitions.Keys(kind))
+                Assert.DoesNotContain("\"service\": \"JobPlan\"", ShippedDefinitions.ContainerText(kind, key));
     }
 }

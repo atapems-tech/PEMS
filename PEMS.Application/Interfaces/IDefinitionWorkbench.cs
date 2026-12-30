@@ -17,6 +17,7 @@ public interface IDefinitionWorkbench
     [PEMS.Application.Common.PemsOperation("Definition", "Validate", "Definitions.Edit")]
     Task<PEMS.Application.Common.OperationAnswer> ValidateAsync(string reference, string actor);
 
+    /// <summary>Publishes the draft of a definition.</summary>
     [PEMS.Application.Common.PemsOperation("Definition", "Publish", "Definitions.Approve")]
     Task<PEMS.Application.Common.OperationAnswer> PublishAsync(string reference, string actor);
 

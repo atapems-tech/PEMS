@@ -1768,7 +1768,8 @@
               "label": {
                 "en": "Risk level",
                 "fa": "سطح ریسک"
-              }
+              },
+              "labels": "supply.vendor.risk-level"
             },
             "riskScore": {
               "key": "riskScore",

@@ -18,8 +18,8 @@
     },
     "fields": [
       { "slug": "permit-type", "required": true, "choices": "permits.permit.permit-type" },
-      { "slug": "require-isolation", "type": "bool", "title": { "fa": "ایزوله‌سازی تأییدشده لازم است", "en": "Verified isolation is required" } },
-      { "slug": "require-gas-test", "type": "bool", "title": { "fa": "تست گاز معتبر لازم است", "en": "A valid gas test is required" } }
+      { "slug": "require-isolation", "type": "bool", "title": { "fa": "ایزوله‌سازی تأییدشده لازم است", "en": "Verified isolation is required" }, "default": false },
+      { "slug": "require-gas-test", "type": "bool", "title": { "fa": "تست گاز معتبر لازم است", "en": "A valid gas test is required" }, "default": false }
     ]
   }
 }

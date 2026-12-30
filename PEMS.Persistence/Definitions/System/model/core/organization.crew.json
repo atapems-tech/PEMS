@@ -39,7 +39,7 @@
         "columns": [
           { "key": "code", "width": 120 },
           { "key": "name", "width": 220 },
-          { "key": "workOrder", "header": { "en": "Work order", "fa": "دستور کار" } },
+          { "key": "workOrder" },
           { "key": "memberCount", "header": { "en": "Members", "fa": "اعضا" }, "width": 90, "type": "number" },
           { "key": "members", "header": { "en": "Active members", "fa": "اعضای فعال" }, "width": 420 }
         ],

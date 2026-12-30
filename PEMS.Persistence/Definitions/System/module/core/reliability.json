@@ -251,6 +251,2265 @@
         "label": "name",
         "byGrant": true
       }
+    },
+    "screens": {
+      "reliability.dashboard": {
+        "title": { "en": "Enterprise reliability dashboard", "fa": "داشبورد قابلیت اطمینان سازمانی" },
+        "payload": {
+          "screen": { "module": "reliability", "slug": "dashboard" },
+          "menu": { "in": "sec.cmms", "order": 190, "key": "cmms.reliability", "title": { "en": "Reliability", "fa": "قابلیت اطمینان" }, "icon": "bi-graph-up-arrow" },
+          "pages": {
+            "reliability-dashboard": {
+              "title": { "en": "Enterprise reliability dashboard", "fa": "داشبورد قابلیت اطمینان سازمانی" },
+              "parts": {
+                "content": [
+                  { "use": "reliability.pages" },
+                  {
+                    "id": "fleet",
+                    "tab": {
+                      "key": "fleet",
+                      "label": { "en": "Fleet reliability", "fa": "قابلیت اطمینان ناوگان" },
+                      "icon": "bi-speedometer2",
+                      "variant": "minimal",
+                      "default": true,
+                      "showCount": true
+                    },
+                    "grid": "/d/rel-fleet",
+                    "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 15 },
+                    "idField": "equipmentId",
+                    "columns": [
+                      { "key": "tagNumber", "width": 150, "href": "/p/reliability-equipment?id={id}" },
+                      { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
+                      { "key": "failureCount", "header": { "en": "Failures", "fa": "خرابی" }, "width": 90, "type": "number" },
+                      { "key": "lastFailureDate", "header": { "en": "Last failure", "fa": "آخرین خرابی" }, "width": 120, "type": "date" },
+                      { "key": "mtbfHours", "header": { "en": "MTBF (h)", "fa": "MTBF (ساعت)" }, "width": 110, "type": "number" },
+                      { "key": "mttrHours", "header": { "en": "MTTR (h)", "fa": "MTTR (ساعت)" }, "width": 110, "type": "number" },
+                      { "key": "availabilityPercent", "header": { "en": "Availability (%)", "fa": "دسترس‌پذیری (٪)" }, "type": "number" },
+                      { "key": "totalDowntimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "type": "number" }
+                    ],
+                    "buttons": [
+                      { "key": "details", "label": { "en": "Reliability", "fa": "قابلیت اطمینان" }, "url": "/p/reliability-equipment?id={id}" },
+                      { "key": "profile", "label": { "en": "Intelligence", "fa": "هوشمندی" }, "url": "/p/reliability-equipment-profile?id={id}" },
+                      { "key": "ram", "label": { "en": "RAM / Weibull", "fa": "RAM / وایبول" }, "url": "/p/reliability-ram?id={id}" }
+                    ]
+                  },
+                  {
+                    "id": "classes",
+                    "tab": { "key": "classes", "label": { "en": "By class", "fa": "بر اساس کلاس" }, "icon": "bi-diagram-3", "showCount": true },
+                    "grid": "/d/rel-class-reliability",
+                    "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 15 },
+                    "idField": "equipmentClassId",
+                    "columns": [
+                      { "key": "code", "width": 115, "href": "/p/reliability-class?id={id}" },
+                      { "key": "name", "header": { "en": "Class", "fa": "کلاس" }, "width": 200 },
+                      { "key": "equipmentPopulation", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 100, "type": "number" },
+                      { "key": "equipmentWithFailureHistory", "header": { "en": "With failures", "fa": "دارای خرابی" }, "width": 120, "type": "number" },
+                      { "key": "failureCount", "header": { "en": "Failures", "fa": "خرابی" }, "width": 90, "type": "number" },
+                      { "key": "totalDowntimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "type": "number" },
+                      { "key": "averageMTBFHours", "header": { "en": "Avg MTBF (h)", "fa": "میانگین MTBF" }, "width": 120, "type": "number" },
+                      { "key": "averageMTTRHours", "header": { "en": "Avg MTTR (h)", "fa": "میانگین MTTR" }, "width": 120, "type": "number" },
+                      { "key": "averageAvailabilityPercent", "header": { "en": "Avg availability (%)", "fa": "میانگین دسترس‌پذیری" }, "width": 150, "type": "number" }
+                    ],
+                    "buttons": [
+                      { "key": "detail", "label": { "en": "Reliability", "fa": "قابلیت اطمینان" }, "url": "/p/reliability-class?id={id}" },
+                      { "key": "intel", "label": { "en": "Intelligence", "fa": "هوشمندی" }, "url": "/p/reliability-class-intelligence?id={id}" }
+                    ],
+                    "buttonsWidth": 220
+                  },
+                  {
+                    "id": "bad-actors",
+                    "tab": { "key": "pareto", "label": { "en": "Bad actors & Pareto", "fa": "بدعملکردها و پارتو" }, "icon": "bi-exclamation-triangle", "showCount": true },
+                    "grid": "/d/rel-bad-actors?f.top=10",
+                    "settings": { "variant": "minimal", "pageSize": 10 },
+                    "idField": "equipmentId",
+                    "columns": [{ "use": "reliability.columns-bad-actors" }]
+                  },
+                  {
+                    "id": "pareto",
+                    "tab": { "key": "pareto" },
+                    "grid": "/d/rel-failure-mode-pareto?f.top=10",
+                    "settings": { "variant": "minimal", "pageSize": 10 },
+                    "idField": "key",
+                    "columns": [
+                      { "key": "key", "width": 240 },
+                      { "key": "count", "width": 90, "type": "number" },
+                      { "key": "downtimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "type": "number" },
+                      { "key": "cumulativePercent", "header": { "en": "Cumulative (%)", "fa": "تجمعی (٪)" }, "width": 120, "type": "number" }
+                    ]
+                  },
+                  {
+                    "id": "pm",
+                    "tab": { "key": "maintenance", "label": { "en": "PM & Maintenance", "fa": "PM و تعمیرات" }, "icon": "bi-wrench" },
+                    "grid": "/d/rel-pm-compliance",
+                    "settings": { "variant": "minimal", "pageSize": 5 },
+                    "idField": "totalQualifyingWorkOrders",
+                    "columns": [
+                      { "key": "totalQualifyingWorkOrders", "header": { "en": "Qualifying work orders", "fa": "دستور کار واجد شرایط" }, "width": 170, "type": "number" },
+                      { "key": "compliantCount", "header": { "en": "Compliant", "fa": "منطبق" }, "width": 100, "type": "number" },
+                      { "key": "completedLateCount", "header": { "en": "Completed late", "fa": "تکمیل با تأخیر" }, "width": 130, "type": "number" },
+                      { "key": "overdueCount", "header": { "en": "Overdue", "fa": "معوق" }, "width": 100, "type": "number" },
+                      { "key": "notYetDueCount", "header": { "en": "Not yet due", "fa": "سررسید نشده" }, "width": 110, "type": "number" },
+                      { "key": "cancelledCount", "header": { "en": "Cancelled", "fa": "لغوشده" }, "width": 100, "type": "number" },
+                      { "key": "insufficientDataCount", "header": { "en": "Insufficient data", "fa": "داده ناکافی" }, "width": 120, "type": "number" },
+                      { "key": "compliancePercent", "header": { "en": "Compliance (%)", "fa": "انطباق (٪)" }, "width": 120, "type": "number" },
+                      { "key": "dataStatus", "width": 120 },
+                      { "key": "dataStatusReason", "header": { "en": "Reason", "fa": "دلیل" }, "width": 260 }
+                    ]
+                  },
+                  {
+                    "id": "types",
+                    "tab": { "key": "maintenance" },
+                    "grid": "/d/rel-maintenance-types",
+                    "settings": { "variant": "minimal", "pageSize": 10 },
+                    "idField": "typeName",
+                    "columns": [{ "use": "reliability.columns-maintenance-types" }]
+                  },
+                  {
+                    "id": "emergency",
+                    "tab": { "key": "maintenance" },
+                    "grid": "/d/rel-emergency-work",
+                    "settings": { "variant": "minimal", "pageSize": 5 },
+                    "idField": "totalWorkOrdersInPeriod",
+                    "columns": [
+                      { "key": "totalWorkOrdersInPeriod", "header": { "en": "Work orders in the period", "fa": "دستور کار در دوره" }, "width": 170, "type": "number" },
+                      { "key": "emergencyWorkRatioPercent", "header": { "en": "Emergency ratio (%)", "fa": "نسبت اضطراری (٪)" }, "width": 150, "type": "number" },
+                      { "key": "emergencyWorkOrderCount", "header": { "en": "Emergency work orders", "fa": "دستور کار اضطراری" }, "width": 160, "type": "number" },
+                      { "key": "dataStatus", "width": 120 }
+                    ]
+                  },
+                  {
+                    "id": "repeat",
+                    "tab": { "key": "maintenance" },
+                    "grid": "/d/rel-repeat-failures",
+                    "settings": { "variant": "minimal", "pageSize": 10 },
+                    "idField": "tagNumber",
+                    "columns": [{ "use": "reliability.columns-repeat-failures" }]
+                  },
+                  {
+                    "id": "crit",
+                    "tab": { "key": "criticality", "label": { "en": "Criticality matrix", "fa": "ماتریس بحرانیت" }, "icon": "bi-grid-3x3" },
+                    "grid": "/d/rel-criticality-matrix",
+                    "settings": { "variant": "minimal", "pageSize": 10 },
+                    "idField": "criticalityClass",
+                    "columns": [{ "use": "reliability.columns-criticality-and-failures" }]
+                  },
+                  {
+                    "id": "critm",
+                    "tab": { "key": "criticality" },
+                    "grid": "/d/rel-criticality-maintenance-matrix",
+                    "settings": { "variant": "minimal", "pageSize": 10 },
+                    "idField": "criticalityClass",
+                    "columns": [{ "use": "reliability.columns-criticality-and-maintenance" }]
+                  },
+                  {
+                    "id": "quality",
+                    "tab": { "key": "quality", "label": { "en": "Data quality", "fa": "کیفیت داده" }, "icon": "bi-clipboard-data" },
+                    "grid": "/d/rel-data-quality",
+                    "settings": { "variant": "minimal", "pageSize": 5 },
+                    "idField": "totalActiveEquipment",
+                    "columns": [
+                      { "key": "totalActiveEquipment", "header": { "en": "Active equipment", "fa": "تجهیز فعال" }, "width": 130, "type": "number" },
+                      { "key": "equipmentWithFailureHistory", "header": { "en": "With failure history", "fa": "دارای سابقه خرابی" }, "width": 150, "type": "number" },
+                      { "key": "totalFailureRecords", "header": { "en": "Failure records", "fa": "رکورد خرابی" }, "width": 120, "type": "number" },
+                      { "key": "failureRecordsWithoutFailureMode", "header": { "en": "No failure mode", "fa": "بدون حالت خرابی" }, "width": 130, "type": "number" },
+                      { "key": "failureRecordsWithoutFailureCause", "header": { "en": "No cause", "fa": "بدون علت" }, "width": 100, "type": "number" },
+                      { "key": "failureRecordsWithoutDowntimeHours", "header": { "en": "No downtime", "fa": "بدون توقف" }, "width": 110, "type": "number" },
+                      { "key": "failureRecordsWithInvalidDate", "header": { "en": "Invalid date", "fa": "تاریخ نامعتبر" }, "width": 110, "type": "number" },
+                      {
+                        "key": "failureRecordsLinkedToWorkOrderMissingDuration",
+                        "header": { "en": "Work order without duration", "fa": "دستور کار بدون مدت" },
+                        "width": 170,
+                        "type": "number"
+                      },
+                      { "key": "failureRecordsWithNegativeDuration", "header": { "en": "Negative duration", "fa": "مدت منفی" }, "width": 110, "type": "number" },
+                      {
+                        "key": "equipmentReliabilityCoveragePercent",
+                        "header": { "en": "Reliability coverage (%)", "fa": "پوشش قابلیت اطمینان" },
+                        "width": 170,
+                        "type": "number"
+                      },
+                      {
+                        "key": "failureTaxonomyCoveragePercent",
+                        "header": { "en": "Taxonomy coverage (%)", "fa": "پوشش طبقه‌بندی خرابی" },
+                        "width": 170,
+                        "type": "number"
+                      },
+                      { "key": "repairDataCoveragePercent", "header": { "en": "Repair data coverage (%)", "fa": "پوشش داده تعمیر" }, "width": 170, "type": "number" }
+                    ]
+                  },
+                  {
+                    "id": "foundation",
+                    "tab": { "key": "predictive", "label": { "en": "Condition & Predictive", "fa": "پایش وضعیت و پیش‌بینی" }, "icon": "bi-activity" },
+                    "grid": "/d/rel-condition-foundation",
+                    "settings": { "variant": "minimal", "pageSize": 5 },
+                    "idField": "foundationStatus",
+                    "columns": [
+                      { "key": "foundationStatus", "header": { "en": "Foundation", "fa": "زیرساخت" } },
+                      { "key": "liveTelemetryStatus", "header": { "en": "Live telemetry", "fa": "تله‌متری زنده" }, "width": 160 },
+                      { "key": "monitoringPointCount", "header": { "en": "Points", "fa": "نقاط" }, "width": 90, "type": "number" },
+                      { "key": "readingCount", "header": { "en": "Readings", "fa": "قرائت‌ها" }, "width": 100, "type": "number" }
+                    ]
+                  },
+                  {
+                    "id": "predictive",
+                    "tab": { "key": "predictive" },
+                    "grid": "/d/rel-predictive-readiness",
+                    "settings": { "variant": "minimal", "pageSize": 5 },
+                    "idField": "engineStatus",
+                    "columns": [
+                      { "key": "engineStatus", "header": { "en": "Engine", "fa": "موتور" } },
+                      { "key": "productionModelStatus", "header": { "en": "Production model", "fa": "مدل تولید" }, "width": 160 },
+                      { "key": "modelCount", "header": { "en": "Models", "fa": "مدل‌ها" }, "width": 90, "type": "number" },
+                      { "key": "validatedModelCount", "header": { "en": "Validated", "fa": "اعتبارسنجی‌شده" }, "width": 130, "type": "number" },
+                      { "key": "resultCount", "header": { "en": "Results", "fa": "نتایج" }, "width": 90, "type": "number" },
+                      { "key": "reason", "width": 300 }
+                    ]
+                  }
+                ]
+              },
+              "layout": "detail-page",
+              "permission": "Reliability.View"
+            }
+          }
+        }
+      },
+      "reliability.kpi-executive": {
+        "title": { "en": "Executive KPI dashboard", "fa": "داشبورد مدیریتی KPI" },
+        "description": { "en": "KPI tiles against targets, with a form to change a target", "fa": "شاخص‌ها نسبت به هدف و فرم تغییر هدف" },
+        "payload": {
+          "screen": { "module": "reliability", "slug": "kpi-executive" },
+          "pages": {
+            "kpi-executive": {
+              "parts": {
+                "content": [
+                  {
+                    "id": "title",
+                    "blocks": [
+                      { "level": 5, "text": { "en": "Executive KPI Dashboard", "fa": "داشبورد مدیریتی شاخص‌ها (KPI)" } },
+                      {
+                        "css": "text-muted small",
+                        "text": {
+                          "en": "Only indicators that PEMS actually records are shown. Where there is not enough data a tile says so instead of showing zero; categories PEMS has no data for are listed at the bottom.",
+                          "fa": "فقط شاخص‌هایی نمایش داده می‌شوند که PEMS واقعاً ثبت می‌کند. اگر داده‌ی کافی نباشد، به‌جای صفر همین را اعلام می‌کند؛ دسته‌هایی که PEMS برایشان داده ندارد در پایین فهرست شده‌اند."
+                        }
+                      }
+                    ]
+                  },
+                  { "id": "links", "blocks": [{ "href": "/p/kpi", "text": { "en": "Maintenance & cost KPIs", "fa": "شاخص‌های نگهداری و هزینه" } }] },
+                  {
+                    "id": "filters",
+                    "filters": [
+                      { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
+                      { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
+                    ],
+                    "inputId": "kpi-executive-filters",
+                    "resetUrl": "/p/kpi-executive"
+                  },
+                  { "id": "h-tiles", "blocks": [{ "level": 6, "text": { "en": "Status against targets", "fa": "وضعیت نسبت به هدف" } }] },
+                  {
+                    "id": "overview",
+                    "component": "kpi-tile",
+                    "settings": { "compact": true },
+                    "inputs": { "label": "-" },
+                    "col": { "sm": 6, "lg": 3 },
+                    "row": "new",
+                    "bindings": {
+                      "each": {
+                        "source": "/d/kpi-overview-grid",
+                        "top": 4,
+                        "map": { "label": "status", "value": "count", "tone": "tone", "icon": "icon", "iconClass": "iconClass" }
+                      }
+                    },
+                    "filtered": true
+                  },
+                  {
+                    "id": "h-section-cost",
+                    "bindings": {
+                      "each": {
+                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Cost",
+                        "top": 1,
+                        "map": { "blocks.0.text": "section" }
+                      }
+                    },
+                    "blocks": [{ "level": 6, "text": { "en": "Cost", "fa": "هزینه" } }]
+                  },
+                  {
+                    "id": "tiles-cost",
+                    "component": "kpi-tile",
+                    "inputs": { "label": "-" },
+                    "col": { "sm": 6, "lg": 3 },
+                    "row": "new",
+                    "bindings": {
+                      "each": {
+                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Cost",
+                        "map": { "label": "kpi", "value": "value", "tone": "tone", "sub": "{status} {target}", "hint": "detail" }
+                      }
+                    }
+                  },
+                  {
+                    "id": "h-section-maintenance",
+                    "bindings": {
+                      "each": {
+                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Maintenance",
+                        "top": 1,
+                        "map": { "blocks.0.text": "section" }
+                      }
+                    },
+                    "blocks": [{ "level": 6, "text": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" } }]
+                  },
+                  {
+                    "id": "tiles-maintenance",
+                    "component": "kpi-tile",
+                    "inputs": { "label": "-" },
+                    "col": { "sm": 6, "lg": 3 },
+                    "row": "new",
+                    "bindings": {
+                      "each": {
+                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Maintenance",
+                        "map": { "label": "kpi", "value": "value", "tone": "tone", "sub": "{status} {target}", "hint": "detail" }
+                      }
+                    }
+                  },
+                  {
+                    "id": "h-section-reliability",
+                    "bindings": {
+                      "each": {
+                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Reliability",
+                        "top": 1,
+                        "map": { "blocks.0.text": "section" }
+                      }
+                    },
+                    "blocks": [{ "level": 6, "text": { "en": "Reliability", "fa": "قابلیت اطمینان" } }]
+                  },
+                  {
+                    "id": "tiles-reliability",
+                    "component": "kpi-tile",
+                    "inputs": { "label": "-" },
+                    "col": { "sm": 6, "lg": 3 },
+                    "row": "new",
+                    "bindings": {
+                      "each": {
+                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Reliability",
+                        "map": { "label": "kpi", "value": "value", "tone": "tone", "sub": "{status} {target}", "hint": "detail" }
+                      }
+                    }
+                  },
+                  {
+                    "id": "h-section-equipment",
+                    "bindings": {
+                      "each": {
+                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Equipment",
+                        "top": 1,
+                        "map": { "blocks.0.text": "section" }
+                      }
+                    },
+                    "blocks": [{ "level": 6, "text": { "en": "Equipment", "fa": "تجهیزات" } }]
+                  },
+                  {
+                    "id": "tiles-equipment",
+                    "component": "kpi-tile",
+                    "inputs": { "label": "-" },
+                    "col": { "sm": 6, "lg": 3 },
+                    "row": "new",
+                    "bindings": {
+                      "each": {
+                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Equipment",
+                        "map": { "label": "kpi", "value": "value", "tone": "tone", "sub": "{status} {target}", "hint": "detail" }
+                      }
+                    }
+                  },
+                  {
+                    "id": "h-section-inventory",
+                    "bindings": {
+                      "each": {
+                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Inventory",
+                        "top": 1,
+                        "map": { "blocks.0.text": "section" }
+                      }
+                    },
+                    "blocks": [{ "level": 6, "text": { "en": "Inventory", "fa": "موجودی انبار" } }]
+                  },
+                  {
+                    "id": "tiles-inventory",
+                    "component": "kpi-tile",
+                    "inputs": { "label": "-" },
+                    "col": { "sm": 6, "lg": 3 },
+                    "row": "new",
+                    "bindings": {
+                      "each": {
+                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Inventory",
+                        "map": { "label": "kpi", "value": "value", "tone": "tone", "sub": "{status} {target}", "hint": "detail" }
+                      }
+                    }
+                  },
+                  {
+                    "id": "h-section-production",
+                    "bindings": {
+                      "each": {
+                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Production",
+                        "top": 1,
+                        "map": { "blocks.0.text": "section" }
+                      }
+                    },
+                    "blocks": [{ "level": 6, "text": { "en": "Production", "fa": "تولید" } }]
+                  },
+                  {
+                    "id": "tiles-production",
+                    "component": "kpi-tile",
+                    "inputs": { "label": "-" },
+                    "col": { "sm": 6, "lg": 3 },
+                    "row": "new",
+                    "bindings": {
+                      "each": {
+                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Production",
+                        "map": { "label": "kpi", "value": "value", "tone": "tone", "sub": "{status} {target}", "hint": "detail" }
+                      }
+                    }
+                  },
+                  {
+                    "id": "h-section-documents",
+                    "bindings": {
+                      "each": {
+                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Documents",
+                        "top": 1,
+                        "map": { "blocks.0.text": "section" }
+                      }
+                    },
+                    "blocks": [{ "level": 6, "text": { "en": "Documents", "fa": "مدارک" } }]
+                  },
+                  {
+                    "id": "tiles-documents",
+                    "component": "kpi-tile",
+                    "inputs": { "label": "-" },
+                    "col": { "sm": 6, "lg": 3 },
+                    "row": "new",
+                    "bindings": {
+                      "each": {
+                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Documents",
+                        "map": { "label": "kpi", "value": "value", "tone": "tone", "sub": "{status} {target}", "hint": "detail" }
+                      }
+                    }
+                  },
+                  { "id": "h-equipment-by-status", "blocks": [{ "level": 6, "text": { "en": "Equipment by status", "fa": "تجهیزات بر اساس وضعیت" } }] },
+                  {
+                    "id": "chart-equipment-by-status",
+                    "component": "def:entity-chart",
+                    "inputs": {
+                      "url": "/d/kpi-chart-equipment-by-status",
+                      "labelField": "name",
+                      "series": [{ "field": "number", "name": { "en": "Value", "fa": "مقدار" } }],
+                      "kind": "donut",
+                      "ariaLabel": { "en": "Equipment by status", "fa": "تجهیزات بر اساس وضعیت" }
+                    }
+                  },
+                  { "id": "h-top-cost", "blocks": [{ "level": 6, "text": { "en": "Top equipment by cost", "fa": "پرهزینه‌ترین تجهیزها" } }] },
+                  {
+                    "id": "chart-top-equipment-by-cost",
+                    "component": "def:entity-chart",
+                    "inputs": {
+                      "url": "/d/kpi-chart-top-equipment-by-cost",
+                      "labelField": "name",
+                      "series": [{ "field": "number", "name": { "en": "Value", "fa": "مقدار" } }],
+                      "kind": "hbar",
+                      "ariaLabel": { "en": "Top equipment by cost", "fa": "پرهزینه‌ترین تجهیزات" }
+                    },
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-breakdown",
+                    "grid": "/d/kpi-breakdown-grid",
+                    "settings": { "pageSize": 50, "height": 300 },
+                    "idField": "name",
+                    "columns": [
+                      { "field": "section", "width": 240 },
+                      { "key": "name", "width": 300 },
+                      { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 200 }
+                    ],
+                    "filtered": true
+                  },
+                  {
+                    "id": "not-tracked",
+                    "blocks": [
+                      { "level": 6, "text": { "en": "Not tracked in PEMS yet", "fa": "هنوز در PEMS ردیابی نمی‌شود" } },
+                      {
+                        "css": "text-muted small",
+                        "text": {
+                          "en": "The KPI framework lists these, but PEMS has no data source for them, so they are not shown with sample values.",
+                          "fa": "چارچوب KPI این موارد را فهرست کرده، اما PEMS منبع داده‌ای برایشان ندارد؛ پس با مقدار نمونه نمایش داده نمی‌شوند."
+                        }
+                      },
+                      {
+                        "type": "list",
+                        "items": [
+                          {
+                            "en": "Budget, variance and forecast - needs an annual maintenance budget per cost center",
+                            "fa": "بودجه، انحراف و پیش‌بینی - به بودجه‌ی سالانه‌ی نگهداری به تفکیک مرکز هزینه نیاز دارد"
+                          },
+                          {
+                            "en": "Safety incidents and near misses - needs an incident / near-miss log (only the permit workflow exists)",
+                            "fa": "حوادث ایمنی و شبه‌حادثه - به ثبت حوادث و شبه‌حادثه نیاز دارد (فقط گردش‌کار مجوز کار وجود دارد)"
+                          },
+                          { "en": "Energy and environment - needs meter readings and waste records", "fa": "انرژی و محیط‌زیست - به قرائت کنتور و ثبت پسماند نیاز دارد" },
+                          {
+                            "en": "Workforce: attendance, turnover, training - needs attendance, training and performance records",
+                            "fa": "نیروی انسانی: حضور، جابه‌جایی، آموزش - به سوابق حضور، آموزش و ارزیابی عملکرد نیاز دارد"
+                          },
+                          { "en": "Customer satisfaction / NPS - needs survey results", "fa": "رضایت مشتری / NPS - به نتایج نظرسنجی نیاز دارد" },
+                          {
+                            "en": "Enterprise risk register - needs a risk register (only equipment criticality and RCM exist)",
+                            "fa": "ثبت ریسک سازمانی - به دفتر ثبت ریسک نیاز دارد (فقط بحرانیت تجهیز و RCM وجود دارد)"
+                          },
+                          {
+                            "en": "Project earned value (SPI / CPI) - needs project cost baselines and progress",
+                            "fa": "ارزش کسب‌شده‌ی پروژه (SPI / CPI) - به خط مبنای هزینه و پیشرفت پروژه نیاز دارد"
+                          },
+                          {
+                            "en": "OEE (availability x performance x quality) - needs ideal rates and good/total counts per machine",
+                            "fa": "OEE (دسترس‌پذیری × عملکرد × کیفیت) - به نرخ ایده‌آل و تعداد سالم/کل هر ماشین نیاز دارد"
+                          },
+                          {
+                            "en": "Preventive maintenance ROI - avoided failure cost cannot be measured from the recorded data",
+                            "fa": "بازگشت سرمایه‌ی نگهداری پیشگیرانه - هزینه‌ی خرابی‌های اجتناب‌شده از داده‌ی ثبت‌شده قابل اندازه‌گیری نیست"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "targets-title",
+                    "blocks": [
+                      { "level": 6, "text": { "en": "Edit targets", "fa": "ویرایش اهداف" } },
+                      {
+                        "css": "text-muted small",
+                        "text": {
+                          "en": "Clear the target to remove it. 'Near target' marks values that miss the target but pass this threshold.",
+                          "fa": "برای حذف هدف، آن را خالی بگذارید. «نزدیک به هدف» مقادیری است که هدف را برآورده نمی‌کنند اما از این آستانه عبور کرده‌اند."
+                        }
+                      },
+                      { "href": "/f/kpi-target", "text": { "en": "Change a target", "fa": "تغییر هدف" } }
+                    ]
+                  },
+                  {
+                    "id": "kpi-targets",
+                    "grid": "/d/kpi-targets-grid",
+                    "settings": { "pageSize": 50, "height": 460 },
+                    "idField": "key",
+                    "columns": [
+                      { "key": "key", "header": { "en": "KPI", "fa": "شاخص" }, "width": 220 },
+                      "section",
+                      { "key": "direction", "header": { "en": "Better when", "fa": "بهتر وقتی" } },
+                      { "key": "unit", "width": 90 },
+                      { "field": "target", "width": 100 },
+                      { "key": "warn", "header": { "en": "Near target", "fa": "نزدیک به هدف" }, "width": 100 },
+                      { "field": "source", "width": 100 }
+                    ]
+                  }
+                ]
+              },
+              "layout": "detail-page",
+              "permission": "Reliability.View"
+            }
+          },
+          "sources": {
+            "kpi-breakdown-grid": {
+              "title": { "en": "Executive KPI breakdown", "fa": "ریز داشبورد مدیریتی" },
+              "permission": "Reliability.View",
+              "parameters": {
+                "source": "kpi-chart-equipment-by-status",
+                "permission": "Reliability.View",
+                "maxRows": 50000,
+                "stages": [{ "union": { "source": "kpi-chart-top-equipment-by-cost", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } } }]
+              }
+            },
+            "kpi-catalog": {
+              "title": { "en": "The executive KPIs with their unit, direction and default target", "fa": "شاخص‌های مدیریتی با واحد، جهت و هدف پیش‌فرض" },
+              "permission": "Reliability.View",
+              "provider": "figures",
+              "rows": [
+                {
+                  "columns": {
+                    "key": "'cost_total'",
+                    "name": { "en": "Total maintenance cost", "fa": "هزینه‌ی کل نگهداری" },
+                    "section": { "en": "Cost", "fa": "هزینه" },
+                    "sectionKey": "'Cost'",
+                    "unit": "'currency'",
+                    "suffix": "''",
+                    "direction": "'Lower'",
+                    "decimals": "0",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'cost_labor_share'",
+                    "name": { "en": "Labor share of cost", "fa": "سهم نیروی کار از هزینه" },
+                    "section": { "en": "Cost", "fa": "هزینه" },
+                    "sectionKey": "'Cost'",
+                    "unit": "'%'",
+                    "suffix": "'%'",
+                    "direction": "'Lower'",
+                    "decimals": "1",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'cost_material_share'",
+                    "name": { "en": "Spare parts share of cost", "fa": "سهم قطعات یدکی از هزینه" },
+                    "section": { "en": "Cost", "fa": "هزینه" },
+                    "sectionKey": "'Cost'",
+                    "unit": "'%'",
+                    "suffix": "'%'",
+                    "direction": "'Lower'",
+                    "decimals": "1",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'cost_contractor_share'",
+                    "name": { "en": "Contractor share of cost", "fa": "سهم پیمانکار از هزینه" },
+                    "section": { "en": "Cost", "fa": "هزینه" },
+                    "sectionKey": "'Cost'",
+                    "unit": "'%'",
+                    "suffix": "'%'",
+                    "direction": "'Lower'",
+                    "decimals": "1",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'cost_corrective_share'",
+                    "name": { "en": "Corrective + emergency share of cost", "fa": "سهم هزینه‌ی اصلاحی و اضطراری" },
+                    "section": { "en": "Cost", "fa": "هزینه" },
+                    "sectionKey": "'Cost'",
+                    "unit": "'%'",
+                    "suffix": "'%'",
+                    "direction": "'Lower'",
+                    "decimals": "1",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'pm_compliance'",
+                    "name": { "en": "PM compliance (plans not overdue)", "fa": "تبعیت از PM (برنامه‌های بدون تأخیر)" },
+                    "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
+                    "sectionKey": "'Maintenance'",
+                    "unit": "'%'",
+                    "suffix": "'%'",
+                    "direction": "'Higher'",
+                    "decimals": "1",
+                    "defaultTarget": "95",
+                    "defaultWarn": "90"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'pm_overdue'",
+                    "name": { "en": "Overdue PM plans", "fa": "برنامه‌های PM معوق" },
+                    "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
+                    "sectionKey": "'Maintenance'",
+                    "unit": "'count'",
+                    "suffix": "''",
+                    "direction": "'Lower'",
+                    "decimals": "0",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'wo_completion_rate'",
+                    "name": { "en": "Work order completion rate", "fa": "نرخ تکمیل دستور کار" },
+                    "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
+                    "sectionKey": "'Maintenance'",
+                    "unit": "'%'",
+                    "suffix": "'%'",
+                    "direction": "'Higher'",
+                    "decimals": "1",
+                    "defaultTarget": "90",
+                    "defaultWarn": "80"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'backlog_count'",
+                    "name": { "en": "Open backlog (work orders)", "fa": "دستور کارهای باز" },
+                    "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
+                    "sectionKey": "'Maintenance'",
+                    "unit": "'count'",
+                    "suffix": "''",
+                    "direction": "'Lower'",
+                    "decimals": "0",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'backlog_hours'",
+                    "name": { "en": "Backlog planned hours", "fa": "ساعت برنامه‌ریزی‌شده‌ی بک‌لاگ" },
+                    "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
+                    "sectionKey": "'Maintenance'",
+                    "unit": "'h'",
+                    "suffix": "' h'",
+                    "direction": "'Lower'",
+                    "decimals": "0",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'backlog_overdue_pct'",
+                    "name": { "en": "Backlog past due date", "fa": "سهم بک‌لاگ عقب‌افتاده" },
+                    "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
+                    "sectionKey": "'Maintenance'",
+                    "unit": "'%'",
+                    "suffix": "'%'",
+                    "direction": "'Lower'",
+                    "decimals": "1",
+                    "defaultTarget": "2",
+                    "defaultWarn": "5"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'wo_aging_days'",
+                    "name": { "en": "Average backlog age", "fa": "میانگین سن بک‌لاگ" },
+                    "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
+                    "sectionKey": "'Maintenance'",
+                    "unit": "'d'",
+                    "suffix": "' d'",
+                    "direction": "'Lower'",
+                    "decimals": "1",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'emergency_share'",
+                    "name": { "en": "Emergency work order share", "fa": "سهم دستور کار اضطراری" },
+                    "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
+                    "sectionKey": "'Maintenance'",
+                    "unit": "'%'",
+                    "suffix": "'%'",
+                    "direction": "'Lower'",
+                    "decimals": "1",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'fleet_mtbf'",
+                    "name": { "en": "Mean MTBF", "fa": "میانگین MTBF" },
+                    "section": { "en": "Reliability", "fa": "قابلیت اطمینان" },
+                    "sectionKey": "'Reliability'",
+                    "unit": "'h'",
+                    "suffix": "' h'",
+                    "direction": "'Higher'",
+                    "decimals": "0",
+                    "defaultTarget": "2400",
+                    "defaultWarn": "2000"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'fleet_mttr'",
+                    "name": { "en": "Mean MTTR", "fa": "میانگین MTTR" },
+                    "section": { "en": "Reliability", "fa": "قابلیت اطمینان" },
+                    "sectionKey": "'Reliability'",
+                    "unit": "'h'",
+                    "suffix": "' h'",
+                    "direction": "'Lower'",
+                    "decimals": "1",
+                    "defaultTarget": "5",
+                    "defaultWarn": "8"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'fleet_availability'",
+                    "name": { "en": "Mean availability", "fa": "میانگین دسترس‌پذیری" },
+                    "section": { "en": "Reliability", "fa": "قابلیت اطمینان" },
+                    "sectionKey": "'Reliability'",
+                    "unit": "'%'",
+                    "suffix": "'%'",
+                    "direction": "'Higher'",
+                    "decimals": "1",
+                    "defaultTarget": "95",
+                    "defaultWarn": "90"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'failure_count'",
+                    "name": { "en": "Recorded failures", "fa": "خرابی‌های ثبت‌شده" },
+                    "section": { "en": "Reliability", "fa": "قابلیت اطمینان" },
+                    "sectionKey": "'Reliability'",
+                    "unit": "'count'",
+                    "suffix": "''",
+                    "direction": "'Lower'",
+                    "decimals": "0",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'repeat_failure_groups'",
+                    "name": { "en": "Repeat failure groups", "fa": "گروه‌های خرابی تکراری" },
+                    "section": { "en": "Reliability", "fa": "قابلیت اطمینان" },
+                    "sectionKey": "'Reliability'",
+                    "unit": "'count'",
+                    "suffix": "''",
+                    "direction": "'Lower'",
+                    "decimals": "0",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'uncovered_critical_equipment'",
+                    "name": { "en": "Class A equipment without strategy", "fa": "تجهیز کلاس A بدون استراتژی" },
+                    "section": { "en": "Reliability", "fa": "قابلیت اطمینان" },
+                    "sectionKey": "'Reliability'",
+                    "unit": "'count'",
+                    "suffix": "''",
+                    "direction": "'Lower'",
+                    "decimals": "0",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'equipment_total'",
+                    "name": { "en": "Active equipment", "fa": "تجهیزات فعال" },
+                    "section": { "en": "Equipment", "fa": "تجهیزات" },
+                    "sectionKey": "'Equipment'",
+                    "unit": "'count'",
+                    "suffix": "''",
+                    "direction": "'Higher'",
+                    "decimals": "0",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'stock_in_rate'",
+                    "name": { "en": "Items in stock", "fa": "سهم اقلام موجود" },
+                    "section": { "en": "Inventory", "fa": "موجودی" },
+                    "sectionKey": "'Inventory'",
+                    "unit": "'%'",
+                    "suffix": "'%'",
+                    "direction": "'Higher'",
+                    "decimals": "1",
+                    "defaultTarget": "95",
+                    "defaultWarn": "90"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'low_stock_items'",
+                    "name": { "en": "Low-stock items", "fa": "اقلام کم‌موجودی" },
+                    "section": { "en": "Inventory", "fa": "موجودی" },
+                    "sectionKey": "'Inventory'",
+                    "unit": "'count'",
+                    "suffix": "''",
+                    "direction": "'Lower'",
+                    "decimals": "0",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'out_of_stock_items'",
+                    "name": { "en": "Out-of-stock items", "fa": "اقلام ناموجود" },
+                    "section": { "en": "Inventory", "fa": "موجودی" },
+                    "sectionKey": "'Inventory'",
+                    "unit": "'count'",
+                    "suffix": "''",
+                    "direction": "'Lower'",
+                    "decimals": "0",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'po_on_time_rate'",
+                    "name": { "en": "Production orders finished on time", "fa": "سفارش‌های تولید به‌موقع تکمیل‌شده" },
+                    "section": { "en": "Production", "fa": "تولید" },
+                    "sectionKey": "'Production'",
+                    "unit": "'%'",
+                    "suffix": "'%'",
+                    "direction": "'Higher'",
+                    "decimals": "1",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'po_overdue_open'",
+                    "name": { "en": "Open production orders past due", "fa": "سفارش‌های تولید باز و عقب‌افتاده" },
+                    "section": { "en": "Production", "fa": "تولید" },
+                    "sectionKey": "'Production'",
+                    "unit": "'count'",
+                    "suffix": "''",
+                    "direction": "'Lower'",
+                    "decimals": "0",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'po_completed'",
+                    "name": { "en": "Production orders completed", "fa": "سفارش‌های تولید تکمیل‌شده" },
+                    "section": { "en": "Production", "fa": "تولید" },
+                    "sectionKey": "'Production'",
+                    "unit": "'count'",
+                    "suffix": "''",
+                    "direction": "'Higher'",
+                    "decimals": "0",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'production_downtime_hours'",
+                    "name": { "en": "Production downtime", "fa": "توقف تولید" },
+                    "section": { "en": "Production", "fa": "تولید" },
+                    "sectionKey": "'Production'",
+                    "unit": "'h'",
+                    "suffix": "' h'",
+                    "direction": "'Lower'",
+                    "decimals": "1",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'docs_total'",
+                    "name": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
+                    "section": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
+                    "sectionKey": "'Documents'",
+                    "unit": "'count'",
+                    "suffix": "''",
+                    "direction": "'Higher'",
+                    "decimals": "0",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'docs_under_review'",
+                    "name": { "en": "Documents under review", "fa": "مدارک در حال بازبینی" },
+                    "section": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
+                    "sectionKey": "'Documents'",
+                    "unit": "'count'",
+                    "suffix": "''",
+                    "direction": "'Lower'",
+                    "decimals": "0",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                },
+                {
+                  "columns": {
+                    "key": "'docs_rejected'",
+                    "name": { "en": "Rejected documents", "fa": "مدارک ردشده" },
+                    "section": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
+                    "sectionKey": "'Documents'",
+                    "unit": "'count'",
+                    "suffix": "''",
+                    "direction": "'Lower'",
+                    "decimals": "0",
+                    "defaultTarget": "null",
+                    "defaultWarn": "null"
+                  }
+                }
+              ]
+            },
+            "kpi-chart-equipment-by-status": {
+              "title": { "en": "KPI chart: Equipment by status", "fa": "نمودار KPI: تجهیزات بر اساس وضعیت" },
+              "permission": "Reliability.View",
+              "parameters": {
+                "source": "kpi-equipment-status",
+                "permission": "Reliability.View",
+                "maxRows": 50000,
+                "stages": [
+                  { "compute": { "section": "'EquipmentByStatus'", "value": "grouped(row.number, 0)" } },
+                  { "texts": { "section": { "of": "section", "texts": { "EquipmentByStatus": { "en": "Equipment by status", "fa": "تجهیزات به تفکیک وضعیت" } } } } },
+                  { "select": { "section": "section", "name": "status", "value": "value", "number": "number" } }
+                ]
+              }
+            },
+            "kpi-chart-top-equipment-by-cost": {
+              "title": { "en": "KPI chart: Top equipment by cost", "fa": "نمودار KPI: پرهزینه‌ترین تجهیزات" },
+              "permission": "Reliability.View",
+              "parameters": {
+                "source": "kpi-period",
+                "permission": "Reliability.View",
+                "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+                "maxRows": 50000,
+                "stages": [
+                  {
+                    "join": {
+                      "source": "kpi-dashboard-top-equipment",
+                      "args": { "fromDate": "row:from", "toDate": "row:to" },
+                      "columns": { "name": "name", "value": "value", "number": "number" },
+                      "many": true
+                    }
+                  },
+                  { "limit": 5 },
+                  { "compute": { "section": "'TopEquipmentByCost'" } },
+                  { "texts": { "section": { "of": "section", "texts": { "TopEquipmentByCost": { "en": "Top equipment by cost", "fa": "پرهزینه‌ترین تجهیزات" } } } } },
+                  { "select": { "section": "section", "name": "name", "value": "value", "number": "number" } }
+                ]
+              }
+            },
+            "kpi-document-totals": {
+              "title": { "en": "Active engineering documents: all, under review and rejected", "fa": "مدارک مهندسی فعال: همه، در حال بررسی و ردشده" },
+              "permission": "Reliability.View",
+              "parameters": {
+                "model": "documents.item",
+                "permission": "Reliability.View",
+                "where": { "is-active": true },
+                "measures": [
+                  { "name": "documents", "fn": "count" },
+                  { "name": "documentsInReview", "fn": "count", "where": { "status": "Submitted" } },
+                  { "name": "documentsRejected", "fn": "count", "where": { "status": "Rejected" } }
+                ]
+              }
+            },
+            "kpi-downtime-events": {
+              "title": { "en": "Production downtime started in a period", "fa": "توقف‌های تولید آغازشده در یک بازه" },
+              "permission": "Reliability.View",
+              "parameters": {
+                "model": "production.downtime",
+                "permission": "Reliability.View",
+                "fields": ["id", "start-time", "end-time"],
+                "where": { "start-time": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+                "as": { "started": "start-time", "ended": "end-time" }
+              }
+            },
+            "kpi-downtime-totals": {
+              "title": { "en": "Production downtime of a period: events and hours", "fa": "توقف تولید یک بازه: تعداد و ساعت" },
+              "permission": "Reliability.View",
+              "parameters": {
+                "source": "kpi-downtime-events",
+                "permission": "Reliability.View",
+                "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+                "maxRows": 50000,
+                "stages": [
+                  { "compute": { "until": "if(not isEmpty(row.ended), row.ended, if(isEmpty(param.toDate), now(), if(now() < param.toDate, now(), param.toDate)))" } },
+                  { "compute": { "span": { "calc": "hours", "from": "started", "to": "until" } } },
+                  { "compute": { "hours": "if(row.span > 0, row.span, 0)" } },
+                  { "group": { "by": [], "measures": { "downtimeEvents": { "calc": "count" }, "downtimeHours": { "calc": "sum", "of": "hours" } } } }
+                ]
+              }
+            },
+            "kpi-equipment-status": {
+              "title": { "en": "Active equipment by status", "fa": "تجهیزات فعال به تفکیک وضعیت" },
+              "permission": "Reliability.View",
+              "parameters": {
+                "model": "assets.equipment",
+                "permission": "Reliability.View",
+                "where": { "is-active": true },
+                "groupBy": "status",
+                "sort": ["-number", "status"],
+                "measures": [{ "name": "number", "fn": "count" }]
+              }
+            },
+            "kpi-equipment-total": {
+              "title": { "en": "Active equipment", "fa": "تجهیزات فعال" },
+              "permission": "Reliability.View",
+              "parameters": { "model": "assets.equipment", "permission": "Reliability.View", "where": { "is-active": true }, "measures": [{ "name": "equipment", "fn": "count" }] }
+            },
+            "kpi-overview-grid": {
+              "title": { "en": "Executive KPI overview", "fa": "خلاصه‌ی وضعیت شاخص‌ها" },
+              "permission": "Reliability.View",
+              "provider": "figures",
+              "parameters": {
+                "permission": "Reliability.View",
+                "figures": {
+                  "met": { "source": "kpi-status-counts", "column": "met", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "near": { "source": "kpi-status-counts", "column": "near", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "missed": { "source": "kpi-status-counts", "column": "missed", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "noData": { "source": "kpi-status-counts", "column": "noData", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } }
+                },
+                "rows": [
+                  {
+                    "columns": {
+                      "statusKey": "'Met'",
+                      "status": { "en": "Met", "fa": "محقق" },
+                      "count": "figures.met",
+                      "tone": "'success'",
+                      "icon": "'bi-check-circle'",
+                      "iconClass": "'bg-icon-green'"
+                    }
+                  },
+                  {
+                    "columns": {
+                      "statusKey": "'Near'",
+                      "status": { "en": "Near target", "fa": "نزدیک به هدف" },
+                      "count": "figures.near",
+                      "tone": "'warning'",
+                      "icon": "'bi-exclamation-circle'",
+                      "iconClass": "'bg-icon-amber'"
+                    }
+                  },
+                  {
+                    "columns": {
+                      "statusKey": "'Missed'",
+                      "status": { "en": "Missed", "fa": "محقق نشده" },
+                      "count": "figures.missed",
+                      "tone": "'danger'",
+                      "icon": "'bi-x-circle'",
+                      "iconClass": "'bg-icon-red'"
+                    }
+                  },
+                  {
+                    "columns": {
+                      "statusKey": "'NoData'",
+                      "status": { "en": "No data", "fa": "بدون داده" },
+                      "count": "figures.noData",
+                      "tone": "''",
+                      "icon": "'bi-question-circle'",
+                      "iconClass": "'bg-icon-slate'"
+                    }
+                  }
+                ]
+              }
+            },
+            "kpi-period": {
+              "title": { "en": "The period of the executive KPIs: 30 days when none is asked, at most 366", "fa": "بازه شاخص‌های مدیریتی: بدون درخواست ۳۰ روز، حداکثر ۳۶۶ روز" },
+              "permission": "Reliability.View",
+              "provider": "figures",
+              "figures": {
+                "last": { "expr": "coalesce(addDays(param.toDate, 0), today())" },
+                "first": { "expr": "coalesce(addDays(param.fromDate, 0), addDays(figures.last, -29))" },
+                "start": { "expr": "if(figures.first > figures.last, figures.last, figures.first)" },
+                "end": { "expr": "if(figures.first > figures.last, figures.first, figures.last)" },
+                "from": { "expr": "if(diffDays(figures.end, figures.start) > 366, addDays(figures.end, -366), figures.start)" },
+                "to": { "expr": "figures.end + 'T23:59:59'" }
+              }
+            },
+            "kpi-period-totals": {
+              "title": { "en": "The figures of the executive KPIs of a period", "fa": "ارقام شاخص‌های مدیریتی یک بازه" },
+              "permission": "Reliability.View",
+              "parameters": {
+                "source": "kpi-period",
+                "permission": "Reliability.View",
+                "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+                "maxRows": 50000,
+                "stages": [
+                  {
+                    "join": {
+                      "source": "kpi-work-totals",
+                      "args": { "fromDate": "row:from", "toDate": "row:to" },
+                      "columns": {
+                        "totalCost": "totalCost",
+                        "laborCost": "laborCost",
+                        "materialCost": "materialCost",
+                        "contractorCost": "contractorCost",
+                        "correctiveCost": "correctiveCost",
+                        "plans": "plans",
+                        "plansOverdue": "plansOverdue",
+                        "backlog": "backlog",
+                        "backlogLate": "backlogLate",
+                        "agingDays": "agingDays",
+                        "backlogHours": "backlogHours",
+                        "orders": "orders",
+                        "ordersDone": "ordersDone",
+                        "ordersPlanned": "ordersPlanned",
+                        "ordersUnplanned": "ordersUnplanned",
+                        "ordersEmergency": "ordersEmergency"
+                      }
+                    }
+                  },
+                  {
+                    "join": {
+                      "source": "rel-fleet-summary",
+                      "columns": {
+                        "fleetEquipment": "equipmentCount",
+                        "failures": "failureCount",
+                        "mtbfCount": "mtbfCount",
+                        "mtbfHours": "mtbfHours",
+                        "mttrCount": "mttrCount",
+                        "mttrHours": "mttrHours",
+                        "availabilityCount": "availabilityCount",
+                        "availability": "availabilityPercent"
+                      }
+                    }
+                  },
+                  { "join": { "source": "rel-repeat-summary", "args": { "from": "row:from", "to": "row:to" }, "columns": { "repeatGroups": "groupCount" } } },
+                  { "join": { "source": "rel-critical-coverage", "columns": { "criticalEquipment": "equipmentCount", "criticalUncovered": "uncoveredCount" } } },
+                  { "join": { "source": "kpi-equipment-total", "columns": { "equipment": "equipment" } } },
+                  {
+                    "join": { "source": "kpi-stock-totals", "columns": { "stockItems": "stockItems", "stockIn": "stockIn", "stockLow": "stockLow", "stockOut": "stockOut" } }
+                  },
+                  { "join": { "source": "kpi-production-totals", "columns": { "productionOrders": "productionOrders", "productionLate": "productionLate" } } },
+                  {
+                    "join": {
+                      "source": "kpi-production-finished-totals",
+                      "args": { "fromDate": "row:from", "toDate": "row:to" },
+                      "columns": { "productionDone": "productionDone", "productionPlanned": "productionPlanned", "productionOnTime": "productionOnTime" }
+                    }
+                  },
+                  {
+                    "join": {
+                      "source": "kpi-downtime-totals",
+                      "args": { "fromDate": "row:from", "toDate": "row:to" },
+                      "columns": { "downtimeEvents": "downtimeEvents", "downtimeHours": "downtimeHours" }
+                    }
+                  },
+                  {
+                    "join": {
+                      "source": "kpi-document-totals",
+                      "columns": { "documents": "documents", "documentsInReview": "documentsInReview", "documentsRejected": "documentsRejected" }
+                    }
+                  }
+                ]
+              }
+            },
+            "kpi-production-finished": {
+              "title": { "en": "Production orders finished in a period", "fa": "سفارش‌های تولید پایان‌یافته در یک بازه" },
+              "permission": "Reliability.View",
+              "parameters": {
+                "model": "production.order",
+                "permission": "Reliability.View",
+                "fields": ["id", "planned-finish", "actual-finish"],
+                "where": { "is-active": true, "status": { "in": ["completed", "closed"] }, "actual-finish": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+                "as": { "planned": "planned-finish", "actual": "actual-finish" }
+              }
+            },
+            "kpi-production-finished-totals": {
+              "title": { "en": "Production orders finished in a period: all, planned and on time", "fa": "سفارش‌های تولید پایان‌یافته: همه، دارای برنامه و به‌موقع" },
+              "permission": "Reliability.View",
+              "parameters": {
+                "source": "kpi-production-finished",
+                "permission": "Reliability.View",
+                "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+                "maxRows": 50000,
+                "stages": [
+                  {
+                    "group": {
+                      "by": [],
+                      "measures": {
+                        "productionDone": { "calc": "count", "when": "not isEmpty(row.actual)" },
+                        "productionPlanned": { "calc": "count", "when": "not isEmpty(row.actual) and not isEmpty(row.planned)" },
+                        "productionOnTime": { "calc": "count", "when": "not isEmpty(row.actual) and not isEmpty(row.planned) and left(row.actual, 10) <= left(row.planned, 10)" }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "kpi-production-totals": {
+              "title": { "en": "Production orders and the open ones past their planned finish", "fa": "سفارش‌های تولید و سفارش‌های باز گذشته از پایان برنامه‌ای" },
+              "permission": "Reliability.View",
+              "parameters": {
+                "model": "production.order",
+                "permission": "Reliability.View",
+                "where": { "is-active": true },
+                "measures": [
+                  { "name": "productionOrders", "fn": "count" },
+                  {
+                    "name": "productionLate",
+                    "fn": "count",
+                    "where": { "status": { "in": ["planned", "released", "in-progress", "on-hold"] }, "planned-finish": { "lt": "$today" } }
+                  }
+                ]
+              }
+            },
+            "kpi-status-counts": {
+              "title": { "en": "How many executive KPIs have each status", "fa": "تعداد شاخص‌های مدیریتی در هر وضعیت" },
+              "permission": "Reliability.View",
+              "parameters": {
+                "source": "kpi-tiles-grid",
+                "permission": "Reliability.View",
+                "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+                "maxRows": 50000,
+                "stages": [
+                  {
+                    "group": {
+                      "by": [],
+                      "measures": {
+                        "met": { "calc": "count", "when": "row.statusKey == 'Met'" },
+                        "near": { "calc": "count", "when": "row.statusKey == 'Near'" },
+                        "missed": { "calc": "count", "when": "row.statusKey == 'Missed'" },
+                        "noData": { "calc": "count", "when": "row.statusKey == 'NoData'" }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "kpi-stock-items": {
+              "title": { "en": "Stock on hand by material", "fa": "موجودی به تفکیک کالا" },
+              "permission": "Reliability.View",
+              "parameters": {
+                "model": "warehouse.stock",
+                "permission": "Reliability.View",
+                "where": { "is-active": true, "material-item": { "inRows": { "model": "warehouse.material-item", "where": { "is-active": true } } } },
+                "groupBy": "material-item",
+                "measures": [
+                  { "name": "onHand", "fn": "sum", "field": "on-hand-quantity" },
+                  {
+                    "name": "low",
+                    "fn": "count",
+                    "where": { "$expr": "row['reorder-point'] != null && row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point']" }
+                  }
+                ]
+              }
+            },
+            "kpi-stock-totals": {
+              "title": { "en": "Materials in stock, low and out of stock", "fa": "کالاهای موجود، رو به اتمام و ناموجود" },
+              "permission": "Reliability.View",
+              "parameters": {
+                "source": "kpi-stock-items",
+                "permission": "Reliability.View",
+                "maxRows": 50000,
+                "stages": [
+                  {
+                    "group": {
+                      "by": [],
+                      "measures": {
+                        "stockItems": { "calc": "count" },
+                        "stockIn": { "calc": "count", "when": "row.onHand > 0" },
+                        "stockLow": { "calc": "count", "when": "row.onHand > 0 and row.low > 0" },
+                        "stockOut": { "calc": "count", "when": "row.onHand <= 0" }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "kpi-target-rows": {
+              "title": { "en": "The saved KPI targets", "fa": "اهداف ذخیره‌شده شاخص‌ها" },
+              "permission": "Reliability.View",
+              "parameters": {
+                "model": "reliability.kpi-target",
+                "permission": "Reliability.View",
+                "fields": ["id", "kpi-key", "target-value", "warn-value", "enabled"],
+                "as": { "key": "kpi-key", "savedTarget": "target-value", "savedWarn": "warn-value" }
+              }
+            },
+            "kpi-targets-effective": {
+              "title": { "en": "The target in force of every KPI", "fa": "هدف جاری هر شاخص" },
+              "permission": "Reliability.View",
+              "parameters": {
+                "source": "kpi-catalog",
+                "permission": "Reliability.View",
+                "maxRows": 50000,
+                "stages": [
+                  {
+                    "join": {
+                      "source": "kpi-target-rows",
+                      "match": { "key": "key" },
+                      "columns": { "saved": "id", "savedOn": "enabled", "savedTarget": "savedTarget", "savedWarn": "savedWarn" }
+                    }
+                  },
+                  {
+                    "compute": {
+                      "source": "if(isEmpty(row.saved), 'Default', 'Custom')",
+                      "target": "if(isEmpty(row.saved), row.defaultTarget, if(row.savedOn == true, row.savedTarget, null))",
+                      "warn": "if(isEmpty(row.saved), row.defaultWarn, if(row.savedOn == true, row.savedWarn, null))"
+                    }
+                  }
+                ]
+              }
+            },
+            "kpi-targets-grid": {
+              "title": { "en": "KPI targets", "fa": "اهداف شاخص‌ها" },
+              "permission": "Reliability.View",
+              "parameters": {
+                "source": "kpi-targets-effective",
+                "permission": "Reliability.View",
+                "maxRows": 50000,
+                "stages": [
+                  { "compute": { "target": "if(isEmpty(row.target), '', text(row.target))", "warn": "if(isEmpty(row.warn), '', text(row.warn))" } },
+                  {
+                    "texts": {
+                      "direction": {
+                        "of": "direction",
+                        "texts": { "Lower": { "en": "Lower is better", "fa": "کمتر بهتر است" }, "Higher": { "en": "Higher is better", "fa": "بیشتر بهتر است" } }
+                      },
+                      "source": { "of": "source", "texts": { "Custom": { "en": "Custom", "fa": "سفارشی" }, "Default": { "en": "Default", "fa": "پیش‌فرض" } } }
+                    }
+                  },
+                  { "select": { "key": "name", "section": "section", "direction": "direction", "unit": "unit", "target": "target", "warn": "warn", "source": "source" } }
+                ]
+              }
+            },
+            "kpi-tile-values": {
+              "title": { "en": "The value of every executive KPI of a period", "fa": "مقدار هر شاخص مدیریتی در یک بازه" },
+              "permission": "Reliability.View",
+              "provider": "figures",
+              "parameters": {
+                "permission": "Reliability.View",
+                "figures": {
+                  "totalCost": { "source": "kpi-period-totals", "column": "totalCost", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "laborCost": { "source": "kpi-period-totals", "column": "laborCost", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "materialCost": { "source": "kpi-period-totals", "column": "materialCost", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "contractorCost": { "source": "kpi-period-totals", "column": "contractorCost", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "correctiveCost": { "source": "kpi-period-totals", "column": "correctiveCost", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "plans": { "source": "kpi-period-totals", "column": "plans", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "plansOverdue": { "source": "kpi-period-totals", "column": "plansOverdue", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "backlog": { "source": "kpi-period-totals", "column": "backlog", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "backlogLate": { "source": "kpi-period-totals", "column": "backlogLate", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "agingDays": { "source": "kpi-period-totals", "column": "agingDays", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "backlogHours": { "source": "kpi-period-totals", "column": "backlogHours", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "orders": { "source": "kpi-period-totals", "column": "orders", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "ordersDone": { "source": "kpi-period-totals", "column": "ordersDone", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "ordersPlanned": { "source": "kpi-period-totals", "column": "ordersPlanned", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "ordersUnplanned": { "source": "kpi-period-totals", "column": "ordersUnplanned", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "ordersEmergency": { "source": "kpi-period-totals", "column": "ordersEmergency", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "fleetEquipment": { "source": "kpi-period-totals", "column": "fleetEquipment", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "failures": { "source": "kpi-period-totals", "column": "failures", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "mtbfCount": { "source": "kpi-period-totals", "column": "mtbfCount", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "mtbfHours": { "source": "kpi-period-totals", "column": "mtbfHours", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "mttrCount": { "source": "kpi-period-totals", "column": "mttrCount", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "mttrHours": { "source": "kpi-period-totals", "column": "mttrHours", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "availabilityCount": { "source": "kpi-period-totals", "column": "availabilityCount", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "availability": { "source": "kpi-period-totals", "column": "availability", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "repeatGroups": { "source": "kpi-period-totals", "column": "repeatGroups", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "criticalEquipment": { "source": "kpi-period-totals", "column": "criticalEquipment", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "criticalUncovered": { "source": "kpi-period-totals", "column": "criticalUncovered", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "equipment": { "source": "kpi-period-totals", "column": "equipment", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "stockItems": { "source": "kpi-period-totals", "column": "stockItems", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "stockIn": { "source": "kpi-period-totals", "column": "stockIn", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "stockLow": { "source": "kpi-period-totals", "column": "stockLow", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "stockOut": { "source": "kpi-period-totals", "column": "stockOut", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "productionOrders": { "source": "kpi-period-totals", "column": "productionOrders", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "productionLate": { "source": "kpi-period-totals", "column": "productionLate", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "productionDone": { "source": "kpi-period-totals", "column": "productionDone", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "productionPlanned": { "source": "kpi-period-totals", "column": "productionPlanned", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "productionOnTime": { "source": "kpi-period-totals", "column": "productionOnTime", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "downtimeEvents": { "source": "kpi-period-totals", "column": "downtimeEvents", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "downtimeHours": { "source": "kpi-period-totals", "column": "downtimeHours", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "documents": { "source": "kpi-period-totals", "column": "documents", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "documentsInReview": { "source": "kpi-period-totals", "column": "documentsInReview", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "documentsRejected": { "source": "kpi-period-totals", "column": "documentsRejected", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } }
+                },
+                "rows": [
+                  { "columns": { "key": "'cost_total'", "number": "if(figures.totalCost > 0, figures.totalCost, null)", "detail": "''" } },
+                  {
+                    "columns": { "key": "'cost_labor_share'", "number": "if(figures.totalCost > 0, round(figures.laborCost * 100 / figures.totalCost, 1), null)", "detail": "''" }
+                  },
+                  {
+                    "columns": {
+                      "key": "'cost_material_share'",
+                      "number": "if(figures.totalCost > 0, round(figures.materialCost * 100 / figures.totalCost, 1), null)",
+                      "detail": "''"
+                    }
+                  },
+                  {
+                    "columns": {
+                      "key": "'cost_contractor_share'",
+                      "number": "if(figures.totalCost > 0, round(figures.contractorCost * 100 / figures.totalCost, 1), null)",
+                      "detail": "''"
+                    }
+                  },
+                  {
+                    "columns": {
+                      "key": "'cost_corrective_share'",
+                      "number": "if(figures.totalCost > 0, round(figures.correctiveCost * 100 / figures.totalCost, 1), null)",
+                      "detail": "''"
+                    }
+                  },
+                  {
+                    "columns": {
+                      "key": "'pm_compliance'",
+                      "number": "if(figures.plans > 0, round((figures.plans - figures.plansOverdue) * 100 / figures.plans, 1), null)",
+                      "detail": [{ "when": "figures.plans > 0", "en": "{plans} active plans", "fa": "{plans} برنامه فعال" }]
+                    }
+                  },
+                  { "columns": { "key": "'pm_overdue'", "number": "if(figures.plans > 0, figures.plansOverdue, null)", "detail": "''" } },
+                  {
+                    "columns": {
+                      "key": "'wo_completion_rate'",
+                      "number": "if(figures.orders > 0, round(figures.ordersDone * 100 / figures.orders, 1), null)",
+                      "detail": [{ "when": "figures.orders > 0", "en": "{orders} work orders created in period", "fa": "{orders} دستور کار ایجادشده در بازه" }]
+                    }
+                  },
+                  { "columns": { "key": "'backlog_count'", "number": "figures.backlog", "detail": "''" } },
+                  { "columns": { "key": "'backlog_hours'", "number": "if(figures.backlog > 0, figures.backlogHours, null)", "detail": "''" } },
+                  {
+                    "columns": {
+                      "key": "'backlog_overdue_pct'",
+                      "number": "if(figures.backlog > 0, round(figures.backlogLate * 100 / figures.backlog, 1), null)",
+                      "detail": [
+                        {
+                          "when": "figures.backlog > 0",
+                          "en": "{backlogLate} of {backlog} open work orders past due date",
+                          "fa": "{backlogLate} از {backlog} دستور کار باز گذشته از سررسید"
+                        }
+                      ]
+                    }
+                  },
+                  { "columns": { "key": "'wo_aging_days'", "number": "round(figures.agingDays, 1)", "detail": "''" } },
+                  {
+                    "columns": { "key": "'emergency_share'", "number": "if(figures.orders > 0, round(figures.ordersEmergency * 100 / figures.orders, 1), null)", "detail": "''" }
+                  },
+                  {
+                    "columns": {
+                      "key": "'fleet_mtbf'",
+                      "number": "if(figures.mtbfCount > 0, round(figures.mtbfHours, 0), null)",
+                      "detail": [
+                        {
+                          "when": "figures.mtbfCount > 0",
+                          "en": "n={mtbfCount} of {fleetEquipment} equipment with enough data (all-time)",
+                          "fa": "{mtbfCount} از {fleetEquipment} تجهیز با داده کافی (از ابتدا)"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columns": {
+                      "key": "'fleet_mttr'",
+                      "number": "if(figures.mttrCount > 0, round(figures.mttrHours, 1), null)",
+                      "detail": [
+                        {
+                          "when": "figures.mttrCount > 0",
+                          "en": "n={mttrCount} of {fleetEquipment} equipment with enough data (all-time)",
+                          "fa": "{mttrCount} از {fleetEquipment} تجهیز با داده کافی (از ابتدا)"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columns": {
+                      "key": "'fleet_availability'",
+                      "number": "if(figures.availabilityCount > 0, round(figures.availability, 1), null)",
+                      "detail": [
+                        {
+                          "when": "figures.availabilityCount > 0",
+                          "en": "n={availabilityCount} of {fleetEquipment} equipment with enough data (all-time)",
+                          "fa": "{availabilityCount} از {fleetEquipment} تجهیز با داده کافی (از ابتدا)"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columns": {
+                      "key": "'failure_count'",
+                      "number": "if(figures.fleetEquipment > 0, figures.failures, null)",
+                      "detail": [{ "when": "figures.fleetEquipment > 0", "en": "all-time, active failure records", "fa": "از ابتدا، رکوردهای خرابی فعال" }]
+                    }
+                  },
+                  { "columns": { "key": "'repeat_failure_groups'", "number": "figures.repeatGroups", "detail": { "en": "90-day window", "fa": "پنجره ۹۰ روزه" } } },
+                  {
+                    "columns": {
+                      "key": "'uncovered_critical_equipment'",
+                      "number": "figures.criticalUncovered",
+                      "detail": [
+                        {
+                          "when": "not isEmpty(figures.criticalEquipment)",
+                          "en": "class A equipment without an active maintenance strategy ({criticalEquipment} class A in total)",
+                          "fa": "تجهیز کلاس A بدون استراتژی نگهداری فعال (از {criticalEquipment} تجهیز کلاس A)"
+                        }
+                      ]
+                    }
+                  },
+                  { "columns": { "key": "'equipment_total'", "number": "if(figures.equipment > 0, figures.equipment, null)", "detail": "''" } },
+                  {
+                    "columns": {
+                      "key": "'stock_in_rate'",
+                      "number": "if(figures.stockItems > 0, round(figures.stockIn * 100 / figures.stockItems, 1), null)",
+                      "detail": [{ "when": "figures.stockItems > 0", "en": "{stockItems} stocked items", "fa": "{stockItems} قلم کالای انبار" }]
+                    }
+                  },
+                  {
+                    "columns": {
+                      "key": "'low_stock_items'",
+                      "number": "if(figures.stockItems > 0, figures.stockLow, null)",
+                      "detail": [{ "when": "figures.stockItems > 0", "en": "at or below reorder point, still in stock", "fa": "در نقطه سفارش یا کمتر، هنوز موجود" }]
+                    }
+                  },
+                  {
+                    "columns": {
+                      "key": "'out_of_stock_items'",
+                      "number": "if(figures.stockItems > 0, figures.stockOut, null)",
+                      "detail": [{ "when": "figures.stockItems > 0", "en": "{stockItems} stocked items", "fa": "{stockItems} قلم کالای انبار" }]
+                    }
+                  },
+                  {
+                    "columns": {
+                      "key": "'po_on_time_rate'",
+                      "number": "if(figures.productionPlanned > 0, round(figures.productionOnTime * 100 / figures.productionPlanned, 1), null)",
+                      "detail": [
+                        {
+                          "when": "figures.productionPlanned > 0",
+                          "en": "{productionPlanned} completed orders with a planned date",
+                          "fa": "{productionPlanned} سفارش تکمیل‌شده با تاریخ برنامه‌ای"
+                        }
+                      ]
+                    }
+                  },
+                  { "columns": { "key": "'po_overdue_open'", "number": "if(figures.productionOrders > 0, figures.productionLate, null)", "detail": "''" } },
+                  { "columns": { "key": "'po_completed'", "number": "if(figures.productionOrders > 0, figures.productionDone, null)", "detail": "''" } },
+                  {
+                    "columns": {
+                      "key": "'production_downtime_hours'",
+                      "number": "if(figures.productionOrders > 0, round(figures.downtimeHours, 1), null)",
+                      "detail": [
+                        {
+                          "when": "figures.productionOrders > 0",
+                          "en": "{downtimeEvents} downtime events started in period",
+                          "fa": "{downtimeEvents} توقف آغازشده در بازه"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columns": {
+                      "key": "'docs_total'",
+                      "number": "if(figures.documents > 0, figures.documents, null)",
+                      "detail": [{ "when": "figures.documents > 0", "en": "active engineering documents", "fa": "مدارک مهندسی فعال" }]
+                    }
+                  },
+                  { "columns": { "key": "'docs_under_review'", "number": "if(figures.documents > 0, figures.documentsInReview, null)", "detail": "''" } },
+                  { "columns": { "key": "'docs_rejected'", "number": "if(figures.documents > 0, figures.documentsRejected, null)", "detail": "''" } }
+                ]
+              }
+            },
+            "kpi-tiles-grid": {
+              "title": { "en": "Executive KPI tiles", "fa": "شاخص‌های داشبورد مدیریتی" },
+              "permission": "Reliability.View",
+              "parameters": {
+                "source": "kpi-tile-values",
+                "permission": "Reliability.View",
+                "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+                "maxRows": 50000,
+                "stages": [
+                  {
+                    "join": {
+                      "source": "kpi-targets-effective",
+                      "match": { "key": "key" },
+                      "columns": {
+                        "kpi": "name",
+                        "section": "section",
+                        "sectionKey": "sectionKey",
+                        "suffix": "suffix",
+                        "direction": "direction",
+                        "decimals": "decimals",
+                        "goal": "target",
+                        "warn": "warn"
+                      }
+                    }
+                  },
+                  {
+                    "compute": {
+                      "let": {
+                        "lowerIsBetter": "if(row.number <= row.goal, 'Met', if(not isEmpty(row.warn) and row.number <= row.warn, 'Near', 'Missed'))",
+                        "higherIsBetter": "if(row.number >= row.goal, 'Met', if(not isEmpty(row.warn) and row.number >= row.warn, 'Near', 'Missed'))"
+                      },
+                      "value": "if(isEmpty(row.number), '', grouped(row.number, row.decimals) + row.suffix)",
+                      "target": "if(isEmpty(row.goal), '', if(row.direction == 'Lower', '<= ', '>= ') + grouped(row.goal, row.decimals) + row.suffix)",
+                      "statusKey": "if(isEmpty(row.number), 'NoData', if(isEmpty(row.goal), 'NoTarget', if(row.direction == 'Lower', let.lowerIsBetter, let.higherIsBetter)))",
+                      "tone": "if(row.statusKey == 'Met', 'success', if(row.statusKey == 'Near', 'warning', if(row.statusKey == 'Missed', 'danger', '')))"
+                    }
+                  },
+                  {
+                    "texts": {
+                      "status": {
+                        "of": "statusKey",
+                        "texts": {
+                          "Met": { "en": "Met", "fa": "محقق" },
+                          "Near": { "en": "Near target", "fa": "نزدیک به هدف" },
+                          "Missed": { "en": "Missed", "fa": "محقق نشده" },
+                          "NoTarget": { "en": "No target", "fa": "بدون هدف" },
+                          "NoData": { "en": "No data", "fa": "بدون داده" }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "select": {
+                      "section": "section",
+                      "kpi": "kpi",
+                      "value": "value",
+                      "target": "target",
+                      "status": "status",
+                      "detail": "detail",
+                      "sectionKey": "sectionKey",
+                      "statusKey": "statusKey",
+                      "tone": "tone"
+                    }
+                  }
+                ]
+              }
+            },
+            "rel-repeat-summary": {
+              "title": { "en": "Number of repeated failures", "fa": "تعداد خرابی‌های تکراری" },
+              "permission": "Reliability.View",
+              "source": "failure-repeats",
+              "args": { "from": "param:from?", "to": "param:to?" },
+              "maxRows": 50000,
+              "stages": [{ "group": { "by": [], "measures": { "groupCount": { "calc": "count" } } } }]
+            },
+            "rel-critical-coverage": {
+              "title": { "en": "Strategy cover of the most critical equipment", "fa": "پوشش استراتژی بحرانی‌ترین تجهیزها" },
+              "permission": "Reliability.View",
+              "opensRows": true,
+              "source": "equipment-figures-base",
+              "maxRows": 50000,
+              "stages": [
+                { "join": { "source": "equipment-published-criticality", "match": { "id": "equipmentId" }, "columns": ["criticalityClass"] } },
+                { "where": "row.criticalityClass == 'A'" },
+                { "join": { "source": "equipment-strategy-counts", "match": { "id": "equipmentId" }, "columns": ["strategies"], "default": 0 } },
+                {
+                  "group": {
+                    "by": ["criticalityClass"],
+                    "measures": { "equipmentCount": { "calc": "count" }, "uncoveredCount": { "calc": "count", "when": "row.strategies == 0" } }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "reliability.rcm-fmea-class": {
+        "title": { "en": "RCM / FMEA of an equipment class", "fa": "RCM / FMEA یک کلاس تجهیز" },
+        "payload": {
+          "screen": { "module": "reliability", "slug": "rcm-fmea-class" },
+          "pages": {
+            "rcm-fmea-class": {
+              "parts": {
+                "content": [
+                  {
+                    "id": "record",
+                    "record": "/d/rcm-fmea-class-rows",
+                    "inputId": "rcm-class-record",
+                    "bindings": { "record": { "source": "/d/rcm-fmea-class-rows", "idField": "equipmentClassId" } },
+                    "fields": [
+                      { "key": "name", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" } },
+                      "code",
+                      { "key": "equipmentCount", "label": { "en": "Equipment", "fa": "تجهیز" } },
+                      { "key": "fmeaReadiness", "label": { "en": "FMEA readiness", "fa": "آمادگی FMEA" } },
+                      { "key": "rcmReadiness", "label": { "en": "RCM readiness", "fa": "آمادگی RCM" } },
+                      { "key": "strategyTypeCount", "label": { "en": "Strategy types", "fa": "انواع استراتژی" } },
+                      { "key": "approvedFMEACount", "label": { "en": "Approved FMEAs", "fa": "FMEA تأییدشده" } },
+                      { "key": "draftFMEACount", "label": { "en": "Draft FMEAs", "fa": "FMEA پیش‌نویس" } },
+                      { "key": "approvedRCMCount", "label": { "en": "Approved RCMs", "fa": "RCM تأییدشده" } },
+                      { "key": "draftRCMCount", "label": { "en": "Draft RCMs", "fa": "RCM پیش‌نویس" } }
+                    ]
+                  },
+                  {
+                    "id": "links",
+                    "component": "content-blocks",
+                    "inputs": { "id": "rcm-links", "blocks": [{ "href": "/p/rcm-fmea", "text": { "en": "Back to the coverage matrix", "fa": "بازگشت به ماتریس پوشش" } }] }
+                  },
+                  {
+                    "id": "functional-actions",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "rcm-functional-actions",
+                      "blocks": [
+                        {
+                          "href": "/f/rcm-functional-requirement-create?equipmentClassId={{params.id|url}}",
+                          "text": { "en": "New functional requirement", "fa": "کارکرد الزامی جدید" }
+                        },
+                        {
+                          "href": "/f/rcm-functional-failure-create?equipmentClassId={{params.id|url}}",
+                          "text": { "en": "New functional failure", "fa": "خرابی کارکردی جدید" }
+                        }
+                      ]
+                    },
+                    "tab": { "key": "functional", "label": { "en": "Functional requirements", "fa": "الزامات کارکردی" }, "icon": "bi-bullseye" }
+                  },
+                  { "id": "fr", "tab": { "key": "functional" }, "component": "def:rcm-fmea-functional-requirements", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+                  { "id": "ff", "tab": { "key": "functional" }, "component": "def:rcm-fmea-functional-failures", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+                  {
+                    "id": "fmea-actions",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "rcm-fmea-actions",
+                      "blocks": [
+                        { "href": "/f/rcm-fmea-create-draft?equipmentClassId={{params.id|url}}", "text": { "en": "New FMEA draft", "fa": "پیش‌نویس FMEA جدید" } },
+                        { "href": "/f/rcm-fmea-add-item?equipmentClassId={{params.id|url}}", "text": { "en": "Add an FMEA item", "fa": "افزودن مورد FMEA" } }
+                      ]
+                    },
+                    "tab": { "key": "fmea", "label": { "en": "FMEA", "fa": "FMEA" }, "icon": "bi-list-check" }
+                  },
+                  {
+                    "id": "fmea",
+                    "table": "/d/rcm-fmea-analyses?f.id={{params.id|url}}",
+                    "tab": { "key": "fmea" },
+                    "idField": "fmeaAnalysisId",
+                    "title": { "en": "FMEA analyses", "fa": "تحلیل‌های FMEA" },
+                    "columns": [
+                      { "key": "title", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 240 },
+                      { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
+                      { "field": "statusText", "width": 120 },
+                      { "key": "preparedBy", "width": 130 },
+                      { "key": "approvedBy", "width": 130 },
+                      { "key": "approvedAt", "header": { "en": "Approved", "fa": "تأیید" }, "width": 120, "type": "date" },
+                      {
+                        "width": 240,
+                        "actions": [
+                          {
+                            "key": "submit",
+                            "label": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
+                            "url": "/f/rcm-fmea-submit?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
+                            "showWhen": "row.status == 'DRAFT'"
+                          },
+                          {
+                            "key": "approve",
+                            "url": "/f/rcm-fmea-approve?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
+                            "showWhen": "row.status == 'UNDER_REVIEW'"
+                          },
+                          {
+                            "key": "reject",
+                            "label": { "en": "Reject to draft", "fa": "رد به پیش‌نویس" },
+                            "url": "/f/rcm-fmea-reject?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
+                            "showWhen": "row.status == 'UNDER_REVIEW'"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "items",
+                    "table": "/d/rcm-fmea-items?f.id={{params.id|url}}",
+                    "tab": { "key": "fmea" },
+                    "idField": "fmeaItemId",
+                    "title": { "en": "FMEA items", "fa": "موارد FMEA" },
+                    "columns": [
+                      { "key": "analysisTitle", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 180 },
+                      { "field": "failureModeName", "width": 200 },
+                      { "key": "failureCauseName", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
+                      { "key": "failureEffectName", "header": { "en": "Effect", "fa": "اثر" }, "width": 150 },
+                      { "key": "failureConsequenceName", "header": { "en": "Consequence", "fa": "پیامد" }, "width": 150 },
+                      { "key": "severity", "header": { "en": "S", "fa": "S" }, "width": 60, "type": "number" },
+                      { "key": "occurrence", "header": { "en": "O", "fa": "O" }, "width": 60, "type": "number" },
+                      { "key": "detectability", "header": { "en": "D", "fa": "D" }, "width": 60, "type": "number" },
+                      { "key": "riskPriorityNumber", "header": { "en": "RPN", "fa": "RPN" }, "width": 70, "type": "number" },
+                      { "key": "strategyTypeName", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 150 }
+                    ]
+                  },
+                  {
+                    "id": "rcm-actions",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "rcm-rcm-actions",
+                      "blocks": [
+                        {
+                          "href": "/f/rcm-create-draft?equipmentClassId={{params.id|url}}",
+                          "text": { "en": "New RCM draft (from an approved FMEA)", "fa": "پیش‌نویس RCM جدید (از FMEA تأییدشده)" }
+                        },
+                        { "href": "/f/rcm-add-decision?equipmentClassId={{params.id|url}}", "text": { "en": "Add an RCM decision", "fa": "افزودن تصمیم RCM" } }
+                      ]
+                    },
+                    "tab": { "key": "rcm", "label": { "en": "RCM", "fa": "RCM" }, "icon": "bi-diagram-3" }
+                  },
+                  {
+                    "id": "rcm",
+                    "table": "/d/rcm-fmea-rcm-analyses?f.id={{params.id|url}}",
+                    "tab": { "key": "rcm" },
+                    "idField": "rcmAnalysisId",
+                    "title": { "en": "RCM analyses", "fa": "تحلیل‌های RCM" },
+                    "columns": [
+                      { "key": "rcmAnalysisId", "header": { "en": "RCM", "fa": "RCM" }, "width": 80, "type": "number" },
+                      { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
+                      { "field": "statusText", "width": 120 },
+                      { "key": "preparedBy", "width": 130 },
+                      { "key": "approvedBy", "width": 130 },
+                      { "key": "approvedAt", "header": { "en": "Approved", "fa": "تأیید" }, "width": 120, "type": "date" },
+                      {
+                        "width": 240,
+                        "actions": [
+                          {
+                            "key": "submit",
+                            "label": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
+                            "url": "/f/rcm-submit?rcmAnalysisId={id}&equipmentClassId={{params.id}}",
+                            "showWhen": "row.status == 'DRAFT'"
+                          },
+                          { "key": "approve", "url": "/f/rcm-approve?rcmAnalysisId={id}&equipmentClassId={{params.id}}", "showWhen": "row.status == 'UNDER_REVIEW'" },
+                          {
+                            "key": "reject",
+                            "label": { "en": "Reject to draft", "fa": "رد به پیش‌نویس" },
+                            "url": "/f/rcm-reject?rcmAnalysisId={id}&equipmentClassId={{params.id}}",
+                            "showWhen": "row.status == 'UNDER_REVIEW'"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "decisions",
+                    "table": "/d/rcm-fmea-decisions?f.id={{params.id|url}}",
+                    "tab": { "key": "rcm" },
+                    "idField": "rcmDecisionId",
+                    "title": { "en": "RCM decisions", "fa": "تصمیم‌های RCM" },
+                    "columns": [
+                      { "key": "rcmRevision", "header": { "en": "RCM rev", "fa": "ویرایش RCM" }, "width": 90, "type": "number" },
+                      { "field": "failureModeName", "width": 200 },
+                      { "key": "decisionTypeText", "header": { "en": "Decision", "fa": "تصمیم" }, "width": 170 },
+                      { "key": "strategyTypeName", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 150 },
+                      { "key": "pmTemplateName", "header": { "en": "PM template", "fa": "الگوی PM" }, "width": 150 },
+                      { "key": "consequenceText", "header": { "en": "Consequence", "fa": "پیامد" }, "width": 120 },
+                      { "field": "statusText", "width": 110 },
+                      {
+                        "width": 220,
+                        "actions": [
+                          { "key": "approve", "url": "/f/rcm-decision-approve?rcmDecisionId={id}&equipmentClassId={{params.id}}", "showWhen": "row.status == 'DRAFT'" },
+                          {
+                            "key": "apply",
+                            "label": { "en": "Apply to equipment", "fa": "اعمال روی تجهیز" },
+                            "url": "/f/rcm-decision-apply?rcmDecisionId={id}&equipmentClassId={{params.id}}",
+                            "showWhen": "row.status == 'APPROVED'"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "layout": "detail-page",
+              "permission": "RCMFMEA.View"
+            }
+          },
+          "sources": {
+            "rcm-fmea-analyses": {
+              "title": { "fa": "تحلیل‌های FMEA یک کلاس تجهیز", "en": "FMEA analyses of an equipment class" },
+              "permission": "RCMFMEA.View",
+              "source": "rcm-fmea-analysis-rows",
+              "args": { "id": "param:id" },
+              "stages": [
+                { "compute": { "status": "if(row.state == 'draft', 'DRAFT', row.state == 'under-review', 'UNDER_REVIEW', upper(row.state))" } },
+                { "texts": { "statusText": { "of": "state", "texts": "reliability.fmea-analysis.state" } } }
+              ]
+            },
+            "rcm-fmea-items": {
+              "title": { "fa": "موردهای FMEA یک کلاس تجهیز", "en": "FMEA items of an equipment class" },
+              "permission": "RCMFMEA.View",
+              "source": "rcm-fmea-item-rows",
+              "args": { "id": "param:id" },
+              "stages": [
+                {
+                  "compute": {
+                    "analysisStatus": "if(row.analysisState == 'draft', 'DRAFT', row.analysisState == 'under-review', 'UNDER_REVIEW', upper(row.analysisState))",
+                    "riskPriorityNumber": "if(row.severity == null or row.occurrence == null or row.detectability == null, null, row.severity * row.occurrence * row.detectability)"
+                  }
+                }
+              ]
+            },
+            "rcm-fmea-rcm-analyses": {
+              "title": { "fa": "تحلیل‌های RCM یک کلاس تجهیز", "en": "RCM analyses of an equipment class" },
+              "permission": "RCMFMEA.View",
+              "source": "rcm-analysis-rows",
+              "args": { "id": "param:id" },
+              "stages": [
+                { "compute": { "status": "if(row.state == 'draft', 'DRAFT', row.state == 'under-review', 'UNDER_REVIEW', upper(row.state))" } },
+                { "texts": { "statusText": { "of": "state", "texts": "reliability.rcm-analysis.state" } } }
+              ]
+            },
+            "rcm-fmea-decisions": {
+              "title": { "fa": "تصمیم‌های RCM یک کلاس تجهیز", "en": "RCM decisions of an equipment class" },
+              "permission": "RCMFMEA.View",
+              "source": "rcm-decision-rows",
+              "args": { "id": "param:id" },
+              "stages": [
+                { "join": { "source": "rcm-item-modes", "args": { "id": "param:id" }, "match": { "fmeaItemId": "id" }, "columns": ["failureModeName"], "default": "" } },
+                {
+                  "compute": {
+                    "status": "upper(row.state)",
+                    "rcmStatus": "if(row.rcmState == 'draft', 'DRAFT', row.rcmState == 'under-review', 'UNDER_REVIEW', upper(row.rcmState))"
+                  }
+                },
+                {
+                  "texts": {
+                    "decisionTypeText": { "of": "decisionType", "texts": "reliability.rcm-decision.decision-type" },
+                    "consequenceText": { "of": "consequenceCategory", "texts": "reliability.rcm-decision.consequence-category" },
+                    "statusText": { "of": "state", "texts": "reliability.rcm-decision.state" }
+                  }
+                }
+              ]
+            },
+            "rcm-fmea-class-rows": {
+              "title": { "en": "The RCM and FMEA readiness of one class, also a class without equipment", "fa": "آمادگی RCM و FMEA یک کلاس، حتی کلاس بدون تجهیز" },
+              "permission": "RCMFMEA.View",
+              "parameters": { "source": "rcm-fmea-readiness", "permission": "RCMFMEA.View", "stages": [{ "sort": ["equipmentClassId"] }] }
+            },
+            "rcm-item-modes": {
+              "title": { "en": "Failure mode of each FMEA item of a class", "fa": "حالت خرابی هر ردیف FMEA یک کلاس" },
+              "permission": "RCMFMEA.View",
+              "model": "reliability.fmea-item",
+              "fields": ["id", { "name": "failure-mode", "hidden": true }],
+              "where": { "analysis.equipment-class": "param:id" },
+              "sort": ["id"],
+              "lookups": [{ "name": "failureModeName", "field": "failure-mode", "label": "name", "permission": "RCMFMEA.View" }]
+            }
+          }
+        }
+      },
+      "reliability.rcm-fmea": {
+        "title": { "en": "RCM / FMEA / FMECA dashboard", "fa": "داشبورد RCM / FMEA / FMECA" },
+        "payload": {
+          "screen": { "module": "reliability", "slug": "rcm-fmea" },
+          "menu": { "in": "sec.cmms", "order": 160, "key": "cmms.rcm", "title": { "en": "RCM / FMEA", "fa": "RCM / FMEA" }, "icon": "bi-clipboard2-pulse" },
+          "pages": {
+            "rcm-fmea": {
+              "parts": {
+                "content": [
+                  {
+                    "id": "intro",
+                    "blocks": [
+                      {
+                        "text": {
+                          "en": "The analysis scope is the equipment class, never one analysis per equipment (Class first). A class is not called ready only because it exists or has an analysis that is not approved.",
+                          "fa": "دامنه‌ی تحلیل عمداً کلاس تجهیز است، نه تک‌تک تجهیزات (طبق «Class First»). آماده‌بودن صرفاً به دلیل وجود کلاس یا وجود یک تحلیل تأییدنشده اعلام نمی‌شود."
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "figures",
+                    "grid": "/d/rcm-fmea-summary",
+                    "inputId": "rcm-figures",
+                    "settings": { "pageSize": 1, "height": 90 },
+                    "idField": "classesWithEquipment",
+                    "columns": [
+                      { "key": "classesWithEquipment", "header": { "en": "Classes with equipment", "fa": "کلاس‌های دارای تجهیز" }, "width": 150, "type": "number" },
+                      { "key": "classesFmeaReady", "header": { "en": "FMEA ready", "fa": "FMEA آماده" }, "width": 110, "type": "number" },
+                      { "key": "classesFmeaPartiallyReady", "header": { "en": "FMEA partial", "fa": "FMEA ناقص" }, "width": 110, "type": "number" },
+                      { "key": "classesRcmReady", "header": { "en": "RCM ready", "fa": "RCM آماده" }, "width": 110, "type": "number" },
+                      { "key": "classesRcmPartiallyReady", "header": { "en": "RCM partial", "fa": "RCM ناقص" }, "width": 110, "type": "number" },
+                      { "key": "totalApprovedFMEAs", "header": { "en": "Approved FMEAs", "fa": "FMEA تأییدشده" }, "width": 120, "type": "number" },
+                      { "key": "totalApprovedRCMs", "header": { "en": "Approved RCMs", "fa": "RCM تأییدشده" }, "width": 120, "type": "number" }
+                    ]
+                  },
+                  {
+                    "id": "classes",
+                    "component": "def:entity-list",
+                    "inputs": {
+                      "id": "rcm-fmea-classes",
+                      "url": "/d/rcm-fmea-classes",
+                      "idField": "equipmentClassId",
+                      "viewsKey": "rcm-fmea-classes",
+                      "columns": [
+                        { "key": "name", "header": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "width": 220 },
+                        { "key": "code", "width": 120 },
+                        { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 90, "type": "number" },
+                        { "key": "functionalRequirementCount", "header": { "en": "Functions", "fa": "کارکرد" }, "width": 90, "type": "number" },
+                        { "key": "failureModeCount", "header": { "en": "Failure modes", "fa": "حالت خرابی" }, "width": 110, "type": "number" },
+                        { "key": "failureCauseCount", "header": { "en": "Causes", "fa": "علل" }, "width": 90, "type": "number" },
+                        { "key": "failureEffectCount", "header": { "en": "Effects", "fa": "اثرات" }, "width": 90, "type": "number" },
+                        { "key": "failureConsequenceCount", "header": { "en": "Consequences", "fa": "پیامدها" }, "width": 110, "type": "number" },
+                        { "key": "strategyTypeCount", "header": { "en": "Strategy types", "fa": "انواع استراتژی" }, "width": 110, "type": "number" },
+                        { "key": "fmeaReadiness", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 130 },
+                        { "key": "approvedFMEACount", "header": { "en": "Approved FMEAs", "fa": "FMEA تأییدشده" }, "width": 120, "type": "number" },
+                        { "key": "rcmReadiness", "header": { "en": "RCM", "fa": "RCM" }, "width": 130 },
+                        { "key": "approvedRCMCount", "header": { "en": "Approved RCMs", "fa": "RCM تأییدشده" }, "width": 120, "type": "number" },
+                        { "width": 100, "actions": [{ "key": "open", "url": "/p/rcm-fmea-class?id={id}" }] }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "layout": "list-page",
+              "permission": "RCMFMEA.View"
+            }
+          },
+          "sources": {
+            "rcm-classes": {
+              "title": { "en": "Active equipment classes", "fa": "کلاس‌های تجهیز فعال" },
+              "model": "assets.equipment-class",
+              "fields": ["code", "name"],
+              "where": { "is-active": true },
+              "sort": ["name"],
+              "asStored": true
+            },
+            "rcm-class-equipment": {
+              "title": { "en": "Active equipment per class", "fa": "شمار تجهیزهای فعال هر کلاس" },
+              "model": "assets.equipment",
+              "byGrant": true,
+              "groupBy": "equipment-class",
+              "as": { "equipmentClassId": "equipment-class" },
+              "where": { "is-active": true },
+              "measures": [{ "name": "count", "fn": "count" }]
+            },
+            "rcm-class-functions": {
+              "groupBy": "equipment-class",
+              "as": { "equipmentClassId": "equipment-class" },
+              "where": { "is-active": true },
+              "measures": [{ "name": "count", "fn": "count" }],
+              "title": { "en": "Functional requirements per class", "fa": "شمار الزامات کارکردی هر کلاس" },
+              "model": "reliability.functional-requirement"
+            },
+            "rcm-mode-rows": {
+              "title": { "en": "Failure modes with their class, causes, effect and consequence", "fa": "حالت‌های خرابی با کلاس، علل، اثر و پیامد" },
+              "model": "maintenance.failure-mode",
+              "fields": [
+                { "name": "equipment-class", "hidden": true },
+                { "name": "causes", "hidden": true },
+                { "name": "effect", "hidden": true },
+                { "name": "consequence", "hidden": true },
+                "id"
+              ],
+              "where": { "is-active": true, "equipment-class": { "null": false } },
+              "sort": ["id"],
+              "as": { "classId": "equipment-class", "causeIds": "causes", "effectId": "effect", "consequenceId": "consequence" }
+            },
+            "rcm-class-modes": {
+              "title": { "en": "Failure modes, effects and consequences per class", "fa": "شمار حالت، اثر و پیامد خرابی هر کلاس" },
+              "source": "rcm-mode-rows",
+              "stages": [
+                {
+                  "group": {
+                    "by": ["classId"],
+                    "measures": {
+                      "modes": { "calc": "count" },
+                      "effects": { "calc": "countDistinct", "of": "effectId" },
+                      "consequences": { "calc": "countDistinct", "of": "consequenceId" }
+                    }
+                  }
+                }
+              ]
+            },
+            "rcm-class-causes": {
+              "title": { "en": "Failure causes per class", "fa": "شمار علل خرابی هر کلاس" },
+              "source": "rcm-mode-rows",
+              "stages": [
+                { "split": { "column": "causeIds", "as": "causeId" } },
+                { "group": { "by": ["classId"], "measures": { "causes": { "calc": "countDistinct", "of": "causeId" } } } }
+              ]
+            },
+            "rcm-activity-rows": {
+              "title": { "en": "Active maintenance activities with their classes", "fa": "فعالیت‌های نگهداری فعال با کلاس‌هایشان" },
+              "model": "maintenance.activity",
+              "fields": [{ "name": "strategy-types", "hidden": true }, { "name": "standards", "hidden": true }, { "name": "classes", "hidden": true }, "id"],
+              "where": { "is-active": true },
+              "sort": ["id"],
+              "as": { "classIds": "classes", "standardIds": "standards", "strategyTypeIds": "strategy-types" }
+            },
+            "rcm-class-activities": {
+              "title": { "en": "Maintenance activities per class", "fa": "شمار فعالیت‌های نگهداری هر کلاس" },
+              "source": "rcm-activity-rows",
+              "stages": [{ "split": { "column": "classIds", "as": "classId" } }, { "group": { "by": ["classId"], "measures": { "activities": { "calc": "count" } } } }]
+            },
+            "rcm-strategy-type-rows": {
+              "title": { "en": "Active strategy types", "fa": "انواع استراتژی فعال" },
+              "model": "maintenance.strategy-type",
+              "fields": ["id"],
+              "where": { "is-active": true },
+              "sort": ["id"]
+            },
+            "rcm-strategy-type-total": {
+              "title": { "en": "Number of active strategy types", "fa": "شمار انواع استراتژی فعال" },
+              "source": "rcm-strategy-type-rows",
+              "stages": [{ "group": { "by": [], "measures": { "total": { "calc": "count" } } } }]
+            },
+            "rcm-fmea-readiness": {
+              "title": { "en": "RCM and FMEA readiness", "fa": "آمادگی RCM و FMEA" },
+              "source": "rcm-classes",
+              "stages": [
+                { "select": ["code", "name", { "equipmentClassId": "id" }] },
+                {
+                  "join": { "source": "rcm-class-equipment", "match": { "equipmentClassId": "equipmentClassId" }, "columns": { "equipmentCount": "count" }, "default": 0 }
+                },
+                {
+                  "join": {
+                    "source": "rcm-class-functions",
+                    "match": { "equipmentClassId": "equipmentClassId" },
+                    "columns": { "functionalRequirementCount": "count" },
+                    "default": 0
+                  }
+                },
+                {
+                  "join": {
+                    "source": "rcm-class-modes",
+                    "match": { "equipmentClassId": "classId" },
+                    "columns": { "failureModeCount": "modes", "failureEffectCount": "effects", "failureConsequenceCount": "consequences" },
+                    "default": 0
+                  }
+                },
+                { "join": { "source": "rcm-class-causes", "match": { "equipmentClassId": "classId" }, "columns": { "failureCauseCount": "causes" }, "default": 0 } },
+                { "join": { "source": "rcm-class-activities", "match": { "equipmentClassId": "classId" }, "columns": { "activityCount": "activities" }, "default": 0 } },
+                { "join": { "source": "rcm-strategy-type-total", "columns": { "strategyTypeTotal": "total" }, "default": 0 } },
+                {
+                  "join": {
+                    "source": "rcm-class-fmea-counts",
+                    "match": { "equipmentClassId": "equipment-class" },
+                    "columns": { "approvedFMEACount": "approved", "draftFMEACount": "draft" },
+                    "default": 0
+                  }
+                },
+                {
+                  "join": {
+                    "source": "rcm-class-rcm-counts",
+                    "match": { "equipmentClassId": "equipment-class" },
+                    "columns": { "approvedRCMCount": "approved", "draftRCMCount": "draft" },
+                    "default": 0
+                  }
+                },
+                { "compute": { "strategyTypeCount": "if(row.activityCount > 0, row.strategyTypeTotal, 0)" } },
+                {
+                  "compute": {
+                    "let": {
+                      "all-known": "row.functionalRequirementCount > 0 and row.failureCauseCount > 0 and row.failureEffectCount > 0 and row.failureConsequenceCount > 0",
+                      "by-approval": "if(row.approvedRCMCount > 0, 'READY', 'PARTIALLY_READY')"
+                    },
+                    "fmeaReadiness": "if(row.equipmentCount == 0, 'NOT_APPLICABLE', if(row.failureModeCount == 0, 'INSUFFICIENT_DATA', if(let.all-known, 'READY', 'PARTIALLY_READY')))",
+                    "rcmReadiness": "if(row.equipmentCount == 0, 'NOT_APPLICABLE', if(row.approvedFMEACount == 0, 'INSUFFICIENT_DATA', if(row.strategyTypeCount == 0, 'PARTIALLY_READY', let.by-approval)))"
+                  }
+                },
+                { "sort": ["-equipmentCount", "name"] }
+              ]
+            },
+            "rcm-fmea-classes": {
+              "title": { "en": "RCM and FMEA classes", "fa": "کلاس‌های RCM و FMEA" },
+              "permission": "RCMFMEA.View",
+              "parameters": { "source": "rcm-fmea-readiness", "stages": [{ "where": "row.equipmentCount > 0" }], "permission": "RCMFMEA.View" }
+            },
+            "rcm-fmea-summary": {
+              "title": { "en": "RCM and FMEA summary", "fa": "خلاصه RCM و FMEA" },
+              "permission": "RCMFMEA.View",
+              "parameters": {
+                "source": "rcm-fmea-readiness",
+                "stages": [
+                  {
+                    "group": {
+                      "by": [],
+                      "measures": {
+                        "classesWithEquipment": { "calc": "count", "when": "row.equipmentCount > 0" },
+                        "classesFmeaReady": { "calc": "count", "when": "row.fmeaReadiness == 'READY'" },
+                        "classesFmeaPartiallyReady": { "calc": "count", "when": "row.fmeaReadiness == 'PARTIALLY_READY'" },
+                        "classesRcmReady": { "calc": "count", "when": "row.rcmReadiness == 'READY'" },
+                        "classesRcmPartiallyReady": { "calc": "count", "when": "row.rcmReadiness == 'PARTIALLY_READY'" },
+                        "totalApprovedFMEAs": { "calc": "sum", "of": "approvedFMEACount" },
+                        "totalApprovedRCMs": { "calc": "sum", "of": "approvedRCMCount" }
+                      }
+                    }
+                  }
+                ],
+                "permission": "RCMFMEA.View"
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

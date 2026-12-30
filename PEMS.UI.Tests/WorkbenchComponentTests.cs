@@ -42,6 +42,8 @@ public sealed class WorkbenchComponentTests
         Assert.Matches("<a href=\"/p/x\\?part=advanced\">.*۱ اشکال", html.ReplaceLineEndings(" "));
         Assert.Contains("href=\"/p/orders\"", html);
         Assert.Contains("href=\"/f/publish\"", html);
+        Assert.Contains("btn-pems-solid", html);
+        Assert.DoesNotContain("btn-pems-solid", Render("state-bar", Bar(null) with { Settled = true }));   // nothing waits: no button asks for attention
     }
 
     [Fact]

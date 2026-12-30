@@ -5719,6 +5719,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "work.shift-handover.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,

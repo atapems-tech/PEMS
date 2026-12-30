@@ -71,8 +71,10 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         // publishing a draft that was not validated validates it first: one step for the designer, the same checks as the REST API
         var validated = await definitions.ValidateAsync(id, draft.Value!.Info.Revision, actor);
         if (!validated.Success) return Answer(validated);
-        // before it is published: what differs from the published version
-        var done = await DoneAsync("workbench.published", served.Row, draft.Value.PayloadJson);
+        // who publishes one part is told what else goes along in its container
+        var alone = served.Held?.Definition is { } part && (part.Kind, part.Key) != (served.Row.Kind, served.Row.Key);
+        var done = alone ? await DoneAsync("workbench.partPublished", served.Row, draft.Value.PayloadJson)
+            : Told(true, "workbench.published", TitleOf(served.Row));
         // The four kinds are published through their change set (one transaction with the schema and the ledger, undone as a set)
         if (sets is not null && await sets.PublishDefinitionAsync(id, actor) is { } viaSet) return viaSet.Ok ? done : new(false, viaSet.En, viaSet.Fa);
         var published = await definitions.PublishAsync(id, validated.Value!.Info.Revision, actor);
@@ -155,6 +157,9 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         if (changed.Count == 0) return new(true);
         return Told(true, text, row.Kind, row.Key, string.Join(", ", changed.Take(Named)) + (changed.Count > Named ? $" (+{changed.Count - Named})" : ""));
     }
+
+    private static object TitleOf(DefinitionSummary row)
+        => row.TitleJson is { } title && JsonSerializer.Deserialize<TranslatableText>(title, PemsJson.Options) is { } text ? text : row.Key;
 
     private static OperationAnswer ContainerDraft(DefinitionSummary row) => Told(false, "workbench.containerDraft", row.Kind, row.Key);
 

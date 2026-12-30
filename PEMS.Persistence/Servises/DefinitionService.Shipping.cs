@@ -10,7 +10,7 @@ public sealed partial class DefinitionService
     private sealed class Shipment
     {
         public int Created, Upgraded, Unchanged, Kept, CustomerOwned;
-        public readonly List<string> Problems = [], KeptMembers = [];
+        public readonly List<string> Problems = [], KeptMembers = [], Behind = [];
         public readonly HashSet<string> Kinds = new(StringComparer.Ordinal);
     }
 
@@ -42,7 +42,7 @@ public sealed partial class DefinitionService
             else await ShipItemAsync(item, canonical, actor, done, ct);
         }
         foreach (var kind in done.Kinds) _store.Evict(kind);
-        return new DefinitionShipResult(done.Created, done.Upgraded, done.Unchanged, done.Kept, done.CustomerOwned, done.Problems, done.KeptMembers);
+        return new DefinitionShipResult(done.Created, done.Upgraded, done.Unchanged, done.Kept, done.CustomerOwned, done.Problems, done.KeptMembers, done.Behind);
     }
 
     /// <summary>Why an item of the package cannot be shipped, or null with its canonical payload.</summary>
@@ -81,12 +81,15 @@ public sealed partial class DefinitionService
             if (HasProductTitle(def)) (def.TitleJson, def.DescriptionJson) = (item.TitleJson, item.DescriptionJson);
             (shipped.TitleJson, shipped.DescriptionJson) = (item.TitleJson, item.DescriptionJson);
             await _db.SaveChangesAsync(ct);
+            // an earlier update that did not fit is tried again, now with what the product changed since
+            if (def.IsCustomized && ProductIn(def, def.PublishedVersion) is { } had && had != shipped && MembersOf(def, had, canonical) is { } late)
+                await KeepMembersAsync(def, late, actor, now, done, ct);
             done.Unchanged++;
             return;
         }
 
         // A container is customized per member: the product upgrades every member the customer did not change and keeps the ones they did
-        var members = def.IsCustomized ? MembersOf(def, shipped, canonical) : null;
+        var members = def.IsCustomized ? MembersOf(def, ProductIn(def, def.PublishedVersion) ?? shipped, canonical) : null;
         var next = AddVersion(def, canonical, ShippedSummary + " (upgrade)", now, actor, shipped?.DefinitionVersionId);
         (next.TitleJson, next.DescriptionJson) = (item.TitleJson, item.DescriptionJson);
         if (def.IsCustomized && members is not { Kept.Count: 0 })
@@ -125,9 +128,10 @@ public sealed partial class DefinitionService
 
     private async Task KeepMembersAsync(Definition def, MemberUpgrade members, string actor, DateTime now, Shipment done, CancellationToken ct)
     {
+        if (ProblemOf(def.Kind, members.PayloadJson) is { } problem) { done.Behind.Add($"{def.Kind} {def.Key}: {problem}"); return; }
         if (def.PublishedVersion is not { } current
             || !await PublishUpdateAsync(def, current, members.PayloadJson,
-                "Product update: kept as customized: " + string.Join(", ", members.Kept), actor, now, ct)) return;
+                UpdateSummary + ": kept as customized: " + string.Join(", ", members.Kept), actor, now, ct)) return;
         done.KeptMembers.AddRange(members.Kept.Select(m => $"{def.Kind} {def.Key}: {m}"));
         done.Kinds.Add(def.Kind);
     }
@@ -155,7 +159,7 @@ public sealed partial class DefinitionService
     /// customer left alone. Null when nothing of the customer's is kept in it.
     /// </summary>
     private string? MergedWithCustomer(Definition def, string shippedNow)
-        => MembersOf(def, ShippedOf(def), shippedNow) is { Kept.Count: > 0 } members
+        => MembersOf(def, ProductIn(def, def.PublishedVersion) ?? ShippedOf(def), shippedNow) is { Kept.Count: > 0 } members
             ? members.PayloadJson : null;
 
     /// <summary>Saves a new version first (the start reports what went wrong), then gives it its

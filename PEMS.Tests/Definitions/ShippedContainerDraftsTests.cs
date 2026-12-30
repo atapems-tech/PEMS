@@ -67,7 +67,19 @@ public sealed class ShippedPackageWorld
     public static IEnumerable<IDefinitionKeyedCheck> ModelChecks(IDefinitionStore store)
         => [new FixedModelCheck(FixedModels.Shipped), new OwnColumnCheck(store), new OpenWriteCheck(store), .. FixedPartCheck.Kinds.Select(kind => new FixedPartCheck(kind, FixedModels.Shipped))];
 
-    public static ChangeSetItem Item(string kind, string key)
+    /// <summary>The row that is stored for a definition: itself, or the module a screen stands in.</summary>
+    public static (string Kind, string Key) Row(string kind, string key) => NestedDefinitions.HomeOf(kind, key) ?? (kind, key);
+
+    /// <summary>The payload of a definition in the payload of its <see cref="Row"/>.</summary>
+    public static JsonObject In(JsonObject payload, string kind, string key)
+        => Row(kind, key) == (kind, key) ? payload : NestedDefinitions.In(Row(kind, key).Kind, payload).Single(n => n.Nest.Key == key).Payload;
+
+    public static ChangeSetItem Item(string kind, string key) => ItemOf(Row(kind, key));
+
+    private static ChangeSetItem ItemOf((string Kind, string Key) row) => ItemOf(row.Kind, row.Key);
+
+    /// <summary>The item of a row that is stored under this very name.</summary>
+    public static ChangeSetItem ItemOf(string kind, string key)
         => Slug.TryParseKey(kind, key, out var module, out var model, out var slug)
             ? new(1, kind, module, model, slug, 2, ChangeSetItemStatus.Draft, "{}", null, User, DateTime.UtcNow, null, null)
             : throw new ArgumentException($"{kind} {key} is no slug address.");
@@ -75,13 +87,14 @@ public sealed class ShippedPackageWorld
     /// <summary>Opens a draft of the container (unchanged, or with <paramref name="change"/>); answers its id and revision.</summary>
     public static async Task<(int Id, long Revision)> OpenAsync(Editor e, string kind, string key, Action<JsonObject>? change = null)
     {
-        var row = await e.Db.Definitions.AsNoTracking().SingleAsync(d => d.Kind == kind && d.Key == key);
+        var of = Row(kind, key);
+        var row = await e.Db.Definitions.AsNoTracking().SingleAsync(d => d.Kind == of.Kind && d.Key == of.Key);
         if ((await e.Definitions.GetDraftAsync(row.DefinitionId)).Success) await DiscardAsync(e, row.DefinitionId);   // a test that failed left its draft: the others still say their own result
         var draft = await e.Definitions.CreateDraftAsync(row.DefinitionId, null, (await e.Definitions.GetAsync(row.DefinitionId)).Value!.Summary.Revision, User);
         Assert.True(draft.Success, $"{kind} {key}: {draft.Code}");
         if (change is null) return (row.DefinitionId, draft.Value!.Info.Revision);
         var payload = (JsonObject)JsonNode.Parse(draft.Value!.PayloadJson)!;
-        change(payload);
+        change(In(payload, kind, key));
         var saved = await e.Definitions.SaveDraftAsync(row.DefinitionId, payload.ToJsonString(), "edit", draft.Value.Info.Revision, User);
         Assert.True(saved.Success, $"{kind} {key}: {saved.Code} {saved.Errors?.FirstOrDefault()?.Message}");
         return (row.DefinitionId, saved.Value!.Info.Revision);
@@ -102,7 +115,7 @@ public sealed class ShippedPackageWorld
 /// </summary>
 public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : IClassFixture<ShippedPackageWorld>
 {
-    private static readonly string[] Containers = ["model", "flow", "screen", "module"];
+    private static readonly string[] Containers = ["model", "module"];   // a workflow stands in its model, a screen in its module
 
     private static List<string> Blocked(IEnumerable<ChangeSetFinding> findings) => findings.Where(f => f.Severity == ChangeSetSeverities.Blocked).Select(f => $"{f.Item}: [{f.Section}] {f.Message.En}").ToList();
 
@@ -125,7 +138,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.True(world.Shipped.Ok, string.Join("; ", world.Shipped.Problems));
         Assert.All(world.Package, p => Assert.Contains(p.Kind, Containers));
         Assert.Equal(Containers.Order(StringComparer.Ordinal), world.Package.Select(p => p.Kind).Distinct().Order(StringComparer.Ordinal));
-        Assert.True(world.Package.Count >= 650, $"only {world.Package.Count} containers were read");
+        Assert.True(world.Package.Count >= 500, $"only {world.Package.Count} containers were read");
         var e = world.NewEditor();
         var problems = new List<string>();
         var checkedCount = 0;
@@ -159,6 +172,10 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
             .Add(JsonNode.Parse("""{"name":"extra","label":{"en":"Extra","fa":"اضافه"},"kind":"select","optionsFrom":"no-such-source"}""")));
         Assert.Contains(source, b => b.Contains("/references/data-source/no-such-source", StringComparison.Ordinal));
 
+        // no shipped definition calls code that is not there: the check of every container above refuses it, so no test names deleted operations
+        var (_, operation) = await CheckAsync("screen", "core.license", c => c["sources"]!["license-status"]!["action"] = "NoSuchAction");
+        Assert.Contains(operation, b => b.Contains("/sources/license-status", StringComparison.Ordinal) && b.Contains("registered operation", StringComparison.Ordinal));
+
         var (_, section) = await CheckAsync("screen", "core.license", c => c["nonsense"] = new JsonObject());
         Assert.Contains(section, b => b.Contains("/nonsense", StringComparison.Ordinal));
 
@@ -169,8 +186,8 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.Contains(module, b => b.Contains("/forms/warehouse-extra", StringComparison.Ordinal) && b.Contains("nonsense", StringComparison.Ordinal));
 
         var e = world.NewEditor();
-        var flow = world.Package.First(p => p.Kind == "flow" && JsonNode.Parse(p.PayloadJson)!["transitions"] is JsonArray { Count: > 0 });
-        var (id, revision) = await ShippedPackageWorld.OpenAsync(e, "flow", flow.Key, c => c["transitions"] = "nonsense");
+        var flow = ShippedDefinitions.Keys("flow").First(k => ShippedDefinitions.ContainerText("flow", k).Contains("\"transitions\"", StringComparison.Ordinal));
+        var (id, revision) = await ShippedPackageWorld.OpenAsync(e, "flow", flow, c => c["transitions"] = "nonsense");
         var answer = await e.Definitions.CheckDraftAsync(id);
         Assert.False(answer.Success);
         Assert.Contains(answer.Errors!, x => x.Pointer.Contains("transitions", StringComparison.Ordinal) || x.Message.Contains("$.transitions", StringComparison.Ordinal));   // the place stands in the pointer or in the message
@@ -202,7 +219,9 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
     [Fact]
     public async Task A_shipped_form_cannot_be_taken_over_by_another_container()
     {
-        JsonObject Held(string kind, string key, string form, string of = "form") => DefinitionSections.Expand(kind, key, (JsonObject)JsonNode.Parse(world.Package.Single(p => p.Kind == kind && p.Key == key).PayloadJson)!)
+        SectionedContainer ExpandRow((string Kind, string Key) row)
+            => DefinitionSections.Expand(row.Kind, row.Key, (JsonObject)JsonNode.Parse(world.Package.Single(p => p.Kind == row.Kind && p.Key == row.Key).PayloadJson)!);
+        JsonObject Held(string kind, string key, string form, string of = "form") => ExpandRow(ShippedPackageWorld.Row(kind, key))
             .Definitions.Single(d => (d.Kind, d.Key) == (of, form)).Entry();
         var e = world.NewEditor();
         var (id, revision) = await ShippedPackageWorld.OpenAsync(e, "module", "ai", c =>
@@ -241,7 +260,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
 
         // its stored values would have no place
         var (form, _) = await CheckAsync("screen", "core.license", c => ((JsonObject)c["forms"]!).Remove("license-request"));
-        var finding = form.Findings.First(f => f.Severity == ChangeSetSeverities.Blocked && f.Message.En.StartsWith("/forms/license-request:", StringComparison.Ordinal));
+        var finding = form.Findings.First(f => f.Severity == ChangeSetSeverities.Blocked && f.Message.En.Contains("/forms/license-request:", StringComparison.Ordinal));
         Assert.NotEqual(finding.Message.En, finding.Message.Fa);
         Assert.Contains("فرم", finding.Message.Fa, StringComparison.Ordinal);
 
@@ -282,11 +301,12 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         // the standard action of a form that stands in a model: there while the model is, and not when a draft takes the model out
         const string holding = "organization.department", action = "departments-delete";
         Assert.False(await e.Derived.ExistsAsync("action", action, none));   // nobody uses it
-        var screen = world.Package.Single(p => p.Kind == "screen" && p.Key == "core.license");
-        var asking = (JsonObject)JsonNode.Parse(screen.PayloadJson)!;
+        var screen = world.Package.Single(p => p.Kind == "module" && p.Key == "core");
+        var whole = (JsonObject)JsonNode.Parse(screen.PayloadJson)!;
+        var asking = ShippedPackageWorld.In(whole, "screen", "core.license");
         Payload(asking, "forms", "license-request").Remove("save");
         Payload(asking, "forms", "license-request")["actionKey"] = action;
-        var used = new DraftedRow("screen", screen.Key, "core", 2, null, screen.PayloadJson, asking.ToJsonString());
+        var used = new DraftedRow("module", screen.Key, "core", 2, null, screen.PayloadJson, whole.ToJsonString());
         Assert.True(await e.Derived.ExistsAsync("action", action, new DraftedDefinitions([used])));
         var holder = world.Package.Single(p => p.Kind == "model" && p.Key == holding);
         var gone = new DraftedDefinitions([used, new DraftedRow("model", holder.Key, "core", 2, null, holder.PayloadJson, "{}")]);
@@ -353,13 +373,10 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.Contains("indexes", model.PayloadJson, StringComparison.Ordinal);   // in the container it stands under storage, where the schema does not look
         Assert.Equal(table.Fields.Select(f => f.Slug), ModelTable.From(new PublishedDefinition("model", "admin.change-set", "core", 1, ShippedDefinitions.Payload("model", "admin.change-set").ToJsonString(), ""))!.Fields.Select(f => f.Slug));
 
-        foreach (var (kind, key) in new[] { ("module", "production"), ("screen", "core.license") })
-        {
-            var (check, blocked) = await CheckAsync(kind, key, null);
-            Assert.Empty(blocked);
-            Assert.Empty(check.Models);
-            Assert.Empty(check.Modules);
-        }
+        var (check, blocked) = await CheckAsync("module", "production", null);
+        Assert.Empty(blocked);
+        Assert.Empty(check.Models);
+        Assert.Empty(check.Modules);
     }
 
     [Fact]

@@ -276,7 +276,12 @@
           { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 155, "href": "/p/work-request-details?id={id}" },
           { "key": "title", "width": 340 },
           { "key": "status", "width": 125, "type": "badge", "tones": { "Submitted": "info", "Approved": "success", "Rejected": "danger", "Converted": "primary" } },
-          { "key": "priority", "width": 105, "type": "badge", "tones": { "Low": "neutral", "Normal": "info", "High": "warning", "Urgent": "danger", "Critical": "danger" } },
+          {
+            "key": "priority",
+            "width": 105,
+            "type": "badge",
+            "tones": { "Low": "neutral", "Normal": "info", "High": "warning", "Urgent": "danger", "Critical": "danger" }
+          },
           { "key": "requestedBy", "header": { "en": "Requested by", "fa": "درخواست‌دهنده" }, "width": 180 },
           { "key": "requestedDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 130, "type": "date" },
           { "key": "equipmentTag", "width": 145 }
@@ -288,7 +293,7 @@
             {
               "id": "new",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "en": "New work request", "fa": "درخواست کار جدید" }, "icon": "bi-plus-lg", "href": "/f/work-request-create" }
             },
             {
@@ -816,6 +821,166 @@
                 "when": "values.actionType == 'convert'",
                 "message": { "fa": "این اقدام از مسیر «تبدیل به دستور کار» انجام می‌شود.", "en": "This action is performed through \"Convert to Work Order\"." }
               }
+            ]
+          }
+        }
+      }
+    },
+    "workflows": {
+      "work.work-request": {
+        "title": { "fa": "گردش‌کار درخواست کار", "en": "Work request workflow" },
+        "description": {
+          "fa": "ثبت، بازبینی، تأیید، برنامه‌ریزی و تبدیل به دستور کار؛ با تفکیک وظایف، دلیل رد و لغو و تاریخچه‌ی وضعیت.",
+          "en": "Submission, review, approval, planning and conversion to a work order, with segregation of duties, the reason of a rejection or cancellation and the status history."
+        },
+        "payload": {
+          "flow": { "slug": "work-request" },
+          "shared": {
+            "not-own": [{ "use": "requester" }],
+            "log": {
+              "kind": "create-record",
+              "model": "work.work-request-status",
+              "field": "work-request",
+              "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
+            },
+            "requester": { "use": "organization.not-own-request", "override": ["SystemAdmin"] }
+          },
+          "statuses": [
+            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
+            { "slug": "submitted", "title": { "fa": "ثبت‌شده", "en": "Submitted" } },
+            { "slug": "under-review", "title": { "fa": "در حال بررسی", "en": "Under review" } },
+            { "slug": "approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
+            { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" } },
+            { "slug": "converted", "title": { "fa": "تبدیل‌شده به دستور کار", "en": "Converted" }, "final": true },
+            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true },
+            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true }
+          ],
+          "transitions": [
+            {
+              "slug": "submit",
+              "title": { "fa": "ارسال به گردش‌کار", "en": "Submit" },
+              "from": ["draft"],
+              "to": "submitted",
+              "gate": "create",
+              "inbox": false,
+              "guards": [
+                {
+                  "when": "isEmpty(values.equipment) and isEmpty(values.asset) and isEmpty(values['functional-location'])",
+                  "message": { "fa": "پیش از ارسال، تجهیز، دارایی یا محل عملکردی باید مشخص شود.", "en": "An equipment, asset or functional location must be set before submitting." }
+                }
+              ],
+              "effects": [{ "use": "log" }]
+            },
+            {
+              "slug": "start-review",
+              "title": { "fa": "شروع بررسی", "en": "Start review" },
+              "from": ["submitted"],
+              "to": "under-review",
+              "gate": "create",
+              "inbox": false,
+              "deny": { "use": "not-own" },
+              "effects": [
+                { "kind": "set-field", "field": "reviewed-by", "value": "user.employee" },
+                { "kind": "set-field", "field": "reviewed-date", "value": "now()" },
+                { "use": "log" }
+              ]
+            },
+            {
+              "slug": "approve",
+              "from": ["under-review"],
+              "to": "approved",
+              "gate": "approve",
+              "inbox": false,
+              "deny": [
+                { "use": "requester" },
+                {
+                  "when": "user.employee != null and user.employee == row['reviewed-by']",
+                  "message": {
+                    "fa": "تأییدکننده نمی‌تواند همان بازبین باشد (تفکیک وظایف).",
+                    "en": "The approver cannot be the same person as the reviewer (segregation of duties)."
+                  },
+                  "override": ["SystemAdmin"]
+                }
+              ],
+              "effects": [
+                { "kind": "set-field", "field": "approved-by", "value": "user.employee" },
+                { "kind": "set-field", "field": "approved-date", "value": "now()" },
+                { "use": "log" }
+              ]
+            },
+            {
+              "slug": "plan",
+              "title": { "fa": "برنامه‌ریزی", "en": "Plan" },
+              "from": ["approved"],
+              "to": "planned",
+              "gate": "approve",
+              "inbox": false,
+              "deny": { "use": "not-own" },
+              "effects": [{ "use": "log" }]
+            },
+            {
+              "slug": "convert",
+              "title": { "fa": "تبدیل به دستور کار", "en": "Convert to a work order" },
+              "from": ["planned"],
+              "to": "converted",
+              "gate": "approve",
+              "inbox": false,
+              "effects": [
+                { "kind": "set-field", "field": "linked-work-order", "value": "posted.linkedWorkOrder", "when": "!isEmpty(posted.linkedWorkOrder)" },
+                { "kind": "set-field", "field": "equipment", "value": "posted.equipment", "when": "!isEmpty(posted.equipment)" },
+                {
+                  "kind": "create-record",
+                  "model": "work.work-request-status",
+                  "field": "work-request",
+                  "texts": { "why": { "fa": "تبدیل به {{order}}", "en": "Converted to {{order}}" } },
+                  "values": {
+                    "from-status": "step.fromValue",
+                    "to-status": "step.toValue",
+                    "reason": "fillTokens(step.texts.why, 'order', coalesce(step.comment, ''))",
+                    "changed-by": "user.employee",
+                    "changed-date": "now()"
+                  }
+                }
+              ]
+            },
+            {
+              "slug": "reject",
+              "from": ["under-review", "approved"],
+              "to": "rejected",
+              "gate": "approve",
+              "inbox": false,
+              "comment": "required",
+              "deny": { "use": "not-own" },
+              "effects": [{ "kind": "set-field", "field": "rejection-reason", "value": "posted.comment", "when": "!isEmpty(posted.comment)" }, { "use": "log" }]
+            },
+            {
+              "slug": "cancel",
+              "title": { "fa": "لغو درخواست", "en": "Cancel the request" },
+              "from": ["draft", "submitted", "under-review", "approved", "planned"],
+              "to": "cancelled",
+              "gate": "create",
+              "inbox": false,
+              "comment": "required",
+              "effects": [{ "use": "log" }]
+            }
+          ],
+          "legacy": {
+            "entity": "WorkRequest",
+            "businessObjectType": "WorkRequest",
+            "stages": { "Submitted": "submitted", "Under Review": "under-review", "Approved": "approved", "Planned": "planned" },
+            "cases": [
+              { "value": "Draft", "status": "draft" },
+              { "value": "Submitted", "stage": "Submitted", "status": "submitted" },
+              { "value": "Submitted", "stage": null, "status": "submitted" },
+              { "value": "UnderReview", "stage": "Under Review", "status": "under-review" },
+              { "value": "UnderReview", "stage": null, "status": "under-review" },
+              { "value": "Approved", "stage": "Approved", "status": "approved" },
+              { "value": "Approved", "stage": null, "status": "approved" },
+              { "value": "Planned", "stage": "Planned", "status": "planned" },
+              { "value": "Planned", "stage": null, "status": "planned" },
+              { "value": "Converted", "status": "converted" },
+              { "value": "Rejected", "status": "rejected" },
+              { "value": "Cancelled", "status": "cancelled" }
             ]
           }
         }

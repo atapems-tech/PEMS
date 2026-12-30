@@ -181,7 +181,7 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
             if (drafts.Find(gone.Kind, gone.Key) is { } moved)
             {
                 items.AddRange(DefinitionCompatibility.Analyze(gone.Kind, gone.PayloadJson, moved.PayloadJson)
-                    .Select(i => i with { Path = gone.Pointer + i.Path }));
+                    .Select(i => i with { Path = gone.Place + i.Path }));
                 continue;
             }
             var at = DefinitionMembers.EntryOf(gone, def.Kind);

@@ -1232,6 +1232,531 @@
         "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
         "redirectBack": true
       }
+    },
+    "screens": {
+      "services.general-dashboard": {
+        "title": { "fa": "داشبورد خدمات عمومی", "en": "General services dashboard" },
+        "payload": {
+          "screen": {
+            "module": "services",
+            "slug": "general-dashboard",
+            "purpose": "dashboard",
+            "page": {
+              "layout": "dashboard-page",
+              "permission": "services.general-dashboard.read",
+              "regions": {
+                "kpis": [
+                  {
+                    "id": "cleaning-pct",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "درصد انجام نظافت", "en": "Cleaning done %" }, "icon": "bi-percent" },
+                    "bindings": { "record": { "source": "/d/services.cleaning-checklist-line.total-cleaning", "first": true, "map": { "value": "done-pct" } } }
+                  },
+                  {
+                    "id": "cleaning-done",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "روزهای انجام نظافت", "en": "Cleaning days done" }, "icon": "bi-stars" },
+                    "bindings": { "record": { "source": "/d/services.cleaning-checklist-line.total-cleaning", "first": true, "map": { "value": "value" } } }
+                  },
+                  {
+                    "id": "cleaning-items",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "اقلام-هفته‌ی نظافت", "en": "Cleaning item-weeks" }, "icon": "bi-list-check" },
+                    "bindings": { "record": { "source": "/d/services.cleaning-checklist-line.total-cleaning", "first": true, "map": { "value": "items" } } }
+                  },
+                  {
+                    "id": "pantry-rating",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "میانگین امتیاز آبدارخانه (از ۴)", "en": "Pantry average rating (of 4)" }, "icon": "bi-cup-hot" },
+                    "bindings": { "record": { "source": "/d/services.pantry-checklist-line.total-pantry", "first": true, "map": { "value": "value" } } }
+                  },
+                  {
+                    "id": "staff-evaluations",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "ارزیابی‌های نیروها", "en": "Staff evaluations" }, "icon": "bi-person-check" },
+                    "bindings": { "record": { "source": "/d/services.staff-evaluation.total-staff-evaluations", "first": true, "map": { "value": "value" } } }
+                  },
+                  {
+                    "id": "day-labour",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "درخواست‌های روزمزد", "en": "Day-labour requests" }, "icon": "bi-people" },
+                    "bindings": { "record": { "source": "/d/services.day-labour-request.total-day-labour", "first": true, "map": { "value": "value" } } }
+                  },
+                  {
+                    "id": "day-labour-amount",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "مبلغ روزمزد", "en": "Day-labour amount" }, "icon": "bi-cash-coin" },
+                    "bindings": { "record": { "source": "/d/services.day-labour-worker.total-day-labour-amount", "first": true, "map": { "value": "value" } } }
+                  },
+                  {
+                    "id": "grounds-logs",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "گزارش‌های فضای سبز", "en": "Grounds logs" }, "icon": "bi-tree" },
+                    "bindings": { "record": { "source": "/d/services.grounds-log.total-grounds-logs", "first": true, "map": { "value": "value" } } }
+                  }
+                ],
+                "main": [
+                  {
+                    "id": "cleaning-by-item",
+                    "table": "/d/services.cleaning-checklist-line.cleaning-by-item",
+                    "title": { "fa": "انجام نظافت به تفکیک مورد", "en": "Cleaning done by item" },
+                    "idField": "item",
+                    "columns": [
+                      { "key": "itemName", "header": { "fa": "مورد", "en": "Item" }, "width": 160 },
+                      { "key": "weeks", "header": { "fa": "هفته", "en": "Item-weeks" }, "width": 90, "type": "number" },
+                      { "key": "done-days", "header": { "fa": "روز انجام", "en": "Days done" }, "width": 100, "type": "number" },
+                      { "key": "done-pct", "header": { "fa": "درصد انجام", "en": "Done %" }, "width": 100, "type": "number" }
+                    ]
+                  },
+                  {
+                    "id": "pantry-by-item",
+                    "table": "/d/services.pantry-checklist-line.pantry-by-item",
+                    "title": { "fa": "امتیاز آبدارخانه به تفکیک مورد", "en": "Pantry rating by item" },
+                    "idField": "item",
+                    "columns": [
+                      { "key": "itemName", "header": { "fa": "مورد", "en": "Item" }, "width": 160 },
+                      { "key": "rows", "header": { "fa": "ردیف", "en": "Rows" }, "width": 80, "type": "number" },
+                      { "key": "avgRating", "header": { "fa": "میانگین", "en": "Average" }, "width": 100, "type": "number" }
+                    ]
+                  }
+                ],
+                "middle": [
+                  {
+                    "id": "staff-by-criterion",
+                    "table": "/d/services.staff-evaluation-line.staff-evaluation-by-criterion",
+                    "title": { "fa": "ارزیابی نیروها به تفکیک معیار", "en": "Staff evaluation by criterion" },
+                    "idField": "criterion",
+                    "columns": [
+                      { "key": "criterionName", "header": { "fa": "معیار", "en": "Criterion" }, "width": 160 },
+                      { "key": "rows", "header": { "fa": "ردیف", "en": "Rows" }, "width": 80, "type": "number" },
+                      { "key": "avgScore", "header": { "fa": "میانگین امتیاز", "en": "Average score" }, "width": 120, "type": "number" }
+                    ]
+                  },
+                  {
+                    "id": "labour-by-status",
+                    "table": "/d/services.day-labour-request.day-labour-by-status",
+                    "title": { "fa": "روزمزد به تفکیک وضعیت", "en": "Day-labour requests by status" },
+                    "idField": "status",
+                    "columns": [{ "key": "status", "width": 160 }, { "key": "requests", "header": { "fa": "تعداد", "en": "Requests" }, "width": 90, "type": "number" }]
+                  }
+                ],
+                "side": [
+                  {
+                    "id": "grounds-by-activity",
+                    "table": "/d/services.grounds-log.grounds-by-activity",
+                    "title": { "fa": "فضای سبز به تفکیک فعالیت", "en": "Grounds work by activity" },
+                    "idField": "activity",
+                    "columns": [
+                      { "key": "activity" },
+                      { "key": "logs", "header": { "fa": "گزارش", "en": "Logs" }, "width": 80, "type": "number" },
+                      { "key": "workers", "header": { "fa": "کارگر", "en": "Workers" }, "width": 80, "type": "number" }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "menu": { "in": "services", "order": 56, "key": "services-general-dashboard", "icon": "bi-speedometer2" }
+        }
+      },
+      "services.report": {
+        "title": { "fa": "گزارش خدمات و پشتیبانی", "en": "Services and support report" },
+        "payload": {
+          "screen": {
+            "module": "services",
+            "slug": "report",
+            "purpose": "dashboard",
+            "page": {
+              "layout": "dashboard-page",
+              "permission": "services.report.read",
+              "regions": {
+                "header": [
+                  {
+                    "id": "period",
+                    "filters": [
+                      { "name": "fromDate", "label": { "fa": "از تاریخ", "en": "From" }, "kind": "date" },
+                      { "name": "toDate", "label": { "fa": "تا (خود آن روز شامل نمی‌شود)", "en": "Until (that day not included)" }, "kind": "date" }
+                    ],
+                    "inputId": "services-report-period",
+                    "resetUrl": "/services/report"
+                  },
+                  {
+                    "id": "period-note",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "period-note",
+                      "blocks": [
+                        {
+                          "text": {
+                            "fa": "بازه‌ی تاریخ روی ارقام خودرو، هزینه‌ی سفر، روزمزد، پرواز و ورزش اعمال می‌شود؛ ردیف‌های بازرسی، چک‌لیست، وعده، سهمیه و ارزیابی تاریخ جداگانه ندارند و همه‌ی دوره‌ها را نشان می‌دهند.",
+                            "en": "The date range applies to vehicle, travel cost, day-labour, flight and sport figures; inspection, checklist, meal, quota and evaluation rows have no date of their own and show all periods."
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "kpis": [
+                  {
+                    "id": "vehicle-requests",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "درخواست‌های خودرو", "en": "Vehicle requests" }, "icon": "bi-car-front" },
+                    "bindings": {
+                      "record": {
+                        "source": "/d/services.vehicle-request.total-vehicle-requests?f.request-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+                        "first": true,
+                        "map": { "value": "value" }
+                      }
+                    }
+                  },
+                  {
+                    "id": "travel-cost",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "هزینه‌ی ایاب‌وذهاب", "en": "Travel cost" }, "icon": "bi-cash-coin" },
+                    "bindings": {
+                      "record": {
+                        "source": "/d/services.travel-cost-line.total-travel-cost?f.trip-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+                        "first": true,
+                        "map": { "value": "value" }
+                      }
+                    }
+                  },
+                  {
+                    "id": "cleaning-pct",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "درصد انجام نظافت", "en": "Cleaning done %" }, "icon": "bi-percent" },
+                    "bindings": { "record": { "source": "/d/services.cleaning-checklist-line.total-cleaning", "first": true, "map": { "value": "done-pct" } } }
+                  },
+                  {
+                    "id": "pantry-rating",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "میانگین آبدارخانه (از ۴)", "en": "Pantry average (of 4)" }, "icon": "bi-cup-hot" },
+                    "bindings": { "record": { "source": "/d/services.pantry-checklist-line.total-pantry", "first": true, "map": { "value": "value" } } }
+                  },
+                  {
+                    "id": "day-labour",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "درخواست‌های روزمزد", "en": "Day-labour requests" }, "icon": "bi-people" },
+                    "bindings": {
+                      "record": {
+                        "source": "/d/services.day-labour-request.total-day-labour?f.request-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+                        "first": true,
+                        "map": { "value": "value" }
+                      }
+                    }
+                  },
+                  {
+                    "id": "welfare-cost",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "هزینه‌ی فعالیت‌های رفاهی", "en": "Welfare activity cost" }, "icon": "bi-trophy" },
+                    "bindings": {
+                      "record": {
+                        "source": "/d/services.sport-activity-plan.total-sport?f.activity-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+                        "first": true,
+                        "map": { "value": "cost" }
+                      }
+                    }
+                  }
+                ],
+                "main": [
+                  {
+                    "id": "kitchen-conformity",
+                    "table": "/d/services.kitchen-inspection-line.inspection-conformity",
+                    "title": { "fa": "انطباق بازرسی آشپزخانه", "en": "Kitchen inspection conformity" },
+                    "idField": "result",
+                    "columns": [
+                      { "key": "result" },
+                      { "key": "items", "width": 90, "type": "number" },
+                      { "key": "share", "header": { "fa": "سهم از اقلام (۰ تا ۱)", "en": "Share of items (0 to 1)" }, "width": 150, "type": "number" }
+                    ]
+                  },
+                  {
+                    "id": "accommodation-conformity",
+                    "table": "/d/services.accommodation-inspection-line.accommodation-conformity",
+                    "title": { "fa": "انطباق بازرسی اسکان", "en": "Accommodation inspection conformity" },
+                    "idField": "result",
+                    "columns": [
+                      { "key": "result" },
+                      { "key": "items", "width": 90, "type": "number" },
+                      { "key": "share", "header": { "fa": "سهم از اقلام (۰ تا ۱)", "en": "Share of items (0 to 1)" }, "width": 150, "type": "number" }
+                    ]
+                  },
+                  {
+                    "id": "meals-by-unit",
+                    "table": "/d/services.meal-count-line.meals-by-unit",
+                    "title": { "fa": "وعده‌ها به تفکیک واحد", "en": "Meals by unit" },
+                    "idField": "unit",
+                    "columns": [
+                      { "key": "unit" },
+                      { "key": "days", "header": { "fa": "روز", "en": "Days" }, "width": 90, "type": "number" },
+                      { "key": "meals-total", "header": { "fa": "وعده", "en": "Meals" }, "width": 90, "type": "number" }
+                    ]
+                  }
+                ],
+                "middle": [
+                  {
+                    "id": "quota-by-item",
+                    "table": "/d/services.quota-delivery-line.quota-by-item",
+                    "title": { "fa": "سهمیه‌ی تحویلی به تفکیک قلم", "en": "Quota delivered by item" },
+                    "idField": "item",
+                    "columns": [
+                      { "key": "item", "header": { "fa": "قلم", "en": "Item" } },
+                      { "key": "deliveries", "header": { "fa": "تحویل", "en": "Deliveries" }, "width": 90, "type": "number" },
+                      { "key": "quantity", "header": { "fa": "تعداد", "en": "Quantity" }, "width": 90, "type": "number" }
+                    ]
+                  },
+                  {
+                    "id": "staff-by-criterion",
+                    "table": "/d/services.staff-evaluation-line.staff-evaluation-by-criterion",
+                    "title": { "fa": "ارزیابی نیروها به تفکیک معیار", "en": "Staff evaluation by criterion" },
+                    "idField": "criterion",
+                    "columns": [
+                      { "key": "criterionName", "header": { "fa": "معیار", "en": "Criterion" } },
+                      { "key": "rows", "header": { "fa": "ردیف", "en": "Rows" }, "width": 90, "type": "number" },
+                      { "key": "avgScore", "header": { "fa": "میانگین امتیاز", "en": "Average score" }, "width": 120, "type": "number" }
+                    ]
+                  },
+                  {
+                    "id": "labour-by-status",
+                    "table": "/d/services.day-labour-request.day-labour-by-status?f.request-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+                    "title": { "fa": "روزمزد به تفکیک وضعیت", "en": "Day-labour requests by status" },
+                    "idField": "status",
+                    "columns": [{ "key": "status", "width": 160 }, { "key": "requests", "header": { "fa": "تعداد", "en": "Requests" }, "width": 90, "type": "number" }]
+                  }
+                ],
+                "side": [
+                  {
+                    "id": "sport-by-activity",
+                    "table": "/d/services.sport-activity-plan.sport-by-activity?f.activity-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+                    "title": { "fa": "فعالیت ورزشی به تفکیک نوع", "en": "Sport activities by type" },
+                    "idField": "activity",
+                    "columns": [
+                      { "key": "activity", "width": 120 },
+                      { "key": "activities", "header": { "fa": "تعداد", "en": "Activities" }, "width": 90, "type": "number" },
+                      { "key": "participants", "header": { "fa": "شرکت‌کننده", "en": "Participants" }, "width": 90, "type": "number" },
+                      { "key": "cost", "width": 110, "type": "number" }
+                    ]
+                  },
+                  {
+                    "id": "flights-by-result",
+                    "table": "/d/services.flight-request.flights-by-result?f.flight-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+                    "title": { "fa": "پروازها به تفکیک نتیجه", "en": "Flights by result" },
+                    "idField": "result",
+                    "columns": [{ "key": "result", "width": 120 }, { "key": "flights", "header": { "fa": "تعداد", "en": "Flights" }, "width": 90, "type": "number" }]
+                  }
+                ]
+              }
+            }
+          },
+          "menu": { "in": "services", "order": 8, "key": "services-report", "icon": "bi-clipboard-data" }
+        }
+      },
+      "services.sport-dashboard": {
+        "title": { "fa": "داشبورد ورزش و رفاه", "en": "Sport and welfare dashboard" },
+        "payload": {
+          "screen": {
+            "module": "services",
+            "slug": "sport-dashboard",
+            "purpose": "dashboard",
+            "page": {
+              "layout": "dashboard-page",
+              "permission": "services.sport-dashboard.read",
+              "regions": {
+                "kpis": [
+                  {
+                    "id": "activities",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "فعالیت‌ها", "en": "Activities" }, "icon": "bi-trophy" },
+                    "bindings": { "record": { "source": "/d/services.sport-activity-plan.total-sport", "first": true, "map": { "value": "value" } } }
+                  },
+                  {
+                    "id": "participants",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "شرکت‌کنندگان", "en": "Participants" }, "icon": "bi-people" },
+                    "bindings": { "record": { "source": "/d/services.sport-activity-plan.total-sport", "first": true, "map": { "value": "participants" } } }
+                  },
+                  {
+                    "id": "welfare-cost",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "هزینه‌ی فعالیت‌های رفاهی", "en": "Welfare activity cost" }, "icon": "bi-cash-coin" },
+                    "bindings": { "record": { "source": "/d/services.sport-activity-plan.total-sport", "first": true, "map": { "value": "cost" } } }
+                  },
+                  {
+                    "id": "registrations",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "ثبت‌نام‌ها", "en": "Registrations" }, "icon": "bi-pencil-square" },
+                    "bindings": { "record": { "source": "/d/services.sport-registration.total-sport-registrations", "first": true, "map": { "value": "value" } } }
+                  },
+                  {
+                    "id": "companions",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "همراهان خانواده", "en": "Family companions" }, "icon": "bi-house-heart" },
+                    "bindings": { "record": { "source": "/d/services.sport-registration.total-sport-registrations", "first": true, "map": { "value": "companions" } } }
+                  }
+                ],
+                "main": [
+                  {
+                    "id": "by-activity",
+                    "table": "/d/services.sport-activity-plan.sport-by-activity",
+                    "title": { "fa": "فعالیت به تفکیک نوع", "en": "Activities by type" },
+                    "idField": "activity",
+                    "columns": [
+                      { "key": "activity" },
+                      { "key": "activities", "header": { "fa": "تعداد", "en": "Activities" }, "width": 80, "type": "number" },
+                      { "key": "participants", "header": { "fa": "شرکت‌کننده", "en": "Participants" }, "width": 100, "type": "number" },
+                      { "key": "cost", "width": 120, "type": "number" }
+                    ]
+                  }
+                ],
+                "middle": [
+                  {
+                    "id": "by-venue",
+                    "table": "/d/services.sport-activity-plan.sport-by-venue",
+                    "title": { "fa": "فعالیت به تفکیک مکان", "en": "Activities by venue" },
+                    "idField": "venue",
+                    "columns": [
+                      { "key": "venue", "header": { "fa": "مکان", "en": "Venue" } },
+                      { "key": "activities", "header": { "fa": "تعداد", "en": "Activities" }, "width": 80, "type": "number" },
+                      { "key": "cost", "width": 120, "type": "number" }
+                    ]
+                  },
+                  {
+                    "id": "by-status",
+                    "table": "/d/services.sport-activity-plan.sport-by-status",
+                    "title": { "fa": "فعالیت به تفکیک وضعیت", "en": "Activities by status" },
+                    "idField": "status",
+                    "columns": [{ "key": "status", "width": 160 }, { "key": "activities", "header": { "fa": "تعداد", "en": "Activities" }, "width": 80, "type": "number" }]
+                  }
+                ],
+                "side": [
+                  {
+                    "id": "by-discipline",
+                    "table": "/d/services.sport-registration.sport-registrations-by-discipline",
+                    "title": { "fa": "ثبت‌نام به تفکیک رشته", "en": "Registrations by discipline" },
+                    "idField": "discipline",
+                    "columns": [
+                      { "key": "discipline", "header": { "fa": "رشته", "en": "Discipline" } },
+                      { "key": "registrations", "header": { "fa": "ثبت‌نام", "en": "Registrations" }, "width": 100, "type": "number" }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "menu": { "in": "services", "order": 62, "key": "services-sport-dashboard", "icon": "bi-speedometer2" }
+        }
+      },
+      "services.travel-dashboard": {
+        "title": { "fa": "داشبورد سفر و نقلیه", "en": "Travel and vehicle dashboard" },
+        "payload": {
+          "screen": {
+            "module": "services",
+            "slug": "travel-dashboard",
+            "purpose": "dashboard",
+            "page": {
+              "layout": "dashboard-page",
+              "permission": "services.travel-dashboard.read",
+              "regions": {
+                "kpis": [
+                  {
+                    "id": "vehicle-requests",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "درخواست‌های خودرو", "en": "Vehicle requests" }, "icon": "bi-car-front" },
+                    "bindings": { "record": { "source": "/d/services.vehicle-request.total-vehicle-requests", "first": true, "map": { "value": "value" } } }
+                  },
+                  {
+                    "id": "taxi-requests",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "درخواست‌های آژانس", "en": "Taxi requests" }, "icon": "bi-taxi-front" },
+                    "bindings": { "record": { "source": "/d/services.taxi-request.total-taxi-requests", "first": true, "map": { "value": "value" } } }
+                  },
+                  {
+                    "id": "flights",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "پروازهای ثبت‌شده", "en": "Flights registered" }, "icon": "bi-airplane" },
+                    "bindings": { "record": { "source": "/d/services.flight-request.total-flights", "first": true, "map": { "value": "value" } } }
+                  },
+                  {
+                    "id": "shuttle",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "سرویس‌ها", "en": "Shuttle runs" }, "icon": "bi-bus-front" },
+                    "bindings": { "record": { "source": "/d/services.shuttle-log.total-shuttle", "first": true, "map": { "value": "value" } } }
+                  },
+                  {
+                    "id": "shuttle-delay",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "تأخیر سرویس (دقیقه)", "en": "Shuttle delay (minutes)" }, "icon": "bi-clock-history" },
+                    "bindings": { "record": { "source": "/d/services.shuttle-log.total-shuttle", "first": true, "map": { "value": "delay" } } }
+                  },
+                  {
+                    "id": "travel-cost",
+                    "component": "kpi-tile",
+                    "inputs": { "label": { "fa": "هزینه‌ی ایاب‌وذهاب", "en": "Travel cost" }, "icon": "bi-cash-coin" },
+                    "bindings": { "record": { "source": "/d/services.travel-cost-line.total-travel-cost", "first": true, "map": { "value": "value" } } }
+                  }
+                ],
+                "main": [
+                  {
+                    "id": "by-type",
+                    "table": "/d/services.vehicle-request.vehicle-requests-by-type",
+                    "title": { "fa": "درخواست خودرو به تفکیک نوع", "en": "Vehicle requests by type" },
+                    "idField": "vehicle-type",
+                    "columns": [
+                      { "key": "vehicle-type", "header": { "fa": "نوع خودرو", "en": "Vehicle type" } },
+                      { "key": "requests", "header": { "fa": "تعداد", "en": "Requests" }, "width": 100, "type": "number" }
+                    ]
+                  },
+                  {
+                    "id": "by-answer",
+                    "table": "/d/services.vehicle-request.vehicle-requests-by-answer",
+                    "title": { "fa": "درخواست خودرو به تفکیک پاسخ", "en": "Vehicle requests by answer" },
+                    "idField": "feasibility",
+                    "columns": [
+                      { "key": "feasibility", "header": { "fa": "پاسخ", "en": "Answer" } },
+                      { "key": "requests", "header": { "fa": "تعداد", "en": "Requests" }, "width": 100, "type": "number" }
+                    ]
+                  }
+                ],
+                "middle": [
+                  {
+                    "id": "flights-by-result",
+                    "table": "/d/services.flight-request.flights-by-result",
+                    "title": { "fa": "پروازها به تفکیک نتیجه", "en": "Flights by result" },
+                    "idField": "result",
+                    "columns": [{ "key": "result" }, { "key": "flights", "header": { "fa": "تعداد", "en": "Flights" }, "width": 100, "type": "number" }]
+                  },
+                  {
+                    "id": "cost-by-nature",
+                    "table": "/d/services.travel-cost-line.travel-cost-by-kind",
+                    "title": { "fa": "هزینه‌ی سفر به تفکیک ماهیت", "en": "Travel cost by nature" },
+                    "idField": "nature",
+                    "columns": [
+                      { "key": "nature", "header": { "fa": "ماهیت", "en": "Nature" } },
+                      { "key": "rows", "header": { "fa": "ردیف", "en": "Rows" }, "width": 90, "type": "number" },
+                      { "key": "total", "header": { "fa": "مبلغ", "en": "Amount" }, "type": "number" }
+                    ]
+                  }
+                ],
+                "side": [
+                  {
+                    "id": "shuttle-by-route",
+                    "table": "/d/services.shuttle-log.shuttle-by-route",
+                    "title": { "fa": "سرویس به تفکیک مسیر", "en": "Shuttle by route" },
+                    "idField": "route",
+                    "columns": [
+                      { "key": "route", "header": { "fa": "مسیر", "en": "Route" }, "width": 160 },
+                      { "key": "runs", "header": { "fa": "تعداد", "en": "Runs" }, "width": 80, "type": "number" },
+                      { "key": "passengers", "header": { "fa": "مسافر", "en": "Passengers" }, "width": 100, "type": "number" },
+                      { "key": "delay-minutes", "header": { "fa": "تأخیر (دقیقه)", "en": "Delay (min)" }, "width": 110, "type": "number" }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "menu": { "in": "services", "order": 9, "key": "services-travel-dashboard", "icon": "bi-speedometer2" }
+        }
+      }
     }
   }
 }

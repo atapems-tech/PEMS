@@ -35,7 +35,7 @@
       { "slug": "reason", "maxLength": 500 },
       { "slug": "before-value", "title": { "en": "Before", "fa": "پیش از تغییر" }, "multiline": true },
       { "slug": "after-value", "title": { "en": "After", "fa": "پس از تغییر" }, "multiline": true },
-      { "slug": "is-security-event", "type": "bool", "title": { "en": "Security event", "fa": "رویداد امنیتی" } },
+      { "slug": "is-security-event", "type": "bool", "title": { "en": "Security event", "fa": "رویداد امنیتی" }, "default": false },
       { "slug": "ip-address", "title": { "en": "Address", "fa": "نشانی شبکه" }, "maxLength": 64 }
     ],
     "access": { "everyone": ["create"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] } }

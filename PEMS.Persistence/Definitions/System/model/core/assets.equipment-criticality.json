@@ -99,12 +99,8 @@
             {
               "id": "btn-assess",
               "component": "button",
-              "settings": { "tone": "primary" },
-              "inputs": {
-                "label": { "en": "Assess an equipment", "fa": "ارزیابی بحرانی‌بودن تجهیز" },
-                "icon": "bi-plus-lg",
-                "href": "/f/equipment-criticality-assess"
-              }
+              "settings": {},
+              "inputs": { "label": { "en": "Assess an equipment", "fa": "ارزیابی بحرانی‌بودن تجهیز" }, "icon": "bi-plus-lg", "href": "/f/equipment-criticality-assess" }
             }
           ],
           "content": [
@@ -163,8 +159,20 @@
               "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 50 },
               "columns": [
                 { "key": "equipmentTag", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 170, "href": "/p/equipment-passport?id={raw.equipmentId}" },
-                { "key": "criticalityClass", "header": { "en": "Class", "fa": "کلاس" }, "width": 100, "type": "badge", "tones": { "A": "danger", "B": "warning", "C": "neutral" } },
-                { "key": "riskLevel", "header": { "en": "Risk", "fa": "ریسک" }, "width": 110, "type": "badge", "tones": { "High": "danger", "Medium": "warning", "Low": "success" } },
+                {
+                  "key": "criticalityClass",
+                  "header": { "en": "Class", "fa": "کلاس" },
+                  "width": 100,
+                  "type": "badge",
+                  "tones": { "A": "danger", "B": "warning", "C": "neutral" }
+                },
+                {
+                  "key": "riskLevel",
+                  "header": { "en": "Risk", "fa": "ریسک" },
+                  "width": 110,
+                  "type": "badge",
+                  "tones": { "High": "danger", "Medium": "warning", "Low": "success" }
+                },
                 { "key": "safetyImpact", "header": { "en": "Safety", "fa": "ایمنی" }, "width": 220 },
                 { "key": "productionImpact", "header": { "en": "Production", "fa": "تولید" }, "width": 220 },
                 { "key": "environmentImpact", "header": { "en": "Environment", "fa": "محیط‌زیست" }, "width": 220 }

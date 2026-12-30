@@ -9,6 +9,26 @@
   "options": {
     "type": "object",
     "properties": {
+      "id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "search": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        ]
+      },
       "label": {
         "oneOf": [
           {
@@ -87,6 +107,20 @@
               "type": [
                 "string",
                 "null"
+              ]
+            },
+            "flagLabel": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
               ]
             },
             "depth": {
@@ -184,9 +218,14 @@
     }
   ],
   "sample": {
+    "id": "folders",
     "label": {
       "en": "Folders",
       "fa": "پوشه‌ها"
+    },
+    "search": {
+      "en": "Search a folder",
+      "fa": "جست‌وجوی پوشه"
     },
     "items": [
       {
@@ -196,7 +235,12 @@
         },
         "href": "/l",
         "count": 12,
-        "active": true
+        "active": true,
+        "flagIcon": "bi-circle-fill",
+        "flagLabel": {
+          "en": "Something new",
+          "fa": "چیز تازه"
+        }
       }
     ]
   },
@@ -207,6 +251,8 @@
     "css"
   ],
   "inputs": [
+    "id",
+    "search",
     "label",
     "items",
     "current",

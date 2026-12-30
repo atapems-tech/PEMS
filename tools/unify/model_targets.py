@@ -199,8 +199,7 @@ def main() -> int:
             continue
         changed += 1
         if given.write:
-            file = cv.ROOT / cv.DEFS / path
-            file.write_text(rd.as_before(file.read_text(encoding="utf-8-sig"), made), encoding="utf-8", newline="\n")
+            rd.write(made)
     print(f"{changed} definitions {'written' if given.write else 'name a table'}")
     return 1 if changed and given.check else 0
 

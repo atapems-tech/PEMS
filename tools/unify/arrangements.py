@@ -253,7 +253,7 @@ def convert_modules(modules: list[str]) -> None:
             if section in doc["payload"]:
                 doc["payload"][section] = dict(sorted(doc["payload"][section].items(), key=lambda e: isinstance(e[1], dict)))
         doc["payload"] = {s: doc["payload"][s] for s in cv.SECTION_ORDER["model"] if s in doc["payload"]}
-        (base / home).write_text(readable.written(doc) + "\n", encoding="utf-8", newline="\n")
+        readable.write(doc)
     for path, doc in docs.items():
         listed = ((doc["payload"].get("contents") or {}).get("screens") or []) if doc["kind"] == "module" else []
         if keys := [docs[p]["key"] for p in paths if docs[p]["key"] in listed]:

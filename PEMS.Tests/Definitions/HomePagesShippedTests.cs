@@ -19,7 +19,7 @@ public sealed class HomePagesShippedTests
     [InlineData("notifications")]
     public void The_screen_runs_no_operation(string screen)
     {
-        var text = File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", $"core.{screen}.json"));
+        var text = ShippedDefinitions.ContainerText("screen", $"core.{screen}");
 
         Assert.DoesNotContain("\"operation\"", text);
         Assert.DoesNotContain("\"operation-options\"", text);

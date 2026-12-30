@@ -199,6 +199,69 @@
           ]
         }
       }
+    },
+    "workflows": {
+      "erm.audit": {
+        "title": { "fa": "ممیزی ریسک", "en": "Risk audit" },
+        "description": { "fa": "برنامه‌ریزی، اجرا و گزارش ممیزی داخلی ریسک.", "en": "Plan, run and report an internal risk audit." },
+        "payload": {
+          "flow": { "slug": "approval" },
+          "statuses": [
+            { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
+            { "slug": "in-progress", "title": { "fa": "در جریان", "en": "In progress" } },
+            { "slug": "reported", "title": { "fa": "گزارش‌شده", "en": "Reported" } },
+            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
+            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+          ],
+          "transitions": [
+            {
+              "slug": "approve-planned",
+              "title": { "fa": "شروع ممیزی", "en": "Start the audit" },
+              "from": ["planned"],
+              "to": "in-progress",
+              "action": "Approve",
+              "roles": ["Erm.Auditor"],
+              "permission": "Erm.Audit"
+            },
+            {
+              "slug": "approve-in-progress",
+              "title": { "fa": "صدور گزارش", "en": "Issue the report" },
+              "from": ["in-progress"],
+              "to": "reported",
+              "action": "Approve",
+              "roles": ["Erm.Auditor"],
+              "permission": "Erm.Audit"
+            },
+            {
+              "slug": "approve-reported",
+              "title": { "fa": "بستن", "en": "Close" },
+              "from": ["reported"],
+              "to": "completed",
+              "action": "Approve",
+              "roles": ["Erm.RiskManager"],
+              "permission": "Erm.Manage"
+            },
+            {
+              "slug": "reject",
+              "title": { "fa": "لغو", "en": "Cancel" },
+              "from": ["planned"],
+              "to": "rejected",
+              "action": "Reject",
+              "roles": ["Erm.Auditor"],
+              "permission": "Erm.Audit"
+            }
+          ],
+          "legacy": {
+            "module": "Erm",
+            "context": "Audit",
+            "stages": ["planned", "in-progress", "reported"],
+            "completed": "completed",
+            "rejected": "rejected",
+            "returned": "planned",
+            "cancelled": "rejected"
+          }
+        }
+      }
     }
   }
 }

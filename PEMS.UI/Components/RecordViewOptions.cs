@@ -14,6 +14,8 @@ public sealed record RecordField
     public required TranslatableText Label { get; init; }
     /// <summary>text (default), number, date, datetime, bool (shows the yes/no texts) or badge (the value as a badge).</summary>
     public string Type { get; init; } = "text";
+    /// <summary>The text shown for a value the row holds (<c>Open</c> to its title), as the labels of a grid column; another value shows as it is.</summary>
+    public IReadOnlyDictionary<string, TranslatableText>? Labels { get; init; }
     /// <summary>The label and value take the full width of the grid (long texts).</summary>
     public bool Wide { get; init; }
     /// <summary>Shown in a monospace, left-to-right face (codes, numbers).</summary>
@@ -54,6 +56,8 @@ public sealed record RecordHeroBadge
     /// <summary>For a badge that shows a translated text: the record property whose value picks the tone; empty = the value shown (as the
     /// toneField of a grid column).</summary>
     public string? ToneField { get; init; }
+    /// <summary>The text shown for the value, as the labels of a field.</summary>
+    public IReadOnlyDictionary<string, TranslatableText>? Labels { get; init; }
 }
 
 public sealed record RecordHeroAction

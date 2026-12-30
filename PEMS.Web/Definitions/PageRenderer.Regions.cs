@@ -119,7 +119,7 @@ public sealed partial class PageRenderer
                 try
                 {
                     // ${page} defaults take the page key
-                    foreach (var (name, list) in ComponentTemplate.ExpandRegions((JsonObject)JsonNode.Parse(definition.PayloadJson)!,
+                    foreach (var (name, list) in ComponentTemplate.ExpandRegions(await PieceAsync(definition, ct),
                         root["args"] as JsonObject, pageKey))
                         regions[name] = list?.DeepClone();
                 }

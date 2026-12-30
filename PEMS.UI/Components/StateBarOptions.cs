@@ -38,6 +38,8 @@ public sealed record StateNotice
 public sealed record StateBarOptions : FrameOptions
 {
     public required string Id { get; init; }
+    /// <summary>The way to it: links from the top down, over the name.</summary>
+    public IReadOnlyList<Crumb> Trail { get; init; } = [];
     public TranslatableText? Title { get; init; }
     public IReadOnlyList<StateMark> Marks { get; init; } = [];
     /// <summary>The name of the row of tabs for a screen reader.</summary>
@@ -46,6 +48,10 @@ public sealed record StateBarOptions : FrameOptions
     /// <summary>The key of the open tab; the first tab when it names none.</summary>
     public string? OpenTab { get; init; }
     public IReadOnlyList<StateLink> Links { get; init; } = [];
+    /// <summary>Nothing waits: the main link stands like the others instead of asking for attention.</summary>
+    public bool Settled { get; init; }
+    /// <summary>What is seldom needed, folded in a menu at the end.</summary>
+    public IReadOnlyList<MenuItem> More { get; init; } = [];
     /// <summary>Buttons that run a stored action, between the links and the main link.</summary>
     public IReadOnlyList<ActionButtonOptions> Buttons { get; init; } = [];
     public StateNotice? Notice { get; init; }

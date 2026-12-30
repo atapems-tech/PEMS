@@ -264,10 +264,7 @@
           "module": "Warehouse",
           "resources": ["IRN", "InventoryMasterData", "MaterialItem", "StoreRequisition"],
           "grants": [
-            {
-              "roles": ["WH.Storekeeper"],
-              "permissions": ["IRN.Create", "InventoryMasterData.Create", "MaterialItem.Create", "StoreRequisition.Create"]
-            },
+            { "roles": ["WH.Storekeeper"], "permissions": ["IRN.Create", "InventoryMasterData.Create", "MaterialItem.Create", "StoreRequisition.Create"] },
             {
               "roles": ["WH.Manager", "WH.Storekeeper"],
               "permissions": ["IRN.Edit", "InventoryMasterData.Edit", "InventoryMasterData.View", "MaterialItem.Edit", "MaterialItem.View", "StoreRequisition.View"]
@@ -278,7 +275,10 @@
         }
       },
       "warehouse-entities": {
-        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
+        "title": {
+          "en": "Tables of the module: who may write which fields from a feed or an import",
+          "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد"
+        },
         "payload": {
           "module": "Warehouse",
           "entities": {
@@ -287,8 +287,18 @@
             "StorageLocation": { "use": "master-rights", "fields": ["Code", "Name", "IsActive", "CreatedDate", "WarehouseId", "ParentLocationId"] },
             "SparePart": {
               "fields": [
-                "PartNumber", "PartName", "Manufacturer", "Model", "Unit", "Description", "QuantityOnHand", "MinStockLevel", "ReorderPoint",
-                "StorageLocation", "IsActive", "CreatedDate"
+                "PartNumber",
+                "PartName",
+                "Manufacturer",
+                "Model",
+                "Unit",
+                "Description",
+                "QuantityOnHand",
+                "MinStockLevel",
+                "ReorderPoint",
+                "StorageLocation",
+                "IsActive",
+                "CreatedDate"
               ]
             },
             "Warehouse": { "use": "master-rights", "fields": ["Code", "Name", "IsActive", "CreatedDate", "Description"] }
@@ -307,6 +317,157 @@
         "label": "name"
       }
     },
-    "settings": { "linkTargets": { "warehouse.irn-hold-resolution": "/p/irn-details?id={id}", "warehouse.warehouse-intake": "/p/warehouse-intake?id={id}" } }
+    "settings": { "linkTargets": { "warehouse.irn-hold-resolution": "/p/irn-details?id={id}", "warehouse.warehouse-intake": "/p/warehouse-intake?id={id}" } },
+    "screens": {
+      "warehouse.inventory": {
+        "title": { "en": "Inventory Dashboard", "fa": "داشبورد موجودی" },
+        "description": { "en": "Stock totals, low stock and the latest transactions", "fa": "جمع‌های موجودی، کم‌موجودی‌ها و آخرین تراکنش‌ها" },
+        "payload": {
+          "screen": { "module": "warehouse", "slug": "inventory" },
+          "menu": { "in": "proc.sub.warehouse", "order": 10, "key": "proc.wh.dashboard", "title": { "en": "Dashboard", "fa": "داشبورد" }, "icon": "bi-speedometer2" },
+          "pages": {
+            "inventory": {
+              "parts": {
+                "content": [
+                  {
+                    "source": "/d/inventory-summary-materials",
+                    "tiles": [
+                      { "id": "t-materials", "value": "materials", "label": { "en": "Total materials", "fa": "کل مواد" }, "icon": "bi-box-seam" },
+                      { "id": "t-stock", "value": "stockItems", "label": { "en": "Stock items", "fa": "اقلام انباری" }, "icon": "bi-boxes" },
+                      {
+                        "id": "t-critical",
+                        "value": "critical",
+                        "label": { "en": "Critical", "fa": "بحرانی" },
+                        "icon": "bi-exclamation-triangle",
+                        "settings": { "tone": "warning" }
+                      }
+                    ]
+                  },
+                  {
+                    "source": "/d/inventory-summary-stock",
+                    "settings": { "tone": "danger" },
+                    "tiles": [{ "id": "t-out", "value": "outOfStock", "label": { "en": "Out of stock", "fa": "تمام‌شده" }, "icon": "bi-x-octagon" }]
+                  },
+                  {
+                    "source": "/d/inventory-summary-warehouses",
+                    "tiles": [{ "id": "t-warehouses", "value": "warehouses", "label": { "en": "Warehouses", "fa": "انبارها" }, "icon": "bi-building" }]
+                  },
+                  {
+                    "source": "/d/inventory-summary-reservations",
+                    "tiles": [{ "id": "t-reservations", "value": "reservations", "label": { "en": "Active reservations", "fa": "رزروهای فعال" }, "icon": "bi-bookmark-check" }]
+                  },
+                  {
+                    "source": "/d/inventory-summary-requisitions",
+                    "tiles": [
+                      {
+                        "id": "t-pending-sr",
+                        "value": "pendingRequisitions",
+                        "label": { "en": "Open store requisitions", "fa": "درخواست‌های انبار باز" },
+                        "icon": "bi-clipboard-check"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "go",
+                    "blocks": [
+                      { "href": "/p/material-items", "text": { "en": "Material master", "fa": "اقلام مواد" } },
+                      { "href": "/p/warehouses", "text": { "en": "Master data", "fa": "اطلاعات پایه" } },
+                      { "href": "/p/inventory-ledger", "text": { "en": "Transaction ledger", "fa": "دفتر کل تراکنش‌ها" } },
+                      { "href": "/p/store-requisitions", "text": { "en": "Store requisitions", "fa": "درخواست‌های انبار" } }
+                    ]
+                  },
+                  { "id": "h-low", "blocks": [{ "text": { "en": "Low stock", "fa": "کم‌موجودی" }, "level": 3 }] },
+                  { "id": "low-stock", "component": "def:inventory-low-stock" },
+                  { "id": "h-recent", "blocks": [{ "text": { "en": "Recent transactions", "fa": "تراکنش‌های اخیر" }, "level": 3 }] },
+                  { "id": "recent", "component": "def:inventory-recent-transactions" }
+                ]
+              },
+              "layout": "detail-page",
+              "permission": "MaterialItem.View",
+              "reads": {
+                "inventory-summary-materials": {
+                  "title": { "fa": "جمع مواد", "en": "Material totals" },
+                  "permission": "MaterialItem.View",
+                  "model": "warehouse.material-item",
+                  "where": { "is-active": true },
+                  "measures": [
+                    { "name": "materials", "fn": "count" },
+                    { "name": "stockItems", "fn": "count", "where": { "is-stock-item": true } },
+                    { "name": "critical", "fn": "count", "where": { "is-critical": true } }
+                  ]
+                },
+                "inventory-summary-stock": {
+                  "title": { "fa": "ردیف‌های بدون موجودی", "en": "Stock rows out of stock" },
+                  "permission": "MaterialItem.View",
+                  "model": "warehouse.stock",
+                  "where": { "is-active": true, "on-hand-quantity": { "lte": 0 } },
+                  "measures": [{ "name": "outOfStock", "fn": "count" }]
+                },
+                "inventory-summary-reservations": {
+                  "title": { "fa": "رزروهای فعال", "en": "Active reservations" },
+                  "permission": "MaterialItem.View",
+                  "model": "warehouse.reservation",
+                  "where": { "status": "Active" },
+                  "measures": [{ "name": "reservations", "fn": "count" }]
+                },
+                "inventory-summary-requisitions": {
+                  "title": { "fa": "درخواست‌های باز انبار", "en": "Open store requisitions" },
+                  "permission": "MaterialItem.View",
+                  "model": "warehouse.store-requisition",
+                  "where": { "is-active": true, "state": { "notIn": ["closed", "rejected", "cancelled"] } },
+                  "measures": [{ "name": "pendingRequisitions", "fn": "count" }]
+                },
+                "inventory-summary-warehouses": {
+                  "title": { "fa": "انبارهای فعال", "en": "Active warehouses" },
+                  "permission": "MaterialItem.View",
+                  "model": "warehouse.warehouse",
+                  "where": { "is-active": true },
+                  "measures": [{ "name": "warehouses", "fn": "count" }]
+                }
+              }
+            }
+          }
+        }
+      },
+      "warehouse.master-data": {
+        "title": { "en": "Inventory Master Data", "fa": "اطلاعات پایه موجودی" },
+        "description": { "en": "Units of measure, material categories, warehouses and storage locations", "fa": "واحدها، دسته‌بندی مواد، انبارها و محل‌های نگهداری" },
+        "payload": {
+          "screen": { "module": "warehouse", "slug": "master-data" },
+          "menu": { "in": "proc.sub.warehouse", "order": 70, "key": "proc.wh.masterdata", "title": { "en": "Master Data", "fa": "داده‌های پایه" }, "icon": "bi-collection" },
+          "pages": {
+            "inventory-master-data": {
+              "parts": {
+                "content": [
+                  {
+                    "id": "new-categories",
+                    "tab": { "key": "categories", "label": { "en": "Categories", "fa": "دسته‌بندی‌ها" }, "icon": "bi-diagram-3", "default": true, "showCount": true },
+                    "blocks": [{ "href": "/f/material-categories", "text": { "en": "New material category", "fa": "دسته‌بندی مواد جدید" } }]
+                  },
+                  { "id": "g-categories", "component": "def:material-categories-grid", "tab": { "key": "categories" } },
+                  {
+                    "id": "new-uoms",
+                    "tab": { "key": "uoms", "label": { "en": "Units of Measure", "fa": "واحدهای اندازه‌گیری" }, "icon": "bi-rulers", "showCount": true },
+                    "blocks": [{ "href": "/f/uoms", "text": { "en": "New unit of measure", "fa": "واحد اندازه‌گیری جدید" } }]
+                  },
+                  { "id": "g-uoms", "component": "def:uoms-grid", "tab": { "key": "uoms" } },
+                  {
+                    "id": "new-warehouses",
+                    "tab": { "key": "warehouses", "label": { "en": "Warehouses", "fa": "انبارها" }, "icon": "bi-building", "showCount": true },
+                    "blocks": [
+                      { "href": "/f/warehouses", "text": { "en": "New warehouse", "fa": "انبار جدید" } },
+                      { "href": "/p/storage-locations", "text": { "en": "Storage locations", "fa": "محل‌های نگهداری" } }
+                    ]
+                  },
+                  { "id": "g-warehouses", "component": "def:warehouses-grid", "tab": { "key": "warehouses" } }
+                ]
+              },
+              "layout": "detail-page",
+              "permission": "InventoryMasterData.View"
+            }
+          }
+        }
+      }
+    }
   }
 }

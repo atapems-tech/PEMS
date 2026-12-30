@@ -11795,6 +11795,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "trainingDataStatus",
+              "labels": "reliability.predictive-model.training-data-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11812,6 +11813,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "validationStatus",
+              "labels": "reliability.predictive-model.validation-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -19748,7 +19750,9 @@
             "default": "notevaluated"
           },
           "instrument": {},
-          "is-alarm": {},
+          "is-alarm": {
+            "default": false
+          },
           "notes": {},
           "point": {},
           "provenance": {
@@ -19867,7 +19871,9 @@
       },
       "reliability.engineering-relationship": {
         "fields": {
-          "ai-proposed": {},
+          "ai-proposed": {
+            "default": false
+          },
           "confidence": {},
           "relationship-type": {
             "choices": [

@@ -36,6 +36,15 @@ public sealed class BadgeTonesShippedTests
     public void Every_tone_is_one_the_grid_draws()
         => Assert.Empty(Badges().SelectMany(b => (b.Column["tones"] as JsonObject ?? []).Where(t => !Known.Contains((string?)t.Value)).Select(t => $"{b.Place} {t.Key}: {t.Value}")));
 
+    /// <summary>SCRUM-1535: the row keeps the word it holds, the reader sees the title of the choice, and no definition repeats which field that is.</summary>
+    [Fact]
+    public void A_choice_in_a_list_shows_its_title_without_a_word_in_the_definition()
+    {
+        var status = Objects(ShippedDefinitions.Payload("page", "equipments")).Single(o => (string?)o["key"] == "status" && o["tones"] is JsonObject);
+        Assert.Equal("assets.equipment.status", (string?)status["labels"]);
+        Assert.DoesNotContain(Badges(), b => b.Place == "assets.equipment: status" && b.Column.ContainsKey("labels"));
+    }
+
     [Theory]
     [InlineData("admin.change-set", "statusText", "status")]
     [InlineData("admin.change-set", "severityText", "severity")]

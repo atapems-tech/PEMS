@@ -67,7 +67,7 @@
         "newValues": false
       },
       { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب", "en": "Display order" }, "default": 0 },
-      { "slug": "is-published", "type": "bool", "title": { "fa": "منتشرشده", "en": "Published" } },
+      { "slug": "is-published", "type": "bool", "title": { "fa": "منتشرشده", "en": "Published" }, "default": false },
       {
         "slug": "source-category",
         "title": { "fa": "دسته‌ی گردش‌کار", "en": "Workflow category" },

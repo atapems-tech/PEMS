@@ -11,8 +11,10 @@ public sealed class DraftSteps(IMemoryCache cache) : IDefinitionDrafted
     private const int Most = 30;
     private static readonly TimeSpan Kept = TimeSpan.FromHours(10);
     private readonly Lock _gate = new();
+    private long _saves;
 
-    private sealed record Steps(int Version, List<string> Payloads);
+    private sealed record Step(long Save, string Payload);
+    private sealed record Steps(int Version, List<Step> Saved);
 
     public Task DraftedAsync(DefinitionDraft draft, CancellationToken ct)
     {
@@ -21,8 +23,8 @@ public sealed class DraftSteps(IMemoryCache cache) : IDefinitionDrafted
         {
             if (draft.Discarded) { cache.Remove(key); return Task.CompletedTask; }
             if (cache.Get<Steps>(key) is not { } steps || steps.Version != draft.Version) steps = new(draft.Version, []);
-            if (steps.Payloads.LastOrDefault() != draft.PayloadJson) steps.Payloads.Add(draft.PayloadJson);
-            if (steps.Payloads.Count > Most) steps.Payloads.RemoveAt(0);
+            if (steps.Saved.LastOrDefault()?.Payload != draft.PayloadJson) steps.Saved.Add(new(++_saves, draft.PayloadJson));
+            if (steps.Saved.Count > Most) steps.Saved.RemoveAt(0);
             cache.Set(key, steps, new MemoryCacheEntryOptions { SlidingExpiration = Kept, Size = 1 });
         }
         return Task.CompletedTask;
@@ -34,10 +36,10 @@ public sealed class DraftSteps(IMemoryCache cache) : IDefinitionDrafted
     {
         lock (_gate)
         {
-            if (cache.Get<Steps>(KeyOf(row.AppKey, row.Kind, row.Key)) is not { } steps || steps.Version != version || steps.Payloads.Count < 2
-                || steps.Payloads[^1] != payload) return null;
-            steps.Payloads.RemoveAt(steps.Payloads.Count - 1);
-            return steps.Payloads[^1];
+            if (cache.Get<Steps>(KeyOf(row.AppKey, row.Kind, row.Key)) is not { } steps || steps.Version != version || steps.Saved.Count < 2
+                || steps.Saved[^1].Payload != payload) return null;
+            steps.Saved.RemoveAt(steps.Saved.Count - 1);
+            return steps.Saved[^1].Payload;
         }
     }
 

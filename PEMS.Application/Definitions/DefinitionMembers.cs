@@ -72,6 +72,18 @@ public static class DefinitionMembers
     /// kept (<see cref="Customized"/>; a member the customer removed stays removed).</summary>
     public static MemberUpgrade Upgrade(string kind, string key, JsonObject? shippedBefore, JsonObject published, JsonObject shippedNow, bool additions = true)
     {
+        JsonObject Own(JsonObject payload) => NestedDefinitions.Without(kind, payload);
+        var own = UpgradeOwn(kind, key, shippedBefore is null ? null : Own(shippedBefore), Own(published), Own(shippedNow), additions);
+        var kept = own.Kept.ToList();
+        var nested = NestedDefinitions.Upgraded(kind, shippedBefore, published, shippedNow, kept,
+            (nest, before, mine, now) => Upgrade(nest.Kind, nest.Key, before, mine, now, additions));
+        if (nested.Count == 0 || JsonNode.Parse(own.PayloadJson) is not JsonObject whole) return new(own.PayloadJson, kept);
+        whole[NestedDefinitions.SectionOf(kind)!] = nested;
+        return new(whole.ToJsonString(), kept);
+    }
+
+    private static MemberUpgrade UpgradeOwn(string kind, string key, JsonObject? shippedBefore, JsonObject published, JsonObject shippedNow, bool additions)
+    {
         var result = (JsonObject)shippedNow.DeepClone();
         var mine = Units(kind, published);
         var kept = new List<string>();
@@ -83,7 +95,9 @@ public static class DefinitionMembers
             {
                 var was = kind == DefinitionSections.Module ? shippedBefore : null;
                 // a module that is only switched off still gets the product's settings
+                var pieces = Pieces(shippedBefore, published, shippedNow);
                 TakeHead(kind, result, published, name => was is not null && JsonNode.DeepEquals(published[name], was[name]));
+                if (pieces is not null) result[SharedPieces.Section] = pieces;
                 if (additions && shippedBefore is not null)
                     TakeAdditions(kind, result, shippedBefore, shippedNow);
                 // a model whose whole access the customer took away stays closed when its module gives one now: an empty access is an access of its own
@@ -134,6 +148,17 @@ public static class DefinitionMembers
             else if (On(known["required"]) && known["default"] is null && spec?["default"] is { } value) known["default"] = value.DeepClone();
     }
 
+    /// <summary>The shared pieces: the product's, which its new parts use, with those the customer changed or made, and those only the customer's parts use
+    /// still.</summary>
+    private static JsonObject? Pieces(JsonObject? before, JsonObject mine, JsonObject now)
+    {
+        if (mine[SharedPieces.Section] is not JsonObject own) return now[SharedPieces.Section]?.DeepClone() as JsonObject;
+        var pieces = now[SharedPieces.Section]?.DeepClone() as JsonObject ?? new JsonObject();
+        foreach (var (name, piece) in own)
+            if (!pieces.ContainsKey(name) || !JsonNode.DeepEquals(piece, before?[SharedPieces.Section]?[name])) pieces[name] = piece?.DeepClone();
+        return pieces;
+    }
+
     private static void TakeOut(JsonObject container, string kind, string key)
     {
         if (kind == DefinitionSections.Screen) return;   // a screen stands in its entry only
@@ -180,9 +205,9 @@ public static class DefinitionMembers
         foreach (var held in container.Definitions)
         {
             if (!kinds.TryGetValue(held.Kind, out var handler))
-                { errors.Add(new(held.Pointer, "unknown-kind", "Def_Err_UnknownKind", $"'{held.Kind}' is not a registered definition kind.")); continue; }
+                { errors.Add(new(held.Place, "unknown-kind", "Def_Err_UnknownKind", $"'{held.Kind}' is not a registered definition kind.")); continue; }
             if (Encoding.UTF8.GetByteCount(held.PayloadJson) > limits.MaxPayloadBytes)
-                { errors.Add(new(held.Pointer, "too-large", "Def_Err_TooLarge", $"The payload is larger than {limits.MaxPayloadBytes} bytes.")); continue; }
+                { errors.Add(new(held.Place, "too-large", "Def_Err_TooLarge", $"The payload is larger than {limits.MaxPayloadBytes} bytes.")); continue; }
             errors.AddRange(handler.Validate(held.PayloadJson, limits).Select(e => e with { Pointer = held.At(e.Pointer) }));
         }
         return errors;
@@ -243,6 +268,24 @@ public static class DefinitionMembers
     {
         if (Payload(currentJson) is not { } current || Payload(sourceJson) is not { } source) return null;
         if (DefinitionSections.Locate(containerKind, containerKey, source, kind, key) is not { } held) return null;
+        if (held.Nest is { } nest)
+        {
+            var given = NestedDefinitions.EntryIn(source, nest)!;
+            var there = NestedDefinitions.EntryIn(current, nest);
+            if (there?["payload"] is not JsonObject inner)
+            {
+                NestedDefinitions.EntryIn(current, nest, make: true);
+                current[nest.Section]![nest.Key] = given.DeepClone();
+                return current.ToJsonString();
+            }
+            var sourcePayload = given["payload"]!.ToJsonString();
+            if ((held.Whole ? sourcePayload : WithMember(nest.Kind, nest.Key, inner.ToJsonString(), sourcePayload, kind, key)) is not { } changed) return null;
+            there["payload"] = JsonNode.Parse(changed);
+            if (held.Own)
+                foreach (var text in new[] { "title", "description" })
+                    if (given[text] is { } said) there[text] = said.DeepClone(); else there.Remove(text);
+            return current.ToJsonString();
+        }
         if (held.Own)
         {
             TakeHead(containerKind, current, source, _ => false);
@@ -275,8 +318,14 @@ public static class DefinitionMembers
 
     public static void Retitle(JsonObject container, SectionedDefinition held, string titleJson, string? descriptionJson)
     {
-        if (held.Own || MenuSection.Holds(held) || JsonNode.Parse(titleJson) is not JsonObject title) return;
-        if (container[held.Pointer.Split('/')[1]]?[held.Key] is not JsonObject entry) return;
+        if (held.Nest is { } nest && !held.Own)
+        {
+            if (NestedDefinitions.PayloadIn(container, nest) is { } inner) Retitle(inner, held with { Nest = null }, titleJson, descriptionJson);
+            return;
+        }
+        if (held.Own && held.Nest is null || MenuSection.Holds(held) || JsonNode.Parse(titleJson) is not JsonObject title) return;
+        if ((held.Nest is { } own ? NestedDefinitions.EntryIn(container, own) : container[held.Pointer.Split('/')[1]]?[held.Key]) is not JsonObject entry)
+            return;
         entry["title"] = title;
         if (descriptionJson is null) entry.Remove("description");
         else entry["description"] = JsonNode.Parse(descriptionJson);
@@ -297,13 +346,14 @@ public static class DefinitionMembers
 
     /// <summary>The place of a member's entry in its container (its pointer without <c>/payload</c>); the head's is its section.</summary>
     public static string EntryOf(SectionedDefinition held, string containerKind = "")
-        => held.Own ? "/" + containerKind : MenuSection.Holds(held) ? MenuSection.Place : held.Made ? held.Pointer
+        => held.Nest is { } nest ? held.Own ? nest.Entry : nest.At + EntryOf(held with { Nest = null }, nest.Kind)
+            : held.Own ? "/" + containerKind : MenuSection.Holds(held) ? MenuSection.Place : held.Made ? held.Pointer
             : held.Pointer[..held.Pointer.LastIndexOf('/')];
 
     private static JsonObject? Payload(string payloadJson) => ServedDefinitions.Parse(payloadJson);
 
     private static bool IsWholeSection(string kind, string name) => name == MenuSection.Name && MenuSection.In(kind);
 
-    private static bool IsMemberSection(string kind, string name) => DefinitionSections.Contained.ContainsKey(name)
-        && DefinitionSections.Sections.TryGetValue(kind, out var s) && s.Contains(name);
+    private static bool IsMemberSection(string kind, string name) => NestedDefinitions.IsSection(kind, name)
+        || DefinitionSections.Contained.ContainsKey(name) && DefinitionSections.Sections.TryGetValue(kind, out var s) && s.Contains(name);
 }

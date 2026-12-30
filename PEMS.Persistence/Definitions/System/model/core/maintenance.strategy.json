@@ -573,7 +573,7 @@
         "columns": [
           { "key": "equipmentClass", "width": 170, "header": { "en": "Equipment Class", "fa": "کلاس تجهیز" }, "sortable": false, "filterable": false },
           { "key": "equipmentTag", "width": 140, "header": { "en": "Equipment Tag", "fa": "تگ تجهیز" }, "sortable": false, "filterable": false },
-          { "key": "strategyType", "type": "badge", "labels": "maintenance.strategy.strategy-type" },
+          { "key": "strategyType", "type": "badge" },
           { "key": "failureMode", "width": 200, "header": { "en": "Failure Mode", "fa": "حالت خرابی" }, "sortable": false, "filterable": false },
           {
             "key": "consequence",
@@ -581,12 +581,11 @@
             "labels": "maintenance.strategy.consequence-category",
             "tones": { "Safety": "danger", "Environmental": "warning", "Operational": "info" }
           },
-          { "key": "frequency", "width": 110, "type": "badge", "labels": "maintenance.strategy.frequency" },
+          { "key": "frequency", "width": 110, "type": "badge" },
           {
             "key": "status",
             "width": 120,
             "type": "badge",
-            "labels": "maintenance.strategy.status",
             "tones": { "Active": "success", "Approved": "info", "InReview": "warning", "Draft": "info" }
           },
           { "key": "version", "width": 80, "header": { "en": "Version", "fa": "نسخه" } },
@@ -1728,6 +1727,46 @@
         "success": { "en": "The workbook was staged for review.", "fa": "فایل برای بازبینی مرحله‌بندی شد." },
         "back": "/p/strategy-import",
         "templateName": "rcm-strategies-template"
+      }
+    },
+    "workflows": {
+      "maintenance.strategy-approval": {
+        "title": { "fa": "تأیید استراتژی نگهداری (RCM)", "en": "Maintenance strategy approval (RCM)" },
+        "payload": {
+          "flow": { "slug": "strategy-approval" },
+          "statuses": [
+            { "slug": "strategyreview", "title": { "fa": "بازبینی استراتژی", "en": "Strategy review" }, "initial": true },
+            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
+            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+          ],
+          "transitions": [
+            {
+              "slug": "approve",
+              "from": ["strategyreview"],
+              "to": "completed",
+              "action": "Approve",
+              "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"]
+            },
+            {
+              "slug": "reject",
+              "from": ["strategyreview"],
+              "to": "rejected",
+              "action": "Reject",
+              "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"]
+            }
+          ],
+          "legacy": {
+            "workflow": "maintenance-strategy-approval",
+            "module": "CMMS",
+            "context": "StrategyApproval",
+            "objectTypes": ["MaintenanceStrategy"],
+            "stages": ["strategyreview"],
+            "completed": "completed",
+            "rejected": "rejected",
+            "returned": "strategyreview",
+            "cancelled": "rejected"
+          }
+        }
       }
     }
   }

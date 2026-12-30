@@ -64,10 +64,12 @@ public sealed class ModelLookupFilterSqlTests
         Assert.True((await h.CreateAsync("job", new JsonObject { ["state"] = "state" }, Values(("state", "PLANNED")))).Ok);
         var request = new GridDataRequest(GridRequest.FromQuery([]), "en", ["Tester"], "tester", new Dictionary<string, string>
         {
-            ["model"] = h.Key("job"), ["fields"] = """["state"]""", ["lookups"] = """[{ "name": "stateTitle", "field": "state", "label": "name" }]""",
+            ["model"] = h.Key("job"), ["fields"] = """[{ "name": "state", "hidden": true }]""", ["lookups"] = """[{ "name": "stateTitle", "field": "state", "label": "name" }]""",
+            ["as"] = """{ "state": "stateTitle" }""",   // the helper is not sent, the second name that takes its name is
         });
         var (items, _) = await new RecordGridProvider(h.Scopes).QueryAsync(request, CancellationToken.None);
-        Assert.Equal("Planned", Convert.ToString(Assert.IsType<Dictionary<string, object?>>(Assert.Single(items))["stateTitle"], CultureInfo.InvariantCulture));
+        var row = Assert.IsType<Dictionary<string, object?>>(Assert.Single(items));
+        Assert.Equal(["Planned", "Planned"], new[] { "stateTitle", "state" }.Select(name => Convert.ToString(row[name], CultureInfo.InvariantCulture)));
     }
 
     [Fact]

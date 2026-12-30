@@ -1065,6 +1065,47 @@
         "when": "(row.status == 'completed' or row.status == 'rejected') and not ('SystemAdmin' in user.roles) and not ('Knowledge.ProcessOwner' in user.roles)",
         "message": { "fa": "رکورد پایان‌یافته را فقط متولی فرآیند می‌تواند تغییر دهد.", "en": "A finished record can be changed only by the process owner." }
       }
+    },
+    "screens": {
+      "km.dashboard": {
+        "title": { "fa": "داشبورد مدیریت دانش", "en": "Knowledge management dashboard" },
+        "description": { "fa": "شمارش‌ها، ریسک و صرفه‌ی فرآیند مدیریت دانش.", "en": "Counts, risk and saving of the knowledge management process." },
+        "payload": {
+          "screen": { "module": "km", "slug": "dashboard" },
+          "menu": { "in": "km", "order": 10, "title": { "en": "Dashboard", "fa": "داشبورد" }, "icon": "bi-speedometer2" },
+          "pages": {
+            "km-dashboard": {
+              "parts": {
+                "kpis": [
+                  {
+                    "source": "/d/km-total-critical",
+                    "tiles": [{ "id": "critical", "value": "value", "label": { "fa": "اقلام دانش حیاتی", "en": "Critical knowledge items" }, "icon": "bi-diagram-3" }]
+                  },
+                  {
+                    "source": "/d/km-total-lessons",
+                    "tiles": [{ "id": "lessons", "value": "value", "label": { "fa": "درس‌آموخته‌ها", "en": "Lessons learned" }, "icon": "bi-journal-check" }]
+                  },
+                  {
+                    "source": "/d/km-total-bank",
+                    "tiles": [{ "id": "bank", "value": "value", "label": { "fa": "اقلام بانک دانش", "en": "Knowledge bank items" }, "icon": "bi-archive" }]
+                  },
+                  {
+                    "source": "/d/km-total-suggestions",
+                    "tiles": [
+                      { "id": "suggestions", "value": "value", "label": { "fa": "پیشنهادها", "en": "Suggestions" }, "icon": "bi-lightbulb" },
+                      { "id": "saving", "value": "saving", "label": { "fa": "صرفه‌ی سالانه‌ی تعدیل‌شده", "en": "Adjusted yearly saving" }, "icon": "bi-graph-up-arrow" }
+                    ]
+                  }
+                ],
+                "main": [{ "id": "by-unit", "component": "def:km-critical-by-unit" }, { "id": "by-priority", "component": "def:km-critical-by-priority" }],
+                "middle": [{ "id": "lessons-status", "component": "def:km-lessons-by-status" }, { "id": "transfer-status", "component": "def:km-transfer-by-status" }],
+                "side": [{ "id": "suggestions-status", "component": "def:km-suggestions-by-status" }]
+              },
+              "layout": "dashboard-page"
+            }
+          }
+        }
+      }
     }
   }
 }

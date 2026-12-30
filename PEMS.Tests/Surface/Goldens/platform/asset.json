@@ -1168,6 +1168,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "result",
+              "labels": "assets.inspection.result",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1254,6 +1255,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "result",
+              "labels": "assets.inspection.result",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1421,7 +1423,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "assets.asset.status"
             },
             "totalCost": {
               "key": "totalCost",
@@ -1488,6 +1491,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "work.work-order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1574,6 +1578,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "work.work-order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

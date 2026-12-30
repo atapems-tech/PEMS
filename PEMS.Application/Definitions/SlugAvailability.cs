@@ -26,7 +26,7 @@ public sealed class SlugAvailability(IDefinitionStore store, ISlugDrafts? drafts
 
         var flow = Slug.Address(module, model);
         var workflowExists = q.Kind == SlugKinds.Flow && q.Self is null && (await store.GetPublishedAsync(SlugKinds.Flow, flow, "core", ct) is not null
-            || drafts is not null && (await drafts.KeysAsync(SlugKinds.Flow, "core", ct)).Contains(flow, StringComparer.Ordinal));
+            || drafts is not null && await drafts.DraftPayloadAsync(SlugKinds.Flow, flow, "core", ct) is not null);
         var taken = (await SiblingsAsync(q.Kind, module, model, parent, ct)).ToHashSet(StringComparer.Ordinal);
         if (q.Self is { Length: > 0 } self) taken.Remove(self.Trim());
         if (q.Taken is not null) taken.UnionWith(q.Taken.Select(t => t.Trim()).Where(t => t.Length > 0 && t != q.Self?.Trim()));
@@ -107,23 +107,13 @@ public interface ISlugDrafts
 /// <summary><see cref="ISlugDrafts"/> over the definition service (the store's write side, where drafts live).</summary>
 public sealed class DefinitionSlugDrafts(IDefinitionService definitions) : ISlugDrafts
 {
-    private const int PageSize = 500;
-
     public async Task<IReadOnlyList<string>> KeysAsync(string kind, string appKey, CancellationToken ct = default)
-    {
-        var keys = new List<string>();
-        for (var page = 1; ; page++)
-        {
-            var found = await definitions.ListAsync(new DefinitionListQuery(kind, appKey, null, null, [], page, PageSize), ct);
-            keys.AddRange(found.Items.Select(d => d.Key));
-            if (found.Items.Count < PageSize || page * PageSize >= found.Total) return keys;
-        }
-    }
+        => (await ServedDefinitions.ListAsync(definitions, kind, appKey, ct)).Select(d => d.Key).ToList();
 
     public async Task<string?> DraftPayloadAsync(string kind, string key, string appKey, CancellationToken ct = default)
     {
-        if (await definitions.FindAsync(appKey, kind, key, ct) is not { HasDraft: true } row) return null;
-        return await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft }
-            ? DefinitionSections.HeadOf(row.Kind, row.Key, draft.PayloadJson) : null;
+        if (await ServedDefinitions.FindAsync(definitions, appKey, kind, key, ct: ct) is not { Row.HasDraft: true } served) return null;
+        return await definitions.GetDraftAsync(served.Row.Id, ct) is { Success: true, Value: { } draft } && ServedDefinitions.Parse(draft.PayloadJson) is { } root
+            ? DefinitionSections.Locate(served.Row.Kind, served.Row.Key, root, kind, key)?.PayloadJson : null;
     }
 }

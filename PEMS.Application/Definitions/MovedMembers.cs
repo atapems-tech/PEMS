@@ -62,7 +62,8 @@ public static class MovedMembers
         var moved = held.Where(d => Elsewhere(row, d, product) is not null).ToList();
         if (moved.Count == 0) return row.PayloadJson;
         if (held.Except(moved).All(MenuSection.Holds)) return null;
-        foreach (var member in moved.Where(d => !d.Own))
+        foreach (var member in moved.Where(d => d.Own && d.Nest is not null)) NestedDefinitions.Remove(rest, member.Nest!);
+        foreach (var member in moved.Where(d => !d.Own && d.Nest is null))
         {
             var section = member.Pointer.Split('/')[1];
             if (rest[section] is JsonObject entries && entries.Remove(member.Key) && entries.Count == 0) rest.Remove(section);

@@ -133,11 +133,14 @@
 .pems-state-bar { margin-block-end: 1rem; }
 .pems-state-bar__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
 .pems-state-bar__name { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; min-inline-size: 0; }
+.pems-state-bar__trail { flex: 1 0 100%; margin-block-end: -.5rem; }
 .pems-state-bar__title { margin: 0; font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
 .pems-state-bar__marks { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
 .pems-state-bar__marks a { text-decoration: none; }
 .pems-state-bar__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.pems-state-bar__actions .btn-outline-secondary { --bs-btn-color: var(--bs-body-color); }
 .pems-state-bar__notice { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: .75rem 0; }
 .pems-state-bar__tabs { margin-block-start: 1rem; overflow-x: auto; }
 .pems-state-bar__tabs .nav { flex-wrap: nowrap; }
 .pems-state-bar__tabs .nav-link { white-space: nowrap; }
+@media (min-width: 768px) { .pems-state-bar__tabs { overflow: visible; } .pems-state-bar__tabs .nav { flex-wrap: wrap; } }

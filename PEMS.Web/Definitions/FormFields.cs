@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Application.Interfaces;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
@@ -27,5 +28,25 @@ public sealed class FormFieldsHydrator(IEnumerable<IFormFieldsSource> sources) :
         var found = await source.FieldsAsync(from, request, ct);
         foreach (var field in found) fields.Add(JsonSerializer.SerializeToNode(field, PemsJson.Options));
         definition.Counts["fields"] = found.Count;
+    }
+}
+
+/// <summary>The hydrate stage of a form with a field an active numbering scheme fills on save (<c>numberedBy</c>): it shows the next number and asks for
+/// none.</summary>
+public sealed class NumberedFieldsHydrator(INumberingService numbers) : IDefinitionHydrator
+{
+    public int Order => 56;
+
+    public async Task HydrateAsync(ResolvedDefinition definition, PipelineRequest request, CancellationToken ct = default)
+    {
+        if (definition.Source.Kind != "form" || definition.Payload["fields"] is not JsonArray fields) return;
+        foreach (var field in fields.OfType<JsonObject>())
+        {
+            if (Str(field["numberedBy"]) is not { } type || await numbers.NextNumberAsync(type) is not { } next) continue;
+            field["required"] = false;
+            field["readOnly"] = !next.MayType;
+            field["placeholder"] = next.Text;
+            field["helpText"] = JsonSerializer.SerializeToNode(DefaultTexts.Text(next.MayType ? "form.numberTyped" : "form.numberGiven"), PemsJson.Options);
+        }
     }
 }

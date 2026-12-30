@@ -111,9 +111,7 @@
             { "id": "km-interview-answer", "component": "def:km-interview-answer-grid", "inputs": { "asked": "?f.interviewId=eq:{{params.id|url}}" } }
           ]
         },
-        "reads": {
-          "km-interview-workflow": { "title": { "fa": "گردش‌کار مصاحبه", "en": "Workflow of the interview" }, "provider": "model-workflow", "model": "km.interview" }
-        },
+        "reads": { "km-interview-workflow": { "title": { "fa": "گردش‌کار مصاحبه", "en": "Workflow of the interview" }, "provider": "model-workflow", "model": "km.interview" } },
         "actions": {
           "km-interview-workflow-execute": {
             "title": { "fa": "اقدام گردش‌کار مصاحبه", "en": "Workflow action on the interview" },
@@ -121,6 +119,52 @@
             "handler": "workflow.transition",
             "model": "km.interview"
           }
+        }
+      }
+    },
+    "workflows": {
+      "km.interview": {
+        "title": { "fa": "مصاحبه‌ی دانش ضمنی", "en": "Tacit knowledge interview" },
+        "description": {
+          "fa": "پیش‌نویس ظرف ۱۰ روز کاری آماده و توسط مدیر کارمند کلیدی تأیید می‌شود.",
+          "en": "The draft is ready within 10 working days and is approved by the key employee's manager."
+        },
+        "payload": {
+          "flow": { "slug": "approval" },
+          "statuses": [
+            { "slug": "held", "title": { "fa": "مصاحبه انجام شد", "en": "Interview held" }, "initial": true },
+            { "slug": "draft-approval", "title": { "fa": "تأیید پیش‌نویس", "en": "Draft approval" }, "slaHours": 240, "escalationRole": "Knowledge.ProcessOwner" },
+            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true }
+          ],
+          "transitions": [
+            {
+              "slug": "approve-held",
+              "title": { "fa": "پیش‌نویس آماده است", "en": "Draft ready" },
+              "from": ["held"],
+              "to": "draft-approval",
+              "action": "Approve",
+              "roles": ["Knowledge.Specialist"]
+            },
+            {
+              "slug": "approve-draft-approval",
+              "title": { "fa": "تأیید پیش‌نویس", "en": "Approve the draft" },
+              "from": ["draft-approval"],
+              "to": "completed",
+              "action": "Approve",
+              "roles": ["Knowledge.UnitManager"],
+              "permission": "Knowledge.Approve"
+            },
+            {
+              "slug": "return",
+              "title": { "fa": "بازگشت برای اصلاح", "en": "Return for changes" },
+              "from": ["draft-approval"],
+              "to": "held",
+              "action": "Return",
+              "roles": ["Knowledge.UnitManager"],
+              "permission": "Knowledge.Approve"
+            }
+          ],
+          "legacy": { "module": "Knowledge", "context": "TacitInterview", "stages": ["held", "draft-approval"], "completed": "completed", "returned": "held" }
         }
       }
     }

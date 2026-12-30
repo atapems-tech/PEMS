@@ -21,8 +21,16 @@ public sealed partial class PageRenderer
         Observe(render.Id, instance, null, null);   // the container of a component definition; its parts follow
         var definition = await store.GetPublishedAsync("component", key, render.AppKey, render.Ct);
         if (definition is null) { render.Problem($"the component definition \"{key}\" does not exist."); return; }
-        var children = ComponentTemplate.ExpandInstances((JsonObject)JsonNode.Parse(definition.PayloadJson)!, ComponentSettings.Options(instance), render.Id);
+        var children = ComponentTemplate.ExpandInstances(await PieceAsync(definition, render.Ct), ComponentSettings.Options(instance), render.Id);
         foreach (var child in children.OfType<JsonObject>()) await WriteInstanceAsync(child, render, html, depth + 1);
+    }
+
+    /// <summary>A template or a shared list a page draws, with the choices it names by a field read (<see cref="ChoicesHydrator"/> reads those of the page
+    /// itself).</summary>
+    private async Task<JsonObject> PieceAsync(PublishedDefinition piece, CancellationToken ct)
+    {
+        var payload = (JsonObject)JsonNode.Parse(piece.PayloadJson)!;
+        return choices is null ? payload : (JsonObject)(await choices.WithTextsAsync(payload, ct))!;
     }
 
     private async IAsyncEnumerable<string> PiecesAsync(JsonObject instance, string component, PageRender render, int depth)

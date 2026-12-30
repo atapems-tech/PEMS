@@ -16075,6 +16075,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "work.work-order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -16270,6 +16271,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "decision",
+              "labels": "work.discipline-finding.decision",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16304,6 +16306,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "failureCauseCode",
+              "labels": "work.discipline-finding.failure-cause-code",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16321,6 +16324,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "failureModeCode",
+              "labels": "work.discipline-finding.failure-mode-code",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16406,6 +16410,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "decision",
+              "labels": "work.discipline-finding.decision",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16440,6 +16445,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "failureCauseCode",
+              "labels": "work.discipline-finding.failure-cause-code",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16457,6 +16463,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "failureModeCode",
+              "labels": "work.discipline-finding.failure-mode-code",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16663,7 +16670,8 @@
               "label": {
                 "en": "Priority",
                 "fa": "اولویت"
-              }
+              },
+              "labels": "work.work-order.priority"
             },
             "responsibleDiscipline": {
               "key": "responsibleDiscipline",
@@ -16693,7 +16701,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "work.work-order.status"
             },
             "totalCost": {
               "key": "totalCost",
@@ -16715,7 +16724,8 @@
               "label": {
                 "en": "Type",
                 "fa": "نوع"
-              }
+              },
+              "labels": "work.work-order.work-order-type"
             }
           }
         },
@@ -19438,6 +19448,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": "work.work-order.priority",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -19461,6 +19472,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "work.work-order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -19522,13 +19534,13 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "workOrderType",
+              "labels": "work.work-order.work-order-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "tones": {
                 "Corrective": "warning",
                 "Emergency": "danger",
-                "Inspection": "neutral",
                 "Predictive": "info",
                 "Preventive": "info"
               },
@@ -19634,6 +19646,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": "work.work-order.priority",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -19657,6 +19670,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "work.work-order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -19718,13 +19732,13 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "workOrderType",
+              "labels": "work.work-order.work-order-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "tones": {
                 "Corrective": "warning",
                 "Emergency": "danger",
-                "Inspection": "neutral",
                 "Predictive": "info",
                 "Preventive": "info"
               },
@@ -19903,6 +19917,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": "work.work-order.priority",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -19926,6 +19941,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "work.work-order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -19987,13 +20003,13 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "workOrderType",
+              "labels": "work.work-order.work-order-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "tones": {
                 "Corrective": "warning",
                 "Emergency": "danger",
-                "Inspection": "neutral",
                 "Predictive": "info",
                 "Preventive": "info"
               },
@@ -20099,6 +20115,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": "work.work-order.priority",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -20122,6 +20139,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "work.work-order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -20183,13 +20201,13 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "workOrderType",
+              "labels": "work.work-order.work-order-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "tones": {
                 "Corrective": "warning",
                 "Emergency": "danger",
-                "Inspection": "neutral",
                 "Predictive": "info",
                 "Preventive": "info"
               },
@@ -20440,7 +20458,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "work.work-request.status"
             },
             "suggestedDiscipline": {
               "key": "suggestedDiscipline",
@@ -21140,6 +21159,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "work.work-request.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -30313,7 +30333,9 @@
             "default": "Allowed"
           },
           "ip-address": {},
-          "is-security-event": {},
+          "is-security-event": {
+            "default": false
+          },
           "outcome": {
             "default": "Allowed"
           },

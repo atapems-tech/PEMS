@@ -1,4 +1,4 @@
-using System.Reflection;
+using System.Security.Cryptography;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Persistence.Context;
@@ -7,23 +7,34 @@ namespace PEMS.Tests.TestSupport;
 
 /// <summary>
 /// SCRUM-1510: an empty database with every migration applied, made once and copied for each test that needs one of its own (a restore takes seconds, the migrations half a minute).
-/// The copy names the build of the migrations it was made from, so a changed migration makes a new one; the caller still runs the migrations, which then find nothing to do.
+/// The copy names the migration files it was made from, so a changed migration makes a new one and another build does not; the caller still runs the migrations, which then find nothing to do.
 /// </summary>
 internal static class MigratedDatabaseCopy
 {
     private const string File = "PEMS_TEST_MIGRATED.bak";   // in the backup folder of the local test server
-    private static readonly string Build = string.Join(' ', new[] { "PEMS.Migrations", "PEMS.Persistence" }.Select(name => Assembly.Load(name).ManifestModule.ModuleVersionId.ToString("N")));
+    private static readonly string Migrations = Hash();
 
-    /// <summary>Makes the database <paramref name="name"/> from the copy; the first caller of a build makes the copy from it.</summary>
+    // what every migration does: its file without the model beside it (*.Designer.cs)
+    private static string Hash()
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(SupportedReleases.RepoRoot(), "PEMS.Migrations"), "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.EndsWith(".Designer.cs", StringComparison.Ordinal) && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            .Order(StringComparer.Ordinal))
+            hash.AppendData(System.IO.File.ReadAllBytes(file));
+        return Convert.ToHexString(hash.GetHashAndReset());
+    }
+
+    /// <summary>Makes the database <paramref name="name"/> from the copy; the first caller with these migrations makes the copy from it.</summary>
     public static async Task RestoreAsync(string master, string name, Func<PEMSDbContext> open)
     {
         await using var conn = new SqlConnection(master);
         await conn.OpenAsync();
         await RunAsync(conn, "EXEC sp_getapplock @Resource = 'PEMS_TEST_MIGRATED', @LockMode = 'Exclusive', @LockOwner = 'Session', @LockTimeout = 300000");   // one test run at a time looks and makes
-        if (await BuildOfCopyAsync(conn) != Build)
+        if (await MigrationsOfCopyAsync(conn) != Migrations)
         {
             await using (var context = open()) await context.Database.MigrateAsync();
-            await RunAsync(conn, $"BACKUP DATABASE [{name}] TO DISK = '{File}' WITH INIT, FORMAT, COPY_ONLY, DESCRIPTION = '{Build}'");
+            await RunAsync(conn, $"BACKUP DATABASE [{name}] TO DISK = '{File}' WITH INIT, FORMAT, COPY_ONLY, DESCRIPTION = '{Migrations}'");
             return;
         }
         var moves = new List<string>();
@@ -31,8 +42,8 @@ internal static class MigratedDatabaseCopy
         await RunAsync(conn, $"RESTORE DATABASE [{name}] FROM DISK = '{File}' WITH {string.Join(", ", moves)}");
     }   // closing the connection gives the lock back
 
-    /// <summary>The build the copy was made from, or null when there is no copy yet.</summary>
-    private static async Task<string?> BuildOfCopyAsync(SqlConnection conn)
+    /// <summary>The migrations the copy was made from, or null when there is no copy yet.</summary>
+    private static async Task<string?> MigrationsOfCopyAsync(SqlConnection conn)
     {
         try
         {

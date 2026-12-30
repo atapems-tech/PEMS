@@ -533,6 +533,18 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | FT5 | Improvement | The undo of a change set left a changed column as it was | The type changes back; what was entered since is kept, and what did not fit comes back | Change sets |
 | FT6 | Limitation | - | Where the database login may not alter an old table, a new field stays empty and takes no value until an administrator grants the right; the check says which | Models over old tables |
 
+## One page for a module and its models (SCRUM-1536)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| OP1 | Improvement | A module, its models, their workflows, choices and effects were edited on six pages | One page: the modules and models beside, the chosen model with all its tabs in the middle, every form in a panel | Definition studio, Modules and models |
+| OP2 | Improvement | A model and its workflow were published and undone apart | Publish and Undo take both; the summary tells the changes of both | Bar over a model |
+| OP3 | Improvement | Nothing showed which models had unpublished changes | A dot in the tree | Tree beside a module |
+| OP4 | Improvement | The choices of a field stood on a page of their own | They are rows in the form of the field, with arrows for their order. A choice that is no longer offered is named under them; a row with its short name offers it again | Form of a field |
+| OP5 | Improvement | The name of a model stayed as it was made, and its place in the menu was changed in the general editor | Tab Name and menu. The name counts at once, the place with the next publish | Definition studio, a model |
+| OP6 | Improvement | The rights of a model showed those of the whole module | Only those of the model; those of the module stand in the module, tab Access | Definition studio, a model, Rules and access |
+| OP7 | Limitation | A bookmark of an old designer page opened it | The old addresses are gone; the menu leads to the new page | Bookmarks |
+
 ## Graphical editor of a workflow and a model (SCRUM-1419)
 
 | ID | Kind | Before | Now | Where |
@@ -965,6 +977,17 @@ Words that changed (page or form: before → now):
 | PG57 | Improvement | A reissued transmittal was called T-1-R48201733, from the clock | It is T-1-R1, the next one T-1-R2; a number in use is skipped | Cancel a transmittal, reissue it, cancel the copy and reissue that one |
 | PG58 | Improvement | The refusal "you requested this yourself" had four wordings, and a store requisition step only said that its condition does not hold | One wording on store requisitions and work requests. An administrator may still decide their own work request, as before | Approve, set the quantity of, or issue your own store requisition; review your own work request |
 | PG59 | Improvement | Who may approve or reject the disposition of a critical NCR stood in three places | It stands once, in the rights of the NCR, and the button, the step and My Work follow it. Who may do it is unchanged: the quality manager and the administrator | An NCR of critical severity as quality manager and as engineering manager |
+| PG60 | Improvement | Some lists showed the stored word of a status or a kind (UnderMaintenance) | They show its title in the language of the user, once written in the model | Equipment in a functional location, employees, awards, the work orders of a strategy |
+| PG61 | Limitation | A workflow or a screen was a definition with a draft of its own | It is part of its model or module. A published change of a customer moves along at the update; a draft that was still open goes to the history and is made again | Definition history of a workflow with an open draft before the update |
+| PG62 | Improvement | The search found no equipment, projects, vendors and other records on the real server | It finds them, and a search the server refuses stands in the log | Ctrl+K and a vendor name; the vendor field of a new purchase order |
+| PG63 | Improvement | The details of a work order showed "-" for status and priority, section groups no section, and tables on a long page were pressed together | The stored values are shown; the parts keep their height and the page scrolls | Details of a work order, section groups |
+| PG64 | Improvement | The number of a new purchase order, contract, requisition and package was required, and then replaced by the automatic one | While a numbering scheme is active the form shows the next number and asks for none; it is read only unless the scheme lets a number be typed | The four forms, with the scheme active, inactive, and with typing allowed (Administration, Numbering) |
+| PG65 | Improvement | Since 29 December, adding a skill, material, crew, labour or spare part to a work order, asking for its review, and a refused start of work on a permit ended in an error page | They are saved, with their line in the log | Add a skill to a work order and ask for a review; start work on a permit whose gate is not met |
+| PG66 | Improvement | The workflow history of a record showed the time of UTC, one hour or more beside the other times | It shows the local time | Workflow history and status history of a new work order |
+| PG67 | Improvement | A definition somebody changed in the editor could miss a product update without a word, and then never got it; its list, form or workflow could stop working | What was missed comes at a later start, the own changes stay; what does not fit is told in the start log with the reason | Change one form of a model, start a version with a change in another form of it: both are there |
+| PG68 | Improvement | The search of a field that chooses a place in a tree, such as a functional location, ended in an error | It finds the places and shows them with their path | New equipment: search a functional location |
+| PG69 | Improvement | Since 29 December, a new task with an assignee ended in an error page | It is saved, and the assignee is checked against the department and the members of the space | New personal task with an assignee; a task in a space |
+| PG70 | Improvement | The choices of the team, the executor and the failure mode of a work order could not be searched | They can | Assign an executor; complete a work order |
 
 ## ERP definitions, fourth round (SCRUM-1501)
 

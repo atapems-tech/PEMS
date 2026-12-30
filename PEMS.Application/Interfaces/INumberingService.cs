@@ -1,5 +1,9 @@
 namespace PEMS.Application.Interfaces;
 
+/// <summary>What a form shows of an automatic number: a project or discipline the form does not know yet stays a token, with # for the counter
+/// (<c>PO-{PROJECT}-####</c>). <paramref name="MayType"/>: the scheme lets a number be typed.</summary>
+public sealed record NextNumber(string Text, bool MayType);
+
 /// <summary>هیچ Controller/Service دیگری نباید مستقیماً شماره تولید کند - همه از اینجا می‌گیرند.</summary>
 public interface INumberingService
 {
@@ -12,4 +16,7 @@ public interface INumberingService
 
     Task<string> ResolveNumberAsync(string documentType, string? enteredNumber, int? projectId = null, int? disciplineId = null) =>
         Task.FromResult(enteredNumber?.Trim() ?? string.Empty);
+
+    /// <summary>The number the next document of this type would get, without taking it; null when no scheme is active and the number is typed.</summary>
+    Task<NextNumber?> NextNumberAsync(string documentType) => Task.FromResult<NextNumber?>(null);
 }

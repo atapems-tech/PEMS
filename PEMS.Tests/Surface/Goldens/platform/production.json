@@ -10868,7 +10868,8 @@
               "label": {
                 "en": "Quality status",
                 "fa": "وضعیت کیفیت"
-              }
+              },
+              "labels": "production.batch.quality-status"
             },
             "qualityStatusChangedBy": {
               "key": "qualityStatusChangedBy",
@@ -11073,6 +11074,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "qualityStatus",
+              "labels": "production.batch.quality-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11445,6 +11447,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "production.order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11987,7 +11990,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "production.order.status"
             },
             "uom": {
               "key": "uom",
@@ -12111,6 +12115,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "production.run.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12264,6 +12269,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "production.run.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12441,6 +12447,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "production.order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12706,6 +12713,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "production.order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12833,6 +12841,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "category",
+              "labels": "production.product.category",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -13019,6 +13028,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "itemType",
+              "labels": "production.recipe-item.item-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -13209,7 +13219,8 @@
               "label": {
                 "en": "Mode",
                 "fa": "حالت تولید"
-              }
+              },
+              "labels": "production.recipe.manufacturing-mode"
             },
             "name": {
               "key": "name",
@@ -13437,6 +13448,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "manufacturingMode",
+              "labels": "production.recipe.manufacturing-mode",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -13642,6 +13654,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "eventType",
+              "labels": "production.event.event-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -13728,6 +13741,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "eventType",
+              "labels": "production.event.event-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -14846,7 +14860,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "production.run.status"
             },
             "totalInput": {
               "key": "totalInput",
@@ -15446,6 +15461,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "production.order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

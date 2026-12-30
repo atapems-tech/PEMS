@@ -62,14 +62,18 @@ public static partial class NumberingPattern
     }
 
     public static string Format(NumberingScheme scheme, DateTime when, NumberingContext ctx, int value)
-    {
-        var year = Year(when, scheme.Calendar).ToString(CultureInfo.InvariantCulture);
-        return scheme.Pattern
-            .Replace(Year4, year)
-            .Replace(Year2, year[^2..])
+        => Dated(scheme, when)
             .Replace(Project, Code(ctx.ProjectCode))
             .Replace(Discipline, Code(ctx.DisciplineCode))
             .Replace(Seq, value.ToString(CultureInfo.InvariantCulture).PadLeft(scheme.PadWidth, '0'));
+
+    /// <summary>The look of a number before its project and discipline are known: <c>PO-{PROJECT}-1405-####</c>.</summary>
+    public static string Shape(NumberingScheme scheme, DateTime when) => Dated(scheme, when).Replace(Seq, new string('#', scheme.PadWidth));
+
+    private static string Dated(NumberingScheme scheme, DateTime when)
+    {
+        var year = Year(when, scheme.Calendar).ToString(CultureInfo.InvariantCulture);
+        return scheme.Pattern.Replace(Year4, year).Replace(Year2, year[^2..]);
     }
 
     /// <summary>Codes are upper-cased and stripped to the literal alphabet; a missing code prints "X" so the number stays readable.</summary>

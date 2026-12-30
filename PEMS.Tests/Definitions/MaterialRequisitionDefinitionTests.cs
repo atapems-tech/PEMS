@@ -115,18 +115,6 @@ public sealed class MaterialRequisitionDefinitionTests
         Assert.Equal(["/objectType"], Pointers(("model", Demand), ("flow", ShippedFlows.PreProcurement), ("objectType", "ProcurementDemand")));
     }
 
-    [Fact]
-    public void The_requisition_and_its_quotations_name_no_model_of_the_old_operation()
-    {
-        foreach (var (kind, key) in new[] { ("model", Requisition), ("model", Quotation) })
-        {
-            var text = File(kind, key).ToJsonString();
-            Assert.DoesNotContain("\"service\":\"MaterialRequisition\"", text, StringComparison.Ordinal);
-        }
-        foreach (var key in new[] { "mr-grid", "mr-detail", "mr-items", "mr-quotations", "mr-letters", "mr-part-lookup", "mr-part-exact", "mrq-grid" }) Assert.True(ShippedDefinitions.Exists("data-source", key), key);
-        Assert.DoesNotContain("operation", File("model", Quotation)["actions"]?.ToJsonString() ?? "", StringComparison.Ordinal);
-    }
-
     // ---------------------------------------------------------------- lines of record.create
 
     private static JsonObject Lines() => (JsonObject)Section(Requisition, "actions", "mr-create")["parameters"]!["lines"]!;

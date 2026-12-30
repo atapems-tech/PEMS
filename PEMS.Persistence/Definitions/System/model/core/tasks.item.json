@@ -840,7 +840,7 @@
           { "key": "status", "width": 120 },
           { "key": "priority", "width": 100 },
           { "key": "assignee", "width": 160 },
-          { "key": "dueDate", "type": "date", "header": { "en": "Due date", "fa": "سررسید" } },
+          { "key": "dueDate", "type": "date" },
           { "key": "overdue", "width": 90, "type": "bool" },
           { "key": "points", "width": 80, "type": "number", "header": { "en": "Points", "fa": "امتیاز" } },
           { "key": "sprint", "width": 160 },
@@ -1419,6 +1419,94 @@
         "handler": "rank.up",
         "model": "tasks.item",
         "field": "rank"
+      }
+    },
+    "workflows": {
+      "tasks.item": {
+        "title": { "fa": "چرخه‌ی وظیفه", "en": "Task lifecycle" },
+        "description": {
+          "fa": "وضعیت‌ها و گذارهای وظیفه‌ی یک فضا ردیف‌های همان فضا هستند؛ وظیفه‌ی شخصی (بدون فضا) باز، در حال انجام، تکمیل‌شده یا لغوشده است.",
+          "en": "The statuses and transitions of a task of a space are the rows of that space; a personal task (no space) is open, in progress, completed or cancelled."
+        },
+        "payload": {
+          "flow": { "slug": "item" },
+          "shared": {
+            "reporter-told": {
+              "kind": "notify",
+              "to": [{ "employee": "reporter" }],
+              "exceptActor": true,
+              "title": { "fa": "وضعیت وظیفه تغییر کرد", "en": "Task status changed" },
+              "text": { "fa": "{title}", "en": "{title}" },
+              "link": "/p/task-details?id={id}"
+            },
+            "task-ended": [
+              { "kind": "set-field", "field": "completed-date", "value": "now()" },
+              { "kind": "set-field", "field": "completion-note", "value": "posted.comment", "when": "!isEmpty(posted.comment)" },
+              { "kind": "resolve-notifications", "types": ["TaskItem", "model:tasks.item"] },
+              { "use": "reporter-told" }
+            ]
+          },
+          "rows": {
+            "scope": "work-space",
+            "statuses": {
+              "model": "tasks.status",
+              "match": { "work-space": "work-space" },
+              "title": "name",
+              "active": "is-active",
+              "order": "sort-order",
+              "initial": { "category": "ToDo" },
+              "final": { "category": "Done" }
+            },
+            "transitions": { "model": "tasks.transition", "match": { "work-space": "work-space" }, "from": "from-status", "to": "to-status" },
+            "field": "work-item-status",
+            "mirror": { "field": "status", "by": "category", "values": { "ToDo": "open", "InProgress": "in-progress", "Done": "completed" } },
+            "onFinal": [{ "kind": "set-field", "field": "completed-date", "value": "now()" }],
+            "onReopen": [{ "kind": "set-field", "field": "completed-date", "value": null }],
+            "gate": "transition",
+            "resolve": ["TaskItem", "model:tasks.item"],
+            "notify": [{ "use": "reporter-told" }]
+          },
+          "statuses": [
+            { "slug": "open", "title": { "fa": "باز", "en": "Open" }, "initial": true },
+            { "slug": "in-progress", "title": { "fa": "در حال انجام", "en": "In progress" } },
+            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true },
+            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true }
+          ],
+          "transitions": [
+            {
+              "slug": "to-open",
+              "title": { "fa": "بازگشایی", "en": "Reopen" },
+              "from": ["in-progress", "completed", "cancelled"],
+              "to": "open",
+              "gate": "transition",
+              "effects": [{ "kind": "set-field", "field": "completed-date", "value": null }, { "use": "reporter-told" }]
+            },
+            {
+              "slug": "to-in-progress",
+              "title": { "fa": "شروع کار", "en": "In progress" },
+              "from": ["open"],
+              "to": "in-progress",
+              "gate": "transition",
+              "effects": [{ "use": "reporter-told" }]
+            },
+            {
+              "slug": "to-completed",
+              "title": { "fa": "تکمیل", "en": "Complete" },
+              "from": ["open", "in-progress"],
+              "to": "completed",
+              "gate": "transition",
+              "effects": [{ "use": "task-ended" }]
+            },
+            {
+              "slug": "to-cancelled",
+              "title": { "fa": "لغو", "en": "Cancel" },
+              "from": ["open", "in-progress"],
+              "to": "cancelled",
+              "gate": "transition",
+              "effects": [{ "use": "task-ended" }]
+            }
+          ]
+        }
       }
     }
   }

@@ -27,7 +27,7 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
     DataSourceExecutor? data = null,
     Microsoft.AspNetCore.Antiforgery.IAntiforgery? antiforgery = null, Microsoft.AspNetCore.Http.IHttpContextAccessor? http = null,
         IDefinitionAccess? access = null,
-    ActionExecutor? actionExecutor = null, FormOptionsHydrator? optionLists = null)
+    ActionExecutor? actionExecutor = null, FormOptionsHydrator? optionLists = null, ParameterSettings? choices = null)
 {
     private readonly PageBindings _bindings = new(data, optionLists);
 

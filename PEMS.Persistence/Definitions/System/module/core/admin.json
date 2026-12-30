@@ -951,6 +951,32 @@
             ]
           }
         }
+      },
+      "split-page": {
+        "title": { "en": "Workspace page", "fa": "صفحه‌ی میز کار" },
+        "description": {
+          "en": "What there is beside, the chosen thing with its tabs in the middle, and a panel with the form of a part of it",
+          "fa": "آنچه هست در کنار، چیز برگزیده با زبانه‌هایش در میان، و کادری با فرم یک بخش از آن"
+        },
+        "payload": {
+          "root": {
+            "tag": "div",
+            "css": "pems-workspace",
+            "children": [
+              { "tag": "aside", "css": "pems-workspace__rail", "children": [{ "region": "side" }] },
+              {
+                "tag": "main",
+                "css": "pems-workspace__main",
+                "children": [
+                  { "region": "messages" },
+                  { "tag": "div", "css": "pems-workspace__head", "children": [{ "region": "header" }] },
+                  { "region": "content", "required": true }
+                ]
+              },
+              { "tag": "div", "css": "pems-workspace__panel", "children": [{ "region": "panel" }] }
+            ]
+          }
+        }
       }
     }
   }

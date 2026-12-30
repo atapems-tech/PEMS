@@ -163,6 +163,9 @@ public sealed record FieldDescriptor
     /// <summary>The value is typed anew each time (a one-time code, a token): it is never written back into the page, as a <see cref="FieldKind.Password"/>
     /// value never is.</summary>
     public bool Secret { get; init; }
+    /// <summary>The numbering scheme (<c>PurchaseOrder</c>) that gives the value on save: while the scheme is active the field shows the next number, is not
+    /// required, and is read only unless the scheme lets a number be typed.</summary>
+    public string? NumberedBy { get; init; }
     /// <summary>What of <paramref name="value"/> may go back into the page: never a password, never a value the definition calls secret.</summary>
     public string? Written(string? value) => Kind == FieldKind.Password || Secret ? null : value;
     /// <summary>The choices in a <paramref name="value"/> of the field: several with commas between them, or the one.</summary>
@@ -251,6 +254,8 @@ public sealed record FieldCheck
 public sealed record FieldItemRows
 {
     public required IReadOnlyList<FieldItemColumn> Columns { get; init; }
+    /// <summary>The order of the rows counts: each has buttons that move it up and down.</summary>
+    public bool Movable { get; init; }
     public TranslatableText? Add { get; init; }
     public TranslatableText? Remove { get; init; }
     /// <summary>Shown under a lookup value that is not one of the source's items (the baseline "Use {0} (not catalogued)"); <c>{0}</c> is the value.</summary>

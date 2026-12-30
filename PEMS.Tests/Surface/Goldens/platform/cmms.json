@@ -183,14 +183,6 @@
           },
           {
             "fn": "count",
-            "label": "Inspection",
-            "name": "inspection",
-            "where": {
-              "work-order-type": "Inspection"
-            }
-          },
-          {
-            "fn": "count",
             "label": "Other",
             "name": "other",
             "where": {
@@ -199,8 +191,7 @@
                   "Preventive",
                   "Corrective",
                   "Emergency",
-                  "Predictive",
-                  "Inspection"
+                  "Predictive"
                 ]
               }
             }
@@ -312,7 +303,10 @@
           },
           {
             "fn": "count",
-            "label": "Critical & Open",
+            "label": {
+              "en": "Critical & Open",
+              "fa": "بحرانی و باز"
+            },
             "name": "criticalOpen",
             "where": {
               "priority": "Critical",

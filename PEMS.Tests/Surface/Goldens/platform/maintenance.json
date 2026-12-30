@@ -5421,6 +5421,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": "work.work-order.priority",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5438,6 +5439,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "work.work-order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5472,6 +5474,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "workOrderType",
+              "labels": "work.work-order.work-order-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5673,6 +5676,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": "work.work-order.priority",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5724,6 +5728,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "workOrderType",
+              "labels": "work.work-order.work-order-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -6297,6 +6302,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": "maintenance.condition-priority.priority",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -8283,6 +8289,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "triggerType",
+              "labels": "work.pm-plan.trigger-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12972,7 +12979,9 @@
           "mechanisms": {},
           "name": {},
           "name-fa": {},
-          "system-default": {}
+          "system-default": {
+            "default": false
+          }
         },
         "read": {},
         "rowAccess": [
@@ -13003,7 +13012,9 @@
           "display-order": {},
           "name": {},
           "name-fa": {},
-          "system-default": {}
+          "system-default": {
+            "default": false
+          }
         },
         "read": {},
         "rowAccess": [
@@ -13024,7 +13035,9 @@
           "display-order": {},
           "name": {},
           "name-fa": {},
-          "system-default": {}
+          "system-default": {
+            "default": false
+          }
         },
         "read": {},
         "rowAccess": [

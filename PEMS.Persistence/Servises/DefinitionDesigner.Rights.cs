@@ -15,7 +15,7 @@ public sealed partial class DefinitionDesigner
     /// <summary>The rights every model has, and the ones a model may add; <c>designer.right.*</c> says what each allows.</summary>
     public static readonly IReadOnlyList<string> ModelVerbs = ["read", "write", "delete"], OwnVerbs = ["create", "edit"];
 
-    public async Task<List<RightRow>> ModuleRightsAsync(string module, string? permission = null, string? culture = null)
+    public async Task<List<RightRow>> ModuleRightsAsync(string module, string? permission = null, string? culture = null, string? model = null)
     {
         if (Clean(module) is not { } m || await ReadAsync(Stored(m)) is not { Found: { } found, Current: { } root }) return [];
         var sets = Sets(GrantShapes.Whole(root)).ToList();
@@ -39,22 +39,23 @@ public sealed partial class DefinitionDesigner
                 if (Str(declared["name"]) is { } right) AddRight(right, name, Label(right, declared["title"], culture));
             foreach (var right in GrantsOf(set).Select(g => Str(g["permission"])).OfType<string>().Where(r => r.Split('.').Length == 2)) AddRight(right, name, right);
         }
-        foreach (var model in (await AllAsync(SlugKinds.Model)).Where(d => InModule(SlugKinds.Model, d.Key, m) && Asked(d.Key)))
+        foreach (var owned in (await AllAsync(SlugKinds.Model)).Where(d => InModule(SlugKinds.Model, d.Key, m) && Asked(d.Key)))
         {
-            var (_, document, _) = await ReadAsync($"core:{SlugKinds.Model}:{model.Key}");
+            var (_, document, _) = await ReadAsync($"core:{SlugKinds.Model}:{owned.Key}");
             if (document?["permissions"] is JsonObject) continue;   // the rights it names decide, for its steps too
-            var owner = Label(model.Key, ParseOrNull(model.TitleJson), culture);
+            var owner = Label(owned.Key, ParseOrNull(owned.TitleJson), culture);
             var open = (document?["everyone"] as JsonArray ?? []).Select(Str).OfType<string>().ToList();
-            foreach (var verb in ModelVerbs) Add(model.Key, owner, verb, Text(verb, open));
+            foreach (var verb in ModelVerbs) Add(owned.Key, owner, verb, Text(verb, open));
             foreach (var verb in (document?["rights"] as JsonArray ?? []).Select(Str).OfType<string>().Where(OwnVerbs.Contains))
-                Add(model.Key, owner, verb, Text(verb, open));
-            var (_, flow, _) = await ReadAsync($"core:{SlugKinds.Flow}:{model.Key}");
+                Add(owned.Key, owner, verb, Text(verb, open));
+            var (_, flow, _) = await ReadAsync($"core:{SlugKinds.Flow}:{owned.Key}");
             foreach (var step in Items(flow, "transitions"))
-                if (Str(step["slug"]) is { } slug) Add(model.Key, owner, slug, Label(slug, step["title"], culture));
+                if (Str(step["slug"]) is { } slug) Add(owned.Key, owner, slug, Label(slug, step["title"], culture));
         }
         foreach (var screen in (await AllAsync(SlugKinds.Screen)).Where(d => d.Key.Split('.') is [var own, _] && own == m && Asked(d.Key)))
             Add(screen.Key, Label(screen.Key, ParseOrNull(screen.TitleJson), culture), "read", Text("open"));
-        return rows.Where(r => Clean(permission) is not { } only || r.Permission == only).ToList();
+        return rows.Where(r => (Clean(permission) is not { } only || r.Permission == only)
+            && (Clean(model) is not { } of || r.Permission.StartsWith(of + ".", StringComparison.Ordinal))).ToList();
     }
 
     public async Task<(bool Success, string? Error)> SaveRightAsync(string module, string permission, string? roles, string actor)

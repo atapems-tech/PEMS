@@ -122,7 +122,7 @@ public static class RecordLookupPaths
     {
         var id = RecordSql.Column(type, "id");
         var sql = $"SELECT TOP ({max}) {id}, {RecordSql.Column(type, value)}, {RecordFields.Shown(type, label, culture)}, "
-            + $"{RecordSql.Column(type, parent.Name)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY {id};";
+            + $"{RecordSql.Column(type, parent.Name)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY 1;";   // the id by its place: the value may be the same column
         var read = await RecordDb.RowsAsync(db, sql, parameters, ["id", "value", "label", "parent"], ct);
         var nodes = new Dictionary<int, (int? Parent, string Text)>();
         foreach (var row in read)
@@ -144,7 +144,7 @@ public static class RecordLookupPaths
     {
         var id = RecordSql.Column(type, "id");
         var sql = $"SELECT TOP ({max}) {id}, {RecordSql.Column(type, value)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY "
-            + $"{RecordFields.Shown(type, label, request.Culture)}, {id};";
+            + $"{RecordFields.Shown(type, label, request.Culture)}, 1;";   // the id by its place: the value may be the same column
         var rows = await RecordDb.RowsAsync(db, sql, parameters, ["id", "value"], ct);
         var lookup = new JsonObject { ["field"] = "id", [Property] = path.DeepClone(),
             [RecordAccess.Permission] = request.Parameters.GetValueOrDefault(RecordAccess.Permission) };

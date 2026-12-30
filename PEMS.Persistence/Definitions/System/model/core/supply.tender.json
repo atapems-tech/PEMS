@@ -454,7 +454,7 @@
         },
         "record": "tenderId",
         "fields": [
-          { "name": "contractNo", "label": { "en": "Contract number", "fa": "شماره قرارداد" }, "maxLength": 100, "required": true },
+          { "name": "contractNo", "label": { "en": "Contract number", "fa": "شماره قرارداد" }, "maxLength": 100, "required": true, "numberedBy": "Contract" },
           { "name": "startDate", "kind": "date" },
           { "name": "endDate", "kind": "date" }
         ]

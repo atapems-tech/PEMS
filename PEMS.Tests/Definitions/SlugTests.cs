@@ -231,11 +231,12 @@ public sealed class SlugTests
     public async Task Siblings_that_exist_only_as_drafts_are_taken_too()
     {
         var drafts = new Drafts(
-            new() { ["module"] = ["work-orders"], ["model"] = ["survey.poll"], ["screen"] = ["survey.overview"], ["flow"] = ["survey.answer"] },
+            new() { ["module"] = ["work-orders"], ["model"] = ["survey.poll"], ["screen"] = ["survey.overview"] },
             new()
             {
                 ["model:survey.question"] = """{ "fields": [ { "slug": "title" }, { "slug": "due-date" }, { "slug": "kind", "choices": [ { "slug": "ranked" } ] } ] }""",
                 ["flow:survey.question"] = """{ "statuses": [ { "slug": "closed" } ], "transitions": [ { "slug": "close" } ] }""",
+                ["flow:survey.answer"] = "{}",
             });
         Task<SlugCheck> With(string kind, string? module, string? model, string slug, string? parent = null)
             => new SlugAvailability(Sample, drafts).CheckAsync(new SlugQuery(kind, module, model, parent, slug));

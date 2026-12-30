@@ -21,13 +21,13 @@ public sealed class DefinitionTestWorld
 
     public PEMSDbContext NewContext() => PemsDbContextFactory.CreateInMemory(_database);
 
-    public (DefinitionService Service, DefinitionStore Store, PEMSDbContext Db) NewService()
+    public (DefinitionService Service, DefinitionStore Store, PEMSDbContext Db) NewService(DefinitionLimits? limits = null)
     {
         var db = NewContext();
         var registry = new PemsComponentRegistry();
         var kinds = new IDefinitionPart[] { new FormDefinitionPart(), new PageDefinitionPart(registry, new ComponentManifestCatalog(registry)) };
         var store = new DefinitionStore(db, _cache);
-        return (new DefinitionService(db, kinds, Limits, store), store, db);
+        return (new DefinitionService(db, kinds, limits ?? Limits, store), store, db);
     }
 
     public static CreateDefinition CreateForm(string key = "items.new", string? form = null) => Create("form", key, form ?? Form);

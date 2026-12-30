@@ -109,7 +109,7 @@
                 { "key": "view", "header": { "en": "View", "fa": "مشاهده" }, "width": 90 },
                 { "key": "create", "header": { "en": "Create", "fa": "ایجاد" }, "width": 90 },
                 { "key": "edit", "header": { "en": "Edit", "fa": "ویرایش" }, "width": 90 },
-                { "key": "approve", "width": 140, "header": { "en": "Approve (publish)", "fa": "تأیید (انتشار)" } },
+                { "key": "approve", "header": { "en": "Approve (publish)", "fa": "تأیید (انتشار)" } },
                 { "key": "separation", "width": 280, "header": { "en": "Separation of duties", "fa": "تفکیک وظایف" } }
               ]
             }

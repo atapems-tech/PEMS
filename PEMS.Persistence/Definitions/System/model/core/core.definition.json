@@ -224,18 +224,18 @@
         "load": { "service": "Designer", "action": "PublishSummary", "args": { "reference": "param:ref", "culture": "context:culture" } },
         "name": { "en": "Publish a draft", "fa": "انتشار یک پیش‌نویس" },
         "description": {
-          "en": "What the draft changes, in sentences, before it is published (designer pages)",
-          "fa": "آنچه پیش‌نویس تغییر می‌دهد، به‌صورت جمله، پیش از انتشار (صفحه‌های طراح)"
+          "en": "What the draft of a model and its workflows, or of a module, changes, in sentences, before it is published",
+          "fa": "آنچه پیش‌نویس یک مدل و گردش‌کارهایش، یا یک ماژول، تغییر می‌دهد، به‌صورت جمله، پیش از انتشار"
         },
         "fields": [
           { "use": "reference" },
           { "name": "module", "hidden": true, "maxLength": 60 },
-          { "name": "model", "hidden": true, "maxLength": 120 },
-          { "name": "back", "label": { "en": "Page", "fa": "صفحه" }, "hidden": true, "maxLength": 60 },
+          { "name": "key", "hidden": true, "maxLength": 180 },
           { "name": "count", "label": { "en": "Changes", "fa": "تغییرها" }, "hidden": true, "maxLength": 10 },
           {
             "name": "changes",
             "kind": "textArea",
+            "rows": 6,
             "label": { "en": "What changes", "fa": "چه چیز تغییر می‌کند" },
             "helpText": { "en": "The users see these changes at once.", "fa": "کاربران این تغییرها را بی‌درنگ می‌بینند." },
             "readOnly": true,
@@ -267,7 +267,7 @@
           "title": { "en": "Take an item out of a draft", "fa": "برداشتن مورد از پیش‌نویس" },
           "description": { "en": "Remove or retire a field, a status or a step", "fa": "حذف یا کنار گذاشتن فیلد، وضعیت یا گام" },
           "success": { "en": "Saved in the draft.", "fa": "در پیش‌نویس ذخیره شد." },
-          "redirect": "/p/{back}?key={module}.{model}&module={module}",
+          "redirect": "/p/definition-studio?module={module}&key={module}.{model}&part={back}",
           "handler": "operation.invoke",
           "service": "Designer",
           "action": "RemoveItem",
@@ -278,7 +278,7 @@
           { "name": "module", "hidden": true, "maxLength": 60 },
           { "name": "model", "hidden": true, "maxLength": 120 },
           { "name": "list", "label": { "en": "List", "fa": "فهرست" }, "hidden": true, "maxLength": 60 },
-          { "name": "back", "label": { "en": "Page", "fa": "صفحه" }, "hidden": true, "maxLength": 60 },
+          { "name": "back", "label": { "en": "Tab", "fa": "زبانه" }, "hidden": true, "maxLength": 60 },
           { "name": "self", "label": { "en": "Item", "fa": "مورد" }, "hidden": true, "maxLength": 60 },
           { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "readOnly": true },
           {
@@ -502,7 +502,7 @@
         "save": {
           "description": { "en": "Create a module (module page)", "fa": "ساخت یک ماژول (صفحه‌ی ماژول)" },
           "success": { "en": "The module was created as a draft.", "fa": "ماژول به‌صورت پیش‌نویس ساخته شد." },
-          "redirect": "/p/designer-module?module={slug}",
+          "redirect": "/p/definition-studio?module={slug}",
           "handler": "operation.invoke",
           "service": "Designer",
           "action": "CreateModule",
@@ -551,7 +551,7 @@
         "save": {
           "description": { "en": "Create a model in a module (module page)", "fa": "ساخت یک مدل در ماژول (صفحه‌ی ماژول)" },
           "success": { "en": "The model was created as a draft; add its fields.", "fa": "مدل به‌صورت پیش‌نویس ساخته شد؛ فیلدهایش را بیفزایید." },
-          "redirect": "/p/designer-model?key={module}.{slug}&module={module}",
+          "redirect": "/p/definition-studio?module={module}&key={module}.{slug}",
           "handler": "operation.invoke",
           "service": "Designer",
           "action": "CreateModel",
@@ -574,6 +574,32 @@
           }
         ]
       },
+      "designer-name": {
+        "columns": 1,
+        "title": { "en": "The name", "fa": "نام" },
+        "submitLabel": { "en": "Save", "fa": "ذخیره" },
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "load": { "service": "Designer", "action": "Name", "args": { "reference": "param:ref" } },
+        "name": { "en": "Name of a model", "fa": "نام یک مدل" },
+        "description": { "en": "The name of a model in both languages", "fa": "نام یک مدل به هر دو زبان" },
+        "actionKey": "designer-save-name",
+        "save": {
+          "title": { "en": "Save the name of a model", "fa": "ذخیره نام یک مدل" },
+          "success": { "en": "The name was saved.", "fa": "نام ذخیره شد." },
+          "redirect": "/p/definition-studio?module={module}&key={key}&part=texts",
+          "handler": "operation.invoke",
+          "service": "Designer",
+          "action": "SaveName",
+          "args": { "reference": "field:ref", "titleEn": "field:titleEn", "titleFa": "field:titleFa", "actor": "context:userName" }
+        },
+        "fields": [
+          { "use": "reference" },
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "key", "hidden": true, "maxLength": 180 },
+          { "use": "names" }
+        ]
+      },
       "designer-module-settings": {
         "title": { "en": "Module settings", "fa": "تنظیمات ماژول" },
         "submitLabel": { "en": "Save in the draft", "fa": "ذخیره در پیش‌نویس" },
@@ -586,7 +612,7 @@
           "title": { "en": "Save the settings of a module", "fa": "ذخیره‌ی تنظیمات ماژول" },
           "description": { "en": "Save the name, enabled flag, menu order and licence key of a module", "fa": "ذخیره‌ی نام، روشن بودن، ترتیب منو و کلید مجوز یک ماژول" },
           "success": { "en": "The settings were saved in the draft of the module.", "fa": "تنظیمات در پیش‌نویس ماژول ذخیره شد." },
-          "redirect": "/p/designer-module?module={module}",
+          "redirect": "/p/definition-studio?module={module}",
           "handler": "operation.invoke",
           "service": "Designer",
           "action": "SaveModule",
@@ -632,7 +658,7 @@
           "title": { "en": "Save the roles of a right", "fa": "ذخیره‌ی نقش‌های یک حق" },
           "description": { "en": "Give a right of the module to roles, in the draft", "fa": "دادن یک حق ماژول به نقش‌ها، در پیش‌نویس" },
           "success": { "en": "Saved in the draft; it counts once the module is published.", "fa": "در پیش‌نویس ذخیره شد؛ با انتشار ماژول اثر می‌کند." },
-          "redirect": "/p/designer-module?module={module}",
+          "redirect": "/p/definition-studio?module={module}",
           "handler": "operation.invoke",
           "service": "Designer",
           "action": "SaveRight",
@@ -650,51 +676,6 @@
             "helpText": {
               "en": "Type the role names. They get the right when the module is published. Without a role the module gives it to nobody; a role that has it already keeps it until it is taken back on the page of roles.",
               "fa": "نام نقش‌ها را بنویسید. با انتشار ماژول این حق را می‌گیرند. بدون نقش، ماژول آن را به کسی نمی‌دهد؛ نقشی که از پیش آن را دارد نگهش می‌دارد تا در صفحه‌ی نقش‌ها پس گرفته شود."
-            }
-          }
-        ]
-      },
-      "designer-model-choice": {
-        "title": { "en": "Add a choice to the field", "fa": "افزودن گزینه به فیلد" },
-        "submitLabel": { "en": "Save in the draft", "fa": "ذخیره در پیش‌نویس" },
-        "actionKey": "designer-save-model-choice",
-        "permission": "Definitions.Edit",
-        "warnOnLeave": true,
-        "load": { "service": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:choices", "slug": "param:slug", "item": "param:item" } },
-        "name": { "en": "Choice of a model field", "fa": "گزینه‌ی فیلد مدل" },
-        "description": { "en": "Add or rename a choice of a model field (model designer)", "fa": "افزودن یا تغییر نام گزینه‌ی یک فیلد مدل (طراح مدل)" },
-        "edit": { "title": { "en": "Rename a choice", "fa": "تغییر نام گزینه" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true'" } }, "actionKey": null },
-        "fields": [
-          { "name": "ref", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 300 },
-          { "name": "module", "hidden": true, "maxLength": 60 },
-          { "name": "model", "label": { "en": "Model slug", "fa": "شناسه‌ی مدل" }, "hidden": true, "maxLength": 60 },
-          { "name": "item", "label": { "en": "Field", "fa": "فیلد" }, "hidden": true, "maxLength": 60 },
-          { "name": "self", "label": { "en": "Choice being edited", "fa": "گزینه در حال ویرایش" }, "hidden": true, "maxLength": 60 },
-          { "name": "published", "hidden": true, "maxLength": 5 },
-          { "name": "taken", "label": { "en": "Slugs of the other choices", "fa": "شناسه‌ی گزینه‌های دیگر" }, "hidden": true, "maxLength": 4000 },
-          { "use": "names" },
-          {
-            "name": "slug",
-            "label": { "en": "Slug", "fa": "شناسه" },
-            "maxLength": 60,
-            "helpText": {
-              "en": "Made from the English name; unique among the choices of this field. It is the stored value, so it is fixed once published.",
-              "fa": "از نام انگلیسی ساخته می‌شود و در میان گزینه‌های همین فیلد یکتاست. مقدار ذخیره‌شده است، پس پس از انتشار ثابت می‌ماند."
-            },
-            "slugFrom": "titleEn",
-            "slugCheck": { "url": "/d/slug-available?f.kind=eq:choice", "scope": { "module": "module", "model": "model", "parent": "item", "taken": "taken" } }
-          },
-          { "name": "number", "label": { "en": "The field holds numbers", "fa": "فیلد عدد نگه می‌دارد" }, "hidden": true, "maxLength": 5 },
-          {
-            "name": "value",
-            "kind": "number",
-            "label": { "en": "Number the record keeps", "fa": "عددی که رکورد نگه می‌دارد" },
-            "step": "any",
-            "visible": "values.number == 'true'",
-            "requiredWhen": "values.number == 'true'",
-            "helpText": {
-              "en": "Users see the name; the record keeps this number. It is fixed once published.",
-              "fa": "کاربر نام را می‌بیند و رکورد این عدد را نگه می‌دارد. پس از انتشار ثابت می‌ماند."
             }
           }
         ]
@@ -726,18 +707,13 @@
             "visible": "values.published == 'true' && isEmpty(values.fixedType)"
           },
           {
-            "label": { "en": "Choices that are no longer used", "fa": "گزینه‌هایی که دیگر به کار نمی‌روند" },
-            "href": "/p/designer-model-choices?key={module}.{model}&module={module}&field={self}",
-            "visible": "values.type == 'choice' && values.self != '' && isEmpty(values.choicesOf)"
-          },
-          {
             "label": { "en": "Change the choices where they stand", "fa": "تغییر گزینه‌ها در جای خودشان" },
-            "href": "/p/designer-model-choices?key={choicesModule}.{choicesModel}&module={choicesModule}&field={choicesField}",
+            "href": "/f/designer-model-field?ref=core%3Amodel%3A{choicesModule}.{choicesModel}&slug={choicesField}&formMode=edit",
             "visible": "!isEmpty(values.choicesField)"
           },
           {
             "label": { "en": "Take this field out of use or bring it back", "fa": "برداشتن این فیلد یا بازگرداندن آن" },
-            "href": "/f/designer-remove?ref={ref}&list=fields&slug={self}&back=designer-model",
+            "href": "/f/designer-remove?ref={ref}&list=fields&slug={self}&back=fields",
             "visible": "values.self != ''"
           }
         ],
@@ -845,19 +821,34 @@
             "kind": "textArea",
             "label": { "en": "Choices", "fa": "گزینه‌ها" },
             "maxLength": 20000,
-            "visible": "isEmpty(values.choicesOf) && (values.type == 'choice' || values.fixedType == 'choice' || ((values.type == 'text' || values.fixedType == 'text') && values.chosen == 'true'))",
+            "visible": "isEmpty(values.choicesOf) && (values.type == 'choice' || values.fixedType == 'choice' || (values.chosen == 'true' && (values.type == 'text' || values.type == 'number' || values.type == 'decimal' || values.fixedType != '')))",
             "helpText": {
-              "en": "One row for each choice. The short name is made from the English name and stays once it is published.",
-              "fa": "برای هر گزینه یک ردیف. نام کوتاه از نام انگلیسی ساخته می‌شود و پس از انتشار ثابت می‌ماند."
+              "en": "One row for each choice, in the order the users see. The short name is made from the English name. A number field needs what the record keeps. Both stay once they are published.",
+              "fa": "برای هر گزینه یک ردیف، به ترتیبی که کاربران می‌بینند. نام کوتاه از نام انگلیسی ساخته می‌شود. فیلد عددی به آنچه رکورد نگه می‌دارد نیاز دارد. هر دو پس از انتشار ثابت می‌مانند."
             },
             "itemRows": {
               "columns": [
                 { "key": "en", "label": { "en": "English", "fa": "انگلیسی" } },
                 { "key": "fa", "label": { "en": "Persian", "fa": "فارسی" } },
-                { "key": "slug", "label": { "en": "Short name", "fa": "نام کوتاه" } }
+                { "key": "slug", "label": { "en": "Short name", "fa": "نام کوتاه" } },
+                { "key": "value", "label": { "en": "The record keeps", "fa": "رکورد نگه می‌دارد" } }
               ],
+              "movable": true,
               "add": { "en": "Add a choice", "fa": "افزودن گزینه" },
               "remove": { "en": "Remove", "fa": "حذف" }
+            }
+          },
+          {
+            "name": "retiredChoices",
+            "kind": "textArea",
+            "label": { "en": "Choices no longer offered", "fa": "گزینه‌هایی که دیگر عرضه نمی‌شوند" },
+            "readOnly": true,
+            "rows": 2,
+            "maxLength": 20000,
+            "visible": "!isEmpty(values.retiredChoices)",
+            "helpText": {
+              "en": "Records may still have them. Add a row with the same short name to offer one again.",
+              "fa": "شاید رکوردها هنوز آن‌ها را داشته باشند. برای عرضه‌ی دوباره، ردیفی با همان نام کوتاه بیفزایید."
             }
           },
           { "name": "defaultValue", "label": { "en": "Default value", "fa": "مقدار پیش‌فرض" }, "maxLength": 400 },
@@ -915,7 +906,7 @@
           "title": { "en": "Save a column or a form field", "fa": "ذخیره‌ی ستون یا فیلد فرم" },
           "description": { "en": "Save the heading, label and width of a line in the draft of a model", "fa": "ذخیره‌ی سرستون، برچسب و پهنا در پیش‌نویس مدل" },
           "success": { "en": "Saved in the draft.", "fa": "در پیش‌نویس ذخیره شد." },
-          "redirect": "/p/designer-model?key={module}.{model}&module={module}&part={part}&view={view}",
+          "redirect": "/p/definition-studio?module={module}&key={module}.{model}&part=views&{part}={view}",
           "handler": "operation.invoke",
           "service": "Designer",
           "action": "SaveLine",
@@ -1007,7 +998,7 @@
           "title": { "en": "Save another type for a field", "fa": "ذخیره‌ی نوع دیگر برای فیلد" },
           "description": { "en": "Give a published field another type in the draft", "fa": "دادن نوع دیگر به فیلد منتشرشده در پیش‌نویس" },
           "success": { "en": "The type was changed in the draft. The data is converted when you publish.", "fa": "نوع در پیش‌نویس تغییر کرد. داده‌ها هنگام انتشار تبدیل می‌شوند." },
-          "redirect": "/p/designer-model?key={module}.{model}&module={module}",
+          "redirect": "/p/definition-studio?module={module}&key={module}.{model}",
           "handler": "operation.invoke",
           "service": "Designer",
           "action": "SaveTypeChange",
@@ -1067,7 +1058,7 @@
         "save": {
           "description": { "en": "Create the one workflow of a model", "fa": "ساخت تنها گردش‌کار یک مدل" },
           "success": { "en": "The workflow was created as a draft.", "fa": "گردش‌کار به‌صورت پیش‌نویس ساخته شد." },
-          "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
+          "redirect": "/p/definition-studio?module={module}&key={module}.{model}&part=workflow",
           "handler": "operation.invoke",
           "service": "Designer",
           "action": "CreateWorkflow",
@@ -1103,7 +1094,7 @@
         "links": [
           {
             "label": { "en": "Take this status out of use or bring it back", "fa": "برداشتن این وضعیت یا بازگرداندن آن" },
-            "href": "/f/designer-remove?ref={ref}&list=statuses&slug={self}&back=designer-workflow",
+            "href": "/f/designer-remove?ref={ref}&list=statuses&slug={self}&back=workflow",
             "visible": "values.self != ''"
           }
         ],
@@ -1150,12 +1141,12 @@
         "links": [
           {
             "label": { "en": "Change what happens after it", "fa": "تغییر آنچه پس از آن رخ می‌دهد" },
-            "href": "/p/designer-workflow-effects?key={module}.{model}&module={module}&transition={self}",
+            "href": "/p/definition-studio?module={module}&key={module}.{model}&part=workflow&flow={ref}&step={self}",
             "visible": "values.self != ''"
           },
           {
             "label": { "en": "Take this step out of use or bring it back", "fa": "برداشتن این گام یا بازگرداندن آن" },
-            "href": "/f/designer-remove?ref={ref}&list=transitions&slug={self}&back=designer-workflow",
+            "href": "/f/designer-remove?ref={ref}&list=transitions&slug={self}&back=workflow",
             "visible": "values.self != ''"
           }
         ],
@@ -1289,7 +1280,7 @@
           "title": { "en": "Save the next status", "fa": "ذخیره‌ی وضعیت بعدی" },
           "description": { "en": "Save a new status with the step that leads to it in the draft", "fa": "ذخیره‌ی وضعیت تازه با گامی که به آن می‌رسد در پیش‌نویس" },
           "success": { "en": "The status and its step were saved in the draft.", "fa": "وضعیت و گام آن در پیش‌نویس ذخیره شد." },
-          "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
+          "redirect": "/p/definition-studio?module={module}&key={module}.{model}&part=workflow",
           "handler": "operation.invoke",
           "service": "Designer",
           "action": "SaveNextStatus",
@@ -1339,7 +1330,7 @@
           "title": { "en": "Add an effect to a transition", "fa": "افزودن اثر به گذار" },
           "description": { "en": "Add an effect to a transition in the draft of a workflow", "fa": "افزودن یک اثر به گذار در پیش‌نویس گردش‌کار" },
           "success": { "en": "The effect was added to the transition.", "fa": "اثر به گذار افزوده شد." },
-          "redirect": "/p/designer-workflow-effects?key={module}.{model}&module={module}&transition={item}",
+          "redirect": "/p/definition-studio?module={module}&key={module}.{model}&part=workflow&flow={ref}&step={item}",
           "handler": "operation.invoke",
           "service": "Designer",
           "action": "AddWorkflowEffect",

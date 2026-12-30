@@ -135,6 +135,9 @@ public interface IDefinitionService
     /// it.</summary>
     Task<HeldDefinition?> HolderAsync(string appKey, string kind, string key, CancellationToken ct = default) => Task.FromResult<HeldDefinition?>(null);
 
+    /// <summary>The published definitions of a kind that stand inside another one (the workflows of the models, the screens of the modules).</summary>
+    Task<IReadOnlyList<HeldDefinition>> HeldAsync(string appKey, string kind, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<HeldDefinition>>([]);
+
     async Task<DefinitionSummary?> FindAsync(string appKey, string kind, string key, CancellationToken ct = default)
         => (await ListAsync(new DefinitionListQuery(kind, appKey, key, null, [], 1, 50), ct))
             .Items.FirstOrDefault(d => d.AppKey == appKey && d.Kind == kind && d.Key == key);
@@ -200,9 +203,9 @@ public sealed record DefinitionFileProblem(string File, string Pointer, string M
 public sealed record ShippedDefinition(string Kind, string Key, string AppKey, string TitleJson, string? DescriptionJson, string PayloadJson);
 
 /// <summary>What shipping did: new definitions, upgraded ones, ones already current, ones a customer changed (kept as they are), keys a customer created
-/// themselves (never touched), and what could not be shipped.</summary>
+/// themselves (never touched), what could not be shipped, and the customized ones (<c>Behind</c>) the product's changes do not fit into, with the reason.</summary>
 public sealed record DefinitionShipResult(int Created, int Upgraded, int Unchanged, int KeptCustomized, int CustomerOwned, IReadOnlyList<string> Problems,
-    IReadOnlyList<string>? KeptMembers = null)
+    IReadOnlyList<string>? KeptMembers = null, IReadOnlyList<string>? Behind = null)
 {
     public bool Ok => Problems.Count == 0;
 }

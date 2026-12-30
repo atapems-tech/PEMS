@@ -92,7 +92,7 @@
           "icon": "bi-diagram-3-fill",
           "page": "classification-dashboard"
         },
-        { "in": "sec.cmms", "order": 10, "key": "cmms.equipment", "icon": "bi-gear", "page": "equipments" }
+        { "in": "sec.cmms", "order": 10, "key": "cmms.equipment", "icon": "bi-gear", "page": "equipments", "permission": "Equipment.View" }
       ]
     },
     "storage": {

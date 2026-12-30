@@ -136,9 +136,7 @@ public sealed class ReadOnlyBasicsTests
             => world.Designer.SaveModelFieldAsync(model, new ModelFieldInput("size", "size", "Format", "قالب", Type: "choice", Choices: choices), User);
         Assert.True((await SaveAsync(null)).Success);
         Assert.True((await SaveAsync("")).Success);
-        Assert.False((await SaveAsync("Small | کوچک | small")).Success);
-        var refused = await world.Designer.SaveModelChoiceAsync(model, "size", null, null, "Small", "کوچک", User);
-        Assert.Contains("shop.item.size", refused.Error);
+        Assert.Contains("shop.item.size", (await SaveAsync("Small | کوچک | small")).Error);
         var field = (await world.DraftAsync("model"))["fields"]![0]!;
         Assert.Equal(("Format", "shop.item.size"), ((string?)field["title"]!["en"], (string?)field["choices"]));
     }

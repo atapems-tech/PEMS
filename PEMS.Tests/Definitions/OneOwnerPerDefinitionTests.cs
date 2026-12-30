@@ -18,7 +18,7 @@ public sealed class OneOwnerPerDefinitionTests
     private static ChangeSetService Sets(HeldMemberWorld.Request r)
         => new(new ServiceCollection().BuildServiceProvider(), r.Db, r.Definitions, r.Impact, r.Store, NullLogger<ChangeSetService>.Instance);
 
-    private static ChangeSetItem Item(string kind, string key) => ShippedPackageWorld.Item(kind, key);
+    private static ChangeSetItem Item(string kind, string key) => ShippedPackageWorld.ItemOf(kind, key);
 
     /// <summary>Changes the open draft of a container (opened when there is none); answers its id.</summary>
     private static async Task<int> DraftAsync(HeldMemberWorld.Request r, string kind, string key, Action<JsonObject> change)

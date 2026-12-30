@@ -1629,6 +1629,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "itemType",
+              "labels": "work.shift-handover-item.item-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1663,6 +1664,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "referenceType",
+              "labels": "work.shift-handover-item.reference-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1715,6 +1717,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "itemType",
+              "labels": "work.shift-handover-item.item-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1749,6 +1752,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "referenceType",
+              "labels": "work.shift-handover-item.reference-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1843,7 +1847,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "work.shift-handover.status"
             }
           }
         }
@@ -2024,6 +2029,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "work.shift-handover.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

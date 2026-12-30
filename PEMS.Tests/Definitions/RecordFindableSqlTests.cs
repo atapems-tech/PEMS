@@ -41,7 +41,7 @@ public sealed class RecordFindableSqlTests
 
     /// <summary>A model that says nothing about its readers.</summary>
     private const string Open = """
-        { "access": { "everyone": ["read"] },
+        { "everyone": ["read"],
           "fields": [ { "slug": "name", "type": "text", "maxLength": 200, "title": { "fa": "نام", "en": "Name" } } ],
           "index": { "target": "knowledge-base", "type": "@moduleO", "text": ["name"] } }
         """;

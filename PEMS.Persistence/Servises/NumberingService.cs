@@ -52,6 +52,18 @@ public class NumberingService : INumberingService
         return await NextFromSchemeAsync(scheme, await ContextForAsync(projectId, disciplineId));
     }
 
+    public async Task<NextNumber?> NextNumberAsync(string documentType)
+    {
+        if (await ActiveSchemeAsync(documentType) is not { } scheme) return null;
+        var now = Clock.Now;
+        if (scheme.Pattern.Contains(NumberingPattern.Project) || scheme.Pattern.Contains(NumberingPattern.Discipline))
+            return new NextNumber(NumberingPattern.Shape(scheme, now), scheme.AllowManualEntry);
+        var scope = NumberingPattern.ScopeKey(scheme, now, NumberingContext.Empty);
+        var last = await _context.NumberingSequences.AsNoTracking().Where(x => x.DocumentType == documentType && x.ScopeKey == scope)
+            .Select(x => (int?)x.CurrentValue).FirstOrDefaultAsync() ?? 0;
+        return new NextNumber(NumberingPattern.Format(scheme, now, NumberingContext.Empty, last + 1), scheme.AllowManualEntry);
+    }
+
     /// <summary>کدهای پروژه و دیسیپلین برای توکن‌های الگو.</summary>
     public async Task<NumberingContext> ContextForAsync(int? projectId, int? disciplineId)
     {

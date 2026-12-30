@@ -181,7 +181,7 @@ def main() -> int:
     ap.add_argument("--largest", type=int, metavar="count")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
-    base, docs = cv.ROOT / cv.DEFS, rd.files()
+    docs = rd.files()
     if a.largest:
         for values, key, place, count in sorted(((v, d["key"], p, n) for d in docs.values() for v, p, n in step_lists(d)), reverse=True)[:a.largest]:
             print(f"{values:5} {key} {place} ({count} steps)")
@@ -195,7 +195,7 @@ def main() -> int:
         if new != doc:
             long.append(path)
             if a.write is not None:
-                (base / path).write_text(rd.as_before((base / path).read_text(encoding="utf-8-sig"), new), encoding="utf-8", newline="\n")
+                rd.write(new)
     print(f"{len(long)} containers with a step that can be shorter: {before} -> {after} values", *(f"NOT SHORT {p}" for p in long if a.check), sep="\n")
     return 1 if a.check and long else 0
 

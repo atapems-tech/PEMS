@@ -15546,6 +15546,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.annual-plan.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16375,6 +16376,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.award.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16550,6 +16552,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.blocked-supplier.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -17877,6 +17880,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.supplier-evaluation.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -19212,6 +19216,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.opening-minutes.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -20684,6 +20689,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.purchase-route.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -42794,7 +42800,9 @@
           "inspection-plan": {},
           "inspection-released-at": {},
           "inspection-released-by": {},
-          "is-stock-line": {},
+          "is-stock-line": {
+            "default": false
+          },
           "line-no": {
             "default": {
               "next": {

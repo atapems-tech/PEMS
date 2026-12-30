@@ -86,7 +86,7 @@ public sealed partial class EveryTextEditedTests(ShippedPackageWorld world) : IC
             }
         }
         Assert.True(problems.Count == 0, $"{containers} containers, {definitions} definitions, {texts} texts; {problems.Count} not editable:\n{string.Join('\n', problems.Take(60))}");
-        Assert.True(!Batch.Whole || containers > 150 && texts > 3000, $"{containers} containers, {definitions} definitions, {texts} texts");   // it tried what it says
+        Assert.True(!Batch.Whole || containers > 110 && texts > 3000, $"{containers} containers, {definitions} definitions, {texts} texts");   // it tried what it says
     }
 
     /// <summary>The lookups by name: a model writes them as an object, and the store keeps the names of an object in its own order.</summary>

@@ -23,6 +23,7 @@ import grant_shapes
 import model_sections as ms
 import model_targets
 import named_choices
+import nested
 import part_shapes
 import shared_pieces
 import seed_rows
@@ -262,9 +263,9 @@ def whole(doc: dict, targets: model_targets.Targets) -> dict:
 
 
 def files(ref: str | None = None) -> dict[str, dict]:
-    """The containers as their files say."""
+    """The definitions as their files say, a held one apart from the one that holds it."""
     if ref is None:
-        return {path: json.loads(text) for path, text in cv.read_containers(cv.ROOT).items()}
+        return nested.apart({path: json.loads(text) for path, text in cv.read_containers(cv.ROOT).items()})
     names = [n for n in cv.git("ls-tree", "-r", "--name-only", ref, cv.DEFS).split("\n") if n.endswith(".json")
         and n[len(cv.DEFS) + 1:].split("/")[0] in cv.NEW_KINDS]
     raw = subprocess.run(["git", "cat-file", "--batch"], cwd=cv.ROOT, input="".join(f"{ref}:{n}\n" for n in names).encode(), capture_output=True,
@@ -275,7 +276,16 @@ def files(ref: str | None = None) -> dict[str, dict]:
         size = int(raw[at:line].split()[2])
         out[name[len(cv.DEFS) + 1:]] = json.loads(raw[line + 1:line + 1 + size].decode("utf-8-sig"))
         at = line + 2 + size
-    return out
+    return nested.apart(out)
+
+
+def write(doc: dict) -> None:
+    """Writes one of `files` where it stands: its own file with what it holds, or its entry in the file that holds it."""
+    for path, text in cv.read_containers(cv.ROOT).items():
+        if f'"{doc["key"]}"' in text and nested.holds(holder := json.loads(text), doc):
+            (cv.ROOT / cv.DEFS / path).write_text(as_before(text, nested.put(holder, doc)), encoding="utf-8", newline="\n")
+            return
+    raise cv.ConvertError(f"no file holds {doc['kind']} {doc['key']}")
 
 
 def convert_modules(modules: list[str]) -> None:
@@ -293,7 +303,7 @@ def convert_modules(modules: list[str]) -> None:
     for path in {*pages, *left} - chosen:
         if docs[path]["kind"] == "screen":
             left.pop(path, None)
-            (base / path).write_text(as_before((base / path).read_text(encoding="utf-8-sig"), docs[path]), encoding="utf-8", newline="\n")
+            write(docs[path])
     for path, members_gone in left.items():
         (base / path).write_text(without_members((base / path).read_text(encoding="utf-8-sig"), members_gone), encoding="utf-8", newline="\n")
     used, count = users(docs), Counter()
