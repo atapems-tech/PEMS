@@ -90,8 +90,21 @@
           ]
         },
         "columns": 1,
+        "reads": {
+          "pc-admin-pool-step-choices": {
+            "title": { "en": "Steps that take approvers", "fa": "گام‌هایی که تأییدکننده می‌گیرند" },
+            "permission": "PartCatalogue.Admin",
+            "kind": "provider",
+            "provider": "record-options",
+            "model": "part-catalogue.step",
+            "value": "step-key",
+            "label": "{name-fa} / {name-en}",
+            "order": "step-order",
+            "where": { "approver-source": "AssignedPool" }
+          }
+        },
         "fields": [
-          { "field": "step-key" },
+          { "field": "step-key", "label": { "en": "Step", "fa": "گام" }, "kind": "select", "optionsFrom": "pc-admin-pool-step-choices" },
           {
             "name": "approverEmployeeId",
             "kind": "select",

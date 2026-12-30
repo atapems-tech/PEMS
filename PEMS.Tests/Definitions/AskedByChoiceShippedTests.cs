@@ -1,0 +1,25 @@
+using System.Text.Json.Nodes;
+using PEMS.Tests.TestSupport;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>SCRUM-1469: a shipped form offers what may be answered in place of asking for a word or a key to be typed. No database.</summary>
+public sealed class AskedByChoiceShippedTests
+{
+    private static JsonNode Line(string form, string field)
+        => ShippedDefinitions.Payload("form", form)["fields"]!.AsArray().Single(f => (string?)f!["name"] == field)!;
+
+    [Theory]
+    [InlineData("supply-plan-package", "owner", "erm-user-options")]
+    [InlineData("indicators.value.form", "entered-by", "erm-user-options")]
+    [InlineData("procurement-package-communication-status", "actionStatus", "supply.procurement-communication.action-status.options")]
+    [InlineData("procurement-package-advance", "newStage", "supply.procurement-package.stage")]
+    [InlineData("pc-admin-add-approver", "stepKey", "pc-admin-pool-step-choices")]
+    [InlineData("pc-admin-add-commodity-responsible", "responsibilityKey", "pc-admin-commodity-responsibility-choices")]
+    public void A_field_with_a_list_is_chosen_from_it(string form, string field, string list)
+    {
+        var line = Line(form, field);
+        Assert.Contains((string?)line["kind"], new[] { "select", "multiSelect" });
+        Assert.Equal(list, (string?)line["optionsFrom"] ?? (string?)line["options"]?["of"]);
+    }
+}

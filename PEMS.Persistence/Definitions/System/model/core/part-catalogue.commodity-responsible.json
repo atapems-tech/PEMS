@@ -145,8 +145,26 @@
           ]
         },
         "columns": 1,
+        "reads": {
+          "pc-admin-commodity-responsibility-choices": {
+            "title": { "en": "Responsibilities by commodity group", "fa": "مسئولیت‌های وابسته به گروه کالا" },
+            "permission": "PartCatalogue.Admin",
+            "kind": "provider",
+            "provider": "record-options",
+            "model": "part-catalogue.responsibility",
+            "value": "responsibility-key",
+            "label": "display-name",
+            "order": "display-name",
+            "where": { "kind": "CommodityPosition" }
+          }
+        },
         "fields": [
-          { "field": "responsibility-key" },
+          {
+            "field": "responsibility-key",
+            "label": { "en": "Responsibility", "fa": "مسئولیت" },
+            "kind": "select",
+            "optionsFrom": "pc-admin-commodity-responsibility-choices"
+          },
           { "field": "commodity-group", "optionsFrom": "pc-admin-group-choices", "searched": true },
           { "field": "position", "optionsFrom": "pc-admin-position-choices", "searched": true },
           {

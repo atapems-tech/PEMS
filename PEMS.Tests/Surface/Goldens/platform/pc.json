@@ -1646,6 +1646,23 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/pc-admin-commodity-responsibility-choices": {
+      "key": "pc-admin-commodity-responsibility-choices",
+      "kind": "data-source",
+      "parameters": {
+        "label": "display-name",
+        "model": "part-catalogue.responsibility",
+        "order": "display-name",
+        "value": "responsibility-key",
+        "where": {
+          "kind": "CommodityPosition"
+        }
+      },
+      "permission": "PartCatalogue.Admin",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/pc-admin-commodity-responsibles": {
       "key": "pc-admin-commodity-responsibles",
       "kind": "data-source",
@@ -1869,6 +1886,23 @@
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/d/pc-admin-pool-step-choices": {
+      "key": "pc-admin-pool-step-choices",
+      "kind": "data-source",
+      "parameters": {
+        "label": "{name-fa} / {name-en}",
+        "model": "part-catalogue.step",
+        "order": "step-order",
+        "value": "step-key",
+        "where": {
+          "approver-source": "AssignedPool"
+        }
+      },
+      "permission": "PartCatalogue.Admin",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
     },
     "/d/pc-admin-position-choices": {
       "key": "pc-admin-position-choices",
@@ -6893,15 +6927,16 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Step key",
-            "fa": "کلید گام"
+            "en": "Step",
+            "fa": "گام"
           },
           "labelHidden": false,
           "maxLength": 40,
           "multiple": false,
           "name": "stepKey",
+          "optionsFrom": "pc-admin-pool-step-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6959,15 +6994,16 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Step key",
-            "fa": "کلید گام"
+            "en": "Step",
+            "fa": "گام"
           },
           "labelHidden": false,
           "maxLength": 40,
           "multiple": false,
           "name": "stepKey",
+          "optionsFrom": "pc-admin-pool-step-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7077,15 +7113,16 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Responsibility key",
-            "fa": "کلید مسئولیت"
+            "en": "Responsibility",
+            "fa": "مسئولیت"
           },
           "labelHidden": false,
           "maxLength": 100,
           "multiple": false,
           "name": "responsibilityKey",
+          "optionsFrom": "pc-admin-commodity-responsibility-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7220,15 +7257,16 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Responsibility key",
-            "fa": "کلید مسئولیت"
+            "en": "Responsibility",
+            "fa": "مسئولیت"
           },
           "labelHidden": false,
           "maxLength": 100,
           "multiple": false,
           "name": "responsibilityKey",
+          "optionsFrom": "pc-admin-commodity-responsibility-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -33027,6 +33065,7 @@
         "/a/pc-request-retry-routing": true,
         "/a/pc-request-upload-attachment": true,
         "/d/pc-admin-approvers": true,
+        "/d/pc-admin-commodity-responsibility-choices": true,
         "/d/pc-admin-commodity-responsibles": true,
         "/d/pc-admin-count-commodity-group": true,
         "/d/pc-admin-count-manufacturer": true,
@@ -33037,6 +33076,7 @@
         "/d/pc-admin-findings": true,
         "/d/pc-admin-group-choices": true,
         "/d/pc-admin-group2-maps": true,
+        "/d/pc-admin-pool-step-choices": true,
         "/d/pc-admin-position-choices": true,
         "/d/pc-admin-preview-lines": true,
         "/d/pc-admin-responsibilities": true,
@@ -33609,6 +33649,7 @@
         "/a/pc-request-retry-routing": true,
         "/a/pc-request-upload-attachment": true,
         "/d/pc-admin-approvers": true,
+        "/d/pc-admin-commodity-responsibility-choices": true,
         "/d/pc-admin-commodity-responsibles": true,
         "/d/pc-admin-count-commodity-group": true,
         "/d/pc-admin-count-manufacturer": true,
@@ -33619,6 +33660,7 @@
         "/d/pc-admin-findings": true,
         "/d/pc-admin-group-choices": true,
         "/d/pc-admin-group2-maps": true,
+        "/d/pc-admin-pool-step-choices": true,
         "/d/pc-admin-position-choices": true,
         "/d/pc-admin-preview-lines": true,
         "/d/pc-admin-responsibilities": true,
