@@ -191,7 +191,13 @@
           { "key": "roleName", "header": { "en": "Role", "fa": "نقش" }, "width": 240 },
           { "key": "node", "header": { "en": "Node", "fa": "گره" }, "width": 280 },
           { "key": "defaultVisible", "header": { "en": "Default", "fa": "پیش‌فرض" }, "type": "bool", "filterable": false },
-          { "key": "override", "header": { "en": "Override", "fa": "استثنا" }, "filterable": false, "width": null },
+          {
+            "key": "override",
+            "header": { "en": "Override", "fa": "استثنا" },
+            "filterable": false,
+            "width": null,
+            "labels": { "Show": { "en": "Show", "fa": "نمایش" }, "Hide": { "en": "Hide", "fa": "پنهان" } }
+          },
           { "key": "effectiveVisible", "header": { "en": "Effective", "fa": "مؤثر" }, "type": "bool", "filterable": false },
           { "key": "source", "width": 300, "filterable": false }
         ],

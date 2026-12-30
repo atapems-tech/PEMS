@@ -98,7 +98,7 @@
               "pageSize": 20,
               "columns": [
                 "roleName",
-                { "key": "scopeType", "header": { "en": "Scope", "fa": "دامنه" } },
+                { "key": "scopeType", "header": { "en": "Scope", "fa": "دامنه" }, "labels": { "Global": { "en": "Global", "fa": "سراسری" } } },
                 { "key": "scopeValue", "header": { "en": "Scope value", "fa": "مقدار دامنه" } }
               ],
               "idField": null
@@ -126,7 +126,13 @@
           { "key": "reason", "width": 160, "filterable": false },
           { "key": "detail", "width": 300, "filterable": false },
           { "key": "matchedRoleName", "header": { "en": "Matched role", "fa": "نقش منطبق" }, "filterable": false },
-          { "key": "matchedScopeType", "width": 120, "header": { "en": "Scope", "fa": "دامنه" }, "filterable": false }
+          {
+            "key": "matchedScopeType",
+            "width": 120,
+            "header": { "en": "Scope", "fa": "دامنه" },
+            "filterable": false,
+            "labels": { "Global": { "en": "Global", "fa": "سراسری" } }
+          }
         ],
         "width": 180,
         "args": { "idField": "userId", "viewsKey": null },
@@ -597,7 +603,7 @@
               "idField": "roleName",
               "columns": [
                 { "field": "roleName", "width": 200 },
-                { "key": "scopeType", "header": { "en": "Scope", "fa": "دامنه" }, "width": 120 },
+                { "key": "scopeType", "header": { "en": "Scope", "fa": "دامنه" }, "width": 120, "labels": { "Global": { "en": "Global", "fa": "سراسری" } } },
                 { "key": "scopeValue", "header": { "en": "Scope value", "fa": "مقدار دامنه" }, "width": 160 },
                 {
                   "key": "assignmentType",
@@ -697,7 +703,13 @@
                   { "key": "reason", "width": 160, "filterable": false },
                   { "field": "detail", "width": 320, "filterable": false },
                   { "key": "matchedRoleName", "header": { "en": "Matched role", "fa": "نقش منطبق" }, "width": 180, "filterable": false },
-                  { "key": "matchedScopeType", "header": { "en": "Scope", "fa": "دامنه" }, "width": 120, "filterable": false }
+                  {
+                    "key": "matchedScopeType",
+                    "header": { "en": "Scope", "fa": "دامنه" },
+                    "width": 120,
+                    "filterable": false,
+                    "labels": { "Global": { "en": "Global", "fa": "سراسری" } }
+                  }
                 ]
               },
               "filtered": ["resourceName", "actionName", "resourceId"]

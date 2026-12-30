@@ -3487,6 +3487,8 @@
     },
     "navigation.show": { "en": "Show", "fa": "نمایش" },
     "navigation.hide": { "en": "Hide", "fa": "پنهان" },
+    "navigation.show": { "en": "Show", "fa": "نمایش" },
+    "navigation.hide": { "en": "Hide", "fa": "پنهان" },
     "navigation.roleDoesNotExist": { "en": "The role does not exist.", "fa": "این نقش وجود ندارد." },
     "permission.roleRequired": { "en": "The role is required.", "fa": "نقش الزامی است." },
     "permission.noSuchRole": { "en": "There is no such role.", "fa": "این نقش پیدا نشد." },

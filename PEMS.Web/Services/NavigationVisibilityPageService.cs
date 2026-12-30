@@ -66,7 +66,7 @@ public sealed class NavigationVisibilityPageService(INavigationMenuService menu,
         return rows.GroupBy(r => r.Node).Select(g => new NavigationVisibilityRowDto
         {
             UserId = userId, Node = g.Key, ModuleKey = g.First().ModuleKey, ItemKey = g.First().ItemKey, DefaultVisible = g.Any(r => r.DefaultVisible),
-            Override = string.Join(",", g.Where(r => r.Override.Length > 0).Select(r => r.RoleName + ":" + r.Override)),
+            Override = string.Join(Say("list.comma"), g.Where(r => r.Override.Length > 0).Select(r => $"{r.RoleName}: {Say("navigation." + r.Override.ToLowerInvariant())}")),
                 EffectiveVisible = g.Any(r => r.EffectiveVisible),
             Source = string.Join(",", g.Where(r => r.EffectiveVisible).Select(r => r.RoleName))
         }).ToList();

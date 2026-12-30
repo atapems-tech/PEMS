@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
@@ -8,9 +9,11 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Definitions;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Services;
+using PEMS.Tests.Api;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 using PEMS.Web.Navigation;
+using PEMS.Web.Services;
 
 namespace PEMS.Tests.Web;
 
@@ -234,6 +237,28 @@ public sealed class MenuVisibilityTests
         Assert.Equal(("New orders", "سفارش‌های نو", "bi-star", "shop-stock", true), (row.TitleEn, row.TitleFa, row.Icon, row.ParentKey, row.IsActive));
         await shop.Menu.SyncDefaultsAsync([again with { HiddenByDefault = true, Icon = "bi-box" }], before: [again]);
         Assert.Equal(("New orders", "bi-box", false), (row.TitleEn, row.Icon, row.IsActive));
+    }
+
+    [Fact]
+    public async Task What_a_role_shows_or_hides_is_told_for_a_user_in_the_language_of_the_reader()
+    {
+        var shop = await ShopAsync();
+        await shop.SetAsync("Clerk", "shop-orders", true);
+        await shop.SetAsync("Keeper", "shop-orders", false);
+        var services = new ServiceCollection().AddLogging().AddSingleton(shop.Db);
+        services.AddIdentityCore<ApplicationUser>().AddRoles<ApplicationRole>().AddEntityFrameworkStores<PEMSDbContext>();
+        var identity = services.BuildServiceProvider();
+        var users = identity.GetRequiredService<UserManager<ApplicationUser>>();
+        var sara = new ApplicationUser { UserName = "sara" };
+        Assert.True((await users.CreateAsync(sara)).Succeeded);
+        Assert.True((await users.AddToRolesAsync(sara, ["Clerk", "Keeper"])).Succeeded);
+        var page = new NavigationVisibilityPageService(shop.Menu, shop.Visibility, new NavigationVisibilityOverrideService(shop.Db),
+            identity.GetRequiredService<RoleManager<ApplicationRole>>(), users, new KeyLocalizer());
+
+        async Task<string> ToldAsync(string culture)
+            => (await CodePagesRig.In(culture, () => page.UserRowsAsync(sara.Id))).Single(r => r.Node == "shop-orders").Override;
+        Assert.Equal("Clerk: نمایش، Keeper: پنهان", await ToldAsync("fa"));
+        Assert.Equal("Clerk: Show, Keeper: Hide", await ToldAsync("en"));
     }
 
     [Theory]
