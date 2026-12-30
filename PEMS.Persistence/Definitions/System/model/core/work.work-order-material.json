@@ -56,7 +56,7 @@
             }
           },
           "message": {
-            "fa": "یک درخواست انبار این ردیف را تأمین می‌کند. اول آن درخواست را لغو کنید.",
+            "fa": "یک درخواست کالا این ردیف را تأمین می‌کند. اول آن درخواست را لغو کنید.",
             "en": "A store requisition already supplies this line. Cancel that requisition first."
           }
         }
@@ -173,7 +173,7 @@
                 {
                   "when": "values.supplied == 'true'",
                   "message": {
-                    "fa": "یک درخواست انبار این ردیف را تأمین می‌کند. اول آن درخواست را لغو کنید.",
+                    "fa": "یک درخواست کالا این ردیف را تأمین می‌کند. اول آن درخواست را لغو کنید.",
                     "en": "A store requisition already supplies this line. Cancel that requisition first."
                   }
                 },

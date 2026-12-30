@@ -71,7 +71,7 @@
         "maxLength": 30,
         "choices": [
           { "slug": "work-order", "value": "WorkOrder", "title": { "fa": "دستور کار", "en": "Work order" } },
-          { "slug": "store-requisition", "value": "StoreRequisition", "title": { "fa": "درخواست انبار", "en": "Store requisition" } },
+          { "slug": "store-requisition", "value": "StoreRequisition", "title": { "fa": "درخواست کالا", "en": "Store requisition" } },
           { "slug": "irn-receipt", "value": "IrnReceipt", "title": { "fa": "رسید ورودی", "en": "Incoming receipt" } },
           { "slug": "mrs-import", "value": "MrsImport", "title": { "fa": "ورود MRS", "en": "MRS import" } },
           { "slug": "production-input", "value": "ProductionInput", "title": { "fa": "ورودی تولید", "en": "Production input" } },
@@ -85,7 +85,7 @@
       {
         "slug": "store-requisition-line",
         "type": "lookup",
-        "title": { "fa": "ردیف درخواست انبار", "en": "Store requisition line" },
+        "title": { "fa": "ردیف درخواست کالا", "en": "Store requisition line" },
         "target": "warehouse.store-requisition-line"
       },
       { "slug": "material-reservation", "type": "number", "title": { "fa": "رزرو", "en": "Reservation" } },

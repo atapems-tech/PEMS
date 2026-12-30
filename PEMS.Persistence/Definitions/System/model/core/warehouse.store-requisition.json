@@ -283,7 +283,7 @@
             {
               "id": "new",
               "blocks": [
-                { "href": "/f/store-requisition-create", "text": { "en": "New store requisition", "fa": "درخواست انبار جدید" } },
+                { "href": "/f/store-requisition-create", "text": { "en": "New store requisition", "fa": "درخواست کالای جدید" } },
                 { "href": "/p/inventory", "text": { "en": "Inventory dashboard", "fa": "داشبورد موجودی" } }
               ]
             },
@@ -331,11 +331,11 @@
     "form": {
       "warehouse-intake-source-all": {
         "title": { "en": "Source every open line", "fa": "تأمین همه‌ی اقلام باز" },
-        "submitLabel": { "en": "Raise store requisition", "fa": "ساخت درخواست انبار" },
+        "submitLabel": { "en": "Raise store requisition", "fa": "ساخت درخواست کالا" },
         "openIn": "dialog",
         "save": {
           "permission": "StoreRequisition.Create",
-          "success": { "en": "The store requisition was raised.", "fa": "درخواست انبار ثبت شد." },
+          "success": { "en": "The store requisition was raised.", "fa": "درخواست کالا ثبت شد." },
           "redirect": "/p/warehouse-intake?id={workOrderId}",
           "steps": [{ "use": "intake" }, { "use": "finish-intake" }]
         },
@@ -356,11 +356,11 @@
       },
       "warehouse-intake-source-line": {
         "title": { "en": "Source one line", "fa": "تأمین یک قلم" },
-        "submitLabel": { "en": "Raise store requisition", "fa": "ساخت درخواست انبار" },
+        "submitLabel": { "en": "Raise store requisition", "fa": "ساخت درخواست کالا" },
         "openIn": "dialog",
         "save": {
           "permission": "StoreRequisition.Create",
-          "success": { "en": "The store requisition was raised.", "fa": "درخواست انبار ثبت شد." },
+          "success": { "en": "The store requisition was raised.", "fa": "درخواست کالا ثبت شد." },
           "redirect": "/p/warehouse-intake?id={workOrderId}",
           "steps": [
             {
@@ -407,7 +407,7 @@
         ]
       },
       "store-requisition-create": {
-        "title": { "en": "New store requisition", "fa": "درخواست انبار جدید" },
+        "title": { "en": "New store requisition", "fa": "درخواست کالای جدید" },
         "openIn": "dialog",
         "submitLabel": { "en": "Create", "fa": "ایجاد" },
         "save": {
@@ -509,7 +509,7 @@
     },
     "detail": {
       "store-requisition-details": {
-        "title": { "en": "Store requisition", "fa": "درخواست انبار" },
+        "title": { "en": "Store requisition", "fa": "درخواست کالا" },
         "description": { "en": "One requisition: status flow, lines, quantities and history", "fa": "یک درخواست: جریان وضعیت، اقلام، مقدارها و تاریخچه" },
         "permission": "StoreRequisition.View",
         "parts": {
@@ -622,7 +622,7 @@
                 {
                   "text": {
                     "en": "Pick the warehouse that supplies the lines. A draft store requisition is raised for that warehouse with each line linked to its work-order line; submit, approve, reserve and issue it as usual. Direct-purchase lines go to procurement, not to the warehouse.",
-                    "fa": "انبار تأمین‌کننده را انتخاب کنید. برای آن انبار یک درخواست انبار پیش‌نویس ساخته می‌شود که هر ردیفش به ردیف دستور کار وصل است؛ ارسال، تأیید، رزرو و تحویل آن مثل همیشه انجام می‌شود. ردیف‌های خرید مستقیم به تدارکات می‌روند، نه انبار."
+                    "fa": "انبار تأمین‌کننده را انتخاب کنید. برای آن انبار یک پیش‌نویس درخواست کالا ساخته می‌شود که هر ردیفش به ردیف دستور کار وصل است؛ ارسال، تأیید، رزرو و تحویل آن مثل همیشه انجام می‌شود. ردیف‌های خرید مستقیم به تدارکات می‌روند، نه انبار."
                   }
                 }
               ]
@@ -646,7 +646,7 @@
               "fields": [],
               "notices": [
                 {
-                  "text": { "en": "You need the Store Requisition Create permission to source lines.", "fa": "برای تأمین ردیف‌ها مجوز «ایجاد درخواست انبار» لازم است." },
+                  "text": { "en": "You need the Store Requisition Create permission to source lines.", "fa": "برای تأمین ردیف‌ها مجوز «ایجاد درخواست کالا» لازم است." },
                   "when": "noPermission",
                   "tone": "neutral",
                   "icon": "bi-lock"
