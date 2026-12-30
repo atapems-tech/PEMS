@@ -297,6 +297,18 @@ public class StartConversionTests
             MovedWord.Read(O("""{"legend":[{"kind":"Team","label":{"en":"Team"}},{"kind":"Position-Occupied","label":{"en":"Mine"}},{"kind":"Position-Vacant","label":{"en":"Free"}}]}"""),
                 MovedWordsStep.Words.Single(w => w.Key == "state-of-a-chart-node").Value, O("{}"), []).ToJsonString());
 
+    /// <summary>SCRUM-1469: a stored page that uses a component the product has no more could not be saved again.</summary>
+    [Fact]
+    public void A_part_of_a_page_whose_component_went_goes_and_is_told()
+    {
+        var lost = new List<string>();
+        var read = MovedWord.Read(O("""
+            { "content": [ { "id": "a", "component": "calendar" }, { "id": "b", "component": "pems-checklist-card" }, { "id": "c", "component": "data-grid", "inputs": { "view": { "kind": "calendar" } } } ] }
+            """), MovedWordsStep.Words.Single(w => w.Key == "components-that-went").Value, null, lost);
+        Assert.Equal("c", (string?)Assert.Single(read["content"]!.AsArray())!["id"]);
+        Assert.Equal(2, lost.Count);
+    }
+
     [Fact]
     public void Written_rules_of_a_tier_become_the_rows_of_the_product_and_are_told()
     {

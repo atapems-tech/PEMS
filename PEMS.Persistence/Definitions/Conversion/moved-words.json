@@ -117,5 +117,8 @@
     { "with": { "entity": "^[A-Z]", "values": "*", "ifMade": "*" }, "shipped": true },
     { "with": { "read": "*", "set": { "*": "^.*[a-z]\\.[A-Z]" } }, "shipped": true },
     { "with": { "from": "*", "field": "*", "by": "^[A-Z]" }, "shipped": true }
+  ],
+  "components-that-went": [
+    { "with": { "component": "^(pems-)?(calendar|checklist-card)$" } }
   ]
 }
