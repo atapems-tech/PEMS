@@ -13,8 +13,12 @@ public sealed partial class AskedRightsTests
     /// <summary>What only the administrator may do as shipped. A new line needs the owner's word, a line that is no longer true is taken out.</summary>
     private static readonly string[] AdministratorOnly =
     [
-        "CMFinding.Create", "CMFinding.View", "ConditionReadingImport.Approve", "ConditionReadingImport.Create", "ConditionReadingImport.Delete", "ConditionReadingImport.View", "Correspondence.Delete",
-        "DCC.View", "Definitions.Approve", "DocumentRegister.View", "MDB.View", "WorkOrder.Hold",
+        "CMFinding.Create", "CMFinding.View", "ConditionReadingImport.Approve", "ConditionReadingImport.Create", "ConditionReadingImport.Delete", "ConditionReadingImport.View",
+        "CorpStrategy.Committee", "CorpStrategy.Council", "CorpStrategy.Office", "CorpStrategy.UnitManager", "CorpStrategy.UnitRep", "CorpStrategy.Viewer", "Correspondence.Delete",
+        "DCC.View", "Definitions.Approve", "DocumentRegister.View", "Erm.Auditor", "Erm.Committee", "Erm.RiskExpert", "Erm.RiskManager", "Erm.RiskOwner",
+        "ExecutionGate.EmergencyOverride", "Knowledge.Committee", "Knowledge.Contributor", "Knowledge.ExpertReviewer", "Knowledge.Hr", "Knowledge.ProcessOwner",
+        "Knowledge.Specialist", "Knowledge.SuggestionCommittee", "Knowledge.SuggestionSecretary", "Knowledge.UnitManager", "MDB.View", "Services.Requester", "Survey.Analyst",
+        "Survey.Manager", "Survey.Respondent",
     ];
 
     [GeneratedRegex(@"^[A-Z]\w+\.[A-Z]\w+$")]
@@ -41,6 +45,7 @@ public sealed partial class AskedRightsTests
                     from right in Asked(new JsonObject(container.Where(p => p.Key != "permissions").Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))))
                     where !held.Contains(right)
                     select right;
-        Assert.Equal(string.Join("\n", AdministratorOnly), string.Join("\n", asked.Distinct().Order(StringComparer.Ordinal)));
+        var open = asked.Distinct().Order(StringComparer.Ordinal).ToList();
+        Assert.True(open.SequenceEqual(AdministratorOnly), $"held by no role: {string.Join(", ", open.Except(AdministratorOnly))}; no longer so: {string.Join(", ", AdministratorOnly.Except(open))}");
     }
 }

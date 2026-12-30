@@ -1,3 +1,5 @@
+using PEMS.Persistence.Definitions;
+
 namespace PEMS.Tests.TestSupport;
 
 /// <summary>
@@ -15,8 +17,12 @@ internal static class Batch
 
     public static bool Takes(string key) => Whole || Changed!.Contains(key) || Sampled(key);
 
-    /// <summary>A group is taken for a changed definition in it.</summary>
-    public static bool TakesGroup(string group, Func<string, string> groupOf) => Whole || Sampled(group) || Changed!.Any(key => groupOf(key) == group);
+    // a model holds forms, lists and actions of its own names ("permits.permit" holds "permit-create"): a changed file brings all of them
+    private static readonly Lazy<IReadOnlyList<string>> Held = new(() => ShippedDefinitionFiles.Held(ShippedDefinitions.Folder)
+        .Where(d => Changed!.Contains(Path.GetFileNameWithoutExtension(d.File))).Select(d => d.Key).Concat(Changed!).Distinct(StringComparer.Ordinal).ToList());
+
+    /// <summary>A group is taken when a changed file holds a definition of it.</summary>
+    public static bool TakesGroup(string group, Func<string, string> groupOf) => Whole || Sampled(group) || Held.Value.Any(key => groupOf(key) == group);
 
     // the same ones in every run: a sum of the letters, not the hash of a run
     private static bool Sampled(string key) => key.Sum(c => c) % OneIn == 0;

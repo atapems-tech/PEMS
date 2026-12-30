@@ -27,7 +27,7 @@ UI = re.compile(r'PEMS\.UI/|PEMS\.UI\.Tests/|\.cshtml$|wwwroot/|\.resx$|docs/gui
 CODE = re.compile(r'\.(cs|cshtml|csproj|resx|props)$')
 
 # one check for every definition in place of one class for each module: they run whenever a definition or its engine changed
-PATTERNS = ['ShippedContainerDraftsTests', 'DefinitionGuardTests', 'EveryTextEditedTests', 'SurfaceParityTests', 'RecordReadPermissionTests', 'PipelinePermissionTests', 'AskedRightsTests', 'ShownColumnsTests', 'StartRowsTests']
+PATTERNS = ['ShippedContainerDraftsTests', 'DefinitionGuardTests', 'EveryTextEditedTests', 'SurfaceParityTests', 'RecordReadPermissionTests', 'PipelinePermissionTests', 'AskedRightsTests', 'ShownColumnsTests', 'StartRowsTests', 'NavigationBadgesShippedTests']
 # (path, test classes that guard this kind of file); a folder of PEMS.Tests stands for its classes
 GUARDS = [
     (r'\.cshtml$|SharedResource.*\.resx$|Localizer', ['LocalizationKeyCoverageTests', 'ShellAccessibilityTests']),
