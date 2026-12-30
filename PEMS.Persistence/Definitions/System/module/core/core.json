@@ -1798,8 +1798,8 @@
                       "id": "studio-form-lines",
                       "label": { "en": "Fields of the form", "fa": "فیلدهای فرم" },
                       "empty": {
-                        "en": "No fields are chosen here: users see a form made from the fields of the model, unless a page of its own shows it (Advanced says where). To choose the fields, add a form under Everything this tab can say, then a field below: it makes a new record, unless it says edit.",
-                        "fa": "فیلدی اینجا انتخاب نشده است: کاربران فرمی را می‌بینند که از فیلدهای مدل ساخته می‌شود، مگر صفحه‌ای جداگانه آن را نشان دهد (بخش پیشرفته می‌گوید کجا). برای انتخاب فیلدها، در «همه‌ی آنچه این زبانه می‌تواند بگوید» یک فرم و سپس فیلدی از پایین بیفزایید: رکورد تازه می‌سازد، مگر آن‌که edit داشته باشد."
+                        "en": "No fields are chosen here: users see a form made from the fields of the model, unless a page of its own shows it (Advanced says where). To choose the fields, add a form under Everything this tab can say, then a field below: it makes a new record, unless its part Changing a record is filled.",
+                        "fa": "فیلدی اینجا انتخاب نشده است: کاربران فرمی را می‌بینند که از فیلدهای مدل ساخته می‌شود، مگر صفحه‌ای جداگانه آن را نشان دهد (بخش پیشرفته می‌گوید کجا). برای انتخاب فیلدها، در «همه‌ی آنچه این زبانه می‌تواند بگوید» یک فرم و سپس فیلدی از پایین بیفزایید: رکورد تازه می‌سازد، مگر آن‌که بخش «تغییر رکورد» آن پر باشد."
                       },
                       "moveUrl": "/a/designer-move-to"
                     },

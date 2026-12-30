@@ -12,9 +12,12 @@ public static class PartShapes
         Method = "method";
     private const string Buttons = "buttons", ButtonsWidth = "buttonsWidth", InputId = "inputId";
     private const string Blocks = "blocks", Tiles = "tiles", Value = "value";
+    private const string RelatedTable = "def:related-table", DataGrid = "data-grid", RecordView = "record-view";
     private const string Filters = "filters", Name = "name", Source = "source", ValueField = "valueField";
+    private const string Regions = "regions", Instances = "instances";
     private const int Wide = 260;   // the column of the buttons, as in a list
 
+    private static readonly IReadOnlyDictionary<string, string> NoNames = new Dictionary<string, string>();
     private static readonly string[] Held = [Settings, Inputs, Bindings];
     private static readonly string[] Choice = [Source, ValueField, "labelField", "searched"];   // what a field of the filters says of its choices
 
@@ -33,18 +36,32 @@ public static class PartShapes
     /// changed.</summary>
     public static JsonObject WholeSections(JsonObject payload)
     {
-        if (payload[DefinitionSections.Screen]?["page"]?["regions"] is null && payload[Components] is null) return payload;
-        var whole = payload.DeepClone().AsObject();
-        if (whole[DefinitionSections.Screen]?["page"] is JsonObject page) WriteOut(page);
+        if (payload[DefinitionSections.Screen]?["page"]?[Regions] is null && payload[Components] is null) return payload;
+        var (whole, fields) = (payload.DeepClone().AsObject(), new Lines(payload));
+        if (whole[DefinitionSections.Screen]?["page"] is JsonObject page) WriteOut(page, fields);
         foreach (var (_, component) in whole[Components] as JsonObject ?? [])
-            if (component?["payload"] is JsonObject made) WriteOut(made);
+            if (component?["payload"] is JsonObject made) WriteOut(made, fields);
         return whole;
     }
 
-    private static void WriteOut(JsonObject holder)
+    private static void WriteOut(JsonObject holder, Lines fields)
     {
-        if (holder["regions"] is JsonObject regions) holder["regions"] = WholeRegions(regions);
-        if (holder["instances"] is JsonArray parts) holder["instances"] = new JsonArray(parts.SelectMany(Written).ToArray());
+        if (holder[Regions] is JsonObject regions) holder[Regions] = WholeRegions(regions);
+        if (holder[Instances] is JsonArray parts) holder[Instances] = new JsonArray(parts.SelectMany(Written).ToArray());
+        foreach (var part in (holder[Regions] as JsonObject ?? []).Select(r => r.Value).Append(holder[Instances]).OfType<JsonArray>().SelectMany(p => p)
+            .OfType<JsonObject>())
+        {
+            var component = Word(part[Component]);
+            if (component is RelatedTable or DataGrid) WriteNames(part, Columns, name => fields.PartColumn(name, null));
+            if (component == RecordView) WriteNames(part, "fields", name => Lines.Over(fields.DetailField(name, NoNames), []));
+        }
+    }
+
+    // a column or a field written as its name alone; a page of a model does this itself, as it knows the rows
+    private static void WriteNames(JsonObject part, string input, Func<string, JsonNode?> whole)
+    {
+        if (part[Inputs] is JsonObject inputs && inputs[input] is JsonArray lines)
+            inputs[input] = new JsonArray(lines.Select(line => Word(line) is { } name ? whole(name) : line?.DeepClone()).ToArray());
     }
 
     // what a part gives when it is written out: itself, its texts, or one component for each of its figures
@@ -54,7 +71,8 @@ public static class PartShapes
         if (part[Blocks] is JsonArray blocks)
             return [Lines.Over(new() { [Component] = "content-blocks", [Inputs] = new JsonObject { [Id] = part[Id]?.DeepClone(), [Blocks] = blocks.DeepClone() } },
                 part.Where(p => p.Key != Blocks))];
-        return part[Tiles] is not JsonArray tiles ? [Whole(written)] : tiles.OfType<JsonObject>().Select(tile => (JsonNode?)Lines.Over(new()
+        // a figure without a name of its own has the name of the part, the next ones with their number
+        return part[Tiles] is not JsonArray tiles ? [Whole(written)] : tiles.OfType<JsonObject>().Select((tile, i) => (JsonNode?)Lines.Over(new()
         {
             [Component] = "kpi-tile",
             [Inputs] = new JsonObject(tile.Where(p => !PartOwn.Contains(p.Key) && p.Key != Value).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))),
@@ -62,7 +80,24 @@ public static class PartShapes
             {
                 ["record"] = new JsonObject { [Source] = part[Source]?.DeepClone(), ["first"] = true, ["map"] = new JsonObject { [Value] = tile[Value]?.DeepClone() } },
             },
-        }, part.Where(p => p.Key is not (Tiles or Source)).Concat(tile.Where(p => PartOwn.Contains(p.Key)))));
+        }, part.Where(p => p.Key is not (Tiles or Source)).Concat(i > 0 && Word(part[Id]) is { } id ? [KeyValuePair.Create(Id, (JsonNode?)$"{id}-{i + 1}")] : [])
+            .Concat(tile.Where(p => PartOwn.Contains(p.Key)))));
+    }
+
+    /// <summary>The place in the stored definition of a place in the written out one, where each figure of a part is a component of its own.</summary>
+    public static string StoredPlace(JsonNode stored, string pointer)
+    {
+        var names = JsonPointer.Segments(pointer);
+        var at = Enumerable.Range(0, names.Count).FirstOrDefault(i => i > 1 && (names[i - 1] == Instances || names[i - 2] == Regions));
+        if (at == 0 || !int.TryParse(names[at], out var left) || JsonPointer.Resolve(stored, JsonPointer.Of(names.Take(at))) is not JsonArray parts) return pointer;
+        for (var i = 0; i < parts.Count; i++)
+        {
+            var tiles = parts[i] is JsonObject part && !part.ContainsKey(Component) && !part.ContainsKey(Blocks) ? part[Tiles] as JsonArray : null;
+            if (left < (tiles?.Count ?? 1))
+                return JsonPointer.Of([.. names.Take(at), $"{i}", .. tiles is null ? names.Skip(at + 1) : [Tiles, $"{left}"]]);
+            left -= tiles?.Count ?? 1;
+        }
+        return pointer;
     }
 
     /// <summary>The component the part at this place has when it is written out; null for a place that holds no part.</summary>
@@ -96,11 +131,11 @@ public static class PartShapes
     private static JsonObject? DefaultOf(JsonObject part)
     {
         if (Word(part["table"]) is { } table)
-            return new() { [Component] = "def:related-table", [Inputs] = new JsonObject { ["url"] = table, ["idField"] = "id" } };
+            return new() { [Component] = RelatedTable, [Inputs] = new JsonObject { ["url"] = table, ["idField"] = "id" } };
         if (Word(part["grid"]) is { } grid)
-            return new() { [Component] = "data-grid", [Inputs] = new JsonObject { ["url"] = grid } };
+            return new() { [Component] = DataGrid, [Inputs] = new JsonObject { ["url"] = grid } };
         if (Word(part["record"]) is { } record)
-            return new() { [Component] = "record-view",
+            return new() { [Component] = RecordView,
                 [Bindings] = new JsonObject { ["record"] = new JsonObject { ["source"] = record, ["idField"] = "id", ["id"] = "{{params.id}}" } } };
         if (part[Filters] is JsonArray fields)
         {

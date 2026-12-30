@@ -75,5 +75,13 @@ public sealed class LostPartsTests
         var found = await FindAsync(payload);
         Assert.Equal(expected, found.Count);
         Assert.All(found, e => Assert.Equal(("unknown-region", "/pages/shop-home/payload/regions/content"), (e.Code, e.Pointer)));
+
+        // the page of a screen too, at its place in the module
+        var page = payload["pages"]!["shop-home"]!["payload"]!.DeepClone();
+        var screen = new JsonObject { ["module"] = new JsonObject { ["slug"] = "shop" }, ["screens"] = new JsonObject { ["shop.home"] = new JsonObject {
+            ["title"] = new JsonObject { ["en"] = "Shop", ["fa"] = "فروشگاه" }, ["payload"] = new JsonObject { ["screen"] = new JsonObject { ["page"] = page } } } } };
+        found = await FindAsync(screen);
+        Assert.Equal(expected, found.Count);
+        Assert.All(found, e => Assert.Equal(("unknown-region", "/screens/shop.home/payload/screen/page/regions/content"), (e.Code, e.Pointer)));
     }
 }

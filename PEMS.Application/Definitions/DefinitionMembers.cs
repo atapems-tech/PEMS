@@ -201,7 +201,7 @@ public static class DefinitionMembers
         if (Payload(payloadJson) is not { } payload)
             return [new("", "invalid", "Def_Err_Invalid", "The payload is not a JSON object.")];
         var container = DefinitionSections.Expand(kind, "", payload, modules);
-        var errors = container.Problems.ToList();
+        var errors = new List<DefinitionFieldError>();
         foreach (var held in container.Definitions)
         {
             if (!kinds.TryGetValue(held.Kind, out var handler))
@@ -212,8 +212,11 @@ public static class DefinitionMembers
         }
         errors.AddRange(StepNames.Problems(container.Definitions));
         errors.AddRange(RowAddresses.Problems(container.Definitions));
-        return errors;
+        return [.. container.Problems, .. Stored(errors, payload)];
     }
+
+    private static IEnumerable<DefinitionFieldError> Stored(IEnumerable<DefinitionFieldError> found, JsonObject payload)
+        => found.Select(e => e with { Pointer = PartShapes.StoredPlace(payload, e.Pointer) });
 
     /// <summary>The findings of the keyed checks (<see cref="IDefinitionKeyedCheck"/>) on every part a definition gives, each at its place in it. The store
     /// and the definition editor ask it.</summary>
@@ -226,7 +229,7 @@ public static class DefinitionMembers
                 .Select(e => e with { Pointer = held.At(e.Pointer) }));
         if (kind == DefinitionSections.Module)   // the pieces it shares with others
             found.AddRange(await PartErrorsAsync(appKey, SharedPieces.Section, key, payloadJson, checks, ct));
-        return found;
+        return found.Count > 0 && Payload(payloadJson) is { } payload ? Stored(found, payload).ToList() : found;
     }
 
     /// <summary>The findings of the keyed checks on one part, or on the head, by its own document.</summary>

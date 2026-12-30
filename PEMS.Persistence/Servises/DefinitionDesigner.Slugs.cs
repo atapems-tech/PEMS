@@ -78,13 +78,18 @@ public sealed partial class DefinitionDesigner
     public async Task<List<SlugOption>> SlugOptionsAsync(string reference, string list, string? culture = null, string? pointer = null)
     {
         // the fields a workflow names are its model's, the statuses a model names its workflow's
-        reference = (list ?? "").Trim() == "fields" ? await FlowsOfModel.ModelOfAsync(definitions, reference)
+        reference = (list ?? "").Trim() == "fields" ? await NewRecordAsync(reference, pointer) ?? await FlowsOfModel.ModelOfAsync(definitions, reference)
             : FlowAt(await FlowsOfModel.OfAsync(definitions, reference), ServedDefinitions.Plain(reference), pointer) ?? reference;
         var (_, current, _) = await ReadAsync(reference);
         var (_, items, _) = current is null ? default : ListOf(current, list, null);
         return (items ?? []).OfType<JsonObject>().Where(o => Slug.IsValid(Str(o["slug"])))
             .Select(o => new SlugOption(Str(o["slug"])!, Label(Str(o["slug"])!, o["title"], culture))).ToList();
     }
+
+    // the model an effect makes a record of: the field it names is the link there
+    private async Task<string?> NewRecordAsync(string reference, string? pointer)
+        => !string.IsNullOrEmpty(pointer) && JsonPointer.Resolve((await ReadAsync(reference)).Current, pointer) is JsonObject effect
+            && Str(effect["kind"]) == "create-record" && Str(effect["model"]) is { } model ? $"{reference.Split(':')[0]}:{SlugKinds.Model}:{model}" : null;
 
     // the workflow itself, or the one a place of its model stands in, else the first
     private static string? FlowAt(List<string> flows, string reference, string? pointer)

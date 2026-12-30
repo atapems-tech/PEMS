@@ -122,19 +122,21 @@ public static partial class SlugWorkflowShape
                 errors.Add(new(at + "/field", "not-a-link", "Def_Err_UnknownField",
                     $"field is a lookup of {key} to {source.Key}: the new record keeps this one there."));
             else if (Unfilled(source, target, effect) is { Count: > 0 } empty)
-                errors.Add(DefinitionFieldError.Told(at + "/values", "required", "Def_Err_Required",
-                    EngineWords.InBoth("workflow.newRecordNeeds", key, string.Join(", ", empty))));
+                errors.Add(DefinitionFieldError.Told(at + "/values", "required", "Def_Err_Required", (Needs(false, key, empty), Needs(true, key, empty))));
         }
         return errors;
     }
 
+    private static string Needs(bool persian, string model, IEnumerable<RecordField> empty) => EngineWords.Say(persian, "workflow.newRecordNeeds", model,
+        string.Join(EngineWords.Say(persian, "list.comma"), empty.Select(f => f.Named(persian ? "fa" : "en"))));
+
     // the required fields of the new record that neither the effect nor the engine fills, so every step with this effect would be refused
-    private static List<string> Unfilled(RecordModel source, RecordModel target, JsonObject effect)
+    private static List<RecordField> Unfilled(RecordModel source, RecordModel target, JsonObject effect)
     {
         var back = Str(effect["field"]) ?? target.Fields.FirstOrDefault(f => f.Type == "lookup" && f.Target == source.Key)?.Name;
         return target.Fields.Where(f => f is { Required: true, Default: null, Compute: null, Rollup: null, Numbering: null, NumberingCases: null, Scheme: null,
                 NextScope: null, Rank: null } && f.Type != "status" && f.Name != back && (effect["values"] as JsonObject)?.ContainsKey(f.Name) != true
-                && !ModelAdoptions.Waits(target, f.Name)).Select(f => f.Name).ToList();
+                && !ModelAdoptions.Waits(target, f.Name)).ToList();
     }
 
     /// <summary>True when the rows of <paramref name="type"/> are rows of <paramref name="other"/> too: its table stands on the table of the other under the

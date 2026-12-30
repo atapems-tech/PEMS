@@ -46,7 +46,7 @@ public static partial class LostParts
         var held = DefinitionSections.Expand(kind, key, payload).Definitions;
         var own = held.Where(d => d.Kind == "action").GroupBy(d => d.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().PayloadJson);
         var found = new List<Place>();
-        foreach (var d in held.Where(d => d.Kind is "form" or "page")) found.AddRange(await PlacesAsync(d, own, served));
+        foreach (var d in held.Where(d => d.Kind is "form" or "page" or DefinitionSections.Screen)) found.AddRange(await PlacesAsync(d, own, served));
         return found;
     }
 
@@ -55,7 +55,8 @@ public static partial class LostParts
         Func<string, string, Task<string?>> served)
     {
         if (JsonNode.Parse(d.PayloadJson) is not JsonObject root) return [];
-        if (d.Kind == "page") return Regions(d, root, await served("layout", Str(root["layout"]) ?? "")).ToList();
+        var (page, at) = d.Kind == DefinitionSections.Screen ? (root["page"] as JsonObject ?? [], "/page") : (root, "");
+        if (d.Kind != "form") return Regions(d, page, at, page["regions"] is null ? null : await served("layout", Str(page["layout"]) ?? "")).ToList();
         var fields = (root["fields"] as JsonArray ?? []).OfType<JsonObject>().ToList();
         var filled = fields.Where(IsFilled).ToList();
         if (filled.Count == 0 || await ReadAsync(root, async k => own.GetValueOrDefault(k) ?? await served("action", k)) is not { } read) return [];
@@ -125,13 +126,13 @@ public static partial class LostParts
         void Take(string text) { foreach (Match word in Word().Matches(text)) into.Add(word.Value); }
     }
 
-    private static IEnumerable<Place> Regions(SectionedDefinition page, JsonObject root, string? layout)
+    private static IEnumerable<Place> Regions(SectionedDefinition page, JsonObject root, string at, string? layout)
     {
         if (layout is null || root["regions"] is not JsonObject filled) yield break;
         var regions = RegionsOf(JsonNode.Parse(layout)).ToHashSet(StringComparer.Ordinal);
         foreach (var name in filled.Where(r => !regions.Contains(r.Key) && r.Value is JsonArray { Count: > 0 }).Select(r => r.Key))
         {
-            yield return new(page.Kind, page.Key, name, DefinitionFieldError.Told(page.At("/regions/" + DefinitionSections.Escape(name)), "unknown-region",
+            yield return new(page.Kind, page.Key, name, DefinitionFieldError.Told(page.At(at + "/regions/" + DefinitionSections.Escape(name)), "unknown-region",
                 "Def_Err_UnknownField", InBoth("page.unknownRegion", Str(root["layout"]), name, Joined(regions))));
         }
     }
