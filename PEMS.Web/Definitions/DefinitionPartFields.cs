@@ -79,6 +79,7 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
     private static IEnumerable<FieldDescriptor> Fields(PartInput input, FormFieldsFrom from)
     {
         var source = input.Property.Of is { } of ? from.Names?.GetValueOrDefault(of) : null;
+        if (input.Type == DefinitionParts.Names && source is null) input = input with { Type = DefinitionParts.Lines };   // the form does not know them
         var help = Help(input);
         foreach (var ((name, text), i) in DefinitionParts.Shown(input.Type, input.Name, input.Value).Select((s, i) => (s, i)))
         {
@@ -92,6 +93,7 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
                 DefinitionValueTypes.YesNo => field with { Options = YesNo },
                 DefinitionValueTypes.Number => field with { Step = "any" },
                 DefinitionParts.Lines => field with { Rows = 4, Span = 2 },
+                DefinitionParts.Names => field with { Ordered = true, Span = 2, OptionsFrom = source, OptionsArgs = from.NameArgs },
                 DefinitionValueTypes.Text when input.Property.Choices.Count > 0 => field with { Options = Choices(input, text) },
                 DefinitionValueTypes.Text when source is not null => field with { OptionsFrom = source, OptionsArgs = from.NameArgs },
                 _ => field.Kind == FieldKind.TextArea ? field with { Rows = 3, Span = 2 } : field,
@@ -107,6 +109,7 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
         DefinitionValueTypes.YesNo => FieldKind.Select,
         DefinitionValueTypes.Number => FieldKind.Number,
         DefinitionParts.Lines => FieldKind.TextArea,
+        DefinitionParts.Names => FieldKind.MultiSelect,
         DefinitionValueTypes.Text when input.Property.Choices.Count > 0 => FieldKind.Select,
         _ => text.Length > LongText || text.Contains('\n') ? FieldKind.TextArea : FieldKind.Text,
     };

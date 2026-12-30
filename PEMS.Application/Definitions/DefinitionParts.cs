@@ -16,6 +16,9 @@ public static partial class DefinitionParts
     /// <summary>The input type besides the value types: a list of plain texts, one in each line.</summary>
     public const string Lines = "lines";
 
+    /// <summary>A list of plain texts that name something (<see cref="SchemaProperty.Of"/>): chosen from those names, posted with commas between them.</summary>
+    public const string Names = "names";
+
     /// <summary>What the form writes: an object at the pointer, a new item of the list there, a new named entry of the object there, or the whole list of plain
     /// texts there.</summary>
     public const string Whole = "whole", Item = "item", Entry = "entry", Values = "values";
@@ -63,7 +66,8 @@ public static partial class DefinitionParts
         var type = present && value is not null ? DefinitionValueTypes.Of(value) : property.Type;
         if (type == DefinitionValueTypes.List)
             return property.Short is null && (value is JsonArray { Count: > 0 } ? IsPlain(value) : property.ItemType == DefinitionValueTypes.Text
-                || present && property.ItemType == DefinitionValueTypes.Empty) ? Lines : null;   // an empty list is what it is declared to be
+                || present && property.ItemType == DefinitionValueTypes.Empty)   // an empty list is what it is declared to be
+                    ? property.Of is null || (value as JsonArray)?.Any(i => Str(i)?.Contains(',') == true) == true ? Lines : Names : null;
         if (type == DefinitionValueTypes.Empty) return property.Of is null && property.Choices.Count == 0 ? null : DefinitionValueTypes.Text;
         return type == DefinitionValueTypes.Object ? null : type;
     }
@@ -73,9 +77,11 @@ public static partial class DefinitionParts
     {
         DefinitionValueTypes.Texts => [(FieldName("en", property), TextOf((value as JsonObject)?["en"])),
             (FieldName("fa", property), TextOf((value as JsonObject)?["fa"]))],
-        Lines => [(FieldName(type, property), string.Join('\n', (value as JsonArray ?? []).Select(TextOf)))],
+        Lines or Names => [(FieldName(type, property), string.Join(Between(type), (value as JsonArray ?? []).Select(TextOf)))],
         _ => [(FieldName(type, property), TextOf(value))],
     };
+
+    private static char Between(string type) => type == Names ? ',' : '\n';
 
     private static string TextOf(JsonNode? node) => node is not JsonValue v ? "" : v.GetValueKind() switch
     {
@@ -108,7 +114,7 @@ public static partial class DefinitionParts
         };
     }
 
-    [GeneratedRegex("^part-(text|number|yes-no|en|fa|lines)-(.*)$", RegexOptions.Singleline)]
+    [GeneratedRegex("^part-(text|number|yes-no|en|fa|lines|names)-(.*)$", RegexOptions.Singleline)]
     private static partial Regex InputField();
 
     private static OperationAnswer? WriteInputs(JsonObject part, IReadOnlyDictionary<string, string?> posted)
@@ -147,7 +153,7 @@ public static partial class DefinitionParts
         part[property] = type switch
         {
             DefinitionValueTypes.YesNo => JsonValue.Create(given.Trim() == "true"),
-            Lines => new JsonArray(given.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            Lines or Names => new JsonArray(given.Split(Between(type), StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Select(i => (JsonNode?)JsonValue.Create(i)).ToArray()),
             _ => JsonValue.Create(given.Trim()),
         };

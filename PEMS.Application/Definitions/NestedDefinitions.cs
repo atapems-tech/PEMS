@@ -32,6 +32,9 @@ public static class NestedDefinitions
 
     public static bool IsSection(string kind, string name) => Sections.TryGetValue(kind, out var own) && own.Section == name;
 
+    /// <summary>The kind of the definitions one of this kind holds; null when it holds none.</summary>
+    public static string? KindIn(string kind) => Sections.TryGetValue(kind, out var own) ? own.Kind : null;
+
     /// <summary>The payload without the definitions it holds; itself when it holds none.</summary>
     public static JsonObject Without(string kind, JsonObject payload) => Sections.TryGetValue(kind, out var own) && payload.ContainsKey(own.Section)
         ? new JsonObject(payload.Where(p => p.Key != own.Section).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))) : payload;

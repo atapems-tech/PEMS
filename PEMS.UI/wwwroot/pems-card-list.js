@@ -38,7 +38,11 @@
         if (arrows.length) (arrows[later ? 1 : 0].disabled ? arrows[later ? 0 : 1] : arrows[later ? 1 : 0]).focus();
     }
 
+    // a list that is saving a move is out of date until it is read again: a second move would count from the wrong places
+    function isMoving(list) { return list.getAttribute('aria-busy') === 'true'; }
+
     function saveMove(list, key, to, moved) {
+        if (isMoving(list)) return Promise.resolve();
         var data = new FormData();
         data.append('rowId', key);
         data.append('to', String(to));
@@ -48,7 +52,7 @@
         return fetch(list.getAttribute('data-pems-card-list'), post)
             .then(function (r) { return r.json(); })
             .then(function (a) {
-                list.removeAttribute('aria-busy');
+                if (!a.ok) list.removeAttribute('aria-busy');
                 if (!document.querySelector('[data-pems-side-panel]')) { location.reload(); return; }
                 window.dispatchEvent(new CustomEvent('pems:changed', { detail: { message: a.ok ? a.message : a.error, then: a.ok ? moved : null } }));
             })
@@ -103,7 +107,7 @@
     function startCards() {
         document.addEventListener('pointerdown', function (e) {
             var grip = e.button === 0 && e.target.closest ? e.target.closest('[data-pems-card-list] .pems-cards__grip') : null;
-            if (grip) drag(grip.closest('[data-pems-card-list]'), grip.closest('[data-card-key]'), e);
+            if (grip && !isMoving(grip.closest('[data-pems-card-list]'))) drag(grip.closest('[data-pems-card-list]'), grip.closest('[data-card-key]'), e);
         });
         document.addEventListener('click', function (e) {
             var button = e.target.closest ? e.target.closest('[data-pems-card-list] [data-card-to]') : null;

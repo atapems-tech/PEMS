@@ -56,6 +56,8 @@ public sealed class PartSchemaReader
     private readonly ReadOnlyPlaces _fixed;
     private readonly Lazy<Dictionary<string, HashSet<string>>> _registered;   // what a part may name, by what the names are of in the catalog
 
+    private static readonly string[] Filled = ["antiforgery", "attributes"];   // the program gives a component these, no definition
+
     private PartSchemaReader(ComponentManifestCatalog? catalog, string kind, bool stored, JsonNode? current, IReadOnlyList<JsonNode?> examples, JsonNode? root,
         JsonNode? declared, JsonNode? general, string culture, ReadOnlyPlaces places, IServiceProvider services)
     {
@@ -109,10 +111,11 @@ public sealed class PartSchemaReader
     {
         var node = JsonPointer.Resolve(_current, pointer);
         var schema = DefinitionSchemas.SchemaAt(_root, _declared, JsonPointer.Segments(pointer)) as JsonObject;
-        var properties = PropertiesAt(pointer);
+        var properties = PropertiesAt(pointer).Where(p => p.Fits(node as JsonObject)).ToList();
         var type = node is not null ? DefinitionValueTypes.Of(node) : TypeOf(pointer, schema);
         var part = new PartSchema(node, type, properties) { Short = DefinitionParts.ShortOf(_kind, _current, pointer, _stored), Fixed = _fixed };
-        if (type != DefinitionValueTypes.Object) return part;
+        // what a component is given has the names of its manifest, no free ones
+        if (type != DefinitionValueTypes.Object || ComponentOptions(_catalog, _current, pointer) is { Declared.Count: > 0 }) return part;
         var free = schema?["additionalProperties"] is JsonObject;
         if (!free && schema?["properties"] is JsonObject) return part;
         // the entries of an object of free names: like the ones beside them, else as the catalog or the other definitions have them
@@ -146,7 +149,8 @@ public sealed class PartSchemaReader
     private IReadOnlyList<SchemaProperty> PropertiesAt(string pointer)
     {
         if (ComponentOptions(_catalog, _current, pointer) is { } options)
-            return DefinitionSchemas.Merge(options.Declared, DefinitionSchemas.Infer([options.Value], options.Under));
+            return DefinitionSchemas.Merge(options.Declared.Where(p => !Filled.Contains(p.Name)).ToList(), DefinitionSchemas.Infer([options.Value],
+                options.Under));
         var own = DefinitionSchemas.Merge(DefinitionSchemas.FromSchema(_root, _declared, pointer, _culture),
             DefinitionSchemas.Infer(_examples, pointer, new InferOptions(_general, _root, _current, DefinitionCatalog.Discriminators)))
             .Select(Offered).ToList();

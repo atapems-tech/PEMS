@@ -90,13 +90,16 @@ public sealed partial class DefinitionDesigner
         return refused ?? saved;
     }
 
-    /// <summary>Takes a property or an item of a list out of the draft.</summary>
+    /// <summary>Takes a property or an item of a list out of the draft; the last item takes its list along, as an empty one says nothing.</summary>
     private Task<(bool Success, string? Error)> RemoveAsync(string reference, string pointer, string actor)
         => EditAsync(reference, actor, "Designer: remove " + pointer, root =>
         {
-            var name = JsonPointer.Segments(pointer).LastOrDefault() ?? "";
-            switch (JsonPointer.Resolve(root, JsonPointer.Parent(pointer)))
+            var (name, parent) = (JsonPointer.Segments(pointer).LastOrDefault() ?? "", JsonPointer.Parent(pointer));
+            switch (JsonPointer.Resolve(root, parent))
             {
+                case JsonArray { Count: 1 } when name == "0" && JsonPointer.Resolve(root, JsonPointer.Parent(parent)) is JsonObject holder:
+                    holder.Remove(JsonPointer.Segments(parent)[^1]);
+                    return null;
                 case JsonObject o when o.Remove(name): return null;
                 case JsonArray list when int.TryParse(name, out var at) && at >= 0 && at < list.Count: list.RemoveAt(at); return null;
                 default: return Say("designer.nothingRemove", pointer);

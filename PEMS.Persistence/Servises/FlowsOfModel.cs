@@ -14,8 +14,9 @@ public static class FlowsOfModel
     public static async Task<string> ModelOfAsync(IDefinitionService definitions, string reference, CancellationToken ct = default)
     {
         if (ServedDefinitions.Plain(reference).Split(':', 3) is not [var app, SlugKinds.Flow, var key]) return reference;
-        var flow = await ServedDefinitions.FindAsync(definitions, reference, ct: ct) is { } served
-            ? (await ServedDefinitions.CurrentAsync(definitions, served, ct))?.Root : null;
+        var served = await ServedDefinitions.FindAsync(definitions, reference, ct: ct);
+        if (served is { Row: { Kind: SlugKinds.Model } row }) return $"{row.AppKey}:{row.Kind}:{row.Key}";
+        var flow = served is null ? null : (await ServedDefinitions.CurrentAsync(definitions, served, ct))?.Root;
         return $"{app}:{SlugKinds.Model}:{ModelKey(key, flow)}";
     }
 
