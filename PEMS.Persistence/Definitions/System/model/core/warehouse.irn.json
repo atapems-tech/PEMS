@@ -267,38 +267,8 @@
         "submitLabel": { "en": "Record", "fa": "ثبت" },
         "submitConfirm": { "en": "Record this disposition and start QA approval?", "fa": "این تفکیک ثبت و تأیید کنترل کیفیت شروع شود؟" },
         "step": { "take": "disposition-recorded", "comment": "notes", "values": { "notes": "field:notes" } },
-        "save": {
-          "permission": "IRN.View",
-          "success": { "fa": "تعیین تکلیف ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." },
-          "steps": [
-            {
-              "handler": "values.compute",
-              "when": "!isEmpty(values.lines)",
-              "refuse": [
-                {
-                  "when": "!matches(replace(values.lines, ' ', ''), '(\\\\d+(:\\\\d+(\\\\.\\\\d+)?){3}(;|$))+')",
-                  "message": {
-                    "en": "Write each line as line:accepted:rejected:hold, separated by semicolons.",
-                    "fa": "هر قلم را به شکل شناسه:پذیرفته:ردشده:معلق و با نقطه‌ویرگول بنویسید."
-                  }
-                }
-              ]
-            },
-            { "handler": "workflow.transition", "when": "!isEmpty(values.lines)", "values": { "transition": "literal:disposition-given" } }
-          ]
-        },
-        "fields": [
-          {
-            "name": "lines",
-            "kind": "textArea",
-            "label": {
-              "en": "Lines: lineId:accepted:rejected:hold, separated by semicolons (every line of the receipt; empty: as recorded per line)",
-              "fa": "اقلام: شناسه:پذیرفته:ردشده:معلق، با نقطه‌ویرگول (همه‌ی اقلام رسید؛ خالی: همان ثبت‌شده‌ی هر قلم)"
-            },
-            "maxLength": 2000
-          },
-          { "name": "notes", "kind": "textArea", "maxLength": 1000, "span": null }
-        ]
+        "save": { "permission": "IRN.View", "success": { "fa": "تعیین تکلیف ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." } },
+        "fields": [{ "name": "notes", "kind": "textArea", "maxLength": 1000, "span": null }]
       },
       "irn-submit": {
         "title": { "en": "Submit for inspection", "fa": "ارسال برای بازرسی" },
@@ -339,7 +309,7 @@
                 {
                   "href": "/f/irn-disposition-lines?id={{params.id}}",
                   "text": { "fa": "ارسال تعیین تکلیف ثبت‌شده‌ی اقلام", "en": "Send the disposition recorded line by line" },
-                  "step": "disposition-recorded,disposition-given"
+                  "step": "disposition-recorded"
                 },
                 {
                   "href": "/f/irn-approve?id={{params.id}}",
@@ -522,26 +492,6 @@
                     "accepted-quantity": "coalesce(number(posted.accepted), 0)",
                     "rejected-quantity": "coalesce(number(posted.rejected), 0)",
                     "hold-quantity": "coalesce(number(posted.hold), 0)"
-                  }
-                }
-              ]
-            },
-            {
-              "slug": "disposition-given",
-              "title": { "en": "Record the disposition of the lines", "fa": "ثبت تعیین تکلیف اقلام" },
-              "from": ["submitted"],
-              "to": "submitted",
-              "gate": "disposition",
-              "inbox": false,
-              "effects": [
-                {
-                  "kind": "update-records",
-                  "model": "warehouse.irn-line",
-                  "match": { "irn": "id" },
-                  "set": {
-                    "accepted-quantity": "coalesce(number(before(before(after(';' + replace(posted.lines, ' ', ''), ';' + text(row.id) + ':') + ';', ';'), ':')), 0)",
-                    "rejected-quantity": "coalesce(number(before(after(before(after(';' + replace(posted.lines, ' ', ''), ';' + text(row.id) + ':') + ';', ';'), ':'), ':')), 0)",
-                    "hold-quantity": "coalesce(number(after(after(before(after(';' + replace(posted.lines, ' ', ''), ';' + text(row.id) + ':') + ';', ';'), ':'), ':')), 0)"
                   }
                 }
               ]

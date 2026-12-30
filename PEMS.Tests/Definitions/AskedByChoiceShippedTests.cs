@@ -31,6 +31,10 @@ public sealed class AskedByChoiceShippedTests
     [InlineData("work-request-workflow-action", "actionType")]
     public void What_the_button_gives_is_not_asked_again(string form, string field) => Assert.True((bool?)Line(form, field)["hidden"]);
 
+    [Fact]
+    public void The_disposition_of_a_receipt_asks_no_numbers_of_its_lines()
+        => Assert.DoesNotContain(ShippedDefinitions.Payload("form", "irn-disposition-lines")["fields"]!.AsArray(), f => (string?)f!["name"] == "lines");
+
     [Theory]
     [InlineData("reliability-cm-profile-assign", "evaluationProfileId", "evaluation-profile")]
     [InlineData("team-node-move", "newParentTeamId", "parent-team")]
