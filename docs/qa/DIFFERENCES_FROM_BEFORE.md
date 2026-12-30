@@ -1057,3 +1057,18 @@ Words that changed (page or form: before → now):
 | LP19 | Improvement | The answer form of a survey did not show the question | It shows the question and its scale | Survey answers |
 | LP20 | Improvement | "Edit" and "Add a row" showed to people who may only read | They show to who holds the right of the form | Maturity, productivity, services, surveys, knowledge |
 | LP21 | Improvement | "Add" on a knowledge page asked again which record it belongs to | It is filled from the page | Interview, key employee, lesson, suggestion, transfer plan |
+| LP22 | Improvement | A file uploaded to a record could not be opened again from nine kinds of record | Who may read the record opens its file | Risk audits and reports, award letters, guarantees, saving evidence |
+| LP23 | Improvement | A step closed by a rule was missing or was refused after the click | The button is shown disabled with its reason | Details of records with a workflow |
+| LP24 | Improvement | Forms opened empty and a save emptied what was stored | They open with the stored values | NCR disposition, quotation, vendor qualification, document submit and others |
+| LP25 | Improvement | A date in a form or filter was Gregorian on a Persian page | It has the Jalali calendar | Any form or filter with a date |
+| LP26 | Improvement | Edit, New and other buttons showed to people who were then refused | They show to who holds the right of the form or action they open | All lists |
+| LP27 | Improvement | Lists showed the stored word of a choice | They show its title in the language of the reader | Tenders, quotations, histories, risk levels |
+| LP28 | Improvement | What was due today was already overdue in some lists | It is overdue from the next day in all | Letters, documents, technical queries, assignments, home counts |
+| LP29 | Improvement | A period in a report left out its last day | The last day counts whole | Engineering, VDR, procurement and maintenance reports, stock ledger |
+| LP30 | Improvement | With a module switched off, pages of other modules showed faults or empty lists | What belongs to that module is left out; a required field says why it is empty | Any page that shows a part of another module |
+| LP31 | Limitation | A reply without text and file was saved and closed the comment | It is refused with a text | Comments of vendor and engineering documents |
+| LP32 | Limitation | A new wage rate could start before the open one | It is refused with a text | Employee details, labor rate |
+| LP33 | Limitation | A hold point could be notified again and lost its first date | It is notified once | Inspection and test plan details |
+| LP34 | Limitation | A second page listed the tags (/p/tags), without a link to it | Tags have one page | Letter tags |
+| LP35 | Improvement | The colours of the risk map and the scorecard were fixed | They follow the limits of the settings | Risk dashboard, strategy scorecard |
+| LP36 | Improvement | A failed row of a bulk run, a data feed or an import gave no reason | Each row is told with its reason | Bulk actions, data feeds, imports |
