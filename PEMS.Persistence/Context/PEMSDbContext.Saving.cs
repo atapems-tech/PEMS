@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Runtime.ExceptionServices;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using PEMS.Application.Common;
 using PEMS.Domain.Common;
@@ -14,28 +15,44 @@ public partial class PEMSDbContext
     public int? CurrentUserId { get; set; }
     public string? CurrentUserName { get; set; }
 
-    public override int SaveChanges()
-    {
-        var pending = BeforeSave();
-        var result = base.SaveChanges();
-        if (pending.Count > 0)
-        {
-            FinalizeAuditEntries(pending);
-            base.SaveChanges();
-        }
-        return result;
-    }
+    // the same save; on a thread of its own, so nothing waits for the caller's
+    public override int SaveChanges() => Task.Run(() => SaveChangesAsync()).GetAwaiter().GetResult();
 
+    /// <summary>A change and its rows in the audit log are written together or not at all: in the running transaction, else in one of their own.</summary>
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         var pending = BeforeSave();
-        var result = await base.SaveChangesAsync(cancellationToken);
-        if (pending.Count > 0)
+        if (pending.Count == 0) return await base.SaveChangesAsync(cancellationToken);
+        if (Database.CurrentTransaction is not null || !Database.IsRelational())
         {
-            FinalizeAuditEntries(pending);
-            await base.SaveChangesAsync(cancellationToken);
+            var saved = await base.SaveChangesAsync(cancellationToken);
+            await SaveAuditAsync(pending);
+            return saved;
         }
+        ExceptionDispatchInfo? failure = null;
+        var result = await Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            await using var own = await Database.BeginTransactionAsync(cancellationToken);
+            var saved = await base.SaveChangesAsync(cancellationToken);   // a failure that passes is tried again up to here: the changes still wait
+            try
+            {
+                await SaveAuditAsync(pending);
+                await own.CommitAsync(CancellationToken.None);
+            }
+            catch (Exception e) { failure = ExceptionDispatchInfo.Capture(e); }
+            return saved;
+        });
+        if (failure is null) return result;
+        ChangeTracker.Clear();   // it holds the changes as saved, and they are taken back
+        failure.Throw();
         return result;
+    }
+
+    // no token: once the change is written, a caller that goes away does not take its rows of the audit log along
+    private Task<int> SaveAuditAsync(List<PendingAudit> pending)
+    {
+        FinalizeAuditEntries(pending);
+        return base.SaveChangesAsync(CancellationToken.None);
     }
 
     // public, the record engine (RecordAudit) leaves out the same properties in its audit rows
