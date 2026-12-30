@@ -85,7 +85,7 @@ public sealed partial class DefinitionDesigner
         {
             if (NestedDefinitions.KeyOf(served.Row.Key, name, posted.GetValueOrDefault(DefinitionParts.FieldName("en", "title"))) is not { } key)
                 return (false, Say("designer.slugEmpty"));
-            if (!Slugs.TryParseKey(NestedDefinitions.KindIn(served.Row.Kind)!, key, out var module, out _, out _) || module != served.Row.Key.Split('.')[0])
+            if (!Slug.TryParseKey(NestedDefinitions.KindIn(served.Row.Kind)!, key, out var module, out _, out _) || module != served.Row.Key.Split('.')[0])
                 return (false, Say("designer.slugRefused", key));
             posted[DefinitionParts.NameField] = key;
         }
