@@ -129,7 +129,7 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/indicators/indicator/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/indicators/indicator/{{params.id}}/edit", "permission": "indicators.indicator.write", "text": { "en": "Edit", "fa": "ویرایش" } },
                   { "href": "/indicators/indicator", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }

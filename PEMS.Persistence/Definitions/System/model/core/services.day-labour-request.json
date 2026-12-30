@@ -77,7 +77,11 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/services/day-labour-worker/new?request={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  {
+                    "href": "/services/day-labour-worker/new?request={{params.id}}",
+                    "permission": "services.day-labour-worker.create",
+                    "text": { "fa": "افزودن ردیف", "en": "Add a row" }
+                  },
                   { "href": "/services/day-labour-request", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
@@ -106,8 +110,13 @@
                 { "key": "note", "width": 180 }
               ],
               "buttons": [
-                { "key": "edit", "url": "/services/day-labour-worker/{id}/edit" },
-                { "key": "delete", "url": "/a/services.day-labour-worker.delete", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" } }
+                { "key": "edit", "url": "/services/day-labour-worker/{id}/edit", "permission": "services.day-labour-worker.edit" },
+                {
+                  "key": "delete",
+                  "url": "/a/services.day-labour-worker.delete",
+                  "permission": "services.day-labour-worker.delete",
+                  "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }
+                }
               ],
               "buttonsWidth": 180
             },

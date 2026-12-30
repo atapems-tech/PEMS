@@ -42,7 +42,11 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/survey/question/new?questionnaire={{params.id}}", "text": { "fa": "افزودن پرسش", "en": "Add a question" } },
+                  {
+                    "href": "/survey/question/new?questionnaire={{params.id}}",
+                    "permission": "survey.question.write",
+                    "text": { "fa": "افزودن پرسش", "en": "Add a question" }
+                  },
                   { "href": "/survey/questionnaire", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
@@ -61,10 +65,11 @@
                 { "key": "weight", "width": 80, "type": "number" }
               ],
               "buttons": [
-                { "key": "edit", "url": "/survey/question/{id}/edit" },
+                { "key": "edit", "url": "/survey/question/{id}/edit", "permission": "survey.question.write" },
                 {
                   "key": "delete",
                   "url": "/a/survey.question.delete",
+                  "permission": "survey.question.delete",
                   "confirm": {
                     "fa": "این پرسش حذف شود؟ دوره‌های ساخته‌شده نسخه‌ی خود را نگه می‌دارند.",
                     "en": "Delete this question? Campaigns already created keep their own copy."

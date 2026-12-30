@@ -82,7 +82,11 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/services/quota-delivery-line/new?delivery={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  {
+                    "href": "/services/quota-delivery-line/new?delivery={{params.id}}",
+                    "permission": "services.quota-delivery-line.create",
+                    "text": { "fa": "افزودن ردیف", "en": "Add a row" }
+                  },
                   { "href": "/services/quota-delivery", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
@@ -110,8 +114,13 @@
                 { "key": "note", "width": 240 }
               ],
               "buttons": [
-                { "key": "edit", "url": "/services/quota-delivery-line/{id}/edit" },
-                { "key": "delete", "url": "/a/services.quota-delivery-line.delete", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" } }
+                { "key": "edit", "url": "/services/quota-delivery-line/{id}/edit", "permission": "services.quota-delivery-line.edit" },
+                {
+                  "key": "delete",
+                  "url": "/a/services.quota-delivery-line.delete",
+                  "permission": "services.quota-delivery-line.delete",
+                  "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }
+                }
               ],
               "buttonsWidth": 180
             },

@@ -93,7 +93,7 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/productivity/change-need/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/productivity/change-need/{{params.id}}/edit", "permission": "productivity.change-need.write", "text": { "en": "Edit", "fa": "ویرایش" } },
                   { "href": "/productivity/change-need", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }

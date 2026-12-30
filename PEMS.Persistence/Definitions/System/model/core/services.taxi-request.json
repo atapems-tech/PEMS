@@ -89,7 +89,11 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/services/taxi-leg/new?taxi-request={{params.id}}", "text": { "fa": "افزودن مسیر", "en": "Add a route leg" } },
+                  {
+                    "href": "/services/taxi-leg/new?taxi-request={{params.id}}",
+                    "permission": "services.taxi-leg.write",
+                    "text": { "fa": "افزودن مسیر", "en": "Add a route leg" }
+                  },
                   { "href": "/services/taxi-request", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
@@ -107,8 +111,13 @@
                 { "key": "note", "width": 200 }
               ],
               "buttons": [
-                { "key": "edit", "url": "/services/taxi-leg/{id}/edit" },
-                { "key": "delete", "url": "/a/services.taxi-leg.delete", "confirm": { "fa": "این مسیر حذف شود؟", "en": "Delete this leg?" } }
+                { "key": "edit", "url": "/services/taxi-leg/{id}/edit", "permission": "services.taxi-leg.write" },
+                {
+                  "key": "delete",
+                  "url": "/a/services.taxi-leg.delete",
+                  "permission": "services.taxi-leg.delete",
+                  "confirm": { "fa": "این مسیر حذف شود؟", "en": "Delete this leg?" }
+                }
               ],
               "buttonsWidth": 180
             },
