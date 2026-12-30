@@ -4,11 +4,10 @@ using PEMS.UI.Components;
 
 namespace PEMS.UI.TagHelpers;
 
-// The grey placeholder shown while a part of the page is still loading. One markup for the skeleton
-// component, for script-filled panels (PemsSkeleton.show in pems-skeleton.js).
+// The grey placeholder shown while a part of the page is still loading. The markup of the skeleton component.
 // Styles: pems-ui.css (pems-skeleton*), loaded by the layout; the pulse stops when the user asks for reduced motion.
 
-/// <summary>The skeleton markup, built once so the component, the script and the tests agree on it.</summary>
+/// <summary>The skeleton markup, built once so the component and the tests agree on it.</summary>
 public static class PemsSkeletonMarkup
 {
     public static readonly string[] Kinds = ["text", "title", "card", "kpi", "table", "form"];

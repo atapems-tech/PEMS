@@ -8,8 +8,7 @@ using PEMS.UI.TagHelpers;
 namespace PEMS.Tests.Web;
 
 /// <summary>
-/// SCRUM-337 Skeleton: one placeholder markup for the <c>skeleton</c> component and for script-filled panels
-/// (<c>PemsSkeleton.show</c>), and the first panels moved to it (wave S1).
+/// SCRUM-337 Skeleton: the placeholder markup of the <c>skeleton</c> component.
 /// </summary>
 public class SkeletonComponentTests
 {
@@ -54,18 +53,6 @@ public class SkeletonComponentTests
             new Dictionary<string, object?> { ["Kind"] = "kpi", ["Label"] = (PEMS.UI.Abstractions.TranslatableText)"Loading", ["Id"] = "kpiWait" })).Trim());
 
     [Fact]
-    public void Script_BuildsTheSameClassesAsTheComponent()
-    {
-        var js = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.UI", "wwwroot", "pems-skeleton.js"));
-        js += File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.UI", "Components", "PemsScriptTemplates.razor"));   // SCRUM-512: the base markup is the script template
-        foreach (var cls in new[] { "pems-skeleton\" role", "pems-skeleton--", "pems-skeleton__line--title", "pems-skeleton__line--short", "pems-skeleton__line--square",
-                     "pems-skeleton__stack", "pems-skeleton__line--value", "pems-skeleton__row", "pems-skeleton__line--label", "pems-skeleton__line--field",
-                     "role=\"status\" aria-busy=\"true\" aria-live=\"polite\"", "visually-hidden", "data-pems-skeleton-label" })
-            Assert.Contains(cls, js);
-        foreach (var kind in PemsSkeletonMarkup.Kinds) Assert.Contains("'" + kind + "'", js);
-    }
-
-    [Fact]
     public void Styles_LiveInTheComponentFile()
     {
         var ui = StyleSheets.Text("pems-ui.css");
@@ -73,33 +60,7 @@ public class SkeletonComponentTests
         Assert.Matches(@"prefers-reduced-motion: no-preference\)\s*\{\s*\.pems-skeleton__line", ui);
     }
 
-    [Fact]
-    public void Layouts_LoadTheScript_AndGiveItTheLabel()
-    {
-        var text = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "Views", "Shared", "_Layout.cshtml"));
-        Assert.Contains("_content/PEMS.UI/pems-skeleton.js", text);
-        Assert.Contains("data-pems-skeleton-label=\"@T(\"shell.loading\")\"", text);
-    }
-
-    [Theory]
-    [InlineData("wwwroot/js/views/shared-context-drawer.js", "PemsSkeleton.show(body, 'card')")]
-    public void WaveS1_PanelsShowTheSkeletonWhileLoading(string file, string call)
-    {
-        var text = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", file));
-        Assert.Contains(call, text);
-        Assert.DoesNotContain("در حال جستجو...", text);
-        Assert.DoesNotContain("textContent = T.loading", text);
-    }
-
     // B12 (SCRUM-1172): the help drawer starting with the card skeleton is tested on the context-drawer component (PEMS.UI.Tests/ContextComponentTests).
 
     // B12 (SCRUM-1178): the wave S2 panels (cartable, part catalogue and its duplicate check) were per-screen scripts no page loaded; they are deleted.
-
-    private static string RepoRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "PEMS.Web", "PEMS.Web.csproj"))) dir = dir.Parent;
-        Assert.NotNull(dir);
-        return dir!.FullName;
-    }
 }

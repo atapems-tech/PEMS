@@ -143,10 +143,10 @@ public sealed class RebaseliningOptionsTests
         var css = UiScripts.Sheets();
         Assert.Contains("\n.pems-tabs__tab { padding-block: .5rem;", css);   // the baseline tab
         foreach (var unscoped in new[] { "\n.pems-tabs__tab {\n", "\n.pems-tabs__list {\n", "\n.pems-content-blocks a", "\n.pems-content-blocks {\n", "\n.pems-page-filters {\n",
-                     "\n.pems-record-view {\n", "\n.pems-stepper {\n", "\naside .pems-grid--single-row .pems-grid__row", "\n.pems-file-preview__bar {\n" })
+                     "\n.pems-stepper {\n", "\naside .pems-grid--single-row .pems-grid__row", "\n.pems-file-preview__bar {\n" })
             Assert.DoesNotContain(unscoped, css);
         foreach (var typed in new[] { ".pems-tabs[data-pems-variant=\"minimal\"] .pems-tabs__tab", ".pems-content-blocks[data-pems-variant=\"strip\"]", ".pems-page-filters[data-pems-variant=\"minimal\"]",
-                     ".pems-record-view[data-pems-variant=\"minimal\"]", ".pems-stepper[data-pems-variant=\"icons\"] .pems-stepper__mark", ".pems-grid--single-row[data-pems-variant=\"minimal\"]",
+                     ".pems-stepper[data-pems-variant=\"icons\"] .pems-stepper__mark", ".pems-grid--single-row[data-pems-variant=\"minimal\"]",
                      "aside .pems-grid--single-row[data-pems-variant=\"toolbar\"]", ".pems-file-preview[data-pems-variant=\"minimal\"]" })
             Assert.Contains(typed, css);
         Assert.Contains("\n.pems-tabs__tab[data-count]::after", css);   // the counter badge itself styles every look; the counter is opt-in

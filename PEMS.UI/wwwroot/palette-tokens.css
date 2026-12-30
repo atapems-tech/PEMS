@@ -136,9 +136,7 @@ oke='%232c5fb8' stroke-width='1'/%3E%3Ccircle cx='0' cy='3' r='1' fill='%23e5b04
     --pems-glass-page-glow-blue: rgba(44, 95, 184, .13);
     --pems-glass-page-glow-turquoise: rgba(27, 197, 179, .1);
     --pems-glass-page-link-hover-bg: rgba(27, 197, 179, .12);
-    --pems-glass-scrim: #020a0f;
     --pems-glass-scrollbar: #2b5666;
-    --pems-glass-shadow: rgba(0, 0, 0, .28);
     --pems-glass-sidebar-active-end: rgba(27, 197, 179, .03);
     --pems-glass-sidebar-end: #051119;
     --pems-glass-sidebar-link: #b9cfd1;
@@ -155,7 +153,6 @@ oke='%232c5fb8' stroke-width='1'/%3E%3Ccircle cx='0' cy='3' r='1' fill='%23e5b04
     --pems-icon-teal-start: #14b8a6;
     --pems-kpi-list-shadow: rgba(20, 32, 51, .08);
     --pems-kpi-shadow-floating: rgba(15, 23, 42, .1);
-    --pems-modal-shadow: rgba(0, 0, 0, .18);
     --pems-pattern-fine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E%3Cg fill='non\
 e' stroke='%231bc5b3' stroke-width='1'%3E%3Ccircle cx='42' cy='42' r='30' /%3E%3Crect x='16' y='16' width='52' height='52' transform='rotate(45 42 42)\
 '/%3E%3Crect x='16' y='16' width='52' height='52'/%3E%3Ccircle cx='42' cy='42' r='4'/%3E%3C/g%3E%3C/svg%3E");

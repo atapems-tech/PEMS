@@ -18,7 +18,6 @@
 .vs-page .row:has(> aside.col-lg-4:empty) > main.col-lg-8 { flex: 0 0 100%; max-inline-size: 100%; inline-size: 100%; }
 .vs-page .row > aside.col-lg-4:empty { display: none; }
 .vs-page a:focus-visible, .vs-page button:focus-visible { outline: 2px solid var(--vs-accent); outline-offset: 2px; }
-.vs-page .table-scroll-area thead th { position: sticky; top: 0; z-index: 2; }
 /* a grid that is the last part of a full-height tab or list panel fills the space that is left */
 .vs-page .pems-tabs__panel > .pems-grid:last-child { flex: 1 1 auto; min-block-size: 14rem; }
 .vs-page .pems-tabs__panel > .pems-grid.pems-grid--auto-height:last-child .pems-grid__scroller { flex: 1 1 auto; block-size: auto !important;

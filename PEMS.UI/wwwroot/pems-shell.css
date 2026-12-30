@@ -61,10 +61,7 @@ main.pems-content:focus { outline: none; }
     .pems-topbar .dropdown-menu.show { position: fixed !important; top: var(--topbar-height, 56px) !important; inset-inline: 8px !important;
         width: auto !important; max-width: none !important; transform: none !important; }
 }
-.pems-glass { background: var(--pems-glass-bg, var(--pems-surface)); border: 1px solid var(--pems-glass-border, var(--pems-surface-border));
-    box-shadow: 0 8px 28px var(--pems-glass-shadow), inset 0 1px 0 var(--pems-glass-highlight, transparent); }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    .pems-glass { backdrop-filter: blur(var(--pems-glass-blur, 14px)); -webkit-backdrop-filter: blur(var(--pems-glass-blur, 14px)); }
     [data-theme="turquoise"] .pems-topbar::before { backdrop-filter: blur(var(--pems-glass-blur));
         -webkit-backdrop-filter: blur(var(--pems-glass-blur)); }
 }

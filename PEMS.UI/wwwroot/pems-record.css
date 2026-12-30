@@ -9,7 +9,6 @@
 .pems-info__num { display: inline-block; unicode-bidi: isolate; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-variant-numeric: tabular-nums; }
 .pems-info__value--mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--pems-text-muted); }
-.pems-record-view dd { unicode-bidi: plaintext; }
 /* Page filters, variant minimal: compact horizontal filter bar. */
 .pems-page-filters[data-pems-variant="minimal"] { background: var(--pems-surface); border: 1px solid var(--pems-border); border-radius: 8px;
     padding: 0.65rem 0.85rem; margin-block-end: 0.75rem; box-shadow: 0 1px 2px var(--pems-shadow-rest); }
@@ -21,15 +20,6 @@
 .pems-page-filters[data-pems-variant="minimal"] :is(.form-control, .form-select):hover { border-color: var(--pems-border); }
 .pems-page-filters[data-pems-variant="minimal"] :is(.form-control, .form-select):focus { background: var(--pems-surface);
     border-color: var(--bs-primary); box-shadow: 0 0 0 3px var(--bs-primary-bg-subtle); }
-/* Record view, variant minimal: a surface card with a four-column metadata grid. */
-.pems-record-view[data-pems-variant="minimal"] { background: var(--pems-surface); border: 1px solid var(--pems-border); border-radius: 8px;
-    padding: 1rem 1.25rem; margin-block-end: 0.85rem; box-shadow: 0 1px 2px var(--pems-shadow-rest); }
-.pems-record-view[data-pems-variant="minimal"] dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.9rem 1.5rem;
-    margin: 0; }
-.pems-record-view[data-pems-variant="minimal"] dt { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em;
-    color: var(--bs-secondary-color); margin-block-end: 0.2rem; }
-.pems-record-view[data-pems-variant="minimal"] dd { font-size: 0.875rem; font-weight: 500; color: var(--bs-emphasis-color);
-    font-variant-numeric: tabular-nums; margin-block-end: 0; }
 /* compact Summary & collapsible Disclosure form section presentations */
 .pems-form-summary { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .42rem .75rem; margin-block-end: .75rem;
     border-radius: .45rem; background: var(--bs-tertiary-bg); border: 1px solid var(--pems-border); font-size: .8rem; color: var(--pems-text-muted); }

@@ -72,7 +72,7 @@ legend.pems-field__label {
     .pems-skeleton__line { animation: pems-pulse 1.4s ease-in-out infinite; }
 }
 @keyframes pems-pulse {50% { opacity: .5; } }
-/* Skeleton kinds (<pems-skeleton kind="...">, PemsSkeleton.show) */
+/* Skeleton kinds (<pems-skeleton kind="...">) */
 .pems-skeleton__line--short { inline-size: 60%; }
 .pems-skeleton__line--title { block-size: 1.25rem; inline-size: 45%; margin-block-end: .875rem; }
 .pems-skeleton--card, .pems-skeleton--kpi { padding-block: 1.1rem; padding-inline: 1.25rem; border: 1px solid var(--pems-surface-border);

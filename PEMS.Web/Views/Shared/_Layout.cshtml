@@ -93,7 +93,7 @@
       data-pems-confirm-cancel="@T("confirm.cancel")" data-pems-confirm-discard="@T("confirm.discardChanges")"
       data-pems-dialog-forms="@(await PEMS.Web.Definitions.FormOpenTargets.DialogFormsAsync(DefinitionStore))"
       data-pems-select-no-results="@T("select.noResults")" data-pems-select-error="@T("select.error")"
-      data-pems-select-loading="@T("select.loading")" data-pems-select-placeholder="@T("select.placeholder")" data-pems-skeleton-label="@T("shell.loading")"
+      data-pems-select-loading="@T("select.loading")" data-pems-select-placeholder="@T("select.placeholder")"
       data-pems-rte-texts="@PEMS.Web.Helpers.ScriptTexts.Json(Words, "richText.")" data-pems-rte-lib="@Url.Content("~/lib/quill/")"
       data-pems-passkey-texts="@PEMS.Web.Helpers.ScriptTexts.Json(Words, "passkey.")">
     <pems-link class="pems-skip-link" href="#pemsMainContent">@T("shell.skipToContent")</pems-link>
@@ -145,7 +145,6 @@
     <script src="~/_content/PEMS.UI/pems-errors.js" asp-append-version="true"></script>
     <script src="~/lib/jalalidatepicker/jalalidatepicker.min.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-date.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-skeleton.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-form.js" asp-append-version="true"></script>
     @if (Has("data-pems-rules", "data-pems-grid"))
     {
