@@ -211,6 +211,7 @@ public static class DefinitionMembers
             errors.AddRange(handler.Validate(held.PayloadJson, limits).Select(e => e with { Pointer = held.At(e.Pointer) }));
         }
         errors.AddRange(StepNames.Problems(container.Definitions));
+        errors.AddRange(RowAddresses.Problems(container.Definitions));
         return errors;
     }
 

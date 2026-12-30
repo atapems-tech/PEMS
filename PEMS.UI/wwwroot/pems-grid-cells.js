@@ -118,7 +118,7 @@
         return tpl('dg-cell-avatar', { av: { text: initials.toUpperCase(), attrs: look }, text: text });
     }
 
-    /** A value with an address: {value}, {id} and {raw.field} (another value of the row) are replaced, as in a row action. */
+    /** A value with an address: {value}, {id} and {field} (another value of the row) are replaced, as in a row action. */
     function linkCell(g, c, item, v, text, at) {
         var url = c.href && item && text ? Grid.actionUrl(g, { url: c.href.split('{value}').join(encodeURIComponent(String(v))) }, item) : '';
         if (!url) return null;

@@ -29,19 +29,19 @@ public static class StepNames
         var found = new List<DefinitionFieldError>();
         if (flows.Count == 0) return found;
         foreach (var page in held.Where(d => d.Kind == "page" && d.PayloadJson.Contains(Binding, StringComparison.Ordinal)))
-            foreach (var (part, at) in Parts(JsonNode.Parse(page.PayloadJson), ""))
+            foreach (var (part, at) in Holders(JsonNode.Parse(page.PayloadJson), "", "bindings"))
                 if (FlowOf(part["bindings"] as JsonObject) is { } key && flows.TryGetValue(key, out var flow))
                     found.AddRange(Unknown((part["inputs"] as JsonObject)?["blocks"], flow).Select(u => DefinitionFieldError.Told(
                         page.At($"{at}/inputs/blocks/{u.Block}/step"), "unknown-step", "Def_Err_UnknownField", InBoth("page.unknownStep", key, u.Step))));
         return found;
     }
 
-    /// <summary>The objects with bindings in a page, each with its place.</summary>
-    private static IEnumerable<(JsonObject Part, string At)> Parts(JsonNode? node, string at) => node switch
+    /// <summary>The objects of a page that hold <paramref name="property"/>, each with its place.</summary>
+    internal static IEnumerable<(JsonObject Part, string At)> Holders(JsonNode? node, string at, string property) => node switch
     {
-        JsonObject o => (o.ContainsKey("bindings") ? new[] { (o, at) } : [])
-            .Concat(o.SelectMany(p => Parts(p.Value, at + "/" + DefinitionSections.Escape(p.Key)))),
-        JsonArray list => list.SelectMany((item, i) => Parts(item, $"{at}/{i}")),
+        JsonObject o => (o.ContainsKey(property) ? new[] { (o, at) } : [])
+            .Concat(o.SelectMany(p => Holders(p.Value, at + "/" + DefinitionSections.Escape(p.Key), property))),
+        JsonArray list => list.SelectMany((item, i) => Holders(item, $"{at}/{i}", property)),
         _ => [],
     };
 }

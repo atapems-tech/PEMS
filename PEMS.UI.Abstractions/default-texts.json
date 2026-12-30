@@ -1708,6 +1708,10 @@
       "fa": "گردش کار «{0}» گام «{1}» ندارد و این پیوند به هیچ‌کس نشان داده نمی‌شود."
     },
     "list.comma": { "en": ", ", "fa": "، " },
+    "list.unreadName": {
+      "en": "The rows of '{0}' give no '{1}', so this address would open without it.",
+      "fa": "ردیف‌های «{0}» مقدار «{1}» را ندارند و این نشانی بدون آن باز می‌شود."
+    },
     "impact.columnNothingFills": {
       "en": "'{0}' gets a column of its own in a table this model only reads, so nothing fills it.",
       "fa": "«{0}» ستونی از خودش در جدولی می‌گیرد که این مدل فقط آن را می‌خواند، پس چیزی آن را پر نمی‌کند."

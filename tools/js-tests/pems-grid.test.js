@@ -43,6 +43,8 @@ const row = { id: 'a/b', no: 'x&y', list: [1], own: '/p/1', far: '//host/1' };
 const url = (address) => Grid.actionUrl(g, { url: address }, row);
 assert.strictEqual(url('/p/doc?id={id}&no={raw.no}&none={raw.none}&list={raw.list}'), '/p/doc?id=a%2Fb&no=x%26y&none=&list=');
 assert.deepStrictEqual(['{raw.own}', '{raw.far}', '{raw.none}'].map(url), ['/p/1', '', '']);
+assert.strictEqual(url('/f/doc/{id}?no={no}&none={none}'), '/f/doc/a%2Fb?no=x%26y&none=', 'a value of the row by its name alone');
+assert.deepStrictEqual(['{own}', '{far}'].map(url), ['/p/1', '']);
 
 // the colour of a badge comes from the definition, never from the words of its value
 const tone = (column, value, item) => Grid.toneOf(column, item || {}, value);

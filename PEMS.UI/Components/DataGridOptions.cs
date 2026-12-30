@@ -25,7 +25,7 @@ public sealed record GridColumn
     /// <summary>start, center or end; empty: numbers end, the rest start.</summary>
     public string? Align { get; init; }
     /// <summary>A column with href shows its value as a link; {value} and {id} are replaced (a count that opens the filtered list), and
-    /// {raw.field} by another value of the row (as in a row action; as the whole address only a path of this site).</summary>
+    /// {field} by another value of the row (as in a row action; as the whole address only a path of this site).</summary>
     public string? Href { get; init; }
     /// <summary>For a column of type <c>actions</c>: the buttons of every row.</summary>
     public IReadOnlyList<GridRowAction> Actions { get; init; } = [];
@@ -97,7 +97,7 @@ public sealed record GridRowAction
     /// <summary>The page of the link opens in a dialog over the list. Empty: only the preview of a file does (the key <c>preview</c>).</summary>
     public bool InDialog { get; init; }
     /// <summary>More values a <c>post</c> action sends with the id, by field name (e.g. <c>{ "letterId": "{raw.letterId}",
-    /// "letterRecipientId": "{id}" }</c>); <c>{id}</c> and <c>{raw.field}</c> are values of the row.</summary>
+    /// "letterRecipientId": "{id}" }</c>); <c>{id}</c> and <c>{field}</c>, or <c>{raw.field}</c>, are values of the row.</summary>
     public IReadOnlyDictionary<string, string> Values { get; init; } = new Dictionary<string, string>();
 }
 
@@ -274,7 +274,7 @@ public sealed record DataGridOptions : FrameOptions
 /// </summary>
 public sealed record GridSettings
 {
-    /// <summary>The page the reading pane shows for a row, <c>{id}</c> and <c>{raw.field}</c> replaced as in a row action (a path of this site);
+    /// <summary>The page the reading pane shows for a row, <c>{id}</c> and <c>{field}</c> replaced as in a row action (a path of this site);
     /// empty: the row's own view, details or open link.</summary>
     public string? PreviewUrl { get; init; }
     /// <summary>Optional row field displayed as the reading pane header title.</summary>
