@@ -822,7 +822,7 @@
                 "refuse": [
                   {
                     "when": "values.status != 'Draft'",
-                    "message": { "en": "The transition from {status} to in review is not allowed.", "fa": "گذار از وضعیت {status} به در حال بازبینی مجاز نیست." }
+                    "message": { "en": "Only a draft can be sent for review.", "fa": "فقط پیش‌نویس را می‌توان برای بازبینی فرستاد." }
                   }
                 ],
                 "compute": { "now": "now()" },
@@ -898,7 +898,7 @@
               "refuse": [
                 {
                   "when": "values.status != 'Approved'",
-                  "message": { "en": "The transition from {status} to Active is not allowed.", "fa": "گذار از وضعیت {status} به فعال مجاز نیست." }
+                  "message": { "en": "Only an approved strategy can be activated.", "fa": "فقط استراتژی تأییدشده را می‌توان فعال کرد." }
                 }
               ],
               "compute": { "move": "if(lower(coalesce(values.moveAssignments, '')) in ['true', 'on', '1'], 'true', 'false')" },
@@ -1046,7 +1046,7 @@
             "refuse": [
               {
                 "when": "values.status != 'InReview'",
-                "message": { "en": "The transition from {status} to Approved is not allowed.", "fa": "گذار از وضعیت {status} به تأییدشده مجاز نیست." }
+                "message": { "en": "Only a strategy in review can be approved.", "fa": "فقط استراتژی در حال بازبینی را می‌توان تأیید کرد." }
               },
               { "use": "not-own" }
             ],
@@ -1075,7 +1075,7 @@
             "refuse": [
               {
                 "when": "values.status != 'InReview'",
-                "message": { "en": "The transition from {status} to Draft is not allowed.", "fa": "گذار از وضعیت {status} به پیش‌نویس مجاز نیست." }
+                "message": { "en": "Only a strategy in review can be returned.", "fa": "فقط استراتژی در حال بازبینی را می‌توان برگرداند." }
               },
               { "use": "not-own" },
               { "when": "isEmpty(values.comment)", "message": { "en": "A comment is required when rejecting.", "fa": "هنگام رد، نوشتن توضیح الزامی است." } }
@@ -1361,7 +1361,7 @@
                   },
                   {
                     "when": "not (values.status in ['Draft', 'Approved', 'Active']) or values.active != 'true'",
-                    "message": { "en": "A strategy with status {status} cannot be edited.", "fa": "استراتژی با وضعیت {status} قابل ویرایش نیست." }
+                    "message": { "en": "Only a draft, an approved or an active strategy can be edited.", "fa": "فقط استراتژی پیش‌نویس، تأییدشده یا فعال قابل ویرایش است." }
                   }
                 ],
                 "compute": { "equipmentClassId": "if(isEmpty(values.equipmentClassId), values.heldclass, values.equipmentClassId)" },

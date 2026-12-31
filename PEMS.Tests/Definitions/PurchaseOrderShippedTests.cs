@@ -128,7 +128,7 @@ public sealed class PurchaseOrderShippedTests
         Assert.Equal(["A purchase order needs at least one line.", "Enter the currency.", "The quantity must be greater than zero: line {counts.rows}.", "The unit price cannot be negative: line {counts.rows}.",
             "A stock line needs a delivery warehouse: line {counts.rows}.",
             "Only catalogued parts are allowed on purchase orders (setting Procurement__CatalogueOnlyLines): line {counts.rows}.",
-            "A line that goes into stock must be a catalogued part; register the part or mark the line as direct use / service: line {counts.rows}.",
+            "A line that goes into stock must be a catalogued part; register the part or switch off its Stock line: line {counts.rows}.",
             "A line that is not catalogued needs a commodity group: line {counts.rows}.", "A line that is not catalogued needs a reason: line {counts.rows}."],
             ((JsonArray)submit["guards"]!).Select(g => (string)g!["message"]!["en"]!).ToArray());
         Assert.Equal("supply.procurement-settings", (string)submit["guards"]![5]!["settings"]!);

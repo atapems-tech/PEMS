@@ -31,6 +31,7 @@
       { "slug": "start-date", "type": "datetime" },
       { "slug": "unit-code", "title": { "en": "Unit code (e.g. 85)", "fa": "کد یونیت" }, "multiline": true }
     ],
+    "rules": { "validation": [{ "use": "core.ends-after-start", "with": { "first": "start-date", "last": "end-date" } }] },
     "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "projects": {

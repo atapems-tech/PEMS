@@ -207,7 +207,7 @@ public sealed class PmPlanShippedTests
             ["tag"] = "80-P-101", ["sid"] = "12", ["ver"] = "3", ["type"] = "CBM", ["recommended"] = "Meter", ["fmname"] = "Seal leakage", ["fmfa"] = "نشتی", ["days"] = "15", ["cls"] = "A"
         };
         var v = Run(FormSteps(), "v", values).Returned!;
-        Assert.Equal("#12 v3 CBM", v["strategy"]);
+        Assert.Equal("CBM v3", v["strategy"]);
         Assert.Equal("Seal leakage", v["failureMode"]);
         Assert.Equal("80-P-101 - Seal leakage - CBM", v["title"]);
         Assert.Equal("Calendar", v["triggerType"]);

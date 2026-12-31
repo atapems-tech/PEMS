@@ -44,6 +44,11 @@
           "fa": "این مقدار نباید از حد پایین‌تر ({= values['{low}']}) کمتر باشد."
         }
       },
+      "ends-after-start": {
+        "when": "values['{last}'] < values['{first}']",
+        "field": "{last}",
+        "message": { "en": "The end must not be before the start.", "fa": "پایان نباید پیش از شروع باشد." }
+      },
       "date-and-time": { "pattern": { "en": "Type the date and the time as YYYY-MM-DD HH:mm.", "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید." } },
       "open-problem": { "key": "open", "url": "{raw.openUrl}", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" }
     },
@@ -4311,7 +4316,7 @@
                     "category": { "en": "CMMS / Maintenance", "fa": "نگهداری و تعمیرات (CMMS)" },
                     "title": { "en": "Equipment Import", "fa": "ایمپورت تجهیزات" },
                     "description": { "en": "Import equipment from Excel, or scan tag numbers from a PDF.", "fa": "ایمپورت تجهیزات از اکسل، یا استخراج شماره تگ از PDF." },
-                    "fileTypes": "'.xlsx, .pdf (tag scan)'",
+                    "fileTypes": { "en": ".xlsx, .pdf (tag scan)", "fa": ".xlsx، .pdf (اسکن برچسب‌ها)" },
                     "flow": {
                       "en": "Upload → Review → Commit / Discard. The PDF tag scan creates equipment from confirmed tags.",
                       "fa": "آپلود ← بازبینی ← ثبت نهایی / دور انداختن. اسکن PDF از تگ‌های تأییدشده تجهیز می‌سازد."
@@ -4467,7 +4472,7 @@
                     "category": { "en": "AI & Knowledge", "fa": "هوش مصنوعی و دانش" },
                     "title": { "en": "Document Upload (AI intake)", "fa": "آپلود مدارک (ورودی هوش مصنوعی)" },
                     "description": { "en": "Upload engineering documents for AI extraction and indexing.", "fa": "آپلود مدارک مهندسی برای استخراج و نمایه‌سازی توسط هوش مصنوعی." },
-                    "fileTypes": "'.pdf, .docx, .xlsx, images'",
+                    "fileTypes": { "en": ".pdf, .docx, .xlsx, images", "fa": ".pdf، .docx، .xlsx، تصویر" },
                     "flow": { "en": "Multi-file upload into the AI intake pipeline.", "fa": "آپلود چندفایلی به خط پردازش ورودی هوش مصنوعی." },
                     "url": "'/f/document-upload'"
                   }

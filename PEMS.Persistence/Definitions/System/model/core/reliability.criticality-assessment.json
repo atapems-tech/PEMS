@@ -539,8 +539,7 @@
                 "preparedBy",
                 "reviewedBy",
                 "approvedBy",
-                { "key": "approvedAt", "type": "date" },
-                { "key": "reasonForChange", "wide": true }
+                { "key": "approvedAt", "type": "date" }
               ]
             },
             {

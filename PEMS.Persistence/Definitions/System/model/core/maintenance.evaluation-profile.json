@@ -39,12 +39,13 @@
           "variableType",
           "standardReference",
           { "key": "equipmentClass", "width": 140 },
+          { "key": "operatingCondition", "width": 220 },
           { "key": "limitCount", "header": { "en": "Limits", "fa": "تعداد آستانه‌ها" }, "width": 90, "type": "number" },
           { "key": "isActive", "width": 80 }
         ],
         "width": 120,
         "rows": {
-          "fields": ["code", "name", "variableType", "standardReferenceId", "equipmentClassId", "isActive"],
+          "fields": ["code", "name", "variableType", "standardReferenceId", "equipmentClassId", "operatingCondition", "isActive"],
           "search": ["code", "name", "name-fa", "variable-type"],
           "sort": ["variable-type", "code"],
           "lookups": { "standardReference": "standard-reference.code", "equipmentClass": "equipment-class.name" },
@@ -61,7 +62,7 @@
         "save": {
           "success": {
             "en": "Evaluation profile created. Now add its real limits from the Add evaluation limit button.",
-            "fa": "پروفایل ارزیابی ساخته شد. حالا آستانه‌های واقعی را از دکمه‌ی «افزودن آستانه» وارد کنید."
+            "fa": "پروفایل ارزیابی ساخته شد. حالا آستانه‌های واقعی را از دکمه‌ی «افزودن آستانه‌ی ارزیابی» وارد کنید."
           },
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",

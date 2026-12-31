@@ -601,7 +601,11 @@
                 { "key": "status", "type": "badge" },
                 { "key": "responseDeadline", "label": { "en": "Deadline", "fa": "مهلت" }, "type": "date" },
                 { "key": "requiresVendorQualification", "type": "bool" },
-                { "key": "awardedTo", "label": { "en": "Awarded to", "fa": "برنده" }, "wide": true }
+                { "key": "awardedTo", "label": { "en": "Awarded to", "fa": "برنده" }, "wide": true },
+                { "key": "technicalRequirements", "wide": true },
+                { "key": "commercialRequirements", "wide": true },
+                { "key": "inspectionRequirements", "wide": true },
+                { "key": "contractualRequirements", "wide": true }
               ],
               "hero": {
                 "titleKey": "tenderNumber",
@@ -715,7 +719,7 @@
             ],
             "as": { "procurementPackageId": "package" },
             "more": {
-              "fields": ["requiresVendorQualification", "awarded-bid"],
+              "fields": ["requiresVendorQualification", "awarded-bid", "technicalRequirements", "commercialRequirements", "inspectionRequirements", "contractualRequirements"],
               "lookups": [
                 {
                   "name": "awardedBidNumber",

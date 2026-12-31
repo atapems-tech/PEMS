@@ -120,8 +120,7 @@
         "permission": "Production.Create",
         "steps": [
           { "as": "run", "handler": "record.read", "model": "production.run", "id": "field:productionRunId" },
-          { "as": "new", "handler": "record.create", "id": "literal:", "gate": "create", "map": "{map}", "values": { "employeeId": "context:employeeId" } },
-          { "use": "production.logged", "with": { "event": "{event}", "details": "{details}" } }
+          { "as": "new", "handler": "record.create", "id": "literal:", "gate": "create", "map": "{map}", "values": { "employeeId": "context:employeeId" } }
         ]
       },
       "stock-movement": {

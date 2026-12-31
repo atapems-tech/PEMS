@@ -1235,7 +1235,8 @@
             { "name": "approved-by", "hidden": true },
             { "name": "frozen-by", "hidden": true },
             { "name": "frozen-date", "hidden": true },
-            { "name": "freeze-reason", "hidden": true }
+            { "name": "freeze-reason", "hidden": true },
+            { "name": "unfreeze-reason", "hidden": true }
           ],
           "where": { "use": "this-document" },
           "lookups": [
@@ -1311,6 +1312,7 @@
               },
               "expression": "if(row.frozen == true, coalesce(row['revision-no'], '00') + let.person + let.since + let.because, null)"
             },
+            { "name": "unfrozenNote", "expression": "if(row.frozen == true or isEmpty(row['unfreeze-reason']), null, row['unfreeze-reason'])" },
             { "name": "mayFreeze", "gate": "freeze" },
             { "name": "mayUnfreeze", "gate": "unfreeze" },
             { "name": "mayHold", "gate": "hold" },
@@ -3370,6 +3372,7 @@
                       }
                     ]
                   },
+                  { "key": "unfrozenNote", "tone": "neutral", "icon": "bi-unlock", "prefix": { "en": "Unfrozen, because:", "fa": "رفع انجماد به دلیل:" } },
                   { "key": "nextStep", "tone": "info", "icon": "bi-arrow-right-short", "prefix": { "en": "Next step:", "fa": "اقدام بعدی:" } }
                 ]
               }

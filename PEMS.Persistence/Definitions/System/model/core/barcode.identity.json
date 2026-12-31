@@ -354,7 +354,7 @@
               "refuse": [
                 {
                   "when": "not (values.targetType in choices['barcode.identity.target-type'])",
-                  "message": { "en": "The target type \"{targetType}\" is not supported.", "fa": "نوع هدف «{targetType}» پشتیبانی نمی‌شود." }
+                  "message": { "en": "Barcodes are not made for this kind of record.", "fa": "برای این نوع رکورد بارکد ساخته نمی‌شود." }
                 }
               ],
               "compute": { "symbology": "isEmpty(values.symbology) ? 'Code128' : values.symbology" }
@@ -365,7 +365,7 @@
               "refuse": [
                 {
                   "when": "values.found == '0'",
-                  "message": { "en": "The record ({targetType} #{targetId}) was not found.", "fa": "رکورد هدف ({targetType} #{targetId}) پیدا نشد." }
+                  "message": { "en": "The chosen record was not found.", "fa": "رکورد انتخاب‌شده پیدا نشد." }
                 }
               ],
               "values": { "found": "step:t.count" }
@@ -505,8 +505,8 @@
               "id": "field:id",
               "permission": "Barcode.Delete",
               "where": { "id": "param:id" },
-              "set": { "status": "'Replaced'", "revoked-at": "now()", "revoked-by": "values.actor", "revoke-reason": "'Replaced by a new barcode'" },
-              "values": { "actor": "context:employeeId" }
+              "set": { "status": "'Replaced'", "revoked-at": "now()", "revoked-by": "values.actor", "revoke-reason": "values.why" },
+              "values": { "actor": "context:employeeId", "why": { "en": "Replaced by a new barcode", "fa": "با بارکد تازه جایگزین شد" } }
             },
             {
               "as": "new",

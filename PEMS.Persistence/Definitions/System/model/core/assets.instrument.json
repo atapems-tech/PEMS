@@ -94,6 +94,7 @@
       { "slug": "next-calibration-due", "type": "datetime", "title": { "fa": "سررسید کالیبراسیون بعدی", "en": "Next calibration due" } }
     ],
     "rules": {
+      "validation": [{ "use": "core.in-order", "with": { "low": "range-min", "high": "range-max" } }],
       "unique": [
         {
           "fields": ["equipment"],

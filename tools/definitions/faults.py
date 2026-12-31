@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wide classes of faults over all shipped definitions, one function for each (faults_opened.py, faults_shown.py). A repaired class cannot come back: a hit
+"""Wide classes of faults over all shipped definitions, one function for each (faults_opened.py, faults_shown.py, faults_saved.py). A repaired class cannot come back: a hit
 without a reason in ACCEPTED answers 1, and so does a reason nothing needs any more.
 
     python tools/definitions/faults.py                  # the count of each class, then the hits
@@ -16,6 +16,7 @@ import sys
 from collections import Counter
 
 import faults_opened as opened
+import faults_saved as saved
 import faults_shown as shown
 from shipped import Shipped
 
@@ -41,6 +42,15 @@ CLASSES = {
     19: ("what nobody knows by heart to be typed", shown.typed_by_heart),
     20: ("a form that empties what is stored", opened.empties_what_is_stored),
     21: ("a list that is not told whose it is", opened.lists_not_told),
+    22: ("a range that may end before it begins", saved.ranges_unguarded),
+    23: ("an amount below zero", saved.amounts_unguarded),
+    24: ("a record under itself", saved.parents_in_a_circle),
+    25: ("filled in and never shown", saved.filled_never_shown),
+    26: ("shown and never filled in", saved.shown_never_filled),
+    27: ("a sentence in one language", saved.sentences_in_one_language),
+    28: ("an inner number in a text", saved.inner_numbers_in_texts),
+    29: ("a stored word in a message", saved.stored_words_in_messages),
+    30: ("a name nothing has in a text", saved.names_of_nothing),
 }
 
 # (class, the reason): the address of each accepted hit, without its file when no other file has it. The reason counts for these places only.
@@ -91,6 +101,32 @@ ACCEPTED = {
     (19, "the names of the roles are not shown to everyone who writes a help text"): ["forms/help-article relevantRoles"],
     (19, "still to do: the list depends on the kind chosen in the same form, and no source can follow it yet"): [
         "forms/definition-grant-create definitionKey", "forms/pc-admin-save-responsibility scopeValue"],
+    (22, "the level of a risk goes down by the action, so the later one is the lower"): ["fields/to-level"],
+    (24, "the letter is new when it is registered, so nothing stands under it yet"): ["fields/parent-letter"],
+    (24, "the same risk in the register of another unit; nothing walks from one to the next"): ["fields/same-as"],
+    (25, "each name may be shown only to who may see that record: a question to the owner"): [
+        "forms/dcc-register-incoming linked-documents", "forms/dcc-register-incoming linked-requisitions",
+        "forms/dcc-register-incoming linked-transmittals", "forms/dcc-register-incoming linked-vdr-items"],
+    (25, "no page lists the parties of letters yet: a question to the owner"): ["forms/dcc-register-incoming party-type"],
+    (26, "no form sets the limits of a stock yet, and who may is a question to the owner"): [
+        "components/material-item-stocks instances/table/inputs/minimum", "components/material-item-stocks instances/table/inputs/maximum"],
+    (27, "read by the AI engine, not by a person"): [
+        *(f"actions/chat-ask parameters/steps/focused/parameters/values/{n}" for n in ("data", "documentsTitle", "equipmentTitle", "ordersTitle",
+            "quotationsTitle", "requisitionsTitle", "vendorDocumentsTitle", "workOrdersTitle")),
+        "actions/chat-ask parameters/steps/general/parameters/values/data", "actions/reliability-ai-insights-generate parameters/steps/c/parameters/values/facts",
+        "actions/reliability-ai-insights-generate parameters/steps/made/parameters/values/model-name"],
+    (27, "the marks of the long text of a part, read again by the same action"): [
+        "actions/pc-request-edit parameters/steps/w/parameters/values/code", "actions/pc-request-edit parameters/steps/w/parameters/values/vendor",
+        "actions/pc-request-load-part parameters/steps/w/parameters/values/line"],
+    (27, "the printed form of a part request is an English sheet"): ["sources/pc-request-print parameters/stages/6/compute/determinedLine"],
+    (27, "the name and version of a method, the same in every language"): ["sources/rel-weibull parameters/stages/2/compute/methodologyVersion"],
+    (27, "the stored word of a state, its title stands beside it or in the flow"): [
+        "sources/home-status-names parameters/rows/9/columns/status", "actions/work-order-reopen parameters/steps/target/parameters/values/to"],
+    (28, "read by the AI engine, not by a person"): ["actions/chat-ask parameters/steps/near/parameters/texts/lines/row"],
+    (30, "the name of a method or a technical word, no name of a page"): [
+        "rules/validation/0/message", "pages/rcm-fmea/payload/regions/content/intro/inputs/blocks/0/text"],
+    (30, "a part of a form in the editor, named by the catalog of the definitions"): [
+        "pages/definition-studio/payload/regions/content/form-lines/inputs/empty"],
 }
 
 

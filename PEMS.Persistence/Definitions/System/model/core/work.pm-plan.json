@@ -600,7 +600,7 @@
                 "as": "v",
                 "handler": "values.compute",
                 "compute": {
-                  "strategy": "'#' + text(values.sid) + ' v' + text(values.ver) + ' ' + text(values.type)",
+                  "strategy": "text(values.type) + ' v' + text(values.ver)",
                   "failureMode": "coalesce(values.fmname, values.fmfa, '')",
                   "title": "text(values.tag) + if(isEmpty(values.fmname), '', ' - ' + values.fmname) + ' - ' + text(values.type)",
                   "triggerType": "if(values.type in ['CBM', 'Predictive'], 'Calendar', text(values.recommended))",

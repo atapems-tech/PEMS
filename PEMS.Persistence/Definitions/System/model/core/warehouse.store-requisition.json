@@ -646,7 +646,7 @@
               "fields": [],
               "notices": [
                 {
-                  "text": { "en": "You need the Store Requisition Create permission to source lines.", "fa": "برای تأمین ردیف‌ها مجوز «ایجاد درخواست کالا» لازم است." },
+                  "text": { "en": "You need the Store Requisition Create permission to source lines.", "fa": "برای تأمین ردیف‌ها مجوز ایجاد درخواست کالا لازم است." },
                   "when": "noPermission",
                   "tone": "neutral",
                   "icon": "bi-lock"

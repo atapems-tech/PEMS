@@ -87,7 +87,9 @@
             "sortable": false,
             "filterable": false,
             "labels": "supply.mr-quotation.commercial"
-          }
+          },
+          { "key": "technicalSubmissionReference", "width": 150, "sortable": false, "filterable": false },
+          { "key": "commercialSubmissionReference", "width": 150, "sortable": false, "filterable": false }
         ],
         "width": 130,
         "buttons": [
@@ -121,7 +123,7 @@
         "rows": {
           "title": { "fa": "پیشنهادهای مناقصه", "en": "Tender bids" },
           "permission": "Tender.View",
-          "fields": ["id", "bidNumber", "bid-status", "originalValue", "negotiatedValue", "currency", { "name": "vendor", "hidden": true }, { "name": "tender", "hidden": true }],
+          "fields": ["id", "bidNumber", "bid-status", "originalValue", "negotiatedValue", "currency", "technicalSubmissionReference", "commercialSubmissionReference", { "name": "vendor", "hidden": true }, { "name": "tender", "hidden": true }],
           "where": { "tender": "param:id" },
           "sort": ["id"],
           "lookups": { "vendorName": "vendor.name", "tenderStatus": "tender.tender-status" },

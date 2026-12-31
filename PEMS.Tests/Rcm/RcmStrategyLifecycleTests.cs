@@ -262,7 +262,7 @@ public class RcmStrategyLifecycleTests
 
         await env.ReviewAsync(id, false, "needs rework", RcmTestFactory.Actor(2));
         Assert.Null(await env.RetireAsync(id, null, actor));
-        Assert.True(Has(await env.UpdateAsync(id, RcmTestFactory.ValidInput(classId, modeId), actor), "A strategy with status Retired cannot be edited."));
+        Assert.True(Has(await env.UpdateAsync(id, RcmTestFactory.ValidInput(classId, modeId), actor), "Only a draft, an approved or an active strategy can be edited."));
     }
 
     [Fact]
@@ -352,8 +352,8 @@ public class RcmStrategyLifecycleTests
         var author = RcmTestFactory.Actor(1);
         var id = (await env.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), author)).Id!.Value;
 
-        Assert.True(Has(await env.ReviewAsync(id, true, null, RcmTestFactory.Actor(2)), "The transition from Draft to Approved is not allowed."));
-        Assert.True(Has(await env.ActivateAsync(id, true, RcmTestFactory.Actor(2)), "The transition from Draft to Active is not allowed."));
+        Assert.True(Has(await env.ReviewAsync(id, true, null, RcmTestFactory.Actor(2)), "Only a strategy in review can be approved."));
+        Assert.True(Has(await env.ActivateAsync(id, true, RcmTestFactory.Actor(2)), "Only an approved strategy can be activated."));
     }
 
     // ---------- C12: versioning ----------
