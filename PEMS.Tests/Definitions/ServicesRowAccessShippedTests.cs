@@ -14,13 +14,37 @@ public sealed class ServicesRowAccessShippedTests
     {
         foreach (var key in Approved)
         {
-            var type = ModelRecords.Parse("services", key["services.".Length..], ShippedDefinitions.Payload("model", key).ToJsonString());
+            var type = Shipped(key);
             var sql = RecordRowAccess.Condition(type, ["Services.Requester"], "u1", _ => "@p");
             Assert.Contains("[requester]", sql);
             Assert.Contains("[admin].[workflow-candidate]", sql);
             Assert.Contains(" OR ", sql);
             Assert.Null(RecordRowAccess.Condition(type, ["Services.Manager"], "u1", _ => "@p"));   // any other role sees every request
         }
+    }
+
+    [Theory]
+    [InlineData("services.travel-cost-line", "claim", "services.travel-cost-claim")]
+    [InlineData("services.taxi-leg", "taxi-request", "services.taxi-request")]
+    public void A_line_is_seen_by_who_sees_its_request(string key, string lookup, string request)
+    {
+        var type = Shipped(key) with
+        {
+            RowBound = new RowAccessBound(new HashSet<string>(), new Dictionary<string, AdoptedTable?>()) { Targets = new Dictionary<string, RecordModel> { [request] = Shipped(request) } },
+        };
+
+        var own = RecordRowAccess.Condition(type, ["Services.Requester"], "u1", _ => "@p");
+        Assert.Contains($"[{lookup}] IN (SELECT", own);
+        Assert.Contains("[requester]", own);
+        var all = RecordRowAccess.Condition(type, ["Services.Manager"], "u1", _ => "@p");
+        Assert.Contains($"[{lookup}] IN (SELECT", all);
+        Assert.DoesNotContain("WHERE", all);   // any other role sees every request, so the lines of all
+    }
+
+    private static RecordModel Shipped(string key)
+    {
+        var name = key.Split('.', 2);
+        return ModelRecords.Parse(name[0], name[1], ShippedDefinitions.Payload("model", key).ToJsonString());
     }
 
     [Fact]
