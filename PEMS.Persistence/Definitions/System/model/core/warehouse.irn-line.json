@@ -60,8 +60,8 @@
           "lookups": { "receipt": "irn" },
           "field": "irn",
           "message": {
-            "fa": "قلم فقط در وضعیت پیش‌نویس IRN افزوده می‌شود (وضعیت فعلی: {= lookups.receipt.state}).",
-            "en": "Lines can only be added while the IRN is in Draft status (current status: {= lookups.receipt.state})."
+            "fa": "قلم فقط در وضعیت پیش‌نویس IRN افزوده می‌شود.",
+            "en": "Lines can only be added while the IRN is in Draft status."
           }
         },
         {
@@ -291,6 +291,7 @@
               "as": "c",
               "handler": "values.compute",
               "parameters": {
+                "texts": "warehouse.irn.state",
                 "refuse": [
                   { "when": "values.decision != 'Replace' and values.decision != 'CloseShort'", "message": { "en": "Unknown decision.", "fa": "تصمیم نامعتبر است." } },
                   {
@@ -300,8 +301,8 @@
                   {
                     "when": "values.state != 'closed'",
                     "message": {
-                      "en": "The decision is possible after the disposition is approved (current status: {state}).",
-                      "fa": "تصمیم پس از تأیید نتیجه‌ی بازرسی ممکن است (وضعیت فعلی: {state})."
+                      "en": "The decision is possible after the disposition is approved (current status: {= values[values.state]}).",
+                      "fa": "تصمیم پس از تأیید نتیجه‌ی بازرسی ممکن است (وضعیت فعلی: {= values[values.state]})."
                     }
                   },
                   {
@@ -404,12 +405,13 @@
               "as": "head",
               "handler": "values.compute",
               "parameters": {
+                "texts": "warehouse.irn.state",
                 "refuse": [
                   {
                     "when": "values.state != 'draft'",
                     "message": {
-                      "en": "Lines can only be added while the receipt is in Draft (current status: {state}).",
-                      "fa": "ردیف فقط در وضعیت پیش‌نویس رسید اضافه می‌شود (وضعیت فعلی: {state})."
+                      "en": "Lines can only be added while the receipt is in Draft (current status: {= values[values.state]}).",
+                      "fa": "ردیف فقط در وضعیت پیش‌نویس رسید اضافه می‌شود (وضعیت فعلی: {= values[values.state]})."
                     }
                   },
                   { "when": "isEmpty(values.order)", "message": { "en": "This receipt is not linked to a purchase order.", "fa": "این رسید به سفارش خرید وصل نیست." } },
@@ -436,10 +438,14 @@
               "as": "order",
               "handler": "values.compute",
               "parameters": {
+                "texts": "supply.purchase-order.state",
                 "refuse": [
                   {
                     "when": "values.status != 'Issued'",
-                    "message": { "en": "The purchase order is not issued (current status: {status}).", "fa": "سفارش خرید صادر نشده است (وضعیت فعلی: {status})." }
+                    "message": {
+                      "en": "The purchase order is not issued (current status: {= values[values.status]}).",
+                      "fa": "سفارش خرید صادر نشده است (وضعیت فعلی: {= values[values.status]})."
+                    }
                   },
                   {
                     "when": "text(values.orderVendor) != text(values.vendor)",

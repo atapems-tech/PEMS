@@ -157,10 +157,14 @@
             "as": "c",
             "handler": "values.compute",
             "parameters": {
+              "texts": "supply.purchase-order.state",
               "refuse": [
                 {
                   "when": "values.status != 'Issued'",
-                  "message": { "en": "The purchase order is not issued (current status: {status}).", "fa": "سفارش خرید صادر نشده است (وضعیت فعلی: {status})." }
+                  "message": {
+                    "en": "The purchase order is not issued (current status: {= values[values.status]}).",
+                    "fa": "سفارش خرید صادر نشده است (وضعیت فعلی: {= values[values.status]})."
+                  }
                 },
                 {
                   "when": "!isEmpty(values.released)",
