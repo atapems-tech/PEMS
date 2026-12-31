@@ -98,6 +98,7 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
             var keyword = e.Keyword ?? "";
             if (keyword == "enum" && !drawn && JsonPointer.Resolve(instance, pointer) is JsonValue filled && filled.ToString().Contains("{{", StringComparison.Ordinal))
                 continue;   // filled at the request
+            if (keyword == "type" && FitsAnother(manifest.Options, e, result.ValidationErrors)) continue;
             if (keyword == "required" && TryMissing(manifest.Options, e, instance, pointer, out var missing))
             {
                 foreach (var name in missing) errors.Add(Make(pointer + "/" + name, "required", e.ErrorMessage));
@@ -174,6 +175,18 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
     };
 
     /// <summary>For a failed "required" keyword, finds which property names are absent so each missing field gets its own pointer.</summary>
+    // of the shapes a value may have, one it does not have is no error while it has another: only when every shape refuses it
+    private static bool FitsAnother(JsonNode schema, ValidationError error, IEnumerable<ValidationError> all)
+    {
+        var path = error.RelativeKeywordLocation?.ToString() ?? "";
+        var at = path.LastIndexOf("/oneOf/", StringComparison.Ordinal);
+        if (at < 0) return false;
+        var shapes = path[..(at + "/oneOf/".Length)];
+        var refused = all.Where(e => e.InstanceLocation.ToString() == error.InstanceLocation.ToString()).Select(e => e.RelativeKeywordLocation?.ToString() ?? "")
+            .Where(p => p.StartsWith(shapes, StringComparison.Ordinal)).Select(p => p[shapes.Length..].Split('/')[0]).Distinct().Count();
+        return JsonPointer.Resolve(schema, shapes.TrimEnd('/')) is JsonArray given && refused < given.Count;
+    }
+
     private static bool TryMissing(JsonNode schema, ValidationError error, JsonNode instance, string instancePointer, out List<string> missing)
     {
         missing = [];
