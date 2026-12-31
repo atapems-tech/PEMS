@@ -460,7 +460,8 @@
               "when": "steps.v.change == 'true'",
               "model": "organization.assignment",
               "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true },
-              "set": { "is-active": "false", "end-date": "now()", "notes": "'Position changed'" }
+              "set": { "is-active": "false", "end-date": "now()", "notes": "values.why" },
+              "values": { "why": { "en": "Position changed", "fa": "سمت تغییر کرد" } }
             },
             {
               "use": "placed",

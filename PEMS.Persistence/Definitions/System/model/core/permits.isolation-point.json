@@ -82,6 +82,7 @@
         "columns": [
           { "key": "energyTypeText", "header": { "en": "Energy", "fa": "انرژی" }, "width": 120, "sortable": false, "filterable": false },
           { "key": "location", "width": 200, "sortable": false, "filterable": false, "header": null },
+          { "key": "normalState", "width": 140, "sortable": false, "filterable": false },
           { "key": "requiredState", "header": { "en": "Required state", "fa": "وضعیت لازم" }, "width": 160, "sortable": false, "filterable": false },
           { "key": "method", "sortable": false, "filterable": false, "header": null, "width": null },
           { "key": "lockNumber", "header": { "en": "Lock", "fa": "قفل" }, "width": 90, "sortable": false, "filterable": false },
@@ -125,6 +126,7 @@
             "id",
             "energyType",
             "location",
+            "normalState",
             "requiredState",
             "method",
             "lockNumber",

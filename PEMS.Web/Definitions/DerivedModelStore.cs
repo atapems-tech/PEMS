@@ -267,7 +267,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
             payload["permission"] = kind == "page" ? model.ReadPermission : model.SavePermission;   // none when everyone may (Strip below)
         ModelOpenAccess.Strip(payload);
         var json = payload.ToJsonString();
-        var hash = ModelInfo.HashOf("screen:" + kind + ":" + key + ":" + screen.ContentHash + ":" + json);
+        var hash = DefinitionSectionIndex.Hash("screen:" + kind + ":" + key + ":" + screen.ContentHash + ":" + json);
         return new PublishedDefinition(kind, key, screen.AppKey, screen.VersionNumber, json, hash, screen.TitleJson) { Module = screen.Module };
     }
 
@@ -277,7 +277,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         if (payload is null) return null;
         ModelOpenAccess.Strip(payload);   // a permission that everyone holds is left out, not written as null
         var json = payload.ToJsonString();
-        var hash = ModelInfo.HashOf("derived-model:" + kind + ":" + key + ":" + model.Hash + ":" + screenHash + ":" + json);
+        var hash = DefinitionSectionIndex.Hash("derived-model:" + kind + ":" + key + ":" + model.Hash + ":" + screenHash + ":" + json);
         return new PublishedDefinition(kind, key, "core", model.Version, json, hash, (title ?? model.Title).ToJsonString()) { Module = model.HeldBy };
     }
 }

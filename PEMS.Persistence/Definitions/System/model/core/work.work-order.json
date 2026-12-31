@@ -1390,7 +1390,8 @@
             {
               "as": "text",
               "handler": "values.compute",
-              "compute": { "description": "'Calibration due for instrument ' + coalesce(values.tag, '')" },
+              "texts": { "words": { "en": "Calibration due for instrument {{tag}}", "fa": "سررسید کالیبراسیون ابزار {{tag}}" } },
+              "compute": { "description": "fillTokens(values.words, 'tag', coalesce(values.tag, ''))" },
               "values": { "tag": "step:equipment.tag-number" }
             },
             {

@@ -60,7 +60,7 @@
         "rollup": { "model": "corp-strategy.action-cost", "parent": "action", "measure": "sum", "field": "amount", "where": { "is-active": true } }
       }
     ],
-    "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
+    "rules": { "unique": [{ "use": "corp-strategy.unique-code" }], "validation": [{ "use": "core.ends-after-start", "with": { "first": "start-date", "last": "end-date" } }] },
     "list": {
       "corp-strategy-action": {
         "columns": ["code", "microObjectiveName", "title", "titleFa", "endDate", "actionOwner", "stepWeight", "costTotal", { "key": "isActive", "width": 90 }],

@@ -15,11 +15,9 @@ public sealed record CutoverFollows(IReadOnlyDictionary<string, string> Where, s
     public static CutoverFollows? Parse(JsonNode? node)
     {
         if (node is not JsonObject follows || follows["votes"] is not JsonObject votes) return null;
-        static IReadOnlyDictionary<string, string> Texts(JsonNode? map)
-            => (map as JsonObject ?? []).Where(p => Str(p.Value) is not null).ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal);
         string Name(string input) => Str(votes[input]) ?? "";
-        return new(Texts(follows["where"]), Name("model"), Name("match"), Name("voter"), Texts(votes["voters"]), Name("decision"), Name("approve"),
-            Name("reject"), Str(votes["at"]));
+        return new(MessageValues.Parse(follows["where"]), Name("model"), Name("match"), Name("voter"), MessageValues.Parse(votes["voters"]),
+            Name("decision"), Name("approve"), Name("reject"), Str(votes["at"]));
     }
 
     public IEnumerable<DefinitionFieldError> Problems(ModelFlow flow, string? cancelled)

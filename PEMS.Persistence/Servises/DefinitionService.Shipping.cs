@@ -37,7 +37,7 @@ public sealed partial class DefinitionService
             if (ShipProblem(item, out var canonical) is { } problem) done.Problems.Add($"{item.Kind}/{item.AppKey}/{item.Key}: {problem}");
             else if (!stored.Remove((item.Kind, item.AppKey, item.Key), out var row)) await ShipItemAsync(item, canonical, actor, done, ct);
             else if (row.Origin != DefinitionOrigin.System) done.CustomerOwned++;
-            else if (!row.IsCustomized && row.Shipped is { TitleJson: { } title } shipped && shipped.ContentHash == Hash(canonical)
+            else if (!row.IsCustomized && row.Shipped is { TitleJson: { } title } shipped && shipped.ContentHash == DefinitionSectionIndex.Hash(canonical)
                 && SameTexts(title, shipped.DescriptionJson, item.TitleJson, item.DescriptionJson)) done.Unchanged++;
             else await ShipItemAsync(item, canonical, actor, done, ct);
         }
@@ -75,7 +75,7 @@ public sealed partial class DefinitionService
 
         var shipped = ShippedOf(def);
         // A changed title is a change too; a shipped version of before did not keep its title, so it gets the one shipped now
-        if (shipped?.ContentHash == Hash(canonical) && (def.IsCustomized || shipped.TitleJson is null
+        if (shipped?.ContentHash == DefinitionSectionIndex.Hash(canonical) && (def.IsCustomized || shipped.TitleJson is null
             || SameTexts(shipped.TitleJson, shipped.DescriptionJson, item.TitleJson, item.DescriptionJson)))
         {
             if (HasProductTitle(def)) (def.TitleJson, def.DescriptionJson) = (item.TitleJson, item.DescriptionJson);
@@ -146,7 +146,7 @@ public sealed partial class DefinitionService
         DateTime now, CancellationToken ct)
     {
         var canonical = Canonicalize(mergedJson, out var error);
-        if (error != null || Check(def.Kind, canonical!).Count > 0 || Hash(canonical!) == current.ContentHash) return false;
+        if (error != null || Check(def.Kind, canonical!).Count > 0 || DefinitionSectionIndex.Hash(canonical!) == current.ContentHash) return false;
         var version = AddVersion(def, canonical!, summary, now, actor, current.DefinitionVersionId);
         await SaveValidatedAsync(def, version, actor, ct);
         await PublishVersionAsync(def, version, actor, ct);

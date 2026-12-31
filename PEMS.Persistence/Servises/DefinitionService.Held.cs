@@ -37,7 +37,8 @@ public sealed partial class DefinitionService
         var current = found.LastOrDefault(f => !f.Open && f.Version.PublishedAtUtc != null && f.Content == served).Version;
         return found.Select(f => new DefinitionVersionPayload(Info(def, f.Version) with
         {
-            ContentHash = Hash(f.Content), Status = f.Open ? f.Version.Status : f.Version == current ? DefinitionStatus.Published : DefinitionStatus.Retired,
+            ContentHash = DefinitionSectionIndex.Hash(f.Content),
+            Status = f.Open ? f.Version.Status : f.Version == current ? DefinitionStatus.Published : DefinitionStatus.Retired,
         }, f.Content)).ToList();
     }
 
@@ -46,7 +47,7 @@ public sealed partial class DefinitionService
     {
         var def = await HolderRowAsync(held, tracking: false, ct);
         return def?.Versions.FirstOrDefault(v => v.VersionNumber == versionNumber) is { } version && Content(held, version) is { } document
-            ? VersionOutcome.Ok(new DefinitionVersionPayload(Info(def, version) with { ContentHash = Hash(document) }, document))
+            ? VersionOutcome.Ok(new DefinitionVersionPayload(Info(def, version) with { ContentHash = DefinitionSectionIndex.Hash(document) }, document))
             : VersionOutcome.NotFound();
     }
 

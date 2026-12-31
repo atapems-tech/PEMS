@@ -31,6 +31,7 @@
         "formula": "coalesce(values.weight, 0) * coalesce(values.progress, 0)"
       }
     ],
+    "rules": { "validation": [{ "use": "core.ends-after-start", "with": { "first": "start-date", "last": "end-date" } }] },
     "list": {
       "corp-strategy-action-step": {
         "columns": ["actionName", "rowNo", "title", "titleFa", "startDate", "endDate", "weight", { "key": "isActive", "width": 90 }],

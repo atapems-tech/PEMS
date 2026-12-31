@@ -21,7 +21,8 @@ public class PackageDraftsTests
     private static DefinitionPackage Package(string kind, string key, string payload, string title = Desk, string? description = null)
     {
         var canonical = Canonical(payload);
-        return new(DefinitionPackage.CurrentFormat, DateTime.UtcNow, [new DefinitionPackageItem(kind, key, "core", title, description, canonical, DefinitionService.Hash(canonical), 7)]);
+        return new(DefinitionPackage.CurrentFormat, DateTime.UtcNow,
+            [new DefinitionPackageItem(kind, key, "core", title, description, canonical, DefinitionSectionIndex.Hash(canonical), 7)]);
     }
 
     private static string Canonical(string payload)

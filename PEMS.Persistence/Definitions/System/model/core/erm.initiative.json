@@ -25,7 +25,7 @@
       { "slug": "progress", "type": "number", "title": { "fa": "پیشرفت ٪", "en": "Progress %" }, "min": 0, "max": 100, "default": 0 },
       { "slug": "initiative-state", "type": "choice", "list": "erm.action-state", "title": { "fa": "وضعیت", "en": "State" }, "default": "PLANNED" }
     ],
-    "rules": { "unique": [{ "use": "erm.unique-code" }] },
+    "rules": { "unique": [{ "use": "erm.unique-code" }], "validation": [{ "use": "core.ends-after-start", "with": { "first": "start-on", "last": "end-on" } }] },
     "list": {
       "erm-initiative": {
         "columns": ["code", "dimension", { "key": "title", "width": 280 }, "toLevel", "endOn", "progress", "initiativeState"],

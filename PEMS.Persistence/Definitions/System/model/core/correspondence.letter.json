@@ -200,6 +200,8 @@
           "sender",
           "receiver",
           "letter-date",
+          "documentDate",
+          "receiptChannel",
           "reference-number",
           "category",
           "responseRequired",
@@ -4625,6 +4627,8 @@
                 "sender",
                 "receiver",
                 { "key": "date", "type": "date", "label": { "fa": "تاریخ", "en": "Date" } },
+                { "key": "documentDate", "type": "date" },
+                "receiptChannel",
                 { "key": "responseDue", "type": "date", "label": { "en": "Response due", "fa": "مهلت پاسخ" } }
               ]
             },
@@ -7186,7 +7190,7 @@
                 },
                 {
                   "when": "values.state == 'draft' and values['approval-required'] == true",
-                  "message": { "fa": "این نامه نیاز به تأیید دارد؛ ابتدا آن را «برای تأیید ارسال» کنید.", "en": "This letter needs approval; submit it for review first." }
+                  "message": { "fa": "این نامه نیاز به تأیید دارد؛ ابتدا آن را با «ارسال برای تأیید» بفرستید.", "en": "This letter needs approval; submit it for review first." }
                 },
                 {
                   "when": "not isEmpty(values.category) and isEmpty(values.subject)",

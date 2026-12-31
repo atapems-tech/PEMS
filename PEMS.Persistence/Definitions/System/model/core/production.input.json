@@ -94,9 +94,23 @@
           "use": "production.recorded-on-a-run",
           "with": {
             "success": { "en": "The input was recorded.", "fa": "ورودی ثبت شد." },
-            "map": ["*", "employeeId", { "productionRunId": "run", "materialItemId": "material", "sourceProductionBatchId": "source-batch" }],
-            "event": "InputConsumed",
-            "details": { "fa": "{quantity} از متریال #{materialItemId}", "en": "{quantity} of material #{materialItemId}" }
+            "map": ["*", "employeeId", { "productionRunId": "run", "materialItemId": "material", "sourceProductionBatchId": "source-batch" }]
+          },
+          "more": {
+            "steps": [
+              {
+                "as": "material",
+                "handler": "record.read",
+                "model": "warehouse.material-item",
+                "id": "field:materialItemId",
+                "permission": "Production.Create",
+                "optional": true
+              },
+              {
+                "use": "production.logged",
+                "with": { "event": "InputConsumed", "details": { "fa": "{quantity} از {material.material-code}", "en": "{quantity} of {material.material-code}" } }
+              }
+            ]
           }
         },
         "columns": 1,

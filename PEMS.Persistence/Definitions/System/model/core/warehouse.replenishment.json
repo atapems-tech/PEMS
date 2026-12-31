@@ -1337,11 +1337,12 @@
                   { "use": "source-of-demand" },
                   {
                     "use": "run-history",
+                    "texts": { "why": { "en": "worked out again; the shortage did not grow, so it stays dismissed", "fa": "دوباره محاسبه شد؛ کمبود بیشتر نشده و کنارگذاشته می‌ماند" } },
                     "values": {
                       "action": "current['is-definitive'] ? 'Updated' : 'DefinitiveAgain'",
                       "to-status": "'Dismissed'",
                       "from-status": "'Dismissed'",
-                      "note": "'dismissed recommendation re-evaluated; no material increase, stays dismissed'"
+                      "note": "step.texts.why"
                     }
                   }
                 ]

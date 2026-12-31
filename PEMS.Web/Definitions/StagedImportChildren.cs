@@ -36,7 +36,7 @@ public static class StagedImportChildren
               || (profile["groups"] as JsonObject ?? []).Count(g => On((g.Value as JsonObject)?[Tally])) > 1
                 ? "tally is true or false, on one group with existing, in a profile whose commit has no groupBy." : null;
 
-    private static string Key(object? value) => EntityJson.Show(RecordValues.Shown(value)).Trim().ToUpperInvariant();
+    internal static string Key(object? value) => EntityJson.Show(RecordValues.Shown(value)).Trim().ToUpperInvariant();
 
     private static Dictionary<string, object?> Written(RecordModel type, StagedImportClassifier.ChildRow child)
         => child.Values.Where(v => type.Field(v.Key) is not null).ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);

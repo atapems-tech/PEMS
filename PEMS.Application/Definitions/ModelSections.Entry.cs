@@ -68,7 +68,7 @@ public static partial class ModelSections
             if (entry["details"] is JsonObject block && !block.ContainsKey("payload")) page["details"] = Details(layout, block);
             var parts = entry["parts"] is { } regions ? PartShapes.WholeRegions(regions) : null;
             if (entry["columns"] is not { } columns) page["args"] = entry["args"]?.DeepClone();
-            else if (PartsOf(parts).FirstOrDefault(p => p.ContainsKey(List)) is { } place) Put(place, ListArgs(entry, columns, place));
+            else if (FilteredParts.Parts(parts).FirstOrDefault(p => p.ContainsKey(List)) is { } place) Put(place, ListArgs(entry, columns, place));
             else (page["template"], page["args"]) = ("entity-list", ListArgs(entry, columns, null));
             if (page["args"] is null) page.Remove("args");
             else if (page["args"] is JsonObject args && args["fields"] is JsonArray labelled)
@@ -108,9 +108,6 @@ public static partial class ModelSections
             return new() { ["parameters"] = new JsonObject { [Asked] = new JsonObject { ["type"] = "string" } }, ["instances"] = new JsonArray(part) };
         }
 
-        private static IEnumerable<JsonObject> PartsOf(JsonNode? regions)
-            => (regions as JsonObject ?? new JsonObject()).Select(r => r.Value).OfType<JsonArray>().SelectMany(r => r).OfType<JsonObject>();
-
         // the part that says where the list stands becomes the component it names, with the list
         private static void Put(JsonObject place, JsonObject list)
         {
@@ -122,7 +119,7 @@ public static partial class ModelSections
         // the regions of a page; the fields of a record-view, the filters and the columns of a table are lines too
         private JsonNode Shown(JsonNode regions)
         {
-            foreach (var part in PartsOf(regions))
+            foreach (var part in FilteredParts.Parts(regions))
                 if (part["inputs"] is JsonObject inputs) WriteLines(part, inputs);
             return regions;
         }

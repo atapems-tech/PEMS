@@ -72,7 +72,7 @@ public sealed partial class DerivedModelStore
                     sb.Append(d.Key).Append(':').Append(d.ContentHash).Append(':').Append(d.PayloadJson.Length.ToString(CultureInfo.InvariantCulture))
                         .Append(';');
             }
-            return ModelInfo.HashOf(sb.ToString());
+            return DefinitionSectionIndex.Hash(sb.ToString());
         }
     }
 

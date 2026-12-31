@@ -175,6 +175,47 @@ class ClassTests(unittest.TestCase):
         self.assertIn("asks 'owner'", found(21, shop(rows=rows, form=asks())))
         self.assertEqual("", found(21, shop(rows=rows, form=asks(optionsArgs={"owner": "id"}))))
 
+    def test_22_to_24_ranges_amounts_and_parents_are_guarded(self):
+        fields = [{"slug": "start-on", "type": "date"}, {"slug": "end-on", "type": "date"}, {"slug": "unit-price", "type": "decimal"},
+            {"slug": "above", "type": "lookup", "target": "shop.order"}]
+        names = ("id", "startOn", "endOn", "unitPrice", "above")
+        form = {"fields": [{"name": n, "hidden": n == "id"} for n in names]}
+        save = steps({"handler": "record.update", "values": {"id": "field:id"}, "parameters": {"model": "shop.order", "map": list(names[1:])}})
+        self.assertIn("fields/end-on: may lie before 'start-on'", found(22, shop(fields, form=form, action=save)))
+        rules = {"validation": [{"when": "values['end-on'] < values['start-on'] or values['unit-price'] < 0", "field": "end-on"}]}
+        self.assertEqual("", found(22, shop(fields, form=form, action=save, rules=rules)))
+        self.assertIn("fields/unit-price", found(23, shop(fields, form=form, action=save)))
+        self.assertEqual("", found(23, shop(fields, form=form, action=save, rules=rules)))
+        self.assertEqual("", found(23, shop([*fields[:2], {**fields[2], "min": 0}, fields[3]], form=form, action=save)))
+        self.assertIn("fields/above", found(24, shop(fields, form=form, action=save)))
+        self.assertEqual("", found(24, shop([*fields[:3], {**fields[3], "tree": True}], form=form, action=save)))
+
+    def test_25_and_26_what_is_filled_in_is_shown_and_what_is_shown_is_filled_in(self):
+        fields = [{"slug": "odd-remark", "type": "text"}]
+        form = {"load": None, "fields": [{"name": "id", "hidden": True}, {"name": "oddRemark", "kind": "text"}]}
+        save = steps({"handler": "record.update", "values": {"id": "field:id"}, "parameters": {"model": "shop.order", "map": ["oddRemark"]}})
+        self.assertIn("forms/order-do odd-remark", found(25, shop(fields, form=form, action=save)))
+        shown = {"fields": ["id", "status", "name", "odd-remark"]}
+        self.assertEqual("", found(25, shop(fields, form=form, action=save, rows=shown)))
+        column = [{"key": "odd-remark"}]
+        self.assertIn("nothing fills 'odd-remark'", found(26, shop(fields, column, rows=shown)))
+        self.assertEqual("", found(26, shop(fields, column, rows=shown, form=form, action=save)))
+        self.assertEqual("", found(26, shop([{**fields[0], "numbering": "{yyyy}"}], column, rows=shown)))
+
+    def test_27_to_29_a_text_is_for_every_reader(self):
+        says = lambda text, **more: steps({"as": "v", "handler": "values.compute", "parameters": {"values": {"why": text}, **more}})
+        self.assertIn("'Closed by hand'", found(27, shop(action=says("'Closed by hand ' + values.name"))))
+        self.assertEqual("", found(27, shop(action=says("values.why == 'Closed by hand' ? 'Closed' : ''"))))
+        self.assertIn("#", found(28, shop(action=says("'Order #' + text(values.id)"))))
+        refuse = lambda text: steps({"handler": "values.compute", "parameters": {"refuse": [{"when": "true", "message": {"en": text}}]}})
+        self.assertIn("/status", found(29, shop(action=refuse("It is {status} now."))))
+        self.assertEqual("", found(29, shop(action=refuse("It is {name} now."))))
+
+    def test_30_a_text_names_only_what_is_there(self):
+        said = lambda name: shop(columns=[{"key": "name", "header": {"en": "x", "fa": f"دکمه‌ی «{name}»"}}, {"key": "status", "header": {"en": "x", "fa": "بستن سفارش"}}])
+        self.assertIn("names «ثبت سفارش»", found(30, said("ثبت سفارش")))
+        self.assertEqual("", found(30, said("بستن سفارش")))
+
 
 class AcceptedTests(unittest.TestCase):
     def test_a_reason_counts_for_its_own_place_and_class_only(self):

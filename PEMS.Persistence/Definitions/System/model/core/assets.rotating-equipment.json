@@ -104,7 +104,7 @@
         },
         "fields": [
           { "field": "equipment-type" },
-          { "field": "flow-rate" },
+          { "field": "flow-rate", "min": 0 },
           "head",
           { "field": "speed-rpm", "name": "speedRPM" },
           { "field": "power-kw", "name": "powerKW" },

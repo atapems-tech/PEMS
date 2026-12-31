@@ -64,7 +64,7 @@
             "success": { "en": "Unit of measure saved.", "fa": "واحد اندازه‌گیری ذخیره شد." }
           }
         },
-        "fields": [{ "field": "code" }, "name", { "field": "description", "kind": "textArea", "maxLength": 500 }]
+        "fields": [{ "field": "code" }, "name", { "field": "conversion-factor", "min": 0 }, { "field": "description", "kind": "textArea", "maxLength": 500 }]
       }
     }
   }

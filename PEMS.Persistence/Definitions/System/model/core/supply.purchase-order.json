@@ -691,8 +691,8 @@
                 {
                   "when": "isEmpty(found.id)",
                   "message": {
-                    "en": "Line {= row['line-no']}: the part {= coalesce(row['part-number'], row.description)} has no material record, so it cannot be received into stock. Create the material record with this code, or mark the line as direct use / service.",
-                    "fa": "ردیف {= row['line-no']}: قطعه‌ی {= coalesce(row['part-number'], row.description)} رکورد کالا ندارد و نمی‌تواند وارد انبار شود. رکورد کالا را با همین کد بسازید یا ردیف را «مصرف مستقیم / خدمات» کنید."
+                    "en": "Line {= row['line-no']}: the part {= coalesce(row['part-number'], row.description)} has no material record, so it cannot be received into stock. Create the material record with this code, or switch off its Stock line.",
+                    "fa": "ردیف {= row['line-no']}: قطعه‌ی {= coalesce(row['part-number'], row.description)} رکورد کالا ندارد و نمی‌تواند وارد انبار شود. رکورد کالا را با همین کد بسازید یا «قلم انباری» را در ردیف خاموش کنید."
                   }
                 }
               ],
@@ -1159,8 +1159,8 @@
                 {
                   "when": "counts.bad > 0",
                   "message": {
-                    "en": "A line that goes into stock must be a catalogued part; register the part or mark the line as direct use / service: line {counts.rows}.",
-                    "fa": "ردیفی که وارد انبار می‌شود باید قطعه‌ی کاتالوگ‌شده باشد؛ قطعه را ثبت کنید یا ردیف را «مصرف مستقیم / خدمات» کنید؛ ردیف {counts.rows}."
+                    "en": "A line that goes into stock must be a catalogued part; register the part or switch off its Stock line: line {counts.rows}.",
+                    "fa": "ردیفی که وارد انبار می‌شود باید قطعه‌ی کاتالوگ‌شده باشد؛ قطعه را ثبت کنید یا «قلم انباری» را در ردیف خاموش کنید؛ ردیف {counts.rows}."
                   },
                   "counts": { "use": "authority-counts", "bad": { "where": { "is-stock-line": true } }, "rows": { "where": { "is-stock-line": true } } }
                 },

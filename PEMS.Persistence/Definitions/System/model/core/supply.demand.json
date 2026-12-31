@@ -79,7 +79,8 @@
             }
           }
         ],
-        "compute": { "now": "now()", "user": "user.name", "remarks": "'From pre-procurement #' + text(values.id) + ' (' + values.source + ')'" },
+        "texts": { "remarks": { "en": "From pre-procurement", "fa": "از پیش‌تدارکات" } },
+        "compute": { "now": "now()", "user": "user.name", "remarks": "values.remarks" },
         "values": { "status": "step:d.status", "source": "step:d.source-type" }
       },
       "converted": {
@@ -219,7 +220,7 @@
             "computed": [
               {
                 "name": "sourceNumber",
-                "expression": "if(row['source-type'] == 'WorkOrderDirectPurchase', row.workOrderNumber, if(row['source-type'] == 'MaterialRequisition', row.requisitionNumber, '#' + text(row['source-requisition'])))"
+                "expression": "if(row['source-type'] == 'WorkOrderDirectPurchase', row.workOrderNumber, if(row['source-type'] == 'MaterialRequisition', row.requisitionNumber, coalesce(row.materialCode, row.description)))"
               }
             ]
           }
@@ -491,7 +492,7 @@
               "hero": {
                 "titleKey": "item",
                 "subtitleKey": "source",
-                "metaTemplate": "#{{procurementDemandId}} · {{sourceNumber}} · {{raisedBy}}",
+                "metaTemplate": "{{sourceNumber}} · {{raisedBy}}",
                 "badges": [{ "key": "status", "tone": "success", "tones": { "Open": "warning", "Dismissed": "neutral" } }],
                 "actions": [
                   {
@@ -540,7 +541,7 @@
               "computed": [
                 {
                   "name": "sourceNumber",
-                  "expression": "pick(row['source-type'], 'WorkOrderDirectPurchase', row.workOrderNumber, 'MaterialRequisition', row.requisitionNumber, '#' + text(row['source-requisition']))"
+                  "expression": "pick(row['source-type'], 'WorkOrderDirectPurchase', row.workOrderNumber, 'MaterialRequisition', row.requisitionNumber, coalesce(row.materialCode, row.description))"
                 },
                 {
                   "let": {

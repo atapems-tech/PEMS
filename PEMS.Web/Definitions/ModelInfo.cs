@@ -1,6 +1,4 @@
 using System.Globalization;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Localization;
@@ -198,7 +196,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
         var title = ModelTexts.Text(key, ModelTexts.Parse(model.TitleJson), slug, lookup);
         var titleField = Str(root["titleField"]);
         var labels = fields.Select(f => f.Label.ToJsonString() + f.ShortLabel?.ToJsonString() + string.Concat(f.Choices.Select(c => c.Label.ToJsonString())));
-        var hash = HashOf(model.ContentHash + "|" + title.ToJsonString() + "|" + string.Join("|", labels));
+        var hash = DefinitionSectionIndex.Hash(model.ContentHash + "|" + title.ToJsonString() + "|" + string.Join("|", labels));
         return new ModelInfo(module, slug, title, titleField, fields, model.VersionNumber, hash)
         {
             HeldBy = model.Module, Options = root["options"] as JsonObject, Rights = ModelRights.Of(root), NamedPermissions = ModelRights.NamedOf(root),
@@ -211,8 +209,6 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
         => value is not JsonValue given || given.GetValueKind() is JsonValueKind.Null
             || Str(given) is "$now" or "$utcnow" or "$user" or RecordValues.EmployeeDefault or RecordValues.GuidDefault
             ? null : AsText(given)!;
-
-    internal static string HashOf(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text))).ToLowerInvariant();
 
     public ModelFieldInfo? Field(string? slug) => Fields.FirstOrDefault(f => f.Slug == slug);
 }

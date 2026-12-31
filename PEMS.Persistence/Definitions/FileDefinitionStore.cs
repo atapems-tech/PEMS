@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -162,12 +161,11 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
             }
             foreach (var e in handler.Validate(held.PayloadJson, _limits)) bad("/payload" + held.At(e.Pointer), $"{held.Kind} '{held.Key}': {e.Message}");
             given.Add(new PublishedDefinition(held.Kind, held.Key, held.AppKey ?? file.AppKey, held.Version ?? file.VersionNumber, held.PayloadJson,
-                Hash(held.PayloadJson), held.TextsIn(file.TitleJson, null).Title) { Model = held.OwnerIn(file.Kind, file.Key) is (DefinitionSections.Model, var model) ? model : null });
+                DefinitionSectionIndex.Hash(held.PayloadJson), held.TextsIn(file.TitleJson, null).Title)
+                { Model = held.OwnerIn(file.Kind, file.Key) is (DefinitionSections.Model, var model) ? model : null });
         }
         return given;
     }
-
-    private static string Hash(string payloadJson) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(payloadJson))).ToLowerInvariant();
 
     private static string KindOf(string rel) => rel.Split('/')[0];
 

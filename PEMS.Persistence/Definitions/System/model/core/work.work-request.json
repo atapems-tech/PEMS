@@ -491,6 +491,7 @@
             {
               "as": "asked",
               "handler": "values.compute",
+              "texts": { "words": { "en": "Created from {{number}}", "fa": "ساخته‌شده از {{number}}" } },
               "refuse": [
                 {
                   "when": "values.status != 'planned'",
@@ -511,7 +512,7 @@
               "compute": {
                 "equipment": "isEmpty(values.own) ? values.equipmentId : values.own",
                 "description": "values.title + (isEmpty(values.text) ? '' : ' - ' + values.text)",
-                "reason": "'Created from ' + values.number"
+                "reason": "fillTokens(values.words, 'number', values.number)"
               },
               "values": {
                 "step:request": ["status", "title"],
@@ -681,6 +682,7 @@
                 "isEmergency",
                 "isHseRelated",
                 { "key": "risk", "label": { "en": "Risk", "fa": "ریسک" } },
+                "requestedPriority",
                 { "key": "priorityRationale", "wide": true },
                 { "key": "rejectionReason" },
                 { "key": "convertedTo", "label": { "en": "Converted to work order", "fa": "تبدیل‌شده به دستور کار" } },
@@ -783,6 +785,7 @@
                 "description",
                 "isEmergency",
                 "isHseRelated",
+                "requestedPriority",
                 "priorityRationale",
                 "rejectionReason",
                 { "name": "asset", "hidden": true },

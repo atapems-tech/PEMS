@@ -1,6 +1,6 @@
-using System.Data.Common;
 using System.Globalization;
 using System.Text.Json.Nodes;
+using Microsoft.Data.SqlClient;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Persistence.Context;
@@ -301,6 +301,6 @@ public static partial class ModelFlows
         RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
         try { return await RecordDb.RowsAsync(db, HistorySelect, [module, model, id],
             ["transition", "from-status", "to-status", "comment", "role", "created-by", "created-at", "employee", "legacy", "action"], ct); }
-        catch (DbException) { return []; }
+        catch (SqlException e) when (ModelFlowActors.NotMadeYet(e.Number)) { return []; }
     }
 }
