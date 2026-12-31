@@ -117,6 +117,7 @@ public sealed class ReliabilityShippedTests
 
         Assert.Equal(["RepeatFailure"], Due("Leak", [], At(1, 38, "Leak"), At(2, 10, "Leak")).Select(r => r["reason"]));
         Assert.Empty(Due("", [], At(1, 38, "Leak"), At(2, 10, "Wear")));       // two modes
+        Assert.Empty(Due("", [], At(1, 38, ""), At(2, 10, "")));               // no mode recorded: nobody knows that they are the same
         Dictionary<string, object?> Waits(int equipment) => Row(("id", 5), ("strategyId", 9), ("equipmentId", equipment), ("reason", "RepeatFailure"));
         Assert.Single(Due("Leak", [Waits(2)], At(1, 38, "Leak"), At(2, 10, "Leak")));   // the one that waits is about another equipment
         Assert.Empty(Due("Leak", [Waits(1)], At(1, 38, "Leak"), At(2, 10, "Leak")));

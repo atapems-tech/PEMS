@@ -42,6 +42,12 @@ class CodeFaultsTests(unittest.TestCase):
         self.assertEqual(1, len(found("f", 'return status.Title("en");')))
         self.assertEqual([], found("f", 'return Msg(status.Title("en"), status.Title("fa"));'))
 
+    def test_g_a_script_of_a_page_waits_for_the_helpers(self):
+        script = {"x/a.js": "PemsFetch.answer(1)", "x/b.js": "go()"}
+        page = lambda text: [at for at, _ in code_faults.hits({**script, "x/P.cshtml": text}, ["g"])["g"]]
+        self.assertEqual(["P.cshtml a.js"], page('<script src="~/js/a.js"></script><script src="~/js/b.js"></script>'))
+        self.assertEqual([], page('<script src="~/js/a.js" defer></script>@section Scripts {<script src="~/js/a.js"></script>}'))
+
     def test_the_code_has_no_hit_without_a_reason_and_no_reason_without_a_hit(self):
         self.assertEqual(0, code_faults.main(["--check"]))
 

@@ -20,10 +20,10 @@ public sealed class TasksVdrHelpAccessShippedTests
         ["record.create"] = ["create"], ["record.update"] = ["edit"], ["record.delete"] = ["delete"], ["record.save"] = ["create", "edit"], ["record.toggle"] = ["edit"],
     };
 
-    /// <summary>The writes left open to every signed-in user by design: any viewer of the submission comments; the models are row scoped by VDR.View.</summary>
+    /// <summary>The writes left open to every signed-in user by design: a file of a submission, whose own row asks the right; the models are row scoped by VDR.View.</summary>
     private static readonly HashSet<string> OpenWrites = new(StringComparer.Ordinal)
     {
-        "vdr-comment-add|record.create|vdr.comment", "vdr-comment-add|record.create|vdr.file", "vdr-submission-file|record.create|vdr.file",
+        "vdr-submission-file|record.create|vdr.file",
         "vdr-import-row-exclude|record.update|core.staged-import-row", "vdr-import-row-include|record.update|core.staged-import-row",   // the row access of the import row decides, by its batch
         "task-add-meeting-item|record.create|tasks.item",   // a meeting action item: no Task.Create gate (TasksMeetingAccessShippedTests); the model is row scoped by Task.View
     };
@@ -150,9 +150,10 @@ public sealed class TasksVdrHelpAccessShippedTests
     [Theory]
     [InlineData("vdr-comments", "status", "vdr-comment-action")]
     [InlineData("vdr-comments", "reply", "vdr-comment-reply")]
+    [InlineData("vdr-head", "add-comment", "vdr-comment-add")]
     [InlineData("vdr-submissions", "comment-sheet", "vdr-comment-sheet")]
     [InlineData("vdr-submissions", "reply-sheet", "vdr-reply-sheet")]
-    public void Status_reply_and_sheets_ask_the_edit_right_in_the_form_and_on_the_button(string list, string button, string form)
+    public void A_comment_a_reply_and_sheets_ask_the_edit_right_in_the_form_and_on_the_button(string list, string button, string form)
     {
         Assert.Equal("VDR.Edit", (string?)ShippedDefinitions.Payload("action", form)["permission"]);
         var asked = Objects(ShippedDefinitions.Payload("component", list)).Single(o => o["key"]?.ToString() == button && o["url"]?.ToString().StartsWith("/f/" + form + "?", StringComparison.Ordinal) == true);

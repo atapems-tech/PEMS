@@ -270,7 +270,7 @@
             "source": "rcm-window-failures",
             "maxRows": 50000,
             "stages": [
-              { "compute": { "mode": "given(row.modeName, row.failureMode, 'Unspecified')" } },
+              { "compute": { "mode": "given(row.modeName, row.failureMode)" } },
               { "use": "with-the-gap", "with": { "column": "mode" } },
               {
                 "group": {
@@ -278,7 +278,7 @@
                   "measures": {
                     "failures": { "calc": "count" },
                     "downtime": { "calc": "sum", "of": "downtimeHours" },
-                    "close": { "calc": "count", "when": "not isEmpty(row.gapDays) and row.gapDays <= settings['reliability.settings']['repeat-gap-days']" }
+                    "close": { "calc": "count", "when": "not isEmpty(row.mode) and not isEmpty(row.gapDays) and row.gapDays <= settings['reliability.settings']['repeat-gap-days']" }
                   }
                 }
               }

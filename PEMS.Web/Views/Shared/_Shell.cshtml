@@ -11,6 +11,7 @@
 @inject PEMS.Web.Navigation.DynamicSidebarBuilder SidebarBuilder
 @inject PEMS.Application.Definitions.IDefinitionStore DefinitionStore
 @using ModuleSettings = PEMS.Application.Definitions.ModuleSettings
+@using JsonText = PEMS.Application.Definitions.JsonText
 @{
     // What stands around a page in its own window: the header, the menu, the help panel, the command palette and the live notifications.
     Layout = "_Layout";
@@ -153,7 +154,7 @@
     {
         <pems-context-drawer context-url="@contextUrl" article-url="@contextArticleUrl" index-url="@contextIndexUrl" icon="@contextIcon"
               texts="@contextTexts" />
-        <script src="~/js/views/shared-context-drawer.js" asp-append-version="true"></script>
+        <script src="~/js/views/shared-context-drawer.js" asp-append-version="true" defer></script>
     }
 }
 @section Menu {
@@ -171,7 +172,7 @@
             key => Localizer[key])).Select(n => n.ToOptions()).ToList();
     }
     <pems-sidebar items="@sidebarItems" />
-    <script src="~/js/sidebar-badges.js" asp-append-version="true"></script>
+    <script src="~/js/sidebar-badges.js" asp-append-version="true" defer></script>
 }
 @section ShellScripts {
     <script src="~/js/pems-sidebar-search.js" asp-append-version="true"

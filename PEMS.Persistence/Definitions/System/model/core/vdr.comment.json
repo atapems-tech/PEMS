@@ -296,6 +296,7 @@
         "openIn": "dialog",
         "submitLabel": { "en": "Add a comment", "fa": "افزودن نظر" },
         "save": {
+          "permission": "VDR.Edit",
           "success": { "fa": "نظر ثبت شد.", "en": "Comment recorded" },
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [

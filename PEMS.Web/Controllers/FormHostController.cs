@@ -178,7 +178,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
             ?? "__RequestVerificationToken", ["RulesJson"] = RulesOf(key, loaded, shown) }, CultureInfo.CurrentUICulture);
         ViewData["Title"] = loaded.Title ?? key;
         if (stepUp) html += "<div id=\"pems-stepup-marker\" hidden></div>"
-            + "<script src=\"/js/webauthn.js\"></script><script src=\"/js/pems-form-stepup.js\"></script>";
+            + "<script src=\"/js/webauthn.js\" defer></script><script src=\"/js/pems-form-stepup.js\" defer></script>";
         return View("~/Views/PageHost/Index.cshtml", new RenderedPage(html, loaded.Title, []));
     }
 

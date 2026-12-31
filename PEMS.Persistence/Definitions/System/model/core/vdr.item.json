@@ -698,6 +698,7 @@
           {
             "key": "add-comment",
             "url": "/f/vdr-comment-add?vdrItemId={id}",
+            "permission": "VDR.Edit",
             "icon": "bi-chat-square-plus",
             "showWhen": "row.canAddComment == true",
             "label": { "en": "Add a comment", "fa": "افزودن نظر" }

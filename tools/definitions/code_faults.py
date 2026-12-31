@@ -115,10 +115,22 @@ def titles_in_one_language(code: dict[str, str]):
                 yield f"{name} {n}", f"takes the title in '{languages.pop()}' only"
 
 
+def scripts_too_early(code: dict[str, str]):
+    """A page is written before the shared helpers of the layout: its script waits with `defer`, or stands in a section of scripts."""
+    uses = {Path(name).name for name, text in code.items() if name.endswith(".js") and re.search(r"\bPems[A-Z]\w+\.", text)}
+    for name, text in code.items():
+        if not name.endswith((".cshtml", ".cs", ".razor")) or name.endswith("Layout.cshtml"):
+            continue
+        later = [(s.end(), s.end() + len(body(text, s.end()))) for s in re.finditer(r"@section \w*Scripts\s*\{", text)]
+        for tag in re.finditer(r"<script\b[^>]*?/([\w.-]+\.js)[^>]*>", text):
+            if tag[1] in uses and not re.search(r"\b(defer|async|module)\b", tag[0]) and not any(a <= tag.start() < b for a, b in later):
+                yield f"{Path(name).name} {tag[1]}", "is loaded before the helpers it uses: defer"
+
+
 CLASSES = {
     "a": ("a source without pages", whole_lists), "b": ("a failure nobody is told", failures_not_told), "c": ("the same method twice", methods_twice),
     "d": ("a button without a name", buttons_without_a_name), "e": ("an arrow that points one way", arrows_one_way),
-    "f": ("a title in one language", titles_in_one_language),
+    "f": ("a title in one language", titles_in_one_language), "g": ("a script that comes too early", scripts_too_early),
 }
 ACCEPTED: dict[tuple[str, str], list[str]] = {
     ("a", "a short list of one person or one record, shown whole"): [
