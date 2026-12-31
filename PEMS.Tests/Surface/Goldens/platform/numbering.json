@@ -446,6 +446,10 @@
         "pattern": {
           "autoFocus": false,
           "columnToggles": false,
+          "helpText": {
+            "en": "Letters, digits, - _ . and these words: {SEQ} (once, the number), {YYYY} or {YY} (the year), {PROJECT}, {DISC}.",
+            "fa": "حرف و رقم لاتین، - _ . و این واژه‌ها: {SEQ} (یک بار، شماره)، {YYYY} یا {YY} (سال)، {PROJECT} (پروژه)، {DISC} (دیسیپلین)."
+          },
           "hidden": false,
           "kind": "text",
           "label": {
@@ -617,6 +621,10 @@
         "pattern": {
           "autoFocus": false,
           "columnToggles": false,
+          "helpText": {
+            "en": "Letters, digits, - _ . and these words: {SEQ} (once, the number), {YYYY} or {YY} (the year), {PROJECT}, {DISC}.",
+            "fa": "حرف و رقم لاتین، - _ . و این واژه‌ها: {SEQ} (یک بار، شماره)، {YYYY} یا {YY} (سال)، {PROJECT} (پروژه)، {DISC} (دیسیپلین)."
+          },
           "hidden": false,
           "kind": "text",
           "label": {
@@ -1533,10 +1541,104 @@
       "kind": "page",
       "layout": "list-page",
       "partOrder": [
-        "grid"
+        "filters",
+        "list",
+        "list.grid"
       ],
       "parts": {
-        "grid": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "documentType",
+            "pattern",
+            "padWidth",
+            "calendar",
+            "resetPeriod"
+          ],
+          "fields": {
+            "calendar": {
+              "kind": "select",
+              "label": {
+                "en": "Calendar",
+                "fa": "تقویم"
+              },
+              "name": "calendar",
+              "options": [
+                {
+                  "label": {
+                    "en": "Jalali",
+                    "fa": "شمسی"
+                  },
+                  "value": "Jalali"
+                },
+                {
+                  "label": {
+                    "en": "Gregorian",
+                    "fa": "میلادی"
+                  },
+                  "value": "Gregorian"
+                }
+              ],
+              "value": "{{params.calendar}}"
+            },
+            "documentType": {
+              "kind": "text",
+              "label": {
+                "en": "Document type",
+                "fa": "نوع سند"
+              },
+              "name": "documentType",
+              "value": "{{params.documentType}}"
+            },
+            "padWidth": {
+              "kind": "text",
+              "label": {
+                "en": "Pad width",
+                "fa": "تعداد ارقام"
+              },
+              "name": "padWidth",
+              "value": "{{params.padWidth}}"
+            },
+            "pattern": {
+              "kind": "text",
+              "label": {
+                "en": "Pattern",
+                "fa": "الگو"
+              },
+              "name": "pattern",
+              "value": "{{params.pattern}}"
+            },
+            "resetPeriod": {
+              "kind": "select",
+              "label": {
+                "en": "Reset period",
+                "fa": "دوره‌ی بازنشانی"
+              },
+              "name": "resetPeriod",
+              "options": [
+                {
+                  "label": {
+                    "en": "Never",
+                    "fa": "هرگز"
+                  },
+                  "value": "Never"
+                },
+                {
+                  "label": {
+                    "en": "Yearly",
+                    "fa": "سالانه"
+                  },
+                  "value": "Yearly"
+                }
+              ],
+              "value": "{{params.resetPeriod}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/numbering-preview"
+          }
+        },
+        "list": {
           "columnOrder": [
             "documentType",
             "pattern",
@@ -1549,9 +1651,9 @@
           "columns": {
             "calendar": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
-                "en": "Calendar (Jalali or Gregorian)",
+                "en": "Calendar",
                 "fa": "تقویم"
               },
               "hidden": false,
@@ -1567,9 +1669,9 @@
             },
             "documentType": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
-                "en": "Document type (type it)",
+                "en": "Document type",
                 "fa": "نوع سند"
               },
               "hidden": false,
@@ -1618,10 +1720,10 @@
             },
             "padWidth": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
-                "en": "Pad width (type it)",
-                "fa": "ارقام"
+                "en": "Pad width",
+                "fa": "تعداد ارقام"
               },
               "hidden": false,
               "hideZero": false,
@@ -1635,9 +1737,9 @@
             },
             "pattern": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
-                "en": "Pattern (type it)",
+                "en": "Pattern",
                 "fa": "الگو"
               },
               "hidden": false,
@@ -1652,9 +1754,147 @@
             },
             "resetPeriod": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
-                "en": "Reset (Never or Yearly)",
+                "en": "Reset",
+                "fa": "بازنشانی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resetPeriod",
+              "labels": "core.numbering-scheme.reset-period",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "url": "/d/numbering-preview-rows?f.documentType={{params.documentType|url}}&f.pattern={{params.pattern|url}}&f.padWidth={{params.padWidth|url}}&f.calendar={{params.calendar|url}}&f.resetPeriod={{params.resetPeriod|url}}"
+          }
+        },
+        "list.grid": {
+          "columnOrder": [
+            "documentType",
+            "pattern",
+            "padWidth",
+            "calendar",
+            "resetPeriod",
+            "number",
+            "error"
+          ],
+          "columns": {
+            "calendar": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Calendar",
+                "fa": "تقویم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "calendar",
+              "labels": "core.numbering-scheme.calendar",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "documentType": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Document type",
+                "fa": "نوع سند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "error": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Error",
+                "fa": "خطا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "error",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 260
+            },
+            "number": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Sample number",
+                "fa": "شماره‌ی نمونه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "number",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 220
+            },
+            "padWidth": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Pad width",
+                "fa": "تعداد ارقام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "padWidth",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 150
+            },
+            "pattern": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Pattern",
+                "fa": "الگو"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "pattern",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "resetPeriod": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Reset",
                 "fa": "بازنشانی"
               },
               "hidden": false,
@@ -1671,11 +1911,10 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/numbering-preview-rows"
+            "url": "/d/numbering-preview-rows?f.documentType={{params.documentType|url}}&f.pattern={{params.pattern|url}}&f.padWidth={{params.padWidth|url}}&f.calendar={{params.calendar|url}}&f.resetPeriod={{params.resetPeriod|url}}"
           }
         }
       },
-      "template": "entity-list",
       "title": {
         "en": "Numbering preview",
         "fa": "پیش‌نمایش شماره‌گذاری"
@@ -1892,7 +2131,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -1926,7 +2167,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -1960,7 +2203,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -1994,7 +2239,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2028,7 +2275,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2062,7 +2311,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2096,7 +2347,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2130,7 +2383,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2164,7 +2419,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2198,7 +2455,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2232,7 +2491,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2266,7 +2527,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2300,7 +2563,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2337,7 +2602,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2374,7 +2641,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2411,7 +2680,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2445,7 +2716,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2479,7 +2752,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2513,7 +2788,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2547,7 +2824,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2581,7 +2860,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2615,7 +2896,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2649,7 +2932,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2683,7 +2968,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2717,7 +3004,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2751,7 +3040,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2785,7 +3076,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2819,7 +3112,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2853,7 +3148,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2887,7 +3184,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2921,7 +3220,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2955,7 +3256,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -2989,7 +3292,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3023,7 +3328,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3057,7 +3364,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3091,7 +3400,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3125,7 +3436,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3159,7 +3472,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3193,7 +3508,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3227,7 +3544,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3261,7 +3580,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3295,7 +3616,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3329,7 +3652,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3363,7 +3688,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3397,7 +3724,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3431,7 +3760,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3465,7 +3796,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3499,7 +3832,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3533,7 +3868,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3567,7 +3904,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3601,7 +3940,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3635,7 +3976,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3669,7 +4012,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3703,7 +4048,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3737,7 +4084,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3771,7 +4120,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3805,7 +4156,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3839,7 +4192,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3873,7 +4228,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3907,7 +4264,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3941,7 +4300,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -3975,7 +4336,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4009,7 +4372,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4043,7 +4408,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4077,7 +4444,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4111,7 +4480,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4145,7 +4516,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4179,7 +4552,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4213,7 +4588,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4247,7 +4624,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4281,7 +4660,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4315,7 +4696,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4349,7 +4732,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4383,7 +4768,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4417,7 +4804,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4451,7 +4840,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4485,7 +4876,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4519,7 +4912,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4553,7 +4948,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4595,7 +4992,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4629,7 +5028,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4663,7 +5064,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {
@@ -4697,7 +5100,9 @@
           }
         },
         "/p/numbering-preview": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         },
         "/p/numbering-vdr": {
           "grid": {

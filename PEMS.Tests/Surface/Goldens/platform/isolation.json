@@ -94,7 +94,6 @@
               "gate": "create",
               "map": {
                 "energyType": "energy-type",
-                "equipmentId": "equipment",
                 "location": "location",
                 "method": "method",
                 "normalState": "normal-state",
@@ -105,7 +104,6 @@
             },
             "values": {
               "energyType": "field:energyType",
-              "equipmentId": "field:equipmentId",
               "location": "step:input.location",
               "method": "field:isolationMethod",
               "normalState": "field:normalState",

@@ -102,7 +102,7 @@
                 "as": "material",
                 "handler": "record.read",
                 "model": "warehouse.material-item",
-                "id": "field:materialItemId",
+                "match": { "id": "materialItemId" },
                 "permission": "Production.Create",
                 "optional": true
               },

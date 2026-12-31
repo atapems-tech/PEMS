@@ -129,8 +129,9 @@
         "fields": [{ "use": "item-lines" }]
       },
       "production-recipe-item": {
+        "title": { "en": "Edit a recipe component", "fa": "ویرایش قلم فرمول" },
+        "modes": ["edit"],
         "edit": {
-          "title": { "en": "Edit a recipe component", "fa": "ویرایش قلم فرمول" },
           "save": {
             "success": { "en": "Changes saved.", "fa": "تغییرات ذخیره شد." },
             "redirect": "/p/production-recipe-details?id={productionRecipeId}",

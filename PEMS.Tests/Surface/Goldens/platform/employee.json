@@ -457,6 +457,15 @@
             "handler": "record.update-where",
             "parameters": {
               "model": "organization.employee-labor-rate",
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The new rate must start after the start of the open rate of this type.",
+                    "fa": "نرخ تازه باید از روزی بعد از شروع نرخ جاری همین نوع آغاز شود."
+                  },
+                  "when": "dateOf(values.effectiveFrom) <= dateOf(row['effective-from'])"
+                }
+              ],
               "set": {
                 "effective-to": "addDays(values.effectiveFrom, -1)"
               },
@@ -589,12 +598,18 @@
               "set": {
                 "end-date": "now()",
                 "is-active": "false",
-                "notes": "'Position changed'"
+                "notes": "values.why"
               },
               "where": {
                 "employee": "param:employeeId",
                 "is-active": true,
                 "is-primary": true
+              }
+            },
+            "values": {
+              "why": {
+                "en": "Position changed",
+                "fa": "سمت تغییر کرد"
               }
             },
             "when": "steps.v.change == 'true'"
@@ -1031,7 +1046,7 @@
             "parent": "position",
             "text": "{employee.first-name} {employee.last-name}",
             "where": {
-              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
               "exists": {
                 "match": {
                   "id": "employee"
@@ -1051,7 +1066,7 @@
             "parent": "position",
             "text": "{employee}",
             "where": {
-              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
               "exists": {
                 "match": {
                   "id": "employee"
@@ -1103,7 +1118,7 @@
           "id"
         ],
         "where": {
-          "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+          "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
           "employee": "param:id",
           "is-active": true,
           "is-primary": true
@@ -1184,6 +1199,27 @@
             }
           },
           {
+            "texts": {
+              "accountStatus": {
+                "of": "accountStatus",
+                "texts": {
+                  "Active": {
+                    "en": "Active",
+                    "fa": "فعال"
+                  },
+                  "Inactive": {
+                    "en": "Inactive",
+                    "fa": "غیرفعال"
+                  },
+                  "Left": {
+                    "en": "Left",
+                    "fa": "خارج‌شده"
+                  }
+                }
+              }
+            }
+          },
+          {
             "select": {
               "accountRoles": "accountRoles",
               "accountStatus": "accountStatus",
@@ -1228,14 +1264,33 @@
         "computed": [
           {
             "expression": "row['is-active'] ? 'Active' : 'Inactive'",
-            "name": "status"
+            "name": "status",
+            "texts": {
+              "Active": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "Inactive": {
+                "en": "Inactive",
+                "fa": "غیرفعال"
+              },
+              "Left": {
+                "en": "Left",
+                "fa": "خارج‌شده"
+              }
+            }
           },
           {
             "expression": "dateOf(row['hire-date'])",
             "name": "hireDate"
           },
           {
-            "expression": "row['personnel-type'] + (row['personnel-type'] != 'Internal' and !isEmpty(row.vendorName) ? ' (' + row.vendorName + ')' : '')",
+            "expression": "row['personnel-type']",
+            "name": "kind",
+            "texts": "organization.employee.personnel-type"
+          },
+          {
+            "expression": "row.kind + (row['personnel-type'] != 'Internal' and !isEmpty(row.vendorName) ? ' (' + row.vendorName + ')' : '')",
             "name": "personnelType"
           }
         ],
@@ -1246,7 +1301,7 @@
             "on": "id",
             "parent": "employee",
             "where": {
-              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
               "is-active": true,
               "is-primary": true
             }
@@ -1435,7 +1490,21 @@
           },
           {
             "expression": "row['is-active'] ? 'Active' : 'Left'",
-            "name": "status"
+            "name": "status",
+            "texts": {
+              "Active": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "Inactive": {
+                "en": "Inactive",
+                "fa": "غیرفعال"
+              },
+              "Left": {
+                "en": "Left",
+                "fa": "خارج‌شده"
+              }
+            }
           }
         ],
         "fields": [
@@ -4385,6 +4454,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "proficiency",
+              "labels": "organization.employee-skill.proficiency-level",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

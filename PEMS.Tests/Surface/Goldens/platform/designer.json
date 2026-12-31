@@ -11,11 +11,34 @@
           "actor": "context:userName",
           "field": "field:field",
           "pointer": "field:pointer",
-          "reference": "field:reference"
+          "reference": "field:reference",
+          "step": "field:step"
         },
         "service": "Designer"
       },
       "redirect": "/p/definition-workbench",
+      "success": {
+        "en": "The field is shown in the draft.",
+        "fa": "فیلد در پیش‌نویس نشان داده می‌شود."
+      }
+    },
+    "/a/designer-add-line-to-step": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "designer-add-line-to-step",
+      "kind": "action",
+      "parameters": {
+        "action": "AddLine",
+        "args": {
+          "actor": "context:userName",
+          "field": "field:field",
+          "pointer": "field:lines",
+          "reference": "field:ref",
+          "step": "field:step"
+        },
+        "service": "Designer"
+      },
+      "redirect": "/p/definition-studio?module={module}&key={module}.{model}&part=views&form={form}",
       "success": {
         "en": "The field is shown in the draft.",
         "fa": "فیلد در پیش‌نویس نشان داده می‌شود."
@@ -158,7 +181,7 @@
         },
         "service": "Designer"
       },
-      "redirect": "/p/definition-workbench",
+      "redirect": "/p/definition-studio",
       "success": {
         "en": "The order was saved in the draft.",
         "fa": "ترتیب در پیش‌نویس ذخیره شد."
@@ -277,10 +300,10 @@
         },
         "service": "Designer"
       },
-      "redirect": "/p/definition-workbench",
+      "redirect": "/p/definition-studio",
       "success": {
-        "en": "The effect was removed from the draft.",
-        "fa": "اثر از پیش‌نویس حذف شد."
+        "en": "The part was taken out of the draft.",
+        "fa": "بخش از پیش‌نویس برداشته شد."
       }
     },
     "/a/designer-remove-row": {
@@ -300,6 +323,25 @@
       "success": {
         "en": "The part was removed from the draft.",
         "fa": "بخش از پیش‌نویس حذف شد."
+      }
+    },
+    "/a/designer-reset-shipped": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "designer-reset-shipped",
+      "kind": "action",
+      "parameters": {
+        "action": "ResetToShipped",
+        "args": {
+          "actor": "context:userName",
+          "reference": "field:ref"
+        },
+        "service": "Definition"
+      },
+      "redirect": "/p/definition-studio?module={module}&key={key}",
+      "success": {
+        "en": "It is as the product ships it again.",
+        "fa": "دوباره همان نسخه‌ی محصول است."
       }
     },
     "/a/designer-save-field-type": {
@@ -334,6 +376,7 @@
         "action": "SaveLine",
         "args": {
           "actor": "context:userName",
+          "name": "field:name",
           "row": "field:row",
           "titleEn": "field:titleEn",
           "titleFa": "field:titleFa",
@@ -555,6 +598,25 @@
         "fa": "مقدار در پیش‌نویس تنظیم شد."
       }
     },
+    "/a/designer-take-over": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "designer-take-over",
+      "kind": "action",
+      "parameters": {
+        "action": "TakeOver",
+        "args": {
+          "actor": "context:userName",
+          "rowId": "field:rowId"
+        },
+        "service": "Designer"
+      },
+      "redirect": "/p/definition-workbench",
+      "success": {
+        "en": "The draft has the product's version of it now.",
+        "fa": "پیش‌نویس اکنون نسخه‌ی محصول را از آن دارد."
+      }
+    },
     "/a/designer-undo": {
       "handler": "operation.invoke",
       "handlerGate": true,
@@ -605,6 +667,24 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/designer-component-options": {
+      "key": "designer-component-options",
+      "kind": "data-source",
+      "parameters": {
+        "action": "ComponentOptions",
+        "args": {
+          "culture": "context:culture",
+          "reference": "param:ref"
+        },
+        "label": "label",
+        "service": "Designer",
+        "value": "value"
+      },
+      "permission": "Definitions.View",
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/designer-effect-cards": {
       "key": "designer-effect-cards",
       "kind": "data-source",
@@ -623,7 +703,8 @@
             }
           }
         ],
-        "icon": "bi-lightning"
+        "icon": "bi-lightning",
+        "url": "/p/definition-studio?module={inModule}&key={inModel}&part=inside&at=%2Fworkflows%2F{module}.{model}%2Fpayload{pointer}"
       },
       "permission": "Definitions.View",
       "provider": "definition-cards",
@@ -726,6 +807,7 @@
         "args": {
           "culture": "context:culture",
           "list": "literal:fields",
+          "pointer": "param:pointer",
           "reference": "param:ref"
         },
         "service": "Designer"
@@ -743,6 +825,7 @@
         "args": {
           "culture": "context:culture",
           "list": "literal:fields",
+          "pointer": "param:pointer",
           "reference": "param:ref"
         },
         "label": "label",
@@ -775,6 +858,7 @@
         "action": "Flows",
         "args": {
           "culture": "context:culture",
+          "open": "param:flow",
           "reference": "param:ref"
         },
         "service": "Designer"
@@ -783,6 +867,43 @@
       "provider": "operation",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/d/designer-form-options": {
+      "key": "designer-form-options",
+      "kind": "data-source",
+      "parameters": {
+        "action": "KeyOptions",
+        "args": {
+          "culture": "context:culture",
+          "kind": "literal:form",
+          "reference": "param:ref"
+        },
+        "label": "label",
+        "service": "Designer",
+        "value": "value"
+      },
+      "permission": "Definitions.View",
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/designer-layout-options": {
+      "key": "designer-layout-options",
+      "kind": "data-source",
+      "parameters": {
+        "action": "KeyOptions",
+        "args": {
+          "culture": "context:culture",
+          "kind": "literal:layout"
+        },
+        "label": "label",
+        "service": "Designer",
+        "value": "value"
+      },
+      "permission": "Definitions.View",
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
     },
     "/d/designer-lines": {
       "key": "designer-lines",
@@ -818,12 +939,43 @@
       "key": "designer-menu-cards",
       "kind": "data-source",
       "parameters": {
+        "buttons": [
+          {
+            "action": "designer-remove-line-row",
+            "confirm": {
+              "en": "Take this part out of the draft?",
+              "fa": "این بخش از پیش‌نویس برداشته شود؟"
+            },
+            "icon": "bi-trash",
+            "label": {
+              "en": "Take out",
+              "fa": "برداشتن"
+            }
+          }
+        ],
         "icon": "bi-signpost",
         "url": "/f/designer-part?ref={ref}&pointer={pointer}&back=%2F"
       },
       "permission": "Definitions.View",
       "provider": "definition-cards",
       "serves": "grid"
+    },
+    "/d/designer-menu-options": {
+      "key": "designer-menu-options",
+      "kind": "data-source",
+      "parameters": {
+        "action": "MenuOptions",
+        "args": {
+          "culture": "context:culture"
+        },
+        "label": "label",
+        "service": "Designer",
+        "value": "value"
+      },
+      "permission": "Definitions.View",
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
     },
     "/d/designer-model-options": {
       "key": "designer-model-options",
@@ -849,7 +1001,8 @@
         "moduleUrl": "/p/definition-studio?module={module}",
         "olderUrl": "/p/definition-editor?ref={ref}&pointer=%2F",
         "page": "core:model:{module}.{model}@stored",
-        "problemsUrl": "/p/definition-studio?module={module}&key={module}.{model}&part=advanced"
+        "problemsUrl": "/p/definition-studio?module={module}&key={module}.{model}&part=advanced",
+        "productUrl": "/p/definition-studio?module={module}&key={module}.{model}&part=advanced"
       },
       "permission": "Definitions.View",
       "provider": "definition-state",
@@ -920,6 +1073,44 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/designer-page-options": {
+      "key": "designer-page-options",
+      "kind": "data-source",
+      "parameters": {
+        "action": "KeyOptions",
+        "args": {
+          "culture": "context:culture",
+          "kind": "literal:page",
+          "reference": "param:ref"
+        },
+        "label": "label",
+        "service": "Designer",
+        "value": "value"
+      },
+      "permission": "Definitions.View",
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/designer-product": {
+      "key": "designer-product",
+      "kind": "data-source",
+      "parameters": {
+        "buttons": [
+          {
+            "action": "designer-take-over",
+            "icon": "bi-box-arrow-in-down",
+            "label": {
+              "en": "Take the product's",
+              "fa": "گرفتن از محصول"
+            }
+          }
+        ]
+      },
+      "permission": "Definitions.View",
+      "provider": "definition-product",
+      "serves": "grid"
+    },
     "/d/designer-read-only": {
       "key": "designer-read-only",
       "kind": "data-source",
@@ -955,21 +1146,143 @@
               "reference": "{ref}"
             }
           }
-        ]
+        ],
+        "url": "/f/designer-new-line?ref={ref}&lines={lines}&field={field}&module={module}&model={model}&form={form}"
       },
       "permission": "Definitions.View",
       "provider": "definition-lines",
       "serves": "grid"
     },
+    "/d/designer-right-options": {
+      "key": "designer-right-options",
+      "kind": "data-source",
+      "parameters": {
+        "action": "RightOptions",
+        "args": {
+          "culture": "context:culture",
+          "reference": "param:ref"
+        },
+        "label": "label",
+        "service": "Designer",
+        "value": "value"
+      },
+      "permission": "Definitions.View",
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/designer-role-options": {
+      "key": "designer-role-options",
+      "kind": "data-source",
+      "permission": "Definitions.Edit",
+      "provider": "role-options",
+      "serves": "provider"
+    },
+    "/d/designer-row-options": {
+      "key": "designer-row-options",
+      "kind": "data-source",
+      "parameters": {
+        "action": "KeyOptions",
+        "args": {
+          "culture": "context:culture",
+          "kind": "literal:model",
+          "prefix": "literal:/d/"
+        },
+        "label": "label",
+        "service": "Designer",
+        "value": "value"
+      },
+      "permission": "Definitions.View",
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/designer-rule-cards": {
       "key": "designer-rule-cards",
       "kind": "data-source",
       "parameters": {
+        "buttons": [
+          {
+            "action": "designer-remove-line-row",
+            "confirm": {
+              "en": "Take this part out of the draft?",
+              "fa": "این بخش از پیش‌نویس برداشته شود؟"
+            },
+            "icon": "bi-trash",
+            "label": {
+              "en": "Take out",
+              "fa": "برداشتن"
+            }
+          }
+        ],
         "icon": "bi-shield-check",
-        "url": "/f/designer-part?ref={ref}&pointer={pointer}&back=%2Frules"
+        "url": "/p/definition-studio?module={inModule}&key={inModel}&part=inside&at={pointer}"
       },
       "permission": "Definitions.View",
       "provider": "definition-cards",
+      "serves": "grid"
+    },
+    "/d/designer-save-steps": {
+      "key": "designer-save-steps",
+      "kind": "data-source",
+      "parameters": {
+        "action": "SaveSteps",
+        "args": {
+          "culture": "context:culture",
+          "pointer": "param:lines",
+          "reference": "param:ref"
+        },
+        "label": "label",
+        "service": "Designer",
+        "value": "value"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/designer-screen-options": {
+      "key": "designer-screen-options",
+      "kind": "data-source",
+      "parameters": {
+        "action": "KeyOptions",
+        "args": {
+          "culture": "context:culture",
+          "kind": "literal:screen",
+          "reference": "param:ref"
+        },
+        "label": "label",
+        "service": "Designer",
+        "value": "value"
+      },
+      "permission": "Definitions.View",
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/designer-sections": {
+      "key": "designer-sections",
+      "kind": "data-source",
+      "parameters": {
+        "buttons": [
+          {
+            "action": "designer-remove-line-row",
+            "confirm": {
+              "en": "Take this part out of the draft?",
+              "fa": "این بخش از پیش‌نویس برداشته شود؟"
+            },
+            "icon": "bi-trash",
+            "label": {
+              "en": "Take out",
+              "fa": "برداشتن"
+            }
+          }
+        ],
+        "moveUrl": "/a/designer-move-to",
+        "openUrl": "/p/definition-studio?module={inModule}&key={inModel}&part=inside&at={at}",
+        "tabUrl": "/p/definition-studio?module={inModule}&key={inModel}&part={tab}"
+      },
+      "permission": "Definitions.View",
+      "provider": "definition-sections",
       "serves": "grid"
     },
     "/d/designer-state": {
@@ -977,10 +1290,22 @@
       "kind": "data-source",
       "parameters": {
         "homeUrl": "/p/definition-studio",
-        "problemsUrl": "/p/definition-studio?module={module}&part=advanced"
+        "problemsUrl": "/p/definition-studio?module={module}&part=advanced",
+        "productUrl": "/p/definition-studio?module={module}&part=advanced"
       },
       "permission": "Definitions.View",
       "provider": "definition-state",
+      "serves": "grid"
+    },
+    "/d/designer-status-cards": {
+      "key": "designer-status-cards",
+      "kind": "data-source",
+      "parameters": {
+        "icon": "bi-circle",
+        "url": "/f/designer-workflow-status?ref={ref}&slug={slug}&formMode=edit"
+      },
+      "permission": "Definitions.View",
+      "provider": "definition-cards",
       "serves": "grid"
     },
     "/d/designer-status-options": {
@@ -991,6 +1316,7 @@
         "args": {
           "culture": "context:culture",
           "list": "literal:statuses",
+          "pointer": "param:pointer",
           "reference": "param:ref"
         },
         "label": "label",
@@ -2316,6 +2642,7 @@
         "model",
         "part",
         "view",
+        "name",
         "titleEn",
         "titleFa",
         "width",
@@ -2360,6 +2687,31 @@
           "maxLength": 60,
           "multiple": false,
           "name": "module",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Field",
+            "fa": "فیلد"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2486,7 +2838,7 @@
             "fa": "فهرست یا فرم"
           },
           "labelHidden": false,
-          "maxLength": 120,
+          "maxLength": 400,
           "multiple": false,
           "name": "view",
           "ordered": false,
@@ -2573,6 +2925,7 @@
         "model",
         "part",
         "view",
+        "name",
         "titleEn",
         "titleFa",
         "width",
@@ -2617,6 +2970,31 @@
           "maxLength": 60,
           "multiple": false,
           "name": "module",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Field",
+            "fa": "فیلد"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2743,7 +3121,7 @@
             "fa": "فهرست یا فرم"
           },
           "labelHidden": false,
-          "maxLength": 120,
+          "maxLength": 400,
           "multiple": false,
           "name": "view",
           "ordered": false,
@@ -2831,6 +3209,7 @@
         "chosen",
         "self",
         "published",
+        "named",
         "taken",
         "fixedType",
         "choicesModule",
@@ -3300,6 +3679,31 @@
           "secret": false,
           "slugFrozen": false
         },
+        "named": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Used in the model",
+            "fa": "به‌کاررفته در مدل"
+          },
+          "labelHidden": false,
+          "maxLength": 5,
+          "multiple": false,
+          "name": "named",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
         "precision": {
           "autoFocus": false,
           "columnToggles": false,
@@ -3358,7 +3762,7 @@
             "fa": "خالی: هر کس که مدل را می‌خواند."
           },
           "hidden": false,
-          "kind": "tags",
+          "kind": "multiSelect",
           "label": {
             "en": "Roles that may read it",
             "fa": "نقش‌هایی که می‌توانند بخوانند"
@@ -3367,6 +3771,7 @@
           "maxLength": 4000,
           "multiple": false,
           "name": "readRoles",
+          "optionsFrom": "designer-role-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3374,7 +3779,7 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchable": false,
+          "searchable": true,
           "searched": false,
           "secret": false,
           "slugFrozen": false
@@ -3513,8 +3918,8 @@
           "autoFocus": false,
           "columnToggles": false,
           "helpText": {
-            "en": "Made from the English name; unique among the fields of this model. It names the column, so it is fixed once the field is published.",
-            "fa": "از نام انگلیسی ساخته می‌شود و در میان فیلدهای همین مدل یکتاست. نام ستون است، پس پس از انتشار فیلد ثابت می‌ماند."
+            "en": "Made from the English name; unique among the fields of this model. It names the column, so it is fixed once the field is published or a list, a form or a workflow uses it.",
+            "fa": "از نام انگلیسی ساخته می‌شود و در میان فیلدهای همین مدل یکتاست. نام ستون است، پس همین‌که فیلد منتشر شود یا فهرست، فرم یا گردش‌کاری آن را به کار ببرد ثابت می‌ماند."
           },
           "hidden": false,
           "kind": "text",
@@ -3807,7 +4212,7 @@
             "fa": "خالی: هر کس که مدل را می‌نویسد."
           },
           "hidden": false,
-          "kind": "tags",
+          "kind": "multiSelect",
           "label": {
             "en": "Roles that may write it",
             "fa": "نقش‌هایی که می‌توانند بنویسند"
@@ -3816,6 +4221,7 @@
           "maxLength": 4000,
           "multiple": false,
           "name": "writeRoles",
+          "optionsFrom": "designer-role-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3823,7 +4229,7 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchable": false,
+          "searchable": true,
           "searched": false,
           "secret": false,
           "slugFrozen": false
@@ -3847,6 +4253,7 @@
         "chosen",
         "self",
         "published",
+        "named",
         "taken",
         "fixedType",
         "choicesModule",
@@ -4316,6 +4723,31 @@
           "secret": false,
           "slugFrozen": false
         },
+        "named": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Used in the model",
+            "fa": "به‌کاررفته در مدل"
+          },
+          "labelHidden": false,
+          "maxLength": 5,
+          "multiple": false,
+          "name": "named",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
         "precision": {
           "autoFocus": false,
           "columnToggles": false,
@@ -4374,7 +4806,7 @@
             "fa": "خالی: هر کس که مدل را می‌خواند."
           },
           "hidden": false,
-          "kind": "tags",
+          "kind": "multiSelect",
           "label": {
             "en": "Roles that may read it",
             "fa": "نقش‌هایی که می‌توانند بخوانند"
@@ -4383,6 +4815,7 @@
           "maxLength": 4000,
           "multiple": false,
           "name": "readRoles",
+          "optionsFrom": "designer-role-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -4390,7 +4823,7 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchable": false,
+          "searchable": true,
           "searched": false,
           "secret": false,
           "slugFrozen": false
@@ -4529,8 +4962,8 @@
           "autoFocus": false,
           "columnToggles": false,
           "helpText": {
-            "en": "Made from the English name; unique among the fields of this model. It names the column, so it is fixed once the field is published.",
-            "fa": "از نام انگلیسی ساخته می‌شود و در میان فیلدهای همین مدل یکتاست. نام ستون است، پس پس از انتشار فیلد ثابت می‌ماند."
+            "en": "Made from the English name; unique among the fields of this model. It names the column, so it is fixed once the field is published or a list, a form or a workflow uses it.",
+            "fa": "از نام انگلیسی ساخته می‌شود و در میان فیلدهای همین مدل یکتاست. نام ستون است، پس همین‌که فیلد منتشر شود یا فهرست، فرم یا گردش‌کاری آن را به کار ببرد ثابت می‌ماند."
           },
           "hidden": false,
           "kind": "text",
@@ -4562,7 +4995,7 @@
           },
           "slugFrom": "titleEn",
           "slugFrozen": false,
-          "slugFrozenWhen": "values.published == 'true'"
+          "slugFrozenWhen": "values.published == 'true' || values.named == 'true'"
         },
         "taken": {
           "autoFocus": false,
@@ -4824,7 +5257,7 @@
             "fa": "خالی: هر کس که مدل را می‌نویسد."
           },
           "hidden": false,
-          "kind": "tags",
+          "kind": "multiSelect",
           "label": {
             "en": "Roles that may write it",
             "fa": "نقش‌هایی که می‌توانند بنویسند"
@@ -4833,6 +5266,7 @@
           "maxLength": 4000,
           "multiple": false,
           "name": "writeRoles",
+          "optionsFrom": "designer-role-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -4840,7 +5274,7 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchable": false,
+          "searchable": true,
           "searched": false,
           "secret": false,
           "slugFrozen": false
@@ -5661,11 +6095,11 @@
           "autoFocus": false,
           "columnToggles": false,
           "helpText": {
-            "en": "Type the role names. They get the right when the module is published. Without a role the module gives it to nobody; a role that has it already keeps it until it is taken back on the page of roles.",
-            "fa": "نام نقش‌ها را بنویسید. با انتشار ماژول این حق را می‌گیرند. بدون نقش، ماژول آن را به کسی نمی‌دهد؛ نقشی که از پیش آن را دارد نگهش می‌دارد تا در صفحه‌ی نقش‌ها پس گرفته شود."
+            "en": "Choose the roles. They get the right when the module is published. Without a role the module gives it to nobody; a role that has it already keeps it until it is taken back on the page of roles.",
+            "fa": "نقش‌ها را انتخاب کنید. با انتشار ماژول این حق را می‌گیرند. بدون نقش، ماژول آن را به کسی نمی‌دهد؛ نقشی که از پیش آن را دارد نگهش می‌دارد تا در صفحه‌ی نقش‌ها پس گرفته شود."
           },
           "hidden": false,
-          "kind": "tags",
+          "kind": "multiSelect",
           "label": {
             "en": "Roles",
             "fa": "نقش‌ها"
@@ -5674,6 +6108,7 @@
           "maxLength": 4000,
           "multiple": false,
           "name": "roles",
+          "optionsFrom": "designer-role-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -5681,7 +6116,7 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchable": false,
+          "searchable": true,
           "searched": false,
           "secret": false,
           "slugFrozen": false
@@ -5808,11 +6243,11 @@
           "autoFocus": false,
           "columnToggles": false,
           "helpText": {
-            "en": "Type the role names. They get the right when the module is published. Without a role the module gives it to nobody; a role that has it already keeps it until it is taken back on the page of roles.",
-            "fa": "نام نقش‌ها را بنویسید. با انتشار ماژول این حق را می‌گیرند. بدون نقش، ماژول آن را به کسی نمی‌دهد؛ نقشی که از پیش آن را دارد نگهش می‌دارد تا در صفحه‌ی نقش‌ها پس گرفته شود."
+            "en": "Choose the roles. They get the right when the module is published. Without a role the module gives it to nobody; a role that has it already keeps it until it is taken back on the page of roles.",
+            "fa": "نقش‌ها را انتخاب کنید. با انتشار ماژول این حق را می‌گیرند. بدون نقش، ماژول آن را به کسی نمی‌دهد؛ نقشی که از پیش آن را دارد نگهش می‌دارد تا در صفحه‌ی نقش‌ها پس گرفته شود."
           },
           "hidden": false,
-          "kind": "tags",
+          "kind": "multiSelect",
           "label": {
             "en": "Roles",
             "fa": "نقش‌ها"
@@ -5821,6 +6256,7 @@
           "maxLength": 4000,
           "multiple": false,
           "name": "roles",
+          "optionsFrom": "designer-role-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -5828,7 +6264,7 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchable": false,
+          "searchable": true,
           "searched": false,
           "secret": false,
           "slugFrozen": false
@@ -6492,6 +6928,408 @@
         "fa": "نام"
       }
     },
+    "/f/designer-new-line": {
+      "fieldOrder": [
+        "ref",
+        "module",
+        "model",
+        "form",
+        "lines",
+        "field",
+        "step"
+      ],
+      "fields": {
+        "field": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Field",
+            "fa": "فیلد"
+          },
+          "labelHidden": false,
+          "maxLength": 60,
+          "multiple": false,
+          "name": "field",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "form": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Form",
+            "fa": "فرم"
+          },
+          "labelHidden": false,
+          "maxLength": 120,
+          "multiple": false,
+          "name": "form",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "lines": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Fields of the form",
+            "fa": "فیلدهای فرم"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "lines",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "model": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Model",
+            "fa": "مدل"
+          },
+          "labelHidden": false,
+          "maxLength": 120,
+          "multiple": false,
+          "name": "model",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "module": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "labelHidden": false,
+          "maxLength": 60,
+          "multiple": false,
+          "name": "module",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "ref": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Definition",
+            "fa": "تعریف"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "ref",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "step": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "radio",
+          "label": {
+            "en": "The form saves in several steps. Which one keeps this field?",
+            "fa": "فرم در چند گام ذخیره می‌کند. کدام یک این فیلد را نگه دارد؟"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "step",
+          "optionsArgs": {
+            "lines": "lines",
+            "ref": "ref"
+          },
+          "optionsFrom": "designer-save-steps",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "designer-new-line",
+      "kind": "form",
+      "mode": "create",
+      "permission": "Definitions.Edit",
+      "submits": "/a/designer-add-line-to-step",
+      "title": {
+        "en": "Where is the field saved?",
+        "fa": "این فیلد کجا ذخیره شود؟"
+      }
+    },
+    "/f/designer-new-line/{id}": {
+      "fieldOrder": [
+        "ref",
+        "module",
+        "model",
+        "form",
+        "lines",
+        "field",
+        "step"
+      ],
+      "fields": {
+        "field": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Field",
+            "fa": "فیلد"
+          },
+          "labelHidden": false,
+          "maxLength": 60,
+          "multiple": false,
+          "name": "field",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "form": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Form",
+            "fa": "فرم"
+          },
+          "labelHidden": false,
+          "maxLength": 120,
+          "multiple": false,
+          "name": "form",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "lines": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Fields of the form",
+            "fa": "فیلدهای فرم"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "lines",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "model": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Model",
+            "fa": "مدل"
+          },
+          "labelHidden": false,
+          "maxLength": 120,
+          "multiple": false,
+          "name": "model",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "module": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "labelHidden": false,
+          "maxLength": 60,
+          "multiple": false,
+          "name": "module",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "ref": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Definition",
+            "fa": "تعریف"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "ref",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "step": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "radio",
+          "label": {
+            "en": "The form saves in several steps. Which one keeps this field?",
+            "fa": "فرم در چند گام ذخیره می‌کند. کدام یک این فیلد را نگه دارد؟"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "step",
+          "optionsArgs": {
+            "lines": "lines",
+            "ref": "ref"
+          },
+          "optionsFrom": "designer-save-steps",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "designer-new-line",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "Definitions.Edit",
+      "submits": "/a/designer-add-line-to-step",
+      "title": {
+        "en": "Where is the field saved?",
+        "fa": "این فیلد کجا ذخیره شود؟"
+      }
+    },
     "/f/designer-next-status": {
       "fieldOrder": [
         "ref",
@@ -6635,11 +7473,11 @@
           "autoFocus": false,
           "columnToggles": false,
           "helpText": {
-            "en": "Empty: whoever has the right of this step.",
-            "fa": "خالی: هر کس که حق این گام را دارد."
+            "en": "Empty: whoever has the right of this step. In a further workflow, and in a model that names its own rights, a step has no right of its own: empty lets everyone take it who can open the record.",
+            "fa": "خالی: هر کس که حق این گام را دارد. در گردش‌کار دیگر مدل و در مدلی که حق‌هایش را خودش نام می‌برد، گام حق جداگانه ندارد: خالی یعنی هر کس که رکورد را باز می‌کند."
           },
           "hidden": false,
-          "kind": "tags",
+          "kind": "multiSelect",
           "label": {
             "en": "Who may do it (roles)",
             "fa": "چه کسی انجام می‌دهد (نقش‌ها)"
@@ -6648,6 +7486,7 @@
           "maxLength": 4000,
           "multiple": false,
           "name": "roles",
+          "optionsFrom": "designer-role-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6655,7 +7494,7 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchable": false,
+          "searchable": true,
           "searched": false,
           "secret": false,
           "slugFrozen": false
@@ -6997,11 +7836,11 @@
           "autoFocus": false,
           "columnToggles": false,
           "helpText": {
-            "en": "Empty: whoever has the right of this step.",
-            "fa": "خالی: هر کس که حق این گام را دارد."
+            "en": "Empty: whoever has the right of this step. In a further workflow, and in a model that names its own rights, a step has no right of its own: empty lets everyone take it who can open the record.",
+            "fa": "خالی: هر کس که حق این گام را دارد. در گردش‌کار دیگر مدل و در مدلی که حق‌هایش را خودش نام می‌برد، گام حق جداگانه ندارد: خالی یعنی هر کس که رکورد را باز می‌کند."
           },
           "hidden": false,
-          "kind": "tags",
+          "kind": "multiSelect",
           "label": {
             "en": "Who may do it (roles)",
             "fa": "چه کسی انجام می‌دهد (نقش‌ها)"
@@ -7010,6 +7849,7 @@
           "maxLength": 4000,
           "multiple": false,
           "name": "roles",
+          "optionsFrom": "designer-role-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7017,7 +7857,7 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchable": false,
+          "searchable": true,
           "searched": false,
           "secret": false,
           "slugFrozen": false
@@ -8218,6 +9058,368 @@
         "fa": "برداشتن یا بازگرداندن"
       }
     },
+    "/f/designer-reset": {
+      "fieldOrder": [
+        "ref",
+        "module",
+        "key",
+        "count",
+        "changes",
+        "nothing"
+      ],
+      "fields": {
+        "changes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "These own changes go, with the open draft, and the users see the product's version at once. The versions before stay in the history.",
+            "fa": "این تغییرهای خودتان همراه پیش‌نویس باز حذف می‌شوند و کاربران بی‌درنگ نسخه‌ی محصول را می‌بینند. نسخه‌های پیشین در تاریخچه می‌مانند."
+          },
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "What you lose",
+            "fa": "آنچه از دست می‌رود"
+          },
+          "labelHidden": false,
+          "maxLength": 20000,
+          "multiple": false,
+          "name": "changes",
+          "ordered": false,
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "rows": 6,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.count != '0'"
+        },
+        "count": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Changes",
+            "fa": "تغییرها"
+          },
+          "labelHidden": false,
+          "maxLength": 10,
+          "multiple": false,
+          "name": "count",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "key": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Key",
+            "fa": "کلید"
+          },
+          "labelHidden": false,
+          "maxLength": 180,
+          "multiple": false,
+          "name": "key",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "module": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "labelHidden": false,
+          "maxLength": 60,
+          "multiple": false,
+          "name": "module",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "nothing": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "What you lose",
+            "fa": "آنچه از دست می‌رود"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "nothing",
+          "ordered": false,
+          "placeholder": {
+            "en": "Nothing: there is no own change.",
+            "fa": "هیچ: تغییری از خودتان وجود ندارد."
+          },
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.count == '0'"
+        },
+        "ref": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Definition",
+            "fa": "تعریف"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "ref",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "designer-reset",
+      "kind": "form",
+      "mode": "create",
+      "permission": "Definitions.Approve",
+      "submits": "/a/designer-reset-shipped",
+      "title": {
+        "en": "Reset to the product's version",
+        "fa": "بازگشت به نسخه‌ی محصول"
+      }
+    },
+    "/f/designer-reset/{id}": {
+      "fieldOrder": [
+        "ref",
+        "module",
+        "key",
+        "count",
+        "changes",
+        "nothing"
+      ],
+      "fields": {
+        "changes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "These own changes go, with the open draft, and the users see the product's version at once. The versions before stay in the history.",
+            "fa": "این تغییرهای خودتان همراه پیش‌نویس باز حذف می‌شوند و کاربران بی‌درنگ نسخه‌ی محصول را می‌بینند. نسخه‌های پیشین در تاریخچه می‌مانند."
+          },
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "What you lose",
+            "fa": "آنچه از دست می‌رود"
+          },
+          "labelHidden": false,
+          "maxLength": 20000,
+          "multiple": false,
+          "name": "changes",
+          "ordered": false,
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "rows": 6,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.count != '0'"
+        },
+        "count": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Changes",
+            "fa": "تغییرها"
+          },
+          "labelHidden": false,
+          "maxLength": 10,
+          "multiple": false,
+          "name": "count",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "key": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Key",
+            "fa": "کلید"
+          },
+          "labelHidden": false,
+          "maxLength": 180,
+          "multiple": false,
+          "name": "key",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "module": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "labelHidden": false,
+          "maxLength": 60,
+          "multiple": false,
+          "name": "module",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "nothing": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "What you lose",
+            "fa": "آنچه از دست می‌رود"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "nothing",
+          "ordered": false,
+          "placeholder": {
+            "en": "Nothing: there is no own change.",
+            "fa": "هیچ: تغییری از خودتان وجود ندارد."
+          },
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.count == '0'"
+        },
+        "ref": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Definition",
+            "fa": "تعریف"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "ref",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "designer-reset",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "Definitions.Approve",
+      "submits": "/a/designer-reset-shipped",
+      "title": {
+        "en": "Reset to the product's version",
+        "fa": "بازگشت به نسخه‌ی محصول"
+      }
+    },
     "/f/designer-set-scalar": {
       "fieldOrder": [
         "ref",
@@ -9395,8 +10597,8 @@
           "autoFocus": false,
           "columnToggles": false,
           "helpText": {
-            "en": "Made from the English name. A model has one workflow; its statuses are the values of the model's status.",
-            "fa": "از نام انگلیسی ساخته می‌شود. هر مدل یک گردش‌کار دارد و وضعیت‌هایش مقدارهای وضعیت مدل‌اند."
+            "en": "Made from the English name. Its statuses are the values of the model's status.",
+            "fa": "از نام انگلیسی ساخته می‌شود. وضعیت‌هایش مقدارهای وضعیت مدل‌اند."
           },
           "hidden": false,
           "kind": "text",
@@ -9578,8 +10780,8 @@
           "autoFocus": false,
           "columnToggles": false,
           "helpText": {
-            "en": "Made from the English name. A model has one workflow; its statuses are the values of the model's status.",
-            "fa": "از نام انگلیسی ساخته می‌شود. هر مدل یک گردش‌کار دارد و وضعیت‌هایش مقدارهای وضعیت مدل‌اند."
+            "en": "Made from the English name. Its statuses are the values of the model's status.",
+            "fa": "از نام انگلیسی ساخته می‌شود. وضعیت‌هایش مقدارهای وضعیت مدل‌اند."
           },
           "hidden": false,
           "kind": "text",
@@ -9973,7 +11175,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "tags",
+          "kind": "multiSelect",
           "label": {
             "en": "Roles to notify",
             "fa": "نقش‌هایی که آگاه می‌شوند"
@@ -9982,6 +11184,7 @@
           "maxLength": 4000,
           "multiple": false,
           "name": "roles",
+          "optionsFrom": "designer-role-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -9990,7 +11193,7 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchable": false,
+          "searchable": true,
           "searched": false,
           "secret": false,
           "slugFrozen": false,
@@ -10522,7 +11725,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "tags",
+          "kind": "multiSelect",
           "label": {
             "en": "Roles to notify",
             "fa": "نقش‌هایی که آگاه می‌شوند"
@@ -10531,6 +11734,7 @@
           "maxLength": 4000,
           "multiple": false,
           "name": "roles",
+          "optionsFrom": "designer-role-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -10539,7 +11743,7 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchable": false,
+          "searchable": true,
           "searched": false,
           "secret": false,
           "slugFrozen": false,
@@ -11554,6 +12758,7 @@
         "model",
         "self",
         "published",
+        "named",
         "taken",
         "titleEn",
         "titleFa",
@@ -11870,6 +13075,31 @@
           "secret": false,
           "slugFrozen": false
         },
+        "named": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "named",
+            "fa": "named"
+          },
+          "labelHidden": false,
+          "maxLength": 5,
+          "multiple": false,
+          "name": "named",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
         "published": {
           "autoFocus": false,
           "columnToggles": false,
@@ -11924,11 +13154,11 @@
           "autoFocus": false,
           "columnToggles": false,
           "helpText": {
-            "en": "Empty: whoever has the right of this step.",
-            "fa": "خالی: هر کس که حق این گام را دارد."
+            "en": "Empty: whoever has the right of this step. In a further workflow, and in a model that names its own rights, a step has no right of its own: empty lets everyone take it who can open the record.",
+            "fa": "خالی: هر کس که حق این گام را دارد. در گردش‌کار دیگر مدل و در مدلی که حق‌هایش را خودش نام می‌برد، گام حق جداگانه ندارد: خالی یعنی هر کس که رکورد را باز می‌کند."
           },
           "hidden": false,
-          "kind": "tags",
+          "kind": "multiSelect",
           "label": {
             "en": "Who may do it (roles)",
             "fa": "چه کسی انجام می‌دهد (نقش‌ها)"
@@ -11937,6 +13167,7 @@
           "maxLength": 4000,
           "multiple": false,
           "name": "roles",
+          "optionsFrom": "designer-role-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -11944,7 +13175,7 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchable": false,
+          "searchable": true,
           "searched": false,
           "secret": false,
           "slugFrozen": false
@@ -11978,8 +13209,8 @@
           "autoFocus": false,
           "columnToggles": false,
           "helpText": {
-            "en": "Made from the English name; unique among the transitions of this workflow. It names the permission module.model.transition, so it is fixed once published.",
-            "fa": "از نام انگلیسی ساخته می‌شود و در میان گذارهای همین گردش‌کار یکتاست. نام مجوز ماژول.مدل.گذار است، پس پس از انتشار ثابت می‌ماند."
+            "en": "Made from the English name; unique among the transitions of this workflow. It names the permission module.model.transition, so it is fixed once published or once a role has this permission.",
+            "fa": "از نام انگلیسی ساخته می‌شود و در میان گذارهای همین گردش‌کار یکتاست. نام مجوز ماژول.مدل.گذار است، پس همین‌که منتشر شود یا نقشی این مجوز را بگیرد ثابت می‌ماند."
           },
           "hidden": false,
           "kind": "text",
@@ -12133,6 +13364,7 @@
         "model",
         "self",
         "published",
+        "named",
         "taken",
         "titleEn",
         "titleFa",
@@ -12449,6 +13681,31 @@
           "secret": false,
           "slugFrozen": false
         },
+        "named": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "named",
+            "fa": "named"
+          },
+          "labelHidden": false,
+          "maxLength": 5,
+          "multiple": false,
+          "name": "named",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
         "published": {
           "autoFocus": false,
           "columnToggles": false,
@@ -12503,11 +13760,11 @@
           "autoFocus": false,
           "columnToggles": false,
           "helpText": {
-            "en": "Empty: whoever has the right of this step.",
-            "fa": "خالی: هر کس که حق این گام را دارد."
+            "en": "Empty: whoever has the right of this step. In a further workflow, and in a model that names its own rights, a step has no right of its own: empty lets everyone take it who can open the record.",
+            "fa": "خالی: هر کس که حق این گام را دارد. در گردش‌کار دیگر مدل و در مدلی که حق‌هایش را خودش نام می‌برد، گام حق جداگانه ندارد: خالی یعنی هر کس که رکورد را باز می‌کند."
           },
           "hidden": false,
-          "kind": "tags",
+          "kind": "multiSelect",
           "label": {
             "en": "Who may do it (roles)",
             "fa": "چه کسی انجام می‌دهد (نقش‌ها)"
@@ -12516,6 +13773,7 @@
           "maxLength": 4000,
           "multiple": false,
           "name": "roles",
+          "optionsFrom": "designer-role-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -12523,7 +13781,7 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchable": false,
+          "searchable": true,
           "searched": false,
           "secret": false,
           "slugFrozen": false
@@ -12557,8 +13815,8 @@
           "autoFocus": false,
           "columnToggles": false,
           "helpText": {
-            "en": "Made from the English name; unique among the transitions of this workflow. It names the permission module.model.transition, so it is fixed once published.",
-            "fa": "از نام انگلیسی ساخته می‌شود و در میان گذارهای همین گردش‌کار یکتاست. نام مجوز ماژول.مدل.گذار است، پس پس از انتشار ثابت می‌ماند."
+            "en": "Made from the English name; unique among the transitions of this workflow. It names the permission module.model.transition, so it is fixed once published or once a role has this permission.",
+            "fa": "از نام انگلیسی ساخته می‌شود و در میان گذارهای همین گردش‌کار یکتاست. نام مجوز ماژول.مدل.گذار است، پس همین‌که منتشر شود یا نقشی این مجوز را بگیرد ثابت می‌ماند."
           },
           "hidden": false,
           "kind": "text",
@@ -12590,7 +13848,7 @@
           },
           "slugFrom": "titleEn",
           "slugFrozen": false,
-          "slugFrozenWhen": "values.published == 'true'"
+          "slugFrozenWhen": "values.published == 'true' || values.named == 'true'"
         },
         "taken": {
           "autoFocus": false,
@@ -12711,6 +13969,7 @@
   "definitions": {
     "action": [
       "designer-add-line",
+      "designer-add-line-to-step",
       "designer-add-workflow-effect",
       "designer-check-field-type",
       "designer-create-model",
@@ -12725,6 +13984,7 @@
       "designer-remove-line",
       "designer-remove-line-row",
       "designer-remove-row",
+      "designer-reset-shipped",
       "designer-save-field-type",
       "designer-save-line",
       "designer-save-model-field",
@@ -12737,30 +13997,44 @@
       "designer-set-scalar",
       "designer-set-text",
       "designer-set-value",
+      "designer-take-over",
       "designer-undo"
     ],
     "data-source": [
       "designer-access-of",
       "designer-basic-fields",
+      "designer-component-options",
       "designer-effect-cards",
       "designer-field-cards",
       "designer-field-list",
       "designer-field-options",
       "designer-flow-diagram",
       "designer-flows",
+      "designer-form-options",
+      "designer-layout-options",
       "designer-lines",
       "designer-list-page",
       "designer-menu-cards",
+      "designer-menu-options",
       "designer-model-options",
       "designer-model-state",
       "designer-module-parts",
       "designer-module-rights",
       "designer-modules",
       "designer-names",
+      "designer-page-options",
+      "designer-product",
       "designer-read-only",
       "designer-rest",
+      "designer-right-options",
+      "designer-role-options",
+      "designer-row-options",
       "designer-rule-cards",
+      "designer-save-steps",
+      "designer-screen-options",
+      "designer-sections",
       "designer-state",
+      "designer-status-cards",
       "designer-status-options",
       "designer-steps",
       "designer-tree",
@@ -12776,10 +14050,12 @@
       "designer-module-right",
       "designer-module-settings",
       "designer-name",
+      "designer-new-line",
       "designer-next-status",
       "designer-part",
       "designer-publish",
       "designer-remove",
+      "designer-reset",
       "designer-set-scalar",
       "designer-set-text",
       "designer-set-value",
@@ -12799,6 +14075,7 @@
     "Definitions.Editor": {
       "may": {
         "/a/designer-add-line": true,
+        "/a/designer-add-line-to-step": true,
         "/a/designer-add-workflow-effect": true,
         "/a/designer-check-field-type": true,
         "/a/designer-create-model": true,
@@ -12824,28 +14101,42 @@
         "/a/designer-set-scalar": true,
         "/a/designer-set-text": true,
         "/a/designer-set-value": true,
+        "/a/designer-take-over": true,
         "/a/designer-undo": true,
         "/d/designer-access-of": true,
         "/d/designer-basic-fields": true,
+        "/d/designer-component-options": true,
         "/d/designer-effect-cards": true,
         "/d/designer-field-cards": true,
         "/d/designer-field-list": true,
         "/d/designer-field-options": true,
         "/d/designer-flow-diagram": true,
         "/d/designer-flows": true,
+        "/d/designer-form-options": true,
+        "/d/designer-layout-options": true,
         "/d/designer-lines": true,
         "/d/designer-list-page": true,
         "/d/designer-menu-cards": true,
+        "/d/designer-menu-options": true,
         "/d/designer-model-options": true,
         "/d/designer-model-state": true,
         "/d/designer-module-parts": true,
         "/d/designer-module-rights": true,
         "/d/designer-modules": true,
         "/d/designer-names": true,
+        "/d/designer-page-options": true,
+        "/d/designer-product": true,
         "/d/designer-read-only": true,
         "/d/designer-rest": true,
+        "/d/designer-right-options": true,
+        "/d/designer-role-options": true,
+        "/d/designer-row-options": true,
         "/d/designer-rule-cards": true,
+        "/d/designer-save-steps": true,
+        "/d/designer-screen-options": true,
+        "/d/designer-sections": true,
         "/d/designer-state": true,
+        "/d/designer-status-cards": true,
         "/d/designer-status-options": true,
         "/d/designer-steps": true,
         "/d/designer-tree": true,
@@ -12868,6 +14159,8 @@
         "/f/designer-module-settings/{id}": true,
         "/f/designer-name": true,
         "/f/designer-name/{id}": true,
+        "/f/designer-new-line": true,
+        "/f/designer-new-line/{id}": true,
         "/f/designer-next-status": true,
         "/f/designer-next-status/{id}": true,
         "/f/designer-part": true,
@@ -12895,6 +14188,7 @@
     "SystemAdmin": {
       "may": {
         "/a/designer-add-line": true,
+        "/a/designer-add-line-to-step": true,
         "/a/designer-add-workflow-effect": true,
         "/a/designer-check-field-type": true,
         "/a/designer-create-model": true,
@@ -12909,6 +14203,7 @@
         "/a/designer-remove-line": true,
         "/a/designer-remove-line-row": true,
         "/a/designer-remove-row": true,
+        "/a/designer-reset-shipped": true,
         "/a/designer-save-field-type": true,
         "/a/designer-save-line": true,
         "/a/designer-save-model-field": true,
@@ -12921,28 +14216,42 @@
         "/a/designer-set-scalar": true,
         "/a/designer-set-text": true,
         "/a/designer-set-value": true,
+        "/a/designer-take-over": true,
         "/a/designer-undo": true,
         "/d/designer-access-of": true,
         "/d/designer-basic-fields": true,
+        "/d/designer-component-options": true,
         "/d/designer-effect-cards": true,
         "/d/designer-field-cards": true,
         "/d/designer-field-list": true,
         "/d/designer-field-options": true,
         "/d/designer-flow-diagram": true,
         "/d/designer-flows": true,
+        "/d/designer-form-options": true,
+        "/d/designer-layout-options": true,
         "/d/designer-lines": true,
         "/d/designer-list-page": true,
         "/d/designer-menu-cards": true,
+        "/d/designer-menu-options": true,
         "/d/designer-model-options": true,
         "/d/designer-model-state": true,
         "/d/designer-module-parts": true,
         "/d/designer-module-rights": true,
         "/d/designer-modules": true,
         "/d/designer-names": true,
+        "/d/designer-page-options": true,
+        "/d/designer-product": true,
         "/d/designer-read-only": true,
         "/d/designer-rest": true,
+        "/d/designer-right-options": true,
+        "/d/designer-role-options": true,
+        "/d/designer-row-options": true,
         "/d/designer-rule-cards": true,
+        "/d/designer-save-steps": true,
+        "/d/designer-screen-options": true,
+        "/d/designer-sections": true,
         "/d/designer-state": true,
+        "/d/designer-status-cards": true,
         "/d/designer-status-options": true,
         "/d/designer-steps": true,
         "/d/designer-tree": true,
@@ -12965,6 +14274,8 @@
         "/f/designer-module-settings/{id}": true,
         "/f/designer-name": true,
         "/f/designer-name/{id}": true,
+        "/f/designer-new-line": true,
+        "/f/designer-new-line/{id}": true,
         "/f/designer-next-status": true,
         "/f/designer-next-status/{id}": true,
         "/f/designer-part": true,
@@ -12973,6 +14284,8 @@
         "/f/designer-publish/{id}": true,
         "/f/designer-remove": true,
         "/f/designer-remove/{id}": true,
+        "/f/designer-reset": true,
+        "/f/designer-reset/{id}": true,
         "/f/designer-set-scalar": true,
         "/f/designer-set-scalar/{id}": true,
         "/f/designer-set-text": true,

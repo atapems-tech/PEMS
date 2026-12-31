@@ -344,7 +344,7 @@
               "permission": "TableExtraction.Create"
             },
             "values": {
-              "id": "field:attachmentId"
+              "id": "field:id"
             }
           },
           {
@@ -363,7 +363,7 @@
               "source": "table-extraction-read-head"
             },
             "values": {
-              "id": "field:attachmentId",
+              "id": "field:id",
               "mode": "literal:nai"
             }
           },
@@ -397,7 +397,7 @@
               "model": "ai.table-batch"
             },
             "values": {
-              "file": "field:attachmentId",
+              "file": "field:id",
               "name": "step:f.file-name",
               "rows": "step:h.rows"
             }
@@ -438,7 +438,7 @@
             },
             "values": {
               "batch": "step:b.id",
-              "id": "field:attachmentId",
+              "id": "field:id",
               "mode": "literal:nai"
             }
           }
@@ -2029,10 +2029,10 @@
           ],
           "fields": {
             "attachmentId": {
-              "kind": "text",
+              "hidden": true,
               "label": {
-                "en": "File id",
-                "fa": "شناسه فایل"
+                "en": "File",
+                "fa": "فایل"
               },
               "name": "attachmentId",
               "value": "{{params.attachmentId}}"
@@ -2047,12 +2047,28 @@
               "value": "{{params.hint}}"
             },
             "mode": {
-              "kind": "text",
+              "kind": "select",
               "label": {
-                "en": "Mode (ai or nai)",
-                "fa": "حالت (ai یا nai)"
+                "en": "Mode",
+                "fa": "حالت"
               },
               "name": "mode",
+              "options": [
+                {
+                  "label": {
+                    "en": "With ai",
+                    "fa": "با هوش مصنوعی"
+                  },
+                  "value": "ai"
+                },
+                {
+                  "label": {
+                    "en": "No ai",
+                    "fa": "بدون هوش مصنوعی"
+                  },
+                  "value": "nai"
+                }
+              ],
               "value": "{{params.mode}}"
             }
           },
@@ -2804,7 +2820,6 @@
           "component": "record-view",
           "fieldOrder": [
             "sourceFileName",
-            "tableExtractionBatchId",
             "extractionMethod",
             "totalRows",
             "createdDate",
@@ -2868,14 +2883,6 @@
                 "en": "File",
                 "fa": "فایل"
               }
-            },
-            "tableExtractionBatchId": {
-              "key": "tableExtractionBatchId",
-              "label": {
-                "en": "Batch",
-                "fa": "بسته"
-              },
-              "type": "number"
             },
             "totalRows": {
               "key": "totalRows",

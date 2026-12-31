@@ -184,7 +184,7 @@
           "redirect": "/p/findings?f.equipmentId={equipmentId}",
           "steps": [
             { "as": "f", "handler": "record.read", "id": "field:findingId", "permission": "WorkRequest.Create" },
-            { "as": "e", "handler": "record.read", "model": "assets.equipment", "id": "step:f.equipment", "permission": "WorkRequest.Create", "optional": true },
+            { "as": "e", "handler": "record.read", "model": "assets.equipment", "match": { "id": "equipment" }, "permission": "WorkRequest.Create", "optional": true, "values": { "equipment": "step:f.equipment" } },
             {
               "as": "fTexts",
               "handler": "values.compute",

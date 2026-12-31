@@ -358,7 +358,7 @@
             "moduleLabel",
             "stage",
             "isPersonal",
-            "recordId",
+            "record",
             "assignedDate",
             "dueDate",
             "isOverdue",
@@ -481,7 +481,7 @@
               "type": "text",
               "width": 180
             },
-            "recordId": {
+            "record": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -491,12 +491,12 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "recordId",
+              "key": "record",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
-              "width": 100
+              "type": "text",
+              "width": 240
             },
             "stage": {
               "actions": [],

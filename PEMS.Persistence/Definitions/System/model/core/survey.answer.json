@@ -121,7 +121,7 @@
           "survey.answer.to-answer": {
             "title": { "fa": "پاسخ همراه پرسش و مقیاس آن", "en": "An answer with its question and scale" },
             "permission": "survey.answer.read",
-            "fields": ["rating", "comment", { "name": "kind", "hidden": true }, { "name": "scale-max", "hidden": true }],
+            "fields": ["rating", "comment", { "name": "question", "hidden": true }, { "name": "kind", "hidden": true }, { "name": "scale-max", "hidden": true }],
             "where": { "id": "param:id" },
             "lookups": { "asked": "question.text" },
             "computed": [{ "name": "scale", "expression": "row.kind == 'text' ? null : coalesce(row['scale-max'], 5)" }]

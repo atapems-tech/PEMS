@@ -3856,26 +3856,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "dateTime",
           "label": {
             "en": "Date and time",
             "fa": "تاریخ و ساعت"
           },
           "labelHidden": false,
-          "messages": {
-            "pattern": {
-              "en": "Type the date and the time as YYYY-MM-DD HH:mm.",
-              "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید."
-            }
-          },
           "multiple": false,
           "name": "meetingDate",
           "ordered": false,
-          "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
-          "placeholder": {
-            "en": "YYYY-MM-DD HH:mm",
-            "fa": "YYYY-MM-DD HH:mm"
-          },
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3983,26 +3972,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "dateTime",
           "label": {
             "en": "Date and time",
             "fa": "تاریخ و ساعت"
           },
           "labelHidden": false,
-          "messages": {
-            "pattern": {
-              "en": "Type the date and the time as YYYY-MM-DD HH:mm.",
-              "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید."
-            }
-          },
           "multiple": false,
           "name": "meetingDate",
           "ordered": false,
-          "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
-          "placeholder": {
-            "en": "YYYY-MM-DD HH:mm",
-            "fa": "YYYY-MM-DD HH:mm"
-          },
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4321,7 +4299,6 @@
       "parts": {
         "grid": {
           "columnOrder": [
-            "contractApprovalAuthorityRuleId",
             "priority",
             "minValue",
             "maxValue",
@@ -4377,23 +4354,6 @@
               "sortable": false,
               "type": "actions",
               "width": 280
-            },
-            "contractApprovalAuthorityRuleId": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Id",
-                "fa": "شناسه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "contractApprovalAuthorityRuleId",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 70
             },
             "criticalityClass": {
               "actions": [],
@@ -5489,6 +5449,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "disciplineRole",
+              "labels": "supply.contract-review.discipline",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5612,6 +5573,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "disciplineRole",
+              "labels": "supply.contract-review.discipline",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5704,6 +5666,8 @@
                     "fa": "تأیید"
                   },
                   "method": "get",
+                  "permission": "Contracts.Approve",
+                  "showWhen": "row.status == 'Pending'",
                   "tone": "secondary",
                   "url": "/f/contract-approve-revision?contractId={{params.id}}&contractRevisionId={id}",
                   "values": {}
@@ -5894,6 +5858,8 @@
                     "fa": "تأیید"
                   },
                   "method": "get",
+                  "permission": "Contracts.Approve",
+                  "showWhen": "row.status == 'Pending'",
                   "tone": "secondary",
                   "url": "/f/contract-approve-revision?contractId={{params.id}}&contractRevisionId={id}",
                   "values": {}
@@ -7495,9 +7461,7 @@
           "revisions.table": {
             "approve": true
           },
-          "revisions.table.grid": {
-            "approve": true
-          },
+          "revisions.table.grid": true,
           "revisions.table.title": true
         }
       }
@@ -7596,9 +7560,7 @@
           "revisions.table": {
             "approve": true
           },
-          "revisions.table.grid": {
-            "approve": true
-          },
+          "revisions.table.grid": true,
           "revisions.table.title": true
         }
       }
@@ -8269,9 +8231,7 @@
           "revisions.table": {
             "approve": true
           },
-          "revisions.table.grid": {
-            "approve": true
-          },
+          "revisions.table.grid": true,
           "revisions.table.title": true
         }
       }
@@ -9358,9 +9318,7 @@
           "revisions.table": {
             "approve": true
           },
-          "revisions.table.grid": {
-            "approve": true
-          },
+          "revisions.table.grid": true,
           "revisions.table.title": true
         }
       }
@@ -10664,9 +10622,7 @@
           "revisions.table": {
             "approve": true
           },
-          "revisions.table.grid": {
-            "approve": true
-          },
+          "revisions.table.grid": true,
           "revisions.table.title": true
         }
       }

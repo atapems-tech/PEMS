@@ -2372,6 +2372,7 @@
                     "fa": "پذیرش"
                   },
                   "method": "post",
+                  "showWhen": "row.decision != 'Include'",
                   "tone": "secondary",
                   "url": "/a/avl-import-row-include",
                   "values": {}
@@ -2384,6 +2385,7 @@
                     "fa": "حذف"
                   },
                   "method": "post",
+                  "showWhen": "row.decision != 'Exclude'",
                   "tone": "secondary",
                   "url": "/a/avl-import-row-exclude",
                   "values": {}
@@ -2869,6 +2871,19 @@
                   "tone": "secondary",
                   "url": "/f/avl-version/{id}",
                   "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "file",
+                  "label": {
+                    "en": "Download the file",
+                    "fa": "دریافت فایل"
+                  },
+                  "method": "get",
+                  "showWhen": "!isEmpty(row.sourcePdf)",
+                  "tone": "secondary",
+                  "url": "/a/supply.avl-version.file?id={id}",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -3224,7 +3239,8 @@
           "links": true,
           "versions": {
             "edit": true,
-            "entries": true
+            "entries": true,
+            "file": true
           }
         }
       }
@@ -3299,7 +3315,8 @@
           "links": true,
           "versions": {
             "edit": true,
-            "entries": true
+            "entries": true,
+            "file": true
           }
         }
       }
@@ -3349,7 +3366,8 @@
           "links": true,
           "versions": {
             "edit": true,
-            "entries": true
+            "entries": true,
+            "file": true
           }
         }
       }
@@ -4766,7 +4784,8 @@
           "links": true,
           "versions": {
             "edit": true,
-            "entries": true
+            "entries": true,
+            "file": true
           }
         }
       }

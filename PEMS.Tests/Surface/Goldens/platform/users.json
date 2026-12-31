@@ -1402,6 +1402,20 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "assignmentType",
+              "labels": {
+                "Delegated": {
+                  "en": "Delegated",
+                  "fa": "تفویض‌شده"
+                },
+                "Direct": {
+                  "en": "Direct",
+                  "fa": "مستقیم"
+                },
+                "Emergency": {
+                  "en": "Emergency",
+                  "fa": "اضطراری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1470,6 +1484,12 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "scopeType",
+              "labels": {
+                "Global": {
+                  "en": "Global",
+                  "fa": "سراسری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1929,6 +1949,12 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "matchedScopeType",
+              "labels": {
+                "Global": {
+                  "en": "Global",
+                  "fa": "سراسری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

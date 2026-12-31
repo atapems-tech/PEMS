@@ -1085,7 +1085,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.bid-status",
+                    "expression": "row['bid-status']",
                     "name": "statusText",
                     "texts": "supply.bid.bid-status"
                   }
@@ -1122,7 +1122,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.bid-status",
+                    "expression": "row['bid-status']",
                     "name": "statusText",
                     "texts": "supply.bid.bid-status"
                   }
@@ -1159,7 +1159,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.bid-status",
+                    "expression": "row['bid-status']",
                     "name": "statusText",
                     "texts": "supply.bid.bid-status"
                   }
@@ -1196,7 +1196,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.state",
+                    "expression": "row['state']",
                     "name": "statusText",
                     "texts": "supply.contract.state"
                   }
@@ -1233,7 +1233,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.state",
+                    "expression": "row['state']",
                     "name": "statusText",
                     "texts": "supply.contract.state"
                   }
@@ -1270,7 +1270,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.status",
+                    "expression": "row['status']",
                     "name": "statusText",
                     "texts": "quality.itp.status"
                   }
@@ -1307,7 +1307,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.status",
+                    "expression": "row['status']",
                     "name": "statusText",
                     "texts": "quality.itp.status"
                   }
@@ -1344,7 +1344,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.status",
+                    "expression": "row['status']",
                     "name": "statusText",
                     "texts": "tasks.meeting.status"
                   }
@@ -1390,7 +1390,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.status",
+                    "expression": "row['status']",
                     "name": "statusText",
                     "texts": "tasks.meeting.status"
                   }
@@ -1428,7 +1428,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.status",
+                    "expression": "row['status']",
                     "name": "statusText",
                     "texts": "supply.contract-ntp.status"
                   }
@@ -1465,7 +1465,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.status",
+                    "expression": "row['status']",
                     "name": "statusText",
                     "texts": "supply.contract-ntp.status"
                   }
@@ -1534,7 +1534,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.state",
+                    "expression": "row['state']",
                     "name": "statusText",
                     "texts": "supply.purchase-order.state"
                   }
@@ -1580,7 +1580,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.state",
+                    "expression": "row['state']",
                     "name": "statusText",
                     "texts": "supply.purchase-order.state"
                   }
@@ -1617,7 +1617,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.state",
+                    "expression": "row['state']",
                     "name": "statusText",
                     "texts": "supply.purchase-order.state"
                   }
@@ -1654,7 +1654,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.state",
+                    "expression": "row['state']",
                     "name": "statusText",
                     "texts": "supply.purchase-order.state"
                   }
@@ -1691,7 +1691,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.quotation-status",
+                    "expression": "row['quotation-status']",
                     "name": "statusText",
                     "texts": "supply.mr-quotation.quotation-status"
                   }
@@ -1728,7 +1728,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.quotation-status",
+                    "expression": "row['quotation-status']",
                     "name": "statusText",
                     "texts": "supply.mr-quotation.quotation-status"
                   }
@@ -1765,7 +1765,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.quotation-status",
+                    "expression": "row['quotation-status']",
                     "name": "statusText",
                     "texts": "supply.mr-quotation.quotation-status"
                   }
@@ -1802,7 +1802,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.tender-status",
+                    "expression": "row['tender-status']",
                     "name": "statusText",
                     "texts": "supply.tender.tender-status"
                   }
@@ -1847,7 +1847,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.tender-status",
+                    "expression": "row['tender-status']",
                     "name": "statusText",
                     "texts": "supply.tender.tender-status"
                   }
@@ -1884,7 +1884,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.tender-status",
+                    "expression": "row['tender-status']",
                     "name": "statusText",
                     "texts": "supply.tender.tender-status"
                   }
@@ -1921,7 +1921,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.risk-level",
+                    "expression": "row['risk-level']",
                     "name": "statusText",
                     "texts": "supply.vendor.risk-level"
                   }
@@ -1967,7 +1967,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.risk-level",
+                    "expression": "row['risk-level']",
                     "name": "statusText",
                     "texts": "supply.vendor.risk-level"
                   }
@@ -2054,7 +2054,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.state",
+                    "expression": "row['state']",
                     "name": "statusText",
                     "texts": "supply.material-requisition.state"
                   }
@@ -2093,7 +2093,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.state",
+                    "expression": "row['state']",
                     "name": "statusText",
                     "texts": "supply.material-requisition.state"
                   }
@@ -2132,7 +2132,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.state",
+                    "expression": "row['state']",
                     "name": "statusText",
                     "texts": "supply.material-requisition.state"
                   }
@@ -2170,7 +2170,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.state",
+                    "expression": "row['state']",
                     "name": "statusText",
                     "texts": "supply.material-requisition.state"
                   }
@@ -2338,7 +2338,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.workflow-status",
+                    "expression": "row['workflow-status']",
                     "name": "statusText",
                     "texts": "vdr.item.workflow-status"
                   }
@@ -2469,7 +2469,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.workflow-status",
+                    "expression": "row['workflow-status']",
                     "name": "statusText",
                     "texts": "vdr.item.workflow-status"
                   }
@@ -2565,7 +2565,7 @@
                     "name": "nodeType"
                   },
                   {
-                    "expression": "row.workflow-status",
+                    "expression": "row['workflow-status']",
                     "name": "statusText",
                     "texts": "vdr.item.workflow-status"
                   }
@@ -3827,6 +3827,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3985,6 +4007,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4173,6 +4217,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4362,6 +4428,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4550,6 +4638,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4739,6 +4849,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4927,6 +5059,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5116,6 +5270,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5375,6 +5551,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5565,6 +5763,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5753,6 +5973,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5942,6 +6184,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -6137,6 +6401,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -6326,6 +6612,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -6514,6 +6822,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -6703,6 +7033,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -6892,6 +7244,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -7082,6 +7456,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -7239,6 +7635,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -7397,6 +7815,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -7585,6 +8025,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -7774,6 +8236,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -8092,6 +8576,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -8250,6 +8756,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -8407,6 +8935,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -8565,6 +9115,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -8650,6 +9222,28 @@
               "label": {
                 "en": "Type",
                 "fa": "نوع"
+              },
+              "labels": {
+                "Contract": {
+                  "en": "Contract",
+                  "fa": "قرارداد"
+                },
+                "Document": {
+                  "en": "Document",
+                  "fa": "مدرک"
+                },
+                "Equipment": {
+                  "en": "Equipment",
+                  "fa": "تجهیز"
+                },
+                "ProcurementPackage": {
+                  "en": "Procurement package",
+                  "fa": "بسته‌ی تدارکات"
+                },
+                "Vendor": {
+                  "en": "Vendor",
+                  "fa": "فروشنده"
+                }
               }
             }
           }
@@ -8724,11 +9318,21 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "nodeType",
+              "labels": {
+                "MR": {
+                  "en": "Material requisition",
+                  "fa": "درخواست خرید کالا"
+                },
+                "VDR": {
+                  "en": "Vendor document",
+                  "fa": "مدرک فروشنده"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 80
+              "width": 140
             },
             "subLabel": {
               "actions": [],
@@ -8827,11 +9431,21 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "nodeType",
+              "labels": {
+                "MR": {
+                  "en": "Material requisition",
+                  "fa": "درخواست خرید کالا"
+                },
+                "VDR": {
+                  "en": "Vendor document",
+                  "fa": "مدرک فروشنده"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 80
+              "width": 140
             },
             "subLabel": {
               "actions": [],
@@ -8998,6 +9612,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -9187,6 +9823,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -9375,6 +10033,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -9564,6 +10244,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -9752,6 +10454,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -9941,6 +10665,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -10129,6 +10875,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -10318,6 +11086,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -10475,6 +11265,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -10633,6 +11445,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -10684,6 +11518,7 @@
         }
       },
       "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true,
         "Instance \"record\": the record cannot be read here.": true
       },
       "title": {

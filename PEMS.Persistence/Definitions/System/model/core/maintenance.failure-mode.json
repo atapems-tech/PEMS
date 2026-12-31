@@ -182,7 +182,8 @@
             { "name": "equipment-class", "hidden": true },
             { "name": "effect", "hidden": true },
             { "name": "consequence", "hidden": true },
-            { "name": "display-order", "hidden": true }
+            { "name": "display-order", "hidden": true },
+            { "name": "name-fa", "hidden": true }
           ],
           "search": ["code", "name", "name-fa"],
           "sort": ["equipment-class", "display-order", "name"],

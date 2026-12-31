@@ -70,7 +70,7 @@
         "columns": [{ "key": "code", "width": 130 }, { "key": "title", "width": 260 }, "organization", "standardNumber", { "key": "isActive", "width": 80 }],
         "width": 150,
         "rows": {
-          "fields": ["code", "title", "organization", "standardNumber", "isActive"],
+          "fields": ["code", "title", "organization", "standardNumber", "isActive", { "name": "title-fa", "hidden": true }],
           "search": ["code", "title", "title-fa", "organization", "standard-number"],
           "sort": ["organization", "standard-number"],
           "as": { "standardReferenceId": "id" }

@@ -89,6 +89,7 @@ public sealed class ModelFieldLines
         var line = written is JsonObject o && Word(o[Fills]) is { } slug
             ? OwnChoices(Over(FormField(slug, ofModel), o.Where(p => p.Key != Fills).Prepend(KeyValuePair.Create("name", (JsonNode?)Filled(slug)))), o)
             : Line(written, name => FormField(name, ofModel), "name");
+        if (On(line["hidden"]) && line["label"] is null) line["label"] = new JsonObject { ["fa"] = Word(line["name"]), ["en"] = Word(line["name"]) };   // nobody sees it
         if (requiredText is not null && On(line["required"]) && line["messages"] is null && line["label"] is JsonObject label)
             line["messages"] = new JsonObject
             {

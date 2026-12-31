@@ -5899,6 +5899,21 @@
             ]
           }
         ],
+        "rules": [
+          {
+            "counts": [],
+            "field": "high",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This value must be at least the lower limit ({= values['medium']}).",
+              "fa": "این مقدار نباید از حد پایین‌تر ({= values['medium']}) کمتر باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['high'] < values['medium']"
+          }
+        ],
         "write": {
           "create": "ai.confidence-setting.write",
           "delete": "ai.confidence-setting.delete",
@@ -6228,7 +6243,10 @@
           "file": {},
           "file-name": {},
           "method": {
-            "default": "Deterministic"
+            "choices": [
+              "deterministic"
+            ],
+            "default": "deterministic"
           },
           "staged-by": {
             "default": "$employee"

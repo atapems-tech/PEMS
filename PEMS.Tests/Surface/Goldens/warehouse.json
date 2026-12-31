@@ -351,7 +351,7 @@
       "redirect": "/p/warehouse-intake?id={workOrderId}",
       "success": {
         "en": "The store requisition was raised.",
-        "fa": "درخواست انبار ثبت شد."
+        "fa": "درخواست کالا ثبت شد."
       }
     },
     "/a/warehouse-intake-source-line": {
@@ -730,8 +730,49 @@
       "redirect": "/p/warehouse-intake?id={workOrderId}",
       "success": {
         "en": "The store requisition was raised.",
-        "fa": "درخواست انبار ثبت شد."
+        "fa": "درخواست کالا ثبت شد."
       }
+    },
+    "/d/warehouse-intake-figures": {
+      "key": "warehouse-intake-figures",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "id": "param:id"
+        },
+        "source": "warehouse-intake-header",
+        "stages": [
+          {
+            "texts": {
+              "stateText": {
+                "of": "state",
+                "texts": {
+                  "NotRequested": {
+                    "en": "Not requested",
+                    "fa": "درخواست نشده"
+                  },
+                  "Open": {
+                    "en": "Waiting for the warehouse",
+                    "fa": "در انتظار انبار"
+                  },
+                  "Sourced": {
+                    "en": "Sourced",
+                    "fa": "تأمین‌شده"
+                  }
+                }
+              },
+              "statusText": {
+                "of": "workOrderStatus",
+                "texts": "work.work-order.status"
+              }
+            }
+          }
+        ]
+      },
+      "permission": "StoreRequisition.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/d/warehouse-intake-header": {
       "key": "warehouse-intake-header",
@@ -3083,6 +3124,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "supply",
+              "labels": "work.work-order-material.supply-code",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5355,7 +5397,7 @@
               "filterable": false,
               "header": {
                 "en": "Store requisition line",
-                "fa": "ردیف درخواست انبار"
+                "fa": "ردیف درخواست کالا"
               },
               "hidden": false,
               "hideZero": false,
@@ -5580,7 +5622,7 @@
               "key": "store-requisition-line_label",
               "label": {
                 "en": "Store requisition line",
-                "fa": "ردیف درخواست انبار"
+                "fa": "ردیف درخواست کالا"
               },
               "type": "text"
             },
@@ -10341,6 +10383,7 @@
       "warehouse-intake-lines"
     ],
     "data-source": [
+      "warehouse-intake-figures",
       "warehouse-intake-header",
       "warehouse-intake-lines",
       "warehouse-intake-warehouses"
@@ -10566,11 +10609,6 @@
             "to": "pending-approval"
           },
           "submitted > submitted": {
-            "from": "submitted",
-            "roles": [],
-            "to": "submitted"
-          },
-          "submitted > submitted#2": {
             "from": "submitted",
             "roles": [],
             "to": "submitted"
@@ -11016,8 +11054,8 @@
               "receipt": "irn"
             },
             "message": {
-              "en": "Lines can only be added while the IRN is in Draft status (current status: {= lookups.receipt.state}).",
-              "fa": "قلم فقط در وضعیت پیش‌نویس IRN افزوده می‌شود (وضعیت فعلی: {= lookups.receipt.state})."
+              "en": "Lines can only be added while the IRN is in Draft status.",
+              "fa": "قلم فقط در وضعیت پیش‌نویس IRN افزوده می‌شود."
             },
             "missing": false,
             "on": "create",
@@ -11522,6 +11560,22 @@
           "warehouse": {}
         },
         "read": {},
+        "rules": [
+          {
+            "counts": [],
+            "holds": [],
+            "lookups": {
+              "above": "parent-location"
+            },
+            "message": {
+              "en": "The parent location must be in the same warehouse.",
+              "fa": "محل والد باید در همان انبار باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "not isEmpty(values['parent-location']) and (values['parent-location'] != row['parent-location'] or values.warehouse != row.warehouse) and lookups.above.warehouse != values.warehouse"
+          }
+        ],
         "unique": [
           {
             "fields": [
@@ -12057,7 +12111,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -12391,7 +12444,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -12725,7 +12777,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -13059,7 +13110,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -13393,7 +13443,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -13727,7 +13776,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -14061,7 +14109,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -14395,7 +14442,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -14729,7 +14775,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -15063,7 +15108,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -15397,7 +15441,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -15731,7 +15774,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -16065,7 +16107,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -16399,7 +16440,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -16733,7 +16773,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -16755,6 +16794,7 @@
     },
     "EngineeringManager": {
       "may": {
+        "/d/warehouse-intake-figures": true,
         "/d/warehouse-intake-header": true,
         "/d/warehouse-intake-lines": true,
         "/d/warehouse-intake-warehouses": true,
@@ -17085,7 +17125,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -17107,6 +17146,7 @@
     },
     "EngineeringSupervisor": {
       "may": {
+        "/d/warehouse-intake-figures": true,
         "/d/warehouse-intake-header": true,
         "/d/warehouse-intake-lines": true,
         "/d/warehouse-intake-warehouses": true,
@@ -17437,7 +17477,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -17771,7 +17810,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -18105,7 +18143,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -18439,7 +18476,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -18773,7 +18809,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -19107,7 +19142,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -19441,7 +19475,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -19775,7 +19808,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -20109,7 +20141,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -20443,7 +20474,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -20777,7 +20807,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -21111,7 +21140,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -21445,7 +21473,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -21779,7 +21806,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -22113,7 +22139,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -22447,7 +22472,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -22781,7 +22805,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -23115,7 +23138,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -23449,7 +23471,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -23783,7 +23804,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -24117,7 +24137,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -24451,7 +24470,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -24785,7 +24803,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -25119,7 +25136,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -25453,7 +25469,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -25787,7 +25802,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -25809,6 +25823,7 @@
     },
     "MaintenanceEngineer": {
       "may": {
+        "/d/warehouse-intake-figures": true,
         "/d/warehouse-intake-header": true,
         "/d/warehouse-intake-lines": true,
         "/d/warehouse-intake-warehouses": true,
@@ -26139,7 +26154,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -26473,7 +26487,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -26807,7 +26820,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -27141,7 +27153,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -27475,7 +27486,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -27809,7 +27819,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -28143,7 +28152,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -28477,7 +28485,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -28811,7 +28818,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -29145,7 +29151,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -29479,7 +29484,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -29813,7 +29817,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -30147,7 +30150,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -30482,7 +30484,6 @@
         "warehouse.irn approve": true,
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn reject": true,
@@ -30817,7 +30818,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -31151,7 +31151,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -31485,7 +31484,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -31819,7 +31817,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -32153,7 +32150,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -32487,7 +32483,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -32821,7 +32816,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -33155,7 +33149,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -33489,7 +33482,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -33823,7 +33815,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -34157,7 +34148,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -34491,7 +34481,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -34825,7 +34814,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -35159,7 +35147,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -35493,7 +35480,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -35827,7 +35813,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -36161,7 +36146,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -36495,7 +36479,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -36829,7 +36812,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -37163,7 +37145,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -37497,7 +37478,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -37831,7 +37811,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -38165,7 +38144,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -38187,6 +38165,7 @@
     },
     "SystemAdmin": {
       "may": {
+        "/d/warehouse-intake-figures": true,
         "/d/warehouse-intake-header": true,
         "/d/warehouse-intake-lines": true,
         "/d/warehouse-intake-warehouses": true,
@@ -38518,7 +38497,6 @@
         "warehouse.irn approve": true,
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn reject": true,
@@ -38542,6 +38520,7 @@
     },
     "Viewer": {
       "may": {
+        "/d/warehouse-intake-figures": true,
         "/d/warehouse-intake-header": true,
         "/d/warehouse-intake-lines": true,
         "/d/warehouse-intake-warehouses": true,
@@ -38872,7 +38851,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -38896,6 +38874,7 @@
       "may": {
         "/a/warehouse-intake-source-all": true,
         "/a/warehouse-intake-source-line": true,
+        "/d/warehouse-intake-figures": true,
         "/d/warehouse-intake-header": true,
         "/d/warehouse-intake-lines": true,
         "/d/warehouse-intake-warehouses": true,
@@ -39226,7 +39205,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn resolve-hold": true,
@@ -39251,6 +39229,7 @@
       "may": {
         "/a/warehouse-intake-source-all": true,
         "/a/warehouse-intake-source-line": true,
+        "/d/warehouse-intake-figures": true,
         "/d/warehouse-intake-header": true,
         "/d/warehouse-intake-lines": true,
         "/d/warehouse-intake-warehouses": true,
@@ -39581,7 +39560,6 @@
       "steps": {
         "warehouse.irn cancel": true,
         "warehouse.irn disposition": true,
-        "warehouse.irn disposition-given": true,
         "warehouse.irn disposition-line": true,
         "warehouse.irn disposition-recorded": true,
         "warehouse.irn submit": true,
@@ -39693,21 +39671,6 @@
             "fa": "ثبت تعیین تکلیف همه‌ی اقلام"
           },
           "to": "pending-approval"
-        },
-        "disposition-given": {
-          "effects": [
-            "update-records:warehouse.irn-line"
-          ],
-          "from": [
-            "submitted"
-          ],
-          "permission": "warehouse.irn.disposition-given",
-          "roles": [],
-          "title": {
-            "en": "Record the disposition of the lines",
-            "fa": "ثبت تعیین تکلیف اقلام"
-          },
-          "to": "submitted"
         },
         "disposition-line": {
           "effects": [

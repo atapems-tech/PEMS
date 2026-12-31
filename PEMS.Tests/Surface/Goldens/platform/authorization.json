@@ -254,6 +254,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/authorization-audit-details?id={id}",
               "inlineActions": 1,
               "key": "timestamp",
               "revealOnHover": false,
@@ -728,7 +729,6 @@
         },
         "list": {
           "columnOrder": [
-            "userId",
             "resourceName",
             "actionName",
             "allowed",
@@ -820,23 +820,6 @@
               "sortable": true,
               "type": "text",
               "width": 200
-            },
-            "userId": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "User",
-                "fa": "کاربر"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "userId",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 220
             }
           },
           "component": "def:entity-list",
@@ -846,7 +829,6 @@
         },
         "list.grid": {
           "columnOrder": [
-            "userId",
             "resourceName",
             "actionName",
             "allowed",
@@ -938,23 +920,6 @@
               "sortable": true,
               "type": "text",
               "width": 200
-            },
-            "userId": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "User",
-                "fa": "کاربر"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "userId",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 220
             }
           },
           "component": "data-grid",
@@ -997,6 +962,12 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "scopeType",
+              "labels": {
+                "Global": {
+                  "en": "Global",
+                  "fa": "سراسری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1065,6 +1036,12 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "scopeType",
+              "labels": {
+                "Global": {
+                  "en": "Global",
+                  "fa": "سراسری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1111,12 +1088,63 @@
       "kind": "page",
       "layout": "list-page",
       "partOrder": [
-        "grid"
+        "filters",
+        "list",
+        "list.grid"
       ],
       "parts": {
-        "grid": {
-          "columnOrder": [
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
             "userId",
+            "resourceName",
+            "actionName",
+            "resourceId"
+          ],
+          "fields": {
+            "actionName": {
+              "kind": "text",
+              "label": {
+                "en": "Action",
+                "fa": "کنش"
+              },
+              "name": "actionName",
+              "value": "{{params.actionName}}"
+            },
+            "resourceId": {
+              "kind": "text",
+              "label": {
+                "en": "Resource id (optional)",
+                "fa": "شناسه منبع (اختیاری)"
+              },
+              "name": "resourceId",
+              "value": "{{params.resourceId}}"
+            },
+            "resourceName": {
+              "kind": "text",
+              "label": {
+                "en": "Resource",
+                "fa": "منبع"
+              },
+              "name": "resourceName",
+              "value": "{{params.resourceName}}"
+            },
+            "userId": {
+              "kind": "select",
+              "label": {
+                "en": "User",
+                "fa": "کاربر"
+              },
+              "name": "userId",
+              "value": "{{params.userId}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/authorization-simulate"
+          }
+        },
+        "list": {
+          "columnOrder": [
             "resourceName",
             "actionName",
             "resourceId",
@@ -1129,7 +1157,7 @@
           "columns": {
             "actionName": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Action",
                 "fa": "کنش"
@@ -1206,6 +1234,12 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "matchedScopeType",
+              "labels": {
+                "Global": {
+                  "en": "Global",
+                  "fa": "سراسری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1231,7 +1265,7 @@
             },
             "resourceId": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Resource id (optional)",
                 "fa": "شناسه‌ی منبع (اختیاری)"
@@ -1248,7 +1282,7 @@
             },
             "resourceName": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Resource",
                 "fa": "منبع"
@@ -1262,32 +1296,177 @@
               "sortable": true,
               "type": "text",
               "width": 180
-            },
-            "userId": {
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "url": "/d/authorization-simulate-grid?f.userId={{params.userId|url}}&f.resourceName={{params.resourceName|url}}&f.actionName={{params.actionName|url}}&f.resourceId={{params.resourceId|url}}"
+          }
+        },
+        "list.grid": {
+          "columnOrder": [
+            "resourceName",
+            "actionName",
+            "resourceId",
+            "allowed",
+            "reason",
+            "detail",
+            "matchedRoleName",
+            "matchedScopeType"
+          ],
+          "columns": {
+            "actionName": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
-                "en": "User id",
-                "fa": "شناسه‌ی کاربر"
+                "en": "Action",
+                "fa": "کنش"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "userId",
+              "key": "actionName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
-              "width": 140
+              "type": "text",
+              "width": 160
+            },
+            "allowed": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Allowed",
+                "fa": "مجاز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "allowed",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "detail": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Detail",
+                "fa": "جزئیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "detail",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "matchedRoleName": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Matched role",
+                "fa": "نقش منطبق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "matchedRoleName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "matchedScopeType": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Scope",
+                "fa": "دامنه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "matchedScopeType",
+              "labels": {
+                "Global": {
+                  "en": "Global",
+                  "fa": "سراسری"
+                }
+              },
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "reason": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "resourceId": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Resource id (optional)",
+                "fa": "شناسه‌ی منبع (اختیاری)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resourceId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "resourceName": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Resource",
+                "fa": "منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resourceName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
             }
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/authorization-simulate-grid"
+            "url": "/d/authorization-simulate-grid?f.userId={{params.userId|url}}&f.resourceName={{params.resourceName|url}}&f.actionName={{params.actionName|url}}&f.resourceId={{params.resourceId|url}}"
           }
         }
       },
-      "template": "entity-list",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
       "title": {
         "en": "Permission simulator",
         "fa": "شبیه‌ساز مجوز"
@@ -1364,7 +1543,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -1401,7 +1582,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -1438,7 +1621,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -1475,7 +1660,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -1512,7 +1699,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -1549,7 +1738,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -1586,7 +1777,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -1623,7 +1816,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -1660,7 +1855,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -1697,7 +1894,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -1734,7 +1933,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -1771,7 +1972,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -1808,7 +2011,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -1845,7 +2050,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -1882,7 +2089,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -1919,7 +2128,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -1956,7 +2167,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -1993,7 +2206,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2030,7 +2245,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2067,7 +2284,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2104,7 +2323,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2141,7 +2362,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2178,7 +2401,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2215,7 +2440,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2252,7 +2479,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2289,7 +2518,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2326,7 +2557,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2363,7 +2596,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2400,7 +2635,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2437,7 +2674,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2474,7 +2713,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2511,7 +2752,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2548,7 +2791,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2585,7 +2830,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2622,7 +2869,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2659,7 +2908,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2696,7 +2947,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2733,7 +2986,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2770,7 +3025,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2807,7 +3064,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2844,7 +3103,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2881,7 +3142,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2918,7 +3181,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2955,7 +3220,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -2992,7 +3259,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3029,7 +3298,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3066,7 +3337,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3103,7 +3376,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3140,7 +3415,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3177,7 +3454,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3214,7 +3493,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3251,7 +3532,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3288,7 +3571,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3325,7 +3610,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3362,7 +3649,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3399,7 +3688,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3436,7 +3727,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3473,7 +3766,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3510,7 +3805,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3547,7 +3844,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3584,7 +3883,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3621,7 +3922,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3658,7 +3961,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3695,7 +4000,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3732,7 +4039,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3769,7 +4078,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3806,7 +4117,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3843,7 +4156,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3880,7 +4195,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3917,7 +4234,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3954,7 +4273,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -3991,7 +4312,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -4028,7 +4351,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -4065,7 +4390,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -4102,7 +4429,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -4139,7 +4468,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -4176,7 +4507,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -4213,7 +4546,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -4250,7 +4585,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -4294,7 +4631,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -4331,7 +4670,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -4368,7 +4709,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     },
@@ -4405,7 +4748,9 @@
           "roles.title": true
         },
         "/p/authorization-simulate": {
-          "grid": true
+          "filters": true,
+          "list": true,
+          "list.grid": true
         }
       }
     }

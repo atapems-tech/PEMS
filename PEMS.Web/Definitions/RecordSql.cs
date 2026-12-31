@@ -8,7 +8,7 @@ public static class RecordSql
 {
     public static readonly Regex TypeKey = new("^[a-z][a-z0-9]*(-[a-z0-9]+)*$", RegexOptions.Compiled);
     public static readonly Regex FieldName = new("^[a-z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
-    public static readonly Regex Permission = new("^[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z][A-Za-z0-9]*)+$", RegexOptions.Compiled);
+    public static readonly Regex Permission = new("^[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z][A-Za-z0-9-]*)+$", RegexOptions.Compiled);
 
     /// <summary>The name of a property of an entity: a letter, then letters and digits.</summary>
     public static bool IsProperty(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(char.IsAsciiLetterOrDigit);

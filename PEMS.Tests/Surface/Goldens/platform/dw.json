@@ -268,7 +268,7 @@
             "name": "overdue",
             "where": {
               "due-date": {
-                "lt": "$now"
+                "lt": "$today"
               }
             }
           }
@@ -300,7 +300,7 @@
         },
         "computed": [
           {
-            "expression": "if(row.status != \"Completed\" and diffDays(row['due-date'], today()) <= 0, \"Yes\", \"\")",
+            "expression": "row.status != 'Completed' and row['due-date'] < today()",
             "name": "overdue"
           }
         ],

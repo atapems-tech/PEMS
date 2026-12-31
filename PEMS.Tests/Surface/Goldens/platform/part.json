@@ -1666,8 +1666,7 @@
         },
         "read": {},
         "write": {
-          "delete": "part-catalogue.commodity-group.delete",
-          "edit": "part-catalogue.commodity-group.write"
+          "delete": "part-catalogue.commodity-group.delete"
         }
       },
       "part-catalogue.commodity-responsible": {
@@ -1746,9 +1745,7 @@
         },
         "read": {},
         "write": {
-          "create": "part-catalogue.currency.write",
-          "delete": "part-catalogue.currency.delete",
-          "edit": "part-catalogue.currency.write"
+          "delete": "part-catalogue.currency.delete"
         }
       },
       "part-catalogue.group-child": {
@@ -1831,8 +1828,7 @@
         },
         "read": {},
         "write": {
-          "delete": "part-catalogue.manufacturer.delete",
-          "edit": "part-catalogue.manufacturer.write"
+          "delete": "part-catalogue.manufacturer.delete"
         }
       },
       "part-catalogue.planning-method": {
@@ -1844,9 +1840,7 @@
         },
         "read": {},
         "write": {
-          "create": "part-catalogue.planning-method.write",
-          "delete": "part-catalogue.planning-method.delete",
-          "edit": "part-catalogue.planning-method.write"
+          "delete": "part-catalogue.planning-method.delete"
         }
       },
       "part-catalogue.position": {
@@ -1877,8 +1871,7 @@
         },
         "read": {},
         "write": {
-          "delete": "part-catalogue.product-family.delete",
-          "edit": "part-catalogue.product-family.write"
+          "delete": "part-catalogue.product-family.delete"
         }
       },
       "part-catalogue.request": {
@@ -2620,7 +2613,15 @@
           },
           "manager-level": {},
           "positions": {},
-          "required-action": {},
+          "required-action": {
+            "choices": [
+              "admin",
+              "approve",
+              "create",
+              "review",
+              "view"
+            ]
+          },
           "required-module": {},
           "responsibility-key": {
             "unique": true
@@ -2791,7 +2792,6 @@
         },
         "read": {},
         "write": {
-          "create": "part-catalogue.section.write",
           "delete": "part-catalogue.section.delete"
         }
       },
@@ -2986,7 +2986,8 @@
         "read": {},
         "write": {
           "create": "part-catalogue.step.write",
-          "delete": "part-catalogue.step.delete"
+          "delete": "part-catalogue.step.delete",
+          "edit": "part-catalogue.step.write"
         }
       },
       "part-catalogue.stock-grade": {
@@ -2999,9 +3000,7 @@
         },
         "read": {},
         "write": {
-          "create": "part-catalogue.stock-grade.write",
-          "delete": "part-catalogue.stock-grade.delete",
-          "edit": "part-catalogue.stock-grade.write"
+          "delete": "part-catalogue.stock-grade.delete"
         }
       },
       "part-catalogue.supplier": {
@@ -3011,8 +3010,7 @@
         },
         "read": {},
         "write": {
-          "delete": "part-catalogue.supplier.delete",
-          "edit": "part-catalogue.supplier.write"
+          "delete": "part-catalogue.supplier.delete"
         }
       },
       "part-catalogue.technical-class": {
@@ -3025,8 +3023,7 @@
         },
         "read": {},
         "write": {
-          "delete": "part-catalogue.technical-class.delete",
-          "edit": "part-catalogue.technical-class.write"
+          "delete": "part-catalogue.technical-class.delete"
         }
       },
       "part-catalogue.type-designation": {
@@ -3046,9 +3043,7 @@
         },
         "read": {},
         "write": {
-          "create": "part-catalogue.type-designation.write",
-          "delete": "part-catalogue.type-designation.delete",
-          "edit": "part-catalogue.type-designation.write"
+          "delete": "part-catalogue.type-designation.delete"
         }
       }
     }

@@ -80,7 +80,7 @@
         ],
         "width": 150,
         "rows": {
-          "fields": ["code", "name", "group", "maintenanceTypeId", "isActive", "displayOrder"],
+          "fields": ["code", "name", "group", "maintenanceTypeId", "isActive", "displayOrder", { "name": "name-fa", "hidden": true }],
           "search": ["code", "name", "name-fa"],
           "sort": ["group", "display-order", "name"],
           "lookups": { "maintenanceGroup": "group.name", "maintenanceType": "maintenance-type.name" },

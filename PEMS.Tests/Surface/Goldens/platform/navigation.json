@@ -2114,6 +2114,16 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "override",
+              "labels": {
+                "Hide": {
+                  "en": "Hide",
+                  "fa": "پنهان"
+                },
+                "Show": {
+                  "en": "Show",
+                  "fa": "نمایش"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2232,6 +2242,16 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "override",
+              "labels": {
+                "Hide": {
+                  "en": "Hide",
+                  "fa": "پنهان"
+                },
+                "Show": {
+                  "en": "Show",
+                  "fa": "نمایش"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2328,7 +2348,6 @@
         },
         "list": {
           "columnOrder": [
-            "userId",
             "node",
             "defaultVisible",
             "override",
@@ -2420,23 +2439,6 @@
               "sortable": true,
               "type": "text",
               "width": 300
-            },
-            "userId": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "User",
-                "fa": "کاربر"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "userId",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 200
             }
           },
           "component": "def:entity-list",
@@ -2446,7 +2448,6 @@
         },
         "list.grid": {
           "columnOrder": [
-            "userId",
             "node",
             "defaultVisible",
             "override",
@@ -2538,23 +2539,6 @@
               "sortable": true,
               "type": "text",
               "width": 300
-            },
-            "userId": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "User",
-                "fa": "کاربر"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "userId",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 200
             }
           },
           "component": "data-grid",

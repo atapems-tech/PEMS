@@ -57,7 +57,6 @@
             },
             "values": {
               "id": "field:id",
-              "reason": "field:reason",
               "transition": "literal:submit"
             },
             "when": "steps.permit.state == 'draft'"
@@ -82,7 +81,6 @@
             },
             "values": {
               "id": "field:id",
-              "reason": "field:reason",
               "transition": "literal:issue"
             },
             "when": "steps.permit.state == 'approved'"
@@ -197,6 +195,63 @@
       "success": {
         "en": "The permit was closed.",
         "fa": "مجوز کار بسته شد."
+      }
+    },
+    "/a/permit-competency-requirements-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "permit-competency-requirements-create",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "action": "action",
+          "certificationId": "certification",
+          "permit-type": "permit-type",
+          "qualificationId": "qualification"
+        },
+        "model": "permits.competency-requirement"
+      },
+      "permission": "Permit.Configure",
+      "redirect": "/p/permit-limits",
+      "success": {
+        "en": "Competency requirement created.",
+        "fa": "صلاحیت لازم برای اقدام ایجاد شد."
+      }
+    },
+    "/a/permit-competency-requirements-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "permit-competency-requirements-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "action": "action",
+          "certificationId": "certification",
+          "permit-type": "permit-type",
+          "qualificationId": "qualification"
+        },
+        "model": "permits.competency-requirement"
+      },
+      "permission": "Permit.Configure",
+      "redirect": "/p/permit-limits",
+      "success": {
+        "en": "Competency requirement saved.",
+        "fa": "صلاحیت لازم برای اقدام ذخیره شد."
+      }
+    },
+    "/a/permit-competency-requirements-toggle": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "permit-competency-requirements-toggle",
+      "kind": "action",
+      "parameters": {
+        "model": "permits.competency-requirement"
+      },
+      "permission": "Permit.Configure",
+      "redirect": "/p/permit-limits",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
       }
     },
     "/a/permit-create": {
@@ -335,6 +390,173 @@
         "fa": "مجوز کار ساخته شد."
       }
     },
+    "/a/permit-execution-requirements-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "permit-execution-requirements-create",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "permit-type": "permit-type",
+          "requireGasTest": "require-gas-test",
+          "requireIsolation": "require-isolation"
+        },
+        "model": "permits.execution-requirement"
+      },
+      "permission": "Permit.Configure",
+      "redirect": "/p/permit-limits",
+      "success": {
+        "en": "Execution requirement created.",
+        "fa": "الزام شروع کار ایجاد شد."
+      }
+    },
+    "/a/permit-execution-requirements-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "permit-execution-requirements-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "permit-type": "permit-type",
+          "requireGasTest": "require-gas-test",
+          "requireIsolation": "require-isolation"
+        },
+        "model": "permits.execution-requirement"
+      },
+      "permission": "Permit.Configure",
+      "redirect": "/p/permit-limits",
+      "success": {
+        "en": "Execution requirement saved.",
+        "fa": "الزام شروع کار ذخیره شد."
+      }
+    },
+    "/a/permit-execution-requirements-toggle": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "permit-execution-requirements-toggle",
+      "kind": "action",
+      "parameters": {
+        "model": "permits.execution-requirement"
+      },
+      "permission": "Permit.Configure",
+      "redirect": "/p/permit-limits",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
+    "/a/permit-gas-limits-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "permit-gas-limits-create",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "max-value": "max-value",
+          "min-value": "min-value",
+          "parameter": "parameter",
+          "permitType": "permit-type",
+          "unit": "unit"
+        },
+        "model": "permits.gas-limit"
+      },
+      "permission": "Permit.Configure",
+      "redirect": "/p/permit-limits",
+      "success": {
+        "en": "Gas limit created.",
+        "fa": "حد مجاز گاز ایجاد شد."
+      }
+    },
+    "/a/permit-gas-limits-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "permit-gas-limits-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "max-value": "max-value",
+          "min-value": "min-value",
+          "parameter": "parameter",
+          "permitType": "permit-type",
+          "unit": "unit"
+        },
+        "model": "permits.gas-limit"
+      },
+      "permission": "Permit.Configure",
+      "redirect": "/p/permit-limits",
+      "success": {
+        "en": "Gas limit saved.",
+        "fa": "حد مجاز گاز ذخیره شد."
+      }
+    },
+    "/a/permit-gas-limits-toggle": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "permit-gas-limits-toggle",
+      "kind": "action",
+      "parameters": {
+        "model": "permits.gas-limit"
+      },
+      "permission": "Permit.Configure",
+      "redirect": "/p/permit-limits",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
+    "/a/permit-gas-validities-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "permit-gas-validities-create",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "permitType": "permit-type",
+          "validity-minutes": "validity-minutes"
+        },
+        "model": "permits.gas-validity"
+      },
+      "permission": "Permit.Configure",
+      "redirect": "/p/permit-limits",
+      "success": {
+        "en": "Gas test validity created.",
+        "fa": "دوره‌ی اعتبار تست گاز ایجاد شد."
+      }
+    },
+    "/a/permit-gas-validities-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "permit-gas-validities-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "permitType": "permit-type",
+          "validity-minutes": "validity-minutes"
+        },
+        "model": "permits.gas-validity"
+      },
+      "permission": "Permit.Configure",
+      "redirect": "/p/permit-limits",
+      "success": {
+        "en": "Gas test validity saved.",
+        "fa": "دوره‌ی اعتبار تست گاز ذخیره شد."
+      }
+    },
+    "/a/permit-gas-validities-toggle": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "permit-gas-validities-toggle",
+      "kind": "action",
+      "parameters": {
+        "model": "permits.gas-validity"
+      },
+      "permission": "Permit.Configure",
+      "redirect": "/p/permit-limits",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
     "/a/permit-respond-approval": {
       "handler": "action.steps",
       "handlerGate": true,
@@ -453,8 +675,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "This permit is not under review (now: \"{status}\").",
-                    "fa": "این مجوز کار در وضعیت «در حال بازبینی» نیست (وضعیت فعلی: «{status}»)."
+                    "en": "This permit is not under review.",
+                    "fa": "این مجوز کار در حال بازبینی نیست."
                   },
                   "when": "values.state != 'under-review'"
                 },
@@ -469,8 +691,7 @@
             },
             "values": {
               "chain": "step:chain.status",
-              "state": "step:permit.state",
-              "status": "step:permit.state.stored"
+              "state": "step:permit.state"
             }
           },
           {
@@ -600,8 +821,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "This permit is not under review (now: \"{status}\").",
-                    "fa": "این مجوز کار در وضعیت «در حال بازبینی» نیست (وضعیت فعلی: «{status}»)."
+                    "en": "This permit is not under review.",
+                    "fa": "این مجوز کار در حال بازبینی نیست."
                   },
                   "when": "values.state != 'under-review'"
                 },
@@ -616,8 +837,7 @@
             },
             "values": {
               "chain": "step:chain.status",
-              "state": "step:permit.state",
-              "status": "step:permit.state.stored"
+              "state": "step:permit.state"
             }
           },
           {
@@ -685,6 +905,61 @@
         "fa": "مجوز کار ابطال شد."
       }
     },
+    "/a/permit-simops-rules-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "permit-simops-rules-create",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "permit-type-a": "permit-type-a",
+          "permit-type-b": "permit-type-b",
+          "severity": "severity"
+        },
+        "model": "permits.simops-rule"
+      },
+      "permission": "Permit.Configure",
+      "redirect": "/p/permit-limits",
+      "success": {
+        "en": "SIMOPS rule created.",
+        "fa": "قاعده‌ی تعارض مجوزها ایجاد شد."
+      }
+    },
+    "/a/permit-simops-rules-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "permit-simops-rules-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "permit-type-a": "permit-type-a",
+          "permit-type-b": "permit-type-b",
+          "severity": "severity"
+        },
+        "model": "permits.simops-rule"
+      },
+      "permission": "Permit.Configure",
+      "redirect": "/p/permit-limits",
+      "success": {
+        "en": "SIMOPS rule saved.",
+        "fa": "قاعده‌ی تعارض مجوزها ذخیره شد."
+      }
+    },
+    "/a/permit-simops-rules-toggle": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "permit-simops-rules-toggle",
+      "kind": "action",
+      "parameters": {
+        "model": "permits.simops-rule"
+      },
+      "permission": "Permit.Configure",
+      "redirect": "/p/permit-limits",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
     "/a/permit-submit-for-approval": {
       "handler": "action.steps",
       "handlerGate": true,
@@ -717,16 +992,15 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "The approval chain starts only from \"Submitted\" (now: \"{status}\").",
-                    "fa": "فقط از وضعیت «ارسال‌شده» می‌توان زنجیره‌ی تأیید را شروع کرد (وضعیت فعلی: «{status}»)."
+                    "en": "Only a submitted permit can start its approval chain.",
+                    "fa": "فقط برای مجوز کار ارسال‌شده می‌توان زنجیره‌ی تأیید را آغاز کرد."
                   },
                   "when": "values.state != 'submitted'"
                 }
               ]
             },
             "values": {
-              "state": "step:permit.state",
-              "status": "step:permit.state.stored"
+              "state": "step:permit.state"
             }
           },
           {
@@ -1239,6 +1513,64 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/permit-certification-choices": {
+      "key": "permit-certification-choices",
+      "kind": "data-source",
+      "parameters": {
+        "field": "certification",
+        "fieldOf": "permits.competency-requirement",
+        "label": "name",
+        "model": "maintenance.certification"
+      },
+      "permission": "Permit.Configure",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/permit-competency-requirements": {
+      "key": "permit-competency-requirements",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "isActive": "is-active",
+          "permitType": "permit-type"
+        },
+        "fields": [
+          "permit-type",
+          "action",
+          "is-active",
+          {
+            "hidden": true,
+            "name": "certification"
+          },
+          {
+            "hidden": true,
+            "name": "qualification"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "certification",
+            "label": "name",
+            "name": "certificationName"
+          },
+          {
+            "field": "qualification",
+            "label": "name",
+            "name": "qualificationName"
+          }
+        ],
+        "model": "permits.competency-requirement",
+        "sort": [
+          "permit-type",
+          "action"
+        ]
+      },
+      "permission": "Permit.Configure",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/permit-conflict-rows": {
       "key": "permit-conflict-rows",
       "kind": "data-source",
@@ -1346,6 +1678,64 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/permit-execution-requirements": {
+      "key": "permit-execution-requirements",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "isActive": "is-active",
+          "permitType": "permit-type",
+          "requireGasTest": "require-gas-test",
+          "requireIsolation": "require-isolation"
+        },
+        "fields": [
+          "permit-type",
+          "require-isolation",
+          "require-gas-test",
+          "is-active"
+        ],
+        "model": "permits.execution-requirement",
+        "sort": [
+          "permit-type"
+        ]
+      },
+      "permission": "Permit.Configure",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/permit-gas-limits": {
+      "key": "permit-gas-limits",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "isActive": "is-active",
+          "maxValue": "max-value",
+          "minValue": "min-value",
+          "permitType": "permit-type"
+        },
+        "fields": [
+          "parameter",
+          "unit",
+          "min-value",
+          "max-value",
+          "permit-type",
+          "is-active"
+        ],
+        "model": "permits.gas-limit",
+        "search": [
+          "parameter"
+        ],
+        "sort": [
+          "parameter",
+          "permit-type"
+        ]
+      },
+      "permission": "Permit.Configure",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/permit-gas-tests": {
       "key": "permit-gas-tests",
       "kind": "data-source",
@@ -1371,7 +1761,7 @@
             "texts": "permits.gas-test.state"
           },
           {
-            "expression": "if((row['instrument-calibration-due']) == null, 'Unknown', (row['instrument-calibration-due']) < now(), 'Overdue', (row['instrument-calibration-due']) < (addHours(now(), settings['assets.settings']['calibration-soon-days'] * 24)), 'DueSoon', 'OK')",
+            "expression": "if(isEmpty(row['instrument-calibration-due']), 'Unknown', (diffDays(today(), row['instrument-calibration-due']) > 0), 'Overdue', (diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['instrument-calibration-due']) > 0), 'DueSoon', 'OK')",
             "name": "calibrationStatus"
           },
           {
@@ -1459,6 +1849,30 @@
         }
       },
       "permission": "Permit.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/permit-gas-validities": {
+      "key": "permit-gas-validities",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "isActive": "is-active",
+          "permitType": "permit-type",
+          "validityMinutes": "validity-minutes"
+        },
+        "fields": [
+          "permit-type",
+          "validity-minutes",
+          "is-active"
+        ],
+        "model": "permits.gas-validity",
+        "sort": [
+          "permit-type"
+        ]
+      },
+      "permission": "Permit.Configure",
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
@@ -1746,6 +2160,10 @@
             "name": "reasonText"
           },
           {
+            "expression": "if(row['is-override'] == true, row.reasons, '')",
+            "name": "bypassed"
+          },
+          {
             "expression": "row['from-status']",
             "name": "fromStatusText",
             "texts": "permits.permit.state"
@@ -1756,9 +2174,22 @@
             "texts": "permits.permit.state"
           },
           {
-            "expression": "row.result",
+            "expression": "if(row['is-override'] == true, 'Override', row.result)",
             "name": "resultText",
-            "texts": "permits.gate-decision.result"
+            "texts": {
+              "Blocked": {
+                "en": "Blocked",
+                "fa": "مسدود"
+              },
+              "Eligible": {
+                "en": "Eligible",
+                "fa": "مجاز"
+              },
+              "Override": {
+                "en": "Allowed by emergency override",
+                "fa": "مجاز با عبور اضطراری"
+              }
+            }
           }
         ],
         "fields": [
@@ -1840,16 +2271,14 @@
       "kind": "data-source",
       "parameters": {
         "as": {
-          "preparedDate": "prepared-date"
+          "handoverDate": "handover-date",
+          "preparedDate": "prepared-date",
+          "shiftLabel": "shift-label"
         },
-        "computed": [
-          {
-            "expression": "row.id",
-            "name": "handoverId"
-          }
-        ],
         "fields": [
           "id",
+          "handover-date",
+          "shift-label",
           "status",
           "prepared-date"
         ],
@@ -2153,6 +2582,7 @@
           "isolatedBy": "isolatedByName",
           "isolatedDate": "isolated-date",
           "lockNumber": "lock-number",
+          "normalState": "normal-state",
           "permitId": "permit",
           "requiredState": "required-state",
           "status": "statusWord",
@@ -2204,6 +2634,7 @@
           "id",
           "energy-type",
           "location",
+          "normal-state",
           "required-state",
           "method",
           "lock-number",
@@ -2500,6 +2931,20 @@
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/d/permit-qualification-choices": {
+      "key": "permit-qualification-choices",
+      "kind": "data-source",
+      "parameters": {
+        "field": "qualification",
+        "fieldOf": "permits.competency-requirement",
+        "label": "name",
+        "model": "maintenance.qualification"
+      },
+      "permission": "Permit.Configure",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
     },
     "/d/permit-receiver-rows": {
       "key": "permit-receiver-rows",
@@ -2823,6 +3268,32 @@
       },
       "permission": "Permit.View",
       "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/permit-simops-rules": {
+      "key": "permit-simops-rules",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "isActive": "is-active",
+          "permitTypeA": "permit-type-a",
+          "permitTypeB": "permit-type-b"
+        },
+        "fields": [
+          "permit-type-a",
+          "permit-type-b",
+          "severity",
+          "is-active"
+        ],
+        "model": "permits.simops-rule",
+        "sort": [
+          "permit-type-a",
+          "permit-type-b"
+        ]
+      },
+      "permission": "Permit.Configure",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -3374,6 +3845,242 @@
         "fa": "بستن مجوز"
       }
     },
+    "/f/permit-competency-requirements": {
+      "fieldOrder": [
+        "permit-type",
+        "action",
+        "certificationId",
+        "qualificationId"
+      ],
+      "fields": {
+        "action": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Action",
+            "fa": "اقدام"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "action",
+          "optionsFrom": "permits.competency-requirement.action.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "certificationId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Certification",
+            "fa": "گواهینامه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "certificationId",
+          "optionsFrom": "permit-certification-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "permit-type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Permit type",
+            "fa": "نوع مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permit-type",
+          "optionsFrom": "permits.competency-requirement.permit-type.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "qualificationId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Qualification",
+            "fa": "صلاحیت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "qualificationId",
+          "optionsFrom": "permit-qualification-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "permit-competency-requirements",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/permit-competency-requirements-create",
+      "title": {
+        "en": "New competency requirement",
+        "fa": "صلاحیت لازم برای اقدام جدید"
+      }
+    },
+    "/f/permit-competency-requirements/{id}": {
+      "fieldOrder": [
+        "permit-type",
+        "action",
+        "certificationId",
+        "qualificationId"
+      ],
+      "fields": {
+        "action": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Action",
+            "fa": "اقدام"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "action",
+          "optionsFrom": "permits.competency-requirement.action.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "certificationId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Certification",
+            "fa": "گواهینامه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "certificationId",
+          "optionsFrom": "permit-certification-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "permit-type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Permit type",
+            "fa": "نوع مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permit-type",
+          "optionsFrom": "permits.competency-requirement.permit-type.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "qualificationId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Qualification",
+            "fa": "صلاحیت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "qualificationId",
+          "optionsFrom": "permit-qualification-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "permit-competency-requirements",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/permit-competency-requirements-edit",
+      "title": {
+        "en": "Edit competency requirement",
+        "fa": "ویرایش صلاحیت لازم برای اقدام"
+      }
+    },
     "/f/permit-create": {
       "fieldOrder": [
         "permitType",
@@ -3567,26 +4274,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "dateTime",
           "label": {
             "en": "Valid from",
             "fa": "اعتبار از"
           },
           "labelHidden": false,
-          "messages": {
-            "pattern": {
-              "en": "Type the date and the time as YYYY-MM-DD HH:mm.",
-              "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید."
-            }
-          },
           "multiple": false,
           "name": "validFrom",
           "ordered": false,
-          "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
-          "placeholder": {
-            "en": "YYYY-MM-DD HH:mm",
-            "fa": "YYYY-MM-DD HH:mm"
-          },
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3602,26 +4298,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "dateTime",
           "label": {
             "en": "Valid to",
             "fa": "اعتبار تا"
           },
           "labelHidden": false,
-          "messages": {
-            "pattern": {
-              "en": "Type the date and the time as YYYY-MM-DD HH:mm.",
-              "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید."
-            }
-          },
           "multiple": false,
           "name": "validTo",
           "ordered": false,
-          "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
-          "placeholder": {
-            "en": "YYYY-MM-DD HH:mm",
-            "fa": "YYYY-MM-DD HH:mm"
-          },
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3861,26 +4546,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "dateTime",
           "label": {
             "en": "Valid from",
             "fa": "اعتبار از"
           },
           "labelHidden": false,
-          "messages": {
-            "pattern": {
-              "en": "Type the date and the time as YYYY-MM-DD HH:mm.",
-              "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید."
-            }
-          },
           "multiple": false,
           "name": "validFrom",
           "ordered": false,
-          "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
-          "placeholder": {
-            "en": "YYYY-MM-DD HH:mm",
-            "fa": "YYYY-MM-DD HH:mm"
-          },
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3896,26 +4570,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "dateTime",
           "label": {
             "en": "Valid to",
             "fa": "اعتبار تا"
           },
           "labelHidden": false,
-          "messages": {
-            "pattern": {
-              "en": "Type the date and the time as YYYY-MM-DD HH:mm.",
-              "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید."
-            }
-          },
           "multiple": false,
           "name": "validTo",
           "ordered": false,
-          "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
-          "placeholder": {
-            "en": "YYYY-MM-DD HH:mm",
-            "fa": "YYYY-MM-DD HH:mm"
-          },
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3960,6 +4623,614 @@
       "title": {
         "en": "New permit",
         "fa": "مجوز جدید"
+      }
+    },
+    "/f/permit-execution-requirements": {
+      "fieldOrder": [
+        "permit-type",
+        "requireIsolation",
+        "requireGasTest"
+      ],
+      "fields": {
+        "permit-type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Permit type",
+            "fa": "نوع مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permit-type",
+          "optionsFrom": "permits.execution-requirement.permit-type.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "requireGasTest": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "A valid gas test is required",
+            "fa": "تست گاز معتبر لازم است"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requireGasTest",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "requireIsolation": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Verified isolation is required",
+            "fa": "ایزوله‌سازی تأییدشده لازم است"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requireIsolation",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "permit-execution-requirements",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/permit-execution-requirements-create",
+      "title": {
+        "en": "New execution requirement",
+        "fa": "الزام شروع کار جدید"
+      }
+    },
+    "/f/permit-execution-requirements/{id}": {
+      "fieldOrder": [
+        "permit-type",
+        "requireIsolation",
+        "requireGasTest"
+      ],
+      "fields": {
+        "permit-type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Permit type",
+            "fa": "نوع مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permit-type",
+          "optionsFrom": "permits.execution-requirement.permit-type.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "requireGasTest": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "A valid gas test is required",
+            "fa": "تست گاز معتبر لازم است"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requireGasTest",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "requireIsolation": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Verified isolation is required",
+            "fa": "ایزوله‌سازی تأییدشده لازم است"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requireIsolation",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "permit-execution-requirements",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/permit-execution-requirements-edit",
+      "title": {
+        "en": "Edit execution requirement",
+        "fa": "ویرایش الزام شروع کار"
+      }
+    },
+    "/f/permit-gas-limits": {
+      "fieldOrder": [
+        "parameter",
+        "unit",
+        "min-value",
+        "max-value",
+        "permitType"
+      ],
+      "fields": {
+        "max-value": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Highest value",
+            "fa": "بیشینه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "max-value",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "min-value": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Lowest value",
+            "fa": "کمینه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "min-value",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "parameter": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Parameter",
+            "fa": "پارامتر"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "parameter",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "permitType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Empty: for all types",
+            "fa": "خالی: برای همه‌ی نوع‌ها"
+          },
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Permit type",
+            "fa": "نوع مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitType",
+          "optionsFrom": "permits.gas-limit.permit-type.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "unit": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit",
+            "fa": "واحد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "unit",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "permit-gas-limits",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/permit-gas-limits-create",
+      "title": {
+        "en": "New gas limit",
+        "fa": "حد مجاز گاز جدید"
+      }
+    },
+    "/f/permit-gas-limits/{id}": {
+      "fieldOrder": [
+        "parameter",
+        "unit",
+        "min-value",
+        "max-value",
+        "permitType"
+      ],
+      "fields": {
+        "max-value": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Highest value",
+            "fa": "بیشینه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "max-value",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "min-value": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Lowest value",
+            "fa": "کمینه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "min-value",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "parameter": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Parameter",
+            "fa": "پارامتر"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "parameter",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "permitType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Empty: for all types",
+            "fa": "خالی: برای همه‌ی نوع‌ها"
+          },
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Permit type",
+            "fa": "نوع مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitType",
+          "optionsFrom": "permits.gas-limit.permit-type.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "unit": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit",
+            "fa": "واحد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "unit",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "permit-gas-limits",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/permit-gas-limits-edit",
+      "title": {
+        "en": "Edit gas limit",
+        "fa": "ویرایش حد مجاز گاز"
+      }
+    },
+    "/f/permit-gas-validities": {
+      "fieldOrder": [
+        "permitType",
+        "validity-minutes"
+      ],
+      "fields": {
+        "permitType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Empty: for all types",
+            "fa": "خالی: برای همه‌ی نوع‌ها"
+          },
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Permit type",
+            "fa": "نوع مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitType",
+          "optionsFrom": "permits.gas-validity.permit-type.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "validity-minutes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Validity (minutes)",
+            "fa": "اعتبار (دقیقه)"
+          },
+          "labelHidden": false,
+          "min": 1,
+          "multiple": false,
+          "name": "validity-minutes",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "permit-gas-validities",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/permit-gas-validities-create",
+      "title": {
+        "en": "New gas test validity",
+        "fa": "دوره‌ی اعتبار تست گاز جدید"
+      }
+    },
+    "/f/permit-gas-validities/{id}": {
+      "fieldOrder": [
+        "permitType",
+        "validity-minutes"
+      ],
+      "fields": {
+        "permitType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Empty: for all types",
+            "fa": "خالی: برای همه‌ی نوع‌ها"
+          },
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Permit type",
+            "fa": "نوع مجوز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitType",
+          "optionsFrom": "permits.gas-validity.permit-type.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "validity-minutes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Validity (minutes)",
+            "fa": "اعتبار (دقیقه)"
+          },
+          "labelHidden": false,
+          "min": 1,
+          "multiple": false,
+          "name": "validity-minutes",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "permit-gas-validities",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/permit-gas-validities-edit",
+      "title": {
+        "en": "Edit gas test validity",
+        "fa": "ویرایش دوره‌ی اعتبار تست گاز"
       }
     },
     "/f/permit-respond-approval": {
@@ -4432,6 +5703,190 @@
       "title": {
         "en": "Revoke the permit",
         "fa": "ابطال مجوز"
+      }
+    },
+    "/f/permit-simops-rules": {
+      "fieldOrder": [
+        "permit-type-a",
+        "permit-type-b",
+        "severity"
+      ],
+      "fields": {
+        "permit-type-a": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "First type",
+            "fa": "نوع نخست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permit-type-a",
+          "optionsFrom": "permits.simops-rule.permit-type-a.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "permit-type-b": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Second type",
+            "fa": "نوع دوم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permit-type-b",
+          "optionsFrom": "permits.simops-rule.permit-type-b.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "severity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Severity",
+            "fa": "شدت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "severity",
+          "optionsFrom": "permits.simops-rule.severity.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "permit-simops-rules",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/permit-simops-rules-create",
+      "title": {
+        "en": "New SIMOPS rule",
+        "fa": "قاعده‌ی تعارض مجوزها جدید"
+      }
+    },
+    "/f/permit-simops-rules/{id}": {
+      "fieldOrder": [
+        "permit-type-a",
+        "permit-type-b",
+        "severity"
+      ],
+      "fields": {
+        "permit-type-a": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "First type",
+            "fa": "نوع نخست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permit-type-a",
+          "optionsFrom": "permits.simops-rule.permit-type-a.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "permit-type-b": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Second type",
+            "fa": "نوع دوم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permit-type-b",
+          "optionsFrom": "permits.simops-rule.permit-type-b.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "severity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Severity",
+            "fa": "شدت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "severity",
+          "optionsFrom": "permits.simops-rule.severity.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "permit-simops-rules",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/permit-simops-rules-edit",
+      "title": {
+        "en": "Edit SIMOPS rule",
+        "fa": "ویرایش قاعده‌ی تعارض مجوزها"
       }
     },
     "/f/permit-suspend": {
@@ -5505,7 +6960,8 @@
             "actor",
             "decisionDate",
             "isEmergencyOverride",
-            "reason"
+            "reason",
+            "bypassed"
           ],
           "columns": {
             "actor": {
@@ -5524,6 +6980,23 @@
               "sortable": false,
               "type": "text",
               "width": 160
+            },
+            "bypassed": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Conditions bypassed",
+                "fa": "شرط‌های نادیده‌گرفته‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "bypassed",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 320
             },
             "decisionDate": {
               "actions": [],
@@ -5638,7 +7111,8 @@
         },
         "handovers.table": {
           "columnOrder": [
-            "handoverId",
+            "handoverDate",
+            "shiftLabel",
             "status",
             "preparedDate",
             "_actions"
@@ -5674,7 +7148,7 @@
               "type": "actions",
               "width": 360
             },
-            "handoverId": {
+            "handoverDate": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -5684,11 +7158,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "handoverId",
+              "key": "handoverDate",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
-              "type": "text",
+              "type": "date",
               "width": 140
             },
             "preparedDate": {
@@ -5707,6 +7181,22 @@
               "sortable": false,
               "type": "datetime",
               "width": 170
+            },
+            "shiftLabel": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "*": "shiftLabel"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "shiftLabel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
             },
             "status": {
               "actions": [],
@@ -5888,6 +7378,7 @@
           "columnOrder": [
             "energyTypeText",
             "location",
+            "normalState",
             "requiredState",
             "method",
             "lockNumber",
@@ -6047,6 +7538,23 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "method",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "normalState": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Normal state",
+                "fa": "وضعیت عادی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "normalState",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -6582,6 +8090,769 @@
         "en": "Permit",
         "fa": "مجوز کار"
       }
+    },
+    "/p/permit-limits": {
+      "key": "permit-limits",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "new-gas-limits",
+        "list-gas-limits",
+        "list-gas-limits.table",
+        "new-gas-validity",
+        "list-gas-validity",
+        "list-gas-validity.table",
+        "new-requirements",
+        "list-requirements",
+        "list-requirements.table",
+        "new-simops",
+        "list-simops",
+        "list-simops.table",
+        "new-competency",
+        "list-competency",
+        "list-competency.table"
+      ],
+      "parts": {
+        "list-competency": {
+          "component": "def:permit-competency-requirements"
+        },
+        "list-competency.table": {
+          "columnOrder": [
+            "permitType",
+            "action",
+            "certificationName",
+            "qualificationName",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/permit-competency-requirements/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "inDialog": false,
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/permit-competency-requirements-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "action": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action",
+                "fa": "اقدام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "action",
+              "labels": "permits.competency-requirement.action",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "certificationName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Certification",
+                "fa": "گواهینامه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "certificationName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 140
+            },
+            "permitType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Permit type",
+                "fa": "نوع مجوز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "permitType",
+              "labels": "permits.competency-requirement.permit-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "qualificationName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Qualification",
+                "fa": "صلاحیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "qualificationName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/permit-competency-requirements"
+          }
+        },
+        "list-gas-limits": {
+          "component": "def:permit-gas-limits"
+        },
+        "list-gas-limits.table": {
+          "columnOrder": [
+            "parameter",
+            "unit",
+            "minValue",
+            "maxValue",
+            "permitType",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/permit-gas-limits/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "inDialog": false,
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/permit-gas-limits-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 140
+            },
+            "maxValue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Highest value",
+                "fa": "بیشینه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "maxValue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            },
+            "minValue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Lowest value",
+                "fa": "کمینه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "minValue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            },
+            "parameter": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Parameter",
+                "fa": "پارامتر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "parameter",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "permitType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Permit type",
+                "fa": "نوع مجوز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "permitType",
+              "labels": "permits.gas-limit.permit-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "unit": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unit",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/permit-gas-limits"
+          }
+        },
+        "list-gas-validity": {
+          "component": "def:permit-gas-validities"
+        },
+        "list-gas-validity.table": {
+          "columnOrder": [
+            "permitType",
+            "validityMinutes",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/permit-gas-validities/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "inDialog": false,
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/permit-gas-validities-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 140
+            },
+            "permitType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Permit type",
+                "fa": "نوع مجوز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "permitType",
+              "labels": "permits.gas-validity.permit-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "validityMinutes": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Validity (minutes)",
+                "fa": "اعتبار (دقیقه)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "validityMinutes",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 180
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/permit-gas-validities"
+          }
+        },
+        "list-requirements": {
+          "component": "def:permit-execution-requirements"
+        },
+        "list-requirements.table": {
+          "columnOrder": [
+            "permitType",
+            "requireIsolation",
+            "requireGasTest",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/permit-execution-requirements/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "inDialog": false,
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/permit-execution-requirements-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 140
+            },
+            "permitType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Permit type",
+                "fa": "نوع مجوز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "permitType",
+              "labels": "permits.execution-requirement.permit-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "requireGasTest": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "A valid gas test is required",
+                "fa": "تست گاز معتبر لازم است"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requireGasTest",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 220
+            },
+            "requireIsolation": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Verified isolation is required",
+                "fa": "ایزوله‌سازی تأییدشده لازم است"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requireIsolation",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 220
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/permit-execution-requirements"
+          }
+        },
+        "list-simops": {
+          "component": "def:permit-simops-rules"
+        },
+        "list-simops.table": {
+          "columnOrder": [
+            "permitTypeA",
+            "permitTypeB",
+            "severity",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/permit-simops-rules/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "inDialog": false,
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/permit-simops-rules-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 140
+            },
+            "permitTypeA": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "First type",
+                "fa": "نوع نخست"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "permitTypeA",
+              "labels": "permits.simops-rule.permit-type-a",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "permitTypeB": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Second type",
+                "fa": "نوع دوم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "permitTypeB",
+              "labels": "permits.simops-rule.permit-type-b",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "severity": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Severity",
+                "fa": "شدت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "severity",
+              "labels": "permits.simops-rule.severity",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/permit-simops-rules"
+          }
+        },
+        "new-competency": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/permit-competency-requirements"
+          }
+        },
+        "new-gas-limits": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/permit-gas-limits"
+          }
+        },
+        "new-gas-validity": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/permit-gas-validities"
+          }
+        },
+        "new-requirements": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/permit-execution-requirements"
+          }
+        },
+        "new-simops": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/permit-simops-rules"
+          }
+        }
+      },
+      "permission": "Permit.Configure",
+      "title": {
+        "en": "Limits and rules of permits",
+        "fa": "حدها و قواعد مجوزها"
+      }
     }
   },
   "appliers": {},
@@ -6590,10 +8861,25 @@
       "permit-advance",
       "permit-cancel",
       "permit-close",
+      "permit-competency-requirements-create",
+      "permit-competency-requirements-edit",
+      "permit-competency-requirements-toggle",
       "permit-create",
+      "permit-execution-requirements-create",
+      "permit-execution-requirements-edit",
+      "permit-execution-requirements-toggle",
+      "permit-gas-limits-create",
+      "permit-gas-limits-edit",
+      "permit-gas-limits-toggle",
+      "permit-gas-validities-create",
+      "permit-gas-validities-edit",
+      "permit-gas-validities-toggle",
       "permit-respond-approval",
       "permit-return-for-rework",
       "permit-revoke",
+      "permit-simops-rules-create",
+      "permit-simops-rules-edit",
+      "permit-simops-rules-toggle",
       "permit-submit-for-approval",
       "permit-suspend"
     ],
@@ -6601,11 +8887,16 @@
       "permit-approval",
       "permit-approval-history",
       "permit-candidate-work-orders",
+      "permit-competency-requirements",
+      "permit-execution-requirements",
+      "permit-gas-limits",
       "permit-gas-tests",
+      "permit-gas-validities",
       "permit-gate-checks",
       "permit-gate-decisions",
       "permit-handovers",
       "permit-isolation",
+      "permit-simops-rules",
       "permit-status-history"
     ],
     "data-source": [
@@ -6614,8 +8905,13 @@
       "permit-authority",
       "permit-authority-check",
       "permit-candidate-work-orders",
+      "permit-certification-choices",
+      "permit-competency-requirements",
       "permit-conflict-rows",
+      "permit-execution-requirements",
+      "permit-gas-limits",
       "permit-gas-tests",
+      "permit-gas-validities",
       "permit-gate-answer",
       "permit-gate-checks",
       "permit-gate-decisions",
@@ -6630,11 +8926,13 @@
       "permit-neighbours",
       "permit-notices",
       "permit-place",
+      "permit-qualification-choices",
       "permit-receiver-rows",
       "permit-receivers",
       "permit-rows",
       "permit-simops-candidates",
       "permit-simops-conflicts",
+      "permit-simops-rules",
       "permit-status-history",
       "permit-tasks",
       "permit-waiting",
@@ -6644,14 +8942,20 @@
     "form": [
       "permit-cancel",
       "permit-close",
+      "permit-competency-requirements",
       "permit-create",
+      "permit-execution-requirements",
+      "permit-gas-limits",
+      "permit-gas-validities",
       "permit-respond-approval",
       "permit-return-for-rework",
       "permit-revoke",
+      "permit-simops-rules",
       "permit-suspend"
     ],
     "page": [
-      "permit-details"
+      "permit-details",
+      "permit-limits"
     ],
     "permission-set": [
       "permit-governance"
@@ -6662,7 +8966,20 @@
     "records": {}
   },
   "group": "platform/permit",
-  "menus": {},
+  "menus": {
+    "cmms.permit.limits": {
+      "kind": "Link",
+      "order": 221,
+      "parent": "sec.cmms",
+      "rule": "Always",
+      "title": {
+        "en": "Limits and rules of permits",
+        "fa": "حدها و قواعد مجوزها"
+      },
+      "titleKey": "Limits and rules of permits",
+      "url": "/p/permit-limits"
+    }
+  },
   "roles": {
     "(nothing)": {
       "may": {
@@ -6673,14 +8990,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -6751,14 +9078,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -6829,14 +9166,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -6907,14 +9254,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -6985,14 +9342,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -7063,14 +9430,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -7141,14 +9518,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -7219,14 +9606,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -7297,14 +9694,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -7375,14 +9782,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -7453,14 +9870,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -7531,14 +9958,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -7609,14 +10046,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -7687,14 +10134,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -7765,14 +10222,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -7879,14 +10346,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -7989,14 +10466,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -8067,14 +10554,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -8145,14 +10642,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -8223,14 +10730,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -8301,14 +10818,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -8379,14 +10906,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -8457,14 +10994,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -8529,25 +11076,60 @@
     "HSE": {
       "may": {
         "/a/permit-advance": true,
+        "/a/permit-competency-requirements-create": true,
+        "/a/permit-competency-requirements-edit": true,
+        "/a/permit-competency-requirements-toggle": true,
+        "/a/permit-execution-requirements-create": true,
+        "/a/permit-execution-requirements-edit": true,
+        "/a/permit-execution-requirements-toggle": true,
+        "/a/permit-gas-limits-create": true,
+        "/a/permit-gas-limits-edit": true,
+        "/a/permit-gas-limits-toggle": true,
+        "/a/permit-gas-validities-create": true,
+        "/a/permit-gas-validities-edit": true,
+        "/a/permit-gas-validities-toggle": true,
+        "/a/permit-simops-rules-create": true,
+        "/a/permit-simops-rules-edit": true,
+        "/a/permit-simops-rules-toggle": true,
         "/d/permit-authority": true,
         "/d/permit-authority-check": true,
+        "/d/permit-certification-choices": true,
+        "/d/permit-competency-requirements": true,
+        "/d/permit-execution-requirements": true,
+        "/d/permit-gas-limits": true,
+        "/d/permit-gas-validities": true,
+        "/d/permit-qualification-choices": true,
+        "/d/permit-simops-rules": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
-        "/p/permit-details": true
+        "/p/permit-details": true,
+        "/p/permit-limits": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.permit.limits": true
+      },
       "shows": {
         "/p/permit-details": {
           "actions": {
@@ -8601,6 +11183,38 @@
           },
           "status-history": true,
           "status-history.table": true
+        },
+        "/p/permit-limits": {
+          "list-competency": true,
+          "list-competency.table": {
+            "edit": true,
+            "toggle": true
+          },
+          "list-gas-limits": true,
+          "list-gas-limits.table": {
+            "edit": true,
+            "toggle": true
+          },
+          "list-gas-validity": true,
+          "list-gas-validity.table": {
+            "edit": true,
+            "toggle": true
+          },
+          "list-requirements": true,
+          "list-requirements.table": {
+            "edit": true,
+            "toggle": true
+          },
+          "list-simops": true,
+          "list-simops.table": {
+            "edit": true,
+            "toggle": true
+          },
+          "new-competency": true,
+          "new-gas-limits": true,
+          "new-gas-validity": true,
+          "new-requirements": true,
+          "new-simops": true
         }
       }
     },
@@ -8613,14 +11227,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -8691,14 +11315,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -8769,14 +11403,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -8847,14 +11491,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -8925,14 +11579,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -9003,14 +11667,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -9081,14 +11755,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -9159,14 +11843,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -9237,14 +11931,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -9315,14 +12019,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -9393,14 +12107,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -9471,14 +12195,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -9549,14 +12283,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -9627,14 +12371,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -9705,14 +12459,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -9783,14 +12547,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -9861,14 +12635,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -9939,14 +12723,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -10049,14 +12843,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -10127,14 +12931,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -10205,14 +13019,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -10283,14 +13107,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -10361,14 +13195,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -10439,14 +13283,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -10517,14 +13371,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -10595,14 +13459,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -10673,14 +13547,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -10751,14 +13635,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -10829,14 +13723,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -10907,14 +13811,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -10985,14 +13899,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -11088,14 +14012,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -11166,14 +14100,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -11244,14 +14188,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -11322,14 +14276,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -11400,14 +14364,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -11478,14 +14452,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -11556,14 +14540,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -11634,14 +14628,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -11712,14 +14716,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -11790,14 +14804,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -11868,14 +14892,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -11946,14 +14980,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -12024,14 +15068,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -12102,14 +15156,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -12180,14 +15244,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -12258,14 +15332,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -12336,14 +15420,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -12414,14 +15508,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -12492,14 +15596,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -12570,14 +15684,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -12648,14 +15772,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -12726,14 +15860,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -12804,14 +15948,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -12882,14 +16036,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -12956,10 +16120,25 @@
         "/a/permit-advance": true,
         "/a/permit-cancel": true,
         "/a/permit-close": true,
+        "/a/permit-competency-requirements-create": true,
+        "/a/permit-competency-requirements-edit": true,
+        "/a/permit-competency-requirements-toggle": true,
         "/a/permit-create": true,
+        "/a/permit-execution-requirements-create": true,
+        "/a/permit-execution-requirements-edit": true,
+        "/a/permit-execution-requirements-toggle": true,
+        "/a/permit-gas-limits-create": true,
+        "/a/permit-gas-limits-edit": true,
+        "/a/permit-gas-limits-toggle": true,
+        "/a/permit-gas-validities-create": true,
+        "/a/permit-gas-validities-edit": true,
+        "/a/permit-gas-validities-toggle": true,
         "/a/permit-respond-approval": true,
         "/a/permit-return-for-rework": true,
         "/a/permit-revoke": true,
+        "/a/permit-simops-rules-create": true,
+        "/a/permit-simops-rules-edit": true,
+        "/a/permit-simops-rules-toggle": true,
         "/a/permit-submit-for-approval": true,
         "/a/permit-suspend": true,
         "/d/permit-approval": true,
@@ -12967,8 +16146,13 @@
         "/d/permit-authority": true,
         "/d/permit-authority-check": true,
         "/d/permit-candidate-work-orders": true,
+        "/d/permit-certification-choices": true,
+        "/d/permit-competency-requirements": true,
         "/d/permit-conflict-rows": true,
+        "/d/permit-execution-requirements": true,
+        "/d/permit-gas-limits": true,
         "/d/permit-gas-tests": true,
+        "/d/permit-gas-validities": true,
         "/d/permit-gate-answer": true,
         "/d/permit-gate-checks": true,
         "/d/permit-gate-decisions": true,
@@ -12982,11 +16166,13 @@
         "/d/permit-neighbours": true,
         "/d/permit-notices": true,
         "/d/permit-place": true,
+        "/d/permit-qualification-choices": true,
         "/d/permit-receiver-rows": true,
         "/d/permit-receivers": true,
         "/d/permit-rows": true,
         "/d/permit-simops-candidates": true,
         "/d/permit-simops-conflicts": true,
+        "/d/permit-simops-rules": true,
         "/d/permit-status-history": true,
         "/d/permit-tasks": true,
         "/d/permit-waiting": true,
@@ -12996,19 +16182,32 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
-        "/p/permit-details": true
+        "/p/permit-details": true,
+        "/p/permit-limits": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.permit.limits": true
+      },
       "shows": {
         "/p/permit-details": {
           "actions": {
@@ -13062,6 +16261,38 @@
           },
           "status-history": true,
           "status-history.table": true
+        },
+        "/p/permit-limits": {
+          "list-competency": true,
+          "list-competency.table": {
+            "edit": true,
+            "toggle": true
+          },
+          "list-gas-limits": true,
+          "list-gas-limits.table": {
+            "edit": true,
+            "toggle": true
+          },
+          "list-gas-validity": true,
+          "list-gas-validity.table": {
+            "edit": true,
+            "toggle": true
+          },
+          "list-requirements": true,
+          "list-requirements.table": {
+            "edit": true,
+            "toggle": true
+          },
+          "list-simops": true,
+          "list-simops.table": {
+            "edit": true,
+            "toggle": true
+          },
+          "new-competency": true,
+          "new-gas-limits": true,
+          "new-gas-validity": true,
+          "new-requirements": true,
+          "new-simops": true
         }
       }
     },
@@ -13097,14 +16328,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -13175,14 +16416,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true
@@ -13253,14 +16504,24 @@
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
         "/f/permit-close/{id}": true,
+        "/f/permit-competency-requirements": true,
+        "/f/permit-competency-requirements/{id}": true,
         "/f/permit-create": true,
         "/f/permit-create/{id}": true,
+        "/f/permit-execution-requirements": true,
+        "/f/permit-execution-requirements/{id}": true,
+        "/f/permit-gas-limits": true,
+        "/f/permit-gas-limits/{id}": true,
+        "/f/permit-gas-validities": true,
+        "/f/permit-gas-validities/{id}": true,
         "/f/permit-respond-approval": true,
         "/f/permit-respond-approval/{id}": true,
         "/f/permit-return-for-rework": true,
         "/f/permit-return-for-rework/{id}": true,
         "/f/permit-revoke": true,
         "/f/permit-revoke/{id}": true,
+        "/f/permit-simops-rules": true,
+        "/f/permit-simops-rules/{id}": true,
         "/f/permit-suspend": true,
         "/f/permit-suspend/{id}": true,
         "/p/permit-details": true

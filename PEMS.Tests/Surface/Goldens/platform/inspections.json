@@ -47,15 +47,11 @@
                     "fa": "ثبت درخواست کار"
                   },
                   "method": "post",
+                  "permission": "WorkRequest.Create",
                   "showWhen": "row.conditionStatus == 'Alert'",
                   "tone": "danger",
                   "url": "/a/inspection-raise-work-request",
-                  "values": {
-                    "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-                    "equipmentId": "{raw.equipmentId}",
-                    "reportedCondition": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-                    "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}"
-                  }
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -84,13 +80,27 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "conditionStatus",
+              "labels": {
+                "Alert": {
+                  "en": "Out of limits",
+                  "fa": "خارج از حد"
+                },
+                "Normal": {
+                  "en": "Normal",
+                  "fa": "عادی"
+                },
+                "Unknown": {
+                  "en": "Unknown",
+                  "fa": "نامعلوم"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "tones": {
                 "Alert": "danger",
-                "N/A": "neutral",
-                "Normal": "success"
+                "Normal": "success",
+                "Unknown": "neutral"
               },
               "type": "badge",
               "width": 110
@@ -106,14 +116,32 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "dueStatus",
+              "labels": {
+                "DueSoon": {
+                  "en": "Due soon",
+                  "fa": "نزدیک سررسید"
+                },
+                "OK": {
+                  "en": "OK",
+                  "fa": "به‌موقع"
+                },
+                "Overdue": {
+                  "en": "Overdue",
+                  "fa": "معوق"
+                },
+                "Unknown": {
+                  "en": "Unknown",
+                  "fa": "نامعلوم"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "tones": {
                 "DueSoon": "warning",
-                "N/A": "neutral",
                 "OK": "success",
-                "Overdue": "danger"
+                "Overdue": "danger",
+                "Unknown": "neutral"
               },
               "type": "badge",
               "width": 100
@@ -369,8 +397,7 @@
       "shows": {
         "/p/inspections": {
           "inspections": {
-            "equipment": true,
-            "raise": true
+            "equipment": true
           }
         }
       }
@@ -401,8 +428,7 @@
       "shows": {
         "/p/inspections": {
           "inspections": {
-            "equipment": true,
-            "raise": true
+            "equipment": true
           }
         }
       }

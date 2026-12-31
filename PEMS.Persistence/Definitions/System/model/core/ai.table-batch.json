@@ -241,7 +241,7 @@
               "bindings": { "record": { "source": "/d/table-extraction-batch", "id": "{{params.batchId}}" } },
               "fields": [
                 { "key": "sourceFileName", "label": { "en": "File", "fa": "فایل" } },
-                "extractionMethod",
+                { "key": "extractionMethod", "label": { "en": "Method", "fa": "روش" } },
                 { "key": "totalRows", "type": "number" },
                 { "key": "createdDate", "label": { "en": "Created", "fa": "ایجاد" }, "type": "datetime" },
                 { "key": "unmatched", "label": { "en": "Unmatched", "fa": "بدون تطبیق" }, "type": "number" },

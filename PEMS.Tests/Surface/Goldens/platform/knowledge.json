@@ -24,10 +24,54 @@
           "columnOrder": [
             "similarityScore",
             "sourceType",
-            "sourceId",
-            "content"
+            "content",
+            "_actions"
           ],
           "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "letter",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "showWhen": "row.sourceType == 'Letter'",
+                  "tone": "secondary",
+                  "url": "/p/letter-details?id={id}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "document",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "showWhen": "row.sourceType == 'EngineeringDocument'",
+                  "tone": "secondary",
+                  "url": "/p/eng-doc-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
             "content": {
               "actions": [],
               "filterable": true,
@@ -62,23 +106,6 @@
               "type": "number",
               "width": 120
             },
-            "sourceId": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Id",
-                "fa": "شناسه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "sourceId",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 100
-            },
             "sourceType": {
               "actions": [],
               "filterable": true,
@@ -90,6 +117,20 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "sourceType",
+              "labels": {
+                "Attachment": {
+                  "en": "Attachment",
+                  "fa": "پیوست"
+                },
+                "EngineeringDocument": {
+                  "en": "Engineering document",
+                  "fa": "مدرک مهندسی"
+                },
+                "Letter": {
+                  "en": "Letter",
+                  "fa": "نامه"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -170,7 +211,10 @@
       },
       "shows": {
         "/p/knowledge-base": {
-          "grid": true,
+          "grid": {
+            "document": true,
+            "letter": true
+          },
           "kb-filters": true
         }
       }
@@ -185,7 +229,10 @@
       },
       "shows": {
         "/p/knowledge-base": {
-          "grid": true,
+          "grid": {
+            "document": true,
+            "letter": true
+          },
           "kb-filters": true
         }
       }
@@ -200,7 +247,10 @@
       },
       "shows": {
         "/p/knowledge-base": {
-          "grid": true,
+          "grid": {
+            "document": true,
+            "letter": true
+          },
           "kb-filters": true
         }
       }
@@ -215,7 +265,10 @@
       },
       "shows": {
         "/p/knowledge-base": {
-          "grid": true,
+          "grid": {
+            "document": true,
+            "letter": true
+          },
           "kb-filters": true
         }
       }
@@ -230,7 +283,10 @@
       },
       "shows": {
         "/p/knowledge-base": {
-          "grid": true,
+          "grid": {
+            "document": true,
+            "letter": true
+          },
           "kb-filters": true
         }
       }
@@ -245,7 +301,10 @@
       },
       "shows": {
         "/p/knowledge-base": {
-          "grid": true,
+          "grid": {
+            "document": true,
+            "letter": true
+          },
           "kb-filters": true
         }
       }
@@ -260,7 +319,10 @@
       },
       "shows": {
         "/p/knowledge-base": {
-          "grid": true,
+          "grid": {
+            "document": true,
+            "letter": true
+          },
           "kb-filters": true
         }
       }

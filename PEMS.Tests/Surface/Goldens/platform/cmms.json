@@ -628,6 +628,9 @@
         "source": "equipment-readiness",
         "stages": [
           {
+            "where": "isEmpty(param.classId) or text(row.equipmentClassId) == param.classId"
+          },
+          {
             "compute": {
               "classification": "if(row.classified, 'READY', 'NOT_READY')",
               "criticality": "if(row.assessed, 'READY', 'NOT_READY')",
@@ -1080,7 +1083,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 110
+              "width": 95
             },
             "criticalityReadyCount": {
               "actions": [],
@@ -1097,7 +1100,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "number",
-              "width": 110
+              "width": 95
             },
             "equipmentCount": {
               "actions": [],
@@ -1114,7 +1117,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "number",
-              "width": 110
+              "width": 95
             },
             "executionReadyCount": {
               "actions": [],
@@ -1131,7 +1134,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "number",
-              "width": 130
+              "width": 115
             },
             "missing": {
               "actions": [],
@@ -1148,7 +1151,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 420
+              "width": 305
             },
             "name": {
               "actions": [],
@@ -1166,7 +1169,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 240
+              "width": 200
             },
             "pmPlanReadyCount": {
               "actions": [],
@@ -1183,7 +1186,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "number",
-              "width": 100
+              "width": 90
             },
             "strategyReadyCount": {
               "actions": [],
@@ -1200,7 +1203,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "number",
-              "width": 100
+              "width": 90
             }
           },
           "component": "data-grid",
@@ -1265,10 +1268,12 @@
       "kind": "page",
       "layout": "list-page",
       "partOrder": [
-        "grid"
+        "filters",
+        "equipment",
+        "equipment.grid"
       ],
       "parts": {
-        "grid": {
+        "equipment": {
           "columnOrder": [
             "tagNumber",
             "equipmentClassName",
@@ -1292,6 +1297,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "classification",
+              "labels": {
+                "BLOCKED_BY_SAFETY": {
+                  "en": "Blocked by safety",
+                  "fa": "متوقف به دلیل ایمنی"
+                },
+                "MISSING_MASTER_DATA": {
+                  "en": "Master data missing",
+                  "fa": "داده‌ی پایه ندارد"
+                },
+                "NOT_APPLICABLE": {
+                  "en": "Not applicable",
+                  "fa": "کاربرد ندارد"
+                },
+                "NOT_READY": {
+                  "en": "Not ready",
+                  "fa": "آماده نیست"
+                },
+                "READY": {
+                  "en": "Ready",
+                  "fa": "آماده"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1309,6 +1336,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "criticality",
+              "labels": {
+                "BLOCKED_BY_SAFETY": {
+                  "en": "Blocked by safety",
+                  "fa": "متوقف به دلیل ایمنی"
+                },
+                "MISSING_MASTER_DATA": {
+                  "en": "Master data missing",
+                  "fa": "داده‌ی پایه ندارد"
+                },
+                "NOT_APPLICABLE": {
+                  "en": "Not applicable",
+                  "fa": "کاربرد ندارد"
+                },
+                "NOT_READY": {
+                  "en": "Not ready",
+                  "fa": "آماده نیست"
+                },
+                "READY": {
+                  "en": "Ready",
+                  "fa": "آماده"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1360,6 +1409,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "jobPlan",
+              "labels": {
+                "BLOCKED_BY_SAFETY": {
+                  "en": "Blocked by safety",
+                  "fa": "متوقف به دلیل ایمنی"
+                },
+                "MISSING_MASTER_DATA": {
+                  "en": "Master data missing",
+                  "fa": "داده‌ی پایه ندارد"
+                },
+                "NOT_APPLICABLE": {
+                  "en": "Not applicable",
+                  "fa": "کاربرد ندارد"
+                },
+                "NOT_READY": {
+                  "en": "Not ready",
+                  "fa": "آماده نیست"
+                },
+                "READY": {
+                  "en": "Ready",
+                  "fa": "آماده"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1377,6 +1448,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "pmPlan",
+              "labels": {
+                "BLOCKED_BY_SAFETY": {
+                  "en": "Blocked by safety",
+                  "fa": "متوقف به دلیل ایمنی"
+                },
+                "MISSING_MASTER_DATA": {
+                  "en": "Master data missing",
+                  "fa": "داده‌ی پایه ندارد"
+                },
+                "NOT_APPLICABLE": {
+                  "en": "Not applicable",
+                  "fa": "کاربرد ندارد"
+                },
+                "NOT_READY": {
+                  "en": "Not ready",
+                  "fa": "آماده نیست"
+                },
+                "READY": {
+                  "en": "Ready",
+                  "fa": "آماده"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1394,6 +1487,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "safety",
+              "labels": {
+                "BLOCKED_BY_SAFETY": {
+                  "en": "Blocked by safety",
+                  "fa": "متوقف به دلیل ایمنی"
+                },
+                "MISSING_MASTER_DATA": {
+                  "en": "Master data missing",
+                  "fa": "داده‌ی پایه ندارد"
+                },
+                "NOT_APPLICABLE": {
+                  "en": "Not applicable",
+                  "fa": "کاربرد ندارد"
+                },
+                "NOT_READY": {
+                  "en": "Not ready",
+                  "fa": "آماده نیست"
+                },
+                "READY": {
+                  "en": "Ready",
+                  "fa": "آماده"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1411,6 +1526,332 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "strategy",
+              "labels": {
+                "BLOCKED_BY_SAFETY": {
+                  "en": "Blocked by safety",
+                  "fa": "متوقف به دلیل ایمنی"
+                },
+                "MISSING_MASTER_DATA": {
+                  "en": "Master data missing",
+                  "fa": "داده‌ی پایه ندارد"
+                },
+                "NOT_APPLICABLE": {
+                  "en": "Not applicable",
+                  "fa": "کاربرد ندارد"
+                },
+                "NOT_READY": {
+                  "en": "Not ready",
+                  "fa": "آماده نیست"
+                },
+                "READY": {
+                  "en": "Ready",
+                  "fa": "آماده"
+                }
+              },
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "tagNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Tag",
+                "fa": "تگ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "tagNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "url": "/d/cmms-readiness-equipment-grid?f.classId={{params.classId|url}}"
+          }
+        },
+        "equipment.grid": {
+          "columnOrder": [
+            "tagNumber",
+            "equipmentClassName",
+            "classification",
+            "criticality",
+            "strategy",
+            "pmPlan",
+            "jobPlan",
+            "safety",
+            "executionReady"
+          ],
+          "columns": {
+            "classification": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Classification",
+                "fa": "طبقه‌بندی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "classification",
+              "labels": {
+                "BLOCKED_BY_SAFETY": {
+                  "en": "Blocked by safety",
+                  "fa": "متوقف به دلیل ایمنی"
+                },
+                "MISSING_MASTER_DATA": {
+                  "en": "Master data missing",
+                  "fa": "داده‌ی پایه ندارد"
+                },
+                "NOT_APPLICABLE": {
+                  "en": "Not applicable",
+                  "fa": "کاربرد ندارد"
+                },
+                "NOT_READY": {
+                  "en": "Not ready",
+                  "fa": "آماده نیست"
+                },
+                "READY": {
+                  "en": "Ready",
+                  "fa": "آماده"
+                }
+              },
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "criticality": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Criticality",
+                "fa": "بحرانیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "criticality",
+              "labels": {
+                "BLOCKED_BY_SAFETY": {
+                  "en": "Blocked by safety",
+                  "fa": "متوقف به دلیل ایمنی"
+                },
+                "MISSING_MASTER_DATA": {
+                  "en": "Master data missing",
+                  "fa": "داده‌ی پایه ندارد"
+                },
+                "NOT_APPLICABLE": {
+                  "en": "Not applicable",
+                  "fa": "کاربرد ندارد"
+                },
+                "NOT_READY": {
+                  "en": "Not ready",
+                  "fa": "آماده نیست"
+                },
+                "READY": {
+                  "en": "Ready",
+                  "fa": "آماده"
+                }
+              },
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "equipmentClassName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Class",
+                "fa": "کلاس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentClassName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "executionReady": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Execution ready",
+                "fa": "آماده اجرا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "executionReady",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 130
+            },
+            "jobPlan": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Job plan",
+                "fa": "طرح کار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "jobPlan",
+              "labels": {
+                "BLOCKED_BY_SAFETY": {
+                  "en": "Blocked by safety",
+                  "fa": "متوقف به دلیل ایمنی"
+                },
+                "MISSING_MASTER_DATA": {
+                  "en": "Master data missing",
+                  "fa": "داده‌ی پایه ندارد"
+                },
+                "NOT_APPLICABLE": {
+                  "en": "Not applicable",
+                  "fa": "کاربرد ندارد"
+                },
+                "NOT_READY": {
+                  "en": "Not ready",
+                  "fa": "آماده نیست"
+                },
+                "READY": {
+                  "en": "Ready",
+                  "fa": "آماده"
+                }
+              },
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "pmPlan": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "PM plan",
+                "fa": "برنامه PM"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "pmPlan",
+              "labels": {
+                "BLOCKED_BY_SAFETY": {
+                  "en": "Blocked by safety",
+                  "fa": "متوقف به دلیل ایمنی"
+                },
+                "MISSING_MASTER_DATA": {
+                  "en": "Master data missing",
+                  "fa": "داده‌ی پایه ندارد"
+                },
+                "NOT_APPLICABLE": {
+                  "en": "Not applicable",
+                  "fa": "کاربرد ندارد"
+                },
+                "NOT_READY": {
+                  "en": "Not ready",
+                  "fa": "آماده نیست"
+                },
+                "READY": {
+                  "en": "Ready",
+                  "fa": "آماده"
+                }
+              },
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "safety": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Safety",
+                "fa": "ایمنی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "safety",
+              "labels": {
+                "BLOCKED_BY_SAFETY": {
+                  "en": "Blocked by safety",
+                  "fa": "متوقف به دلیل ایمنی"
+                },
+                "MISSING_MASTER_DATA": {
+                  "en": "Master data missing",
+                  "fa": "داده‌ی پایه ندارد"
+                },
+                "NOT_APPLICABLE": {
+                  "en": "Not applicable",
+                  "fa": "کاربرد ندارد"
+                },
+                "NOT_READY": {
+                  "en": "Not ready",
+                  "fa": "آماده نیست"
+                },
+                "READY": {
+                  "en": "Ready",
+                  "fa": "آماده"
+                }
+              },
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "strategy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Strategy",
+                "fa": "راهبرد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "strategy",
+              "labels": {
+                "BLOCKED_BY_SAFETY": {
+                  "en": "Blocked by safety",
+                  "fa": "متوقف به دلیل ایمنی"
+                },
+                "MISSING_MASTER_DATA": {
+                  "en": "Master data missing",
+                  "fa": "داده‌ی پایه ندارد"
+                },
+                "NOT_APPLICABLE": {
+                  "en": "Not applicable",
+                  "fa": "کاربرد ندارد"
+                },
+                "NOT_READY": {
+                  "en": "Not ready",
+                  "fa": "آماده نیست"
+                },
+                "READY": {
+                  "en": "Ready",
+                  "fa": "آماده"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1437,12 +1878,34 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/cmms-readiness-equipment-grid"
+            "url": "/d/cmms-readiness-equipment-grid?f.classId={{params.classId|url}}"
+          }
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "classId"
+          ],
+          "fields": {
+            "classId": {
+              "kind": "select",
+              "label": {
+                "en": "Class",
+                "fa": "کلاس"
+              },
+              "name": "classId",
+              "value": "{{params.classId}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/cmms-readiness-equipment"
           }
         }
       },
       "permission": "MaintenanceMasterData.View",
-      "template": "entity-list",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
       "title": {
         "en": "Equipment readiness",
         "fa": "آمادگی تجهیزات"
@@ -1713,6 +2176,7 @@
         "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
         "/d/cmms-ops-wr-totals": true,
+        "/d/cmms-readiness-classes": true,
         "/d/cmms-readiness-equipment-grid": true,
         "/d/cmms-readiness-totals": true,
         "/p/cmms-operations": true,
@@ -1750,7 +2214,9 @@
           "unclassified": true
         },
         "/p/cmms-readiness-equipment": {
-          "grid": true
+          "equipment": true,
+          "equipment.grid": true,
+          "filters": true
         }
       }
     },
@@ -1763,6 +2229,7 @@
         "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
         "/d/cmms-ops-wr-totals": true,
+        "/d/cmms-readiness-classes": true,
         "/d/cmms-readiness-equipment-grid": true,
         "/d/cmms-readiness-totals": true,
         "/p/cmms-operations": true,
@@ -1800,7 +2267,9 @@
           "unclassified": true
         },
         "/p/cmms-readiness-equipment": {
-          "grid": true
+          "equipment": true,
+          "equipment.grid": true,
+          "filters": true
         }
       }
     },
@@ -2220,6 +2689,7 @@
         "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
         "/d/cmms-ops-wr-totals": true,
+        "/d/cmms-readiness-classes": true,
         "/d/cmms-readiness-equipment-grid": true,
         "/d/cmms-readiness-totals": true,
         "/p/cmms-operations": true,
@@ -2257,7 +2727,9 @@
           "unclassified": true
         },
         "/p/cmms-readiness-equipment": {
-          "grid": true
+          "equipment": true,
+          "equipment.grid": true,
+          "filters": true
         }
       }
     },
@@ -2688,6 +3160,7 @@
         "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
         "/d/cmms-ops-wr-totals": true,
+        "/d/cmms-readiness-classes": true,
         "/d/cmms-readiness-equipment-grid": true,
         "/d/cmms-readiness-totals": true,
         "/p/cmms-operations": true,
@@ -2725,7 +3198,9 @@
           "unclassified": true
         },
         "/p/cmms-readiness-equipment": {
-          "grid": true
+          "equipment": true,
+          "equipment.grid": true,
+          "filters": true
         }
       }
     },
@@ -2738,6 +3213,7 @@
         "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
         "/d/cmms-ops-wr-totals": true,
+        "/d/cmms-readiness-classes": true,
         "/d/cmms-readiness-equipment-grid": true,
         "/d/cmms-readiness-totals": true,
         "/p/cmms-operations": true,
@@ -2775,7 +3251,9 @@
           "unclassified": true
         },
         "/p/cmms-readiness-equipment": {
-          "grid": true
+          "equipment": true,
+          "equipment.grid": true,
+          "filters": true
         }
       }
     },

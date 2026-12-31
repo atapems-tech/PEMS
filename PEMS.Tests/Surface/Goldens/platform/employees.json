@@ -38,7 +38,21 @@
         "computed": [
           {
             "expression": "row['is-active'] ? 'Active' : 'Inactive'",
-            "name": "status"
+            "name": "status",
+            "texts": {
+              "Active": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "Inactive": {
+                "en": "Inactive",
+                "fa": "غیرفعال"
+              },
+              "Left": {
+                "en": "Left",
+                "fa": "خارج‌شده"
+              }
+            }
           }
         ],
         "fields": [

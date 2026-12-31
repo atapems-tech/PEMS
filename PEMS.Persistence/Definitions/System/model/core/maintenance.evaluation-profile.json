@@ -45,7 +45,7 @@
         ],
         "width": 120,
         "rows": {
-          "fields": ["code", "name", "variableType", "standardReferenceId", "equipmentClassId", "operatingCondition", "isActive"],
+          "fields": ["code", "name", "variableType", "standardReferenceId", "equipmentClassId", "operatingCondition", "isActive", { "name": "name-fa", "hidden": true }],
           "search": ["code", "name", "name-fa", "variable-type"],
           "sort": ["variable-type", "code"],
           "lookups": { "standardReference": "standard-reference.code", "equipmentClass": "equipment-class.name" },

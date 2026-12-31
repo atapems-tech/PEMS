@@ -602,7 +602,7 @@
               },
               "hidden": false,
               "hideZero": false,
-              "href": "/p/location-equipments?id={id}",
+              "href": "/p/location-equipments?functionalLocationId={id}",
               "inlineActions": 1,
               "key": "code",
               "revealOnHover": false,

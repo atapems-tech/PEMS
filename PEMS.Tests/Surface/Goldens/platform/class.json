@@ -217,6 +217,7 @@
           }
         ]
       },
+      "permission": "MaintenanceMasterData.View",
       "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"

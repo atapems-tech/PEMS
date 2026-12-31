@@ -29,8 +29,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "Evidence cannot be added to an assessment in the status {status}.",
-                    "fa": "نمی‌توان به ارزیابی در وضعیت {status} شاهد اضافه کرد."
+                    "en": "Evidence can be added only to an assessment that is a draft or under review.",
+                    "fa": "فقط به ارزیابی پیش‌نویس یا در حال بازبینی می‌توان شاهد افزود."
                   },
                   "when": "values.state in ['approved','superseded']"
                 },
@@ -49,7 +49,6 @@
             "values": {
               "source": "field:sourceType",
               "state": "step:a.state",
-              "status": "step:a.state.stored",
               "text": "field:description"
             }
           },
@@ -114,8 +113,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "Only an UNDER_REVIEW assessment can be approved (current status: {status}).",
-                    "fa": "فقط ارزیابی UNDER_REVIEW قابل‌تأیید است (وضعیت فعلی: {status})."
+                    "en": "Only an assessment under review can be approved.",
+                    "fa": "فقط ارزیابی در حال بازبینی را می‌توان تأیید کرد."
                   },
                   "when": "values.state != 'under-review'"
                 },
@@ -134,11 +133,21 @@
                   "when": "isEmpty(values.safety) or isEmpty(values.production) or isEmpty(values.environment)"
                 }
               ],
+              "texts": {
+                "scored": {
+                  "en": "Score {{score}} of 5 (framework {{framework}})",
+                  "fa": "امتیاز {{score}} از ۵ (چارچوب {{framework}})"
+                },
+                "words": {
+                  "en": "From the criticality assessment approved by {{actor}} on {{on}}.",
+                  "fa": "بر پایه‌ی ارزیابی بحرانی‌بودن تأییدشده توسط {{actor}} در {{on}}."
+                }
+              },
               "values": {
-                "environment": "'Score ' + text(values.environment) + '/5 (Framework ' + text(values.version) + ')'",
-                "note": "'Published from approved Criticality Assessment #' + text(values.id) + ' (approved by ' + text(values.actor) + ' on ' + left(text(now()), 10) + ').'",
-                "production": "'Score ' + text(values.production) + '/5 (Framework ' + text(values.version) + ')'",
-                "safety": "'Score ' + text(values.safety) + '/5 (Framework ' + text(values.version) + ')'",
+                "environment": "fillTokens(values.scored, 'score', text(values.environment), 'framework', text(values.version))",
+                "note": "fillTokens(values.words, 'actor', text(values.actor), 'on', dateOf(now()))",
+                "production": "fillTokens(values.scored, 'score', text(values.production), 'framework', text(values.version))",
+                "safety": "fillTokens(values.scored, 'score', text(values.safety), 'framework', text(values.version))",
                 "top": "max(number(values.safety), number(values.production), number(values.environment))"
               }
             },
@@ -150,7 +159,6 @@
               "production": "step:a.production-score",
               "safety": "step:a.safety-score",
               "state": "step:a.state",
-              "status": "step:a.state.stored",
               "version": "step:a.framework-version"
             }
           },
@@ -292,8 +300,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "This equipment already has an open assessment (DRAFT/UNDER_REVIEW).",
-                    "fa": "یک ارزیابی باز (DRAFT/UNDER_REVIEW) از قبل برای این تجهیز وجود دارد."
+                    "en": "This equipment already has an assessment that is a draft or under review.",
+                    "fa": "برای این تجهیز از قبل یک ارزیابی پیش‌نویس یا در حال بازبینی وجود دارد."
                   },
                   "when": "values.found == 'true'"
                 }
@@ -344,8 +352,8 @@
               "deny": [
                 {
                   "message": {
-                    "en": "Only an UNDER_REVIEW assessment can be rejected (current status: {= upper(replace(row.state, '-', '_'))}).",
-                    "fa": "فقط ارزیابی UNDER_REVIEW قابل‌رد است (وضعیت فعلی: {= upper(replace(row.state, '-', '_'))})."
+                    "en": "Only an assessment under review can be rejected.",
+                    "fa": "فقط ارزیابی در حال بازبینی را می‌توان رد کرد."
                   },
                   "when": "row.state != 'under-review'"
                 }
@@ -363,8 +371,8 @@
       "permission": "CriticalityAssessment.Approve",
       "redirect": "/p/criticality-assessment-details?id={id}",
       "success": {
-        "en": "Returned to DRAFT.",
-        "fa": "به پیش‌نویس بازگشت داده شد."
+        "en": "The assessment is a draft again.",
+        "fa": "ارزیابی به پیش‌نویس بازگشت."
       }
     },
     "/a/criticality-assessment-set-scores": {
@@ -396,8 +404,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "Only an assessment in the DRAFT status can be edited (current status: {status}).",
-                    "fa": "فقط ارزیابی در وضعیت پیش‌نویس قابل‌ویرایش است (وضعیت فعلی: {status})."
+                    "en": "Only a draft assessment can be edited.",
+                    "fa": "فقط ارزیابی پیش‌نویس را می‌توان ویرایش کرد."
                   },
                   "when": "values.state != 'draft'"
                 },
@@ -417,8 +425,7 @@
               "environment": "field:environmentScore",
               "production": "field:productionScore",
               "safety": "field:safetyScore",
-              "state": "step:a.state",
-              "status": "step:a.state.stored"
+              "state": "step:a.state"
             }
           },
           {
@@ -496,8 +503,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "Only a DRAFT assessment can be sent for review (current status: {status}).",
-                    "fa": "فقط ارزیابی پیش‌نویس قابل‌ارسال برای بازبینی است (وضعیت فعلی: {status})."
+                    "en": "Only a draft assessment can be sent for review.",
+                    "fa": "فقط ارزیابی پیش‌نویس را می‌توان برای بازبینی فرستاد."
                   },
                   "when": "values.state != 'draft'"
                 },
@@ -525,8 +532,7 @@
               "evidence": "step:e.found",
               "production": "step:a.production-score",
               "safety": "step:a.safety-score",
-              "state": "step:a.state",
-              "status": "step:a.state.stored"
+              "state": "step:a.state"
             }
           },
           {
@@ -2793,8 +2799,7 @@
             "preparedBy",
             "reviewedBy",
             "approvedBy",
-            "approvedAt",
-            "reasonForChange"
+            "approvedAt"
           ],
           "fields": {
             "approvedAt": {
@@ -2847,14 +2852,6 @@
                 "en": "Prepared by",
                 "fa": "تهیه‌کننده"
               }
-            },
-            "reasonForChange": {
-              "key": "reasonForChange",
-              "label": {
-                "en": "Reason for change",
-                "fa": "دلیل تغییر"
-              },
-              "wide": true
             },
             "reviewedBy": {
               "key": "reviewedBy",
@@ -2934,6 +2931,7 @@
       },
       "permission": "CriticalityAssessment.View",
       "problems": {
+        "Instance \"actions\": the record cannot be read here.": true,
         "Instance \"record\": the record cannot be read here.": true,
         "Instance \"scores\": the record cannot be read here.": true
       },

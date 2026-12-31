@@ -933,8 +933,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "The purchase order is not issued (current status: {status}).",
-                    "fa": "سفارش خرید صادر نشده است (وضعیت فعلی: {status})."
+                    "en": "The purchase order is not issued (current status: {= values[values.status]}).",
+                    "fa": "سفارش خرید صادر نشده است (وضعیت فعلی: {= values[values.status]})."
                   },
                   "when": "values.status != 'Issued'"
                 },
@@ -946,6 +946,7 @@
                   "when": "!isEmpty(values.released)"
                 }
               ],
+              "texts": "supply.purchase-order.state",
               "values": {
                 "by": "user.name"
               }
@@ -1341,8 +1342,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "Line {= row['line-no']}: the part {= coalesce(row['part-number'], row.description)} has no material record, so it cannot be received into stock. Create the material record with this code, or mark the line as direct use / service.",
-                    "fa": "ردیف {= row['line-no']}: قطعه‌ی {= coalesce(row['part-number'], row.description)} رکورد کالا ندارد و نمی‌تواند وارد انبار شود. رکورد کالا را با همین کد بسازید یا ردیف را «مصرف مستقیم / خدمات» کنید."
+                    "en": "Line {= row['line-no']}: the part {= coalesce(row['part-number'], row.description)} has no material record, so it cannot be received into stock. Create the material record with this code, or switch off its Stock line.",
+                    "fa": "ردیف {= row['line-no']}: قطعه‌ی {= coalesce(row['part-number'], row.description)} رکورد کالا ندارد و نمی‌تواند وارد انبار شود. رکورد کالا را با همین کد بسازید یا «قلم انباری» را در ردیف خاموش کنید."
                   },
                   "when": "isEmpty(found.id)"
                 }
@@ -1658,6 +1659,38 @@
       "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/d/po-line-for-edit": {
+      "key": "po-line-for-edit",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "commodityGroupId": "commodity-group-id",
+          "freeTextReason": "free-text-reason",
+          "isStockLine": "is-stock-line",
+          "requiredDate": "required-date",
+          "unitPrice": "unit-price",
+          "warehouseId": "warehouse-id"
+        },
+        "fields": [
+          "quantity",
+          "unit-price",
+          "required-date",
+          "is-stock-line",
+          "commodity-group-id",
+          "free-text-reason",
+          "warehouse-id"
+        ],
+        "limit": 1,
+        "model": "supply.po-line",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "PurchaseOrder.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/d/po-line-warehouses": {
       "key": "po-line-warehouses",
@@ -3832,6 +3865,7 @@
             "fa": "تعداد"
           },
           "labelHidden": false,
+          "min": 0,
           "multiple": false,
           "name": "quantity",
           "ordered": false,
@@ -3880,6 +3914,7 @@
             "fa": "قیمت واحد"
           },
           "labelHidden": false,
+          "min": 0,
           "multiple": false,
           "name": "unitPrice",
           "ordered": false,
@@ -4074,6 +4109,7 @@
             "fa": "تعداد"
           },
           "labelHidden": false,
+          "min": 0,
           "multiple": false,
           "name": "quantity",
           "ordered": false,
@@ -4122,6 +4158,7 @@
             "fa": "قیمت واحد"
           },
           "labelHidden": false,
+          "min": 0,
           "multiple": false,
           "name": "unitPrice",
           "ordered": false,
@@ -4404,6 +4441,7 @@
       "po-authority-grid",
       "po-contracts",
       "po-line-commodity-groups",
+      "po-line-for-edit",
       "po-line-warehouses",
       "po-projects",
       "po-requisitions",
@@ -4656,6 +4694,7 @@
         "/a/po-update-line": true,
         "/d/po-contracts": true,
         "/d/po-line-commodity-groups": true,
+        "/d/po-line-for-edit": true,
         "/d/po-line-warehouses": true,
         "/d/po-projects": true,
         "/d/po-requisitions": true,
@@ -6271,6 +6310,7 @@
         "/a/po-update-line": true,
         "/d/po-contracts": true,
         "/d/po-line-commodity-groups": true,
+        "/d/po-line-for-edit": true,
         "/d/po-line-warehouses": true,
         "/d/po-projects": true,
         "/d/po-requisitions": true,
@@ -6318,6 +6358,7 @@
         "/a/po-approve": true,
         "/a/po-issue": true,
         "/a/po-reject": true,
+        "/d/po-line-for-edit": true,
         "/d/po-requisitions": true,
         "/d/po-stock-material": true,
         "/f/po-add-lines": true,
@@ -7585,6 +7626,7 @@
         "/d/po-authority-grid": true,
         "/d/po-contracts": true,
         "/d/po-line-commodity-groups": true,
+        "/d/po-line-for-edit": true,
         "/d/po-line-warehouses": true,
         "/d/po-projects": true,
         "/d/po-requisitions": true,
@@ -7633,6 +7675,7 @@
       "may": {
         "/a/po-approve": true,
         "/a/po-reject": true,
+        "/d/po-line-for-edit": true,
         "/d/po-requisitions": true,
         "/d/po-stock-material": true,
         "/f/po-add-lines": true,

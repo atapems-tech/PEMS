@@ -555,7 +555,7 @@
             "name": "overdue",
             "where": {
               "due-date": {
-                "lt": "$now"
+                "lt": "$today"
               }
             }
           }

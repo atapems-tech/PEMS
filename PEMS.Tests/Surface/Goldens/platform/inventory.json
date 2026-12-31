@@ -17,7 +17,7 @@
         },
         "computed": [
           {
-            "expression": "coalesce(row['reference-type'], '-') + if(row['reference-id'] == null, '', ' ' + text(row['reference-id']))",
+            "expression": "if(row['reference-type'] == 'WorkOrder', row.workOrderNumber, if(row['reference-type'] == 'StoreRequisition', row.requisitionNumber, if(row['reference-type'] == 'IrnReceipt', row.receiptNumber, null)))",
             "name": "reference"
           },
           {
@@ -37,6 +37,24 @@
           "reason"
         ],
         "lookups": [
+          {
+            "from": "reference-id",
+            "label": "work-order-number",
+            "name": "workOrderNumber",
+            "target": "work.work-order"
+          },
+          {
+            "from": "reference-id",
+            "label": "requisition-number",
+            "name": "requisitionNumber",
+            "target": "warehouse.store-requisition"
+          },
+          {
+            "from": "reference-id",
+            "label": "irn-number",
+            "name": "receiptNumber",
+            "target": "warehouse.irn"
+          },
           {
             "field": "material-item",
             "label": "{material-code} - {description}",
@@ -126,7 +144,7 @@
         },
         "computed": [
           {
-            "expression": "coalesce(row['reference-type'], '-') + if(row['reference-id'] == null, '', ' ' + text(row['reference-id']))",
+            "expression": "if(row['reference-type'] == 'WorkOrder', row.workOrderNumber, if(row['reference-type'] == 'StoreRequisition', row.requisitionNumber, if(row['reference-type'] == 'IrnReceipt', row.receiptNumber, null)))",
             "name": "reference"
           }
         ],
@@ -141,6 +159,24 @@
         ],
         "limit": 50,
         "lookups": [
+          {
+            "from": "reference-id",
+            "label": "work-order-number",
+            "name": "workOrderNumber",
+            "target": "work.work-order"
+          },
+          {
+            "from": "reference-id",
+            "label": "requisition-number",
+            "name": "requisitionNumber",
+            "target": "warehouse.store-requisition"
+          },
+          {
+            "from": "reference-id",
+            "label": "irn-number",
+            "name": "receiptNumber",
+            "target": "warehouse.irn"
+          },
           {
             "field": "material-item",
             "label": "{material-code} - {description}",
@@ -438,6 +474,7 @@
             "transactionType",
             "warehouse",
             "quantity",
+            "referenceType",
             "reference"
           ],
           "columns": {
@@ -479,8 +516,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Reference",
-                "fa": "مرجع"
+                "en": "Document number",
+                "fa": "شماره‌ی سند"
               },
               "hidden": false,
               "hideZero": false,
@@ -491,6 +528,24 @@
               "sortable": true,
               "type": "text",
               "width": 160
+            },
+            "referenceType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reference",
+                "fa": "مرجع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "referenceType",
+              "labels": "warehouse.movement.reference-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
             },
             "transactionDate": {
               "actions": [],
@@ -686,6 +741,7 @@
             "transactionType",
             "warehouse",
             "quantity",
+            "referenceType",
             "reference",
             "by",
             "reasonShown"
@@ -763,8 +819,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Reference",
-                "fa": "مرجع"
+                "en": "Document number",
+                "fa": "شماره‌ی سند"
               },
               "hidden": false,
               "hideZero": false,
@@ -775,6 +831,24 @@
               "sortable": true,
               "type": "text",
               "width": 160
+            },
+            "referenceType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reference",
+                "fa": "مرجع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "referenceType",
+              "labels": "warehouse.movement.reference-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
             },
             "transactionDate": {
               "actions": [],
@@ -868,7 +942,7 @@
             "code",
             "name",
             "description",
-            "parentCategoryId",
+            "parentCategory",
             "isActive",
             "_actions"
           ],
@@ -987,7 +1061,7 @@
               "type": "text",
               "width": 240
             },
-            "parentCategoryId": {
+            "parentCategory": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -997,12 +1071,12 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "parentCategoryId",
+              "key": "parentCategory",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
-              "width": 100
+              "type": "text",
+              "width": 200
             }
           },
           "component": "data-grid",

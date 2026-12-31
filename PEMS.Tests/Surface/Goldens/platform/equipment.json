@@ -1454,6 +1454,7 @@
         "as": {
           "criticalityClass": "criticality-class",
           "environmentImpact": "environment-impact",
+          "equipmentId": "equipment",
           "productionImpact": "production-impact",
           "riskLevel": "risk-level",
           "safetyImpact": "safety-impact"
@@ -1464,10 +1465,7 @@
           "safety-impact",
           "production-impact",
           "environment-impact",
-          {
-            "hidden": true,
-            "name": "equipment"
-          }
+          "equipment"
         ],
         "lookups": [
           {
@@ -3256,11 +3254,11 @@
           "classification-source"
         ],
         "model": "assets.equipment",
-        "permission": "Reliability.View",
         "where": {
           "id": "param:id"
         }
       },
+      "permission": "Reliability.View",
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
@@ -4151,7 +4149,7 @@
             "name": "subLabel"
           },
           {
-            "expression": "if(row.status in ['Open', 'Reopened'] and row['required-response-date'] < now(), 'Urgent', null)",
+            "expression": "if(row.status in ['Open', 'Reopened'] and row['required-response-date'] < today(), 'Urgent', null)",
             "name": "priority"
           },
           {
@@ -4198,7 +4196,7 @@
         },
         "computed": [
           {
-            "expression": "row['workflow-status'] != 'Closed' and row.submissionCount == 0 and row['planned-first-issue-date'] < now()",
+            "expression": "row['workflow-status'] != 'Closed' and row.submissionCount == 0 and row['planned-first-issue-date'] < today()",
             "name": "isOverdue"
           }
         ],
@@ -7732,6 +7730,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "lastReadingEvaluationStatus",
+              "labels": "reliability.condition-reading.evaluation-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -7783,6 +7782,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "variableType",
+              "labels": "reliability.condition-point.variable-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -7867,6 +7867,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "lastReadingEvaluationStatus",
+              "labels": "reliability.condition-reading.evaluation-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -7918,6 +7919,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "variableType",
+              "labels": "reliability.condition-point.variable-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -8008,6 +8010,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "documents.item.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -8113,6 +8116,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "documents.item.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -8349,15 +8353,11 @@
                     "fa": "ثبت درخواست کار"
                   },
                   "method": "post",
+                  "permission": "WorkRequest.Create",
                   "showWhen": "row.conditionStatus == 'Alert'",
                   "tone": "secondary",
                   "url": "/a/inspection-raise-work-request",
-                  "values": {
-                    "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-                    "equipmentId": "{raw.equipmentId}",
-                    "reportedCondition": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-                    "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}"
-                  }
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -8386,6 +8386,20 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "conditionStatus",
+              "labels": {
+                "Alert": {
+                  "en": "Out of limits",
+                  "fa": "خارج از حد"
+                },
+                "Normal": {
+                  "en": "Normal",
+                  "fa": "عادی"
+                },
+                "Unknown": {
+                  "en": "Unknown",
+                  "fa": "نامعلوم"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -8403,6 +8417,24 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "dueStatus",
+              "labels": {
+                "DueSoon": {
+                  "en": "Due soon",
+                  "fa": "نزدیک سررسید"
+                },
+                "OK": {
+                  "en": "OK",
+                  "fa": "به‌موقع"
+                },
+                "Overdue": {
+                  "en": "Overdue",
+                  "fa": "معوق"
+                },
+                "Unknown": {
+                  "en": "Unknown",
+                  "fa": "نامعلوم"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -8562,15 +8594,11 @@
                     "fa": "ثبت درخواست کار"
                   },
                   "method": "post",
+                  "permission": "WorkRequest.Create",
                   "showWhen": "row.conditionStatus == 'Alert'",
                   "tone": "secondary",
                   "url": "/a/inspection-raise-work-request",
-                  "values": {
-                    "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-                    "equipmentId": "{raw.equipmentId}",
-                    "reportedCondition": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-                    "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}"
-                  }
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -8599,6 +8627,20 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "conditionStatus",
+              "labels": {
+                "Alert": {
+                  "en": "Out of limits",
+                  "fa": "خارج از حد"
+                },
+                "Normal": {
+                  "en": "Normal",
+                  "fa": "عادی"
+                },
+                "Unknown": {
+                  "en": "Unknown",
+                  "fa": "نامعلوم"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -8616,6 +8658,24 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "dueStatus",
+              "labels": {
+                "DueSoon": {
+                  "en": "Due soon",
+                  "fa": "نزدیک سررسید"
+                },
+                "OK": {
+                  "en": "OK",
+                  "fa": "به‌موقع"
+                },
+                "Overdue": {
+                  "en": "Overdue",
+                  "fa": "معوق"
+                },
+                "Unknown": {
+                  "en": "Unknown",
+                  "fa": "نامعلوم"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -8809,6 +8869,24 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "calibrationStatus",
+              "labels": {
+                "DueSoon": {
+                  "en": "Due soon",
+                  "fa": "نزدیک سررسید"
+                },
+                "OK": {
+                  "en": "OK",
+                  "fa": "معتبر"
+                },
+                "Overdue": {
+                  "en": "Overdue",
+                  "fa": "معوق"
+                },
+                "Unknown": {
+                  "en": "Unknown",
+                  "fa": "نامعلوم"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -10001,6 +10079,20 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "subType",
+              "labels": {
+                "Rotating": {
+                  "en": "Rotating",
+                  "fa": "دوار"
+                },
+                "Static": {
+                  "en": "Static",
+                  "fa": "ثابت"
+                },
+                "Unclassified": {
+                  "en": "Unclassified",
+                  "fa": "طبقه‌بندی‌نشده"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -10123,6 +10215,20 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "nodeType",
+              "labels": {
+                "MOC": {
+                  "en": "Change",
+                  "fa": "تغییر"
+                },
+                "NCR": {
+                  "en": "Non-conformance",
+                  "fa": "عدم انطباق"
+                },
+                "TechnicalQuery": {
+                  "en": "Technical query",
+                  "fa": "پرسش فنی"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -10157,6 +10263,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -10263,6 +10391,20 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "nodeType",
+              "labels": {
+                "MOC": {
+                  "en": "Change",
+                  "fa": "تغییر"
+                },
+                "NCR": {
+                  "en": "Non-conformance",
+                  "fa": "عدم انطباق"
+                },
+                "TechnicalQuery": {
+                  "en": "Technical query",
+                  "fa": "پرسش فنی"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -10297,6 +10439,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -10615,6 +10779,20 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "nodeType",
+              "labels": {
+                "MOC": {
+                  "en": "Change",
+                  "fa": "تغییر"
+                },
+                "NCR": {
+                  "en": "Non-conformance",
+                  "fa": "عدم انطباق"
+                },
+                "TechnicalQuery": {
+                  "en": "Technical query",
+                  "fa": "پرسش فنی"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -10649,6 +10827,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -10755,6 +10955,20 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "nodeType",
+              "labels": {
+                "MOC": {
+                  "en": "Change",
+                  "fa": "تغییر"
+                },
+                "NCR": {
+                  "en": "Non-conformance",
+                  "fa": "عدم انطباق"
+                },
+                "TechnicalQuery": {
+                  "en": "Technical query",
+                  "fa": "پرسش فنی"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -10789,6 +11003,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11194,7 +11430,6 @@
         },
         "strategies.table": {
           "columnOrder": [
-            "maintenanceStrategyId",
             "strategyType",
             "recommendedTriggerType",
             "frequency",
@@ -11236,23 +11471,6 @@
               "sortable": true,
               "type": "text",
               "width": 110
-            },
-            "maintenanceStrategyId": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Id",
-                "fa": "شناسه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "maintenanceStrategyId",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 70
             },
             "recommendedTriggerType": {
               "actions": [],
@@ -11302,7 +11520,6 @@
         },
         "strategies.table.grid": {
           "columnOrder": [
-            "maintenanceStrategyId",
             "strategyType",
             "recommendedTriggerType",
             "frequency",
@@ -11344,23 +11561,6 @@
               "sortable": true,
               "type": "text",
               "width": 110
-            },
-            "maintenanceStrategyId": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Id",
-                "fa": "شناسه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "maintenanceStrategyId",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 70
             },
             "recommendedTriggerType": {
               "actions": [],
@@ -11414,9 +11614,7 @@
             "subLabel",
             "relationshipType",
             "isAIProposed",
-            "isConfirmed",
-            "plannedOrDueDate",
-            "priority"
+            "isConfirmed"
           ],
           "columns": {
             "isAIProposed": {
@@ -11481,40 +11679,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "nodeType",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 100
-            },
-            "plannedOrDueDate": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Due",
-                "fa": "سررسید"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "plannedOrDueDate",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "date",
-              "width": 120
-            },
-            "priority": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Priority",
-                "fa": "اولویت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "priority",
+              "labels": "reliability.engineering-relationship.source-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11532,6 +11697,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "relationshipType",
+              "labels": "reliability.engineering-relationship.relationship-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11573,9 +11739,7 @@
             "subLabel",
             "relationshipType",
             "isAIProposed",
-            "isConfirmed",
-            "plannedOrDueDate",
-            "priority"
+            "isConfirmed"
           ],
           "columns": {
             "isAIProposed": {
@@ -11640,40 +11804,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "nodeType",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 100
-            },
-            "plannedOrDueDate": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Due",
-                "fa": "سررسید"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "plannedOrDueDate",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "date",
-              "width": 120
-            },
-            "priority": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Priority",
-                "fa": "اولویت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "priority",
+              "labels": "reliability.engineering-relationship.source-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11691,6 +11822,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "relationshipType",
+              "labels": "reliability.engineering-relationship.relationship-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12143,6 +12275,20 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "nodeType",
+              "labels": {
+                "MOC": {
+                  "en": "Change",
+                  "fa": "تغییر"
+                },
+                "NCR": {
+                  "en": "Non-conformance",
+                  "fa": "عدم انطباق"
+                },
+                "TechnicalQuery": {
+                  "en": "Technical query",
+                  "fa": "پرسش فنی"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12177,7 +12323,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
-              "labels": "documents.technical-query.priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12284,6 +12451,20 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "nodeType",
+              "labels": {
+                "MOC": {
+                  "en": "Change",
+                  "fa": "تغییر"
+                },
+                "NCR": {
+                  "en": "Non-conformance",
+                  "fa": "عدم انطباق"
+                },
+                "TechnicalQuery": {
+                  "en": "Technical query",
+                  "fa": "پرسش فنی"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12318,7 +12499,28 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
-              "labels": "documents.technical-query.priority",
+              "labels": {
+                "Critical": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "High": {
+                  "en": "High",
+                  "fa": "زیاد"
+                },
+                "Low": {
+                  "en": "Low",
+                  "fa": "کم"
+                },
+                "Medium": {
+                  "en": "Medium",
+                  "fa": "متوسط"
+                },
+                "Urgent": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12852,6 +13054,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": "work.work-request.priority",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12880,7 +13083,7 @@
               "filterable": true,
               "header": {
                 "en": "Requested",
-                "fa": "درخواست"
+                "fa": "تاریخ درخواست"
               },
               "hidden": false,
               "hideZero": false,
@@ -12975,6 +13178,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": "work.work-request.priority",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -13003,7 +13207,7 @@
               "filterable": true,
               "header": {
                 "en": "Requested",
-                "fa": "درخواست"
+                "fa": "تاریخ درخواست"
               },
               "hidden": false,
               "hideZero": false,
@@ -13329,9 +13533,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -13505,9 +13707,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -13682,9 +13882,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -13859,9 +14057,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -14036,9 +14232,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -14212,9 +14406,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -14388,9 +14580,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -14564,9 +14754,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -14740,9 +14928,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -14916,9 +15102,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -15092,9 +15276,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -15268,9 +15450,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -15444,9 +15624,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -15808,9 +15986,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -16444,9 +16620,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -16620,9 +16794,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -16796,9 +16968,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -16972,9 +17142,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -17148,9 +17316,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -17324,9 +17490,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -17500,9 +17664,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -17676,9 +17838,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -17852,9 +18012,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -18028,9 +18186,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -18204,9 +18360,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -18380,9 +18534,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -18556,9 +18708,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -18732,9 +18882,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -18908,9 +19056,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -19084,9 +19230,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -19260,9 +19404,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -19436,9 +19578,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -19612,9 +19752,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -19789,9 +19927,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -19966,9 +20102,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -20143,9 +20277,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -20320,9 +20452,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -20497,9 +20627,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -20674,9 +20802,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -21111,9 +21237,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -21287,9 +21411,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -21464,9 +21586,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -21641,9 +21761,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -21818,9 +21936,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -21994,9 +22110,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -22170,9 +22284,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -22346,9 +22458,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -22522,9 +22632,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -22698,9 +22806,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -22874,9 +22980,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -23050,9 +23154,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -23244,9 +23346,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -23420,9 +23520,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -23596,9 +23694,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -23772,9 +23868,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -23948,9 +24042,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -24124,9 +24216,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -24300,9 +24390,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -24476,9 +24564,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -24652,9 +24738,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -24828,9 +24912,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -25004,9 +25086,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -25180,9 +25260,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -25356,9 +25434,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -25532,9 +25608,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -25708,9 +25782,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -25884,9 +25956,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -26060,9 +26130,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -26236,9 +26304,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -26412,9 +26478,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -26588,9 +26652,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -26764,9 +26826,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -26940,9 +27000,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -27116,9 +27174,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -27292,9 +27348,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -27773,9 +27827,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -27952,9 +28004,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {
@@ -28128,9 +28178,7 @@
           "inspections.table": {
             "raise": true
           },
-          "inspections.table.grid": {
-            "raise": true
-          },
+          "inspections.table.grid": true,
           "inspections.table.title": true,
           "instrument": true,
           "instrument.table": {

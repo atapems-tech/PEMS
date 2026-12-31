@@ -1127,10 +1127,19 @@
           "name": {}
         },
         "read": {},
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code is already used.",
+              "fa": "این کد قبلاً استفاده شده است."
+            }
+          }
+        ],
         "write": {
-          "create": "quality.discipline.write",
-          "delete": "quality.discipline.delete",
-          "edit": "quality.discipline.write"
+          "delete": "quality.discipline.delete"
         }
       },
       "quality.inspection-record": {
@@ -4448,7 +4457,9 @@
           "condition": "record.severity != 'critical'",
           "effects": [
             "set-field:dispositioned-by",
-            "set-field:dispositioned-date"
+            "set-field:dispositioned-date",
+            "set-field:closed-by",
+            "set-field:closed-date"
           ],
           "from": [
             "closed",
@@ -4468,7 +4479,9 @@
           "condition": "record.severity == 'critical'",
           "effects": [
             "set-field:dispositioned-by",
-            "set-field:dispositioned-date"
+            "set-field:dispositioned-date",
+            "set-field:closed-by",
+            "set-field:closed-date"
           ],
           "from": [
             "closed",

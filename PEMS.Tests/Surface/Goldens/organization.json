@@ -756,7 +756,7 @@
             "field": "certificate-soon-days",
             "header": {
               "en": "Certificates and qualifications: due soon within (days)",
-              "fa": "گواهینامه و صلاحیت: «به‌زودی» از چند روز مانده"
+              "fa": "گواهینامه و صلاحیت: «رو به پایان» از چند روز مانده"
             }
           }
         ],
@@ -836,7 +836,13 @@
         "computed": [
           {
             "expression": "'PartCatalogue'",
-            "name": "module"
+            "name": "module",
+            "texts": {
+              "PartCatalogue": {
+                "en": "Part catalogue",
+                "fa": "کاتالوگ قطعات"
+              }
+            }
           }
         ],
         "fields": [
@@ -878,7 +884,21 @@
         "computed": [
           {
             "expression": "row.holderCount == 0 ? 'VACANT' : 'OCCUPIED'",
-            "name": "lifecycle"
+            "name": "lifecycle",
+            "texts": {
+              "INACTIVE": {
+                "en": "Inactive",
+                "fa": "غیرفعال"
+              },
+              "OCCUPIED": {
+                "en": "Occupied",
+                "fa": "پرشده"
+              },
+              "VACANT": {
+                "en": "Vacant",
+                "fa": "خالی"
+              }
+            }
           },
           {
             "expression": "dateOf(row.heldFrom)",
@@ -904,7 +924,7 @@
             "name": "holderCount",
             "parent": "position",
             "where": {
-              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
               "exists": {
                 "match": {
                   "id": "employee"
@@ -924,7 +944,7 @@
             "parent": "position",
             "text": "{employee.first-name} {employee.last-name}",
             "where": {
-              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
               "exists": {
                 "match": {
                   "id": "employee"
@@ -944,7 +964,7 @@
             "name": "heldFrom",
             "parent": "position",
             "where": {
-              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
               "exists": {
                 "match": {
                   "id": "employee"
@@ -964,7 +984,7 @@
             "name": "heldTo",
             "parent": "position",
             "where": {
-              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
               "exists": {
                 "match": {
                   "id": "employee"
@@ -988,6 +1008,11 @@
           "sort-order"
         ],
         "lookups": [
+          {
+            "field": "parent-position",
+            "label": "title",
+            "name": "parentName"
+          },
           {
             "field": "department",
             "label": "name",
@@ -1023,7 +1048,29 @@
         "computed": [
           {
             "expression": "isEmpty(row.employeeDepartment) ? (isEmpty(row.positionDepartment) ? 'NO_DEPARTMENT' : 'POSITION_ONLY') : isEmpty(row.positionDepartment) ? 'EMPLOYEE_ONLY' : row.employeeDepartment == row.positionDepartment ? 'CONSISTENT' : 'CONFLICT'",
-            "name": "status"
+            "name": "status",
+            "texts": {
+              "CONFLICT": {
+                "en": "Different departments",
+                "fa": "دپارتمان‌های متفاوت"
+              },
+              "CONSISTENT": {
+                "en": "Same department",
+                "fa": "دپارتمان یکسان"
+              },
+              "EMPLOYEE_ONLY": {
+                "en": "Only the employee has a department",
+                "fa": "فقط کارمند دپارتمان دارد"
+              },
+              "NO_DEPARTMENT": {
+                "en": "Neither has a department",
+                "fa": "هیچ‌کدام دپارتمان ندارد"
+              },
+              "POSITION_ONLY": {
+                "en": "Only the position has a department",
+                "fa": "فقط سمت دپارتمان دارد"
+              }
+            }
           },
           {
             "expression": "!isEmpty(row.employeeDepartment) and row.employeeDepartment == row.positionDepartment ? 1 : 0",
@@ -1038,7 +1085,7 @@
             "parent": "position",
             "text": "{employee}",
             "where": {
-              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
               "exists": {
                 "match": {
                   "id": "employee"
@@ -1059,7 +1106,7 @@
             "parent": "position",
             "text": "{employee.first-name} {employee.last-name}",
             "where": {
-              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
               "exists": {
                 "match": {
                   "id": "employee"
@@ -1081,7 +1128,7 @@
             "parent": "position",
             "text": "{employee.department.name}",
             "where": {
-              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
               "exists": {
                 "match": {
                   "id": "employee"
@@ -1114,7 +1161,7 @@
         ],
         "where": {
           "exists": {
-            "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+            "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
             "match": {
               "position": "id"
             },
@@ -1299,7 +1346,7 @@
           "id"
         ],
         "where": {
-          "$expr": "row['start-date'] > now() and (row['end-date'] == null or row['end-date'] >= now())",
+          "$expr": "row['start-date'] > now() and (row['end-date'] == null or row['end-date'] >= today())",
           "is-active": true
         }
       },
@@ -1362,7 +1409,7 @@
           "id"
         ],
         "where": {
-          "$expr": "row['end-date'] != null and row['end-date'] < now()",
+          "$expr": "row['end-date'] != null and row['end-date'] < today()",
           "is-active": true
         }
       },
@@ -1550,7 +1597,7 @@
           "id"
         ],
         "where": {
-          "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+          "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
           "exists": {
             "match": {
               "id": "employee"
@@ -1673,7 +1720,7 @@
           },
           "is-active": true,
           "notExists": {
-            "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+            "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
             "match": {
               "employee": "id"
             },
@@ -1801,7 +1848,7 @@
           "$expr": "row['parent-position'] == null or row['parent-position'] != row.id",
           "is-active": true,
           "notExists": {
-            "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+            "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
             "match": {
               "position": "parent-position"
             },
@@ -1868,7 +1915,7 @@
           "id"
         ],
         "where": {
-          "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+          "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
           "is-active": true,
           "is-primary": true,
           "position.is-active": false
@@ -1929,7 +1976,7 @@
         ],
         "where": {
           "exists": {
-            "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+            "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
             "match": {
               "position": "id"
             },
@@ -2044,7 +2091,21 @@
           },
           {
             "expression": "text(row.legacyActive) != 'true' ? 'LEGACY_REFERENCE_INVALID' : text(row.primaryPositionId) == text(row['legacy-position']) ? 'LEGACY_MATCH' : 'LEGACY_CONFLICT'",
-            "name": "status"
+            "name": "status",
+            "texts": {
+              "LEGACY_CONFLICT": {
+                "en": "Different positions",
+                "fa": "سمت‌های متفاوت"
+              },
+              "LEGACY_MATCH": {
+                "en": "Same position",
+                "fa": "سمت یکسان"
+              },
+              "LEGACY_REFERENCE_INVALID": {
+                "en": "The old position is not active",
+                "fa": "سمت قدیمی فعال نیست"
+              }
+            }
           },
           {
             "expression": "text(row.legacyActive) == 'true' and text(row.primaryPositionId) == text(row['legacy-position']) ? 1 : 0",
@@ -2060,7 +2121,20 @@
             "on": "id",
             "parent": "employee",
             "where": {
-              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
+              "is-active": true,
+              "is-primary": true
+            }
+          },
+          {
+            "measure": "list",
+            "model": "organization.assignment",
+            "name": "primaryPositionTitle",
+            "on": "id",
+            "parent": "employee",
+            "text": "{position.title}",
+            "where": {
+              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
               "is-active": true,
               "is-primary": true
             }
@@ -2130,7 +2204,21 @@
           },
           {
             "expression": "row['is-active'] ? (row.holderCount == 0 ? 'VACANT' : 'OCCUPIED') : 'INACTIVE'",
-            "name": "lifecycle"
+            "name": "lifecycle",
+            "texts": {
+              "INACTIVE": {
+                "en": "Inactive",
+                "fa": "غیرفعال"
+              },
+              "OCCUPIED": {
+                "en": "Occupied",
+                "fa": "پرشده"
+              },
+              "VACANT": {
+                "en": "Vacant",
+                "fa": "خالی"
+              }
+            }
           }
         ],
         "counts": [
@@ -2245,7 +2333,7 @@
             "name": "activeEmployeesWithPrimaryPosition",
             "where": {
               "exists": {
-                "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+                "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
                 "match": {
                   "employee": "id"
                 },
@@ -2278,7 +2366,7 @@
                 }
               },
               "notExists": {
-                "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+                "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
                 "match": {
                   "employee": "id"
                 },
@@ -2328,7 +2416,7 @@
             "name": "vacantPositions",
             "where": {
               "notExists": {
-                "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+                "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())",
                 "match": {
                   "position": "id"
                 },
@@ -3699,7 +3787,7 @@
           "kind": "number",
           "label": {
             "en": "Certificates and qualifications: due soon within (days)",
-            "fa": "گواهینامه و صلاحیت: «به‌زودی» از چند روز مانده"
+            "fa": "گواهینامه و صلاحیت: «رو به پایان» از چند روز مانده"
           },
           "labelHidden": false,
           "max": 3660,
@@ -3742,7 +3830,7 @@
           "kind": "number",
           "label": {
             "en": "Certificates and qualifications: due soon within (days)",
-            "fa": "گواهینامه و صلاحیت: «به‌زودی» از چند روز مانده"
+            "fa": "گواهینامه و صلاحیت: «رو به پایان» از چند روز مانده"
           },
           "labelHidden": false,
           "max": 3660,
@@ -4065,7 +4153,7 @@
           "columnOrder": [
             "positionCode",
             "positionTitle",
-            "parentId",
+            "parentName",
             "employeeName",
             "departmentName",
             "teamName",
@@ -4177,7 +4265,7 @@
               "type": "text",
               "width": 110
             },
-            "parentId": {
+            "parentName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -4187,7 +4275,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "parentId",
+              "key": "parentName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4255,7 +4343,7 @@
           "columnOrder": [
             "positionCode",
             "positionTitle",
-            "parentId",
+            "parentName",
             "employeeName",
             "departmentName",
             "teamName",
@@ -4367,7 +4455,7 @@
               "type": "text",
               "width": 110
             },
-            "parentId": {
+            "parentName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -4377,7 +4465,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "parentId",
+              "key": "parentName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5405,28 +5493,10 @@
         "issues": {
           "columnOrder": [
             "severity",
-            "code",
             "subject",
             "message"
           ],
           "columns": {
-            "code": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Code",
-                "fa": "کد"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "code",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 240
-            },
             "message": {
               "actions": [],
               "filterable": true,
@@ -5455,11 +5525,25 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "severity",
+              "labels": {
+                "P1": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                },
+                "P2": {
+                  "en": "Important",
+                  "fa": "مهم"
+                },
+                "P3": {
+                  "en": "To review",
+                  "fa": "نیازمند بررسی"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 90
+              "width": 120
             },
             "subject": {
               "actions": [],
@@ -5487,28 +5571,10 @@
         "issues.grid": {
           "columnOrder": [
             "severity",
-            "code",
             "subject",
             "message"
           ],
           "columns": {
-            "code": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Code",
-                "fa": "کد"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "code",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 240
-            },
             "message": {
               "actions": [],
               "filterable": true,
@@ -5537,11 +5603,25 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "severity",
+              "labels": {
+                "P1": {
+                  "en": "Urgent",
+                  "fa": "فوری"
+                },
+                "P2": {
+                  "en": "Important",
+                  "fa": "مهم"
+                },
+                "P3": {
+                  "en": "To review",
+                  "fa": "نیازمند بررسی"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 90
+              "width": 120
             },
             "subject": {
               "actions": [],
@@ -5632,8 +5712,8 @@
         "legacy": {
           "columnOrder": [
             "employeeName",
-            "legacyPositionId",
-            "primaryPositionId",
+            "legacyTitle",
+            "primaryPositionTitle",
             "status"
           ],
           "columns": {
@@ -5654,7 +5734,7 @@
               "type": "text",
               "width": 240
             },
-            "legacyPositionId": {
+            "legacyTitle": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -5664,14 +5744,14 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "legacyPositionId",
+              "key": "legacyTitle",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 140
             },
-            "primaryPositionId": {
+            "primaryPositionTitle": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -5681,11 +5761,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "primaryPositionId",
+              "key": "primaryPositionTitle",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 140
             },
             "status": {
@@ -5718,8 +5798,8 @@
         "legacy.grid": {
           "columnOrder": [
             "employeeName",
-            "legacyPositionId",
-            "primaryPositionId",
+            "legacyTitle",
+            "primaryPositionTitle",
             "status"
           ],
           "columns": {
@@ -5740,7 +5820,7 @@
               "type": "text",
               "width": 240
             },
-            "legacyPositionId": {
+            "legacyTitle": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -5750,14 +5830,14 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "legacyPositionId",
+              "key": "legacyTitle",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 140
             },
-            "primaryPositionId": {
+            "primaryPositionTitle": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -5767,11 +5847,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "primaryPositionId",
+              "key": "primaryPositionTitle",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 140
             },
             "status": {
@@ -6599,7 +6679,7 @@
               "filterable": true,
               "header": {
                 "en": "Certificates and qualifications: due soon within (days)",
-                "fa": "گواهینامه و صلاحیت: «به‌زودی» از چند روز مانده"
+                "fa": "گواهینامه و صلاحیت: «رو به پایان» از چند روز مانده"
               },
               "hidden": false,
               "hideZero": false,
@@ -6678,7 +6758,7 @@
               "key": "certificate-soon-days",
               "label": {
                 "en": "Certificates and qualifications: due soon within (days)",
-                "fa": "گواهینامه و صلاحیت: «به‌زودی» از چند روز مانده"
+                "fa": "گواهینامه و صلاحیت: «رو به پایان» از چند روز مانده"
               },
               "type": "number"
             }

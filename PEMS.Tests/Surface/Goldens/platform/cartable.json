@@ -716,12 +716,6 @@
           "employeeIds": "employees",
           "partyIds": "parties"
         },
-        "computed": [
-          {
-            "expression": "row.owner != null",
-            "name": "personal"
-          }
-        ],
         "fields": [
           "id",
           "name",
@@ -1025,12 +1019,6 @@
           "parentTagId": "parent",
           "sortOrder": "sort-order"
         },
-        "computed": [
-          {
-            "expression": "row.owner != null",
-            "name": "personal"
-          }
-        ],
         "fields": [
           "id",
           "name",
@@ -1291,6 +1279,7 @@
     },
     "/f/cartable-group-create": {
       "fieldOrder": [
+        "id",
         "name",
         "personal",
         "employeeIds",
@@ -1322,6 +1311,30 @@
           "secret": false,
           "slugFrozen": false,
           "span": 2
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "id",
+            "fa": "id"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
         },
         "name": {
           "autoFocus": false,
@@ -1397,7 +1410,8 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "visible": "isEmpty(values.id)"
         }
       },
       "key": "cartable-group-create",
@@ -1412,6 +1426,7 @@
     },
     "/f/cartable-group-create/{id}": {
       "fieldOrder": [
+        "id",
         "name",
         "personal",
         "employeeIds",
@@ -1443,6 +1458,30 @@
           "secret": false,
           "slugFrozen": false,
           "span": 2
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "id",
+            "fa": "id"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
         },
         "name": {
           "autoFocus": false,
@@ -1518,7 +1557,8 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "visible": "isEmpty(values.id)"
         }
       },
       "key": "cartable-group-create",
@@ -2452,14 +2492,100 @@
           "columnToggles": false,
           "default": "discipline,attachments,lastActivity",
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Hidden columns (comma-separated)",
-            "fa": "ستون‌های پنهان (با کاما)"
+            "en": "Hidden columns",
+            "fa": "ستون‌های پنهان"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "hiddenColumns",
+          "options": [
+            {
+              "label": {
+                "en": "Starred",
+                "fa": "ستاره"
+              },
+              "value": "starred"
+            },
+            {
+              "label": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "value": "number"
+            },
+            {
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "value": "typeText"
+            },
+            {
+              "label": {
+                "en": "Sender / Receiver",
+                "fa": "فرستنده / گیرنده"
+              },
+              "value": "senderReceiver"
+            },
+            {
+              "label": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "value": "myRoleText"
+            },
+            {
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "value": "statusText"
+            },
+            {
+              "label": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "value": "priorityText"
+            },
+            {
+              "label": {
+                "en": "Response due",
+                "fa": "مهلت پاسخ"
+              },
+              "value": "responseDue"
+            },
+            {
+              "label": {
+                "en": "Attachments",
+                "fa": "پیوست‌ها"
+              },
+              "value": "attachments"
+            },
+            {
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "value": "discipline"
+            },
+            {
+              "label": {
+                "en": "Last activity",
+                "fa": "آخرین فعالیت"
+              },
+              "value": "lastActivity"
+            },
+            {
+              "label": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "value": "date"
+            }
+          ],
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2693,14 +2819,100 @@
           "columnToggles": false,
           "default": "discipline,attachments,lastActivity",
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Hidden columns (comma-separated)",
-            "fa": "ستون‌های پنهان (با کاما)"
+            "en": "Hidden columns",
+            "fa": "ستون‌های پنهان"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "hiddenColumns",
+          "options": [
+            {
+              "label": {
+                "en": "Starred",
+                "fa": "ستاره"
+              },
+              "value": "starred"
+            },
+            {
+              "label": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "value": "number"
+            },
+            {
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "value": "typeText"
+            },
+            {
+              "label": {
+                "en": "Sender / Receiver",
+                "fa": "فرستنده / گیرنده"
+              },
+              "value": "senderReceiver"
+            },
+            {
+              "label": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "value": "myRoleText"
+            },
+            {
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "value": "statusText"
+            },
+            {
+              "label": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "value": "priorityText"
+            },
+            {
+              "label": {
+                "en": "Response due",
+                "fa": "مهلت پاسخ"
+              },
+              "value": "responseDue"
+            },
+            {
+              "label": {
+                "en": "Attachments",
+                "fa": "پیوست‌ها"
+              },
+              "value": "attachments"
+            },
+            {
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "value": "discipline"
+            },
+            {
+              "label": {
+                "en": "Last activity",
+                "fa": "آخرین فعالیت"
+              },
+              "value": "lastActivity"
+            },
+            {
+              "label": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "value": "date"
+            }
+          ],
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2851,6 +3063,7 @@
     },
     "/f/cartable-tag-edit": {
       "fieldOrder": [
+        "id",
         "name",
         "parentTagId",
         "color",
@@ -2876,6 +3089,30 @@
           "readOnly": false,
           "reload": false,
           "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "id",
+            "fa": "id"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -2957,7 +3194,8 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "visible": "isEmpty(values.id)"
         },
         "sortOrder": {
           "autoFocus": false,
@@ -2997,6 +3235,7 @@
     },
     "/f/cartable-tag-edit/{id}": {
       "fieldOrder": [
+        "id",
         "name",
         "parentTagId",
         "color",
@@ -3022,6 +3261,30 @@
           "readOnly": false,
           "reload": false,
           "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "id",
+            "fa": "id"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -3103,7 +3366,8 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "visible": "isEmpty(values.id)"
         },
         "sortOrder": {
           "autoFocus": false,

@@ -298,7 +298,10 @@
               },
               "sectionKey": "'Cost'",
               "suffix": "''",
-              "unit": "'currency'"
+              "unit": {
+                "en": "currency",
+                "fa": "واحد پول"
+              }
             }
           },
           {
@@ -418,7 +421,10 @@
               },
               "sectionKey": "'Maintenance'",
               "suffix": "''",
-              "unit": "'count'"
+              "unit": {
+                "en": "count",
+                "fa": "تعداد"
+              }
             }
           },
           {
@@ -458,7 +464,10 @@
               },
               "sectionKey": "'Maintenance'",
               "suffix": "''",
-              "unit": "'count'"
+              "unit": {
+                "en": "count",
+                "fa": "تعداد"
+              }
             }
           },
           {
@@ -477,8 +486,14 @@
                 "fa": "نگهداری و تعمیرات"
               },
               "sectionKey": "'Maintenance'",
-              "suffix": "' h'",
-              "unit": "'h'"
+              "suffix": {
+                "en": " h",
+                "fa": " ساعت"
+              },
+              "unit": {
+                "en": "h",
+                "fa": "ساعت"
+              }
             }
           },
           {
@@ -517,8 +532,14 @@
                 "fa": "نگهداری و تعمیرات"
               },
               "sectionKey": "'Maintenance'",
-              "suffix": "' d'",
-              "unit": "'d'"
+              "suffix": {
+                "en": " d",
+                "fa": " روز"
+              },
+              "unit": {
+                "en": "d",
+                "fa": "روز"
+              }
             }
           },
           {
@@ -557,8 +578,14 @@
                 "fa": "قابلیت اطمینان"
               },
               "sectionKey": "'Reliability'",
-              "suffix": "' h'",
-              "unit": "'h'"
+              "suffix": {
+                "en": " h",
+                "fa": " ساعت"
+              },
+              "unit": {
+                "en": "h",
+                "fa": "ساعت"
+              }
             }
           },
           {
@@ -577,8 +604,14 @@
                 "fa": "قابلیت اطمینان"
               },
               "sectionKey": "'Reliability'",
-              "suffix": "' h'",
-              "unit": "'h'"
+              "suffix": {
+                "en": " h",
+                "fa": " ساعت"
+              },
+              "unit": {
+                "en": "h",
+                "fa": "ساعت"
+              }
             }
           },
           {
@@ -618,7 +651,10 @@
               },
               "sectionKey": "'Reliability'",
               "suffix": "''",
-              "unit": "'count'"
+              "unit": {
+                "en": "count",
+                "fa": "تعداد"
+              }
             }
           },
           {
@@ -638,7 +674,10 @@
               },
               "sectionKey": "'Reliability'",
               "suffix": "''",
-              "unit": "'count'"
+              "unit": {
+                "en": "count",
+                "fa": "تعداد"
+              }
             }
           },
           {
@@ -658,7 +697,10 @@
               },
               "sectionKey": "'Reliability'",
               "suffix": "''",
-              "unit": "'count'"
+              "unit": {
+                "en": "count",
+                "fa": "تعداد"
+              }
             }
           },
           {
@@ -678,7 +720,10 @@
               },
               "sectionKey": "'Equipment'",
               "suffix": "''",
-              "unit": "'count'"
+              "unit": {
+                "en": "count",
+                "fa": "تعداد"
+              }
             }
           },
           {
@@ -689,7 +734,7 @@
               "direction": "'Higher'",
               "key": "'stock_in_rate'",
               "name": {
-                "en": "Items in stock",
+                "en": "Share of items in stock",
                 "fa": "سهم اقلام موجود"
               },
               "section": {
@@ -718,7 +763,10 @@
               },
               "sectionKey": "'Inventory'",
               "suffix": "''",
-              "unit": "'count'"
+              "unit": {
+                "en": "count",
+                "fa": "تعداد"
+              }
             }
           },
           {
@@ -738,7 +786,10 @@
               },
               "sectionKey": "'Inventory'",
               "suffix": "''",
-              "unit": "'count'"
+              "unit": {
+                "en": "count",
+                "fa": "تعداد"
+              }
             }
           },
           {
@@ -778,7 +829,10 @@
               },
               "sectionKey": "'Production'",
               "suffix": "''",
-              "unit": "'count'"
+              "unit": {
+                "en": "count",
+                "fa": "تعداد"
+              }
             }
           },
           {
@@ -798,7 +852,10 @@
               },
               "sectionKey": "'Production'",
               "suffix": "''",
-              "unit": "'count'"
+              "unit": {
+                "en": "count",
+                "fa": "تعداد"
+              }
             }
           },
           {
@@ -817,8 +874,14 @@
                 "fa": "تولید"
               },
               "sectionKey": "'Production'",
-              "suffix": "' h'",
-              "unit": "'h'"
+              "suffix": {
+                "en": " h",
+                "fa": " ساعت"
+              },
+              "unit": {
+                "en": "h",
+                "fa": "ساعت"
+              }
             }
           },
           {
@@ -838,7 +901,10 @@
               },
               "sectionKey": "'Documents'",
               "suffix": "''",
-              "unit": "'count'"
+              "unit": {
+                "en": "count",
+                "fa": "تعداد"
+              }
             }
           },
           {
@@ -858,7 +924,10 @@
               },
               "sectionKey": "'Documents'",
               "suffix": "''",
-              "unit": "'count'"
+              "unit": {
+                "en": "count",
+                "fa": "تعداد"
+              }
             }
           },
           {
@@ -878,7 +947,10 @@
               },
               "sectionKey": "'Documents'",
               "suffix": "''",
-              "unit": "'count'"
+              "unit": {
+                "en": "count",
+                "fa": "تعداد"
+              }
             }
           }
         ]
@@ -1770,7 +1842,13 @@
             "fn": "count",
             "name": "documentsInReview",
             "where": {
-              "status": "Submitted"
+              "status": {
+                "in": [
+                  "Submitted",
+                  "IDC Review",
+                  "Checked"
+                ]
+              }
             }
           },
           {
@@ -2347,6 +2425,11 @@
               },
               "source": "kpi-document-totals"
             }
+          },
+          {
+            "compute": {
+              "repeatDays": "settings['reliability.settings']['repeat-gap-days']"
+            }
           }
         ]
       },
@@ -2606,6 +2689,29 @@
                   "when": "row.onHand <= 0"
                 }
               }
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-target-now": {
+      "key": "kpi-target-now",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "key": "param:key"
+        },
+        "source": "kpi-targets-effective",
+        "stages": [
+          {
+            "select": {
+              "key": "key",
+              "target": "target",
+              "warn": "warn"
             }
           }
         ]
@@ -3043,6 +3149,14 @@
             "column": "productionPlanned",
             "source": "kpi-period-totals"
           },
+          "repeatDays": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "repeatDays",
+            "source": "kpi-period-totals"
+          },
           "repeatGroups": {
             "args": {
               "fromDate": "param:fromDate?",
@@ -3258,8 +3372,8 @@
           {
             "columns": {
               "detail": {
-                "en": "90-day window",
-                "fa": "پنجره ۹۰ روزه"
+                "en": "{repeatDays}-day window",
+                "fa": "پنجره {repeatDays} روزه"
               },
               "key": "'repeat_failure_groups'",
               "number": "figures.repeatGroups"
@@ -3697,7 +3811,7 @@
           "optionsFrom": "kpi-target-options",
           "ordered": false,
           "readOnly": false,
-          "reload": false,
+          "reload": true,
           "required": true,
           "reveal": false,
           "rowFilter": false,
@@ -3796,7 +3910,7 @@
           "optionsFrom": "kpi-target-options",
           "ordered": false,
           "readOnly": false,
-          "reload": false,
+          "reload": true,
           "required": true,
           "reveal": false,
           "rowFilter": false,
@@ -4583,6 +4697,7 @@
       "kpi-status-counts",
       "kpi-stock-items",
       "kpi-stock-totals",
+      "kpi-target-now",
       "kpi-target-options",
       "kpi-target-rows",
       "kpi-targets-effective",
@@ -4781,6 +4896,7 @@
         "/d/kpi-status-counts": true,
         "/d/kpi-stock-items": true,
         "/d/kpi-stock-totals": true,
+        "/d/kpi-target-now": true,
         "/d/kpi-target-options": true,
         "/d/kpi-target-rows": true,
         "/d/kpi-targets-effective": true,
@@ -4909,6 +5025,7 @@
         "/d/kpi-status-counts": true,
         "/d/kpi-stock-items": true,
         "/d/kpi-stock-totals": true,
+        "/d/kpi-target-now": true,
         "/d/kpi-target-options": true,
         "/d/kpi-target-rows": true,
         "/d/kpi-targets-effective": true,
@@ -5237,6 +5354,7 @@
         "/d/kpi-status-counts": true,
         "/d/kpi-stock-items": true,
         "/d/kpi-stock-totals": true,
+        "/d/kpi-target-now": true,
         "/d/kpi-target-options": true,
         "/d/kpi-target-rows": true,
         "/d/kpi-targets-effective": true,
@@ -5653,6 +5771,7 @@
         "/d/kpi-status-counts": true,
         "/d/kpi-stock-items": true,
         "/d/kpi-stock-totals": true,
+        "/d/kpi-target-now": true,
         "/d/kpi-target-options": true,
         "/d/kpi-target-rows": true,
         "/d/kpi-targets-effective": true,
@@ -5780,6 +5899,7 @@
         "/d/kpi-status-counts": true,
         "/d/kpi-stock-items": true,
         "/d/kpi-stock-totals": true,
+        "/d/kpi-target-now": true,
         "/d/kpi-target-options": true,
         "/d/kpi-target-rows": true,
         "/d/kpi-targets-effective": true,

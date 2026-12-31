@@ -1,5 +1,67 @@
 {
   "addresses": {
+    "/a/pm-template-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "pm-template-create",
+      "kind": "action",
+      "parameters": {
+        "gate": "create",
+        "map": {
+          "applicableCriticalityClasses": "applicable-criticality-classes",
+          "code": "code",
+          "description": "description",
+          "displayOrder": "display-order",
+          "equipmentClassId": "equipment-class",
+          "intervalDays": "interval-days",
+          "maintenanceStrategyTypeId": "maintenance-strategy-type",
+          "maintenanceTypeId": "maintenance-type",
+          "meterInterval": "meter-interval",
+          "meterType": "meter-type",
+          "name": "name",
+          "nameFa": "name-fa",
+          "standardReferenceId": "standard-reference",
+          "triggerType": "trigger-type"
+        },
+        "model": "maintenance.pm-template"
+      },
+      "redirect": "/p/maintenance-master-data",
+      "success": {
+        "en": "PM template created.",
+        "fa": "قالب نگهداری پیشگیرانه ایجاد شد."
+      }
+    },
+    "/a/pm-template-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "pm-template-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "applicableCriticalityClasses": "applicable-criticality-classes",
+          "code": "code",
+          "description": "description",
+          "displayOrder": "display-order",
+          "equipmentClassId": "equipment-class",
+          "intervalDays": "interval-days",
+          "maintenanceStrategyTypeId": "maintenance-strategy-type",
+          "maintenanceTypeId": "maintenance-type",
+          "meterInterval": "meter-interval",
+          "meterType": "meter-type",
+          "name": "name",
+          "nameFa": "name-fa",
+          "standardReferenceId": "standard-reference",
+          "triggerType": "trigger-type"
+        },
+        "model": "maintenance.pm-template",
+        "permission": "MaintenanceMasterData.Edit"
+      },
+      "redirect": "/p/maintenance-master-data",
+      "success": {
+        "en": "PM template saved.",
+        "fa": "قالب نگهداری پیشگیرانه ذخیره شد."
+      }
+    },
     "/d/pm-work-orders": {
       "key": "pm-work-orders",
       "kind": "data-source",
@@ -53,13 +115,780 @@
       "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/f/pm-template": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "nameFa",
+        "equipmentClassId",
+        "maintenanceStrategyTypeId",
+        "maintenanceTypeId",
+        "triggerType",
+        "intervalDays",
+        "meterType",
+        "meterInterval",
+        "applicableCriticalityClasses",
+        "standardReferenceId",
+        "description",
+        "displayOrder"
+      ],
+      "fields": {
+        "applicableCriticalityClasses": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Criticality classes",
+            "fa": "کلاس‌های بحرانی‌بودن"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "multiple": false,
+          "name": "applicableCriticalityClasses",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "displayOrder": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "displayOrder",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "equipmentClassId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Equipment class",
+            "fa": "کلاس تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentClassId",
+          "optionsFrom": "mmd-equipment-classes-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "intervalDays": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Interval (days)",
+            "fa": "بازه (روز)"
+          },
+          "labelHidden": false,
+          "min": 1,
+          "multiple": false,
+          "name": "intervalDays",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "maintenanceStrategyTypeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Strategy type",
+            "fa": "نوع استراتژی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "maintenanceStrategyTypeId",
+          "optionsFrom": "rcm-strategy-type-options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "maintenanceTypeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Maintenance type",
+            "fa": "نوع نگهداری"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "maintenanceTypeId",
+          "optionsFrom": "mmd-maintenance-types-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "meterInterval": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Meter interval",
+            "fa": "بازه‌ی کنتور"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "meterInterval",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "meterType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Meter type",
+            "fa": "نوع کنتور"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "multiple": false,
+          "name": "meterType",
+          "optionsFrom": "maintenance.pm-template.meter-type.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "nameFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Persian name",
+            "fa": "نام فارسی"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "nameFa",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "standardReferenceId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Standard reference",
+            "fa": "استاندارد مرجع"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "standardReferenceId",
+          "optionsFrom": "mmd-standards-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "triggerType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "Calendar",
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Trigger type",
+            "fa": "نوع محرک"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "triggerType",
+          "optionsFrom": "maintenance.pm-template.trigger-type.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "pm-template",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/pm-template-create",
+      "title": {
+        "en": "New PM template",
+        "fa": "قالب نگهداری پیشگیرانه جدید"
+      }
+    },
+    "/f/pm-template/{id}": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "nameFa",
+        "equipmentClassId",
+        "maintenanceStrategyTypeId",
+        "maintenanceTypeId",
+        "triggerType",
+        "intervalDays",
+        "meterType",
+        "meterInterval",
+        "applicableCriticalityClasses",
+        "standardReferenceId",
+        "description",
+        "displayOrder"
+      ],
+      "fields": {
+        "applicableCriticalityClasses": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Criticality classes",
+            "fa": "کلاس‌های بحرانی‌بودن"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "multiple": false,
+          "name": "applicableCriticalityClasses",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "displayOrder": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "displayOrder",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "equipmentClassId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Equipment class",
+            "fa": "کلاس تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentClassId",
+          "optionsFrom": "mmd-equipment-classes-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "intervalDays": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Interval (days)",
+            "fa": "بازه (روز)"
+          },
+          "labelHidden": false,
+          "min": 1,
+          "multiple": false,
+          "name": "intervalDays",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "maintenanceStrategyTypeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Strategy type",
+            "fa": "نوع استراتژی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "maintenanceStrategyTypeId",
+          "optionsFrom": "rcm-strategy-type-options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "maintenanceTypeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Maintenance type",
+            "fa": "نوع نگهداری"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "maintenanceTypeId",
+          "optionsFrom": "mmd-maintenance-types-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "meterInterval": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Meter interval",
+            "fa": "بازه‌ی کنتور"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "meterInterval",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "meterType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Meter type",
+            "fa": "نوع کنتور"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "multiple": false,
+          "name": "meterType",
+          "optionsFrom": "maintenance.pm-template.meter-type.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "nameFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Persian name",
+            "fa": "نام فارسی"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "nameFa",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "standardReferenceId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Standard reference",
+            "fa": "استاندارد مرجع"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "standardReferenceId",
+          "optionsFrom": "mmd-standards-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "triggerType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "Calendar",
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Trigger type",
+            "fa": "نوع محرک"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "triggerType",
+          "optionsFrom": "maintenance.pm-template.trigger-type.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "pm-template",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/pm-template-edit",
+      "title": {
+        "en": "Edit PM template",
+        "fa": "ویرایش قالب نگهداری پیشگیرانه"
+      }
     }
   },
   "appliers": {},
   "definitions": {
+    "action": [
+      "pm-template-create",
+      "pm-template-edit"
+    ],
     "data-source": [
       "pm-work-orders",
       "pm-work-states"
+    ],
+    "form": [
+      "pm-template"
     ]
   },
   "facts": {
@@ -69,34 +898,658 @@
   "group": "platform/pm",
   "menus": {},
   "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
     "EngineeringManager": {
       "may": {
+        "/a/pm-template-create": true,
+        "/a/pm-template-edit": true,
         "/d/pm-work-orders": true,
-        "/d/pm-work-states": true
+        "/d/pm-work-states": true,
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "EngineeringSupervisor": {
       "may": {
+        "/a/pm-template-create": true,
+        "/a/pm-template-edit": true,
         "/d/pm-work-orders": true,
-        "/d/pm-work-states": true
+        "/d/pm-work-states": true,
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "MaintenanceEngineer": {
       "may": {
+        "/a/pm-template-create": true,
+        "/a/pm-template-edit": true,
         "/d/pm-work-orders": true,
-        "/d/pm-work-states": true
+        "/d/pm-work-states": true,
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "SystemAdmin": {
       "may": {
+        "/a/pm-template-create": true,
+        "/a/pm-template-edit": true,
         "/d/pm-work-orders": true,
-        "/d/pm-work-states": true
+        "/d/pm-work-states": true,
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -104,7 +1557,25 @@
     "Viewer": {
       "may": {
         "/d/pm-work-orders": true,
-        "/d/pm-work-states": true
+        "/d/pm-work-states": true,
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/pm-template": true,
+        "/f/pm-template/{id}": true
       },
       "menu": {},
       "shows": {}

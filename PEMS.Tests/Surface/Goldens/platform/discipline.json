@@ -694,6 +694,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "documents.item.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -976,6 +977,7 @@
                     "fa": "باز"
                   },
                   "method": "post",
+                  "showWhen": "row.status != 'Open'",
                   "tone": "secondary",
                   "url": "/a/discipline-task-open",
                   "values": {}
@@ -988,6 +990,7 @@
                     "fa": "در جریان"
                   },
                   "method": "post",
+                  "showWhen": "row.status != 'InProgress'",
                   "tone": "secondary",
                   "url": "/a/discipline-task-in-progress",
                   "values": {}
@@ -1000,6 +1003,7 @@
                     "fa": "تکمیل"
                   },
                   "method": "post",
+                  "showWhen": "row.status != 'Completed'",
                   "tone": "secondary",
                   "url": "/a/discipline-task-completed",
                   "values": {}
@@ -1051,7 +1055,7 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "type": "bool",
               "width": 100
             },
             "project": {
@@ -1222,6 +1226,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "vdr.item.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

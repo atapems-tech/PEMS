@@ -4075,6 +4075,15 @@
                 "fa": "شامل بایگانی‌شده"
               },
               "name": "includeArchived",
+              "options": [
+                {
+                  "label": {
+                    "en": "Yes",
+                    "fa": "بله"
+                  },
+                  "value": "true"
+                }
+              ],
               "value": "{{params.includeArchived}}"
             },
             "priority": {
@@ -6747,8 +6756,22 @@
                     "fa": "پیگیری"
                   },
                   "method": "get",
+                  "showWhen": "row.watchNext == 'true'",
                   "tone": "secondary",
-                  "url": "/f/tm-watch?id={id}&watch={raw.watchNext}",
+                  "url": "/f/tm-watch?id={id}&watch=true",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "unwatch",
+                  "label": {
+                    "en": "Stop watching",
+                    "fa": "توقف پیگیری"
+                  },
+                  "method": "get",
+                  "showWhen": "row.watchNext == 'false'",
+                  "tone": "secondary",
+                  "url": "/f/tm-watch?id={id}&watch=false",
                   "values": {}
                 },
                 {
@@ -7858,6 +7881,7 @@
             "space": true,
             "status": true,
             "subtask": true,
+            "unwatch": true,
             "watch": true
           }
         },
@@ -8165,6 +8189,7 @@
             "space": true,
             "status": true,
             "subtask": true,
+            "unwatch": true,
             "watch": true
           }
         },
@@ -8381,6 +8406,7 @@
             "space": true,
             "status": true,
             "subtask": true,
+            "unwatch": true,
             "watch": true
           }
         },
@@ -8597,6 +8623,7 @@
             "space": true,
             "status": true,
             "subtask": true,
+            "unwatch": true,
             "watch": true
           }
         },
@@ -8813,6 +8840,7 @@
             "space": true,
             "status": true,
             "subtask": true,
+            "unwatch": true,
             "watch": true
           }
         },
@@ -9354,6 +9382,7 @@
             "space": true,
             "status": true,
             "subtask": true,
+            "unwatch": true,
             "watch": true
           }
         },
@@ -9726,6 +9755,7 @@
             "space": true,
             "status": true,
             "subtask": true,
+            "unwatch": true,
             "watch": true
           }
         },
@@ -10247,6 +10277,7 @@
             "space": true,
             "status": true,
             "subtask": true,
+            "unwatch": true,
             "watch": true
           }
         },
@@ -10463,6 +10494,7 @@
             "space": true,
             "status": true,
             "subtask": true,
+            "unwatch": true,
             "watch": true
           }
         },

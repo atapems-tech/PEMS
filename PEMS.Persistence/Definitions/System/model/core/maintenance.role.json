@@ -44,7 +44,7 @@
         ],
         "rows": {
           "permission": "Crew.View",
-          "fields": ["name", "level", "isCrewLeadRole", "isActive"],
+          "fields": ["name", "level", "isCrewLeadRole", "isActive", { "name": "discipline", "hidden": true }],
           "search": ["name"],
           "sort": ["name"],
           "lookups": { "disciplineName": "discipline.name" }

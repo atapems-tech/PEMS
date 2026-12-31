@@ -406,15 +406,6 @@
             "as": "phase",
             "handler": "record.read",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "A reason is required for a correction.",
-                    "fa": "ثبت دلیل برای اصلاح الزامی است."
-                  },
-                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
-                }
-              ],
               "flowStep": true,
               "gate": "requirements",
               "missing": {
@@ -530,15 +521,6 @@
             "as": "phase",
             "handler": "record.read",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "A reason is required for a correction.",
-                    "fa": "ثبت دلیل برای اصلاح الزامی است."
-                  },
-                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
-                }
-              ],
               "flowStep": true,
               "gate": "requirements",
               "missing": {
@@ -751,7 +733,7 @@
                       "employee": "user.employee",
                       "material-item": "posted.material",
                       "quantity": "number(posted.quantity)",
-                      "reason": "fillTokens(step.texts.why, 'order', text(posted.workOrderId))",
+                      "reason": "fillTokens(step.texts.why, 'order', coalesce(posted.order, text(posted.workOrderId)))",
                       "reference-id": "posted.workOrderId",
                       "reference-type": "'WorkOrder'",
                       "storage-location": "posted.location",
@@ -773,8 +755,8 @@
                   "stamp": "last-updated",
                   "texts": {
                     "why": {
-                      "en": "Used in work order #{{order}}",
-                      "fa": "مصرف در دستور کار #{{order}}"
+                      "en": "Used in work order {{order}}",
+                      "fa": "مصرف در دستور کار {{order}}"
                     }
                   }
                 }
@@ -784,6 +766,7 @@
               "description": "step:item.description",
               "location": "step:stock.storage-location",
               "material": "field:materialItemId",
+              "order": "step:phase.work-order-number",
               "warehouse": "step:stock.warehouse"
             }
           },
@@ -869,15 +852,6 @@
             "as": "phase",
             "handler": "record.read",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "A reason is required for a correction.",
-                    "fa": "ثبت دلیل برای اصلاح الزامی است."
-                  },
-                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
-                }
-              ],
               "flowStep": true,
               "gate": "assignment",
               "missing": {
@@ -1532,15 +1506,6 @@
             "as": "phase",
             "handler": "record.read",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "A reason is required for a correction.",
-                    "fa": "ثبت دلیل برای اصلاح الزامی است."
-                  },
-                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
-                }
-              ],
               "flowStep": true,
               "gate": "checklist",
               "missing": {
@@ -1756,15 +1721,6 @@
             "as": "phase",
             "handler": "record.read",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "A reason is required for a correction.",
-                    "fa": "ثبت دلیل برای اصلاح الزامی است."
-                  },
-                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
-                }
-              ],
               "flowStep": true,
               "gate": "requirements",
               "missing": {
@@ -1869,15 +1825,6 @@
             "as": "phase",
             "handler": "record.read",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "A reason is required for a correction.",
-                    "fa": "ثبت دلیل برای اصلاح الزامی است."
-                  },
-                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
-                }
-              ],
               "flowStep": true,
               "gate": "assignment",
               "missing": {
@@ -2266,15 +2213,6 @@
             "as": "phase",
             "handler": "record.read",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "A reason is required for a correction.",
-                    "fa": "ثبت دلیل برای اصلاح الزامی است."
-                  },
-                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
-                }
-              ],
               "flowStep": true,
               "gate": "requirements",
               "missing": {
@@ -2334,7 +2272,7 @@
                 {
                   "message": {
                     "en": "A store requisition already supplies this line. Cancel that requisition first.",
-                    "fa": "یک درخواست انبار این ردیف را تأمین می‌کند. اول آن درخواست را لغو کنید."
+                    "fa": "یک درخواست کالا این ردیف را تأمین می‌کند. اول آن درخواست را لغو کنید."
                   },
                   "when": "values.supplied == 'true'"
                 },
@@ -2417,15 +2355,6 @@
             "as": "phase",
             "handler": "record.read",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "A reason is required for a correction.",
-                    "fa": "ثبت دلیل برای اصلاح الزامی است."
-                  },
-                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
-                }
-              ],
               "flowStep": true,
               "gate": "requirements",
               "missing": {
@@ -2535,15 +2464,6 @@
             "as": "phase",
             "handler": "record.read",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "A reason is required for a correction.",
-                    "fa": "ثبت دلیل برای اصلاح الزامی است."
-                  },
-                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
-                }
-              ],
               "flowStep": true,
               "gate": "reopening",
               "missing": {
@@ -2654,15 +2574,6 @@
             "as": "phase",
             "handler": "record.read",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "A reason is required for a correction.",
-                    "fa": "ثبت دلیل برای اصلاح الزامی است."
-                  },
-                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
-                }
-              ],
               "flowStep": true,
               "gate": "checklist",
               "missing": {
@@ -2911,15 +2822,6 @@
             "as": "phase",
             "handler": "record.read",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "A reason is required for a correction.",
-                    "fa": "ثبت دلیل برای اصلاح الزامی است."
-                  },
-                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
-                }
-              ],
               "flowStep": true,
               "gate": "review",
               "missing": {
@@ -3277,13 +3179,16 @@
               ],
               "texts": {
                 "back": {
-                  "en": "Returned from work order #{{order}}",
-                  "fa": "برگشت از دستور کار #{{order}}"
+                  "en": "Returned from work order {{order}}",
+                  "fa": "برگشت از دستور کار {{order}}"
                 }
               },
               "values": {
-                "why": "isEmpty(values.reason) ? fillTokens(step.texts.back, 'order', text(values.workOrderId)) : values.reason"
+                "why": "isEmpty(values.reason) ? fillTokens(step.texts.back, 'order', coalesce(values.order, text(values.workOrderId))) : values.reason"
               }
+            },
+            "values": {
+              "order": "step:phase.work-order-number"
             }
           },
           {
@@ -3458,15 +3363,6 @@
             "as": "phase",
             "handler": "record.read",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "A reason is required for a correction.",
-                    "fa": "ثبت دلیل برای اصلاح الزامی است."
-                  },
-                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
-                }
-              ],
               "flowStep": true,
               "gate": "discipline",
               "missing": {
@@ -3603,15 +3499,6 @@
             "as": "phase",
             "handler": "record.read",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "A reason is required for a correction.",
-                    "fa": "ثبت دلیل برای اصلاح الزامی است."
-                  },
-                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
-                }
-              ],
               "flowStep": true,
               "gate": "assignment",
               "missing": {
@@ -3733,15 +3620,6 @@
             "as": "phase",
             "handler": "record.read",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "A reason is required for a correction.",
-                    "fa": "ثبت دلیل برای اصلاح الزامی است."
-                  },
-                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
-                }
-              ],
               "flowStep": true,
               "gate": "requirements",
               "missing": {
@@ -4170,10 +4048,16 @@
                   "when": "isEmpty(values.own) and isEmpty(values.equipmentId)"
                 }
               ],
+              "texts": {
+                "words": {
+                  "en": "Created from {{number}}",
+                  "fa": "ساخته‌شده از {{number}}"
+                }
+              },
               "values": {
                 "description": "values.title + (isEmpty(values.text) ? '' : ' - ' + values.text)",
                 "equipment": "isEmpty(values.own) ? values.equipmentId : values.own",
-                "reason": "'Created from ' + values.number"
+                "reason": "fillTokens(values.words, 'number', values.number)"
               }
             },
             "values": {
@@ -6486,8 +6370,10 @@
           "reportedCondition": "reported-condition",
           "requestNumber": "request-number",
           "requestedDate": "requested-date",
+          "requestedPriority": "requested-priority",
           "resolutionDueDate": "resolution-due-date",
           "responseDueDate": "response-due-date",
+          "state": "status",
           "status": "statusName"
         },
         "computed": [
@@ -6532,6 +6418,7 @@
           "description",
           "is-emergency",
           "is-hse-related",
+          "requested-priority",
           "priority-rationale",
           "rejection-reason",
           {
@@ -6635,6 +6522,7 @@
         "as": {
           "requestNumber": "request-number",
           "requestedDate": "requested-date",
+          "state": "status",
           "status": "statusName",
           "workRequestId": "id"
         },
@@ -16730,8 +16618,7 @@
               "label": {
                 "en": "Type",
                 "fa": "نوع"
-              },
-              "labels": "work.work-order.work-order-type"
+              }
             }
           }
         },
@@ -17517,6 +17404,24 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": {
+                "Approve": {
+                  "en": "Approve (no objection)",
+                  "fa": "تأیید (بدون ایراد)"
+                },
+                "Comment": {
+                  "en": "Approve with a note",
+                  "fa": "تأیید با یادداشت"
+                },
+                "Pending": {
+                  "en": "Pending",
+                  "fa": "در انتظار"
+                },
+                "Reject": {
+                  "en": "Serious objection",
+                  "fa": "ایراد جدی دارد"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -17595,6 +17500,24 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": {
+                "Approve": {
+                  "en": "Approve (no objection)",
+                  "fa": "تأیید (بدون ایراد)"
+                },
+                "Comment": {
+                  "en": "Approve with a note",
+                  "fa": "تأیید با یادداشت"
+                },
+                "Pending": {
+                  "en": "Pending",
+                  "fa": "در انتظار"
+                },
+                "Reject": {
+                  "en": "Serious objection",
+                  "fa": "ایراد جدی دارد"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -17660,6 +17583,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "minimumProficiencyLevel",
+              "labels": "work.order-skill.minimum-level",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -17756,6 +17680,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "minimumProficiencyLevel",
+              "labels": "work.order-skill.minimum-level",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18145,6 +18070,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "fromStatus",
+              "labels": "work.work-order-status.from-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18179,6 +18105,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "toStatus",
+              "labels": "work.work-order-status.to-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18245,6 +18172,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "fromStatus",
+              "labels": "work.work-order-status.from-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18279,6 +18207,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "toStatus",
+              "labels": "work.work-order-status.to-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -20297,6 +20226,7 @@
             "isEmergency",
             "isHseRelated",
             "risk",
+            "requestedPriority",
             "priorityRationale",
             "rejectionReason",
             "convertedTo",
@@ -20389,7 +20319,8 @@
               "label": {
                 "en": "Priority",
                 "fa": "اولویت"
-              }
+              },
+              "labels": "work.work-request.priority"
             },
             "priorityRationale": {
               "key": "priorityRationale",
@@ -20435,6 +20366,14 @@
                 "fa": "تاریخ درخواست"
               },
               "type": "datetime"
+            },
+            "requestedPriority": {
+              "key": "requestedPriority",
+              "label": {
+                "en": "Requested priority",
+                "fa": "اولویت اعلامی"
+              },
+              "labels": "work.work-request.requested-priority"
             },
             "resolutionDueDate": {
               "key": "resolutionDueDate",
@@ -20604,6 +20543,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "fromStatus",
+              "labels": "work.work-request-status.from-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -20638,6 +20578,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "toStatus",
+              "labels": "work.work-request-status.to-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -21089,6 +21030,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": "work.work-request.priority",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -21096,8 +21038,7 @@
                 "Critical": "danger",
                 "High": "warning",
                 "Low": "neutral",
-                "Normal": "info",
-                "Urgent": "danger"
+                "Medium": "info"
               },
               "type": "badge",
               "width": 105
@@ -21169,11 +21110,12 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "state",
               "tones": {
-                "Approved": "success",
-                "Converted": "primary",
-                "Rejected": "danger",
-                "Submitted": "info"
+                "approved": "success",
+                "converted": "primary",
+                "rejected": "danger",
+                "submitted": "info"
               },
               "type": "badge",
               "width": 125
@@ -30644,6 +30586,32 @@
         },
         "rules": [
           {
+            "counts": [],
+            "field": "risk-high-from",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This value must be at least the lower limit ({= values['risk-medium-from']}).",
+              "fa": "این مقدار نباید از حد پایین‌تر ({= values['risk-medium-from']}) کمتر باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['risk-high-from'] < values['risk-medium-from']"
+          },
+          {
+            "counts": [],
+            "field": "risk-critical-from",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This value must be at least the lower limit ({= values['risk-high-from']}).",
+              "fa": "این مقدار نباید از حد پایین‌تر ({= values['risk-high-from']}) کمتر باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['risk-critical-from'] < values['risk-high-from']"
+          },
+          {
             "counts": [
               {
                 "name": "active",
@@ -30998,7 +30966,7 @@
             "lookups": {},
             "message": {
               "en": "A store requisition already supplies this line. Cancel that requisition first.",
-              "fa": "یک درخواست انبار این ردیف را تأمین می‌کند. اول آن درخواست را لغو کنید."
+              "fa": "یک درخواست کالا این ردیف را تأمین می‌کند. اول آن درخواست را لغو کنید."
             },
             "missing": false,
             "on": "update",
@@ -31099,10 +31067,10 @@
               "low",
               "medium"
             ],
-            "formula": "isEmpty(values.id) ? (values['is-emergency'] == true ? 'Critical' : ((max(((lower(trim(coalesce(values['requested-priority'], '')))) == 'critical' ? 3 : ((lower(trim(coalesce(values['requested-priority'], '')))) == 'high' ? 2 : ((lower(trim(coalesce(values['requested-priority'], '')))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0))) >= 3 ? 'Critical' : ((max(((lower(trim(coalesce(values['requested-priority'], '')))) == 'critical' ? 3 : ((lower(trim(coalesce(values['requested-priority'], '')))) == 'high' ? 2 : ((lower(trim(coalesce(values['requested-priority'], '')))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0))) >= 2 ? 'High' : ((max(((lower(trim(coalesce(values['requested-priority'], '')))) == 'critical' ? 3 : ((lower(trim(coalesce(values['requested-priority'], '')))) == 'high' ? 2 : ((lower(trim(coalesce(values['requested-priority'], '')))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0))) >= 1 ? 'Medium' : 'Low')))) : values.priority"
+            "formula": "isEmpty(values.id) ? (values['is-emergency'] == true ? 'Critical' : ((max(((lower(trim(coalesce(values['requested-priority'], '')))) in ['urgent','critical'] ? 3 : ((lower(trim(coalesce(values['requested-priority'], '')))) == 'high' ? 2 : ((lower(trim(coalesce(values['requested-priority'], '')))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0))) >= 3 ? 'Critical' : ((max(((lower(trim(coalesce(values['requested-priority'], '')))) in ['urgent','critical'] ? 3 : ((lower(trim(coalesce(values['requested-priority'], '')))) == 'high' ? 2 : ((lower(trim(coalesce(values['requested-priority'], '')))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0))) >= 2 ? 'High' : ((max(((lower(trim(coalesce(values['requested-priority'], '')))) in ['urgent','critical'] ? 3 : ((lower(trim(coalesce(values['requested-priority'], '')))) == 'high' ? 2 : ((lower(trim(coalesce(values['requested-priority'], '')))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0))) >= 1 ? 'Medium' : 'Low')))) : values.priority"
           },
           "priority-rationale": {
-            "formula": "isEmpty(values.id) ? (step.texts.asked + (step.texts[pick(lower(trim(coalesce(values['requested-priority'], ''))), 'critical', 'Critical', 'high', 'High', 'low', 'Low', 'Medium')]) + (isEmpty(values['risk-score']) ? '' : step.texts.risk + (text(values['risk-likelihood']) + 'x' + text(values['risk-severity']) + '=' + text(values['risk-score'])) + ' → ' + coalesce(step.texts[values['risk-level']], values['risk-level'])) + (values['is-hse-related'] == true ? step.texts.hse : '') + (values['is-emergency'] == true ? step.texts.emergency : '') + step.texts.final + step.texts[values.priority]) : values['priority-rationale']"
+            "formula": "isEmpty(values.id) ? (step.texts.asked + (step.texts[pick(lower(trim(coalesce(values['requested-priority'], ''))), 'urgent', 'Urgent', 'critical', 'Critical', 'high', 'High', 'low', 'Low', 'Medium')]) + (isEmpty(values['risk-score']) ? '' : step.texts.risk + (text(values['risk-likelihood']) + 'x' + text(values['risk-severity']) + '=' + text(values['risk-score'])) + step.texts.arrow + coalesce(step.texts[values['risk-level']], values['risk-level'])) + (values['is-hse-related'] == true ? step.texts.hse : '') + (values['is-emergency'] == true ? step.texts.emergency : '') + step.texts.final + step.texts[values.priority]) : values['priority-rationale']"
           },
           "rejection-reason": {},
           "reported-condition": {},

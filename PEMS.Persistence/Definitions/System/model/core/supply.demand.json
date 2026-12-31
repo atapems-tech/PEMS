@@ -79,8 +79,8 @@
             }
           }
         ],
-        "texts": { "remarks": { "en": "From pre-procurement", "fa": "از پیش‌تدارکات" } },
-        "compute": { "now": "now()", "user": "user.name", "remarks": "values.remarks" },
+        "texts": { "remarksText": { "en": "From pre-procurement", "fa": "از پیش‌تدارکات" } },
+        "compute": { "now": "now()", "user": "user.name", "remarks": "values.remarksText" },
         "values": { "status": "step:d.status", "source": "step:d.source-type" }
       },
       "converted": {

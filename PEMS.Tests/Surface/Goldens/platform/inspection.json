@@ -29,23 +29,89 @@
       }
     },
     "/a/inspection-raise-work-request": {
-      "handler": "record.create",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "inspection-raise-work-request",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "requested-priority": "High"
-        },
-        "map": {
-          "description": "description",
-          "equipmentId": "equipment",
-          "reportedCondition": "reported-condition",
-          "title": "title"
-        },
-        "model": "work.work-request",
-        "required": [
-          "title"
+        "steps": [
+          {
+            "as": "inspection",
+            "handler": "record.read",
+            "parameters": {
+              "model": "assets.inspection",
+              "permission": "WorkRequest.Create"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "tag",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "equipment"
+              },
+              "model": "assets.equipment",
+              "optional": true,
+              "permission": "WorkRequest.Create"
+            },
+            "values": {
+              "equipment": "step:inspection.equipment"
+            }
+          },
+          {
+            "as": "text",
+            "handler": "values.compute",
+            "parameters": {
+              "texts": {
+                "finding": {
+                  "en": "Inspection {{type}} on {{date}}: measured {{value}} {{unit}}, outside the limits {{lower}} to {{upper}} {{unit}}.",
+                  "fa": "بازرسی {{type}} در تاریخ {{date}}: مقدار {{value}} {{unit}}، بیرون از حدود {{lower}} تا {{upper}} {{unit}}."
+                },
+                "title": {
+                  "en": "Inspection Alert - {{type}} - Equipment {{equipment}}",
+                  "fa": "هشدار بازرسی - {{type}} - تجهیز {{equipment}}"
+                }
+              },
+              "values": {
+                "finding": "fillTokens(step.texts.finding, 'type', (coalesce(values.type, '')), 'date', dateOf(values.date), 'value', (isEmpty(values.value) ? '' : text(round(number(values.value), 4))), 'unit', (coalesce(values.unit, '')), 'lower', (isEmpty(values.lower) ? '' : text(round(number(values.lower), 4))), 'upper', (isEmpty(values.upper) ? '' : text(round(number(values.upper), 4))))",
+                "title": "fillTokens(step.texts.title, 'type', (coalesce(values.type, '')), 'equipment', coalesce(values.equipmentTag, text(values.equipment)))"
+              }
+            },
+            "values": {
+              "date": "step:inspection.inspection-date",
+              "equipment": "step:inspection.equipment",
+              "equipmentTag": "step:tag.tag-number",
+              "lower": "step:inspection.lower-limit",
+              "type": "step:inspection.inspection-type",
+              "unit": "step:inspection.measurement-unit",
+              "upper": "step:inspection.upper-limit",
+              "value": "step:inspection.measurement-value"
+            }
+          },
+          {
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "requested-priority": "High"
+              },
+              "map": {
+                "description": "description",
+                "equipmentId": "equipment",
+                "reportedCondition": "reported-condition",
+                "title": "title"
+              },
+              "model": "work.work-request"
+            },
+            "values": {
+              "description": "step:text.finding",
+              "equipmentId": "step:inspection.equipment",
+              "reportedCondition": "step:text.finding",
+              "title": "step:text.title"
+            }
+          }
         ]
       },
       "permission": "WorkRequest.Create",

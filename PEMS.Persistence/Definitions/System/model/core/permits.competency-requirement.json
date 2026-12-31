@@ -72,7 +72,7 @@
           "isActive"
         ],
         "rows": {
-          "fields": ["permitType", "action", "isActive"],
+          "fields": ["permitType", "action", "isActive", { "name": "certification", "hidden": true }, { "name": "qualification", "hidden": true }],
           "sort": ["permit-type", "action"],
           "lookups": { "certificationName": "certification.name", "qualificationName": "qualification.name" }
         }

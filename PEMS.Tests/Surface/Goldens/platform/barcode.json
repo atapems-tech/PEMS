@@ -184,8 +184,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "The target type \"{targetType}\" is not supported.",
-                    "fa": "نوع هدف «{targetType}» پشتیبانی نمی‌شود."
+                    "en": "Barcodes are not made for this kind of record.",
+                    "fa": "برای این نوع رکورد بارکد ساخته نمی‌شود."
                   },
                   "when": "not (values.targetType in choices['barcode.identity.target-type'])"
                 }
@@ -213,8 +213,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "The record ({targetType} #{targetId}) was not found.",
-                    "fa": "رکورد هدف ({targetType} #{targetId}) پیدا نشد."
+                    "en": "The chosen record was not found.",
+                    "fa": "رکورد انتخاب‌شده پیدا نشد."
                   },
                   "when": "values.found == '0'"
                 }
@@ -409,7 +409,7 @@
               "model": "barcode.identity",
               "permission": "Barcode.Delete",
               "set": {
-                "revoke-reason": "'Replaced by a new barcode'",
+                "revoke-reason": "values.why",
                 "revoked-at": "now()",
                 "revoked-by": "values.actor",
                 "status": "'Replaced'"
@@ -420,7 +420,11 @@
             },
             "values": {
               "actor": "context:employeeId",
-              "id": "field:id"
+              "id": "field:id",
+              "why": {
+                "en": "Replaced by a new barcode",
+                "fa": "با بارکد تازه جایگزین شد"
+              }
             }
           },
           {
@@ -1166,7 +1170,7 @@
           {
             "compute": {
               "errorCode": "isEmpty(row.asked) ? 'BARCODE_INVALID' : isEmpty(row.status) ? 'BARCODE_NOT_FOUND' : row.status == 'Active' ? '' : row.status == 'Disabled' ? 'BARCODE_DISABLED' : 'BARCODE_REVOKED'",
-              "mismatch": "row.status == 'Active' and (not isEmpty(param.expectedTargetType) and not isEmpty(param.expectedTargetId)) and (lower(row.targetType) != lower(param.expectedTargetType) or text(row.targetId) != text(param.expectedTargetId))",
+              "mismatch": "row.status == 'Active' and ((not isEmpty(param.expectedTargetType) and lower(row.targetType) != lower(param.expectedTargetType)) or (not isEmpty(param.expectedTarget) and not startsWith(lower(row.label) + ' ', lower(trim(param.expectedTarget)) + ' ')))",
               "success": "row.status == 'Active'",
               "targetUrl": "row.status != 'Active' ? '' : (pick(row.targetType, 'Equipment', '/p/equipment-passport?id=' + text(row.targetId), 'MaterialItem', '/p/material-item-details?id=' + text(row.targetId), (pick(row.targetType, 'Warehouse', '/p/inventory-master-data', 'StorageLocation', '/p/inventory-master-data', ''))))"
             }
@@ -2356,7 +2360,6 @@
       "parts": {
         "candidates": {
           "columnOrder": [
-            "equipmentId",
             "tagNumber",
             "name",
             "equipmentType",
@@ -2379,23 +2382,6 @@
               "sortable": true,
               "type": "bool",
               "width": 120
-            },
-            "equipmentId": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Id",
-                "fa": "شناسه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "equipmentId",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 80
             },
             "equipmentType": {
               "actions": [],
@@ -2548,10 +2534,8 @@
             "success",
             "errorMessage",
             "targetType",
-            "targetId",
             "label",
-            "status",
-            "targetUrl"
+            "status"
           ],
           "columns": {
             "errorMessage": {
@@ -2580,6 +2564,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "{targetUrl}",
               "inlineActions": 1,
               "key": "label",
               "revealOnHover": false,
@@ -2622,23 +2607,6 @@
               "type": "bool",
               "width": 100
             },
-            "targetId": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Id",
-                "fa": "شناسه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "targetId",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 80
-            },
             "targetType": {
               "actions": [],
               "filterable": true,
@@ -2655,28 +2623,11 @@
               "sortable": true,
               "type": "text",
               "width": 130
-            },
-            "targetUrl": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Open",
-                "fa": "باز کردن"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "targetUrl",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 300
             }
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/barcode-resolution?f.code={{params.code|url}}&f.expectedTargetType={{params.expectedTargetType|url}}&f.expectedTargetId={{params.expectedTargetId|url}}"
+            "url": "/d/barcode-resolution?f.code={{params.code|url}}"
           }
         }
       },
@@ -2701,7 +2652,7 @@
           "fieldOrder": [
             "code",
             "expectedTargetType",
-            "expectedTargetId"
+            "expectedTarget"
           ],
           "fields": {
             "code": {
@@ -2713,14 +2664,14 @@
               "name": "code",
               "value": "{{params.code}}"
             },
-            "expectedTargetId": {
+            "expectedTarget": {
               "kind": "text",
               "label": {
-                "en": "Expected target id",
-                "fa": "شناسه‌ی هدف مورد انتظار"
+                "en": "Expected tag or code",
+                "fa": "تگ یا کد مورد انتظار"
               },
-              "name": "expectedTargetId",
-              "value": "{{params.expectedTargetId}}"
+              "name": "expectedTarget",
+              "value": "{{params.expectedTarget}}"
             },
             "expectedTargetType": {
               "kind": "select",
@@ -2787,7 +2738,6 @@
             "mismatch",
             "errorMessage",
             "targetType",
-            "targetId",
             "label",
             "status"
           ],
@@ -2883,23 +2833,6 @@
               "type": "bool",
               "width": 100
             },
-            "targetId": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Id",
-                "fa": "شناسه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "targetId",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 80
-            },
             "targetType": {
               "actions": [],
               "filterable": true,
@@ -2920,7 +2853,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/barcode-resolution?f.code={{params.code|url}}&f.expectedTargetType={{params.expectedTargetType|url}}&f.expectedTargetId={{params.expectedTargetId|url}}"
+            "url": "/d/barcode-resolution?f.code={{params.code|url}}&f.expectedTargetType={{params.expectedTargetType|url}}&f.expectedTarget={{params.expectedTarget|url}}"
           }
         }
       },

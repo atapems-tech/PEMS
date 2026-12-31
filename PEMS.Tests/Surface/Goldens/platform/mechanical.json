@@ -280,6 +280,125 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/mechanical-equipment-rotating-for-edit": {
+      "key": "mechanical-equipment-rotating-for-edit",
+      "kind": "data-source",
+      "parameters": {
+        "counts": [
+          {
+            "everyRow": true,
+            "field": "equipment-type",
+            "measure": "latest",
+            "model": "assets.rotating-equipment",
+            "name": "equipmentType",
+            "parent": "mechanical-equipment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "flow-rate",
+            "measure": "latest",
+            "model": "assets.rotating-equipment",
+            "name": "flowRate",
+            "parent": "mechanical-equipment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "head",
+            "measure": "latest",
+            "model": "assets.rotating-equipment",
+            "name": "head",
+            "parent": "mechanical-equipment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "speed-rpm",
+            "measure": "latest",
+            "model": "assets.rotating-equipment",
+            "name": "speedRPM",
+            "parent": "mechanical-equipment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "power-kw",
+            "measure": "latest",
+            "model": "assets.rotating-equipment",
+            "name": "powerKW",
+            "parent": "mechanical-equipment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "driver-type",
+            "measure": "latest",
+            "model": "assets.rotating-equipment",
+            "name": "driverType",
+            "parent": "mechanical-equipment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "bearing-type",
+            "measure": "latest",
+            "model": "assets.rotating-equipment",
+            "name": "bearingType",
+            "parent": "mechanical-equipment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "lubrication-type",
+            "measure": "latest",
+            "model": "assets.rotating-equipment",
+            "name": "lubricationType",
+            "parent": "mechanical-equipment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "description",
+            "measure": "latest",
+            "model": "assets.rotating-equipment",
+            "name": "description",
+            "parent": "mechanical-equipment",
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "id"
+        ],
+        "limit": 1,
+        "model": "assets.mechanical-equipment",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "Equipment.Edit",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/mechanical-equipment-static": {
       "key": "mechanical-equipment-static",
       "kind": "data-source",
@@ -307,6 +426,114 @@
           "mechanical-equipment": "param:id"
         }
       },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/mechanical-equipment-static-for-edit": {
+      "key": "mechanical-equipment-static-for-edit",
+      "kind": "data-source",
+      "parameters": {
+        "counts": [
+          {
+            "everyRow": true,
+            "field": "equipment-type",
+            "measure": "latest",
+            "model": "assets.static-equipment",
+            "name": "equipmentType",
+            "parent": "mechanical-equipment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "volume",
+            "measure": "latest",
+            "model": "assets.static-equipment",
+            "name": "volume",
+            "parent": "mechanical-equipment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "design-pressure",
+            "measure": "latest",
+            "model": "assets.static-equipment",
+            "name": "designPressure",
+            "parent": "mechanical-equipment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "design-temperature",
+            "measure": "latest",
+            "model": "assets.static-equipment",
+            "name": "designTemperature",
+            "parent": "mechanical-equipment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "material",
+            "measure": "latest",
+            "model": "assets.static-equipment",
+            "name": "material",
+            "parent": "mechanical-equipment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "orientation",
+            "measure": "latest",
+            "model": "assets.static-equipment",
+            "name": "orientation",
+            "parent": "mechanical-equipment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "code-standard",
+            "measure": "latest",
+            "model": "assets.static-equipment",
+            "name": "codeStandard",
+            "parent": "mechanical-equipment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "description",
+            "measure": "latest",
+            "model": "assets.static-equipment",
+            "name": "description",
+            "parent": "mechanical-equipment",
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "id"
+        ],
+        "limit": 1,
+        "model": "assets.mechanical-equipment",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "Equipment.Edit",
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
@@ -609,6 +836,7 @@
             "fa": "دبی"
           },
           "labelHidden": false,
+          "min": 0,
           "multiple": false,
           "name": "flowRate",
           "ordered": false,
@@ -882,6 +1110,7 @@
             "fa": "دبی"
           },
           "labelHidden": false,
+          "min": 0,
           "multiple": false,
           "name": "flowRate",
           "ordered": false,
@@ -1896,6 +2125,20 @@
               "label": {
                 "en": "Sub-class",
                 "fa": "زیررده"
+              },
+              "labels": {
+                "Rotating": {
+                  "en": "Rotating",
+                  "fa": "دوار"
+                },
+                "Static": {
+                  "en": "Static",
+                  "fa": "ثابت"
+                },
+                "Unclassified": {
+                  "en": "Unclassified",
+                  "fa": "طبقه‌بندی‌نشده"
+                }
               }
             },
             "tagNumber": {
@@ -3006,7 +3249,9 @@
       "mechanical-equipment-grid",
       "mechanical-equipment-head",
       "mechanical-equipment-rotating",
-      "mechanical-equipment-static"
+      "mechanical-equipment-rotating-for-edit",
+      "mechanical-equipment-static",
+      "mechanical-equipment-static-for-edit"
     ],
     "form": [
       "mechanical-equipment",
@@ -4631,7 +4876,9 @@
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
+        "/d/mechanical-equipment-rotating-for-edit": true,
         "/d/mechanical-equipment-static": true,
+        "/d/mechanical-equipment-static-for-edit": true,
         "/f/mechanical-equipment": true,
         "/f/mechanical-equipment-classify-rotating": true,
         "/f/mechanical-equipment-classify-rotating/{id}": true,
@@ -6046,7 +6293,9 @@
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
+        "/d/mechanical-equipment-rotating-for-edit": true,
         "/d/mechanical-equipment-static": true,
+        "/d/mechanical-equipment-static-for-edit": true,
         "/f/mechanical-equipment": true,
         "/f/mechanical-equipment-classify-rotating": true,
         "/f/mechanical-equipment-classify-rotating/{id}": true,

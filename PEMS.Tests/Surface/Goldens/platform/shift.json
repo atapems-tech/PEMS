@@ -979,26 +979,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "dateTime",
           "label": {
             "en": "Handover date",
             "fa": "تاریخ تحویل"
           },
           "labelHidden": false,
-          "messages": {
-            "pattern": {
-              "en": "Type the date and the time as YYYY-MM-DD HH:mm.",
-              "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید."
-            }
-          },
           "multiple": false,
           "name": "handoverDate",
           "ordered": false,
-          "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
-          "placeholder": {
-            "en": "YYYY-MM-DD HH:mm",
-            "fa": "YYYY-MM-DD HH:mm"
-          },
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1133,26 +1122,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "dateTime",
           "label": {
             "en": "Handover date",
             "fa": "تاریخ تحویل"
           },
           "labelHidden": false,
-          "messages": {
-            "pattern": {
-              "en": "Type the date and the time as YYYY-MM-DD HH:mm.",
-              "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید."
-            }
-          },
           "multiple": false,
           "name": "handoverDate",
           "ordered": false,
-          "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
-          "placeholder": {
-            "en": "YYYY-MM-DD HH:mm",
-            "fa": "YYYY-MM-DD HH:mm"
-          },
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1435,6 +1413,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "fromStatus",
+              "labels": "work.shift-handover-history.from-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1469,6 +1448,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "toStatus",
+              "labels": "work.shift-handover-history.to-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1539,6 +1519,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "fromStatus",
+              "labels": "work.shift-handover-history.from-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1573,6 +1554,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "toStatus",
+              "labels": "work.shift-handover-history.to-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1817,6 +1799,7 @@
       },
       "permission": "ShiftHandover.View",
       "problems": {
+        "Instance \"actions\": the record cannot be read here.": true,
         "Instance \"record\": the record cannot be read here.": true
       },
       "title": {

@@ -2128,8 +2128,8 @@
           {
             "field": "success",
             "header": {
-              "en": "Target reached (80 % or more)",
-              "fa": "هدف محقق شد (۸۰٪ یا بیشتر)"
+              "en": "Target reached",
+              "fa": "هدف محقق شد"
             }
           },
           {
@@ -2903,6 +2903,16 @@
           "en": "Saving estimate",
           "fa": "برآورد صرفه"
         }
+      },
+      "permission": "productivity.saving.read"
+    },
+    "/a/productivity.saving.file": {
+      "handler": "file.download",
+      "key": "productivity.saving.file",
+      "kind": "action",
+      "parameters": {
+        "inline": true,
+        "model": "productivity.saving"
       },
       "permission": "productivity.saving.read"
     },
@@ -6191,15 +6201,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Assessor 1",
             "fa": "ارزیاب ۱"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "assessor1",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6216,15 +6226,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Assessor 2",
             "fa": "ارزیاب ۲"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "assessor2",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -8549,15 +8559,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Assessor 1",
             "fa": "ارزیاب ۱"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "assessor1",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -8574,15 +8584,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Assessor 2",
             "fa": "ارزیاب ۲"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "assessor2",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -9100,15 +9110,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Decided by",
             "fa": "تصمیم‌گیرنده"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "decided-by",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -9655,15 +9665,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Decided by",
             "fa": "تصمیم‌گیرنده"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "decided-by",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -16328,15 +16338,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Program owner",
             "fa": "مالک برنامه"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "owner",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -17364,15 +17374,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Owner",
             "fa": "مسئول"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "owner",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -18210,15 +18220,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Owner",
             "fa": "مسئول"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "owner",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -18980,15 +18990,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Program owner",
             "fa": "مالک برنامه"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "owner",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -19385,15 +19395,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Project leader",
             "fa": "رهبر پروژه"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "leader",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -19681,15 +19691,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Member",
             "fa": "عضو"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "member",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -20266,15 +20276,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Member",
             "fa": "عضو"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "member",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -20511,15 +20521,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Owner",
             "fa": "مسئول"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "owner",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -21105,15 +21115,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Owner",
             "fa": "مسئول"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "owner",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -22442,15 +22452,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Project leader",
             "fa": "رهبر پروژه"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "leader",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -22819,15 +22829,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Assessor",
             "fa": "ارزیاب"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "assessor",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -23154,15 +23164,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Owner",
             "fa": "مسئول"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "owner",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -23859,15 +23869,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Owner",
             "fa": "مسئول"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "owner",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -24674,15 +24684,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Assessor",
             "fa": "ارزیاب"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "assessor",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -30427,15 +30437,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Owner",
             "fa": "مسئول"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "owner",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -30946,15 +30956,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Owner",
             "fa": "مسئول"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "owner",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -31926,15 +31936,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Secretary",
             "fa": "دبیر"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "secretary",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -32589,15 +32599,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Secretary",
             "fa": "دبیر"
           },
           "labelHidden": false,
-          "maxLength": 256,
           "multiple": false,
           "name": "secretary",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -44064,8 +44074,8 @@
             "success": {
               "key": "success",
               "label": {
-                "en": "Target reached (80 % or more)",
-                "fa": "هدف محقق شد (۸۰٪ یا بیشتر)"
+                "en": "Target reached",
+                "fa": "هدف محقق شد"
               }
             },
             "target": {
@@ -45253,8 +45263,8 @@
             "success": {
               "key": "success",
               "label": {
-                "en": "Target reached (80 % or more)",
-                "fa": "هدف محقق شد (۸۰٪ یا بیشتر)"
+                "en": "Target reached",
+                "fa": "هدف محقق شد"
               }
             },
             "target": {
@@ -47867,6 +47877,7 @@
             "confirmed-amount",
             "finance-reason",
             "finance-date",
+            "evidence",
             "status_label"
           ],
           "fields": {
@@ -47931,6 +47942,13 @@
               "label": {
                 "en": "Confirmed amount",
                 "fa": "مبلغ تأییدشده"
+              }
+            },
+            "evidence": {
+              "key": "evidence",
+              "label": {
+                "en": "Evidence",
+                "fa": "شاهد"
               }
             },
             "finance-date": {
@@ -48147,6 +48165,7 @@
             "confirmed-amount",
             "finance-reason",
             "finance-date",
+            "evidence",
             "status_label"
           ],
           "fields": {
@@ -48211,6 +48230,13 @@
               "label": {
                 "en": "Confirmed amount",
                 "fa": "مبلغ تأییدشده"
+              }
+            },
+            "evidence": {
+              "key": "evidence",
+              "label": {
+                "en": "Evidence",
+                "fa": "شاهد"
               }
             },
             "finance-date": {
@@ -54830,6 +54856,7 @@
         "/a/productivity.readiness.export": true,
         "/a/productivity.redesign.export": true,
         "/a/productivity.saving.export": true,
+        "/a/productivity.saving.file": true,
         "/a/productivity.settings.export": true,
         "/a/productivity.stage.export": true,
         "/a/productivity.standardization.export": true,
@@ -55658,6 +55685,7 @@
         "/a/productivity.readiness.export": true,
         "/a/productivity.redesign.export": true,
         "/a/productivity.saving.export": true,
+        "/a/productivity.saving.file": true,
         "/a/productivity.settings.export": true,
         "/a/productivity.settings.save": true,
         "/a/productivity.settings.toggle": true,
@@ -56546,6 +56574,7 @@
         "/a/productivity.readiness.export": true,
         "/a/productivity.redesign.export": true,
         "/a/productivity.saving.export": true,
+        "/a/productivity.saving.file": true,
         "/a/productivity.saving.transition": true,
         "/a/productivity.settings.export": true,
         "/a/productivity.stage.export": true,
@@ -57373,6 +57402,7 @@
         "/a/productivity.readiness.export": true,
         "/a/productivity.redesign.export": true,
         "/a/productivity.saving.export": true,
+        "/a/productivity.saving.file": true,
         "/a/productivity.settings.export": true,
         "/a/productivity.settings.save": true,
         "/a/productivity.settings.toggle": true,
@@ -58287,6 +58317,7 @@
         "/a/productivity.redesign.save": true,
         "/a/productivity.redesign.toggle": true,
         "/a/productivity.saving.export": true,
+        "/a/productivity.saving.file": true,
         "/a/productivity.saving.save": true,
         "/a/productivity.saving.toggle": true,
         "/a/productivity.settings.export": true,
@@ -59534,6 +59565,7 @@
         "/a/productivity.redesign.save": true,
         "/a/productivity.redesign.toggle": true,
         "/a/productivity.saving.export": true,
+        "/a/productivity.saving.file": true,
         "/a/productivity.saving.save": true,
         "/a/productivity.saving.toggle": true,
         "/a/productivity.saving.transition": true,
@@ -60852,6 +60884,7 @@
         "/a/productivity.redesign.save": true,
         "/a/productivity.redesign.toggle": true,
         "/a/productivity.saving.export": true,
+        "/a/productivity.saving.file": true,
         "/a/productivity.saving.save": true,
         "/a/productivity.saving.toggle": true,
         "/a/productivity.settings.export": true,
@@ -62095,6 +62128,7 @@
         "/a/productivity.redesign.save": true,
         "/a/productivity.redesign.toggle": true,
         "/a/productivity.saving.export": true,
+        "/a/productivity.saving.file": true,
         "/a/productivity.saving.save": true,
         "/a/productivity.saving.toggle": true,
         "/a/productivity.settings.export": true,
@@ -63977,8 +64011,8 @@
             "Productivity.Specialist"
           ],
           "title": {
-            "en": "Return to the author",
-            "fa": "بازگشت به تهیه‌کننده"
+            "en": "Reject",
+            "fa": "رد"
           },
           "to": "rejected"
         },

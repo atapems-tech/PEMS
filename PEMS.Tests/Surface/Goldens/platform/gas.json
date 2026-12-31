@@ -246,8 +246,6 @@
               "gate": "create",
               "map": {
                 "calibrationDue": "instrument-calibration-due",
-                "equipmentId": "equipment",
-                "functionalLocationId": "functional-location",
                 "instrumentTag": "instrument-tag",
                 "location": "location",
                 "permitId": "permit",
@@ -258,8 +256,6 @@
             },
             "values": {
               "calibrationDue": "field:instrumentCalibrationDueDate",
-              "equipmentId": "field:equipmentId",
-              "functionalLocationId": "field:functionalLocationId",
               "instrumentTag": "field:instrumentTag",
               "location": "step:given.location",
               "permitId": "field:permitId",
@@ -809,13 +805,12 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "dateTime",
           "label": {
-            "en": "Tested at (yyyy-MM-dd HH:mm)",
-            "fa": "زمان تست (yyyy-MM-dd HH:mm)"
+            "en": "Tested at",
+            "fa": "زمان تست"
           },
           "labelHidden": false,
-          "maxLength": 20,
           "multiple": false,
           "name": "testedAt",
           "ordered": false,
@@ -1102,13 +1097,12 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "dateTime",
           "label": {
-            "en": "Tested at (yyyy-MM-dd HH:mm)",
-            "fa": "زمان تست (yyyy-MM-dd HH:mm)"
+            "en": "Tested at",
+            "fa": "زمان تست"
           },
           "labelHidden": false,
-          "maxLength": 20,
           "multiple": false,
           "name": "testedAt",
           "ordered": false,

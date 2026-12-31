@@ -984,7 +984,7 @@
               "use": "link",
               "with": { "list": "{list}", "type": "{type}", "model": "{model}", "label": "{label}", "where": "{where}", "subLabel": "statusText" },
               "union": { "read": { "fields": ["id", "{label}", "{state}"] } },
-              "more": { "union": { "read": { "computed": [{ "name": "statusText", "expression": "row.{state}", "texts": "{model}.{state}" }] } } }
+              "more": { "union": { "read": { "computed": [{ "name": "statusText", "expression": "row['{state}']", "texts": "{model}.{state}" }] } } }
             },
             "linked-with-state": [
               {

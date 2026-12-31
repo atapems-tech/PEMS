@@ -1117,6 +1117,78 @@
         "fa": "وضعیت تغییر کرد."
       }
     },
+    "/a/supply.annual-plan.transition": {
+      "handler": "workflow.transition",
+      "handlerGate": true,
+      "key": "supply.annual-plan.transition",
+      "kind": "action",
+      "parameters": {
+        "model": "supply.annual-plan"
+      },
+      "permission": "Supply.View",
+      "success": {
+        "en": "Step done.",
+        "fa": "گام انجام شد."
+      }
+    },
+    "/a/supply.avl-version.file": {
+      "handler": "file.download",
+      "key": "supply.avl-version.file",
+      "kind": "action",
+      "parameters": {
+        "inline": true,
+        "model": "supply.avl-version"
+      },
+      "permission": "Avl.View"
+    },
+    "/a/supply.award.file": {
+      "handler": "file.download",
+      "key": "supply.award.file",
+      "kind": "action",
+      "parameters": {
+        "inline": true,
+        "model": "supply.award"
+      },
+      "permission": "Supply.View"
+    },
+    "/a/supply.award.transition": {
+      "handler": "workflow.transition",
+      "handlerGate": true,
+      "key": "supply.award.transition",
+      "kind": "action",
+      "parameters": {
+        "model": "supply.award"
+      },
+      "permission": "Supply.View",
+      "success": {
+        "en": "Step done.",
+        "fa": "گام انجام شد."
+      }
+    },
+    "/a/supply.blocked-supplier.file": {
+      "handler": "file.download",
+      "key": "supply.blocked-supplier.file",
+      "kind": "action",
+      "parameters": {
+        "inline": true,
+        "model": "supply.blocked-supplier"
+      },
+      "permission": "Supply.View"
+    },
+    "/a/supply.blocked-supplier.transition": {
+      "handler": "workflow.transition",
+      "handlerGate": true,
+      "key": "supply.blocked-supplier.transition",
+      "kind": "action",
+      "parameters": {
+        "model": "supply.blocked-supplier"
+      },
+      "permission": "Supply.View",
+      "success": {
+        "en": "Step done.",
+        "fa": "گام انجام شد."
+      }
+    },
     "/a/supply.contract-reviewers.delete": {
       "handler": "record.delete",
       "handlerGate": true,
@@ -1213,6 +1285,30 @@
         "fa": "نقش‌های بازبینی قرارداد ذخیره شد."
       }
     },
+    "/a/supply.guarantee.file": {
+      "handler": "file.download",
+      "key": "supply.guarantee.file",
+      "kind": "action",
+      "parameters": {
+        "inline": true,
+        "model": "supply.guarantee"
+      },
+      "permission": "Supply.View"
+    },
+    "/a/supply.opening-minutes.transition": {
+      "handler": "workflow.transition",
+      "handlerGate": true,
+      "key": "supply.opening-minutes.transition",
+      "kind": "action",
+      "parameters": {
+        "model": "supply.opening-minutes"
+      },
+      "permission": "Supply.View",
+      "success": {
+        "en": "Step done.",
+        "fa": "گام انجام شد."
+      }
+    },
     "/a/supply.procurement-settings.delete": {
       "handler": "record.delete",
       "handlerGate": true,
@@ -1267,6 +1363,20 @@
       "success": {
         "en": "Procurement settings saved.",
         "fa": "تنظیمات تدارکات ذخیره شد."
+      }
+    },
+    "/a/supply.purchase-route.transition": {
+      "handler": "workflow.transition",
+      "handlerGate": true,
+      "key": "supply.purchase-route.transition",
+      "kind": "action",
+      "parameters": {
+        "model": "supply.purchase-route"
+      },
+      "permission": "Supply.View",
+      "success": {
+        "en": "Step done.",
+        "fa": "گام انجام شد."
       }
     },
     "/a/supply.settings.delete": {
@@ -1411,6 +1521,20 @@
       "success": {
         "en": "Supply weights and limits saved.",
         "fa": "وزن‌ها و حدهای تأمین ذخیره شد."
+      }
+    },
+    "/a/supply.supplier-evaluation.transition": {
+      "handler": "workflow.transition",
+      "handlerGate": true,
+      "key": "supply.supplier-evaluation.transition",
+      "kind": "action",
+      "parameters": {
+        "model": "supply.supplier-evaluation"
+      },
+      "permission": "Supply.View",
+      "success": {
+        "en": "Step done.",
+        "fa": "گام انجام شد."
       }
     },
     "/a/supply.vendor-risk-settings.delete": {
@@ -1581,6 +1705,7 @@
           "letterDate": "letter-date",
           "minutesId": "minutes",
           "routeId": "route",
+          "signedLetter": "signed-letter",
           "winnerVendorId": "winner-vendor-id"
         },
         "fields": [
@@ -1592,6 +1717,7 @@
           "winner-vendor-id",
           "award-amount",
           "letter-date",
+          "signed-letter",
           "status",
           "is-active"
         ],
@@ -1645,6 +1771,7 @@
           "vendor-id",
           "from-date",
           "until-date",
+          "evidence",
           "status",
           "is-active"
         ],
@@ -2007,6 +2134,7 @@
           "amount",
           "issue-date",
           "expiry-date",
+          "document",
           "state",
           "is-active"
         ],
@@ -2476,6 +2604,14 @@
           "result-score",
           "is-active"
         ],
+        "lookups": [
+          {
+            "field": "vendor-id",
+            "label": "name",
+            "name": "vendorIdName",
+            "orId": true
+          }
+        ],
         "model": "supply.supplier-audit",
         "search": [
           "code"
@@ -2531,6 +2667,18 @@
             "field": "kind",
             "label": "title",
             "name": "kindIdName"
+          },
+          {
+            "field": "vendor-id",
+            "label": "name",
+            "name": "vendorIdName",
+            "orId": true
+          },
+          {
+            "field": "purchase-order-id",
+            "label": "po-number",
+            "name": "purchaseOrderIdName",
+            "orId": true
           }
         ],
         "model": "supply.supplier-evaluation",
@@ -2569,6 +2717,12 @@
           "is-active"
         ],
         "lookups": [
+          {
+            "field": "vendor-id",
+            "label": "name",
+            "name": "vendorIdName",
+            "orId": true
+          },
           {
             "field": "level",
             "label": "title",
@@ -8268,8 +8422,8 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "After order progress (70%)",
-            "fa": "پیشرفت پس از سفارش (۷۰٪)"
+            "en": "After order progress",
+            "fa": "پیشرفت پس از سفارش"
           },
           "labelHidden": false,
           "max": 100,
@@ -8294,8 +8448,8 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Before order progress (20%)",
-            "fa": "پیشرفت پیش از سفارش (۲۰٪)"
+            "en": "Before order progress",
+            "fa": "پیشرفت پیش از سفارش"
           },
           "labelHidden": false,
           "max": 100,
@@ -8345,8 +8499,8 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Completion progress (10%)",
-            "fa": "پیشرفت تکمیلی (۱۰٪)"
+            "en": "Completion progress",
+            "fa": "پیشرفت تکمیلی"
           },
           "labelHidden": false,
           "max": 100,
@@ -8593,8 +8747,8 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "After order progress (70%)",
-            "fa": "پیشرفت پس از سفارش (۷۰٪)"
+            "en": "After order progress",
+            "fa": "پیشرفت پس از سفارش"
           },
           "labelHidden": false,
           "max": 100,
@@ -8619,8 +8773,8 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Before order progress (20%)",
-            "fa": "پیشرفت پیش از سفارش (۲۰٪)"
+            "en": "Before order progress",
+            "fa": "پیشرفت پیش از سفارش"
           },
           "labelHidden": false,
           "max": 100,
@@ -8670,8 +8824,8 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Completion progress (10%)",
-            "fa": "پیشرفت تکمیلی (۱۰٪)"
+            "en": "Completion progress",
+            "fa": "پیشرفت تکمیلی"
           },
           "labelHidden": false,
           "max": 100,
@@ -12432,8 +12586,8 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Commercial terms (15%)",
-            "fa": "شرایط تجاری (۱۵٪)"
+            "en": "Commercial terms",
+            "fa": "شرایط تجاری"
           },
           "labelHidden": false,
           "max": 100,
@@ -12458,8 +12612,8 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Delivery time (25%)",
-            "fa": "زمان تحویل (۲۵٪)"
+            "en": "Delivery time",
+            "fa": "زمان تحویل"
           },
           "labelHidden": false,
           "max": 100,
@@ -12484,8 +12638,8 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Documents (10%)",
-            "fa": "مدارک (۱۰٪)"
+            "en": "Documents",
+            "fa": "مدارک"
           },
           "labelHidden": false,
           "max": 100,
@@ -12559,8 +12713,8 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Safety and environment (5%)",
-            "fa": "ایمنی و محیط‌زیست (۵٪)"
+            "en": "Safety and environment",
+            "fa": "ایمنی و محیط‌زیست"
           },
           "labelHidden": false,
           "max": 100,
@@ -12660,8 +12814,8 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Quality (30%)",
-            "fa": "کیفیت (۳۰٪)"
+            "en": "Quality",
+            "fa": "کیفیت"
           },
           "labelHidden": false,
           "max": 100,
@@ -12686,8 +12840,8 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Service and response (15%)",
-            "fa": "خدمات و پاسخ‌گویی (۱۵٪)"
+            "en": "Service and response",
+            "fa": "خدمات و پاسخ‌گویی"
           },
           "labelHidden": false,
           "max": 100,
@@ -12816,8 +12970,8 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Commercial terms (15%)",
-            "fa": "شرایط تجاری (۱۵٪)"
+            "en": "Commercial terms",
+            "fa": "شرایط تجاری"
           },
           "labelHidden": false,
           "max": 100,
@@ -12842,8 +12996,8 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Delivery time (25%)",
-            "fa": "زمان تحویل (۲۵٪)"
+            "en": "Delivery time",
+            "fa": "زمان تحویل"
           },
           "labelHidden": false,
           "max": 100,
@@ -12868,8 +13022,8 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Documents (10%)",
-            "fa": "مدارک (۱۰٪)"
+            "en": "Documents",
+            "fa": "مدارک"
           },
           "labelHidden": false,
           "max": 100,
@@ -12943,8 +13097,8 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Safety and environment (5%)",
-            "fa": "ایمنی و محیط‌زیست (۵٪)"
+            "en": "Safety and environment",
+            "fa": "ایمنی و محیط‌زیست"
           },
           "labelHidden": false,
           "max": 100,
@@ -13044,8 +13198,8 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Quality (30%)",
-            "fa": "کیفیت (۳۰٪)"
+            "en": "Quality",
+            "fa": "کیفیت"
           },
           "labelHidden": false,
           "max": 100,
@@ -13070,8 +13224,8 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Service and response (15%)",
-            "fa": "خدمات و پاسخ‌گویی (۱۵٪)"
+            "en": "Service and response",
+            "fa": "خدمات و پاسخ‌گویی"
           },
           "labelHidden": false,
           "max": 100,
@@ -15757,7 +15911,7 @@
             "fa": "یافته‌ی جدید"
           },
           "links": {
-            "href": "/f/supply-audit-finding"
+            "href": "/f/supply-audit-finding?audit={{params.id|url}}"
           }
         },
         "score": {
@@ -15983,7 +16137,7 @@
         "grid": {
           "columnOrder": [
             "code",
-            "vendorId",
+            "vendorIdName",
             "auditDate",
             "leadAuditor",
             "resultScore",
@@ -16134,7 +16288,7 @@
               "type": "number",
               "width": 160
             },
-            "vendorId": {
+            "vendorIdName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -16144,7 +16298,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendorId",
+              "key": "vendorIdName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16211,6 +16365,19 @@
                   "method": "get",
                   "tone": "secondary",
                   "url": "/f/supply-award/{id}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "file",
+                  "label": {
+                    "en": "Download the file",
+                    "fa": "دریافت فایل"
+                  },
+                  "method": "get",
+                  "showWhen": "!isEmpty(row.signedLetter)",
+                  "tone": "secondary",
+                  "url": "/a/supply.award.file?id={id}",
                   "values": {}
                 },
                 {
@@ -16472,6 +16639,19 @@
                   "method": "get",
                   "tone": "secondary",
                   "url": "/f/supply-blocked-supplier/{id}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "file",
+                  "label": {
+                    "en": "Download the file",
+                    "fa": "دریافت فایل"
+                  },
+                  "method": "get",
+                  "showWhen": "!isEmpty(row.evidence)",
+                  "tone": "secondary",
+                  "url": "/a/supply.blocked-supplier.file?id={id}",
                   "values": {}
                 },
                 {
@@ -17599,8 +17779,8 @@
         "grid": {
           "columnOrder": [
             "code",
-            "vendorId",
-            "purchaseOrderId",
+            "vendorIdName",
+            "purchaseOrderIdName",
             "kindIdName",
             "evaluationDate",
             "evaluator",
@@ -17702,8 +17882,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Commercial terms (15%)",
-                "fa": "شرایط تجاری (۱۵٪)"
+                "en": "Commercial terms",
+                "fa": "شرایط تجاری"
               },
               "hidden": false,
               "hideZero": false,
@@ -17719,8 +17899,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Delivery time (25%)",
-                "fa": "زمان تحویل (۲۵٪)"
+                "en": "Delivery time",
+                "fa": "زمان تحویل"
               },
               "hidden": false,
               "hideZero": false,
@@ -17736,8 +17916,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Documents (10%)",
-                "fa": "مدارک (۱۰٪)"
+                "en": "Documents",
+                "fa": "مدارک"
               },
               "hidden": false,
               "hideZero": false,
@@ -17787,8 +17967,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Safety and environment (5%)",
-                "fa": "ایمنی و محیط‌زیست (۵٪)"
+                "en": "Safety and environment",
+                "fa": "ایمنی و محیط‌زیست"
               },
               "hidden": false,
               "hideZero": false,
@@ -17834,7 +18014,7 @@
               "type": "text",
               "width": 200
             },
-            "purchaseOrderId": {
+            "purchaseOrderIdName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -17844,7 +18024,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "purchaseOrderId",
+              "key": "purchaseOrderIdName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -17855,8 +18035,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Quality (30%)",
-                "fa": "کیفیت (۳۰٪)"
+                "en": "Quality",
+                "fa": "کیفیت"
               },
               "hidden": false,
               "hideZero": false,
@@ -17872,8 +18052,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Service and response (15%)",
-                "fa": "خدمات و پاسخ‌گویی (۱۵٪)"
+                "en": "Service and response",
+                "fa": "خدمات و پاسخ‌گویی"
               },
               "hidden": false,
               "hideZero": false,
@@ -17937,7 +18117,7 @@
               "type": "number",
               "width": 160
             },
-            "vendorId": {
+            "vendorIdName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -17947,7 +18127,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendorId",
+              "key": "vendorIdName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18057,8 +18237,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "After order progress (70%)",
-                "fa": "پیشرفت پس از سفارش (۷۰٪)"
+                "en": "After order progress",
+                "fa": "پیشرفت پس از سفارش"
               },
               "hidden": false,
               "hideZero": false,
@@ -18074,8 +18254,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Before order progress (20%)",
-                "fa": "پیشرفت پیش از سفارش (۲۰٪)"
+                "en": "Before order progress",
+                "fa": "پیشرفت پیش از سفارش"
               },
               "hidden": false,
               "hideZero": false,
@@ -18125,8 +18305,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Completion progress (10%)",
-                "fa": "پیشرفت تکمیلی (۱۰٪)"
+                "en": "Completion progress",
+                "fa": "پیشرفت تکمیلی"
               },
               "hidden": false,
               "hideZero": false,
@@ -18370,6 +18550,19 @@
                   "method": "get",
                   "tone": "secondary",
                   "url": "/f/supply-guarantee/{id}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "file",
+                  "label": {
+                    "en": "Download the file",
+                    "fa": "دریافت فایل"
+                  },
+                  "method": "get",
+                  "showWhen": "!isEmpty(row.document)",
+                  "tone": "secondary",
+                  "url": "/a/supply.guarantee.file?id={id}",
                   "values": {}
                 },
                 {
@@ -18906,7 +19099,7 @@
             "fa": "ثبت پیشنهاد"
           },
           "links": {
-            "href": "/f/supply-opening-envelope"
+            "href": "/f/supply-opening-envelope?minutes={{params.id|url}}"
           }
         },
         "offers": {
@@ -19482,7 +19675,7 @@
             "fa": "ردیف نیاز جدید"
           },
           "links": {
-            "href": "/f/supply-demand-line"
+            "href": "/f/supply-demand-line?plan={{params.id|url}}"
           }
         },
         "new-package": {
@@ -19492,7 +19685,7 @@
             "fa": "بسته‌ی جدید"
           },
           "links": {
-            "href": "/f/supply-plan-package"
+            "href": "/f/supply-plan-package?plan={{params.id|url}}"
           }
         },
         "packages": {
@@ -20764,7 +20957,7 @@
       "parts": {
         "grid": {
           "columnOrder": [
-            "vendorId",
+            "vendorIdName",
             "levelIdName",
             "effectiveFrom",
             "reasonIdName",
@@ -20922,7 +21115,7 @@
               "type": "text",
               "width": 200
             },
-            "vendorId": {
+            "vendorIdName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -20932,7 +21125,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendorId",
+              "key": "vendorIdName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -21120,6 +21313,7 @@
         "record",
         "workflow",
         "workflow.stages",
+        "workflow.actions",
         "workflow.history"
       ],
       "parts": {
@@ -21198,7 +21392,14 @@
         "workflow": {
           "component": "def:entity-workflow",
           "links": {
+            "action": "/a/supply.annual-plan.transition",
             "url": "/d/supply.annual-plan.workflow?f.id={{params.id|url}}"
+          }
+        },
+        "workflow.actions": {
+          "component": "workflow-action-bar",
+          "links": {
+            "action": "/a/supply.annual-plan.transition"
           }
         },
         "workflow.history": {
@@ -21215,6 +21416,7 @@
       "permission": "Supply.View",
       "problems": {
         "Instance \"record\": the record cannot be read here.": true,
+        "Instance \"workflow.actions\": the workflow actions cannot be read here.": true,
         "Instance \"workflow.history\": the workflow history cannot be read here.": true,
         "Instance \"workflow.stages\": the steps cannot be read here.": true
       },
@@ -22288,12 +22490,13 @@
               "wide": true
             },
             "source-pdf": {
+              "hrefTemplate": "/a/supply.avl-version.file?id={{id}}&field=source-pdf",
               "key": "source-pdf",
               "label": {
                 "en": "Source PDF evidence",
                 "fa": "فایل PDF مرجع"
               },
-              "type": "text"
+              "type": "file"
             },
             "source-sha256": {
               "key": "source-sha256",
@@ -22579,6 +22782,7 @@
         "record",
         "workflow",
         "workflow.stages",
+        "workflow.actions",
         "workflow.history"
       ],
       "parts": {
@@ -22674,12 +22878,13 @@
               "type": "text"
             },
             "signed-letter": {
+              "hrefTemplate": "/a/supply.award.file?id={{id}}&field=signed-letter",
               "key": "signed-letter",
               "label": {
                 "en": "Signed award letter",
                 "fa": "نامه‌ی ابلاغ امضاشده"
               },
-              "type": "text"
+              "type": "file"
             },
             "status_label": {
               "key": "status_label",
@@ -22702,7 +22907,14 @@
         "workflow": {
           "component": "def:entity-workflow",
           "links": {
+            "action": "/a/supply.award.transition",
             "url": "/d/supply.award.workflow?f.id={{params.id|url}}"
+          }
+        },
+        "workflow.actions": {
+          "component": "workflow-action-bar",
+          "links": {
+            "action": "/a/supply.award.transition"
           }
         },
         "workflow.history": {
@@ -22719,6 +22931,7 @@
       "permission": "Supply.View",
       "problems": {
         "Instance \"record\": the record cannot be read here.": true,
+        "Instance \"workflow.actions\": the workflow actions cannot be read here.": true,
         "Instance \"workflow.history\": the workflow history cannot be read here.": true,
         "Instance \"workflow.stages\": the steps cannot be read here.": true
       },
@@ -23931,6 +24144,7 @@
         "record",
         "workflow",
         "workflow.stages",
+        "workflow.actions",
         "workflow.history"
       ],
       "parts": {
@@ -23965,12 +24179,13 @@
               "type": "text"
             },
             "evidence": {
+              "hrefTemplate": "/a/supply.blocked-supplier.file?id={{id}}&field=evidence",
               "key": "evidence",
               "label": {
                 "en": "Evidence",
                 "fa": "مستندات"
               },
-              "type": "text"
+              "type": "file"
             },
             "from-date": {
               "key": "from-date",
@@ -24018,7 +24233,14 @@
         "workflow": {
           "component": "def:entity-workflow",
           "links": {
+            "action": "/a/supply.blocked-supplier.transition",
             "url": "/d/supply.blocked-supplier.workflow?f.id={{params.id|url}}"
+          }
+        },
+        "workflow.actions": {
+          "component": "workflow-action-bar",
+          "links": {
+            "action": "/a/supply.blocked-supplier.transition"
           }
         },
         "workflow.history": {
@@ -24035,6 +24257,7 @@
       "permission": "Supply.View",
       "problems": {
         "Instance \"record\": the record cannot be read here.": true,
+        "Instance \"workflow.actions\": the workflow actions cannot be read here.": true,
         "Instance \"workflow.history\": the workflow history cannot be read here.": true,
         "Instance \"workflow.stages\": the steps cannot be read here.": true
       },
@@ -28099,8 +28322,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "After order progress (70%)",
-                "fa": "پیشرفت پس از سفارش (۷۰٪)"
+                "en": "After order progress",
+                "fa": "پیشرفت پس از سفارش"
               },
               "hidden": false,
               "hideZero": false,
@@ -28116,8 +28339,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Before order progress (20%)",
-                "fa": "پیشرفت پیش از سفارش (۲۰٪)"
+                "en": "Before order progress",
+                "fa": "پیشرفت پیش از سفارش"
               },
               "hidden": false,
               "hideZero": false,
@@ -28167,8 +28390,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Completion progress (10%)",
-                "fa": "پیشرفت تکمیلی (۱۰٪)"
+                "en": "Completion progress",
+                "fa": "پیشرفت تکمیلی"
               },
               "hidden": false,
               "hideZero": false,
@@ -28389,16 +28612,16 @@
             "after-order-pct": {
               "key": "after-order-pct",
               "label": {
-                "en": "After order progress (70%)",
-                "fa": "پیشرفت پس از سفارش (۷۰٪)"
+                "en": "After order progress",
+                "fa": "پیشرفت پس از سفارش"
               },
               "type": "number"
             },
             "before-order-pct": {
               "key": "before-order-pct",
               "label": {
-                "en": "Before order progress (20%)",
-                "fa": "پیشرفت پیش از سفارش (۲۰٪)"
+                "en": "Before order progress",
+                "fa": "پیشرفت پیش از سفارش"
               },
               "type": "number"
             },
@@ -28421,8 +28644,8 @@
             "completion-pct": {
               "key": "completion-pct",
               "label": {
-                "en": "Completion progress (10%)",
-                "fa": "پیشرفت تکمیلی (۱۰٪)"
+                "en": "Completion progress",
+                "fa": "پیشرفت تکمیلی"
               },
               "type": "number"
             },
@@ -28848,12 +29071,13 @@
               "type": "text"
             },
             "document": {
+              "hrefTemplate": "/a/supply.guarantee.file?id={{id}}&field=document",
               "key": "document",
               "label": {
                 "en": "Scanned copy",
                 "fa": "تصویر ضمانت‌نامه"
               },
-              "type": "text"
+              "type": "file"
             },
             "expiry-date": {
               "key": "expiry-date",
@@ -30752,6 +30976,7 @@
         "record",
         "workflow",
         "workflow.stages",
+        "workflow.actions",
         "workflow.history"
       ],
       "parts": {
@@ -30849,7 +31074,14 @@
         "workflow": {
           "component": "def:entity-workflow",
           "links": {
+            "action": "/a/supply.opening-minutes.transition",
             "url": "/d/supply.opening-minutes.workflow?f.id={{params.id|url}}"
+          }
+        },
+        "workflow.actions": {
+          "component": "workflow-action-bar",
+          "links": {
+            "action": "/a/supply.opening-minutes.transition"
           }
         },
         "workflow.history": {
@@ -30866,6 +31098,7 @@
       "permission": "Supply.View",
       "problems": {
         "Instance \"record\": the record cannot be read here.": true,
+        "Instance \"workflow.actions\": the workflow actions cannot be read here.": true,
         "Instance \"workflow.history\": the workflow history cannot be read here.": true,
         "Instance \"workflow.stages\": the steps cannot be read here.": true
       },
@@ -34887,6 +35120,7 @@
         "record",
         "workflow",
         "workflow.stages",
+        "workflow.actions",
         "workflow.history"
       ],
       "parts": {
@@ -35010,7 +35244,14 @@
         "workflow": {
           "component": "def:entity-workflow",
           "links": {
+            "action": "/a/supply.purchase-route.transition",
             "url": "/d/supply.purchase-route.workflow?f.id={{params.id|url}}"
+          }
+        },
+        "workflow.actions": {
+          "component": "workflow-action-bar",
+          "links": {
+            "action": "/a/supply.purchase-route.transition"
           }
         },
         "workflow.history": {
@@ -35027,6 +35268,7 @@
       "permission": "Supply.View",
       "problems": {
         "Instance \"record\": the record cannot be read here.": true,
+        "Instance \"workflow.actions\": the workflow actions cannot be read here.": true,
         "Instance \"workflow.history\": the workflow history cannot be read here.": true,
         "Instance \"workflow.stages\": the steps cannot be read here.": true
       },
@@ -35858,8 +36100,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Commercial terms (15%)",
-                "fa": "شرایط تجاری (۱۵٪)"
+                "en": "Commercial terms",
+                "fa": "شرایط تجاری"
               },
               "hidden": false,
               "hideZero": false,
@@ -35875,8 +36117,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Delivery time (25%)",
-                "fa": "زمان تحویل (۲۵٪)"
+                "en": "Delivery time",
+                "fa": "زمان تحویل"
               },
               "hidden": false,
               "hideZero": false,
@@ -35892,8 +36134,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Documents (10%)",
-                "fa": "مدارک (۱۰٪)"
+                "en": "Documents",
+                "fa": "مدارک"
               },
               "hidden": false,
               "hideZero": false,
@@ -35943,8 +36185,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Safety and environment (5%)",
-                "fa": "ایمنی و محیط‌زیست (۵٪)"
+                "en": "Safety and environment",
+                "fa": "ایمنی و محیط‌زیست"
               },
               "hidden": false,
               "hideZero": false,
@@ -35994,8 +36236,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Quality (30%)",
-                "fa": "کیفیت (۳۰٪)"
+                "en": "Quality",
+                "fa": "کیفیت"
               },
               "hidden": false,
               "hideZero": false,
@@ -36011,8 +36253,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Service and response (15%)",
-                "fa": "خدمات و پاسخ‌گویی (۱۵٪)"
+                "en": "Service and response",
+                "fa": "خدمات و پاسخ‌گویی"
               },
               "hidden": false,
               "hideZero": false,
@@ -36115,6 +36357,7 @@
         "record",
         "workflow",
         "workflow.stages",
+        "workflow.actions",
         "workflow.history"
       ],
       "parts": {
@@ -36170,24 +36413,24 @@
             "commercial-score": {
               "key": "commercial-score",
               "label": {
-                "en": "Commercial terms (15%)",
-                "fa": "شرایط تجاری (۱۵٪)"
+                "en": "Commercial terms",
+                "fa": "شرایط تجاری"
               },
               "type": "number"
             },
             "delivery-score": {
               "key": "delivery-score",
               "label": {
-                "en": "Delivery time (25%)",
-                "fa": "زمان تحویل (۲۵٪)"
+                "en": "Delivery time",
+                "fa": "زمان تحویل"
               },
               "type": "number"
             },
             "documentation-score": {
               "key": "documentation-score",
               "label": {
-                "en": "Documents (10%)",
-                "fa": "مدارک (۱۰٪)"
+                "en": "Documents",
+                "fa": "مدارک"
               },
               "type": "number"
             },
@@ -36210,8 +36453,8 @@
             "hse-score": {
               "key": "hse-score",
               "label": {
-                "en": "Safety and environment (5%)",
-                "fa": "ایمنی و محیط‌زیست (۵٪)"
+                "en": "Safety and environment",
+                "fa": "ایمنی و محیط‌زیست"
               },
               "type": "number"
             },
@@ -36243,16 +36486,16 @@
             "quality-score": {
               "key": "quality-score",
               "label": {
-                "en": "Quality (30%)",
-                "fa": "کیفیت (۳۰٪)"
+                "en": "Quality",
+                "fa": "کیفیت"
               },
               "type": "number"
             },
             "service-score": {
               "key": "service-score",
               "label": {
-                "en": "Service and response (15%)",
-                "fa": "خدمات و پاسخ‌گویی (۱۵٪)"
+                "en": "Service and response",
+                "fa": "خدمات و پاسخ‌گویی"
               },
               "type": "number"
             },
@@ -36302,7 +36545,14 @@
         "workflow": {
           "component": "def:entity-workflow",
           "links": {
+            "action": "/a/supply.supplier-evaluation.transition",
             "url": "/d/supply.supplier-evaluation.workflow?f.id={{params.id|url}}"
+          }
+        },
+        "workflow.actions": {
+          "component": "workflow-action-bar",
+          "links": {
+            "action": "/a/supply.supplier-evaluation.transition"
           }
         },
         "workflow.history": {
@@ -36319,6 +36569,7 @@
       "permission": "Supply.View",
       "problems": {
         "Instance \"record\": the record cannot be read here.": true,
+        "Instance \"workflow.actions\": the workflow actions cannot be read here.": true,
         "Instance \"workflow.history\": the workflow history cannot be read here.": true,
         "Instance \"workflow.stages\": the steps cannot be read here.": true
       },
@@ -39872,17 +40123,41 @@
       "kind": "api",
       "runs": "/d/supply.vendor"
     },
+    "POST /api/supply/annual-plan/{id}/{transition}": {
+      "kind": "api",
+      "runs": "/a/supply.annual-plan.transition"
+    },
+    "POST /api/supply/award/{id}/{transition}": {
+      "kind": "api",
+      "runs": "/a/supply.award.transition"
+    },
+    "POST /api/supply/blocked-supplier/{id}/{transition}": {
+      "kind": "api",
+      "runs": "/a/supply.blocked-supplier.transition"
+    },
     "POST /api/supply/contract-reviewers": {
       "kind": "api",
       "runs": "/a/supply.contract-reviewers.save"
+    },
+    "POST /api/supply/opening-minutes/{id}/{transition}": {
+      "kind": "api",
+      "runs": "/a/supply.opening-minutes.transition"
     },
     "POST /api/supply/procurement-settings": {
       "kind": "api",
       "runs": "/a/supply.procurement-settings.save"
     },
+    "POST /api/supply/purchase-route/{id}/{transition}": {
+      "kind": "api",
+      "runs": "/a/supply.purchase-route.transition"
+    },
     "POST /api/supply/settings": {
       "kind": "api",
       "runs": "/a/supply.settings.save"
+    },
+    "POST /api/supply/supplier-evaluation/{id}/{transition}": {
+      "kind": "api",
+      "runs": "/a/supply.supplier-evaluation.transition"
     },
     "POST /api/supply/vendor-risk-settings": {
       "kind": "api",
@@ -43318,6 +43593,32 @@
         },
         "rules": [
           {
+            "counts": [],
+            "field": "grade-b-from",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This value must be at least the lower limit ({= values['grade-c-from']}).",
+              "fa": "این مقدار نباید از حد پایین‌تر ({= values['grade-c-from']}) کمتر باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['grade-b-from'] < values['grade-c-from']"
+          },
+          {
+            "counts": [],
+            "field": "grade-a-from",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This value must be at least the lower limit ({= values['grade-b-from']}).",
+              "fa": "این مقدار نباید از حد پایین‌تر ({= values['grade-b-from']}) کمتر باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['grade-a-from'] < values['grade-b-from']"
+          },
+          {
             "counts": [
               {
                 "name": "active",
@@ -43916,6 +44217,19 @@
           "permission": "supply.vendor-risk-settings.read"
         },
         "rules": [
+          {
+            "counts": [],
+            "field": "high-from",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This value must be at least the lower limit ({= values['medium-from']}).",
+              "fa": "این مقدار نباید از حد پایین‌تر ({= values['medium-from']}) کمتر باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['high-from'] < values['medium-from']"
+          },
           {
             "counts": [
               {
@@ -45223,6 +45537,7 @@
     },
     "Avl.Manager": {
       "may": {
+        "/a/supply.avl-version.file": true,
         "/d/supply.avl-entry": true,
         "/d/supply.avl-entry.options": true,
         "/d/supply.avl-version": true,
@@ -45761,6 +46076,7 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/a/supply.avl-version.file": true,
         "/d/supply.avl-entry": true,
         "/d/supply.avl-entry.options": true,
         "/d/supply.avl-version": true,
@@ -46299,6 +46615,7 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/a/supply.avl-version.file": true,
         "/d/supply.avl-entry": true,
         "/d/supply.avl-entry.options": true,
         "/d/supply.avl-version": true,
@@ -78604,6 +78921,10 @@
         "/a/supply-purchase-route-create": true,
         "/a/supply-purchase-route-edit": true,
         "/a/supply-purchase-route-toggle": true,
+        "/a/supply.award.file": true,
+        "/a/supply.award.transition": true,
+        "/a/supply.blocked-supplier.file": true,
+        "/a/supply.guarantee.file": true,
         "/a/supply.settings.export": true,
         "/d/supply-annual-plan-grid": true,
         "/d/supply-audit-finding-grid": true,
@@ -79057,7 +79378,8 @@
         "GET /api/supply/vendor": true,
         "GET /api/supply/vendor-qualification": true,
         "GET /api/supply/vendor-qualification/{id}": true,
-        "GET /api/supply/vendor/{id}": true
+        "GET /api/supply/vendor/{id}": true,
+        "POST /api/supply/award/{id}/{transition}": true
       },
       "menu": {},
       "shows": {
@@ -79097,6 +79419,7 @@
         "/p/supply-awards": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -79104,6 +79427,7 @@
         "/p/supply-blocked-suppliers": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -79162,6 +79486,7 @@
         "/p/supply-guarantees": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -79250,6 +79575,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -79271,6 +79597,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -79310,6 +79637,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -79481,6 +79809,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -79577,6 +79906,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -79607,6 +79937,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -79703,6 +80034,11 @@
         "/a/supply-opening-minutes-create": true,
         "/a/supply-opening-minutes-edit": true,
         "/a/supply-opening-minutes-toggle": true,
+        "/a/supply.award.file": true,
+        "/a/supply.award.transition": true,
+        "/a/supply.blocked-supplier.file": true,
+        "/a/supply.guarantee.file": true,
+        "/a/supply.opening-minutes.transition": true,
         "/a/supply.settings.export": true,
         "/d/supply-annual-plan-grid": true,
         "/d/supply-audit-finding-grid": true,
@@ -80156,7 +80492,9 @@
         "GET /api/supply/vendor": true,
         "GET /api/supply/vendor-qualification": true,
         "GET /api/supply/vendor-qualification/{id}": true,
-        "GET /api/supply/vendor/{id}": true
+        "GET /api/supply/vendor/{id}": true,
+        "POST /api/supply/award/{id}/{transition}": true,
+        "POST /api/supply/opening-minutes/{id}/{transition}": true
       },
       "menu": {},
       "shows": {
@@ -80196,6 +80534,7 @@
         "/p/supply-awards": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -80203,6 +80542,7 @@
         "/p/supply-blocked-suppliers": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -80261,6 +80601,7 @@
         "/p/supply-guarantees": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -80349,6 +80690,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -80370,6 +80712,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -80409,6 +80752,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -80580,6 +80924,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -80676,6 +81021,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -80706,6 +81052,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -80798,6 +81145,9 @@
         "/a/supply-supplier-evaluation-create": true,
         "/a/supply-supplier-evaluation-edit": true,
         "/a/supply-supplier-evaluation-toggle": true,
+        "/a/supply.award.file": true,
+        "/a/supply.blocked-supplier.file": true,
+        "/a/supply.guarantee.file": true,
         "/a/supply.settings.export": true,
         "/d/supply-annual-plan-grid": true,
         "/d/supply-audit-finding-grid": true,
@@ -81291,6 +81641,7 @@
         "/p/supply-awards": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -81298,6 +81649,7 @@
         "/p/supply-blocked-suppliers": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -81356,6 +81708,7 @@
         "/p/supply-guarantees": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -81444,6 +81797,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -81465,6 +81819,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -81504,6 +81859,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -81675,6 +82031,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -81771,6 +82128,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -81801,6 +82159,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -81889,6 +82248,9 @@
         "/a/supply-expediting-report-create": true,
         "/a/supply-expediting-report-edit": true,
         "/a/supply-expediting-report-toggle": true,
+        "/a/supply.award.file": true,
+        "/a/supply.blocked-supplier.file": true,
+        "/a/supply.guarantee.file": true,
         "/a/supply.settings.export": true,
         "/d/supply-annual-plan-grid": true,
         "/d/supply-audit-finding-grid": true,
@@ -82382,6 +82744,7 @@
         "/p/supply-awards": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -82389,6 +82752,7 @@
         "/p/supply-blocked-suppliers": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -82447,6 +82811,7 @@
         "/p/supply-guarantees": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -82535,6 +82900,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -82556,6 +82922,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -82595,6 +82962,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -82766,6 +83134,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -82862,6 +83231,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -82892,6 +83262,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -82980,6 +83351,9 @@
         "/a/supply-guarantee-create": true,
         "/a/supply-guarantee-edit": true,
         "/a/supply-guarantee-toggle": true,
+        "/a/supply.award.file": true,
+        "/a/supply.blocked-supplier.file": true,
+        "/a/supply.guarantee.file": true,
         "/a/supply.settings.export": true,
         "/d/supply-annual-plan-grid": true,
         "/d/supply-audit-finding-grid": true,
@@ -83473,6 +83847,7 @@
         "/p/supply-awards": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -83480,6 +83855,7 @@
         "/p/supply-blocked-suppliers": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -83538,6 +83914,7 @@
         "/p/supply-guarantees": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -83626,6 +84003,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -83647,6 +84025,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -83686,6 +84065,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -83857,6 +84237,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -83953,6 +84334,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -83983,6 +84365,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -84110,7 +84493,14 @@
         "/a/supply-supplier-level-create": true,
         "/a/supply-supplier-level-edit": true,
         "/a/supply-supplier-level-toggle": true,
+        "/a/supply.annual-plan.transition": true,
+        "/a/supply.award.file": true,
+        "/a/supply.award.transition": true,
+        "/a/supply.blocked-supplier.file": true,
+        "/a/supply.guarantee.file": true,
+        "/a/supply.purchase-route.transition": true,
         "/a/supply.settings.export": true,
+        "/a/supply.supplier-evaluation.transition": true,
         "/d/supply-annual-plan-grid": true,
         "/d/supply-audit-finding-grid": true,
         "/d/supply-award-grid": true,
@@ -84563,7 +84953,11 @@
         "GET /api/supply/vendor": true,
         "GET /api/supply/vendor-qualification": true,
         "GET /api/supply/vendor-qualification/{id}": true,
-        "GET /api/supply/vendor/{id}": true
+        "GET /api/supply/vendor/{id}": true,
+        "POST /api/supply/annual-plan/{id}/{transition}": true,
+        "POST /api/supply/award/{id}/{transition}": true,
+        "POST /api/supply/purchase-route/{id}/{transition}": true,
+        "POST /api/supply/supplier-evaluation/{id}/{transition}": true
       },
       "menu": {},
       "shows": {
@@ -84603,6 +84997,7 @@
         "/p/supply-awards": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -84610,6 +85005,7 @@
         "/p/supply-blocked-suppliers": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -84668,6 +85064,7 @@
         "/p/supply-guarantees": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -84756,6 +85153,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -84777,6 +85175,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -84816,6 +85215,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -84987,6 +85387,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -85083,6 +85484,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -85113,6 +85515,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -85215,6 +85618,9 @@
         "/a/supply-plan-package-create": true,
         "/a/supply-plan-package-edit": true,
         "/a/supply-plan-package-toggle": true,
+        "/a/supply.award.file": true,
+        "/a/supply.blocked-supplier.file": true,
+        "/a/supply.guarantee.file": true,
         "/a/supply.settings.export": true,
         "/d/supply-annual-plan-grid": true,
         "/d/supply-audit-finding-grid": true,
@@ -85708,6 +86114,7 @@
         "/p/supply-awards": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -85715,6 +86122,7 @@
         "/p/supply-blocked-suppliers": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -85773,6 +86181,7 @@
         "/p/supply-guarantees": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -85861,6 +86270,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -85882,6 +86292,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -85921,6 +86332,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -86092,6 +86504,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -86188,6 +86601,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -86218,6 +86632,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -86357,6 +86772,11 @@
         "/a/supply-supplier-level-create": true,
         "/a/supply-supplier-level-edit": true,
         "/a/supply-supplier-level-toggle": true,
+        "/a/supply.annual-plan.transition": true,
+        "/a/supply.award.file": true,
+        "/a/supply.blocked-supplier.file": true,
+        "/a/supply.blocked-supplier.transition": true,
+        "/a/supply.guarantee.file": true,
         "/a/supply.settings.delete": true,
         "/a/supply.settings.export": true,
         "/a/supply.settings.save": true,
@@ -86818,6 +87238,8 @@
         "GET /api/supply/vendor-qualification": true,
         "GET /api/supply/vendor-qualification/{id}": true,
         "GET /api/supply/vendor/{id}": true,
+        "POST /api/supply/annual-plan/{id}/{transition}": true,
+        "POST /api/supply/blocked-supplier/{id}/{transition}": true,
         "POST /api/supply/settings": true,
         "PUT /api/supply/settings/{id}": true
       },
@@ -86861,6 +87283,7 @@
         "/p/supply-awards": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -86868,6 +87291,7 @@
         "/p/supply-blocked-suppliers": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -86926,6 +87350,7 @@
         "/p/supply-guarantees": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -87014,6 +87439,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -87035,6 +87461,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -87074,6 +87501,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -87245,6 +87673,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -87341,6 +87770,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -87375,6 +87805,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -89032,9 +89463,13 @@
         "/a/supply-supplier-level-create": true,
         "/a/supply-supplier-level-edit": true,
         "/a/supply-supplier-level-toggle": true,
+        "/a/supply.avl-version.file": true,
+        "/a/supply.award.file": true,
+        "/a/supply.blocked-supplier.file": true,
         "/a/supply.contract-reviewers.delete": true,
         "/a/supply.contract-reviewers.export": true,
         "/a/supply.contract-reviewers.save": true,
+        "/a/supply.guarantee.file": true,
         "/a/supply.procurement-settings.delete": true,
         "/a/supply.procurement-settings.export": true,
         "/a/supply.procurement-settings.save": true,
@@ -89619,6 +90054,7 @@
         "/p/supply-awards": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -89626,6 +90062,7 @@
         "/p/supply-blocked-suppliers": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -89684,6 +90121,7 @@
         "/p/supply-guarantees": {
           "grid": {
             "edit": true,
+            "file": true,
             "toggle": true
           },
           "new": true
@@ -89772,6 +90210,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -89811,6 +90250,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -89850,6 +90290,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -90034,6 +90475,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -90152,6 +90594,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },
@@ -90186,6 +90629,7 @@
           "back": true,
           "record": true,
           "workflow": true,
+          "workflow.actions": true,
           "workflow.history": true,
           "workflow.stages": true
         },

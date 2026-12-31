@@ -60,7 +60,7 @@
         "columns": [{ "key": "code", "width": 130 }, { "key": "name", "width": 260 }, "equipmentClass", "maintenanceStrategyType", { "key": "isActive", "width": 80 }],
         "width": 150,
         "rows": {
-          "fields": ["code", "name", "equipmentClassId", "maintenanceStrategyTypeId", "isActive", "displayOrder"],
+          "fields": ["code", "name", "equipmentClassId", "maintenanceStrategyTypeId", "isActive", "displayOrder", { "name": "name-fa", "hidden": true }],
           "search": ["code", "name", "name-fa"],
           "sort": ["equipment-class", "display-order", "name"],
           "lookups": [

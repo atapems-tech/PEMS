@@ -117,6 +117,7 @@
         "as": {
           "assetNumber": "asset-number",
           "commissioningDate": "commissioning-date",
+          "isActive": "is-active",
           "maintenanceClass": "maintenance-class"
         },
         "counts": [
@@ -156,7 +157,8 @@
           "maintenance-class",
           "status",
           "commissioning-date",
-          "functional-location"
+          "functional-location",
+          "is-active"
         ],
         "lookups": [
           {
@@ -187,10 +189,7 @@
         "sort": [
           "asset-number",
           "id"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "provider": "record",
       "providerGate": true,

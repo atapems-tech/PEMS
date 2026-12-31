@@ -259,12 +259,17 @@
         "source": "condition-point-rows",
         "stages": [
           {
-            "where": "row.lastStatus in ['Critical','Alarm','RequiresEngineeringReview','Warning']"
+            "compute": {
+              "standing": "if(row.lastIsAlarm == true and given(row.lastStatus, 'NotEvaluated') == 'NotEvaluated', 'Alarm', row.lastStatus)"
+            }
+          },
+          {
+            "where": "row.standing in ['Critical','Alarm','RequiresEngineeringReview','Warning']"
           },
           {
             "compute": {
-              "evaluationStatus": "row.lastStatus",
-              "severity": "pick(row.lastStatus, 'Critical', 1, 'Alarm', 2, 'Warning', 4, 3)"
+              "evaluationStatus": "row.standing",
+              "severity": "pick(row.standing, 'Critical', 1, 'Alarm', 2, 'Warning', 4, 3)"
             }
           },
           {
@@ -303,16 +308,21 @@
         "source": "condition-point-rows",
         "stages": [
           {
+            "compute": {
+              "standing": "if(row.lastIsAlarm == true and given(row.lastStatus, 'NotEvaluated') == 'NotEvaluated', 'Alarm', row.lastStatus)"
+            }
+          },
+          {
             "group": {
               "by": [],
               "measures": {
                 "alarmCount": {
                   "calc": "count",
-                  "when": "row.lastStatus == 'Alarm'"
+                  "when": "row.standing == 'Alarm'"
                 },
                 "criticalCount": {
                   "calc": "count",
-                  "when": "row.lastStatus == 'Critical'"
+                  "when": "row.standing == 'Critical'"
                 },
                 "pointsWithCbmStrategy": {
                   "calc": "count",
@@ -328,14 +338,14 @@
                 },
                 "requiresEngineeringReviewCount": {
                   "calc": "count",
-                  "when": "row.lastStatus == 'RequiresEngineeringReview'"
+                  "when": "row.standing == 'RequiresEngineeringReview'"
                 },
                 "totalActivePoints": {
                   "calc": "count"
                 },
                 "warningCount": {
                   "calc": "count",
-                  "when": "row.lastStatus == 'Warning'"
+                  "when": "row.standing == 'Warning'"
                 }
               }
             }
@@ -657,6 +667,7 @@
           {
             "join": {
               "columns": {
+                "onlineCount": "onlineCount",
                 "readingCount": "readingCount"
               },
               "default": 0,
@@ -665,8 +676,8 @@
           },
           {
             "compute": {
-              "foundationStatus": "'READY'",
-              "liveTelemetryStatus": "if(row.readingCount > 0, 'PARTIAL', 'NOT_READY')"
+              "foundationStatus": "if(row.monitoringPointCount > 0, 'READY', 'NOT_READY')",
+              "liveTelemetryStatus": "if(row.onlineCount > 0, 'PARTIAL', 'NOT_READY')"
             }
           }
         ]
@@ -684,8 +695,13 @@
           "equipmentId": "param:equipmentId"
         },
         "maxRows": 5000,
-        "source": "condition-point-rows",
+        "source": "condition-point-all",
         "stages": [
+          {
+            "compute": {
+              "standing": "if(row.lastIsAlarm == true and given(row.lastStatus, 'NotEvaluated') == 'NotEvaluated', 'Alarm', row.lastStatus)"
+            }
+          },
           {
             "compute": {
               "conditionMonitoringPointId": "row.id",
@@ -1963,7 +1979,7 @@
                 "texts": {
                   "none": {
                     "en": "No predictive model is validated with real failure or maintenance data yet: the structure is ready, a production model is not.",
-                    "fa": "هیچ مدل پیش‌بینانه‌ای هنوز با داده‌ی واقعی خرابی/نگهداری اعتبارسنجی نشده - معماری/زیرساخت آماده است، مدل تولیدی آماده نیست."
+                    "fa": "هیچ مدل پیش‌بینانه‌ای هنوز با داده‌ی واقعی خرابی/نگهداری اعتبارسنجی نشده - معماری/زیرساخت آماده است، مدل عملیاتی آماده نیست."
                   },
                   "some": {
                     "en": "{validatedModelCount} model(s) with validation evidence are recorded, but not yet approved for full production use.",
@@ -2352,6 +2368,7 @@
         "args": {
           "pointId": "param:pointId"
         },
+        "maxRows": 50000,
         "source": "condition-reading-rows",
         "stages": [
           {
@@ -2374,6 +2391,59 @@
           },
           {
             "limit": 2000
+          },
+          {
+            "sort": [
+              "readingDate"
+            ]
+          },
+          {
+            "texts": {
+              "evaluationStatusText": {
+                "of": "evaluationStatus",
+                "texts": "reliability.condition-reading.evaluation-status"
+              }
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-trend-readings": {
+      "key": "rel-trend-readings",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "pointId": "param:pointId"
+        },
+        "maxRows": 50000,
+        "source": "condition-reading-rows",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "from": "param:from?",
+                "pointId": "param:pointId",
+                "range": "param:range?",
+                "to": "param:to?"
+              },
+              "columns": {
+                "fromDate": "fromDate",
+                "toDate": "toDate"
+              },
+              "source": "condition-trend-range"
+            }
+          },
+          {
+            "where": "row.readingDate >= row.fromDate and row.readingDate <= row.toDate"
+          },
+          {
+            "sort": [
+              "readingDate"
+            ]
           },
           {
             "texts": {
@@ -2464,7 +2534,7 @@
                   },
                   "intervals": {
                     "en": "Without the invalid intervals (same or reversed dates), the valid intervals ({intervals}) are fewer than the {requiredIntervals} needed.",
-                    "fa": "پس از حذف فاصله‌های نامعتبر (تاریخ تکراری/معکوس)، تعداد فاصله‌های معتبر ({intervals}) کمتر از حداقل لازم است."
+                    "fa": "پس از حذف فاصله‌های نامعتبر (تاریخ تکراری/معکوس)، تعداد فاصله‌های معتبر ({intervals}) کمتر از حداقل لازم ({requiredIntervals}) است."
                   },
                   "small": {
                     "en": "The sample is small ({intervals} intervals): treat the parameters as indicative only.",
@@ -2524,6 +2594,7 @@
       "rel-simulation",
       "rel-trend",
       "rel-trend-points",
+      "rel-trend-readings",
       "rel-weibull"
     ]
   },
@@ -2541,6 +2612,9 @@
         "/d/rel-cbm-attention": true,
         "/d/rel-cbm-dashboard": true,
         "/d/rel-cbm-overdue": true,
+        "/d/rel-class-intelligence": true,
+        "/d/rel-class-one": true,
+        "/d/rel-class-reliability": true,
         "/d/rel-condition-foundation": true,
         "/d/rel-condition-points": true,
         "/d/rel-critical-coverage": true,
@@ -2550,6 +2624,7 @@
         "/d/rel-effectiveness": true,
         "/d/rel-emergency-work": true,
         "/d/rel-equipment": true,
+        "/d/rel-equipment-intelligence": true,
         "/d/rel-failure-cause-pareto": true,
         "/d/rel-failure-history": true,
         "/d/rel-failure-mode-pareto": true,
@@ -2567,6 +2642,7 @@
         "/d/rel-simulation": true,
         "/d/rel-trend": true,
         "/d/rel-trend-points": true,
+        "/d/rel-trend-readings": true,
         "/d/rel-weibull": true
       },
       "menu": {},
@@ -2579,6 +2655,9 @@
         "/d/rel-cbm-attention": true,
         "/d/rel-cbm-dashboard": true,
         "/d/rel-cbm-overdue": true,
+        "/d/rel-class-intelligence": true,
+        "/d/rel-class-one": true,
+        "/d/rel-class-reliability": true,
         "/d/rel-condition-foundation": true,
         "/d/rel-condition-points": true,
         "/d/rel-critical-coverage": true,
@@ -2588,6 +2667,7 @@
         "/d/rel-effectiveness": true,
         "/d/rel-emergency-work": true,
         "/d/rel-equipment": true,
+        "/d/rel-equipment-intelligence": true,
         "/d/rel-failure-cause-pareto": true,
         "/d/rel-failure-history": true,
         "/d/rel-failure-mode-pareto": true,
@@ -2605,6 +2685,7 @@
         "/d/rel-simulation": true,
         "/d/rel-trend": true,
         "/d/rel-trend-points": true,
+        "/d/rel-trend-readings": true,
         "/d/rel-weibull": true
       },
       "menu": {},
@@ -2617,6 +2698,9 @@
         "/d/rel-cbm-attention": true,
         "/d/rel-cbm-dashboard": true,
         "/d/rel-cbm-overdue": true,
+        "/d/rel-class-intelligence": true,
+        "/d/rel-class-one": true,
+        "/d/rel-class-reliability": true,
         "/d/rel-condition-foundation": true,
         "/d/rel-condition-points": true,
         "/d/rel-critical-coverage": true,
@@ -2626,6 +2710,7 @@
         "/d/rel-effectiveness": true,
         "/d/rel-emergency-work": true,
         "/d/rel-equipment": true,
+        "/d/rel-equipment-intelligence": true,
         "/d/rel-failure-cause-pareto": true,
         "/d/rel-failure-history": true,
         "/d/rel-failure-mode-pareto": true,
@@ -2643,6 +2728,7 @@
         "/d/rel-simulation": true,
         "/d/rel-trend": true,
         "/d/rel-trend-points": true,
+        "/d/rel-trend-readings": true,
         "/d/rel-weibull": true
       },
       "menu": {},
@@ -2655,6 +2741,9 @@
         "/d/rel-cbm-attention": true,
         "/d/rel-cbm-dashboard": true,
         "/d/rel-cbm-overdue": true,
+        "/d/rel-class-intelligence": true,
+        "/d/rel-class-one": true,
+        "/d/rel-class-reliability": true,
         "/d/rel-condition-foundation": true,
         "/d/rel-condition-points": true,
         "/d/rel-critical-coverage": true,
@@ -2664,6 +2753,7 @@
         "/d/rel-effectiveness": true,
         "/d/rel-emergency-work": true,
         "/d/rel-equipment": true,
+        "/d/rel-equipment-intelligence": true,
         "/d/rel-failure-cause-pareto": true,
         "/d/rel-failure-history": true,
         "/d/rel-failure-mode-pareto": true,
@@ -2681,6 +2771,7 @@
         "/d/rel-simulation": true,
         "/d/rel-trend": true,
         "/d/rel-trend-points": true,
+        "/d/rel-trend-readings": true,
         "/d/rel-weibull": true
       },
       "menu": {},
@@ -2693,6 +2784,9 @@
         "/d/rel-cbm-attention": true,
         "/d/rel-cbm-dashboard": true,
         "/d/rel-cbm-overdue": true,
+        "/d/rel-class-intelligence": true,
+        "/d/rel-class-one": true,
+        "/d/rel-class-reliability": true,
         "/d/rel-condition-foundation": true,
         "/d/rel-condition-points": true,
         "/d/rel-critical-coverage": true,
@@ -2702,6 +2796,7 @@
         "/d/rel-effectiveness": true,
         "/d/rel-emergency-work": true,
         "/d/rel-equipment": true,
+        "/d/rel-equipment-intelligence": true,
         "/d/rel-failure-cause-pareto": true,
         "/d/rel-failure-history": true,
         "/d/rel-failure-mode-pareto": true,
@@ -2719,6 +2814,7 @@
         "/d/rel-simulation": true,
         "/d/rel-trend": true,
         "/d/rel-trend-points": true,
+        "/d/rel-trend-readings": true,
         "/d/rel-weibull": true
       },
       "menu": {},

@@ -283,6 +283,13 @@
       "provider": "definition-diff",
       "serves": "grid"
     },
+    "/d/definition-grant-keys": {
+      "key": "definition-grant-keys",
+      "kind": "data-source",
+      "permission": "Definitions.View",
+      "provider": "definition-keys",
+      "serves": "provider"
+    },
     "/d/definition-grants-grid": {
       "key": "definition-grants-grid",
       "kind": "data-source",
@@ -1335,8 +1342,14 @@
         "definitionKey": {
           "autoFocus": false,
           "columnToggles": false,
+          "dependsArg": "kind",
+          "dependsOn": "kind",
+          "helpText": {
+            "en": "Choose the kind first.",
+            "fa": "نخست نوع را انتخاب کنید."
+          },
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Definition key",
             "fa": "کلید تعریف"
@@ -1351,6 +1364,7 @@
           },
           "multiple": false,
           "name": "definitionKey",
+          "optionsFrom": "definition-grant-keys",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1359,7 +1373,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -1507,8 +1521,14 @@
         "definitionKey": {
           "autoFocus": false,
           "columnToggles": false,
+          "dependsArg": "kind",
+          "dependsOn": "kind",
+          "helpText": {
+            "en": "Choose the kind first.",
+            "fa": "نخست نوع را انتخاب کنید."
+          },
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Definition key",
             "fa": "کلید تعریف"
@@ -1523,6 +1543,7 @@
           },
           "multiple": false,
           "name": "definitionKey",
+          "optionsFrom": "definition-grant-keys",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1531,7 +1552,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -4699,6 +4720,7 @@
     ],
     "data-source": [
       "definition-diff-grid",
+      "definition-grant-keys",
       "definition-grants-grid",
       "definition-growth-grid",
       "definition-health-grid",
@@ -4810,6 +4832,7 @@
         "/a/definition-import": true,
         "/a/definition-validate": true,
         "/d/definition-diff-grid": true,
+        "/d/definition-grant-keys": true,
         "/d/definition-growth-grid": true,
         "/d/definition-health-grid": true,
         "/d/definition-kinds-grid": true,
@@ -4963,6 +4986,7 @@
         "/a/definition-reset-shipped": true,
         "/a/definition-validate": true,
         "/d/definition-diff-grid": true,
+        "/d/definition-grant-keys": true,
         "/d/definition-grants-grid": true,
         "/d/definition-growth-grid": true,
         "/d/definition-health-grid": true,

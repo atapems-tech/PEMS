@@ -21,15 +21,6 @@
             "as": "phase",
             "handler": "record.read",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "A reason is required for a correction.",
-                    "fa": "ثبت دلیل برای اصلاح الزامی است."
-                  },
-                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
-                }
-              ],
               "flowStep": true,
               "gate": "requirements",
               "missing": {
@@ -162,15 +153,6 @@
             "as": "phase",
             "handler": "record.read",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "A reason is required for a correction.",
-                    "fa": "ثبت دلیل برای اصلاح الزامی است."
-                  },
-                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
-                }
-              ],
               "flowStep": true,
               "gate": "requirements",
               "missing": {
@@ -293,15 +275,6 @@
             "as": "phase",
             "handler": "record.read",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "A reason is required for a correction.",
-                    "fa": "ثبت دلیل برای اصلاح الزامی است."
-                  },
-                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
-                }
-              ],
               "flowStep": true,
               "gate": "requirements",
               "missing": {

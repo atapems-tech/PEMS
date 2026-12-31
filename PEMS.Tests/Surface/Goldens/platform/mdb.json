@@ -393,7 +393,7 @@
             "name": "indexDue"
           },
           {
-            "expression": "row['index-submitted-date'] == null and row.indexDue < now()",
+            "expression": "row['index-submitted-date'] == null and row.indexDue < today()",
             "name": "indexOverdue"
           },
           {
@@ -488,7 +488,7 @@
             "name": "indexDue"
           },
           {
-            "expression": "row['index-submitted-date'] == null and row.indexDue < now()",
+            "expression": "row['index-submitted-date'] == null and row.indexDue < today()",
             "name": "indexOverdue"
           },
           {

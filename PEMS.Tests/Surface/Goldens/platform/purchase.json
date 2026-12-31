@@ -36,10 +36,6 @@
           },
           {
             "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit')",
-            "name": "canEditLines"
-          },
-          {
-            "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit')",
             "name": "canAddFromMr"
           },
           {
@@ -96,10 +92,7 @@
           "approved-by",
           "rejection-reason",
           "created-by",
-          {
-            "hidden": true,
-            "name": "state"
-          },
+          "state",
           {
             "hidden": true,
             "name": "is-active"
@@ -217,6 +210,10 @@
           {
             "hidden": true,
             "name": "warehouse-id"
+          },
+          {
+            "hidden": true,
+            "name": "order"
           }
         ],
         "lookups": [
@@ -229,6 +226,11 @@
             "field": "warehouse-id",
             "label": "code",
             "name": "warehouse"
+          },
+          {
+            "field": "order",
+            "label": "state",
+            "name": "orderState"
           }
         ],
         "model": "supply.po-line",
@@ -394,6 +396,10 @@
           {
             "hidden": true,
             "name": "inspection-plan"
+          },
+          {
+            "hidden": true,
+            "name": "order"
           }
         ],
         "lookups": [
@@ -411,6 +417,11 @@
             "field": "inspection-plan",
             "label": "itp-number",
             "name": "inspectionPlan"
+          },
+          {
+            "field": "order",
+            "label": "state",
+            "name": "orderState"
           }
         ],
         "model": "warehouse.order-line",
@@ -460,10 +471,7 @@
             "hidden": true,
             "name": "created-at"
           },
-          {
-            "hidden": true,
-            "name": "state"
-          },
+          "state",
           {
             "hidden": true,
             "name": "project-id"
@@ -554,8 +562,10 @@
                     "fa": "ویرایش قلم"
                   },
                   "method": "get",
+                  "permission": "PurchaseOrder.Edit",
+                  "showWhen": "row.orderState == 'draft'",
                   "tone": "secondary",
-                  "url": "/f/po-update-line?id={{params.id}}&lineId={id}&quantity={raw.quantity}&unitPrice={raw.unitPrice}",
+                  "url": "/f/po-update-line?id={{params.id}}&lineId={id}",
                   "values": {}
                 },
                 {
@@ -566,6 +576,8 @@
                     "fa": "حذف"
                   },
                   "method": "get",
+                  "permission": "PurchaseOrder.Edit",
+                  "showWhen": "row.orderState == 'draft'",
                   "tone": "secondary",
                   "url": "/f/po-remove-line?id={{params.id}}&lineId={id}",
                   "values": {}
@@ -809,8 +821,10 @@
                     "fa": "ویرایش قلم"
                   },
                   "method": "get",
+                  "permission": "PurchaseOrder.Edit",
+                  "showWhen": "row.orderState == 'draft'",
                   "tone": "secondary",
-                  "url": "/f/po-update-line?id={{params.id}}&lineId={id}&quantity={raw.quantity}&unitPrice={raw.unitPrice}",
+                  "url": "/f/po-update-line?id={{params.id}}&lineId={id}",
                   "values": {}
                 },
                 {
@@ -821,6 +835,8 @@
                     "fa": "حذف"
                   },
                   "method": "get",
+                  "permission": "PurchaseOrder.Edit",
+                  "showWhen": "row.orderState == 'draft'",
                   "tone": "secondary",
                   "url": "/f/po-remove-line?id={{params.id}}&lineId={id}",
                   "values": {}
@@ -1069,6 +1085,8 @@
                     "fa": "آزادسازی بازرسی"
                   },
                   "method": "get",
+                  "permission": "IRN.Approve",
+                  "showWhen": "row.orderState == 'issued' and isEmpty(row.inspectionReleasedAt)",
                   "tone": "secondary",
                   "url": "/f/po-release-inspection?id={{params.id}}&lineId={id}",
                   "values": {}
@@ -1366,6 +1384,8 @@
                     "fa": "آزادسازی بازرسی"
                   },
                   "method": "get",
+                  "permission": "IRN.Approve",
+                  "showWhen": "row.orderState == 'issued' and isEmpty(row.inspectionReleasedAt)",
                   "tone": "secondary",
                   "url": "/f/po-release-inspection?id={{params.id}}&lineId={id}",
                   "values": {}
@@ -1973,14 +1993,14 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "state",
               "tones": {
-                "Approved": "success",
-                "Cancelled": "danger",
-                "Closed": "info",
-                "Draft": "neutral",
-                "Issued": "success",
-                "Rejected": "neutral",
-                "Submitted": "warning"
+                "approved": "success",
+                "cancelled": "danger",
+                "closed": "info",
+                "draft": "neutral",
+                "issued": "success",
+                "submitted": "warning"
               },
               "type": "badge",
               "width": 120
@@ -2168,14 +2188,14 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "state",
               "tones": {
-                "Approved": "success",
-                "Cancelled": "danger",
-                "Closed": "info",
-                "Draft": "neutral",
-                "Issued": "success",
-                "Rejected": "neutral",
-                "Submitted": "warning"
+                "approved": "success",
+                "cancelled": "danger",
+                "closed": "info",
+                "draft": "neutral",
+                "issued": "success",
+                "submitted": "warning"
               },
               "type": "badge",
               "width": 120
@@ -2323,9 +2343,7 @@
           "receiving.table": {
             "release": true
           },
-          "receiving.table.grid": {
-            "release": true
-          },
+          "receiving.table.grid": true,
           "receiving.table.title": true,
           "record": true
         },
@@ -2369,9 +2387,7 @@
           "receiving.table": {
             "release": true
           },
-          "receiving.table.grid": {
-            "release": true
-          },
+          "receiving.table.grid": true,
           "receiving.table.title": true,
           "record": true
         },
@@ -2406,18 +2422,13 @@
             "edit": true,
             "remove": true
           },
-          "lines.table.grid": {
-            "edit": true,
-            "remove": true
-          },
+          "lines.table.grid": true,
           "lines.table.title": true,
           "receiving": true,
           "receiving.table": {
             "release": true
           },
-          "receiving.table.grid": {
-            "release": true
-          },
+          "receiving.table.grid": true,
           "receiving.table.title": true,
           "record": true
         },
@@ -2498,18 +2509,13 @@
             "edit": true,
             "remove": true
           },
-          "lines.table.grid": {
-            "edit": true,
-            "remove": true
-          },
+          "lines.table.grid": true,
           "lines.table.title": true,
           "receiving": true,
           "receiving.table": {
             "release": true
           },
-          "receiving.table.grid": {
-            "release": true
-          },
+          "receiving.table.grid": true,
           "receiving.table.title": true,
           "record": true
         },

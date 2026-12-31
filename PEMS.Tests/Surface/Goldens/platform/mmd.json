@@ -126,7 +126,7 @@
       "redirect": "/p/maintenance-master-data",
       "success": {
         "en": "Evaluation profile created. Now add its real limits from the Add evaluation limit button.",
-        "fa": "پروفایل ارزیابی ساخته شد. حالا آستانه‌های واقعی را از دکمه‌ی «افزودن آستانه» وارد کنید."
+        "fa": "پروفایل ارزیابی ساخته شد. حالا آستانه‌های واقعی را از دکمه‌ی «افزودن آستانه‌ی ارزیابی» وارد کنید."
       }
     },
     "/a/mmd-create-group": {
@@ -589,7 +589,11 @@
           "group",
           "maintenance-type",
           "is-active",
-          "display-order"
+          "display-order",
+          {
+            "hidden": true,
+            "name": "name-fa"
+          }
         ],
         "lookups": [
           {
@@ -613,10 +617,7 @@
           "group",
           "display-order",
           "name"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "provider": "record",
       "providerGate": true,
@@ -649,10 +650,7 @@
         ],
         "sort": [
           "name"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "provider": "record",
       "providerGate": true,
@@ -804,6 +802,7 @@
           "equipmentClassId": "equipment-class",
           "evaluationProfileId": "id",
           "isActive": "is-active",
+          "operatingCondition": "operating-condition",
           "standardReferenceId": "standard-reference",
           "variableType": "variable-type"
         },
@@ -820,7 +819,12 @@
           "variable-type",
           "standard-reference",
           "equipment-class",
-          "is-active"
+          "operating-condition",
+          "is-active",
+          {
+            "hidden": true,
+            "name": "name-fa"
+          }
         ],
         "lookups": [
           {
@@ -877,6 +881,10 @@
           {
             "hidden": true,
             "name": "display-order"
+          },
+          {
+            "hidden": true,
+            "name": "name-fa"
           }
         ],
         "lookups": [
@@ -906,10 +914,7 @@
           "equipment-class",
           "display-order",
           "name"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "permission": "MaintenanceMasterData.View",
       "provider": "record",
@@ -993,10 +998,7 @@
         "sort": [
           "display-order",
           "name"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "provider": "record",
       "providerGate": true,
@@ -1030,7 +1032,11 @@
           "equipment-class",
           "maintenance-strategy-type",
           "is-active",
-          "display-order"
+          "display-order",
+          {
+            "hidden": true,
+            "name": "name-fa"
+          }
         ],
         "lookups": [
           {
@@ -1055,10 +1061,7 @@
           "equipment-class",
           "display-order",
           "name"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "provider": "record",
       "providerGate": true,
@@ -1103,10 +1106,7 @@
         ],
         "sort": [
           "name"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "provider": "record",
       "providerGate": true,
@@ -1139,10 +1139,7 @@
         ],
         "sort": [
           "name"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "provider": "record",
       "providerGate": true,
@@ -1162,7 +1159,11 @@
           "title",
           "organization",
           "standard-number",
-          "is-active"
+          "is-active",
+          {
+            "hidden": true,
+            "name": "title-fa"
+          }
         ],
         "model": "maintenance.standard-reference",
         "search": [
@@ -1175,10 +1176,7 @@
         "sort": [
           "organization",
           "standard-number"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "provider": "record",
       "providerGate": true,
@@ -1223,10 +1221,7 @@
         "sort": [
           "display-order",
           "name"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "provider": "record",
       "providerGate": true,
@@ -1364,58 +1359,22 @@
           "slugFrozen": false
         },
         "status": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
           "kind": "select",
           "label": {
             "en": "Status",
             "fa": "وضعیت"
           },
-          "labelHidden": false,
-          "multiple": false,
           "name": "status",
-          "options": [
-            {
-              "label": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "value": "Normal"
-            },
-            {
-              "label": {
-                "en": "Warning",
-                "fa": "هشدار"
-              },
-              "value": "Warning"
-            },
-            {
-              "label": {
-                "en": "Alarm",
-                "fa": "آلارم"
-              },
-              "value": "Alarm"
-            },
-            {
-              "label": {
-                "en": "Critical",
-                "fa": "بحرانی"
-              },
-              "value": "Critical"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "maintenance.evaluation-limit.status",
+            "only": [
+              "normal",
+              "warning",
+              "alarm",
+              "critical"
+            ]
+          },
+          "required": true
         }
       },
       "key": "mmd-add-evaluation-limit",
@@ -1559,58 +1518,22 @@
           "slugFrozen": false
         },
         "status": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
           "kind": "select",
           "label": {
             "en": "Status",
             "fa": "وضعیت"
           },
-          "labelHidden": false,
-          "multiple": false,
           "name": "status",
-          "options": [
-            {
-              "label": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "value": "Normal"
-            },
-            {
-              "label": {
-                "en": "Warning",
-                "fa": "هشدار"
-              },
-              "value": "Warning"
-            },
-            {
-              "label": {
-                "en": "Alarm",
-                "fa": "آلارم"
-              },
-              "value": "Alarm"
-            },
-            {
-              "label": {
-                "en": "Critical",
-                "fa": "بحرانی"
-              },
-              "value": "Critical"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "maintenance.evaluation-limit.status",
+            "only": [
+              "normal",
+              "warning",
+              "alarm",
+              "critical"
+            ]
+          },
+          "required": true
         }
       },
       "key": "mmd-add-evaluation-limit",
@@ -1689,7 +1612,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -1781,7 +1704,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -1960,7 +1883,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 30,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -2010,7 +1933,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -2035,7 +1958,7 @@
             "fa": "نام فارسی"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
@@ -2078,7 +2001,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 30,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -2128,7 +2051,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -2153,7 +2076,7 @@
             "fa": "نام فارسی"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
@@ -2219,13 +2142,12 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "dateTime",
           "label": {
             "en": "Effective from",
             "fa": "تاریخ اثر"
           },
           "labelHidden": false,
-          "maxLength": 500,
           "multiple": false,
           "name": "effectiveFrom",
           "ordered": false,
@@ -2442,13 +2364,12 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "dateTime",
           "label": {
             "en": "Effective from",
             "fa": "تاریخ اثر"
           },
           "labelHidden": false,
-          "maxLength": 500,
           "multiple": false,
           "name": "effectiveFrom",
           "ordered": false,
@@ -3218,7 +3139,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 30,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -3268,7 +3189,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -3293,7 +3214,7 @@
             "fa": "نام فارسی"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
@@ -3336,7 +3257,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 30,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -3386,7 +3307,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -3411,7 +3332,7 @@
             "fa": "نام فارسی"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
@@ -3454,7 +3375,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 30,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -3504,7 +3425,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -3529,7 +3450,7 @@
             "fa": "نام فارسی"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
@@ -3572,7 +3493,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 30,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -3622,7 +3543,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -3647,7 +3568,7 @@
             "fa": "نام فارسی"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
@@ -3739,7 +3660,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -3831,7 +3752,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -3923,7 +3844,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -4015,7 +3936,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -4060,7 +3981,7 @@
             "fa": "دسته"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 100,
           "multiple": false,
           "name": "category",
           "optionsFrom": "maintenance.standard-reference.category.options",
@@ -4231,7 +4152,7 @@
             "fa": "دسته"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 100,
           "multiple": false,
           "name": "category",
           "optionsFrom": "maintenance.standard-reference.category.options",

@@ -171,6 +171,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/audit-log-details?id={id}",
               "inlineActions": 1,
               "key": "timestamp",
               "revealOnHover": false,

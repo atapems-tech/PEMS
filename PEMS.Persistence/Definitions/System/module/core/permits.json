@@ -38,7 +38,7 @@
         "fa": "برای این مورد ردیفی هست؛ همان را ویرایش یا فعال کنید.",
         "en": "There is already a row for this; edit it or activate it."
       },
-      "every-type": { "field": "permit-type", "hint": { "fa": "خالی: برای همه‌ی نوع‌ها", "en": "Empty: for all types" } },
+      "every-type": { "field": "permit-type", "helpText": { "fa": "خالی: برای همه‌ی نوع‌ها", "en": "Empty: for all types" } },
       "proof-choices": {
         "title": { "en": "{en}", "fa": "{fa}" },
         "permission": "Permit.Configure",

@@ -907,6 +907,21 @@
           "unit-code": {}
         },
         "read": {},
+        "rules": [
+          {
+            "counts": [],
+            "field": "end-date",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "The end must not be before the start.",
+              "fa": "پایان نباید پیش از شروع باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['end-date'] < values['start-date']"
+          }
+        ],
         "search": {
           "fields": [
             "project-code",
@@ -1002,10 +1017,35 @@
               "password-help"
             ]
           },
-          "failure-reason": {},
+          "failure-reason": {
+            "choices": [
+              "actor-not-admin",
+              "invalid-code",
+              "network-not-allowed",
+              "other",
+              "password-rejected",
+              "rate-limited",
+              "self-reset-not-allowed",
+              "session-revocation-failed",
+              "target-not-admin",
+              "token-invalid",
+              "unknown-target",
+              "window-closed"
+            ]
+          },
           "forwarded-to-siem-at": {},
           "ip-address": {},
-          "method": {},
+          "method": {
+            "choices": [
+              "admin-console",
+              "break-glass",
+              "forgot-password",
+              "recovery-code",
+              "second-admin-reset",
+              "unknown",
+              "vendor-token"
+            ]
+          },
           "occurred-at-utc": {},
           "result": {
             "choices": [
@@ -1038,6 +1078,22 @@
             "SystemAdmin"
           ]
         },
+        "unique": [
+          {
+            "fields": [
+              "permission-a",
+              "permission-b"
+            ],
+            "message": {
+              "en": "An active policy for this permission pair already exists.",
+              "fa": "برای این جفت مجوز از قبل سیاست فعالی وجود دارد."
+            },
+            "symmetric": true,
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
         "write": {
           "delete": "core.sod-policy.delete",
           "roles": [
