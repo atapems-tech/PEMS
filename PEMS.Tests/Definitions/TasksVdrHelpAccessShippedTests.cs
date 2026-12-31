@@ -20,12 +20,10 @@ public sealed class TasksVdrHelpAccessShippedTests
         ["record.create"] = ["create"], ["record.update"] = ["edit"], ["record.delete"] = ["delete"], ["record.save"] = ["create", "edit"], ["record.toggle"] = ["edit"],
     };
 
-    /// <summary>The writes left open to every signed-in user by design: any viewer of the submission comments, replies and attaches; their models are row scoped by VDR.View.</summary>
+    /// <summary>The writes left open to every signed-in user by design: any viewer of the submission comments; the models are row scoped by VDR.View.</summary>
     private static readonly HashSet<string> OpenWrites = new(StringComparer.Ordinal)
     {
-        "vdr-comment-action|record.update|vdr.comment", "vdr-comment-add|record.create|vdr.comment", "vdr-comment-add|record.create|vdr.file", "vdr-comment-reply|record.create|vdr.file",
-        "vdr-comment-reply|record.update|vdr.comment", "vdr-comment-sheet|record.create|vdr.file", "vdr-comment-sheet|record.update|vdr.submission", "vdr-reply-sheet|record.create|vdr.file",
-        "vdr-reply-sheet|record.update|vdr.submission", "vdr-submission-file|record.create|vdr.file",
+        "vdr-comment-add|record.create|vdr.comment", "vdr-comment-add|record.create|vdr.file", "vdr-submission-file|record.create|vdr.file",
         "vdr-import-row-exclude|record.update|core.staged-import-row", "vdr-import-row-include|record.update|core.staged-import-row",   // the row access of the import row decides, by its batch
         "task-add-meeting-item|record.create|tasks.item",   // a meeting action item: no Task.Create gate (TasksMeetingAccessShippedTests); the model is row scoped by Task.View
     };
@@ -137,6 +135,7 @@ public sealed class TasksVdrHelpAccessShippedTests
         foreach (var key in ActionKeys())
         {
             var action = ShippedDefinitions.Payload("action", key);
+            if ((string?)action["permission"] == "VDR.Edit") continue;   // the action asks the right itself
             foreach (var (handler, parameters) in Steps(action))
             {
                 if (!Writes.TryGetValue(handler, out var verbs) || parameters["model"]?.GetValue<string>() is not { } model) continue;
@@ -147,6 +146,25 @@ public sealed class TasksVdrHelpAccessShippedTests
         }
         Assert.Equal(OpenWrites.OrderBy(x => x, StringComparer.Ordinal), open);
     }
+
+    [Theory]
+    [InlineData("vdr-comments", "status", "vdr-comment-action")]
+    [InlineData("vdr-comments", "reply", "vdr-comment-reply")]
+    [InlineData("vdr-submissions", "comment-sheet", "vdr-comment-sheet")]
+    [InlineData("vdr-submissions", "reply-sheet", "vdr-reply-sheet")]
+    public void Status_reply_and_sheets_ask_the_edit_right_in_the_form_and_on_the_button(string list, string button, string form)
+    {
+        Assert.Equal("VDR.Edit", (string?)ShippedDefinitions.Payload("action", form)["permission"]);
+        var asked = Objects(ShippedDefinitions.Payload("component", list)).Single(o => o["key"]?.ToString() == button && o["url"]?.ToString().StartsWith("/f/" + form + "?", StringComparison.Ordinal) == true);
+        Assert.Equal("VDR.Edit", (string?)asked["permission"]);
+    }
+
+    private static IEnumerable<JsonObject> Objects(JsonNode? node) => node switch
+    {
+        JsonObject o => o.SelectMany(p => Objects(p.Value)).Prepend(o),
+        JsonArray a => a.SelectMany(Objects),
+        _ => [],
+    };
 
     [Fact]
     public void Every_model_of_the_three_modules_reads_no_row_without_a_rule_that_asks_a_permission_a_role_or_a_where()

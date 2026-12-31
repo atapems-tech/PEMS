@@ -176,6 +176,7 @@
           {
             "key": "comment-sheet",
             "url": "/f/vdr-comment-sheet?vdrItemId={{params.id}}&submissionId={id}",
+            "permission": "VDR.Edit",
             "icon": "bi-file-earmark-arrow-up",
             "showWhen": "row.canCommentSheet == true",
             "label": { "en": "Comment sheet", "fa": "برگه‌ی نظر" }
@@ -183,6 +184,7 @@
           {
             "key": "reply-sheet",
             "url": "/f/vdr-reply-sheet?vdrItemId={{params.id}}&submissionId={id}",
+            "permission": "VDR.Edit",
             "icon": "bi-reply-all",
             "showWhen": "row.canReplySheet == true",
             "label": { "en": "Reply sheet", "fa": "برگه‌ی پاسخ" }
@@ -323,6 +325,7 @@
         "submitLabel": { "en": "Upload the comment sheet", "fa": "بارگذاری برگه نظر" },
         "save": {
           "title": { "fa": "پیوست برگه‌ی نظرات", "en": "Attach the comment sheet" },
+          "permission": "VDR.Edit",
           "success": { "fa": "انجام شد.", "en": "Done." },
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [
@@ -338,6 +341,7 @@
         "submitLabel": { "en": "Upload the reply sheet", "fa": "بارگذاری برگه پاسخ" },
         "save": {
           "title": { "fa": "پیوست برگه‌ی پاسخ", "en": "Attach the reply sheet" },
+          "permission": "VDR.Edit",
           "success": { "fa": "انجام شد.", "en": "Done." },
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [

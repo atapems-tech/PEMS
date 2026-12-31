@@ -705,6 +705,7 @@
           {
             "key": "upload-file",
             "url": "/f/vdr-submission-file?vdrItemId={id}",
+            "permission": "VDR.Edit",
             "icon": "bi-upload",
             "showWhen": "row.canAddComment == true",
             "label": { "en": "Upload a file", "fa": "بارگذاری فایل" }
