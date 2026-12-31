@@ -106,6 +106,19 @@ public sealed class OptionSearchTests
     }
 
     [Fact]
+    public async Task A_searched_field_that_depends_on_another_asks_its_source_with_the_value_of_that_one()
+    {
+        var vendors = new Vendors(false);
+        var hydrator = new FormOptionsHydrator(new Store(Source), new Access("Vendors.View"), [vendors]);
+        var field = new FieldDescriptor { Name = "vendor", Label = TranslatableText.Literal("V"), Kind = FieldKind.Select, OptionsFrom = "vendors", Searched = true, DependsOn = "site", DependsArg = "of" };
+        var request = new PipelineRequest("form", "order", "core", "en", ["Buyer"], null, new Dictionary<string, string> { ["of"] = "7" });
+        await hydrator.SearchAsync("order", field, request, new OptionSearch("steel"), default);
+        Assert.Equal("7", vendors.Last!.Query["of"]);
+        await hydrator.ChosenAsync("order", [field], request, new Dictionary<string, IReadOnlyList<FieldOption>>(), new Dictionary<string, string?> { ["vendor"] = "4", ["site"] = "9" }, default);
+        Assert.Equal("9", vendors.Last!.Query["of"]);   // a post is checked with the value it sends
+    }
+
+    [Fact]
     public void The_search_over_a_model_and_an_entity_is_part_of_the_query_with_the_words_as_parameters()
     {
         var type = ModelRecords.Parse("core", "item", """{ "fields": [ { "slug": "name", "type": "text" } ] }""");

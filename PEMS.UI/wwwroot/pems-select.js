@@ -41,11 +41,32 @@
         return select.hasAttribute('data-pems-select-source') || select.hasAttribute('data-pems-select-url');
     }
 
+    /** The field whose value decides the choices of a searched select (data-pems-depends-on). */
+    function parentOf(select) {
+        var name = select.getAttribute('data-pems-depends-on');
+        return name && isRemote(select) ? (select.form || document).querySelector('[name="' + name + '"]') : null;
+    }
+
+    /** The other field has a new value: what was chosen and found belongs to the old one. */
+    function startAgain(select) {
+        var ts = select.tomselect;
+        ts.clear();
+        ts.clearOptions();
+        ts.clearPagination();
+        ts.load('');
+    }
+
     // data-pems-select-url: a page endpoint that answers ?q= with { items: [{ value, text, sub?, ...more }] }; the extra fields stay on
     // the option (tomselect.options[value]) for the page script, e.g. the description and unit of a part
     function urlOptions(select) {
-        var url = select.getAttribute('data-pems-select-url');
-        function pageUrl(q, page) { return Dom.withQuery(url, 'q=' + encodeURIComponent(q) + (page > 1 ? '&page=' + page : '')); }
+        var url = select.getAttribute('data-pems-select-url'), parent = parentOf(select);
+        function asked() {   // with the value of the field the choices depend on
+            if (!parent) return url;
+            var whole = new URL(url, location.href);
+            whole.searchParams.set(select.getAttribute('data-pems-depends-arg'), parent.value);
+            return whole.pathname + whole.search;
+        }
+        function pageUrl(q, page) { return Dom.withQuery(asked(), 'q=' + encodeURIComponent(q) + (page > 1 ? '&page=' + page : '')); }
         return pagedOptions(1, pageUrl, function (data) { return (data.items || []); }, function () { return true; }, 'focus');
     }
 
@@ -175,6 +196,8 @@
             observer.observe(select, { childList: true, subtree: true, characterData: true });
         }
         select.addEventListener('pems:select-refresh', refreshSelect);
+        var parent = parentOf(select);
+        if (parent) parent.addEventListener('change', function () { startAgain(select); });
     }
 
     // selects that arrive later too: a dialog, a part read again, rows added by a script; never the ones Tom Select makes itself

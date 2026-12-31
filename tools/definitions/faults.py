@@ -88,7 +88,7 @@ ACCEPTED = {
         "forms/help-article helpKey", "forms/help-visual relatedHelpKey", "forms/help-visual manualDefinitionText", "forms/disciplines importAliases"],
     (19, "the names of the roles are not shown to everyone who writes a help text"): ["forms/help-article relevantRoles"],
     (19, "still to do: the list depends on the kind chosen in the same form, and no source can follow it yet"): [
-        "forms/definition-grant-create definitionKey", "forms/pc-admin-save-responsibility scopeValue"],
+        "forms/pc-admin-save-responsibility scopeValue"],
 }
 
 

@@ -263,8 +263,8 @@ public static partial class FormEngine
         {
             var (on, source, argument) = (!string.IsNullOrEmpty(f.DependsOn), !string.IsNullOrEmpty(f.DependsSource), !string.IsNullOrEmpty(f.DependsArg));
             if (!on && !source && !argument) return;
-            if (f.Kind != FieldKind.Select || !on || !source || !argument)
-                errors.Misplaced(at, "dependsOn, dependsSource and dependsArg belong together on a select field.");
+            if (f.Kind != FieldKind.Select || !on || !argument || source == f.Searched)
+                errors.Misplaced(at, "dependsOn, dependsArg and dependsSource belong together on a select field; a searched one asks its own source and has no dependsSource.");
             else if (!names.Contains(f.DependsOn!) || f.DependsOn == f.Name) errors.UnknownField(at, $"The form has no other field '{f.DependsOn}'.");
         }
 

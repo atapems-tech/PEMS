@@ -82,6 +82,6 @@ Stages run in their order: `where`, `compute`, `select`, `texts`, `join`, `union
 ## 7. Large tables
 
 - No `limit` on a source a list shows: it is taken before the reader's own filters, so the rows beyond it can never be found. It is only for "the latest five".
-- A choice out of a table that grows says `"searched": true`, on a form field and on a page filter: the choices come 20 at a time while the user types.
+- A choice out of a table that grows says `"searched": true`, on a form field and on a page filter: the choices come 20 at a time while the user types. A field that also says `dependsOn` and `dependsArg` gives its source the value of the other field.
 - A list in a dialog or a card needs the filter that makes it small (`param:id`), not a limit.
 - More rows than a part takes is a refusal with a text, never a cut list.

@@ -176,6 +176,27 @@ public sealed class OperationCatalogGridProvider(OperationCatalog catalog) : Def
     };
 }
 
+/// <summary>The definitions of the kind the query names (<c>kind</c>) as choices, the ones a model gives without being written included: the key, shown with
+/// its title. Without a kind there is nothing to choose.</summary>
+public sealed class DefinitionKeyOptionsProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-keys"), IDataSourceProvider
+{
+    public async Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct)
+    {
+        if (request.Query?.GetValueOrDefault("kind") is not { Length: > 0 } kind) return [];
+        using var scope = scopes.CreateScope();
+        var store = scope.ServiceProvider.GetRequiredService<IDefinitionStore>();
+        var written = (await store.ListPublishedAsync(kind, ct: ct)).Select(d => (d.Key, d.TitleJson));
+        var ofModels = (await store.ListPublishedAsync("model", ct: ct))
+            .SelectMany(m => DerivedModelStore.DerivedKeys(m.Key).Where(d => d.Kind == kind).Select(d => (d.Key, m.TitleJson)));
+        var culture = CultureInfo.GetCultureInfo(request.Culture);
+        return written.Concat(ofModels).DistinctBy(d => d.Key).OrderBy(d => d.Key, StringComparer.Ordinal).Select(d => new FieldOption
+        {
+            Value = d.Key,
+            Label = TranslatableText.Literal(PageRenderer.TitleOf(d.TitleJson, culture) is { Length: > 0 } title ? $"{title} ({d.Key})" : d.Key)
+        }).ToList();
+    }
+}
+
 /// <summary>Who may design and who may publish: one row per role with <c>role</c>, <c>view</c>, <c>create</c>, <c>edit</c>, <c>approve</c> (yes or no, from the
 /// permission matrix through the same access check the pages use) and <c>separation</c>, in the language of the reader.</summary>
 public sealed class DefinitionSodGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-sod"), IGridDataProvider

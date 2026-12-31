@@ -50,7 +50,7 @@ internal static class ShippedKinds
     {
         var sc = scopes!;
         var reader = new OperationReader(sc, OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));
-        return [new CodeImageProvider(), new RowsJsonProvider(), new LinkToProvider([new NotificationLinkTarget()]), new ObjectJsonProvider(), new RowsTreeProvider(), new WorkbookProvider(), new RecordOptionsProvider(sc), new RowsOptionsProvider(sc), new RoleOptionsProvider(sc), new UserOptionsProvider(sc), new OperationOptionsProvider(reader), new PdfLayoutProvider(), new FlowOptionsProvider(sc), new ModelTransitionOptionsProvider(sc), new RecordObjectProvider()];
+        return [new CodeImageProvider(), new RowsJsonProvider(), new LinkToProvider([new NotificationLinkTarget()]), new ObjectJsonProvider(), new RowsTreeProvider(), new WorkbookProvider(), new RecordOptionsProvider(sc), new RowsOptionsProvider(sc), new RoleOptionsProvider(sc), new DefinitionKeyOptionsProvider(sc), new UserOptionsProvider(sc), new OperationOptionsProvider(reader), new PdfLayoutProvider(), new FlowOptionsProvider(sc), new ModelTransitionOptionsProvider(sc), new RecordObjectProvider()];
     }
 
     /// <summary>The action handlers as a service provider: what the steps-row source reads its steps' handlers from.</summary>

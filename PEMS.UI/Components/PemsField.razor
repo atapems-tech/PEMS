@@ -234,7 +234,7 @@ else
             case FieldKind.Select:
                 <select id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" required="@Descriptor.Required"
                     data-pems-select-source="@Descriptor.SearchSource" data-pems-select-url="@Descriptor.SearchUrl"
-                    data-pems-select="@(!string.IsNullOrEmpty(Descriptor.DependsOn) ? "off" : Descriptor.Searchable ? "" : null)"
+                    data-pems-select="@(!string.IsNullOrEmpty(Descriptor.DependsSource) ? "off" : Descriptor.Searchable ? "" : null)"
                     data-pems-depends-on="@Descriptor.DependsOn" data-pems-depends-source="@Descriptor.DependsSource"
                     data-pems-depends-arg="@Descriptor.DependsArg" data-pems-reload="@(Descriptor.Reload ? "" : null)" data-pems-watch="@watchAttr"
                         autocomplete="@Descriptor.AutoComplete" autofocus="@Descriptor.AutoFocus"

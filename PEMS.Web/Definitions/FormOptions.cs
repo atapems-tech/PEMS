@@ -62,7 +62,20 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
 
     /// <summary>The options of a searched field the search finds, from its own source and with the rights of the user.</summary>
     public Task<IReadOnlyList<FieldOption>> SearchAsync(string form, FieldDescriptor field, PipelineRequest request, OptionSearch search, CancellationToken ct)
-        => LoadAsync(field.OptionsFrom ?? InlineKey(form, field.Name), request, QueryOf(field.OptionsArgs, request), [], ct, field.OptionsSource, search);
+        => LoadAsync(field.OptionsFrom ?? InlineKey(form, field.Name), request, AskedOf(field, request), [], ct, field.OptionsSource, search);
+
+    // a searched field that depends on another gives its source the value of that one too
+    private static Dictionary<string, string?> AskedOf(FieldDescriptor field, PipelineRequest request)
+    {
+        var query = QueryOf(field.OptionsArgs, request);
+        if (field.DependsArg is { Length: > 0 } argument && request.Parameters?.GetValueOrDefault(argument) is { Length: > 0 } value) query[argument] = value;
+        return query;
+    }
+
+    private static PipelineRequest WithParent(PipelineRequest request, FieldDescriptor field, IReadOnlyDictionary<string, string?> values)
+        => field is not { DependsOn: { Length: > 0 } on, DependsArg: { Length: > 0 } argument } ? request
+            : request with { Parameters = new Dictionary<string, string>(request.Parameters ?? new Dictionary<string, string>(), StringComparer.Ordinal)
+                { [argument] = values.GetValueOrDefault(on) ?? "" } };
 
     /// <summary>The options of a form with, for each searched field, the options of its chosen values: they label the field and are the ones a post may
     /// name.</summary>
@@ -76,7 +89,7 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
             var value = values.GetValueOrDefault(field.Name) ?? "";
             string[] chosen = field.Kind == FieldKind.MultiSelect ? value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 : value.Length > 0 ? [value] : [];
-            all[field.Name] = chosen.Length == 0 ? [] : await SearchAsync(form, field, request, new OptionSearch(null, 1, chosen), ct);
+            all[field.Name] = chosen.Length == 0 ? [] : await SearchAsync(form, field, WithParent(request, field, values), new OptionSearch(null, 1, chosen), ct);
         }
         return all;
     }

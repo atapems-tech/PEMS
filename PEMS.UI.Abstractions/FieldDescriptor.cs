@@ -101,7 +101,8 @@ public sealed record FieldDescriptor
     /// <summary>A Select whose choices follow another field: the name of that field.</summary>
     public string? DependsOn { get; init; }
     /// <summary>The key of a grid data source whose rows (<c>value</c>, <c>label</c>) are the choices for the value of the field named in
-    /// <see cref="DependsOn"/>; the value is passed as <c>f.{DependsArg}</c>.</summary>
+    /// <see cref="DependsOn"/>; the value is passed as <c>f.{DependsArg}</c>. A <see cref="Searched"/> field has none:
+    /// its own source is asked, with the value as <c>{DependsArg}</c>.</summary>
     public string? DependsSource { get; init; }
     /// <summary>The argument name of the data source that takes the value of the other field.</summary>
     public string? DependsArg { get; init; }

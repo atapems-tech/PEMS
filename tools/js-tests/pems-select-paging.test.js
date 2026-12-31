@@ -61,6 +61,19 @@ function remoteSelect(attrs) {
     await new Promise((resolve) => urlSettings.load.call({ getUrl: () => '/Part/Lookup?q=bolt', setNextUrl: (q, u) => nextUrls.push(u) }, 'bolt', resolve));
     same(nextUrls, ['/Part/Lookup?q=bolt&page=2']);
 
+    // a select that depends on another field asks with its value, and starts again when that value changes
+    const parent = { value: 'page', on: {}, addEventListener(name, run) { this.on[name] = run; } };
+    const dependent = remoteSelect({ 'data-pems-select-url': '/f/grant/options/key?kind=form&id=3', 'data-pems-depends-on': 'kind', 'data-pems-depends-arg': 'kind' });
+    dependent.form = { querySelector: (q) => (q === '[name="kind"]' ? parent : null) };
+    context.window.PemsSelect.init(dependent);
+    assert.strictEqual(captured[2].firstUrl('home'), '/f/grant/options/key?kind=page&id=3&q=home');
+    const done = [];
+    ['clear', 'clearOptions', 'clearPagination', 'load'].forEach((name) => { dependent.tomselect[name] = () => done.push(name); });
+    parent.value = 'model';
+    parent.on.change();
+    same(done, ['clear', 'clearOptions', 'clearPagination', 'load']);
+    assert.strictEqual(captured[2].firstUrl(''), '/f/grant/options/key?kind=model&id=3&q=');
+
     // a search that fails says so, and not that nothing matches; a later page is asked again when the list is scrolled on
     const word = (name, state) => { context.window.PemsTemplate = { clone: () => ({}), fill: (_, values) => values }; return settings.render[name].call(state).text; };
     const state = { getUrl: () => nextUrlWithPage(1), setNextUrl: (q, u) => nextUrls.push(u) };
