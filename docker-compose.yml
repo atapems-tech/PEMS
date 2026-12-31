@@ -1,7 +1,7 @@
 # ==========================================================================
-# PEMS - Docker Compose (محیط توسعه/On-Premise)
-# سه سرویس: pems-web (خود برنامه)، sqlserver (دیتابیس)، ollama (موتور AI محلی).
-# طبق سند: "AI باید On-Premise/Offline بماند" - هیچ داده‌ای به بیرون سازمان نمی‌رود.
+# PEMS - Docker Compose (development and on-premise)
+# Three services: pems-web (the program), sqlserver (the database), ollama (the local AI).
+# The AI stays on-premise: no data leaves the organization.
 # ==========================================================================
 
 services:
@@ -32,7 +32,7 @@ services:
       - "127.0.0.1:11434:11434"
     volumes:
       - pems-ollama-data:/root/.ollama
-    # اولین بار بعد از بالا آمدن، مدل را دستی Pull کنید:
+    # After the first start, pull the model by hand:
     #   docker exec -it pems-ollama ollama pull qwen2.5:3b
 
   pems-web:

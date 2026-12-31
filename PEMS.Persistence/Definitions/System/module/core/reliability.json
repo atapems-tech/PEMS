@@ -31,15 +31,26 @@
         { "key": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانی‌بودن" }, "width": 100 },
         { "key": "failureCount", "header": { "en": "Failures", "fa": "خرابی" }, "width": 90, "type": "number" },
         { "key": "totalDowntimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "type": "number" },
-        { "key": "mtbfHours", "header": { "en": "MTBF (h)", "fa": "MTBF" }, "width": 100, "type": "number" },
-        { "key": "mttrHours", "header": { "en": "MTTR (h)", "fa": "MTTR" }, "width": 100, "type": "number" },
+        { "key": "mtbfHours", "header": { "en": "MTBF (h)", "fa": "MTBF (ساعت)" }, "width": 100, "type": "number" },
+        { "key": "mttrHours", "header": { "en": "MTTR (h)", "fa": "MTTR (ساعت)" }, "width": 100, "type": "number" },
         { "key": "repeatFailureCount", "header": { "en": "Repeat failures", "fa": "خرابی تکراری" }, "width": 110, "type": "number" },
         { "key": "rankScore", "header": { "en": "Rank score", "fa": "امتیاز" }, "width": 100, "type": "number" },
         { "key": "primaryFailureMode", "header": { "en": "Main failure mode", "fa": "حالت خرابی اصلی" }, "width": 180 },
         { "key": "primaryFailureCause", "header": { "en": "Main cause", "fa": "علت اصلی" }, "width": 180 }
       ],
       "columns-maintenance-types": [
-        { "field": "typeName", "width": 160 },
+        {
+          "field": "typeName",
+          "width": 160,
+          "labels": {
+            "Preventive": { "en": "Preventive", "fa": "پیشگیرانه" },
+            "Corrective": { "en": "Corrective", "fa": "اصلاحی" },
+            "Emergency": { "en": "Emergency", "fa": "اضطراری" },
+            "Predictive": { "en": "Predictive", "fa": "پیش‌بینانه" },
+            "Inspection": { "en": "Inspection", "fa": "بازرسی" },
+            "Other": { "en": "Other", "fa": "سایر" }
+          }
+        },
         { "key": "count", "width": 90, "type": "number" },
         { "key": "percent", "header": { "en": "Percent", "fa": "درصد" }, "width": 90, "type": "number" },
         { "key": "totalHours", "header": { "en": "Hours", "fa": "ساعت" }, "width": 100, "type": "number" },
@@ -59,21 +70,21 @@
         { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 100, "type": "number" },
         { "key": "equipmentWithFailureHistoryCount", "header": { "en": "With failures", "fa": "دارای خرابی" }, "width": 120, "type": "number" },
         { "key": "failureCount", "header": { "en": "Failures", "fa": "خرابی" }, "width": 90, "type": "number" },
-        { "key": "totalDowntimeHours", "header": { "en": "Downtime (h)", "fa": "توقف" }, "width": 110, "type": "number" },
+        { "key": "totalDowntimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 110, "type": "number" },
         { "key": "repeatFailureGroupCount", "header": { "en": "Repeat groups", "fa": "گروه تکرار" }, "width": 120, "type": "number" },
-        { "key": "pmCompliancePercent", "header": { "en": "PM compliance (%)", "fa": "انطباق PM" }, "type": "number" }
+        { "key": "pmCompliancePercent", "header": { "en": "PM compliance (%)", "fa": "انطباق PM (٪)" }, "type": "number" }
       ],
       "columns-criticality-and-maintenance": [
         { "key": "criticalityClass", "header": { "en": "Class", "fa": "کلاس" }, "width": 90 },
         { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 100, "type": "number" },
         { "key": "failureCount", "header": { "en": "Failures", "fa": "خرابی" }, "width": 90, "type": "number" },
         { "key": "repeatFailureGroupCount", "header": { "en": "Repeat groups", "fa": "گروه تکرار" }, "width": 120, "type": "number" },
-        { "key": "pmCompliancePercent", "header": { "en": "PM compliance (%)", "fa": "انطباق PM" }, "type": "number" },
+        { "key": "pmCompliancePercent", "header": { "en": "PM compliance (%)", "fa": "انطباق PM (٪)" }, "type": "number" },
         { "key": "strategyCoveredEquipmentCount", "header": { "en": "With strategy", "fa": "دارای استراتژی" }, "width": 130, "type": "number" },
-        { "key": "strategyCoveragePercent", "header": { "en": "Strategy coverage (%)", "fa": "پوشش استراتژی" }, "width": 150, "type": "number" },
+        { "key": "strategyCoveragePercent", "header": { "en": "Strategy coverage (%)", "fa": "پوشش استراتژی (٪)" }, "width": 150, "type": "number" },
         { "key": "distinctEquipmentClassCount", "header": { "en": "Classes", "fa": "کلاس‌ها" }, "width": 90, "type": "number" },
         { "key": "equipmentClassesWithApprovedRcmCount", "header": { "en": "Classes with approved RCM", "fa": "کلاس با RCM تأییدشده" }, "width": 170, "type": "number" },
-        { "key": "rcmClassCoveragePercent", "header": { "en": "RCM coverage (%)", "fa": "پوشش RCM" }, "width": 130, "type": "number" }
+        { "key": "rcmClassCoveragePercent", "header": { "en": "RCM coverage (%)", "fa": "پوشش RCM (٪)" }, "width": 130, "type": "number" }
       ],
       "submitted-for-review": {
         "slug": "submit",
@@ -95,6 +106,20 @@
         "step": { "take": "{take}", "id": "{record}", "permission": "{right}", "deny": [{ "when": "row.state != '{from}'", "message": "{refusal}" }] },
         "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
         "columns": 2
+      },
+      "not-in-a-closed-fmea": {
+        "as": "open",
+        "handler": "values.compute",
+        "refuse": [
+          {
+            "when": "values.used == 'true'",
+            "message": {
+              "en": "An FMEA under review or approved is built on this text, so it is not changed. Add a new one.",
+              "fa": "یک FMEA در حال بررسی یا تأییدشده بر این متن بنا شده است؛ پس ویرایش نمی‌شود. مورد جدیدی بیفزایید."
+            }
+          }
+        ],
+        "values": { "used": "step:used.found" }
       },
       "analysis-to-review": {
         "use": "reliability.step-of-the-class",
@@ -133,15 +158,31 @@
         { "slug": "under-review", "title": { "en": "Under review", "fa": "در حال بازبینی" } },
         { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
         { "slug": "superseded", "title": { "en": "Superseded", "fa": "جایگزین‌شده" }, "final": true }
-      ]
+      ],
+      "data-words": {
+        "READY": { "en": "Ready", "fa": "آماده" },
+        "PARTIAL": { "en": "Partial", "fa": "ناقص" },
+        "PARTIALLY_READY": { "en": "Partly ready", "fa": "تا حدی آماده" },
+        "NOT_READY": { "en": "Not ready", "fa": "آماده نیست" },
+        "INSUFFICIENT_DATA": { "en": "Not enough data", "fa": "داده ناکافی" },
+        "NOT_APPLICABLE": { "en": "Not applicable", "fa": "کاربرد ندارد" },
+        "CALCULATED": { "en": "Calculated", "fa": "محاسبه‌شده" },
+        "SIMULATED": { "en": "Simulated", "fa": "شبیه‌سازی‌شده" }
+      },
+      "trend-words": {
+        "IMPROVING": { "en": "Improving", "fa": "رو به بهبود" },
+        "STABLE": { "en": "Stable", "fa": "پایدار" },
+        "WORSENING": { "en": "Worsening", "fa": "رو به بدتر شدن" },
+        "INSUFFICIENT_DATA": { "en": "Not enough data", "fa": "داده ناکافی" }
+      }
     },
     "access": {
       "functions-of-an-asset": {
         "models": ["reliability.functional-failure", "reliability.functional-requirement"],
-        "everyone": ["read", "create"],
+        "everyone": ["read", "create", "edit"],
         "derived": "none",
         "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
-        "gates": { "create": { "permission": "RCMFMEA.Edit" } }
+        "gates": { "create": { "permission": "RCMFMEA.Edit" }, "edit": { "permission": "RCMFMEA.Edit" } }
       },
       "suggestions": {
         "models": ["reliability.ai-insight", "reliability.rcm-recommendation"],
@@ -242,14 +283,6 @@
             }
           }
         ]
-      },
-      "rcm-strategy-type-options": {
-        "title": { "en": "RCM strategy type choices", "fa": "گزینه‌های نوع راهبرد" },
-        "kind": "provider",
-        "provider": "record-options",
-        "model": "maintenance.strategy-type",
-        "label": "name",
-        "byGrant": true
       }
     },
     "screens": {
@@ -306,9 +339,9 @@
                       { "key": "equipmentWithFailureHistory", "header": { "en": "With failures", "fa": "دارای خرابی" }, "width": 120, "type": "number" },
                       { "key": "failureCount", "header": { "en": "Failures", "fa": "خرابی" }, "width": 90, "type": "number" },
                       { "key": "totalDowntimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "type": "number" },
-                      { "key": "averageMTBFHours", "header": { "en": "Avg MTBF (h)", "fa": "میانگین MTBF" }, "width": 120, "type": "number" },
-                      { "key": "averageMTTRHours", "header": { "en": "Avg MTTR (h)", "fa": "میانگین MTTR" }, "width": 120, "type": "number" },
-                      { "key": "averageAvailabilityPercent", "header": { "en": "Avg availability (%)", "fa": "میانگین دسترس‌پذیری" }, "width": 150, "type": "number" }
+                      { "key": "averageMTBFHours", "header": { "en": "Avg MTBF (h)", "fa": "میانگین MTBF (ساعت)" }, "width": 120, "type": "number" },
+                      { "key": "averageMTTRHours", "header": { "en": "Avg MTTR (h)", "fa": "میانگین MTTR (ساعت)" }, "width": 120, "type": "number" },
+                      { "key": "averageAvailabilityPercent", "header": { "en": "Avg availability (%)", "fa": "میانگین دسترس‌پذیری (٪)" }, "width": 150, "type": "number" }
                     ],
                     "buttons": [
                       { "key": "detail", "label": { "en": "Reliability", "fa": "قابلیت اطمینان" }, "url": "/p/reliability-class?id={id}" },
@@ -352,7 +385,7 @@
                       { "key": "cancelledCount", "header": { "en": "Cancelled", "fa": "لغوشده" }, "width": 100, "type": "number" },
                       { "key": "insufficientDataCount", "header": { "en": "Insufficient data", "fa": "داده ناکافی" }, "width": 120, "type": "number" },
                       { "key": "compliancePercent", "header": { "en": "Compliance (%)", "fa": "انطباق (٪)" }, "width": 120, "type": "number" },
-                      { "key": "dataStatus", "width": 120 },
+                      { "key": "dataStatus", "width": 120, "labels": { "use": "reliability.data-words" } },
                       { "key": "dataStatusReason", "header": { "en": "Reason", "fa": "دلیل" }, "width": 260 }
                     ]
                   },
@@ -374,7 +407,7 @@
                       { "key": "totalWorkOrdersInPeriod", "header": { "en": "Work orders in the period", "fa": "دستور کار در دوره" }, "width": 170, "type": "number" },
                       { "key": "emergencyWorkRatioPercent", "header": { "en": "Emergency ratio (%)", "fa": "نسبت اضطراری (٪)" }, "width": 150, "type": "number" },
                       { "key": "emergencyWorkOrderCount", "header": { "en": "Emergency work orders", "fa": "دستور کار اضطراری" }, "width": 160, "type": "number" },
-                      { "key": "dataStatus", "width": 120 }
+                      { "key": "dataStatus", "width": 120, "labels": { "use": "reliability.data-words" } }
                     ]
                   },
                   {
@@ -424,17 +457,17 @@
                       { "key": "failureRecordsWithNegativeDuration", "header": { "en": "Negative duration", "fa": "مدت منفی" }, "width": 110, "type": "number" },
                       {
                         "key": "equipmentReliabilityCoveragePercent",
-                        "header": { "en": "Reliability coverage (%)", "fa": "پوشش قابلیت اطمینان" },
+                        "header": { "en": "Reliability coverage (%)", "fa": "پوشش قابلیت اطمینان (٪)" },
                         "width": 170,
                         "type": "number"
                       },
                       {
                         "key": "failureTaxonomyCoveragePercent",
-                        "header": { "en": "Taxonomy coverage (%)", "fa": "پوشش طبقه‌بندی خرابی" },
+                        "header": { "en": "Taxonomy coverage (%)", "fa": "پوشش طبقه‌بندی خرابی (٪)" },
                         "width": 170,
                         "type": "number"
                       },
-                      { "key": "repairDataCoveragePercent", "header": { "en": "Repair data coverage (%)", "fa": "پوشش داده تعمیر" }, "width": 170, "type": "number" }
+                      { "key": "repairDataCoveragePercent", "header": { "en": "Repair data coverage (%)", "fa": "پوشش داده تعمیر (٪)" }, "width": 170, "type": "number" }
                     ]
                   },
                   {
@@ -444,8 +477,13 @@
                     "settings": { "variant": "minimal", "pageSize": 5 },
                     "idField": "foundationStatus",
                     "columns": [
-                      { "key": "foundationStatus", "header": { "en": "Foundation", "fa": "زیرساخت" } },
-                      { "key": "liveTelemetryStatus", "header": { "en": "Live telemetry", "fa": "تله‌متری زنده" }, "width": 160 },
+                      { "key": "foundationStatus", "header": { "en": "Foundation", "fa": "زیرساخت" }, "labels": { "use": "reliability.data-words" } },
+                      {
+                        "key": "liveTelemetryStatus",
+                        "header": { "en": "Live telemetry", "fa": "تله‌متری زنده" },
+                        "width": 160,
+                        "labels": { "use": "reliability.data-words" }
+                      },
                       { "key": "monitoringPointCount", "header": { "en": "Points", "fa": "نقاط" }, "width": 90, "type": "number" },
                       { "key": "readingCount", "header": { "en": "Readings", "fa": "قرائت‌ها" }, "width": 100, "type": "number" }
                     ]
@@ -457,8 +495,13 @@
                     "settings": { "variant": "minimal", "pageSize": 5 },
                     "idField": "engineStatus",
                     "columns": [
-                      { "key": "engineStatus", "header": { "en": "Engine", "fa": "موتور" } },
-                      { "key": "productionModelStatus", "header": { "en": "Production model", "fa": "مدل تولید" }, "width": 160 },
+                      { "key": "engineStatus", "header": { "en": "Engine", "fa": "موتور پیش‌بینی" }, "labels": { "use": "reliability.data-words" } },
+                      {
+                        "key": "productionModelStatus",
+                        "header": { "en": "Production model", "fa": "مدل عملیاتی" },
+                        "width": 160,
+                        "labels": { "use": "reliability.data-words" }
+                      },
                       { "key": "modelCount", "header": { "en": "Models", "fa": "مدل‌ها" }, "width": 90, "type": "number" },
                       { "key": "validatedModelCount", "header": { "en": "Validated", "fa": "اعتبارسنجی‌شده" }, "width": 130, "type": "number" },
                       { "key": "resultCount", "header": { "en": "Results", "fa": "نتایج" }, "width": 90, "type": "number" },
@@ -832,7 +875,7 @@
                     "name": { "en": "Total maintenance cost", "fa": "هزینه‌ی کل نگهداری" },
                     "section": { "en": "Cost", "fa": "هزینه" },
                     "sectionKey": "'Cost'",
-                    "unit": "'currency'",
+                    "unit": { "en": "currency", "fa": "واحد پول" },
                     "suffix": "''",
                     "direction": "'Lower'",
                     "decimals": "0",
@@ -916,7 +959,7 @@
                     "name": { "en": "Overdue PM plans", "fa": "برنامه‌های PM معوق" },
                     "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
                     "sectionKey": "'Maintenance'",
-                    "unit": "'count'",
+                    "unit": { "en": "count", "fa": "تعداد" },
                     "suffix": "''",
                     "direction": "'Lower'",
                     "decimals": "0",
@@ -944,7 +987,7 @@
                     "name": { "en": "Open backlog (work orders)", "fa": "دستور کارهای باز" },
                     "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
                     "sectionKey": "'Maintenance'",
-                    "unit": "'count'",
+                    "unit": { "en": "count", "fa": "تعداد" },
                     "suffix": "''",
                     "direction": "'Lower'",
                     "decimals": "0",
@@ -958,8 +1001,8 @@
                     "name": { "en": "Backlog planned hours", "fa": "ساعت برنامه‌ریزی‌شده‌ی بک‌لاگ" },
                     "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
                     "sectionKey": "'Maintenance'",
-                    "unit": "'h'",
-                    "suffix": "' h'",
+                    "unit": { "en": "h", "fa": "ساعت" },
+                    "suffix": { "en": " h", "fa": " ساعت" },
                     "direction": "'Lower'",
                     "decimals": "0",
                     "defaultTarget": "null",
@@ -986,8 +1029,8 @@
                     "name": { "en": "Average backlog age", "fa": "میانگین سن بک‌لاگ" },
                     "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
                     "sectionKey": "'Maintenance'",
-                    "unit": "'d'",
-                    "suffix": "' d'",
+                    "unit": { "en": "d", "fa": "روز" },
+                    "suffix": { "en": " d", "fa": " روز" },
                     "direction": "'Lower'",
                     "decimals": "1",
                     "defaultTarget": "null",
@@ -1014,8 +1057,8 @@
                     "name": { "en": "Mean MTBF", "fa": "میانگین MTBF" },
                     "section": { "en": "Reliability", "fa": "قابلیت اطمینان" },
                     "sectionKey": "'Reliability'",
-                    "unit": "'h'",
-                    "suffix": "' h'",
+                    "unit": { "en": "h", "fa": "ساعت" },
+                    "suffix": { "en": " h", "fa": " ساعت" },
                     "direction": "'Higher'",
                     "decimals": "0",
                     "defaultTarget": "2400",
@@ -1028,8 +1071,8 @@
                     "name": { "en": "Mean MTTR", "fa": "میانگین MTTR" },
                     "section": { "en": "Reliability", "fa": "قابلیت اطمینان" },
                     "sectionKey": "'Reliability'",
-                    "unit": "'h'",
-                    "suffix": "' h'",
+                    "unit": { "en": "h", "fa": "ساعت" },
+                    "suffix": { "en": " h", "fa": " ساعت" },
                     "direction": "'Lower'",
                     "decimals": "1",
                     "defaultTarget": "5",
@@ -1056,7 +1099,7 @@
                     "name": { "en": "Recorded failures", "fa": "خرابی‌های ثبت‌شده" },
                     "section": { "en": "Reliability", "fa": "قابلیت اطمینان" },
                     "sectionKey": "'Reliability'",
-                    "unit": "'count'",
+                    "unit": { "en": "count", "fa": "تعداد" },
                     "suffix": "''",
                     "direction": "'Lower'",
                     "decimals": "0",
@@ -1070,7 +1113,7 @@
                     "name": { "en": "Repeat failure groups", "fa": "گروه‌های خرابی تکراری" },
                     "section": { "en": "Reliability", "fa": "قابلیت اطمینان" },
                     "sectionKey": "'Reliability'",
-                    "unit": "'count'",
+                    "unit": { "en": "count", "fa": "تعداد" },
                     "suffix": "''",
                     "direction": "'Lower'",
                     "decimals": "0",
@@ -1084,7 +1127,7 @@
                     "name": { "en": "Class A equipment without strategy", "fa": "تجهیز کلاس A بدون استراتژی" },
                     "section": { "en": "Reliability", "fa": "قابلیت اطمینان" },
                     "sectionKey": "'Reliability'",
-                    "unit": "'count'",
+                    "unit": { "en": "count", "fa": "تعداد" },
                     "suffix": "''",
                     "direction": "'Lower'",
                     "decimals": "0",
@@ -1098,7 +1141,7 @@
                     "name": { "en": "Active equipment", "fa": "تجهیزات فعال" },
                     "section": { "en": "Equipment", "fa": "تجهیزات" },
                     "sectionKey": "'Equipment'",
-                    "unit": "'count'",
+                    "unit": { "en": "count", "fa": "تعداد" },
                     "suffix": "''",
                     "direction": "'Higher'",
                     "decimals": "0",
@@ -1109,7 +1152,7 @@
                 {
                   "columns": {
                     "key": "'stock_in_rate'",
-                    "name": { "en": "Items in stock", "fa": "سهم اقلام موجود" },
+                    "name": { "en": "Share of items in stock", "fa": "سهم اقلام موجود" },
                     "section": { "en": "Inventory", "fa": "موجودی" },
                     "sectionKey": "'Inventory'",
                     "unit": "'%'",
@@ -1126,7 +1169,7 @@
                     "name": { "en": "Low-stock items", "fa": "اقلام کم‌موجودی" },
                     "section": { "en": "Inventory", "fa": "موجودی" },
                     "sectionKey": "'Inventory'",
-                    "unit": "'count'",
+                    "unit": { "en": "count", "fa": "تعداد" },
                     "suffix": "''",
                     "direction": "'Lower'",
                     "decimals": "0",
@@ -1140,7 +1183,7 @@
                     "name": { "en": "Out-of-stock items", "fa": "اقلام ناموجود" },
                     "section": { "en": "Inventory", "fa": "موجودی" },
                     "sectionKey": "'Inventory'",
-                    "unit": "'count'",
+                    "unit": { "en": "count", "fa": "تعداد" },
                     "suffix": "''",
                     "direction": "'Lower'",
                     "decimals": "0",
@@ -1168,7 +1211,7 @@
                     "name": { "en": "Open production orders past due", "fa": "سفارش‌های تولید باز و عقب‌افتاده" },
                     "section": { "en": "Production", "fa": "تولید" },
                     "sectionKey": "'Production'",
-                    "unit": "'count'",
+                    "unit": { "en": "count", "fa": "تعداد" },
                     "suffix": "''",
                     "direction": "'Lower'",
                     "decimals": "0",
@@ -1182,7 +1225,7 @@
                     "name": { "en": "Production orders completed", "fa": "سفارش‌های تولید تکمیل‌شده" },
                     "section": { "en": "Production", "fa": "تولید" },
                     "sectionKey": "'Production'",
-                    "unit": "'count'",
+                    "unit": { "en": "count", "fa": "تعداد" },
                     "suffix": "''",
                     "direction": "'Higher'",
                     "decimals": "0",
@@ -1196,8 +1239,8 @@
                     "name": { "en": "Production downtime", "fa": "توقف تولید" },
                     "section": { "en": "Production", "fa": "تولید" },
                     "sectionKey": "'Production'",
-                    "unit": "'h'",
-                    "suffix": "' h'",
+                    "unit": { "en": "h", "fa": "ساعت" },
+                    "suffix": { "en": " h", "fa": " ساعت" },
                     "direction": "'Lower'",
                     "decimals": "1",
                     "defaultTarget": "null",
@@ -1210,7 +1253,7 @@
                     "name": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
                     "section": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
                     "sectionKey": "'Documents'",
-                    "unit": "'count'",
+                    "unit": { "en": "count", "fa": "تعداد" },
                     "suffix": "''",
                     "direction": "'Higher'",
                     "decimals": "0",
@@ -1224,7 +1267,7 @@
                     "name": { "en": "Documents under review", "fa": "مدارک در حال بازبینی" },
                     "section": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
                     "sectionKey": "'Documents'",
-                    "unit": "'count'",
+                    "unit": { "en": "count", "fa": "تعداد" },
                     "suffix": "''",
                     "direction": "'Lower'",
                     "decimals": "0",
@@ -1238,7 +1281,7 @@
                     "name": { "en": "Rejected documents", "fa": "مدارک ردشده" },
                     "section": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
                     "sectionKey": "'Documents'",
-                    "unit": "'count'",
+                    "unit": { "en": "count", "fa": "تعداد" },
                     "suffix": "''",
                     "direction": "'Lower'",
                     "decimals": "0",
@@ -1295,7 +1338,7 @@
                 "where": { "is-active": true },
                 "measures": [
                   { "name": "documents", "fn": "count" },
-                  { "name": "documentsInReview", "fn": "count", "where": { "status": "Submitted" } },
+                  { "name": "documentsInReview", "fn": "count", "where": { "status": { "in": ["Submitted", "IDC Review", "Checked"] } } },
                   { "name": "documentsRejected", "fn": "count", "where": { "status": "Rejected" } }
                 ]
               }
@@ -1487,7 +1530,8 @@
                       "source": "kpi-document-totals",
                       "columns": { "documents": "documents", "documentsInReview": "documentsInReview", "documentsRejected": "documentsRejected" }
                     }
-                  }
+                  },
+                  { "compute": { "repeatDays": "settings['reliability.settings']['repeat-gap-days']" } }
                 ]
               }
             },
@@ -1693,6 +1737,7 @@
                   "availabilityCount": { "source": "kpi-period-totals", "column": "availabilityCount", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
                   "availability": { "source": "kpi-period-totals", "column": "availability", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
                   "repeatGroups": { "source": "kpi-period-totals", "column": "repeatGroups", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "repeatDays": { "source": "kpi-period-totals", "column": "repeatDays", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
                   "criticalEquipment": { "source": "kpi-period-totals", "column": "criticalEquipment", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
                   "criticalUncovered": { "source": "kpi-period-totals", "column": "criticalUncovered", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
                   "equipment": { "source": "kpi-period-totals", "column": "equipment", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
@@ -1817,7 +1862,9 @@
                       "detail": [{ "when": "figures.fleetEquipment > 0", "en": "all-time, active failure records", "fa": "از ابتدا، رکوردهای خرابی فعال" }]
                     }
                   },
-                  { "columns": { "key": "'repeat_failure_groups'", "number": "figures.repeatGroups", "detail": { "en": "90-day window", "fa": "پنجره ۹۰ روزه" } } },
+                  {
+                    "columns": { "key": "'repeat_failure_groups'", "number": "figures.repeatGroups", "detail": { "en": "{repeatDays}-day window", "fa": "پنجره {repeatDays} روزه" } }
+                  },
                   {
                     "columns": {
                       "key": "'uncovered_critical_equipment'",
@@ -2006,8 +2053,8 @@
                       { "key": "name", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" } },
                       "code",
                       { "key": "equipmentCount", "label": { "en": "Equipment", "fa": "تجهیز" } },
-                      { "key": "fmeaReadiness", "label": { "en": "FMEA readiness", "fa": "آمادگی FMEA" } },
-                      { "key": "rcmReadiness", "label": { "en": "RCM readiness", "fa": "آمادگی RCM" } },
+                      { "key": "fmeaReadiness", "label": { "en": "FMEA readiness", "fa": "آمادگی FMEA" }, "labels": { "use": "reliability.data-words" } },
+                      { "key": "rcmReadiness", "label": { "en": "RCM readiness", "fa": "آمادگی RCM" }, "labels": { "use": "reliability.data-words" } },
                       { "key": "strategyTypeCount", "label": { "en": "Strategy types", "fa": "انواع استراتژی" } },
                       { "key": "approvedFMEACount", "label": { "en": "Approved FMEAs", "fa": "FMEA تأییدشده" } },
                       { "key": "draftFMEACount", "label": { "en": "Draft FMEAs", "fa": "FMEA پیش‌نویس" } },
@@ -2028,7 +2075,7 @@
                       "blocks": [
                         {
                           "href": "/f/rcm-functional-requirement-create?equipmentClassId={{params.id|url}}",
-                          "text": { "en": "New functional requirement", "fa": "کارکرد الزامی جدید" }
+                          "text": { "en": "New functional requirement", "fa": "الزام کارکردی جدید" }
                         },
                         {
                           "href": "/f/rcm-functional-failure-create?equipmentClassId={{params.id|url}}",
@@ -2056,10 +2103,11 @@
                     "id": "fmea",
                     "table": "/d/rcm-fmea-analyses?f.id={{params.id|url}}",
                     "tab": { "key": "fmea" },
-                    "idField": "fmeaAnalysisId",
+                    "idField": "id",
                     "title": { "en": "FMEA analyses", "fa": "تحلیل‌های FMEA" },
                     "columns": [
                       { "key": "title", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 240 },
+                      { "key": "description", "width": 240 },
                       { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
                       { "field": "statusText", "width": 120 },
                       { "key": "preparedBy", "width": 130 },
@@ -2098,6 +2146,7 @@
                     "columns": [
                       { "key": "analysisTitle", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 180 },
                       { "field": "failureModeName", "width": 200 },
+                      { "key": "functionalFailureTitle", "header": { "en": "Functional failure", "fa": "خرابی کارکردی" }, "width": 180 },
                       { "key": "failureCauseName", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
                       { "key": "failureEffectName", "header": { "en": "Effect", "fa": "اثر" }, "width": 150 },
                       { "key": "failureConsequenceName", "header": { "en": "Consequence", "fa": "پیامد" }, "width": 150 },
@@ -2105,7 +2154,14 @@
                       { "key": "occurrence", "header": { "en": "O", "fa": "O" }, "width": 60, "type": "number" },
                       { "key": "detectability", "header": { "en": "D", "fa": "D" }, "width": 60, "type": "number" },
                       { "key": "riskPriorityNumber", "header": { "en": "RPN", "fa": "RPN" }, "width": 70, "type": "number" },
-                      { "key": "strategyTypeName", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 150 }
+                      { "key": "strategyTypeName", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 150 },
+                      { "key": "detectionMethod", "header": { "en": "Detection method", "fa": "روش کشف" }, "width": 200 },
+                      { "key": "existingControl", "header": { "en": "Existing control", "fa": "کنترل موجود" }, "width": 200 },
+                      { "key": "recommendedAction", "header": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "width": 220 },
+                      {
+                        "width": 90,
+                        "actions": [{ "key": "edit", "url": "/f/rcm-fmea-edit-item?fmeaItemId={id}&equipmentClassId={{params.id}}", "showWhen": "row.analysisStatus == 'DRAFT'" }]
+                      }
                     ]
                   },
                   {
@@ -2130,8 +2186,8 @@
                     "idField": "rcmAnalysisId",
                     "title": { "en": "RCM analyses", "fa": "تحلیل‌های RCM" },
                     "columns": [
-                      { "key": "rcmAnalysisId", "header": { "en": "RCM", "fa": "RCM" }, "width": 80, "type": "number" },
                       { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
+                      { "key": "fmeaTitle", "header": { "en": "Based on the FMEA", "fa": "بر پایه‌ی FMEA" }, "width": 220 },
                       { "field": "statusText", "width": 120 },
                       { "key": "preparedBy", "width": 130 },
                       { "key": "approvedBy", "width": 130 },
@@ -2169,16 +2225,22 @@
                       { "key": "strategyTypeName", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 150 },
                       { "key": "pmTemplateName", "header": { "en": "PM template", "fa": "الگوی PM" }, "width": 150 },
                       { "key": "consequenceText", "header": { "en": "Consequence", "fa": "پیامد" }, "width": 120 },
+                      { "key": "rationale", "header": { "en": "Rationale", "fa": "دلیل" }, "width": 260 },
                       { "field": "statusText", "width": 110 },
                       {
-                        "width": 220,
+                        "width": 260,
                         "actions": [
+                          {
+                            "key": "edit",
+                            "url": "/f/rcm-edit-decision?rcmDecisionId={id}&equipmentClassId={{params.id}}",
+                            "showWhen": "row.status == 'DRAFT' and row.rcmStatus == 'DRAFT'"
+                          },
                           { "key": "approve", "url": "/f/rcm-decision-approve?rcmDecisionId={id}&equipmentClassId={{params.id}}", "showWhen": "row.status == 'DRAFT'" },
                           {
                             "key": "apply",
                             "label": { "en": "Apply to equipment", "fa": "اعمال روی تجهیز" },
                             "url": "/f/rcm-decision-apply?rcmDecisionId={id}&equipmentClassId={{params.id}}",
-                            "showWhen": "row.status == 'APPROVED'"
+                            "showWhen": "row.status == 'APPROVED' and not (row.decisionType in ['NO_SCHEDULED_MAINTENANCE', 'OTHER'] and isEmpty(row.strategyTypeName))"
                           }
                         ]
                       }
@@ -2318,9 +2380,9 @@
                         { "key": "failureEffectCount", "header": { "en": "Effects", "fa": "اثرات" }, "width": 90, "type": "number" },
                         { "key": "failureConsequenceCount", "header": { "en": "Consequences", "fa": "پیامدها" }, "width": 110, "type": "number" },
                         { "key": "strategyTypeCount", "header": { "en": "Strategy types", "fa": "انواع استراتژی" }, "width": 110, "type": "number" },
-                        { "key": "fmeaReadiness", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 130 },
+                        { "key": "fmeaReadiness", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 130, "labels": { "use": "reliability.data-words" } },
                         { "key": "approvedFMEACount", "header": { "en": "Approved FMEAs", "fa": "FMEA تأییدشده" }, "width": 120, "type": "number" },
-                        { "key": "rcmReadiness", "header": { "en": "RCM", "fa": "RCM" }, "width": 130 },
+                        { "key": "rcmReadiness", "header": { "en": "RCM", "fa": "RCM" }, "width": 130, "labels": { "use": "reliability.data-words" } },
                         { "key": "approvedRCMCount", "header": { "en": "Approved RCMs", "fa": "RCM تأییدشده" }, "width": 120, "type": "number" },
                         { "width": 100, "actions": [{ "key": "open", "url": "/p/rcm-fmea-class?id={id}" }] }
                       ]
@@ -2341,15 +2403,6 @@
               "sort": ["name"],
               "asStored": true
             },
-            "rcm-class-equipment": {
-              "title": { "en": "Active equipment per class", "fa": "شمار تجهیزهای فعال هر کلاس" },
-              "model": "assets.equipment",
-              "permission": "MaintenanceMasterData.View",
-              "groupBy": "equipment-class",
-              "as": { "equipmentClassId": "equipment-class" },
-              "where": { "is-active": true },
-              "measures": [{ "name": "count", "fn": "count" }]
-            },
             "rcm-class-functions": {
               "groupBy": "equipment-class",
               "as": { "equipmentClassId": "equipment-class" },
@@ -2357,20 +2410,6 @@
               "measures": [{ "name": "count", "fn": "count" }],
               "title": { "en": "Functional requirements per class", "fa": "شمار الزامات کارکردی هر کلاس" },
               "model": "reliability.functional-requirement"
-            },
-            "rcm-mode-rows": {
-              "title": { "en": "Failure modes with their class, causes, effect and consequence", "fa": "حالت‌های خرابی با کلاس، علل، اثر و پیامد" },
-              "model": "maintenance.failure-mode",
-              "fields": [
-                { "name": "equipment-class", "hidden": true },
-                { "name": "causes", "hidden": true },
-                { "name": "effect", "hidden": true },
-                { "name": "consequence", "hidden": true },
-                "id"
-              ],
-              "where": { "is-active": true, "equipment-class": { "null": false } },
-              "sort": ["id"],
-              "as": { "classId": "equipment-class", "causeIds": "causes", "effectId": "effect", "consequenceId": "consequence" }
             },
             "rcm-class-modes": {
               "title": { "en": "Failure modes, effects and consequences per class", "fa": "شمار حالت، اثر و پیامد خرابی هر کلاس" },
@@ -2395,14 +2434,6 @@
                 { "split": { "column": "causeIds", "as": "causeId" } },
                 { "group": { "by": ["classId"], "measures": { "causes": { "calc": "countDistinct", "of": "causeId" } } } }
               ]
-            },
-            "rcm-activity-rows": {
-              "title": { "en": "Active maintenance activities with their classes", "fa": "فعالیت‌های نگهداری فعال با کلاس‌هایشان" },
-              "model": "maintenance.activity",
-              "fields": [{ "name": "strategy-types", "hidden": true }, { "name": "standards", "hidden": true }, { "name": "classes", "hidden": true }, "id"],
-              "where": { "is-active": true },
-              "sort": ["id"],
-              "as": { "classIds": "classes", "standardIds": "standards", "strategyTypeIds": "strategy-types" }
             },
             "rcm-class-activities": {
               "title": { "en": "Maintenance activities per class", "fa": "شمار فعالیت‌های نگهداری هر کلاس" },

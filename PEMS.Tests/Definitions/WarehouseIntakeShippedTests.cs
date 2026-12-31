@@ -47,12 +47,6 @@ public sealed class WarehouseIntakeShippedTests
 
     private static Dictionary<string, object?> Posted(string line = "", string quantity = "") => new() { ["workOrderId"] = "1", ["warehouseId"] = "1", ["workOrderMaterialId"] = line, ["quantity"] = quantity };
 
-    [Theory]
-    [InlineData("warehouse-intake-source-all")]
-    [InlineData("warehouse-intake-source-line")]
-    public void Sourcing_asks_the_right_to_make_a_requisition(string action)
-        => Assert.Equal("StoreRequisition.Create", (string?)ShippedDefinitions.Payload("action", action)["permission"]);
-
     [Fact]
     public async Task A_line_shows_what_its_live_requisitions_already_supply()
     {

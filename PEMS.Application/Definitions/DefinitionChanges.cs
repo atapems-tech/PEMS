@@ -87,6 +87,7 @@ public static class DefinitionChanges
 
     internal static string Quoted(string name, bool fa) => fa ? $"«{name}»" : $"\"{name}\"";
 
-    private static string Named(string name, bool fa)
+    /// <summary>What people call a part of a definition; its own name when there is no word for it.</summary>
+    internal static string Named(string name, bool fa)
         => DefaultTexts.Find("definitionWord." + name) is { } word ? DefaultTexts.In(word, fa ? "fa" : "en") : name;
 }

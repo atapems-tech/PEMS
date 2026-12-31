@@ -187,11 +187,13 @@ public sealed class DefinitionSectionsTests : IDisposable
         => Assert.Contains(DefinitionSections.Expand(kind, "m.x", O(payload)).Problems, p => p.Pointer == pointer);
 
     [Fact]
-    public void A_key_held_twice_is_reported_with_both_sources()
+    public void A_key_another_source_holds_is_refused_with_that_source()
     {
-        var duplicates = DefinitionSections.Duplicates([("model/core/a.x.json", "page", "kpi"), ("screen/core/kpi.json", "page", "kpi"), ("model/core/a.x.json", "form", "kpi"), ("model/core/a.x.json", "page", "other")]);
-        var duplicate = Assert.Single(duplicates);
-        Assert.Equal(("page", "kpi", "model/core/a.x.json", "screen/core/kpi.json"), duplicate);
+        var owners = new Dictionary<(string Kind, string Key), string>();
+        Assert.True(DefinitionSections.Claim(owners, "page", "kpi", "model/core/a.x.json", out _));
+        Assert.False(DefinitionSections.Claim(owners, "page", "kpi", "screen/core/kpi.json", out var other));
+        Assert.Equal("model/core/a.x.json", other);
+        Assert.True(DefinitionSections.Claim(owners, "form", "kpi", "screen/core/kpi.json", out _));   // another kind
     }
 
     // ---- the shipped package: every head goes into its sections and comes back unchanged ----
@@ -397,11 +399,10 @@ public sealed class DefinitionSectionsTests : IDisposable
         var (container, _) = AdminContainer();
         Write("model", "admin.change-set", Envelope("model", "admin.change-set", container));
 
-        var page = ShippedDefinitionFiles.Find(_folder, "page", "kpi");
-        Assert.Equal("page", (string?)page!.Envelope["kind"]);
+        var page = ShippedDefinitionFiles.OfKind(_folder, "page").Single(d => d.Key == "kpi");
+        Assert.Equal("page", (string?)page.Envelope["kind"]);
         Same(ShippedDefinitions.Load("page", "kpi")["payload"]!.ToJsonString(), page.PayloadJson);
         Assert.Contains(ShippedDefinitionFiles.OfKind(_folder, "model"), d => d.Key == "admin.change-set");
-        Assert.Null(ShippedDefinitionFiles.Find(_folder, "page", "missing"));
     }
 
     [Fact]

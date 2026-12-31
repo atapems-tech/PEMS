@@ -50,7 +50,7 @@ public static partial class ModelFlowActors
     {
         var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["record"] = row.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
+            ["record"] = RecordValues.InFlow(row),
             ["user"] = (user ?? FlowUser.Of(userName, roles)).Root(),
         }, Clock.Now);
         foreach (var actor in actors)

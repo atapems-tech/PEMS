@@ -11,6 +11,16 @@
   "payload": {
     "module": { "slug": "services", "enabled": true },
     "shared": {
+      "month": {
+        "name": "period",
+        "pattern": "[0-9]{4}-(0[1-9]|1[0-2])",
+        "messages": {
+          "pattern": {
+            "fa": "ماه را به شکل سال و ماه با رقم انگلیسی بنویسید، مانند 1404-01. متن قدیمی خوانا می‌ماند، ولی برای ذخیره باید به این شکل نوشته شود.",
+            "en": "Write the month as year and month, for example 1404-01. An older text stays readable, but must be written like this to save."
+          }
+        }
+      },
       "saved-with-rows": {
         "fa": "ثبت شد. ردیف‌ها از فهرست اقلام اضافه شد؛ از «ردیف‌ها و جمع» تکمیل کنید.",
         "en": "Saved. The rows were added from the item list; fill them in from Rows and totals."
@@ -43,13 +53,18 @@
         "title": { "fa": "{fa}: ردیف‌ها و جمع", "en": "{en}: rows and totals" },
         "parts": {
           "content": [
+            { "id": "record", "record": "/d/services.{model}", "inputId": "services-{model}-record", "fields": "{head}" },
             {
               "id": "actions",
               "component": "content-blocks",
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/services/{model}-line/new?{parent}={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  {
+                    "href": "/services/{model}-line/new?{parent}={{params.id}}",
+                    "permission": "services.{model}-line.write",
+                    "text": { "fa": "افزودن ردیف", "en": "Add a row" }
+                  },
                   { "href": "/services/{model}", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
@@ -67,8 +82,13 @@
               "title": { "fa": "ردیف‌ها", "en": "Rows" },
               "columns": "{row-columns}",
               "buttons": [
-                { "key": "edit", "url": "/services/{model}-line/{id}/edit" },
-                { "key": "delete", "url": "/a/services.{model}-line.delete", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" } }
+                { "key": "edit", "url": "/services/{model}-line/{id}/edit", "permission": "services.{model}-line.write" },
+                {
+                  "key": "delete",
+                  "url": "/a/services.{model}-line.delete",
+                  "permission": "services.{model}-line.delete",
+                  "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }
+                }
               ],
               "buttonsWidth": 180
             }
@@ -77,10 +97,15 @@
       },
       "fields-of-an-item": [
         { "slug": "code", "maxLength": 30, "required": true, "unique": true },
-        { "slug": "title", "maxLength": 100, "required": true },
+        { "slug": "title", "maxLength": 100, "required": true, "twin": "title-fa" },
         { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
         { "slug": "display-order", "type": "number" }
-      ]
+      ],
+      "approval": {
+        "id": "workflow",
+        "component": "def:entity-workflow",
+        "inputs": { "id": "services-{model}-workflow", "url": "/d/services.{model}.workflow?f.id={{params.id|url}}", "action": "/a/services.{model}.transition" }
+      }
     },
     "access": {
       "rows-without-delete": { "models": ["services.day-labour-worker", "services.quota-delivery-line"], "rights": ["create", "edit"] },
@@ -1375,7 +1400,7 @@
                     "id": "period",
                     "filters": [
                       { "name": "fromDate", "label": { "fa": "از تاریخ", "en": "From" }, "kind": "date" },
-                      { "name": "toDate", "label": { "fa": "تا (خود آن روز شامل نمی‌شود)", "en": "Until (that day not included)" }, "kind": "date" }
+                      { "name": "toDate", "label": { "fa": "تا تاریخ", "en": "To" }, "kind": "date" }
                     ],
                     "inputId": "services-report-period",
                     "resetUrl": "/services/report"
@@ -1755,6 +1780,72 @@
             }
           },
           "menu": { "in": "services", "order": 9, "key": "services-travel-dashboard", "icon": "bi-speedometer2" }
+        }
+      },
+      "services.value-lists": {
+        "title": { "fa": "فهرست‌های مقادیر", "en": "Value lists" },
+        "description": {
+          "fa": "فهرست‌هایی که چک‌لیست‌ها، ارزیابی‌ها و درخواست‌های خدمات از آن‌ها پر می‌شود. کد هر مقدار را پس از استفاده تغییر ندهید.",
+          "en": "The lists the checklists, evaluations and requests of the services are filled from. Do not change the code of a value that is in use."
+        },
+        "payload": {
+          "screen": { "module": "services", "slug": "value-lists" },
+          "menu": { "in": "services", "order": 92, "key": "services-value-lists-link", "icon": "bi-card-list" },
+          "pages": {
+            "services-value-lists": {
+              "parts": {
+                "main": [
+                  {
+                    "id": "lists",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "services-value-lists",
+                      "blocks": [
+                        {
+                          "text": {
+                            "fa": "فهرست‌هایی که چک‌لیست‌ها، ارزیابی‌ها و درخواست‌های خدمات از آن‌ها پر می‌شود. کد هر مقدار را پس از استفاده تغییر ندهید.",
+                            "en": "The lists the checklists, evaluations and requests of the services are filled from. Do not change the code of a value that is in use."
+                          }
+                        },
+                        {
+                          "type": "cards",
+                          "columns": 3,
+                          "cards": [
+                            {
+                              "title": { "fa": "اقلام بازرسی اسکان", "en": "Accommodation inspection items" },
+                              "links": [{ "href": "/services/accommodation-item", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "اقلام خدمات نظافت", "en": "Cleaning service items" },
+                              "links": [{ "href": "/services/cleaning-item", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "اقلام چک‌لیست آشپزخانه و سالن", "en": "Kitchen and dining-hall checklist items" },
+                              "links": [{ "href": "/services/kitchen-item", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "اقلام خدمات آبدارخانه", "en": "Pantry service items" },
+                              "links": [{ "href": "/services/pantry-item", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "معیارهای ارزیابی نیروی خدماتی", "en": "Service-staff evaluation criteria" },
+                              "links": [{ "href": "/services/staff-criterion", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "زمان کار و نرخ دستمزد", "en": "Work times and wage rates" },
+                              "links": [{ "href": "/services/work-time", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "layout": "dashboard-page",
+              "permission": "services.settings.write"
+            }
+          }
         }
       }
     }

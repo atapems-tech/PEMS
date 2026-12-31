@@ -11,6 +11,7 @@
 @inject PEMS.Web.Navigation.DynamicSidebarBuilder SidebarBuilder
 @inject PEMS.Application.Definitions.IDefinitionStore DefinitionStore
 @using ModuleSettings = PEMS.Application.Definitions.ModuleSettings
+@using JsonText = PEMS.Application.Definitions.JsonText
 @{
     // What stands around a page in its own window: the header, the menu, the help panel, the command palette and the live notifications.
     Layout = "_Layout";
@@ -29,10 +30,9 @@
     var contextTexts = new PEMS.UI.Components.ContextTexts(
         (contextSettings?["texts"] as System.Text.Json.Nodes.JsonObject ?? new System.Text.Json.Nodes.JsonObject())
         .ToDictionary(t => t.Key, t => PEMS.UI.Abstractions.TranslatableText.Of(
-            ("fa", ModuleSettings.Text(t.Value, "fa")), ("en", ModuleSettings.Text(t.Value, "en")))));
+            ("fa", JsonText.TextIn(t.Value, "fa") ?? ""), ("en", JsonText.TextIn(t.Value, "en") ?? ""))));
 
-    // طبق PEMS-UI-01 (UI01-007): بج اعلان قبلاً فقط با رویدادهای زنده‌ی SignalR افزایش می‌یافت،
-    // هرگز با تعداد واقعی خوانده‌نشده در بارگذاری اولیه‌ی صفحه مقداردهی نمی‌شد.
+    // the badge starts with the real number of unread notifications; the live events of SignalR only add to it
     var unreadCount = CurrentUser.IsAuthenticated && CurrentUser.UserId.HasValue
         ? await NotificationService.GetUnreadCountAsync(CurrentUser.UserId.Value)
         : 0;
@@ -74,7 +74,7 @@
                     <pems-icon name="bi-palette-fill" css="fs-5" />
                 </pems-link>
                 <pems-dropdown-menu end="true">
-                    @* طبق «PEMS Global Three-Theme Design System»: محصول دقیقاً سه تم قابل‌انتخاب دارد *@
+                    @* the themes a user can choose *@
                     @foreach (var theme in PEMS.Web.Controllers.ThemeController.Themes)
                     {
                         <pems-bullet>
@@ -99,8 +99,8 @@
             @foreach (var topbarLink in await ModuleSettings.ListAsync(DefinitionStore, ModuleSettings.TopbarLinks))
             {
                 <pems-link href="@((string?)topbarLink["url"])" class="text-secondary"
-                      title="@ModuleSettings.Text(topbarLink["title"], isRtl ? "fa" : "en")"
-                      aria-label="@ModuleSettings.Text(topbarLink["title"], isRtl ? "fa" : "en")">
+                      title="@JsonText.TextIn(topbarLink["title"], isRtl ? "fa" : "en")"
+                      aria-label="@JsonText.TextIn(topbarLink["title"], isRtl ? "fa" : "en")">
                     <pems-icon name="@((string?)topbarLink["icon"])" css="fs-5" />
                 </pems-link>
             }
@@ -112,10 +112,10 @@
                     <pems-icon name="bi-bell" css="fs-5" />
                     <pems-badge tone="none"
                           css="bg-danger rounded-pill position-absolute top-0 start-100 translate-middle @(unreadCount > 0 ? "" : "d-none")"
-                          id="notifBadge">@(unreadCount > 0 ? unreadCount.ToString() : "")</pems-badge>
+                          id="notifBadge">@(unreadCount > 0 ? Words.Digits(unreadCount.ToString()) : "")</pems-badge>
                 </pems-link>
                 <pems-dropdown-menu class="pems-notif-menu" as="div" end="true" css="p-0" id="notifDropdownBody">
-                    <div id="notifAf" class="d-none">@Html.AntiForgeryToken()</div>
+                    <div class="d-none">@Html.AntiForgeryToken()</div>
                     <pems-notification-list />
                 </pems-dropdown-menu>
             </div>
@@ -135,7 +135,7 @@
                         .Where(l => (string?)l["role"] is not { } role || User.IsInRole(role)))
                     {
                         <pems-bullet><pems-link class="dropdown-item" href="@(Context.Request.PathBase + (string?)link["url"])"><pems-icon
-                              name="@((string?)link["icon"])" /> @ModuleSettings.Text(link["title"], isRtl ? "fa" : "en")</pems-link></pems-bullet>
+                              name="@((string?)link["icon"])" /> @JsonText.TextIn(link["title"], isRtl ? "fa" : "en")</pems-link></pems-bullet>
                     }
                     <pems-bullet><pems-divider class="dropdown-divider" /></pems-bullet>
                     <pems-bullet>
@@ -149,12 +149,12 @@
         </pems-flex>
     </header>
 
-    @* پنل راهنما باید بیرون از <header> باشد (Stacking Context هدر z-index:1030 است؛ در RTL پنل زیر نوار کناری می‌رفت) *@
+    @* The help panel must be outside <header>: that is a stacking context with z-index 1030, and right to left the panel would go under the side bar *@
     @if (contextSettings is not null)
     {
         <pems-context-drawer context-url="@contextUrl" article-url="@contextArticleUrl" index-url="@contextIndexUrl" icon="@contextIcon"
               texts="@contextTexts" />
-        <script src="~/js/views/shared-context-drawer.js" asp-append-version="true"></script>
+        <script src="~/js/views/shared-context-drawer.js" asp-append-version="true" defer></script>
     }
 }
 @section Menu {
@@ -172,7 +172,7 @@
             key => Localizer[key])).Select(n => n.ToOptions()).ToList();
     }
     <pems-sidebar items="@sidebarItems" />
-    <script src="~/js/sidebar-badges.js" asp-append-version="true"></script>
+    <script src="~/js/sidebar-badges.js" asp-append-version="true" defer></script>
 }
 @section ShellScripts {
     <script src="~/js/pems-sidebar-search.js" asp-append-version="true"

@@ -53,7 +53,7 @@
         "new": { "fa": "اعلام برنامه به ریسک جدید", "en": "New programme risk notice" },
         "rows": {
           "title": { "fa": "ردیف‌های اعلام برنامه به ریسک", "en": "Programme risk notice rows" },
-          "search": ["unit-strategy"],
+          "search": ["unit-strategy.title"],
           "sort": ["unit-strategy"],
           "lookups": { "unitStrategyName": "unit-strategy.title" },
           "as": ["unitStrategyId", "scorecardShare", "sentOn", "isActive"]

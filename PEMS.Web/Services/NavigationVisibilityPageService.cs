@@ -66,7 +66,7 @@ public sealed class NavigationVisibilityPageService(INavigationMenuService menu,
         return rows.GroupBy(r => r.Node).Select(g => new NavigationVisibilityRowDto
         {
             UserId = userId, Node = g.Key, ModuleKey = g.First().ModuleKey, ItemKey = g.First().ItemKey, DefaultVisible = g.Any(r => r.DefaultVisible),
-            Override = string.Join(",", g.Where(r => r.Override.Length > 0).Select(r => r.RoleName + ":" + r.Override)),
+            Override = string.Join(Say("list.comma"), g.Where(r => r.Override.Length > 0).Select(r => $"{r.RoleName}: {Say("navigation." + r.Override.ToLowerInvariant())}")),
                 EffectiveVisible = g.Any(r => r.EffectiveVisible),
             Source = string.Join(",", g.Where(r => r.EffectiveVisible).Select(r => r.RoleName))
         }).ToList();
@@ -98,8 +98,8 @@ public sealed class NavigationVisibilityPageService(INavigationMenuService menu,
         {
             var state = wanted.GetValueOrDefault(row.Node, string.Empty);
             if (state == row.Override) continue;
-            if (state == string.Empty) await overrides.ClearOverrideAsync(role.Id, row.Node, null);
-            else await overrides.SetOverrideAsync(role.Id, row.Node, null, state == "Show", null, actingUser ?? "system");
+            if (state == string.Empty) await overrides.ClearOverrideAsync(role.Id, row.Node);
+            else await overrides.SetOverrideAsync(role.Id, row.Node, state == "Show", actingUser ?? "system");
         }
         return new NavigationSaveResult(true, null);
     }

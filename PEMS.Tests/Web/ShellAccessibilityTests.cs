@@ -9,9 +9,8 @@ using PEMS.Web.Models;
 namespace PEMS.Tests.Web;
 
 /// <summary>
-/// مرور UI/UX - اصلاحات دسترس‌پذیری پوسته: Skip link، توکن‌های رنگ وضعیتِ مناسب متن (WCAG AA 4.5:1) برای هر سه تم،
-/// aria-live روی Toast، صفحه‌ی دوستانه‌ی 404/403/500 و کلیدهای Localization مربوطه. کنتراست از مقادیر واقعی site.css
-/// با فرمول استاندارد WCAG محاسبه می‌شود (نه یک عدد ثابت در تست).
+/// The accessibility of the shell: the skip link, status colours readable as text (WCAG AA 4.5:1) in the three themes, aria-live on the toast, friendly
+/// pages for 404, 403 and 500, and their texts. The contrast is calculated from the real values of site.css.
 /// </summary>
 public class ShellAccessibilityTests
 {

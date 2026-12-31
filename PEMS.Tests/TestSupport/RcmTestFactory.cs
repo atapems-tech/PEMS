@@ -12,8 +12,7 @@ using PEMS.Web.Services;
 namespace PEMS.Tests.TestSupport;
 
 /// <summary>
-/// ساخت یکجای پشته‌ی RCM کلاس‌محور برای تست‌ها (سرویس‌ها، کنترلرها، کاتالوگ و ورودی معتبر). همه‌ی تست‌ها روی
-/// InMemory با نام یکتا اجرا می‌شوند؛ هیچ داده‌ای در دیتابیس مشترک توسعه نوشته نمی‌شود.
+/// Makes everything the RCM tests need (services, controllers, catalog, valid input) in a database in memory with its own name.
 /// </summary>
 public sealed class RcmEnv
 {
@@ -149,7 +148,7 @@ public sealed class StrategyPost
 
 public static class RcmTestFactory
 {
-    public static async Task<RcmEnv> CreateEnvAsync(string dbName, string? role = SystemRoles.EngineeringSupervisor)
+    public static async Task<RcmEnv> CreateEnvAsync(string dbName, string? role = BaseRoles.EngineeringSupervisor)
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"Rcm_{dbName}");
         foreach (var roleName in BaseRoles.OfPlatform)
@@ -219,7 +218,7 @@ public static class RcmTestFactory
     public static StrategyActor Actor(int? employeeId, string name = "tester", params string[] roles)
         => new(employeeId, name, roles.Length > 0 ? roles : new[] { SystemRoles.EngineeringManager });
 
-    /// <summary>ساخت استراتژی معتبر و عبور کامل از Draft → InReview → Approved → Active با دو بازیگر مستقل.</summary>
+    /// <summary>Makes a valid strategy and takes it from Draft by InReview and Approved to Active, with two different people.</summary>
     public static async Task<int> CreateActiveStrategyAsync(RcmEnv env, int classId, int modeId, string type = "Preventive",
         string consequence = "Operational", bool activate = true)
     {

@@ -22,6 +22,24 @@ public sealed class MocDefinitionTests
         Assert.Equal("literal:assess", (string?)steps[1]!["values"]!["transition"]);
     }
 
+    [Theory]
+    [InlineData("EngineeringSupervisor", "pending-approval", true, false)]
+    [InlineData("EngineeringSupervisor", "pending-senior-approval", false, false)]
+    [InlineData("EngineeringManager", "pending-senior-approval", true, false)]
+    [InlineData("EngineeringManager", "senior-approved", false, true)]
+    [InlineData("QAManager", "pending-closure", false, true)]
+    [InlineData("QAManager", "senior-approved", false, false)]
+    [InlineData("ContractManager", "pending-approval", false, false)]
+    public void The_page_of_a_change_offers_approval_and_closing_to_the_roles_of_the_step(string role, string status, bool decides, bool closes)
+    {
+        var computed = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("data-source", "moc-head")["parameters"]!["computed"]!.AsArray();
+        var row = new Dictionary<string, object?> { ["id"] = 1, ["status"] = status };
+
+        RecordReadColumns.FillComputed([row], computed, new Dictionary<string, object?> { ["roles"] = new[] { role } }, [], new DateTime(2026, 12, 30), "en");
+
+        Assert.Equal((decides, closes), ((bool)row["canApproveOrReject"]!, (bool)row["canClose"]!));
+    }
+
     [Fact]
     public void An_update_refuses_a_field_its_action_names_as_required_even_when_the_field_is_not_sent()
     {

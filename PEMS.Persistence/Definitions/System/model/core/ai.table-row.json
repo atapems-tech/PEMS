@@ -139,12 +139,14 @@
         "fields": ["id", "tag-number", "description", "junctionBox", "cableNo", "dcsTagNo", "matchStatus", "equipment", "instrument"],
         "search": ["tag-number", "description", "junction-box", "cable-no", "dcs-tag-no"],
         "where": { "batch": "param:batchId" },
-        "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }],
+        "lookups": [
+          { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
+          { "name": "instrumentType", "field": "instrument", "label": "instrument-type" }
+        ],
         "orderBy": [{ "expression": "row['match-status'] == 'Confirmed' or row['match-status'] == 'Rejected'" }],
         "sort": ["tag-number"],
         "computed": [
           { "name": "reviewed", "expression": "row['match-status'] == 'Confirmed' or row['match-status'] == 'Rejected'" },
-          { "name": "instrumentNo", "expression": "if(isEmpty(row.instrument), '', '#' + text(row.instrument))" },
           { "name": "canConfirm", "expression": "row['match-status'] == 'MatchedNoInstrument' or row['match-status'] == 'MatchedHasInstrument'" },
           { "name": "canLink", "expression": "row['match-status'] == 'Unmatched'" },
           { "name": "matchStatusText", "expression": "row['match-status']", "texts": "ai.table-row.match-status" }
@@ -155,7 +157,7 @@
           "matchedEquipmentId": "equipment",
           "equipment": "equipmentTag",
           "resultInstrumentId": "instrument",
-          "instrument": "instrumentNo"
+          "instrument": "instrumentType"
         }
       }
     }

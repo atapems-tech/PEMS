@@ -19,7 +19,8 @@ public static class FileAsk
         if (!text.HasContent)
             return FileReading.Failed(EngineText("file.noTextFoundFilePoor")) with { UsedOcr = text.UsedOcr };
 
-        var pieces = Pieces(text.FullText, (int)ask["chars"]!, (bool?)ask["pieces"] == true);
+        var pieces = Pieces(text.FullText, FileReadingSetup.Chars(ask["chars"]), (bool?)ask["pieces"] == true);
+        var cut = IsCut(text.FullText, pieces);
         var (answers, warnings) = (new List<JsonElement>(), new List<string>());
         for (var i = 0; i < pieces.Count; i++)
         {
@@ -28,7 +29,8 @@ public static class FileAsk
             else warnings.Add(FileReading.Say(EngineText("file.part", i + 1, pieces.Count)) + problem);
         }
         var read = answers.Count > 0 ? Joined(answers, answer) : new FileReading(false, warnings[0]);
-        return read with { UsedOcr = text.UsedOcr, Pieces = pieces.Count, Warnings = [.. warnings, .. read.Warnings] };
+        if (cut) warnings.Add(FileReading.Say(EngineText("file.onlyFirstPartRead", pieces[0].Length)));
+        return read with { UsedOcr = text.UsedOcr, Pieces = pieces.Count, Cut = cut, Warnings = [.. warnings, .. read.Warnings] };
     }
 
     private static async Task<(JsonElement? Answer, string? Problem)> AskAsync(IServiceProvider services, string prompt, CancellationToken ct)
@@ -60,6 +62,9 @@ public static class FileAsk
         }
         return pieces;
     }
+
+    /// <summary>Whether a text goes on after the only piece that is read of it. Pure.</summary>
+    public static bool IsCut(string text, IReadOnlyList<string> pieces) => pieces.Count == 1 && !string.IsNullOrWhiteSpace(text[pieces[0].Length..]);
 
     /// <summary>The prompt with its places filled in one pass, so a place named in the text of the file stays as it is. Pure.</summary>
     public static string Prompt(string prompt, FileAnswer answer, string text, string? hint)

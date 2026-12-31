@@ -24,22 +24,6 @@
         "required": [
           "permission-a",
           "permission-b"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "permission-a",
-              "permission-b"
-            ],
-            "message": {
-              "en": "An active policy for this permission pair already exists.",
-              "fa": "برای این جفت مجوز از قبل سیاست فعالی وجود دارد."
-            },
-            "symmetric": true,
-            "where": {
-              "is-active": true
-            }
-          }
         ]
       },
       "redirect": "/p/sod-policies",
@@ -421,6 +405,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/sod-policies-details?id={id}",
               "inlineActions": 1,
               "key": "permissionA",
               "revealOnHover": false,

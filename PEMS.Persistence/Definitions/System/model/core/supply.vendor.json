@@ -287,6 +287,22 @@
           ]
         },
         "record": "id",
+        "load": { "source": "vendor-qualification-for-edit", "args": { "id": "param:id" } },
+        "reads": {
+          "vendor-qualification-for-edit": {
+            "title": { "en": "The qualification of a vendor for its form", "fa": "صلاحیت یک فروشنده برای فرم آن" },
+            "permission": "Vendors.Edit",
+            "fields": ["qualification-category", "qualification-effective-date", "qualification-expiry-date", "qualification-evidence-reference"],
+            "where": { "id": "param:id" },
+            "limit": 1,
+            "as": {
+              "category": "qualification-category",
+              "effectiveDate": "qualification-effective-date",
+              "expiryDate": "qualification-expiry-date",
+              "evidenceReference": "qualification-evidence-reference"
+            }
+          }
+        },
         "fields": [
           {
             "name": "newStatus",
@@ -357,7 +373,7 @@
                     "key": "riskLevel",
                     "tone": "neutral",
                     "prefix": { "en": "Risk", "fa": "ریسک" },
-                    "tones": { "Low": "success", "Medium": "warning", "High": "danger", "Critical": "danger" }
+                    "tones": { "Low": "success", "Medium": "warning", "High": "danger" }
                   },
                   {
                     "key": "qualificationStatus",
@@ -367,24 +383,28 @@
                 ],
                 "actions": [
                   { "label": { "en": "View VDR items", "fa": "مشاهده‌ی اقلام VDR" }, "href": "/p/vdr?vendorId={{vendorId}}", "icon": "bi-list" },
-                  {
-                    "label": { "en": "Explore relationships", "fa": "کاوش روابط" },
-                    "href": "/p/relationship-explorer?kind=vendor&id={{vendorId}}",
-                    "icon": "bi-diagram-3"
-                  },
+                  { "label": { "en": "Explore relationships", "fa": "کاوش روابط" }, "href": "/p/relationship-explorer?vendor={{vendorId}}", "icon": "bi-diagram-3" },
                   {
                     "label": { "en": "Recalculate risk", "fa": "محاسبه‌ی دوباره‌ی ریسک" },
                     "href": "/f/vendor-recalculate-risk?id={{vendorId}}",
                     "icon": "bi-arrow-repeat",
-                    "modal": true
+                    "modal": true,
+                    "permission": "Vendors.Edit"
                   },
                   {
                     "label": { "en": "Set qualification", "fa": "تعیین صلاحیت" },
                     "href": "/f/vendor-qualification?id={{vendorId}}",
                     "icon": "bi-patch-check",
-                    "modal": true
+                    "modal": true,
+                    "permission": "Vendors.Edit"
                   },
-                  { "label": { "en": "Edit vendor", "fa": "ویرایش فروشنده" }, "href": "/f/vendor/{{vendorId}}", "icon": "bi-pencil", "primary": true }
+                  {
+                    "label": { "en": "Edit vendor", "fa": "ویرایش فروشنده" },
+                    "href": "/f/vendor/{{vendorId}}",
+                    "icon": "bi-pencil",
+                    "primary": true,
+                    "permission": "Vendors.Edit"
+                  }
                 ]
               }
             },
@@ -448,7 +468,8 @@
         "kind": "provider",
         "provider": "record-options",
         "label": "name"
-      }
+      },
+      "irn-vendors": { "title": { "en": "Vendors", "fa": "فروشندگان" }, "version": 2, "permission": "IRN.Create", "kind": "provider", "provider": "record-options", "label": "name" }
     }
   }
 }

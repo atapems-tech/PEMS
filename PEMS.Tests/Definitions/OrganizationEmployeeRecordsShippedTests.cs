@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Expressions;
 using PEMS.Tests.TestSupport;
+using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -94,6 +95,12 @@ public sealed class OrganizationEmployeeRecordsShippedTests
         var (changes, problem) = RecordUpdateWhereAction.Changes(Type("employee-labor-rate"), close["set"]!.AsObject(), new Dictionary<string, string?> { ["effectiveFrom"] = "2026-03-10" }, new Dictionary<string, object?> { ["effective-to"] = null }, "sara");
         Assert.Null(problem);
         Assert.Equal(new DateTime(2026, 3, 9), Convert.ToDateTime(Assert.Single(changes!).Value));
+
+        TranslatableText? Refused(string from) => RecordRowFind.Refused(close, new Dictionary<string, object?> { ["effectiveFrom"] = from },
+            new Dictionary<string, object?> { ["effective-from"] = new DateTime(2026, 3, 10) }, new Dictionary<string, object?>(), DateTime.Now);
+        Assert.Null(Refused("2026-03-11"));
+        Assert.NotNull(Refused("2026-03-10"));   // the open rate would end before it starts
+        Assert.NotNull(Refused("2026-02-01"));
 
         Assert.Equal("number(values.rate) < 0", steps[1]!["parameters"]!["deny"]![1]!["when"]!.GetValue<string>());
         Assert.NotNull(Type("employee-labor-rate").Field("employee")!.MustExist);

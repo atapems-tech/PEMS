@@ -56,6 +56,16 @@ public sealed class ExpressionEngineTests
         Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
     }
 
+    /// <summary>A function only one of the two languages knows cannot hide: each has a shared case.</summary>
+    [Fact]
+    public void Every_function_of_the_language_has_a_shared_case()
+    {
+        const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
+        var functions = (System.Collections.IDictionary)typeof(ExpressionCompiler).GetNestedType("Functions", all)!.GetField("All", all)!.GetValue(null)!;
+        var cases = string.Join('\n', ((JsonArray)Fixture()["cases"]!).Select(c => (string)c!["expr"]!));
+        Assert.Empty(functions.Keys.Cast<string>().Where(name => !System.Text.RegularExpressions.Regex.IsMatch(cases, $@"\b{name}\(")));
+    }
+
     [Fact]
     public void A_hostile_or_oversized_expression_is_stopped_at_compile_time()
     {

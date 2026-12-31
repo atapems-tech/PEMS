@@ -11,10 +11,7 @@ using PEMS.Web.Security;
 namespace PEMS.Tests.Authorization;
 
 /// <summary>
-/// طبق «PEMS — Global Engineering Management UI/UX, Navigation &amp; RBAC Hardening» بند ۹-۱۲:
-/// MDRImportController/EquipmentImportController/MrsImportController هیچ‌کدام بررسی مجوزی
-/// نداشتند - Commit/CreateFromTags/BulkCommit (که داده‌ی معتبر Engineering Document/Equipment/
-/// MaterialItem می‌ساختند) برای هر کاربر احرازهویت‌شده‌ای (صرف‌نظر از نقش) باز بود.
+/// Every import action that writes real data (documents, equipment, material items) needs a right.
 /// </summary>
 public class ImportPipelineAuthorizationTests
 {
@@ -41,7 +38,7 @@ public class ImportPipelineAuthorizationTests
     [Fact]
     public async Task Equipment_Commit_WithoutPermission_ReturnsForbid_DoesNotCommit()
     {
-        var (_, perms, user) = await CreateInfra(nameof(Equipment_Commit_WithoutPermission_ReturnsForbid_DoesNotCommit), role: SystemRoles.Viewer);
+        var (_, perms, user) = await CreateInfra(nameof(Equipment_Commit_WithoutPermission_ReturnsForbid_DoesNotCommit), role: BaseRoles.Viewer);
 
         Assert.False(await perms.HasPermissionAsync(user.Roles, "EquipmentImport", "Approve"));
     }
@@ -49,13 +46,12 @@ public class ImportPipelineAuthorizationTests
     [Fact]
     public async Task Equipment_Commit_WithPermission_Commits()
     {
-        var (_, perms, user) = await CreateInfra(nameof(Equipment_Commit_WithPermission_Commits), role: SystemRoles.MaintenanceEngineer);
+        var (_, perms, user) = await CreateInfra(nameof(Equipment_Commit_WithPermission_Commits), role: BaseRoles.MaintenanceEngineer);
 
         Assert.True(await perms.HasPermissionAsync(user.Roles, "EquipmentImport", "Approve"));
     }
 
     // ================= VDR Import =================
-    // طبق بند ۱۰ ممیزی: فقط Commit این Pipeline گیت داشت؛ Index/Discard برای هر کاربر
-    // احرازهویت‌شده‌ای باز بودند - با ماژول "VDR" موجود (نه ماژول جدید) هم‌راستا شد.
+    // Index, Discard and Commit all ask the module "VDR"
 
 }

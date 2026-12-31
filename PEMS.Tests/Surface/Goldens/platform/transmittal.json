@@ -625,12 +625,22 @@
             "texts": "documents.transmittal.state"
           },
           {
+            "expression": "'to'",
+            "name": "arrow",
+            "texts": {
+              "to": {
+                "en": "→",
+                "fa": "‏←‏"
+              }
+            }
+          },
+          {
             "expression": "row['purpose-code']",
             "name": "purpose",
             "texts": "documents.item.issue-purpose"
           },
           {
-            "expression": "row['response-required'] == true and row['response-received-date'] == null and row['response-due-date'] < now()",
+            "expression": "row['response-required'] == true and row['response-received-date'] == null and row['response-due-date'] < today()",
             "name": "responseOverdue"
           },
           {
@@ -792,7 +802,7 @@
             "texts": "documents.item.issue-purpose"
           },
           {
-            "expression": "row['response-required'] == true and row['response-received-date'] == null and row['response-due-date'] < now()",
+            "expression": "row['response-required'] == true and row['response-received-date'] == null and row['response-due-date'] < today()",
             "name": "responseOverdue"
           }
         ],
@@ -2597,6 +2607,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "type",
+              "labels": "documents.transmittal-recipient.recipient-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2729,6 +2740,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "type",
+              "labels": "documents.transmittal-recipient.recipient-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

@@ -8,29 +8,63 @@ namespace PEMS.Persistence.Services;
 /// cref="ModelFieldLines"/>).</summary>
 public sealed partial class DefinitionDesigner
 {
-    private static string Own => Say("designer.ownWay");
-
-    public Task<(bool Success, string? Error)> AddLineAsync(string reference, string pointer, string field, string actor)
+    public Task<(bool Success, string? Error)> AddLineAsync(string reference, string pointer, string field, string? step, string actor)
         => EditAsync(reference, actor, $"Designer: {field} in {pointer}", (root, _) =>
         {
-            if (JsonPointer.Resolve(root, pointer) is not JsonArray lines || JsonPointer.Resolve(root, JsonPointer.Parent(pointer)) is not JsonObject owner)
-                return Gone;
+            if (JsonPointer.Resolve(root, JsonPointer.Parent(pointer)) is not JsonObject owner) return Gone;
+            // a list or a form that was just added has no lines yet
+            var last = JsonPointer.Segments(pointer) switch { ["list", _, "columns"] => "columns", ["form", _, "fields"] => "fields", _ => null };
+            if (last is not null && owner[last] is null)
+            {
+                owner[last] = new JsonArray();
+                if (last == "fields") FormSaves.Begin(owner);
+            }
+            BeginRows(root, pointer);
+            if (JsonPointer.Resolve(root, pointer) is not JsonArray lines) return Gone;
             if (FieldOf(root, field) is null) return Say("designer.noField", field);
             if (lines.Any(l => NameOf(l) == field || Str((l as JsonObject)?[ModelFieldLines.Fills]) == field)) return Say("designer.alreadyShown", field);
-            var (section, entry) = (JsonPointer.Segments(pointer)[0], JsonPointer.Segments(pointer)[1]);
-            new ModelFieldLines(root).WriteMaps(owner);
-            // A form whose steps list the fields they write gets the field in each list, filled under a name of its own
-            var written = Ways(owner, entry).Select(way => Written(way.Block).ToList()).ToList();
-            var listed = section == "form" && written.All(way => way.Count == 1);
-            if (!listed && !(section == "form" ? Saves(owner, entry, field,
-                reference.Split(':')[^1].Replace(ServedDefinitions.StoredMark, "", StringComparison.Ordinal)) : Reads(root, owner, field))) return Own;
-            if (listed)
-                foreach (var slugs in written.Select(way => way[0]).Where(slugs => slugs.All(s => Str(s) != field))) slugs.Add(field);
-            // the buttons of a row stay at its end
-            var last = lines.Count > 0 && lines[^1] is JsonObject buttons && Str(buttons["type"]) == "actions" ? 1 : 0;
-            lines.Insert(lines.Count - last, listed ? new JsonObject { [ModelFieldLines.Fills] = field } : field);
+            JsonNode? line = field;
+            if (SavesOf(root, reference, pointer) is { } form)
+            {
+                (line, var refused) = form.Take(field, step);
+                if (refused is not null) return Say(refused, field);
+            }
+            else if (PartTable.At(root, pointer) is { } table)
+            {
+                if (!table.ShowsRecordsOf(KeyIn(reference)) || !Gives(table.Rows!, field)) return Say("designer.rowsOfOther", field);
+            }
+            else if (owner["rows"] is { } rows && !(rows is JsonObject own && Gives(own, field))) return Say("designer.ownWay");
+            lines.Insert(lines.Count - (IsButtons(lines.LastOrDefault()) ? 1 : 0), line);   // the buttons of a row stay at its end
             return null;
         });
+
+    // a list with columns at an address of its own needs the source of its rows; without a word it gives those of the model
+    private static void BeginRows(JsonObject root, string pointer)
+    {
+        if (JsonPointer.Segments(pointer) is ["list", var key, ..] && !ModelArrangements.Is(root, pointer) && root["list"]?[key] is JsonObject { } list
+            && list["columns"] is JsonArray && !RowsElsewhere.Any(list.ContainsKey) && root["sources"]?[key + "-grid"] is null) list["rows"] = new JsonObject();
+    }
+
+    private static readonly string[] RowsElsewhere = ["rows", "args", "parts", "use", "with", "payload", "reads", "table"];
+
+    public async Task<List<SlugOption>> SaveStepsAsync(string reference, string pointer, string? culture = null)
+    {
+        var persian = culture?.StartsWith("fa", StringComparison.Ordinal) ?? IsPersian;
+        if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served
+            || (await ServedDefinitions.CurrentAsync(definitions, served))?.Root is not { } root
+            || SavesOf(root, reference, pointer)?.Choices is not { Count: > 0 } steps) return [];
+        return steps.Select((step, at) => new SlugOption(step.Name, EngineWords.Say(persian, "designer.saveStep", at + 1,
+                EngineWords.Say(persian, step.IsNew ? "designer.stepMakes" : step.OfTheForm ? "designer.stepChanges" : "designer.stepChangesFound"),
+                step.Always ? "" : EngineWords.Say(persian, "designer.stepSometimes"))))
+            .Append(new(FormSaves.Everywhere, EngineWords.Say(persian, "designer.stepAll"))).ToList();
+    }
+
+    /// <summary>Where the form whose fields stand at this place saves them; null for a list.</summary>
+    public static FormSaves? SavesOf(JsonObject root, string reference, string pointer)
+        => JsonPointer.Segments(pointer) is ["form", var form, ..] ? new(root, form, KeyIn(reference)) : null;
+
+    /// <summary>The address of the model a reference names, without the mark of the stored row.</summary>
+    public static string KeyIn(string reference) => ServedDefinitions.Plain(reference).Split(':')[^1];
 
     public Task<(bool Success, string? Error)> RemoveLineAsync(string rowId, string actor)
     {
@@ -39,15 +73,9 @@ public sealed partial class DefinitionDesigner
         {
             if (JsonPointer.Resolve(root, row.Pointer) is not JsonArray lines || at >= lines.Count) return Gone;
             if (lines.Count == 1) return Say("designer.lastLineStays");
-            var name = Str((lines[at] as JsonObject)?[ModelFieldLines.Fills]) ?? NameOf(lines[at]);
+            var line = lines[at];
             lines.RemoveAt(at);
-            if (JsonPointer.Resolve(root, JsonPointer.Parent(row.Pointer)) is not JsonObject owner) return null;
-            new ModelFieldLines(root).WriteMaps(owner);
-            var ways = Ways(owner, JsonPointer.Segments(row.Pointer)[1]).Select(way => way.Block).ToList();
-            foreach (var map in ways.SelectMany(Writes).Select(write => (JsonObject)write["map"]!))   // what the form no longer asks is not saved as empty
-                foreach (var saved in map.Where(m => Str(m.Value) == name).Select(m => m.Key).ToList()) map.Remove(saved);
-            foreach (var slugs in ways.SelectMany(Written))
-                if (slugs.FirstOrDefault(s => Str(s) == name) is { } gone) slugs.Remove(gone);
+            SavesOf(root, row.Reference, row.Pointer)?.Forget(line);
             return null;
         });
     }
@@ -60,23 +88,28 @@ public sealed partial class DefinitionDesigner
         var (line, place) = (lines[index] as JsonObject, JsonPointer.Segments(at.Pointer));
         var (en, fa) = Texts(line?[TitleIn(place[0])]);
         var (module, model) = Address(served.Row.Key);
-        return [new(row, module, model, place[0], place.ElementAtOrDefault(1) ?? "", NameOf(lines[index]) ?? "", en, fa, line?["width"]?.ToString() ?? "",
+        // a table among the parts of a page is named by its place
+        var (part, view) = place is ["list" or "form", var entry, _] ? (place[0], entry) : ("list", at.Pointer);
+        return [new(row, module, model, part, view, NameOf(lines[index]) ?? "", en, fa, line?["width"]?.ToString() ?? "",
             line?["span"]?.ToString() == "2" ? "true" : "")];
     }
 
-    public Task<(bool Success, string? Error)> SaveLineAsync(string row, string? titleEn, string? titleFa, int? width, string? wide, string actor)
+    public Task<(bool Success, string? Error)> SaveLineAsync(string row, string? titleEn, string? titleFa, int? width, string? wide, string actor,
+        string? name = null)
     {
         if (Row(row) is not { Index: { } index } at) return Refuse(Gone);
         if (Halved(titleEn, titleFa) is { } halved) return Refuse(halved);
         if (width is < 40 or > 1000) return Refuse(Say("designer.widthRange"));
         return EditAsync(at.Reference, actor, "Designer: a line of " + at.Pointer, (root, _) =>
         {
-            if (JsonPointer.Resolve(root, at.Pointer) is not JsonArray lines || index >= lines.Count || NameOf(lines[index]) is not { } name) return Gone;
+            if (JsonPointer.Resolve(root, at.Pointer) is not JsonArray lines || index >= lines.Count || NameOf(lines[index]) is not { } own) return Gone;
+            if (Clean(name) is { } asked && asked != own) return Say("designer.lineMoved", asked);   // moved or taken out since the form was opened
             var section = JsonPointer.Segments(at.Pointer)[0];
-            var line = lines[index] as JsonObject ?? new JsonObject { [section == "form" ? "name" : "key"] = name };
+            var isPart = PartTable.At(root, at.Pointer) is not null;   // a column of a part keeps the type of its field by naming it
+            var line = lines[index] as JsonObject ?? new JsonObject { [section == "form" ? "name" : isPart ? ModelFieldLines.Fills : "key"] = own };
             Keep(line, TitleIn(section), Clean(titleEn) is { } en ? InBoth(en, titleFa!) : null);
             if (section == "form") Keep(line, "span", IsOn(wide) ? 2 : null); else Keep(line, "width", width);
-            lines[index] = line.Count == 1 && !line.ContainsKey(ModelFieldLines.Fills) ? name : line.DeepClone();
+            lines[index] = line.Count == 1 && (isPart || !line.ContainsKey(ModelFieldLines.Fills)) ? own : line.DeepClone();
             return null;
         });
     }
@@ -86,68 +119,17 @@ public sealed partial class DefinitionDesigner
     /// <summary>The name a line of a list or a form shows.</summary>
     public static string? NameOf(JsonNode? line) => line is JsonObject o ? Str(o["key"]) ?? Str(o["name"]) ?? Str(o[ModelFieldLines.Fills]) : Str(line);
 
-    /// <summary>Whether the rows of a list give the field: rows of the model with no list of fields give every one; a list of fields gets it, or gives it
-    /// when it only read it.</summary>
-    private static bool Reads(JsonObject root, JsonObject owner, string field)
+    /// <summary>The column of the buttons of a row.</summary>
+    public static bool IsButtons(JsonNode? line) => line is JsonObject o && (Str(o["type"]) == "actions" || o["actions"] is JsonArray);
+
+    /// <summary>Whether the rows give the field: rows of the model with no list of fields give every one; a list of fields gets it, or gives it when it only
+    /// read it.</summary>
+    private static bool Gives(JsonObject rows, string field)
     {
-        if (owner["rows"] is not JsonObject rows) return owner["rows"] is null;
         if (ModelSections.ProviderOf(rows) != "record") return false;
-        if (rows["fields"] is not JsonArray read) return true;
+        if ((rows["parameters"] as JsonObject ?? rows)["fields"] is not JsonArray read) return true;
         if (read.FirstOrDefault(f => NameOf(f) == field) is not { } there) read.Add(field);
         else (there as JsonObject)?.Remove("hidden");
         return true;
     }
-
-    /// <summary>Whether a form saves the field, in each of its ways (its own save, a new record, a record that is there): a map gets the field under its own
-    /// name; without a map, or with <see cref="AskedField.All"/> in it, it saves what it shows. Not when what it writes is a record of another
-    /// model, which does not have the field. Of several records it writes, the new record of the model itself gets the field.</summary>
-    private static bool Saves(JsonObject owner, string key, string field, string model)
-    {
-        // a write that takes a shared piece, or that is of a class of the product, says elsewhere what it saves
-        bool OfModel(JsonObject write) => write[SharedPieces.Use] is null && write["entity"] is null && (Str(write["model"]) ?? model) == model;
-        List<JsonObject> Kept(JsonObject way)
-        {
-            var all = Writes(way).ToList();
-            return all.Count > 1 && Created(way).Where(write => write["map"] is JsonObject && OfModel(write)).ToList() is { Count: 1 } one ? one : all;
-        }
-        bool SavesTheForm(JsonObject step) => AskedField.SavedBy(Str(step["handler"]), Said(step), step["writes"]) && OfModel(Said(step));
-        var ways = Ways(owner, key).Where(w => !Saving(w.Block).Any(SavesTheForm)).Select(w => (Way: w, Writes: Kept(w.Block))).ToList();
-        if (ways.Any(w => w.Writes.Count > 1 || w.Writes.Count == 0 && !SavesWhatItShows(w.Way.Block, w.Way.Action))) return false;
-        var writes = ways.SelectMany(w => w.Writes).ToList();
-        if (!writes.All(OfModel)) return false;
-        foreach (var write in writes) write["map"]![field] = field;
-        return true;
-    }
-
-    private static readonly string[] Conventional = ["-create", "-edit", "-update"];
-
-    /// <summary>A way to save with no map: the engine works the map out of the shown fields, unless the way has steps, a handler, a shared save or a named
-    /// action of its own, or only takes a step of the flow (<c>"step": "reject"</c>, <see cref="FormSteps"/>).</summary>
-    private static bool SavesWhatItShows(JsonObject way, string action)
-        => way[FormSteps.Step] is null && (way["save"] is JsonObject save
-            ? save["steps"] is null && save["handler"] is null && save[SharedPieces.Use] is null
-            : Conventional.Any(end => action.EndsWith(end, StringComparison.Ordinal)));
-
-    /// <summary>The ways a form saves, each with its action (that of the form, or its own name, when it gives none, as
-    /// <see cref="ModelSections"/> writes it): its modes, else the form itself.</summary>
-    private static IEnumerable<(JsonObject Block, string Action)> Ways(JsonObject owner, string key)
-    {
-        var ways = new[] { "create", "edit" }.Where(mode => owner[mode] is JsonObject)
-            .Select(mode => (Block: (JsonObject)owner[mode]!, Name: $"{key}-{mode}")).ToList();
-        return (ways.Count > 0 ? ways : [(owner, key)]).Select(way => (way.Block, Str(way.Block["actionKey"]) ?? Str(owner["actionKey"]) ?? way.Name));
-    }
-
-    // what a form saves with, and its steps
-    private static IEnumerable<JsonObject> Saving(JsonObject way)
-        => way["save"] is JsonObject save ? Items(save, "steps").Prepend(save) : [];
-
-    // the inputs of a step stand on it, or under parameters
-    private static JsonObject Said(JsonObject step) => step["parameters"] as JsonObject ?? step;
-
-    private static IEnumerable<JsonArray> Written(JsonObject way)
-        => Saving(way).Where(step => Said(step)["model"] is null).Select(step => step["writes"]).OfType<JsonArray>();
-
-    private static IEnumerable<JsonObject> Created(JsonObject way) => Saving(way).Skip(1).Where(step => Str(step["handler"]) == "record.create").Select(Said);
-
-    private static IEnumerable<JsonObject> Writes(JsonObject way) => Saving(way).Select(Said).Where(write => write["map"] is JsonObject);
 }

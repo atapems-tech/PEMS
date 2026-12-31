@@ -68,6 +68,7 @@
           { "name": "siteNight", "fn": "sum", "field": "site-night" },
           { "name": "accBreakfast", "fn": "sum", "field": "acc-breakfast" },
           { "name": "accLunch", "fn": "sum", "field": "acc-lunch" },
+          { "name": "accDinner", "fn": "sum", "field": "acc-dinner" },
           { "name": "mealsTotal", "fn": "sum", "field": "meals-total" }
         ],
         "filterable": ["count"]

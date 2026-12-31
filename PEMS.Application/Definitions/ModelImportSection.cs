@@ -31,7 +31,7 @@ public static class ModelImportSection
         var record = Word(head?["module"]) is { } module && Word(head?["slug"]) is { } slug ? module + "." + slug : modelKey;
         foreach (var (key, value) in imports)
         {
-            var at = "/" + Name + "/" + key.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal);
+            var at = DefinitionSections.PlaceOf(Name, key);
             if (!System.Text.RegularExpressions.Regex.IsMatch(key, "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"))
                 { problems.Add(new(at, "invalid-key", "Def_Err_Key", "An import key is lowercase words joined by '-'.")); continue; }
             if (value is not JsonObject entry)

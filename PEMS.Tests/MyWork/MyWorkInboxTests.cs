@@ -6,8 +6,8 @@ using PEMS.Web.Helpers;
 namespace PEMS.Tests.MyWork;
 
 /// <summary>
-/// «کارهای من»: سرویس MyWorkService + لینک رکورد. چه کاری برای چه کسی باز است در ModelInboxTests آزموده می‌شود؛ اینجا ترتیب، فیلتر، شمارنده‌ها و صفحه‌بندی،
-/// و اینکه هویت فقط از Principal سمت سرور بیاید.
+/// "My work": MyWorkService and the link of a record. Which work is open for whom is in ModelInboxTests; here order, filter, counters and paging, and
+/// that the identity comes only from the principal of the server.
 /// </summary>
 public class MyWorkInboxTests
 {
@@ -47,7 +47,7 @@ public class MyWorkInboxTests
 
         Assert.True(dash >= 0 && mine > dash, "My Work link must follow the Dashboard link");
         Assert.Equal("Always", top[dash].VisibilityRule);
-        Assert.Equal("Always", top[mine].VisibilityRule);           // همان‌طور که Dashboard بدون شرط است؛ صفحه فقط کارهای خودِ کاربر را نشان می‌دهد
+        Assert.Equal("Always", top[mine].VisibilityRule);           // without a condition, as the dashboard; the page shows only the user's own work
         Assert.True(mine - dash <= 2, "My Work link must sit directly under the dashboards");
     }
 

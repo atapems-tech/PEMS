@@ -21,14 +21,15 @@ internal static class PageBindingCheck
         "steps" => Steps,
         "navItems" => NavItems,
         "threadItems" => ThreadItems,
-        "workflowHistory" => WorkflowHistory,
+        "workflowHistory" => SourceOnly("workflowHistory"),
+        "openSteps" => SourceOnly("openSteps"),
         "filterOptions" => FilterOptions,
         "each" => Each,
         "chart" => Chart,
         "record" => Record,
         "fill" => Fill,
         _ => (_, at, errors) => errors.Unknown(at,
-            $"'{name}' is not a binding (record, chart, each, matrix, steps, filterOptions, navItems, threadItems, workflowHistory, fill)." )
+            $"'{name}' is not a binding (record, chart, each, matrix, steps, filterOptions, navItems, threadItems, workflowHistory, openSteps, fill)." )
     };
 
     private static void Source(JsonNode? source, string at, List<DefinitionFieldError> errors)
@@ -44,6 +45,7 @@ internal static class PageBindingCheck
         foreach (var need in new[] { "rowField", "columnField", "valueField" })
             if (Word(mx[need]) is null)
                 errors.Required(at + "/" + need, need + " names a row property.");
+        if (mx["bands"] is { } bands) Source(bands, at + "/bands", errors);
     }
 
     private static void Steps(JsonNode? node, string at, List<DefinitionFieldError> errors)
@@ -61,8 +63,7 @@ internal static class PageBindingCheck
         Source(ni["source"], at, errors);
         if (Word(ni["labelField"]) is null)
             errors.Required(at + "/labelField", "labelField names the row property of the labels.");
-        if (!(Str(ni["href"]) is { } nh && nh.StartsWith('/')
-            && !nh.StartsWith("//", StringComparison.Ordinal))) errors.Add(new(at + "/href", "invalid", "Def_Err_Binding",
+        if (!IsLocalPath(ni["href"])) errors.Add(new(at + "/href", "invalid", "Def_Err_Binding",
             "href is a path of this site; {field} is replaced by the value of the row."));
         errors.ExpectOnly(ni, CatalogInputs.Of("binding.navItems"), at, "a property of a navItems binding");
     }
@@ -76,18 +77,17 @@ internal static class PageBindingCheck
         foreach (var need in new[] { "authorField", "textField", "whenField" })
             if (Word(ti[need]) is null)
                 errors.Required(at + "/" + need, need + " names a row property.");
-        if (ti["href"] is { } th && !(Str(th) is { } thv && thv.StartsWith('/')
-            && !thv.StartsWith("//", StringComparison.Ordinal))) errors.Add(new(at + "/href", "invalid", "Def_Err_Binding",
+        if (ti["href"] is { } th && !IsLocalPath(th)) errors.Add(new(at + "/href", "invalid", "Def_Err_Binding",
             "href is a path of this site; {field} is replaced by the value of the row."));
         errors.ExpectOnly(ti, CatalogInputs.Of("binding.threadItems"), at, "a property of a threadItems binding");
     }
 
-    private static void WorkflowHistory(JsonNode? node, string at, List<DefinitionFieldError> errors)
+    private static Action<JsonNode?, string, List<DefinitionFieldError>> SourceOnly(string name) => (node, at, errors) =>
     {
-        if (node is not JsonObject wh) { errors.WrongType(at, "workflowHistory is an object (source)."); return; }
-        Source(wh["source"], at, errors);
-        errors.ExpectOnly(wh, CatalogInputs.Of("binding.workflowHistory"), at, "a property of a workflowHistory binding");
-    }
+        if (node is not JsonObject binding) { errors.WrongType(at, $"{name} is an object (source)."); return; }
+        Source(binding["source"], at, errors);
+        errors.ExpectOnly(binding, CatalogInputs.Of("binding." + name), at, $"a property of a {name} binding");
+    };
 
     private static void FilterOptions(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
@@ -120,6 +120,8 @@ internal static class PageBindingCheck
     {
         if (node is not JsonObject ch) { errors.WrongType(at, "chart is an object (source, labelField, series)."); return; }
         Source(ch["source"], at, errors);
+        if (Str(ch["kind"]) is { } kind && !kind.Contains('{') && !Models.BkChartSpec.Kinds.Split(' ').Contains(kind))
+            errors.Add(new(at + "/kind", "invalid", "Def_Err_Type", "kind is one of: " + Models.BkChartSpec.Kinds + "."));
         if (Str(ch["kind"]) == "gauge")
         {
             // a gauge reads one number of the first row

@@ -10,6 +10,7 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "static-equipment", "titleField": "equipment-type" },
+    "shared": { "part": { "model": "assets.static-equipment", "parent": "mechanical-equipment", "measure": "latest", "where": { "is-active": true }, "everyRow": true } },
     "storage": {
       "adopt": { "entity": "StaticEquipment", "table": { "name": "StaticEquipments", "key": "StaticEquipmentId" }, "write": true, "system": ["created-at", "is-active"] }
     },
@@ -70,7 +71,27 @@
     "form": {
       "mechanical-equipment-classify-static": {
         "use": "assets.classify",
-        "with": { "kind": "static", "Kind": "Static" },
+        "with": { "kind": "static", "Kind": "Static", "kindFa": "ثابت" },
+        "reads": {
+          "mechanical-equipment-static-for-edit": {
+            "title": { "en": "The static part of an equipment for its form", "fa": "بخش ثابت یک تجهیز برای فرم آن" },
+            "permission": "Equipment.Edit",
+            "model": "assets.mechanical-equipment",
+            "fields": ["id"],
+            "where": { "id": "param:id" },
+            "limit": 1,
+            "counts": [
+              { "use": "part", "name": "equipmentType", "field": "equipment-type" },
+              { "use": "part", "name": "volume", "field": "volume" },
+              { "use": "part", "name": "designPressure", "field": "design-pressure" },
+              { "use": "part", "name": "designTemperature", "field": "design-temperature" },
+              { "use": "part", "name": "material", "field": "material" },
+              { "use": "part", "name": "orientation", "field": "orientation" },
+              { "use": "part", "name": "codeStandard", "field": "code-standard" },
+              { "use": "part", "name": "description", "field": "description" }
+            ]
+          }
+        },
         "fields": [
           { "field": "equipment-type" },
           "volume",

@@ -39,7 +39,7 @@
         "fields": [
           "id",
           "irnNumber",
-          { "name": "state", "hidden": true },
+          "state",
           "receivingDate",
           { "name": "vendor", "hidden": true },
           { "name": "warehouse", "hidden": true },
@@ -130,7 +130,8 @@
           {
             "key": "status",
             "type": "badge",
-            "tones": { "Submitted": "warning", "PendingApproval": "info", "Closed": "success", "Cancelled": "danger", "Draft": "neutral" }
+            "toneField": "state",
+            "tones": { "submitted": "warning", "pending-approval": "info", "closed": "success", "cancelled": "danger", "draft": "neutral" }
           },
           { "key": "vendorName", "header": { "en": "Vendor", "fa": "فروشنده" }, "width": 220 },
           { "key": "warehouseCode", "width": 110 },
@@ -266,38 +267,8 @@
         "submitLabel": { "en": "Record", "fa": "ثبت" },
         "submitConfirm": { "en": "Record this disposition and start QA approval?", "fa": "این تفکیک ثبت و تأیید کنترل کیفیت شروع شود؟" },
         "step": { "take": "disposition-recorded", "comment": "notes", "values": { "notes": "field:notes" } },
-        "save": {
-          "permission": "IRN.View",
-          "success": { "fa": "تعیین تکلیف ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." },
-          "steps": [
-            {
-              "handler": "values.compute",
-              "when": "!isEmpty(values.lines)",
-              "refuse": [
-                {
-                  "when": "!matches(replace(values.lines, ' ', ''), '(\\\\d+(:\\\\d+(\\\\.\\\\d+)?){3}(;|$))+')",
-                  "message": {
-                    "en": "Write each line as line:accepted:rejected:hold, separated by semicolons.",
-                    "fa": "هر قلم را به شکل شناسه:پذیرفته:ردشده:معلق و با نقطه‌ویرگول بنویسید."
-                  }
-                }
-              ]
-            },
-            { "handler": "workflow.transition", "when": "!isEmpty(values.lines)", "values": { "transition": "literal:disposition-given" } }
-          ]
-        },
-        "fields": [
-          {
-            "name": "lines",
-            "kind": "textArea",
-            "label": {
-              "en": "Lines: lineId:accepted:rejected:hold, separated by semicolons (every line of the receipt; empty: as recorded per line)",
-              "fa": "اقلام: شناسه:پذیرفته:ردشده:معلق، با نقطه‌ویرگول (همه‌ی اقلام رسید؛ خالی: همان ثبت‌شده‌ی هر قلم)"
-            },
-            "maxLength": 2000
-          },
-          { "name": "notes", "kind": "textArea", "maxLength": 1000, "span": null }
-        ]
+        "save": { "permission": "IRN.View", "success": { "fa": "تعیین تکلیف ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." } },
+        "fields": [{ "name": "notes", "kind": "textArea", "maxLength": 1000, "span": null }]
       },
       "irn-submit": {
         "title": { "en": "Submit for inspection", "fa": "ارسال برای بازرسی" },
@@ -321,20 +292,35 @@
             {
               "id": "actions",
               "settings": { "variant": "buttons" },
+              "bindings": { "record": { "source": "/d/irn-detail" }, "openSteps": { "source": "/d/warehouse.irn.workflow?f.id={{params.id|url}}&f.part=actions" } },
               "blocks": [
-                { "href": "/f/irn-add-line?irnReceiptId={{params.id}}", "text": { "en": "Add a line (Draft only)", "fa": "افزودن قلم (فقط پیش‌نویس)" } },
-                { "href": "/f/irn-submit?id={{params.id}}", "text": { "en": "Submit for inspection", "fa": "ارسال برای بازرسی" } },
-                { "href": "/f/irn-cancel?id={{params.id}}", "text": { "en": "Cancel the IRN", "fa": "لغو IRN" } },
-                { "href": "/f/irn-disposition?id={{params.id}}", "text": { "en": "Record the disposition (every line)", "fa": "ثبت تعیین تکلیف (همه‌ی اقلام)" } },
+                {
+                  "href": "/f/irn-add-line?irnReceiptId={{params.id}}",
+                  "text": { "en": "Add a line (Draft only)", "fa": "افزودن قلم (فقط پیش‌نویس)" },
+                  "showWhen": "record.isDraft == true"
+                },
+                { "href": "/f/irn-submit?id={{params.id}}", "text": { "en": "Submit for inspection", "fa": "ارسال برای بازرسی" }, "step": "submit" },
+                { "href": "/f/irn-cancel?id={{params.id}}", "text": { "en": "Cancel the IRN", "fa": "لغو IRN" }, "step": "cancel" },
+                {
+                  "href": "/f/irn-disposition?id={{params.id}}",
+                  "text": { "en": "Record the disposition (every line)", "fa": "ثبت تعیین تکلیف (همه‌ی اقلام)" },
+                  "step": "disposition"
+                },
                 {
                   "href": "/f/irn-disposition-lines?id={{params.id}}",
-                  "text": { "fa": "ارسال تعیین تکلیف ثبت‌شده‌ی اقلام", "en": "Send the disposition recorded line by line" }
+                  "text": { "fa": "ارسال تعیین تکلیف ثبت‌شده‌ی اقلام", "en": "Send the disposition recorded line by line" },
+                  "step": "disposition-recorded"
                 },
                 {
                   "href": "/f/irn-approve?id={{params.id}}",
-                  "text": { "en": "QA decision (approve or reject the disposition)", "fa": "تصمیم QA (تأیید یا رد تعیین تکلیف)" }
+                  "text": { "en": "QA decision (approve or reject the disposition)", "fa": "تصمیم QA (تأیید یا رد تعیین تکلیف)" },
+                  "step": "approve,reject"
                 },
-                { "href": "/f/irn-receive-from-po?id={{params.id}}", "text": { "en": "Receive against an order line", "fa": "دریافت از خط سفارش" } },
+                {
+                  "href": "/f/irn-receive-from-po?id={{params.id}}",
+                  "text": { "en": "Receive against an order line", "fa": "دریافت از خط سفارش" },
+                  "showWhen": "record.isDraft == true"
+                },
                 { "href": "/p/irn-osd?id={{params.id}}", "text": { "en": "OS&D report", "fa": "گزارش OS&D" } },
                 { "href": "/p/irn-receipts", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
@@ -350,7 +336,7 @@
             "use": "row",
             "where": { "id": "param:id" },
             "lookups": { "poNumber": "purchase-order.po-number" },
-            "more": { "fields": ["notes", { "name": "purchase-order", "hidden": true }] }
+            "more": { "fields": ["notes", { "name": "purchase-order", "hidden": true }], "computed": [{ "name": "isDraft", "expression": "row.state == 'draft'" }] }
           }
         }
       },
@@ -365,18 +351,6 @@
             { "id": "osd", "component": "def:irn-osd-osd", "inputs": { "asked": "?f.id={{params.id|url}}" } }
           ]
         }
-      }
-    },
-    "sources": {
-      "irn-purchase-orders": {
-        "title": { "fa": "سفارش‌های خرید صادرشده", "en": "Issued purchase orders" },
-        "permission": "IRN.Create",
-        "kind": "provider",
-        "provider": "record-options",
-        "model": "supply.purchase-order",
-        "label": "{po-number} - {vendor-id.name}",
-        "order": "-id",
-        "where": { "state": "issued" }
       }
     },
     "actions": {
@@ -417,8 +391,8 @@
           "flow": { "slug": "irn-hold-resolution" },
           "statuses": [
             { "slug": "holdresolution", "title": { "fa": "تعیین تکلیف کالای نگه‌داشته", "en": "Hold resolution" }, "initial": true },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "cancelled", "final": true, "aside": true }
           ],
           "transitions": [
             { "slug": "complete", "from": ["holdresolution"], "to": "completed", "action": "Complete", "roles": ["WH.Manager"] },
@@ -476,11 +450,11 @@
             }
           },
           "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
-            { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
+            { "slug": "draft", "initial": true },
+            { "slug": "submitted" },
             { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید", "en": "Pending approval" } },
-            { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" } },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true }
+            { "slug": "closed" },
+            { "slug": "cancelled", "final": true }
           ],
           "transitions": [
             {
@@ -518,26 +492,6 @@
                     "accepted-quantity": "coalesce(number(posted.accepted), 0)",
                     "rejected-quantity": "coalesce(number(posted.rejected), 0)",
                     "hold-quantity": "coalesce(number(posted.hold), 0)"
-                  }
-                }
-              ]
-            },
-            {
-              "slug": "disposition-given",
-              "title": { "en": "Record the disposition of the lines", "fa": "ثبت تعیین تکلیف اقلام" },
-              "from": ["submitted"],
-              "to": "submitted",
-              "gate": "disposition",
-              "inbox": false,
-              "effects": [
-                {
-                  "kind": "update-records",
-                  "model": "warehouse.irn-line",
-                  "match": { "irn": "id" },
-                  "set": {
-                    "accepted-quantity": "coalesce(number(before(before(after(';' + replace(posted.lines, ' ', ''), ';' + text(row.id) + ':') + ';', ';'), ':')), 0)",
-                    "rejected-quantity": "coalesce(number(before(after(before(after(';' + replace(posted.lines, ' ', ''), ';' + text(row.id) + ':') + ';', ';'), ':'), ':')), 0)",
-                    "hold-quantity": "coalesce(number(after(after(before(after(';' + replace(posted.lines, ' ', ''), ';' + text(row.id) + ':') + ';', ';'), ':'), ':')), 0)"
                   }
                 }
               ]

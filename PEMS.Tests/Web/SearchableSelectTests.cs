@@ -39,7 +39,7 @@ public class SearchableSelectTests
     public void Texts_are_inputs_from_the_layout_in_both_languages()
     {
         var layout = Read("PEMS.Web", "Views", "Shared", "_Layout.cshtml");
-        foreach (var (attr, key) in new[] { ("no-results", "select.noResults"), ("loading", "select.loading"), ("placeholder", "select.placeholder") })
+        foreach (var (attr, key) in new[] { ("no-results", "select.noResults"), ("error", "select.error"), ("loading", "select.loading"), ("placeholder", "select.placeholder") })
         {
             Assert.Contains($"data-pems-select-{attr}=\"@T(\"{key}\")\"", layout);
             Assert.NotNull(PEMS.UI.Abstractions.DefaultTexts.Shipped(key));   // an engine text has both languages
@@ -54,7 +54,7 @@ public class SearchableSelectTests
         var js = Read("PEMS.UI", "wwwroot", "pems-select.js");
         Assert.Contains("var MIN_OPTIONS = 2;", js);                // SCRUM-1249: every dropdown with a choice is searchable (was 8, SCRUM-939)
         var field = Read("PEMS.UI", "Components", "PemsField.razor");   // a field with "searchable": true is enhanced whatever its size; a dependent select never
-        Assert.Contains("data-pems-select=\"@(!string.IsNullOrEmpty(Descriptor.DependsOn) ? \"off\" : Descriptor.Searchable ? \"\" : null)\"", field);
+        Assert.Contains("data-pems-select=\"@(!string.IsNullOrEmpty(Descriptor.DependsSource) ? \"off\" : Descriptor.Searchable ? \"\" : null)\"", field);
         Assert.Contains("flag === 'off'", js);
         Assert.DoesNotContain("select.multiple ||", js);              // remote multi-selects use the same paged search
         Assert.Contains("select.hasAttribute('data-pems-select-source')", js);

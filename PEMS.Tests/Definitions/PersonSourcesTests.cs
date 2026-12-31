@@ -83,6 +83,23 @@ public sealed class PersonSourcesTests
         Assert.Equal(new[] { ("P2", "POOL_SINGLE_PERSON", "Only one person is in the pool; separation of duties blocks them from their own requests.") }, await FindingsAsync(pool));
     }
 
+    [Theory]
+    [InlineData("part-catalogue.approver", new[] { "none", "empty", "few" })]
+    [InlineData("part-catalogue.commodity-responsible", new[] { "none", "noGroup", "notCovered", "other", "empty", "few" })]
+    public void A_sentence_of_a_source_is_in_the_language_of_the_reader_and_a_code_is_not(string model, string[] sentences)
+    {
+        var source = PersonSource.Parse(model, ShippedDefinitions.Payload("model", model))!;
+        Assert.All(sentences, s => Assert.NotEqual(source.Words[s].En, source.Words[s].Fa));
+        Assert.All(source.Words.Where(w => !sentences.Contains(w.Key)), w => Assert.Equal(w.Value.En, w.Value.Fa));
+        var before = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = new("fa-IR");
+            Assert.Equal(source.Words["few"].Fa, source.Word("few"));
+        }
+        finally { System.Globalization.CultureInfo.CurrentUICulture = before; }
+    }
+
     [Fact]
     public async Task A_kind_or_a_scope_no_model_names_finds_nobody()
     {

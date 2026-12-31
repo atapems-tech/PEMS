@@ -209,7 +209,7 @@
       "equipment-ncrs": {
         "title": { "en": "Non-conformance reports", "fa": "گزارش‌های عدم انطباق" },
         "table": "def:related-table",
-        "columns": [{ "use": "ai.columns-of-a-relationship" }],
+        "columns": [{ "use": "ai.columns-of-a-relationship", "with": { "dated": { "en": "Raised on", "fa": "تاریخ ثبت" } } }],
         "width": 100,
         "args": { "id": "ncrs", "idField": "nodeId" },
         "rows": {
@@ -286,7 +286,18 @@
           { "field": "equipment", "optionsFrom": "qc-equipment-options", "searched": true },
           { "field": "itp-line", "name": "itpLineItemId", "optionsFrom": "qc-itp-line-options", "searched": true },
           { "field": "description", "kind": "textArea", "span": null }
-        ]
+        ],
+        "reads": {
+          "qc-itp-line-options": {
+            "title": { "en": "ITP line items", "fa": "ردیف‌های ITP" },
+            "permission": "Inspection.Create",
+            "kind": "provider",
+            "provider": "record-options",
+            "model": "quality.itp-line",
+            "label": "{itp.itp-number} - {sequence-no} {activity}",
+            "order": ["itp", "sequence-no"]
+          }
+        }
       },
       "qc-ncr-approve": {
         "title": { "en": "Approve or reject the NCR disposition", "fa": "تأیید یا رد تعیین تکلیف" },
@@ -328,6 +339,16 @@
           "permission": "Inspection.Create",
           "success": { "fa": "تعیین تکلیف ثبت شد؛ NCR بحرانی در انتظار تأیید مدیر QA است.", "en": "Disposition recorded; a critical NCR waits for the QA manager approval." },
           "steps": [{ "as": "texts", "handler": "record.update", "required": ["disposition"] }]
+        },
+        "load": { "source": "qc-ncr-for-disposition", "args": { "id": "param:id" } },
+        "reads": {
+          "qc-ncr-for-disposition": {
+            "title": { "en": "The disposition of an NCR for its form", "fa": "تعیین تکلیف یک NCR برای فرم آن" },
+            "permission": "Inspection.Create",
+            "fields": ["disposition", "rootCause", "correctiveAction", "preventiveAction"],
+            "where": { "id": "param:id" },
+            "limit": 1
+          }
         },
         "fields": [
           { "field": "disposition", "required": true },
@@ -376,9 +397,13 @@
                 {
                   "href": "/f/qc-ncr-approve?id={{params.id}}",
                   "text": { "en": "Approve or reject the disposition (QA manager)", "fa": "تأیید یا رد تعیین تکلیف (مدیر QA)" },
-                  "showWhen": "record.canApprove == true"
+                  "showWhen": "record.canApprove == true and record.state == 'pending-approval'"
                 },
-                { "href": "/f/qc-ncr-close?id={{params.id}}", "text": { "en": "Close the NCR", "fa": "بستن NCR" }, "showWhen": "record.canClose == true" },
+                {
+                  "href": "/f/qc-ncr-close?id={{params.id}}",
+                  "text": { "en": "Close the NCR", "fa": "بستن NCR" },
+                  "showWhen": "record.canClose == true and record.state == 'dispositioned'"
+                },
                 { "href": "/p/qc-ncrs", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             }
@@ -414,7 +439,14 @@
               { "name": "lineItem", "field": "itp-line", "label": "activity" }
             ],
             "computed": [{ "name": "canDisposition", "gate": "disposition" }, { "name": "canApprove", "gate": "quality-manager" }, { "name": "canClose", "gate": "approve" }],
-            "as": { "discipline": "disciplineName", "equipment": "equipmentName", "severity": "severityName", "status": "statusName", "disposition": "dispositionName" }
+            "as": {
+              "discipline": "disciplineName",
+              "equipment": "equipmentName",
+              "severity": "severityName",
+              "status": "statusName",
+              "disposition": "dispositionName",
+              "state": "status"
+            }
           }
         }
       }
@@ -504,10 +536,15 @@
         "payload": {
           "flow": { "slug": "ncr" },
           "shared": {
-            "disposition": [{ "kind": "set-field", "field": "dispositioned-by", "value": "user.employee" }, { "kind": "set-field", "field": "dispositioned-date", "value": "now()" }]
+            "disposition": [
+              { "kind": "set-field", "field": "dispositioned-by", "value": "user.employee" },
+              { "kind": "set-field", "field": "dispositioned-date", "value": "now()" },
+              { "kind": "set-field", "field": "closed-by" },
+              { "kind": "set-field", "field": "closed-date" }
+            ]
           },
           "statuses": [
-            { "slug": "open", "title": { "fa": "باز", "en": "Open" }, "initial": true },
+            { "slug": "open", "initial": true },
             { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید QA", "en": "Pending QA approval" } },
             { "slug": "dispositioned", "title": { "fa": "تعیین‌تکلیف‌شده", "en": "Dispositioned" } },
             { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" } }

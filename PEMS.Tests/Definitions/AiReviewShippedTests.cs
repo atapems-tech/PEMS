@@ -49,6 +49,20 @@ public sealed class AiReviewShippedTests
         Assert.All(await db.Set<AIExtractedTag>().AsNoTracking().ToListAsync(), t => Assert.Equal(("Approved", (int?)7, (int?)made.TagId), (t.ReviewStatus, t.LinkedEquipmentId, t.CreatedTagId)));
     }
 
+    [Fact]
+    public async Task A_tag_of_another_equipment_is_not_said_to_be_linked()
+    {
+        await using var db = await WithTagAsync();
+        db.Set<Equipment>().Add(new Equipment { EquipmentId = 8, TagNumber = "P-102", Name = "Pump", IsActive = true });
+        db.Set<EquipmentTag>().Add(new EquipmentTag { TagId = 1, TagNumber = "P-101A", EquipmentId = 8 });
+        await db.SaveChangesAsync();
+
+        Assert.False((await Run(db, "ai-tag-approve", ("extractedTagId", 3), ("equipmentId", 7), ("attachmentId", 1))).Ok);
+        Assert.Equal("Draft", (await db.Set<AIExtractedTag>().AsNoTracking().SingleAsync()).ReviewStatus);
+        var outcome = await Run(db, "ai-tag-approve", ("extractedTagId", 3), ("equipmentId", 8), ("attachmentId", 1));
+        Assert.True(outcome.Ok, outcome.FormError?.ToString());
+    }
+
     [Theory]
     [InlineData(9, 7)]
     [InlineData(3, 8)]

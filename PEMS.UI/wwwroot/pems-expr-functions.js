@@ -80,6 +80,7 @@
     });
     ofText('collapse', joinedWords);
     ofText('digits', function (s) { return s.replace(/[^0-9]/g, ''); });
+    ofText('alphanumeric', function (s) { return s.replace(/[^\p{L}\p{Nd}]|[\u{10000}-\u{10ffff}]/gu, ''); });
 
     /** The items of the first list that are not in the second; null is an empty list. */
     define('except', 2, 2, function (a) {

@@ -200,6 +200,8 @@
           "sender",
           "receiver",
           "letter-date",
+          "documentDate",
+          "receiptChannel",
           "reference-number",
           "category",
           "responseRequired",
@@ -1433,7 +1435,7 @@
               {
                 "param": "overdueReferral",
                 "where": {
-                  "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$now" } } }
+                  "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$today" } } }
                 }
               },
               { "use": "answer-overdue", "param": "overdueResponse" },
@@ -1482,7 +1484,7 @@
               "model": "correspondence.letter-referral",
               "parent": "letter",
               "everyRow": true,
-              "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$now" } }
+              "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$today" } }
             },
             { "name": "lastReferred", "model": "correspondence.letter-referral", "parent": "letter", "everyRow": true, "measure": "max", "field": "created-at" },
             { "name": "lastRead", "model": "correspondence.letter-referral", "parent": "letter", "everyRow": true, "measure": "max", "field": "read-date" },
@@ -3161,14 +3163,13 @@
           },
           "letter-compose-thread": {
             "title": { "fa": "گردش پیام‌های قبلی", "en": "Previous messages" },
-            "description": { "fa": "متن حداکثر ده نامه‌ی قبلی رشته، پشت سر هم.", "en": "The texts of at most ten earlier letters of the thread, one after the other." },
+            "description": { "fa": "متن همه‌ی نامه‌های قبلی رشته، پشت سر هم.", "en": "The texts of all earlier letters of the thread, one after the other." },
             "permission": "Correspondence.Create",
             "source": "letter-compose-above",
             "args": { "of": "param:of" },
             "stages": [
               { "where": "isEmpty(param.id) or text(row.id) != param.id" },
               { "sort": ["-id"] },
-              { "limit": 10 },
               {
                 "compute": {
                   "let": { "head": "'<p><strong>{{Subject}}</strong> — <span>{{Number}}</span> · <span>{{From}}</span> · <span>{{Date}}</span></p>'" },
@@ -3322,7 +3323,7 @@
             "allRows": true,
             "where": {
               "status": { "ne": "Completed" },
-              "due-date": { "lt": "$now" },
+              "due-date": { "lt": "$today" },
               "exists": { "model": "correspondence.letter-recipient", "match": { "employee": "employee" }, "where": { "letter": "param:id" } }
             },
             "groupBy": "employee",
@@ -3340,7 +3341,7 @@
             "where": {
               "status": { "notIn": ["completed", "cancelled"] },
               "completed-date": null,
-              "due-date": { "lt": "$now" },
+              "due-date": { "lt": "$today" },
               "exists": { "model": "correspondence.letter-recipient", "match": { "employee": "assigned-to" }, "where": { "letter": "param:id" } }
             },
             "groupBy": "assigned-to",
@@ -4458,7 +4459,7 @@
           { "field": "letter-date", "name": "documentDate", "kind": "date" },
           { "field": "received-date", "label": { "en": "Received date", "fa": "تاریخ دریافت" }, "kind": "date" },
           { "field": "priority", "default": "Normal", "maxLength": null },
-          { "field": "category", "kind": "text", "optionsFrom": null, "maxLength": null },
+          { "field": "category" },
           {
             "name": "confidentialityLevel",
             "kind": "select",
@@ -4626,6 +4627,8 @@
                 "sender",
                 "receiver",
                 { "key": "date", "type": "date", "label": { "fa": "تاریخ", "en": "Date" } },
+                { "key": "documentDate", "type": "date" },
+                "receiptChannel",
                 { "key": "responseDue", "type": "date", "label": { "en": "Response due", "fa": "مهلت پاسخ" } }
               ]
             },
@@ -4892,9 +4895,10 @@
               { "name": "kind", "expression": "row.kindText + ' · ' + row['letter-number'] + row.currentText" },
               { "name": "tone", "expression": "if(row.current, 'info', row['is-referral'] == true, 'warning', 'neutral')" },
               { "name": "to", "expression": "if(row['letter-type'] == 'Outgoing', row.receiver, row.toNames)" },
+              { "name": "arrow", "expression": "if(isEmpty(row.to), '', 'to')", "texts": { "to": { "fa": "← ", "en": "→ " } } },
               {
                 "name": "text",
-                "expression": "if(isEmpty(row.to), '', '→ ' + row.to + '\\n') + if(isEmpty(row.ccNames), '', 'Cc: ' + row.ccNames + '\\n') + plainText(row.body)"
+                "expression": "if(isEmpty(row.to), '', row.arrow + row.to + '\\n') + if(isEmpty(row.ccNames), '', 'Cc: ' + row.ccNames + '\\n') + plainText(row.body)"
               },
               { "name": "from", "expression": "given(row.senderName, row.sender)" }
             ],
@@ -5754,7 +5758,7 @@
             "fields": ["id", "letter-number", "subject"],
             "where": {
               "is-active": true,
-              "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$now" } } }
+              "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$today" } } }
             },
             "counts": [
               {
@@ -6210,7 +6214,7 @@
             "union": {
               "source": "letter-events-audit",
               "args": { "id": "param:id" },
-              "columns": { "when": "timestamp", "actor": "userName", "action": "action", "note": "changes" }
+              "columns": { "when": "timestamp", "actor": "userName", "action": "action", "note": "changesText" }
             }
           },
           {
@@ -6875,18 +6879,18 @@
             "people-of-the-letter": { "members": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "employee": "employee", "where": { "employee": { "null": false } } } }
           },
           "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
+            { "slug": "draft", "initial": true },
             { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید", "en": "Pending approval" } },
             { "slug": "returned", "title": { "fa": "برگشت برای اصلاح", "en": "Returned for revision" } },
-            { "slug": "approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true },
-            { "slug": "issued", "title": { "fa": "صادرشده", "en": "Issued" } },
-            { "slug": "sent", "title": { "fa": "ارسال‌شده", "en": "Sent" } },
+            { "slug": "approved" },
+            { "slug": "rejected", "final": true },
+            { "slug": "issued" },
+            { "slug": "sent" },
             { "slug": "acknowledged", "title": { "fa": "دریافت تأییدشده", "en": "Acknowledged" } },
             { "slug": "registered", "title": { "fa": "ثبت‌شده", "en": "Registered" } },
             { "slug": "under-review", "title": { "fa": "در دست بررسی", "en": "Under review" } },
             { "slug": "referred", "title": { "fa": "ارجاع‌شده", "en": "Referred" } },
-            { "slug": "closed", "title": { "fa": "بسته‌شده", "en": "Closed" } },
+            { "slug": "closed" },
             { "slug": "archived", "title": { "fa": "بایگانی‌شده", "en": "Archived" }, "final": true }
           ],
           "transitions": [
@@ -7186,7 +7190,7 @@
                 },
                 {
                   "when": "values.state == 'draft' and values['approval-required'] == true",
-                  "message": { "fa": "این نامه نیاز به تأیید دارد؛ ابتدا آن را «برای تأیید ارسال» کنید.", "en": "This letter needs approval; submit it for review first." }
+                  "message": { "fa": "این نامه نیاز به تأیید دارد؛ ابتدا آن را با «ارسال برای تأیید» بفرستید.", "en": "This letter needs approval; submit it for review first." }
                 },
                 {
                   "when": "not isEmpty(values.category) and isEmpty(values.subject)",

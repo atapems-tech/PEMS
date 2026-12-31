@@ -128,6 +128,12 @@
                   "label": { "en": "Critical only", "fa": "فقط بحرانی" },
                   "kind": "select",
                   "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
+                },
+                {
+                  "name": "onlyActive",
+                  "label": { "en": "Only active", "fa": "فقط فعال" },
+                  "kind": "select",
+                  "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
                 }
               ],
               "inputId": "material-filters",
@@ -148,7 +154,7 @@
           "permission": "MaterialItem.View",
           "fields": ["id", "materialCode", "description", "category", "discipline", "uom", "vendor", "manufacturer", "isStockItem", "isCritical", "isActive"],
           "where": {
-            "is-active": true,
+            "is-active": { "in": ["param:onlyActive?", true] },
             "category": "param:categoryId?",
             "$when": [
               {
@@ -323,11 +329,19 @@
         "submitLabel": { "fa": "ثبت نهایی ردیف‌های انتخاب‌شده", "en": "Commit the chosen rows" },
         "record": "id",
         "fields": [
-          { "name": "rows", "kind": "multiSelect", "label": { "en": "Rows", "fa": "ردیف‌ها" }, "optionsFrom": "staged-import-row-choices", "searched": true },
+          {
+            "name": "rows",
+            "kind": "multiSelect",
+            "label": { "en": "Rows", "fa": "ردیف‌ها" },
+            "optionsFrom": "staged-import-row-choices",
+            "optionsArgs": { "id": "id" },
+            "searched": true
+          },
           {
             "name": "status",
-            "label": { "fa": "یا وضعیت ردیف‌ها (جدید، MatchedExisting یا DuplicateInBatch)", "en": "Or the status of the rows (New, MatchedExisting or DuplicateInBatch)" },
-            "maxLength": 60
+            "kind": "select",
+            "label": { "en": "Or all rows with this status", "fa": "یا همه‌ی ردیف‌های این وضعیت" },
+            "options": { "of": "warehouse.import-row.match-status", "only": ["new", "matched-existing", "duplicate-in-batch"] }
           }
         ]
       },
@@ -345,14 +359,19 @@
         "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
         "record": "id",
         "fields": [
-          { "name": "rows", "kind": "multiSelect", "label": { "en": "Rows", "fa": "ردیف‌ها" }, "optionsFrom": "staged-import-row-choices", "searched": true },
+          {
+            "name": "rows",
+            "kind": "multiSelect",
+            "label": { "en": "Rows", "fa": "ردیف‌ها" },
+            "optionsFrom": "staged-import-row-choices",
+            "optionsArgs": { "id": "id" },
+            "searched": true
+          },
           {
             "name": "status",
-            "label": {
-              "fa": "یا وضعیت ردیف‌ها (جدید، MatchedExisting، DuplicateInBatch یا نامعتبر)",
-              "en": "Or the status of the rows (New, MatchedExisting, DuplicateInBatch or Invalid)"
-            },
-            "maxLength": 60
+            "kind": "select",
+            "label": { "en": "Or all rows with this status", "fa": "یا همه‌ی ردیف‌های این وضعیت" },
+            "options": { "of": "warehouse.import-row.match-status" }
           }
         ]
       }

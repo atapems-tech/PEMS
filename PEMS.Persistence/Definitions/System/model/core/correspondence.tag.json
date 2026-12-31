@@ -92,44 +92,10 @@
           "where": { "owner": null },
           "message": { "fa": "اجازه‌ی تغییر این برچسب را ندارید.", "en": "You are not allowed to change this tag." }
         },
-        "edit": { "anyOf": ["own", "shared"], "message": { "fa": "اجازه‌ی تغییر این برچسب را ندارید.", "en": "You are not allowed to change this tag." } },
-        "organizational": { "where": { "owner": null } },
-        "remove": {
-          "anyOf": ["own", "organizational"],
-          "message": { "fa": "برچسب شخصی را فقط صاحب آن می‌تواند حذف کند.", "en": "A personal tag can be deleted only by its owner." }
-        }
+        "edit": { "anyOf": ["own", "shared"], "message": { "fa": "اجازه‌ی تغییر این برچسب را ندارید.", "en": "You are not allowed to change this tag." } }
       }
     },
     "list": {
-      "tags": {
-        "title": { "en": "Tags", "fa": "برچسب‌ها" },
-        "columns": [
-          { "key": "name", "header": { "en": "Tag", "fa": "برچسب" }, "width": 220 },
-          { "key": "color", "width": 120 },
-          { "key": "letterCount", "header": { "en": "Used on", "fa": "استفاده در" }, "width": 110, "type": "number" }
-        ],
-        "buttons": [{ "key": "delete", "url": "/a/tag-delete", "confirm": { "en": "Delete this tag?", "fa": "این برچسب حذف شود؟" } }],
-        "buttonsWidth": 120,
-        "args": { "idField": "tagId", "newUrl": "/f/tag-create", "newLabel": { "en": "New tag", "fa": "برچسب جدید" }, "viewsKey": null },
-        "rows": {
-          "fields": ["id", "name", "color"],
-          "where": { "is-active": true },
-          "sort": ["name"],
-          "counts": [{ "name": "letterCount", "model": "correspondence.letter-tag", "parent": "tag", "everyRow": true }],
-          "as": { "tagId": "id" }
-        },
-        "actions": {
-          "tag-delete": {
-            "title": { "en": "Delete tag", "fa": "حذف برچسب" },
-            "success": { "en": "The tag was deleted.", "fa": "برچسب حذف شد." },
-            "redirect": "/p/tags",
-            "handler": "record.delete",
-            "deactivate": true,
-            "gate": "remove",
-            "deny": [{ "when": "row['is-active'] == false", "message": { "fa": "برچسب پیدا نشد یا قبلاً حذف شده است.", "en": "The tag was not found or is already deleted." } }]
-          }
-        }
-      },
       "letter-tags": {
         "title": { "en": "Correspondence tags", "fa": "برچسب‌های مکاتبات" },
         "description": { "en": "Manage the tags of the correspondence cartable", "fa": "مدیریت برچسب‌های کارتابل مکاتبات" },
@@ -263,11 +229,11 @@
             "gate": "edit",
             "fields": ["id", "name", "color", "parent", "owner", "sortOrder"],
             "where": { "id": "param:id", "is-active": true },
-            "computed": [{ "name": "personal", "expression": "row.owner != null" }],
             "as": { "parentTagId": "parent" }
           }
         },
         "fields": [
+          { "name": "id", "hidden": true },
           "name",
           { "field": "parent", "name": "parentTagId", "optionsFrom": "cartable-tag-options" },
           { "field": "color", "required": true, "default": "secondary" },
@@ -279,29 +245,10 @@
               "en": "Personal tag (only for me); off: organizational, needs the approve permission",
               "fa": "برچسب شخصی (فقط برای من)؛ خاموش: سازمانی، نیازمند مجوز تأیید"
             },
-            "default": "true"
+            "default": "true",
+            "visible": "isEmpty(values.id)"
           }
         ]
-      },
-      "tag-create": {
-        "title": { "en": "New tag", "fa": "برچسب جدید" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Create", "fa": "ایجاد" },
-        "warnOnLeave": true,
-        "save": {
-          "title": { "en": "Create tag", "fa": "ایجاد برچسب" },
-          "success": { "en": "The tag was created.", "fa": "برچسب ساخته شد." },
-          "redirect": "/p/tags",
-          "open": true,
-          "handler": "record.save",
-          "key": ["name"],
-          "keyWhere": { "is-active": true },
-          "onExisting": "keep",
-          "defaults": { "creator": "$userId" }
-        },
-        "columns": 1,
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [{ "field": "name", "label": { "en": "Name", "fa": "نام" } }, "color"]
       }
     },
     "sources": {

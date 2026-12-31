@@ -52,8 +52,6 @@ public static class PemsErrorMapper
         {
             switch (ex)
             {
-                case DocumentFrozenException:
-                    return new PemsErrorInfo(PemsErrorKind.Conflict, 409, "frozen");
                 case DbUpdateConcurrencyException:
                     return new PemsErrorInfo(PemsErrorKind.Conflict, 409, "concurrency");
                 case SqlException sql:

@@ -13,12 +13,27 @@
       { "slug": "permission-b", "type": "lookup", "title": { "en": "Permission B", "fa": "مجوز دوم" }, "target": "core.permission", "required": true },
       { "slug": "description", "maxLength": 500 }
     ],
+    "rules": {
+      "unique": [
+        {
+          "fields": ["permission-a", "permission-b"],
+          "symmetric": true,
+          "where": { "is-active": true },
+          "message": { "en": "An active policy for this permission pair already exists.", "fa": "برای این جفت مجوز از قبل سیاست فعالی وجود دارد." }
+        }
+      ]
+    },
     "access": { "everyone": ["read", "create", "edit"], "fixed": { "read": ["SystemAdmin"], "write": ["SystemAdmin"] }, "derived": "none" },
     "list": {
       "sod-policies": {
         "title": { "en": "Separation of duties", "fa": "تفکیک وظایف" },
         "description": { "en": "Separation of duties list (page definition)", "fa": "فهرست تفکیک وظایف (تعریف صفحه)" },
-        "columns": ["permissionA", "permissionB", { "key": "description", "width": 320 }, { "key": "isActive", "width": 100 }],
+        "columns": [
+          { "key": "permissionA", "href": "/p/sod-policies-details?id={id}" },
+          "permissionB",
+          { "key": "description", "width": 320 },
+          { "key": "isActive", "width": 100 }
+        ],
         "width": 260,
         "buttons": ["toggle"],
         "buttonsWidth": 280,
@@ -74,14 +89,6 @@
           "handler": "record.create",
           "map": { "permissionAId": "permission-a", "permissionBId": "permission-b", "description": "description" },
           "required": ["permission-a", "permission-b"],
-          "unique": [
-            {
-              "fields": ["permission-a", "permission-b"],
-              "symmetric": true,
-              "where": { "is-active": true },
-              "message": { "en": "An active policy for this permission pair already exists.", "fa": "برای این جفت مجوز از قبل سیاست فعالی وجود دارد." }
-            }
-          ],
           "deny": [
             {
               "when": "values.permissionAId == values.permissionBId",

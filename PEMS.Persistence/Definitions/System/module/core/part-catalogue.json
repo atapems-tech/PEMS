@@ -45,7 +45,64 @@
           { "type": "text", "text": "Tel No: {{print.{who}Tel}}", "size": 8, "keepEmpty": true }
         ]
       },
-      "signer": { "width": 1, "border": 0.5, "padding": 2, "background": "#e0e0e0", "blocks": [{ "type": "text", "text": "{who}", "bold": true, "size": 8 }] }
+      "signer": { "width": 1, "border": 0.5, "padding": 2, "background": "#e0e0e0", "blocks": [{ "type": "text", "text": "{who}", "bold": true, "size": 8 }] },
+      "step-words": {
+        "DirectManager": { "en": "Direct manager", "fa": "مدیر مستقیم" },
+        "SuperiorManager": { "en": "Superior manager", "fa": "مدیر مافوق" },
+        "MaintenanceSupervisor": { "en": "Maintenance supervisor", "fa": "سرپرست تعمیرات" },
+        "SparePartsSpecialist": { "en": "Spare parts specialist", "fa": "کارشناس قطعات" },
+        "SourcingUnit": { "en": "Sourcing unit", "fa": "واحد سورسینگ" },
+        "CommodityGroupReview": { "en": "Product category", "fa": "گروه دسته‌بندی محصول" },
+        "PartCataloguer": { "en": "Part cataloguer", "fa": "کاتالوگر قطعات" },
+        "InventoryControl": { "en": "Inventory control", "fa": "کنترل موجودی" }
+      },
+      "action-words": {
+        "Create": { "en": "Create", "fa": "ایجاد" },
+        "Submit": { "en": "Submit", "fa": "ارسال" },
+        "Resubmit": { "en": "Resubmit", "fa": "ارسال دوباره" },
+        "RetryRouting": { "en": "Retry routing", "fa": "مسیریابی دوباره" },
+        "Approve": { "en": "Approve", "fa": "تأیید" },
+        "RegisterPartNumber": { "en": "Register the part number", "fa": "ثبت شماره‌ی قطعه" },
+        "Return": { "en": "Return", "fa": "برگشت" },
+        "Cancel": { "en": "Cancel", "fa": "لغو" },
+        "OrgResolutionRequired": { "en": "Approver not found", "fa": "تأییدکننده پیدا نشد" }
+      },
+      "reference-list": {
+        "title": { "en": "{en}", "fa": "{fa}" },
+        "permission": "PartCatalogue.Admin",
+        "buttons": ["edit", "toggle"],
+        "buttonsWidth": 280,
+        "new": { "en": "New {one}", "fa": "{oneFa} جدید" },
+        "rows": { "title": { "en": "{en}, all rows", "fa": "{fa}، همه‌ی ردیف‌ها" }, "permission": "PartCatalogue.Admin" },
+        "actions": {
+          "{page}-toggle": {
+            "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+            "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+            "redirect": "/p/{page}",
+            "permission": "PartCatalogue.Admin",
+            "handler": "record.toggle"
+          }
+        }
+      },
+      "reference-form": {
+        "name": { "en": "New {one}", "fa": "{fa} جدید" },
+        "warnOnLeave": true,
+        "create": {
+          "title": { "en": "New {one}", "fa": "{fa} جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "save": { "success": { "en": "{en} created.", "fa": "{fa} ایجاد شد." }, "redirect": "/p/{page}", "permission": "PartCatalogue.Admin", "handler": "record.create" }
+        },
+        "edit": {
+          "title": { "en": "Edit {one}", "fa": "ویرایش {fa}" },
+          "save": {
+            "title": { "en": "Edit {one}", "fa": "ویرایش {fa}" },
+            "success": { "en": "{en} saved.", "fa": "{fa} ذخیره شد." },
+            "redirect": "/p/{page}",
+            "permission": "PartCatalogue.Admin",
+            "handler": "record.update"
+          }
+        }
+      }
     },
     "permissions": {
       "part-catalogue-access": {
@@ -500,9 +557,31 @@
                         "header": { "en": "Result", "fa": "نتیجه" },
                         "width": 120,
                         "type": "badge",
-                        "tones": { "State": "info", "Selected": "success", "Eligible": "neutral", "Excluded": "warning" }
+                        "tones": { "State": "info", "Selected": "success", "Eligible": "neutral", "Excluded": "warning" },
+                        "labels": {
+                          "State": { "en": "State", "fa": "وضعیت" },
+                          "Selected": { "en": "Selected", "fa": "انتخاب‌شده" },
+                          "Eligible": { "en": "Eligible", "fa": "واجد شرایط" },
+                          "Excluded": { "en": "Excluded", "fa": "کنارگذاشته" }
+                        }
                       },
-                      { "key": "name", "header": { "en": "Person or state", "fa": "فرد یا وضعیت" }, "width": 260 },
+                      {
+                        "key": "name",
+                        "header": { "en": "Person or state", "fa": "فرد یا وضعیت" },
+                        "width": 260,
+                        "labels": {
+                          "RESOLVED": { "en": "Found", "fa": "پیدا شد" },
+                          "MULTIPLE_ELIGIBLE_ACTORS": { "en": "Several eligible people", "fa": "چند فرد واجد شرایط" },
+                          "NO_CONFIGURATION": { "en": "Not set up", "fa": "تنظیم نشده" },
+                          "NO_ELIGIBLE_ACTOR": { "en": "Nobody eligible", "fa": "هیچ فرد واجد شرایطی نیست" },
+                          "REQUESTER_ONLY": { "en": "Only the requester", "fa": "فقط خود درخواست‌دهنده" },
+                          "INACTIVE_ACTOR": { "en": "The person is not active", "fa": "فرد غیرفعال است" },
+                          "WRONG_ORGANIZATION_SCOPE": { "en": "Outside the organization unit", "fa": "خارج از واحد سازمانی" },
+                          "MISSING_PERMISSION": { "en": "Without the needed right", "fa": "بدون دسترسی لازم" },
+                          "ORGANIZATION_RESOLUTION_REQUIRED": { "en": "The organization chart must be completed", "fa": "ساختار سازمانی باید تکمیل شود" },
+                          "NOT_APPLICABLE": { "en": "Not needed", "fa": "لازم نیست" }
+                        }
+                      },
                       { "field": "detail", "width": 480 }
                     ],
                     "texts": {
@@ -522,15 +601,6 @@
                   "model": "organization.employee",
                   "label": "{personnel-code} - {first-name} {last-name}",
                   "order": ["last-name", "first-name"]
-                },
-                "pc-admin-group-choices": {
-                  "title": { "en": "Part Catalogue: commodity groups", "fa": "کاتالوگ قطعه: گروه‌های کالایی" },
-                  "permission": "PartCatalogue.Admin",
-                  "kind": "provider",
-                  "provider": "record-options",
-                  "model": "part-catalogue.commodity-group",
-                  "label": "{code} - {description}",
-                  "order": "code"
                 },
                 "pc-admin-preview-lines": {
                   "title": { "en": "Part Catalogue: resolver diagnosis", "fa": "کاتالوگ قطعه: تشخیص تعیین‌کننده" },
@@ -617,6 +687,22 @@
                     "tiles": [{ "id": "count-supplier", "value": "count", "label": { "en": "Suppliers", "fa": "تأمین‌کنندگان" }, "icon": "bi-collection" }]
                   },
                   {
+                    "id": "reference-lists",
+                    "settings": { "variant": "buttons" },
+                    "blocks": [
+                      { "level": 6, "text": { "en": "Reference lists", "fa": "فهرست‌های مرجع" } },
+                      { "href": "/p/pc-admin-technical-classes", "text": { "en": "Technical classes", "fa": "کلاس‌های فنی" } },
+                      { "href": "/p/pc-admin-commodity-groups", "text": { "en": "Commodity groups", "fa": "گروه‌های کالا" } },
+                      { "href": "/p/pc-admin-product-families", "text": { "en": "Product families", "fa": "خانواده‌های محصول" } },
+                      { "href": "/p/pc-admin-manufacturers", "text": { "en": "Manufacturers", "fa": "سازندگان" } },
+                      { "href": "/p/pc-admin-suppliers", "text": { "en": "Suppliers", "fa": "تأمین‌کنندگان" } },
+                      { "href": "/p/pc-admin-type-designations", "text": { "en": "Type designations", "fa": "نوع‌های قطعه" } },
+                      { "href": "/p/pc-admin-planning-methods", "text": { "en": "Planning methods", "fa": "روش‌های برنامه‌ریزی" } },
+                      { "href": "/p/pc-admin-stock-grades", "text": { "en": "Stock grades", "fa": "درجه‌های موجودی" } },
+                      { "href": "/p/pc-admin-currencies", "text": { "en": "Currencies", "fa": "ارزها" } }
+                    ]
+                  },
+                  {
                     "id": "h-settings",
                     "blocks": [
                       { "text": { "en": "Part number generation", "fa": "تولید شماره‌ی قطعه" }, "level": 3 },
@@ -640,7 +726,7 @@
                       {
                         "text": {
                           "en": "The Direct Manager and Superior Manager for this module come only from the central Organization hierarchy (Employee → Primary Position → Parent Position → Position Holder). The old module-local manager links are deprecated and no longer used.",
-                          "fa": "مدیر مستقیم و مدیر ارشد این ماژول فقط از سلسله‌مراتب سازمانی مرکزی (کارمند ← سمت اصلی ← سمت مافوق ← دارنده‌ی سمت) تعیین می‌شود. لینک‌های مدیرِ محلی ماژول منسوخ شده و دیگر استفاده نمی‌شوند."
+                          "fa": "مدیر مستقیم و مدیر مافوق این ماژول فقط از سلسله‌مراتب سازمانی مرکزی (کارمند ← سمت اصلی ← سمت مافوق ← دارنده‌ی سمت) تعیین می‌شود. لینک‌های مدیرِ محلی ماژول منسوخ شده و دیگر استفاده نمی‌شوند."
                         }
                       },
                       { "href": "/p/organization-chart", "text": { "en": "Organization structure", "fa": "ساختار سازمانی" } },
@@ -656,7 +742,8 @@
                           "en": "Restrict Commodity Group 1 per Section and mark Sections that need spare-parts review.",
                           "fa": "گروه کالایی ۱ هر بخش را محدود کنید و بخش‌های نیازمند بررسی قطعات را علامت بزنید."
                         }
-                      }
+                      },
+                      { "href": "/f/pc-admin-section", "text": { "en": "New section", "fa": "بخش جدید" } }
                     ]
                   },
                   { "id": "sections", "component": "def:pc-admin-sections" },
@@ -713,8 +800,8 @@
                       { "text": { "en": "Commodity group responsibility", "fa": "مسئولیت گروه کالایی" }, "level": 3 },
                       {
                         "text": {
-                          "en": "Map a commodity group to the position (preferred) or, as an audited override, an employee. Only for responsibilities of source 'Commodity responsible'.",
-                          "fa": "یک گروه کالایی را به سمت (ترجیحی) یا به‌عنوان عبور اضطراری قابل‌ممیزی به یک کارمند نگاشت کنید. فقط برای مسئولیت‌های با منبع «مسئول گروه کالایی»."
+                          "en": "Map a commodity group to the position (preferred) or, as an audited override, an employee. Only for responsibilities of source 'Position of the commodity group'.",
+                          "fa": "یک گروه کالایی را به سمت (ترجیحی) یا به‌عنوان عبور اضطراری قابل‌ممیزی به یک کارمند نگاشت کنید. فقط برای مسئولیت‌های با منبع «سمت گروه کالا»."
                         }
                       }
                     ]
@@ -727,8 +814,11 @@
                     "settings": { "pageSize": 15, "height": 360 },
                     "idField": "code",
                     "columns": [
-                      { "field": "severity", "width": 100 },
-                      { "key": "code", "width": 160 },
+                      {
+                        "field": "severity",
+                        "width": 120,
+                        "labels": { "P1": { "en": "Urgent", "fa": "فوری" }, "P2": { "en": "Important", "fa": "مهم" }, "P3": { "en": "To review", "fa": "نیازمند بررسی" } }
+                      },
                       { "key": "responsibilityKey", "header": { "en": "Responsibility", "fa": "مسئولیت" }, "width": 160 },
                       { "field": "message", "width": 480 }
                     ],
@@ -816,8 +906,8 @@
                   "kind": "file",
                   "required": true,
                   "helpText": {
-                    "en": "Upload an IFS .xlsx file. Rows are matched by code: new rows are added, existing rows updated; nothing is deleted.",
-                    "fa": "فایل .xlsx مرجع IFS را بارگذاری کنید. ردیف‌ها بر اساس کد تطبیق می‌شوند: جدیدها افزوده و موجودها به‌روز می‌شوند؛ چیزی حذف نمی‌شود."
+                    "en": "Upload the reference workbook as an .xlsx file. Technical classes, commodity groups and product families are matched by code, manufacturers by name: what is there is updated, the rest is added. Suppliers are matched by name and only added. Nothing is deleted.",
+                    "fa": "فایل مرجع را با قالب .xlsx بارگذاری کنید. کلاس‌های فنی، گروه‌های کالا و خانواده‌های محصول با کد و سازندگان با نام تطبیق داده می‌شوند: موجودها به‌روز و بقیه افزوده می‌شوند. تأمین‌کنندگان با نام تطبیق داده و فقط افزوده می‌شوند. چیزی حذف نمی‌شود."
                   }
                 }
               ]
@@ -857,6 +947,7 @@
                         "name": "period",
                         "label": { "en": "Period", "fa": "بازه" },
                         "kind": "select",
+                        "allText": { "en": "This year", "fa": "امسال" },
                         "options": [
                           { "value": "ThisMonth", "label": { "en": "This month", "fa": "این ماه" } },
                           { "value": "LastMonth", "label": { "en": "Last month", "fa": "ماه گذشته" } },
@@ -868,20 +959,26 @@
                       },
                       { "name": "from", "label": { "en": "From (custom)", "fa": "از (دلخواه)" }, "kind": "date" },
                       { "name": "to", "label": { "en": "To (custom)", "fa": "تا (دلخواه)" }, "kind": "date" },
-                      { "name": "sectionId", "kind": "select", "options": [] },
-                      { "name": "requestType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select" },
-                      { "name": "status", "kind": "text" },
-                      { "name": "employeeId", "label": { "en": "Person", "fa": "فرد" }, "kind": "select", "options": [] },
-                      { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "text" }
+                      { "name": "sectionId", "kind": "select", "source": "/d/pc-report-sections-filter", "valueField": "id", "labelField": "code" },
+                      { "name": "requestType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "source": "/d/part-catalogue.request.request-type.options" },
+                      { "name": "status", "kind": "select", "source": "/d/part-catalogue.request.status.options" },
+                      {
+                        "name": "employeeId",
+                        "label": { "en": "Person", "fa": "فرد" },
+                        "kind": "select",
+                        "source": "/d/pc-report-employees-filter",
+                        "labelField": "label"
+                      },
+                      {
+                        "name": "equipmentId",
+                        "label": { "en": "Equipment", "fa": "تجهیز" },
+                        "kind": "select",
+                        "source": "/d/pc-report-equipment-filter",
+                        "labelField": "label",
+                        "searched": true
+                      }
                     ],
                     "inputId": "pc-report-filters",
-                    "bindings": {
-                      "filterOptions": [
-                        { "field": "sectionId", "source": "/d/pc-report-sections-filter", "valueField": "id", "labelField": "code" },
-                        { "field": "employeeId", "source": "/d/pc-report-employees-filter", "valueField": "value", "labelField": "label" },
-                        { "field": "requestType", "source": "/d/part-catalogue.request.request-type.options", "valueField": "value" }
-                      ]
-                    },
                     "resetUrl": "/p/pc-report"
                   },
                   {
@@ -947,7 +1044,8 @@
                       "labelField": "month",
                       "series": [{ "field": "created", "name": { "en": "Created", "fa": "ایجاد" } }, { "field": "completed", "name": { "en": "Completed", "fa": "تکمیل" } }],
                       "ariaLabel": { "en": "Requests created and completed by month", "fa": "درخواست‌های ایجادشده و تکمیل‌شده در هر ماه" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" }
+                      "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" },
+                      "monthly": true
                     },
                     "tab": { "key": "summary" },
                     "filtered": true
@@ -958,7 +1056,7 @@
                     "component": "def:entity-chart",
                     "inputs": {
                       "url": "/d/pc-report-by-status",
-                      "labelField": "label",
+                      "labelField": "text",
                       "series": [{ "field": "count", "name": { "en": "Requests", "fa": "درخواست‌ها" } }],
                       "kind": "donut",
                       "ariaLabel": { "en": "Requests by status", "fa": "درخواست‌ها بر اساس وضعیت" },
@@ -970,7 +1068,7 @@
                   {
                     "id": "h-chart-people",
                     "tab": { "key": "summary" },
-                    "blocks": [{ "text": { "en": "Part numbers registered by person", "fa": "پارت‌نامبرهای ثبت‌شده به تفکیک شخص" }, "level": 6 }]
+                    "blocks": [{ "text": { "en": "Part numbers registered by person", "fa": "شماره قطعه‌های ثبت‌شده به تفکیک شخص" }, "level": 6 }]
                   },
                   {
                     "id": "chart-people",
@@ -978,9 +1076,9 @@
                     "inputs": {
                       "url": "/d/pc-report-people",
                       "labelField": "employeeName",
-                      "series": [{ "field": "partNumbersRegistered", "name": { "en": "Part numbers registered", "fa": "پارت‌نامبر ثبت‌شده" } }],
+                      "series": [{ "field": "partNumbersRegistered", "name": { "en": "Part numbers registered", "fa": "شماره قطعه‌ی ثبت‌شده" } }],
                       "kind": "hbar",
-                      "ariaLabel": { "en": "Part numbers registered by person", "fa": "پارت‌نامبرهای ثبت‌شده به تفکیک شخص" },
+                      "ariaLabel": { "en": "Part numbers registered by person", "fa": "شماره قطعه‌های ثبت‌شده به تفکیک شخص" },
                       "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" },
                       "top": 10,
                       "sort": "-partNumbersRegistered"
@@ -991,7 +1089,7 @@
                   {
                     "id": "h-chart-equipment",
                     "tab": { "key": "summary" },
-                    "blocks": [{ "text": { "en": "Registered part numbers by equipment", "fa": "پارت‌نامبرهای ثبت‌شده به تفکیک تجهیز" }, "level": 6 }]
+                    "blocks": [{ "text": { "en": "Registered part numbers by equipment", "fa": "شماره قطعه‌های ثبت‌شده به تفکیک تجهیز" }, "level": 6 }]
                   },
                   {
                     "id": "chart-equipment",
@@ -999,9 +1097,9 @@
                     "inputs": {
                       "url": "/d/pc-report-equipment",
                       "labelField": "tag",
-                      "series": [{ "field": "registeredPartNumbers", "name": { "en": "Registered part numbers", "fa": "پارت‌نامبرهای ثبت‌شده" } }],
+                      "series": [{ "field": "registeredPartNumbers", "name": { "en": "Registered part numbers", "fa": "شماره قطعه‌های ثبت‌شده" } }],
                       "kind": "hbar",
-                      "ariaLabel": { "en": "Registered part numbers by equipment", "fa": "پارت‌نامبرهای ثبت‌شده به تفکیک تجهیز" },
+                      "ariaLabel": { "en": "Registered part numbers by equipment", "fa": "شماره قطعه‌های ثبت‌شده به تفکیک تجهیز" },
                       "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" },
                       "top": 10,
                       "sort": "-registeredPartNumbers"
@@ -1016,7 +1114,7 @@
                     "tab": { "key": "summary" },
                     "settings": { "pageSize": 10, "height": 300 },
                     "idField": "key",
-                    "columns": [{ "key": "label", "header": { "en": "Status", "fa": "وضعیت" }, "width": 240 }, { "key": "count", "width": 100, "type": "number" }],
+                    "columns": [{ "key": "text", "header": { "en": "Status", "fa": "وضعیت" }, "width": 240 }, { "key": "count", "width": 100, "type": "number" }],
                     "filtered": true
                   },
                   {
@@ -1030,7 +1128,7 @@
                     "tab": { "key": "stages" },
                     "settings": { "pageSize": 10, "height": 300 },
                     "idField": "key",
-                    "columns": [{ "key": "label", "header": { "en": "Step", "fa": "مرحله" }, "width": 240 }, { "key": "count", "width": 100, "type": "number" }],
+                    "columns": [{ "key": "text", "header": { "en": "Step", "fa": "مرحله" }, "width": 240 }, { "key": "count", "width": 100, "type": "number" }],
                     "filtered": true
                   },
                   { "id": "h-age", "tab": { "key": "stages" }, "blocks": [{ "text": { "en": "Age of open requests", "fa": "سن درخواست‌های باز" }, "level": 3 }] },
@@ -1040,7 +1138,7 @@
                     "tab": { "key": "stages" },
                     "settings": { "pageSize": 10, "height": 300 },
                     "idField": "key",
-                    "columns": [{ "key": "label", "header": { "en": "Age", "fa": "سن" }, "width": 200 }, { "key": "count", "width": 100, "type": "number" }],
+                    "columns": [{ "key": "text", "header": { "en": "Age", "fa": "سن" }, "width": 200 }, { "key": "count", "width": 100, "type": "number" }],
                     "filtered": true
                   },
                   { "id": "h-months", "tab": { "key": "summary" }, "blocks": [{ "text": { "en": "By month", "fa": "به تفکیک ماه" }, "level": 3 }] },
@@ -1051,7 +1149,7 @@
                     "settings": { "pageSize": 12, "height": 360 },
                     "idField": "month",
                     "columns": [
-                      { "key": "month", "header": { "en": "Month", "fa": "ماه" } },
+                      { "key": "month", "header": { "en": "Month", "fa": "ماه" }, "type": "month" },
                       { "field": "created", "width": 100, "type": "number" },
                       { "key": "completed", "header": { "en": "Completed", "fa": "تکمیل" }, "width": 100, "type": "number" }
                     ],
@@ -1094,14 +1192,14 @@
                     "columns": [
                       { "key": "date", "type": "date" },
                       { "key": "employeeName", "header": { "en": "Person", "fa": "فرد" }, "width": 180 },
-                      { "field": "action", "width": 120 },
-                      { "key": "stepKey", "header": { "en": "Step", "fa": "گام" }, "width": 120 },
+                      { "field": "action", "width": 120, "labels": { "use": "part-catalogue.action-words" } },
+                      { "key": "stepKey", "header": { "en": "Step", "fa": "گام" }, "width": 120, "labels": { "use": "part-catalogue.step-words" } },
                       { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 130 },
-                      { "key": "requestType", "header": { "en": "Type", "fa": "نوع" }, "width": 90 },
+                      { "key": "requestType", "header": { "en": "Type", "fa": "نوع" }, "width": 90, "labels": "part-catalogue.request.request-type" },
                       { "key": "manufacturerPartNumber", "header": { "en": "Manufacturer part no", "fa": "شماره قطعه‌ی سازنده" }, "width": 160 },
                       { "key": "assignedPartNumber", "header": { "en": "Part number", "fa": "شماره قطعه" }, "width": 130 },
                       { "field": "technicalClass", "width": 160 },
-                      { "key": "status", "width": 120 }
+                      { "key": "status", "width": 120, "labels": "part-catalogue.request.status" }
                     ],
                     "filtered": true
                   },
@@ -1142,7 +1240,7 @@
                       { "key": "equipmentTag", "header": { "en": "Equipment", "fa": "تجهیز" } },
                       { "key": "installedQuantity", "header": { "en": "Installed qty", "fa": "تعداد نصب" }, "width": 110, "type": "number" },
                       { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 130 },
-                      { "key": "status", "width": 110 },
+                      { "key": "status", "width": 110, "labels": "part-catalogue.request.status" },
                       { "key": "assignedPartNumber", "header": { "en": "Part number", "fa": "شماره قطعه" }, "width": 130 },
                       { "field": "manufacturerName", "width": 160 },
                       { "key": "manufacturerPartNumber", "header": { "en": "Manufacturer part no", "fa": "شماره قطعه‌ی سازنده" }, "width": 160 },
@@ -1187,7 +1285,6 @@
                     },
                     { "unpivot": { "columns": ["Draft", "InApproval", "Returned", "OrgResolution", "Completed", "Cancelled"], "name": "key", "value": "count" } },
                     { "where": "row.key != 'OrgResolution' or row.count > 0" },
-                    { "compute": { "label": "row.key", "labelFa": "''" } },
                     { "texts": { "text": { "of": "key", "texts": "part-catalogue.request.status" } } }
                   ]
                 },
@@ -1201,11 +1298,11 @@
                     { "where": "row.createdIn == true and row.own == true and row.status == 'InApproval'" },
                     { "compute": { "key": "if(isEmpty(row.stepKey), '-', row.stepKey)" } },
                     { "group": { "by": ["key"], "measures": { "count": { "calc": "count" } } } },
-                    { "join": { "source": "pc-step-kinds", "match": { "key": "stepKey" }, "columns": ["order", { "label": "nameEn", "labelFa": "nameFa" }] } },
-                    { "compute": { "label": "coalesce(row.label, row.key)", "labelFa": "coalesce(row.labelFa, '')", "order": "coalesce(row.order, 1000000)" } },
+                    { "join": { "source": "pc-step-kinds", "match": { "key": "stepKey" }, "columns": ["order", "nameEn", "nameFa"] } },
+                    { "compute": { "order": "coalesce(row.order, 1000000)" } },
                     { "compute": { "reader": "'reader'" } },
                     { "texts": { "language": { "of": "reader", "texts": { "reader": { "en": "en", "fa": "fa" } } } } },
-                    { "compute": { "text": "if(row.language == 'fa' and not isEmpty(row.labelFa), row.labelFa, row.label)" } },
+                    { "compute": { "text": "if(row.language == 'fa' and not isEmpty(row.nameFa), row.nameFa, coalesce(row.nameEn, row.key))" } },
                     { "sort": ["order", "key"] }
                   ]
                 },
@@ -1218,6 +1315,22 @@
                     { "join": { "source": "pc-report-reader", "columns": ["may"] } },
                     { "where": "row.may == true" },
                     { "compute": { "label": "if(isEmpty(row.label), '#' + text(row.employeeId), row.label)", "value": "text(row.employeeId)" } },
+                    { "sort": ["label"] },
+                    { "select": { "value": "value", "label": "label" } }
+                  ]
+                },
+                "pc-report-equipment-filter": {
+                  "title": { "en": "Equipment of the requests", "fa": "تجهیزهای درخواست‌ها" },
+                  "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
+                  "source": "pc-report-lines",
+                  "maxRows": 50000,
+                  "stages": [
+                    { "join": { "source": "pc-report-reader", "columns": ["may"] } },
+                    { "where": "row.may == true and not isEmpty(row.equipmentId)" },
+                    {
+                      "group": { "by": ["equipmentId"], "measures": { "tag": { "calc": "first", "of": "tagNumber" }, "name": { "calc": "first", "of": "equipmentName" } } }
+                    },
+                    { "compute": { "value": "text(row.equipmentId)", "label": "if(isEmpty(row.name), row.tag, row.tag + ' - ' + row.name)" } },
                     { "sort": ["label"] },
                     { "select": { "value": "value", "label": "label" } }
                   ]
@@ -1316,8 +1429,7 @@
                           }
                         }
                       }
-                    },
-                    { "compute": { "label": "row.key", "labelFa": "''" } }
+                    }
                   ]
                 },
                 "pc-report-parts": {
@@ -1532,7 +1644,7 @@
                         "createdIn": "row.created != null and (row.periodStart == null or row.created >= row.periodStart) and (row.periodEnd == null or row.created < row.periodEnd)",
                         "completedIn": "row.status == 'Completed' and row.completed != null and (row.periodStart == null or row.completed >= row.periodStart) and (row.periodEnd == null or row.completed < row.periodEnd)",
                         "own": "isEmpty(param.employeeId) or text(row.requesterId) == param.employeeId",
-                        "isOpen": "(row.status == 'Draft' or row.status == 'InApproval' or row.status == 'Returned')",
+                        "isOpen": "row.status in ['Draft', 'InApproval', 'Returned', 'OrgResolution']",
                         "isRegistered": "row.status == 'Completed' and not isEmpty(row.assignedPartNumber)",
                         "since": "coalesce(row.submitted, row.created)",
                         "at": "now()",
@@ -1808,7 +1920,7 @@
                             "change": { "en": "Change", "fa": "تغییر" },
                             "open": { "en": "Open", "fa": "باز" },
                             "completedInPeriod": { "en": "Completed", "fa": "تکمیل‌شده" },
-                            "partNumbersRegisteredInPeriod": { "en": "Part numbers registered", "fa": "پارت‌نامبرهای ثبت‌شده" },
+                            "partNumbersRegisteredInPeriod": { "en": "Part numbers registered", "fa": "شماره قطعه‌های ثبت‌شده" },
                             "averageDaysToComplete": { "en": "Average days to complete", "fa": "میانگین روز تا تکمیل" },
                             "medianDaysToComplete": { "en": "Median days to complete", "fa": "میانه‌ی روز تا تکمیل" },
                             "equipment": { "en": "Equipment", "fa": "تجهیزات" },
@@ -1911,7 +2023,7 @@
                           { "field": "approved", "header": { "en": "Approved", "fa": "تأیید" } },
                           { "field": "returned", "header": { "en": "Returned", "fa": "برگشت" } },
                           { "field": "cancelled", "header": { "en": "Cancelled", "fa": "لغو" } },
-                          { "field": "partNumbersRegistered", "header": { "en": "Part numbers registered", "fa": "پارت‌نامبر ثبت‌شده" } },
+                          { "field": "partNumbersRegistered", "header": { "en": "Part numbers registered", "fa": "شماره قطعه‌ی ثبت‌شده" } },
                           { "field": "total", "header": { "en": "Total", "fa": "جمع" } }
                         ]
                       },
@@ -1926,7 +2038,7 @@
                           { "field": "request", "header": { "en": "Request", "fa": "درخواست" } },
                           { "field": "typeText", "header": { "en": "Type", "fa": "نوع" } },
                           { "field": "manufacturerPartNumber", "header": { "en": "Manufacturer part number", "fa": "شماره قطعه سازنده" } },
-                          { "field": "assignedPartNumber", "header": { "en": "Part number (IFS)", "fa": "پارت‌نامبر (IFS)" } },
+                          { "field": "assignedPartNumber", "header": { "en": "Part number (IFS)", "fa": "شماره قطعه (IFS)" } },
                           { "field": "technicalClass", "header": { "en": "Technical class", "fa": "کلاس فنی" } },
                           { "field": "statusText", "header": { "en": "Status", "fa": "وضعیت" } }
                         ]
@@ -1940,7 +2052,7 @@
                           { "field": "name", "header": { "en": "Equipment name", "fa": "نام تجهیز" } },
                           { "field": "inRegisterText", "header": { "en": "In equipment register", "fa": "در فهرست تجهیزات" } },
                           { "field": "requests", "header": { "en": "Requests", "fa": "درخواست‌ها" } },
-                          { "field": "registeredPartNumbers", "header": { "en": "Registered part numbers", "fa": "پارت‌نامبرهای ثبت‌شده" } },
+                          { "field": "registeredPartNumbers", "header": { "en": "Registered part numbers", "fa": "شماره قطعه‌های ثبت‌شده" } },
                           { "field": "inProgress", "header": { "en": "In progress", "fa": "در جریان" } },
                           { "field": "critical", "header": { "en": "Critical", "fa": "بحرانی" } }
                         ]
@@ -1953,7 +2065,7 @@
                           { "field": "equipmentTag", "header": { "en": "Equipment", "fa": "تجهیز" } },
                           { "field": "equipmentName", "header": { "en": "Equipment name", "fa": "نام تجهیز" } },
                           { "field": "installedQuantity", "header": { "en": "Installed quantity", "fa": "تعداد نصب‌شده" } },
-                          { "field": "assignedPartNumber", "header": { "en": "Part number (IFS)", "fa": "پارت‌نامبر (IFS)" } },
+                          { "field": "assignedPartNumber", "header": { "en": "Part number (IFS)", "fa": "شماره قطعه (IFS)" } },
                           { "field": "request", "header": { "en": "Request", "fa": "درخواست" } },
                           { "field": "typeText", "header": { "en": "Type", "fa": "نوع" } },
                           { "field": "statusText", "header": { "en": "Status", "fa": "وضعیت" } },

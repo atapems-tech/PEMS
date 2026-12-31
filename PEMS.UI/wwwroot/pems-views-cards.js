@@ -5,12 +5,10 @@
     var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot;
     var Views = window.PemsViewParts = window.PemsViewParts || {};
 
-    var BOARD_LIMIT = 500;
-
     /** Reads page after page with a "more" button; add gets the rows of each page. */
     function paged(v, holder, sort, add) {
-        var page = 1, more = null;
-        function nextPage() {
+        var more = null;
+        function readPage(page) {
             var query = { page: String(page), pageSize: String(v.cfg.pageSize) };
             if (sort) query.sort = sort;
             Views.load(v, query, function (items, total) {
@@ -20,12 +18,12 @@
                 Views.say(v, total === 0 ? v.T.empty : '');
                 if (page * v.cfg.pageSize >= total) return;
                 more = tpl('dv-more', { button: v.T.more });
-                slot(more, 'button').addEventListener('click', function () { page++; nextPage(); });
+                slot(more, 'button').addEventListener('click', function () { readPage(page + 1); });
                 v.el.body.appendChild(more);
             });
         }
         v.el.body.textContent = '';
-        nextPage();
+        readPage(1);
     }
 
     function showCards(v) {
@@ -79,7 +77,7 @@
     // ---- kanban: a card moved to another column posts its move fields, { id, to }
 
     function count(board) {
-        board.querySelectorAll('.pems-view__col').forEach(function (c) { slot(c, 'count').textContent = String(slot(c, 'list').children.length); });
+        board.querySelectorAll('.pems-view__col').forEach(function (c) { slot(c, 'count').textContent = Dom.number(slot(c, 'list').children.length); });
     }
 
     function moveToColumn(v, card, column) {
@@ -105,7 +103,7 @@
 
     function showBoard(v) {
         v.el.body.textContent = '';
-        Views.load(v, { page: '1', pageSize: String(BOARD_LIMIT) }, function (items) {
+        Views.loadAll(v, {}, function (items) {
             var board = tpl('dv-board');
             Views.grouped(v, items, v.cfg.groups || []).forEach(function (g) {
                 var column = tpl('dv-col', { label: g.label, count: '0' });
@@ -151,7 +149,7 @@
 
     function showCardTree(v) {
         v.el.body.textContent = '';
-        Views.load(v, { page: '1', pageSize: String(BOARD_LIMIT) }, function (items) {
+        Views.loadAll(v, {}, function (items) {
             var ids = items.map(function (item) { return Views.idOf(v, item); }), childrenOf = {}, roots = [], seen = {}, tree = tpl('dv-tree');
             items.forEach(function (item, i) {
                 var parent = Views.field(v, item, 'parent');
@@ -171,5 +169,5 @@
         });
     }
 
-    Object.assign(Views, { showCards: showCards, showTimeline: showTimeline, showBoard: showBoard, showTree: showCardTree, BOARD_LIMIT: BOARD_LIMIT });
+    Object.assign(Views, { showCards: showCards, showTimeline: showTimeline, showBoard: showBoard, showTree: showCardTree });
 })();

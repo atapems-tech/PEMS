@@ -103,8 +103,8 @@
             {
               "id": "actions",
               "blocks": [
-                { "href": "/f/km-interview/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                { "href": "/f/km-interview-answer", "text": { "fa": "افزودن پاسخ", "en": "Add an answer" } },
+                { "href": "/f/km-interview/{{params.id}}", "permission": "Knowledge.Edit", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "href": "/f/km-interview-answer?interview={{params.id|url}}", "permission": "Knowledge.Edit", "text": { "fa": "افزودن پاسخ", "en": "Add an answer" } },
                 { "href": "/p/km-interviews", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
@@ -126,15 +126,15 @@
       "km.interview": {
         "title": { "fa": "مصاحبه‌ی دانش ضمنی", "en": "Tacit knowledge interview" },
         "description": {
-          "fa": "پیش‌نویس ظرف ۱۰ روز کاری آماده و توسط مدیر کارمند کلیدی تأیید می‌شود.",
-          "en": "The draft is ready within 10 working days and is approved by the key employee's manager."
+          "fa": "پیش‌نویس در مهلت این گام آماده و توسط مدیر کارمند کلیدی تأیید می‌شود.",
+          "en": "The draft is ready within the time of its step and is approved by the key employee's manager."
         },
         "payload": {
           "flow": { "slug": "approval" },
           "statuses": [
             { "slug": "held", "title": { "fa": "مصاحبه انجام شد", "en": "Interview held" }, "initial": true },
             { "slug": "draft-approval", "title": { "fa": "تأیید پیش‌نویس", "en": "Draft approval" }, "slaHours": 240, "escalationRole": "Knowledge.ProcessOwner" },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true }
           ],
           "transitions": [
             {

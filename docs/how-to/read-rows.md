@@ -32,7 +32,7 @@ One grammar for lists, choices, totals, gates, row access, steps and effects. Al
 - `"in": "param:ids"` takes a list of any length.
 - Either, or: `"$or": [ { ... }, { ... } ]`, 2 to 10 branches.
 - A condition only while the request asks for it: `$when` (`param` with `equals`, `without`, `with` or `given`). One field with another condition per value: `byParam`.
-- Rows of another model: `exists` and `notExists` with `match` (their field: our field) and `where`. Without `match` it asks whether such a row exists at all. For a row a lookup of ours points to: `"<lookup>.exists"`.
+- Rows of another model: `exists` and `notExists` with `match` (their field: our field) and `where`. Without `match` it asks whether such a row exists at all. For a row a lookup of ours points to: `"<lookup>.exists"`. Their `where` takes plain values; a condition with a formula (`today()`, two fields) stands beside it in `expr`.
 - The rows of another source: `inRows`.
 - Two fields of one row: `"$expr": "row['on-hand'] <= row['reorder-point']"`. The database runs it, so only the functions it knows are taken; another one is refused at the check.
 - A tree: `"unit": { "tree": { "of": "param:unit", "side": "down" } }`. A conversation of letters: `thread`.
@@ -82,6 +82,6 @@ Stages run in their order: `where`, `compute`, `select`, `texts`, `join`, `union
 ## 7. Large tables
 
 - No `limit` on a source a list shows: it is taken before the reader's own filters, so the rows beyond it can never be found. It is only for "the latest five".
-- A choice out of a table that grows says `"searched": true`, on a form field and on a page filter: the choices come 20 at a time while the user types.
+- A choice out of a table that grows says `"searched": true`, on a form field and on a page filter: the choices come 20 at a time while the user types. A field that also says `dependsOn` and `dependsArg` gives its source the value of the other field.
 - A list in a dialog or a card needs the filter that makes it small (`param:id`), not a limit.
 - More rows than a part takes is a refusal with a text, never a cut list.

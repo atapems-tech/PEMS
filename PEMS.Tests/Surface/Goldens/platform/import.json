@@ -63,7 +63,10 @@
                 "en": "Import equipment from Excel, or scan tag numbers from a PDF.",
                 "fa": "ایمپورت تجهیزات از اکسل، یا استخراج شماره تگ از PDF."
               },
-              "fileTypes": "'.xlsx, .pdf (tag scan)'",
+              "fileTypes": {
+                "en": ".xlsx, .pdf (tag scan)",
+                "fa": ".xlsx، .pdf (اسکن برچسب‌ها)"
+              },
               "flow": {
                 "en": "Upload → Review → Commit / Discard. The PDF tag scan creates equipment from confirmed tags.",
                 "fa": "آپلود ← بازبینی ← ثبت نهایی / دور انداختن. اسکن PDF از تگ‌های تأییدشده تجهیز می‌سازد."
@@ -327,7 +330,10 @@
                 "en": "Upload engineering documents for AI extraction and indexing.",
                 "fa": "آپلود مدارک مهندسی برای استخراج و نمایه‌سازی توسط هوش مصنوعی."
               },
-              "fileTypes": "'.pdf, .docx, .xlsx, images'",
+              "fileTypes": {
+                "en": ".pdf, .docx, .xlsx, images",
+                "fa": ".pdf، .docx، .xlsx، تصویر"
+              },
               "flow": {
                 "en": "Multi-file upload into the AI intake pipeline.",
                 "fa": "آپلود چندفایلی به خط پردازش ورودی هوش مصنوعی."

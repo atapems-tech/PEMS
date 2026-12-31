@@ -23,11 +23,6 @@ public static partial class ModelSections
     private const string PageSection = "pages", Forms = "forms", Sources = "sources", Actions = "actions";
     private static readonly string[] Held = [PageSection, Forms, Sources, Actions];
 
-    // A part of a page that names no component: its texts and links, or the figures of one source (each tile with the field its value shows); PartShapes reads
-    // the other short parts
-    private const string Blocks = "blocks", Tiles = "tiles";
-    private static readonly CatalogInputs PartOwn = CatalogInputs.Of("page.instance");
-
     // the handlers a step names no model for when they work on the rows of its own, and the fields such a step writes
     private static readonly HashSet<string?> OnRows = ["record.create", "record.read", "record.update", "record.delete"];
     private const string Writes = "writes";
@@ -110,7 +105,7 @@ public static partial class ModelSections
 
     private static void WriteOut(JsonObject payload, IEnumerable<SectionedDefinition> given)
     {
-        var place = DefinitionSections.Parts(given.First().Pointer);
+        var place = JsonPointer.Segments(given.First().Pointer);
         foreach (var d in given)
         {
             var section = DefinitionSections.MemberSection(d.Kind);

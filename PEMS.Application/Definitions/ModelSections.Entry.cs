@@ -66,16 +66,25 @@ public static partial class ModelSections
         {
             var page = Lines.Over(new() { ["layout"] = layout }, entry.Where(p => !PageOwn.Contains(p.Key)));
             if (entry["details"] is JsonObject block && !block.ContainsKey("payload")) page["details"] = Details(layout, block);
-            var parts = Whole(entry["parts"]);
+            var parts = entry["parts"] is { } regions ? PartShapes.WholeRegions(regions) : null;
             if (entry["columns"] is not { } columns) page["args"] = entry["args"]?.DeepClone();
-            else if (PartsOf(parts).FirstOrDefault(p => p.ContainsKey(List)) is { } place) Put(place, ListArgs(entry, columns, place));
+            else if (FilteredParts.Parts(parts).FirstOrDefault(p => p.ContainsKey(List)) is { } place) Put(place, ListArgs(entry, columns, place));
             else (page["template"], page["args"]) = ("entity-list", ListArgs(entry, columns, null));
             if (page["args"] is null) page.Remove("args");
             else if (page["args"] is JsonObject args && args["fields"] is JsonArray labelled)
                 args["fields"] = Lines.Lines(labelled, n => fields.Labelled(n, _names), "key");
-            if (entry["record"] is { } shown) page["regions"] = RecordRegions(Lines.Lines(shown, n => fields.DetailField(n, _names), "key"));
+            if (entry["record"] is { } shown) page["regions"] = Joined(RecordRegions(Lines.Lines(shown, n => fields.DetailField(n, _names), "key")), parts);
             else if (parts is not null) page["regions"] = Shown(parts);
             return page;
+        }
+
+        // the parts an entry adds to its record stand after it
+        private JsonObject Joined(JsonObject regions, JsonNode? parts)
+        {
+            foreach (var (region, added) in (parts is null ? null : Shown(parts)) as JsonObject ?? [])
+                if (added is JsonArray list)
+                    regions[region] = new JsonArray([.. (regions[region] as JsonArray ?? []).Concat(list).Select(p => p?.DeepClone())]);
+            return regions;
         }
 
         // the details page of a page, written as an entry too
@@ -85,32 +94,6 @@ public static partial class ModelSections
             inner._names = inner.Names(block);
             return Lines.Over(new() { ["description"] = block["title"]?.DeepClone() },
                 block.Where(p => p.Key is "title" or "description").Append(KeyValuePair.Create("payload", (JsonNode?)inner.Page(layout, block))));
-        }
-
-        // the regions with their short parts written out
-        private static JsonNode? Whole(JsonNode? regions)
-            => (regions is null ? null : FilteredParts.Whole(regions)) is not JsonObject named ? regions?.DeepClone()
-                : new JsonObject(named.Select(r => KeyValuePair.Create(r.Key, r.Value is JsonArray parts ? new JsonArray(parts.SelectMany(WholePart).ToArray())
-                    : r.Value?.DeepClone())));
-
-        private static IEnumerable<JsonNode?> WholePart(JsonNode? written)
-        {
-            if (written is not JsonObject part || part.ContainsKey("component") || !(part[Blocks] is JsonArray || part[Tiles] is JsonArray))
-                return [PartShapes.Whole(written)];
-            if (part[Blocks] is { } blocks)
-                return [Lines.Over(new() { ["component"] = "content-blocks",
-                    ["inputs"] = new JsonObject { ["id"] = part["id"]?.DeepClone(), [Blocks] = blocks.DeepClone() } }, part.Where(p => p.Key != Blocks))];
-            return ((JsonArray)part[Tiles]!).OfType<JsonObject>().Select(tile => (JsonNode?)Lines.Over(new()
-            {
-                ["component"] = "kpi-tile",
-                ["inputs"] = new JsonObject(tile.Where(p => !PartOwn.Contains(p.Key) && p.Key != "value")
-                    .Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))),
-                ["bindings"] = new JsonObject
-                {
-                    ["record"] = new JsonObject { ["source"] = part["source"]?.DeepClone(), ["first"] = true,
-                        ["map"] = new JsonObject { ["value"] = tile["value"]?.DeepClone() } },
-                },
-            }, part.Where(p => p.Key is not (Tiles or "source")).Concat(tile.Where(p => PartOwn.Contains(p.Key)))));
         }
 
         // a list that is no page: a component the pages name, with what they ask of its rows
@@ -125,9 +108,6 @@ public static partial class ModelSections
             return new() { ["parameters"] = new JsonObject { [Asked] = new JsonObject { ["type"] = "string" } }, ["instances"] = new JsonArray(part) };
         }
 
-        private static IEnumerable<JsonObject> PartsOf(JsonNode? regions)
-            => (regions as JsonObject ?? new JsonObject()).Select(r => r.Value).OfType<JsonArray>().SelectMany(r => r).OfType<JsonObject>();
-
         // the part that says where the list stands becomes the component it names, with the list
         private static void Put(JsonObject place, JsonObject list)
         {
@@ -139,7 +119,7 @@ public static partial class ModelSections
         // the regions of a page; the fields of a record-view, the filters and the columns of a table are lines too
         private JsonNode Shown(JsonNode regions)
         {
-            foreach (var part in PartsOf(regions))
+            foreach (var part in FilteredParts.Parts(regions))
                 if (part["inputs"] is JsonObject inputs) WriteLines(part, inputs);
             return regions;
         }
@@ -158,7 +138,7 @@ public static partial class ModelSections
                 var names = NamesOf(((part["bindings"] as JsonObject)?["record"] as JsonObject)?["source"]);
                 inputs["fields"] = Lines.Lines(shown, n => fields.DetailField(n, names), "key");
                 foreach (var badge in (inputs["hero"]?["badges"] as JsonArray ?? []).OfType<JsonObject>())
-                    if (!badge.ContainsKey("labels") && fields.ChoicesOf(Word(badge["key"])) is { } titles) badge["labels"] = titles;
+                    if (!badge.ContainsKey("labels") && fields.ChoicesOf(Word(badge["key"]), names) is { } titles) badge["labels"] = titles;
             }
             if (component != "page-filters") return;
             var filters = Lines.Lines(shown, fields.Filter, "name");

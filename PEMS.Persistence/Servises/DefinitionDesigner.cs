@@ -10,7 +10,7 @@ namespace PEMS.Persistence.Services;
 /// <summary>The editor of the definitions; see <see cref="IDefinitionDesigner"/>. Every change is one save of the open draft (<see
 /// cref="ServedDefinitions.EditAsync"/>, opened when there is none); nothing is published here, and the kinds check the whole draft again when it is.</summary>
 public sealed partial class DefinitionDesigner(IDefinitionService definitions, IFieldTypeChanges changes, IDefinitionStore? store = null,
-    DraftSteps? steps = null) : IDefinitionDesigner
+    DraftSteps? steps = null, INavigationMenuService? menu = null) : IDefinitionDesigner
 {
     private static string Gone => Say("designer.gone");
     private const int MaxRoles = 50;
@@ -45,6 +45,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
     public async Task<(bool Success, string? Error)> UndoDraftAsync(string reference, string actor)
     {
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return (false, ServedDefinitions.Missing(reference));
+        if (!served.IsMember && steps?.NameBefore(served.Row) is { } name)
+            return ServedDefinitions.Answer(await definitions.UpdateEnvelopeAsync(served.Row.Id, name, served.Row.DescriptionJson, served.Row.Revision, actor));
         if (await definitions.GetDraftAsync(served.Row.Id) is not { Success: true, Value: { } draft }) return (false, Say("designer.noDraftToUndo"));
         if (steps?.Back(served.Row, draft.Info.Number, draft.PayloadJson) is not { } before)
             return (false, Say("designer.noEarlierStep"));

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using ClosedXML.Excel;
+using PEMS.Application.Expressions;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -137,6 +138,29 @@ public sealed class WorkbookAndImportTests
         Assert.Equal(problem, RecordImportAction.Unnamed(problems, texts)?.Texts["en"]);
         Assert.Equal("X1", values["code"]);
         Assert.Equal(id, values["colour"]);
+    }
+
+    [Fact]
+    public void A_wrong_cell_or_worked_out_value_of_the_import_is_told_with_its_title_in_both_languages()   // SCRUM-1469: the line said only the name of the field
+    {
+        var item = ModelRecords.Parse("shop", "item", Obj("""
+            { "fields": [ { "slug": "code", "type": "text", "maxLength": 20 }, { "slug": "check-interval", "type": "number", "title": { "fa": "بازه‌ی بررسی", "en": "Check interval" } } ] }
+            """));
+        void Told(PEMS.UI.Abstractions.TranslatableText? text)
+        {
+            Assert.Equal("Check interval: invalid value 'soon'", text?.Texts["en"]);
+            Assert.Equal("بازه‌ی بررسی: مقدار «soon» معتبر نیست", text?.Texts["fa"]);
+        }
+
+        var (values, problems) = StagedImportClassifier.ValuesOf(item, new Dictionary<string, string> { ["code"] = "X1", ["check-interval"] = "soon" },
+            new Dictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>>(), null);
+        Told(Assert.Single(problems).Text);
+        PEMS.UI.Abstractions.TranslatableText? Worked(string code) => RecordImportAction.WorkOut(item,
+            new Dictionary<string, CompiledExpression> { ["check-interval"] = ExpressionCompiler.Compile("row.code", RecordImportAction.Roots) },
+            new Dictionary<string, string> { ["code"] = code }, values, null);
+        Told(Worked("soon"));
+        Assert.Null(Worked("12"));
+        Assert.Equal(12, Convert.ToInt32(values["check-interval"]));
     }
 
     [Fact]

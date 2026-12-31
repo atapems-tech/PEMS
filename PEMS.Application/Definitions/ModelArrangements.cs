@@ -15,7 +15,7 @@ public static class ModelArrangements
     private static readonly HashSet<string> OfScreen = new(StringComparer.Ordinal) { "purpose", "afterSave", "modes" };
 
     /// <summary>True for a place of the model <paramref name="payload"/> at an entry that gives a screen.</summary>
-    public static bool Is(JsonObject payload, string pointer) => DefinitionSections.Parts(pointer) is [var section, var key, ..]
+    public static bool Is(JsonObject payload, string pointer) => JsonPointer.Segments(pointer) is [var section, var key, ..]
         && Is(KeyOf(payload), section, key);
 
     private static bool Is(string? model, string section, string key) => model is not null && Purposes.Contains(section)
@@ -63,7 +63,7 @@ public static class ModelArrangements
         foreach (var given in Read(payload, []).Where(d => d.Pointer == held.Pointer).ToList())
         {
             var entry = given.Entry();
-            var section = given.Kind == DefinitionSections.Screen ? DefinitionSections.Parts(held.Pointer)[0] : DefinitionSections.MemberSection(given.Kind);
+            var section = given.Kind == DefinitionSections.Screen ? JsonPointer.Segments(held.Pointer)[0] : DefinitionSections.MemberSection(given.Kind);
             if (given.Kind == DefinitionSections.Screen) (screen, entry[Whole]) = (entry, entry["payload"]!.DeepClone());
             if (ReferenceEquals(entry, screen)) entry.Remove("payload");
             if (payload[section] is not JsonObject entries) payload[section] = entries = new JsonObject();
@@ -119,9 +119,13 @@ public static class ModelArrangements
         {
             foreach (var part in (regions as JsonObject ?? []).Select(r => r.Value).OfType<JsonArray>().SelectMany(r => r).OfType<JsonObject>())
                 if (Word(part["component"]) == "record-view" && part["inputs"] is JsonObject inputs && inputs["fields"] is JsonArray shown)
-                    inputs["fields"] = Lines.Lines(shown,
-                        n => new JsonObject { ["key"] = n, ["label"] = fields.DetailField(n, fields.LabelNames)["label"]?.DeepClone() }, "key");
+                    inputs["fields"] = Lines.Lines(shown, n => Shown(fields.DetailField(n, fields.LabelNames)), "key");
             return regions;
+
+            // its name and its text, and the link of a file
+            static JsonObject Shown(JsonObject line)
+                => new(line.Where(p => p.Key is "key" or "label" || line["hrefTemplate"] is not null && p.Value is not null)
+                    .Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
         }
 
         // the derived list, detail page or form with the lines of the entry: their names in order (fields), and what a line changes on its derived one (lines)

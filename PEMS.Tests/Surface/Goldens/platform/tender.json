@@ -491,7 +491,7 @@
                       {},
                       {
                         "qualification-expiry-date": {
-                          "gte": "$now"
+                          "gte": "$today"
                         }
                       }
                     ],
@@ -1782,9 +1782,11 @@
       "parameters": {
         "as": {
           "bidNumber": "bid-number",
+          "commercialSubmissionReference": "commercial-submission-reference",
           "negotiatedValue": "negotiated-value",
           "originalValue": "original-value",
-          "status": "bid-status"
+          "status": "bid-status",
+          "technicalSubmissionReference": "technical-submission-reference"
         },
         "computed": [
           {
@@ -1847,6 +1849,8 @@
           "original-value",
           "negotiated-value",
           "currency",
+          "technical-submission-reference",
+          "commercial-submission-reference",
           {
             "hidden": true,
             "name": "vendor"
@@ -1948,11 +1952,15 @@
       "kind": "data-source",
       "parameters": {
         "as": {
+          "commercialRequirements": "commercial-requirements",
           "contractId": "contract",
+          "contractualRequirements": "contractual-requirements",
+          "inspectionRequirements": "inspection-requirements",
           "procurementPackageId": "package",
           "requiresVendorQualification": "requires-vendor-qualification",
           "responseDeadline": "response-deadline",
           "status": "tender-status",
+          "technicalRequirements": "technical-requirements",
           "tenderNumber": "tender-number"
         },
         "computed": [
@@ -1985,7 +1993,7 @@
             "name": "inviteClosedHint"
           },
           {
-            "expression": "row['tender-status'] == 'Awarded' and isEmpty(row.contract)",
+            "expression": "hasPermission('Contracts.Create') and row['tender-status'] == 'Awarded' and isEmpty(row.contract)",
             "name": "canCreateContract"
           },
           {
@@ -2006,7 +2014,11 @@
           "contract",
           "package",
           "requires-vendor-qualification",
-          "awarded-bid"
+          "awarded-bid",
+          "technical-requirements",
+          "commercial-requirements",
+          "inspection-requirements",
+          "contractual-requirements"
         ],
         "lookups": [
           {
@@ -2150,6 +2162,12 @@
             "label": "package-number",
             "name": "packageNumber",
             "permission": "Tender.View"
+          },
+          {
+            "field": "contract",
+            "label": "contract-no",
+            "labelAccess": "grid",
+            "name": "contractNo"
           }
         ],
         "model": "supply.tender",
@@ -2164,6 +2182,22 @@
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/d/tender-package-options": {
+      "key": "tender-package-options",
+      "kind": "data-source",
+      "parameters": {
+        "field": "package",
+        "fieldOf": "supply.tender",
+        "label": "package-number",
+        "model": "supply.procurement-package",
+        "order": "-created-at",
+        "permission": "Tender.Create"
+      },
+      "permission": "Tender.Create",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
     },
     "/d/tender-vendor-options": {
       "key": "tender-vendor-options",
@@ -2532,15 +2566,16 @@
         "procurementPackageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": true,
-          "kind": "number",
+          "hidden": false,
+          "kind": "select",
           "label": {
-            "en": "Record",
-            "fa": "رکورد"
+            "en": "Procurement package",
+            "fa": "بسته‌ی خرید"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "procurementPackageId",
+          "optionsFrom": "tender-package-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2549,7 +2584,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -3008,15 +3043,16 @@
         "procurementPackageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": true,
-          "kind": "number",
+          "hidden": false,
+          "kind": "select",
           "label": {
-            "en": "Record",
-            "fa": "رکورد"
+            "en": "Procurement package",
+            "fa": "بسته‌ی خرید"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "procurementPackageId",
+          "optionsFrom": "tender-package-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3025,7 +3061,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -4495,6 +4531,9 @@
           "labelHidden": false,
           "multiple": false,
           "name": "vendorIds",
+          "optionsArgs": {
+            "tenderId": "tenderId"
+          },
           "optionsFrom": "tender-invited-vendor-options",
           "ordered": false,
           "readOnly": false,
@@ -4560,6 +4599,9 @@
           "labelHidden": false,
           "multiple": false,
           "name": "vendorIds",
+          "optionsArgs": {
+            "tenderId": "tenderId"
+          },
           "optionsFrom": "tender-invited-vendor-options",
           "ordered": false,
           "readOnly": false,
@@ -4728,6 +4770,9 @@
           "labelHidden": false,
           "multiple": false,
           "name": "vendorId",
+          "optionsArgs": {
+            "tenderId": "tenderId"
+          },
           "optionsFrom": "tender-invited-vendor-options",
           "ordered": false,
           "readOnly": false,
@@ -4896,6 +4941,9 @@
           "labelHidden": false,
           "multiple": false,
           "name": "vendorId",
+          "optionsArgs": {
+            "tenderId": "tenderId"
+          },
           "optionsFrom": "tender-invited-vendor-options",
           "ordered": false,
           "readOnly": false,
@@ -4967,6 +5015,8 @@
             "currency",
             "technical",
             "commercial",
+            "technicalSubmissionReference",
+            "commercialSubmissionReference",
             "_actions"
           ],
           "columns": {
@@ -5068,11 +5118,29 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "commercial",
+              "labels": "supply.mr-quotation.commercial",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
               "type": "text",
               "width": 110
+            },
+            "commercialSubmissionReference": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Commercial reference",
+                "fa": "مرجع بازرگانی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "commercialSubmissionReference",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 150
             },
             "currency": {
               "actions": [],
@@ -5136,6 +5204,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.bid.bid-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -5153,11 +5222,29 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "technical",
+              "labels": "supply.mr-quotation.technical",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
               "type": "text",
               "width": 100
+            },
+            "technicalSubmissionReference": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Technical reference",
+                "fa": "مرجع فنی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "technicalSubmissionReference",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 150
             },
             "vendorName": {
               "actions": [],
@@ -5196,6 +5283,8 @@
             "currency",
             "technical",
             "commercial",
+            "technicalSubmissionReference",
+            "commercialSubmissionReference",
             "_actions"
           ],
           "columns": {
@@ -5297,11 +5386,29 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "commercial",
+              "labels": "supply.mr-quotation.commercial",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
               "type": "text",
               "width": 110
+            },
+            "commercialSubmissionReference": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Commercial reference",
+                "fa": "مرجع بازرگانی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "commercialSubmissionReference",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 150
             },
             "currency": {
               "actions": [],
@@ -5365,6 +5472,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.bid.bid-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -5382,11 +5490,29 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "technical",
+              "labels": "supply.mr-quotation.technical",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
               "type": "text",
               "width": 100
+            },
+            "technicalSubmissionReference": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Technical reference",
+                "fa": "مرجع فنی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "technicalSubmissionReference",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 150
             },
             "vendorName": {
               "actions": [],
@@ -5504,6 +5630,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.procurement-communication.action-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -5659,6 +5786,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.procurement-communication.action-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -5735,7 +5863,11 @@
             "status",
             "responseDeadline",
             "requiresVendorQualification",
-            "awardedTo"
+            "awardedTo",
+            "technicalRequirements",
+            "commercialRequirements",
+            "inspectionRequirements",
+            "contractualRequirements"
           ],
           "fields": {
             "awardedTo": {
@@ -5743,6 +5875,30 @@
               "label": {
                 "en": "Awarded to",
                 "fa": "برنده"
+              },
+              "wide": true
+            },
+            "commercialRequirements": {
+              "key": "commercialRequirements",
+              "label": {
+                "en": "Commercial requirements",
+                "fa": "الزامات تجاری"
+              },
+              "wide": true
+            },
+            "contractualRequirements": {
+              "key": "contractualRequirements",
+              "label": {
+                "en": "Contractual requirements",
+                "fa": "الزامات قراردادی"
+              },
+              "wide": true
+            },
+            "inspectionRequirements": {
+              "key": "inspectionRequirements",
+              "label": {
+                "en": "Inspection requirements",
+                "fa": "الزامات بازرسی"
               },
               "wide": true
             },
@@ -5776,7 +5932,16 @@
                 "en": "Status",
                 "fa": "وضعیت"
               },
+              "labels": "supply.tender.tender-status",
               "type": "badge"
+            },
+            "technicalRequirements": {
+              "key": "technicalRequirements",
+              "label": {
+                "en": "Technical requirements",
+                "fa": "الزامات فنی"
+              },
+              "wide": true
             },
             "tenderNumber": {
               "key": "tenderNumber",
@@ -5947,6 +6112,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.tender-invitation-dispatch.dispatch-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -6137,6 +6303,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.tender-invitation-dispatch.dispatch-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -6328,6 +6495,7 @@
       "tender-invitation-log",
       "tender-invited-vendor-options",
       "tender-list",
+      "tender-package-options",
       "tender-vendor-options",
       "tender-vendors"
     ],
@@ -6738,6 +6906,7 @@
         "/d/tender-invitation-log": true,
         "/d/tender-invited-vendor-options": true,
         "/d/tender-list": true,
+        "/d/tender-package-options": true,
         "/d/tender-vendor-options": true,
         "/d/tender-vendors": true,
         "/f/tender-approve-negotiation": true,
@@ -7332,6 +7501,7 @@
         "/d/tender-invitation-log": true,
         "/d/tender-invited-vendor-options": true,
         "/d/tender-list": true,
+        "/d/tender-package-options": true,
         "/d/tender-vendor-options": true,
         "/d/tender-vendors": true,
         "/f/tender-approve-negotiation": true,
@@ -12153,6 +12323,7 @@
         "/d/tender-invitation-log": true,
         "/d/tender-invited-vendor-options": true,
         "/d/tender-list": true,
+        "/d/tender-package-options": true,
         "/d/tender-vendor-options": true,
         "/d/tender-vendors": true,
         "/f/tender-approve-negotiation": true,

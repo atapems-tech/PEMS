@@ -40,6 +40,7 @@
         "slug": "achieved-threshold",
         "type": "decimal",
         "title": { "fa": "آستانه‌ی تحقق (درصد)", "en": "Achieved from (%)" },
+        "default": 100,
         "required": true,
         "min": 0,
         "max": 120
@@ -49,6 +50,7 @@
         "slug": "near-threshold",
         "type": "decimal",
         "title": { "fa": "آستانه‌ی نزدیک به هدف؛ کمتر از آن اقدام اصلاحی (درصد)", "en": "Near target from (%); under it a corrective action" },
+        "default": 90,
         "required": true,
         "min": 0,
         "max": 120
@@ -63,6 +65,7 @@
         "default": 50
       }
     ],
+    "rules": { "validation": [{ "use": "core.in-order", "with": { "low": "near-threshold", "high": "achieved-threshold" } }] },
     "list": {
       "corp-strategy-settings": {
         "columns": ["title", "titleFa", "mandatoryTotal", "mandatoryShare", "watchTotal", "achievedThreshold", "nearThreshold", "swotAlpha", { "key": "isActive", "width": 90 }],
@@ -89,6 +92,23 @@
       "corp-strategy-settings-details": {
         "title": { "fa": "جزئیات تنظیمات استراتژی", "en": "Strategy settings: details" },
         "record": ["title", "titleFa", "mandatoryTotal", "mandatoryShare", "watchTotal", "achievedThreshold", "nearThreshold", "swotAlpha", "isActive"]
+      }
+    },
+    "sources": {
+      "corp-strategy-score-bands": {
+        "title": { "fa": "رنگ‌های کارت امتیازی", "en": "Colours of the scorecard" },
+        "permission": "CorpStrategy.View",
+        "provider": "record-sets",
+        "sets": {
+          "bands": {
+            "rows": [{ "tone": "success" }, { "tone": "warning" }, { "tone": "danger" }],
+            "add": {
+              "from": "if(row.tone == 'success', settings['corp-strategy.settings']['achieved-threshold'], row.tone == 'warning', settings['corp-strategy.settings']['near-threshold'], null)"
+            }
+          }
+        },
+        "rows": "bands",
+        "columns": ["from", "tone"]
       }
     }
   }

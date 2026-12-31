@@ -1,7 +1,9 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Interfaces;
 using PEMS.Tests.TestSupport;
+using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -44,7 +46,7 @@ public sealed class AssetsClassificationShippedTests
     {
         var rows = new FakeRecordRows();
         var id = 100;
-        foreach (var code in Table.Tiers.SelectMany(t => t.Rules).Select(r => r.Result).Distinct()) rows.Add(Class, id++, ("code", code));
+        foreach (var code in Table.Tiers.SelectMany(t => t.Rules).Select(r => r.Result).Distinct()) rows.Add(Class, id++, ("code", code), ("is-active", true));
         foreach (var e in equipment) rows.Add(Equipment, e.Id, ("equipment-type", e.Type), ("name", e.Name), ("equipment-class", e.Class), ("is-active", true));
         return rows;
     }
@@ -63,15 +65,16 @@ public sealed class AssetsClassificationShippedTests
         => Assert.True(ModelAdoption.Parse(ShippedDefinitions.Payload("model", "assets.classification-suggestion")["adopt"])!.IsOwn("reason-fa"));
 
     [Theory]
-    [InlineData("pummp", "Anything", "EXACT", "PUMP")]
-    [InlineData(" PUMP ", null, "EXACT", "PUMP")]
+    [InlineData("pummp", "Anything", "EXACT (same type)", "PUMP")]
+    [InlineData(" PUMP ", null, "EXACT (same type)", "PUMP")]
     [InlineData("DEVICE", "pressure gauge", "HIGH (exact Type+Name)", "PRESSURE_GAUGE")]
     [InlineData("F&G DEVICE", "TOXIC GAS DETECTOR\n( HVAC ROOM )", "HIGH (Type+Name prefix)", "GAS_DETECTOR")]
     [InlineData("DEVICE", "CUMULATIVE ALARM", "MEDIUM (review queue only)", "FIRE_ALARM_PANEL")]
     public void The_first_rule_that_fits_names_its_tier_and_class(string type, string? name, string tier, string code)
     {
         var match = Table.Find(Texts(type, name));
-        Assert.Equal((tier, code), (match!.Value.Tier.Label, match.Value.Rule.Result));
+        Assert.Equal((tier, code), (match!.Value.Tier.Label.Resolve(CultureInfo.GetCultureInfo("en")), match.Value.Rule.Result));
+        Assert.Contains(match.Value.Tier.Label.Resolve(CultureInfo.GetCultureInfo("fa")), c => c > '\u0600' && c < '\u0700');
         Assert.DoesNotContain(match.Value.Rule.ReasonIn(false)!, c => c > '\u0600' && c < '\u0700');   // each reader in the own language
         Assert.Contains(match.Value.Rule.ReasonIn(true)!, c => c > '\u0600' && c < '\u0700');
     }
@@ -124,6 +127,16 @@ public sealed class AssetsClassificationShippedTests
     }
 
     [Fact]
+    public async Task A_class_that_was_switched_off_is_given_to_no_equipment_and_named_on_no_page()
+    {
+        var rows = World((1, "pump", "P-1", null));
+        rows.Rows[Class].Single(r => (string)r["code"]! == "PUMP")["is-active"] = false;
+
+        Assert.Equal(0, (await RunAsync(rows)).Filled);
+        Assert.Null(Table.Find(Texts("pump", "P-1"), await Table.CodesAsync(rows, default)));   // the page asks with the same codes
+    }
+
+    [Fact]
     public void The_explanation_says_what_was_compared()
     {
         var row = Texts("F&G DEVICE", "HOOTER ( ROOM 1 )");
@@ -132,12 +145,14 @@ public sealed class AssetsClassificationShippedTests
     }
 
     [Fact]
-    public void An_accepted_suggestion_does_not_overwrite_a_class_given_in_the_meantime()
+    public void An_accepted_suggestion_is_refused_when_the_equipment_got_a_class_in_the_meantime()
     {
-        var where = ShippedDefinitions.Payload("action", "classification-accept")["parameters"]!["steps"]![1]!["parameters"]!["where"]!.AsObject();
+        var parameters = ShippedDefinitions.Payload("action", "classification-accept")["parameters"]!["steps"]![1]!["parameters"]!.AsObject();
+        TranslatableText? Refusal(object? held) => RecordRowFind.Refused(parameters, new Dictionary<string, object?>(),
+            new Dictionary<string, object?> { ["equipment-class"] = held }, new Dictionary<string, object?>(), new DateTime(2026, 12, 30));
 
-        Assert.True(where.ContainsKey("equipment-class"));
-        Assert.Null(where["equipment-class"]);   // only an equipment without a class is filled
+        Assert.Null(Refusal(null));
+        Assert.NotNull(Refusal(4));
     }
 
     [Fact]

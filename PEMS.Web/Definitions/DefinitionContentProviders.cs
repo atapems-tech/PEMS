@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
@@ -19,15 +20,11 @@ public sealed class DefinitionTextsGridProvider(IServiceScopeFactory scopes) : D
         using var scope = scopes.CreateScope();
         var services = scope.ServiceProvider;
         var changed = (await WorkbenchRows.SectionsAsync(services, services.GetRequiredService<PEMSDbContext>(), ct)).Texts;
-        var search = (request.Grid.Search ?? "").Trim();
-        var rows = DefaultTexts.Keys.Select(key => (Key: key, Text: DefaultTexts.Text(key)))
-            .Where(t => search.Length == 0 || t.Text.Texts.Values.Append(t.Key).Any(w => w.Contains(search, StringComparison.OrdinalIgnoreCase)))
-            .OrderBy(t => t.Key, StringComparer.Ordinal).ToList();
-        var page = Math.Max(1, request.Grid.Page);
-        return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).Select(t => (object)new Dictionary<string, object?>
+        var rows = DefaultTexts.Keys.Select(key => (Key: key, Text: DefaultTexts.Text(key))).OrderBy(t => t.Key, StringComparer.Ordinal);
+        return GridRows.Answer(rows.Select(t => new Dictionary<string, object?>
         {
             ["key"] = t.Key, ["en"] = DefaultTexts.In(t.Text, "en"), ["fa"] = DefaultTexts.In(t.Text, "fa"), ["changed"] = changed.ContainsKey(t.Key),
-        }).ToList(), rows.Count);
+        }), request.Grid);
     }
 }
 
@@ -43,7 +40,7 @@ public sealed class DefinitionTranslationsGridProvider(IServiceScopeFactory scop
         var kind = WorkbenchRows.FilterValue(request, "kind");
         var published = (await WorkbenchRows.SectionsAsync(scope.ServiceProvider, scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), ct))
             .OfKinds(kind == "" ? ["form", "page", "menu"] : [kind]);
-        var rows = new List<object>();
+        var rows = new List<Dictionary<string, object?>>();
         foreach (var d in published)
         {
             try
@@ -58,8 +55,7 @@ public sealed class DefinitionTranslationsGridProvider(IServiceScopeFactory scop
             }
             catch (JsonException) { }
         }
-        var page = Math.Max(1, request.Grid.Page);
-        return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
+        return GridRows.Answer(rows, request.Grid, "kind");
     }
 
     private static void Walk(JsonElement e, string path, Action<string, string, string> found)
@@ -104,33 +100,33 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
         if (served is null || version?.OwnJson is not { } document || DefinitionEditorPayload.Parse(document) is not { } root) return ([], 0);
         var problems = await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, served.Summary, document, ct, stored: served.Held is null);
         var rows = Rows(reference, pointer, JsonPointer.Resolve(root, pointer), problems,
-            at => DefinitionParts.ShortOf(served.Summary.Kind, root, at, served.Held is null) is not null, ReadOnlyPlaces.Of(served, version));
+            at => DefinitionParts.ShortOf(served.Summary.Kind, root, at, served.Held is null) is not null, ReadOnlyPlaces.Of(served, version),
+            request.Culture == "fa");
         // the sections of a definition come in the catalog's order, whatever order the row keeps them in (a name the catalog does not know comes last)
         if (JsonPointer.Segments(pointer).Count == 0 && served.Held is null
             && DefinitionCatalog.Sections.TryGetValue(served.Summary.Kind, out var order))
         {
             var places = order.Select((name, at) => (name, at)).ToDictionary(p => p.name, p => p.at, StringComparer.Ordinal);
-            rows = rows.OrderBy(r => places.GetValueOrDefault((string)((Dictionary<string, object?>)r)["index"]!, int.MaxValue)).ToList();
+            rows = rows.OrderBy(r => places.GetValueOrDefault((string)r["index"]!, int.MaxValue)).ToList();
         }
-        var page = Math.Max(1, request.Grid.Page);
-        return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
+        return GridRows.Answer(rows, request.Grid, "ref", "pointer");
     }
 
     /// <summary>The rows of the node at <paramref name="pointer"/>: one per item of a list or property of an object; nothing for a single value. In a list
     /// <paramref name="shortens"/> tells, a plain text is a part written short (a column by its field alone), so it is edited as one.</summary>
-    public static List<object> Rows(string reference, string pointer, JsonNode? node, IReadOnlyList<DefinitionFieldError> problems,
-        Func<string, bool>? shortens = null, ReadOnlyPlaces? places = null)
+    public static List<Dictionary<string, object?>> Rows(string reference, string pointer, JsonNode? node, IReadOnlyList<DefinitionFieldError> problems,
+        Func<string, bool>? shortens = null, ReadOnlyPlaces? places = null, bool persian = false)
     {
-        var rows = new List<object>();
+        var rows = new List<Dictionary<string, object?>>();
         if (node is JsonArray array)
-            for (var i = 0; i < array.Count; i++) rows.Add(Row(i.ToString(), array[i], reference, pointer, problems, shortens, places));
+            for (var i = 0; i < array.Count; i++) rows.Add(Row(i.ToString(), array[i], reference, pointer, problems, shortens, places, persian));
         else if (node is JsonObject obj)
-            foreach (var p in obj) rows.Add(Row(p.Key, p.Value, reference, pointer, problems, shortens, places));
+            foreach (var p in obj) rows.Add(Row(p.Key, p.Value, reference, pointer, problems, shortens, places, persian));
         return rows;
     }
 
-    private static object Row(string index, JsonNode? item, string reference, string pointer, IReadOnlyList<DefinitionFieldError> problems,
-        Func<string, bool>? shortens, ReadOnlyPlaces? places)
+    private static Dictionary<string, object?> Row(string index, JsonNode? item, string reference, string pointer,
+        IReadOnlyList<DefinitionFieldError> problems, Func<string, bool>? shortens, ReadOnlyPlaces? places, bool persian)
     {
         string summary = item is JsonObject o
             ? (o["name"] ?? o["key"] ?? o["id"] ?? o["component"] ?? o["title"])?.ToString() ?? ""
@@ -148,7 +144,7 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
             ["rowId"] = reference + "|" + pointer + "|" + index, ["index"] = index, ["summary"] = summary, ["json"] = item?.ToJsonString() ?? "null",
             ["path"] = path, ["type"] = type,
             ["en"] = texts?["en"]?.GetValue<string>() ?? "", ["fa"] = texts?["fa"]?.GetValue<string>() ?? "",
-            ["problem"] = problem is null ? "" : (problem.Pointer == path ? problem.Message : $"{problem.Pointer}: {problem.Message}"),
+            ["problem"] = problem is null ? "" : (problem.Pointer == path ? problem.In(persian) : $"{problem.Pointer}: {problem.In(persian)}"),
             ["openUrl"] = type is DefinitionValueTypes.Object or DefinitionValueTypes.List ? DefinitionEditorLinks.Open(reference, path) : "",
             ["editUrl"] = reason is not null || part && type == DefinitionValueTypes.List ? ""
                 : DefinitionEditorLinks.Edit(reference, path, part ? DefinitionValueTypes.Object : type, pointer),
@@ -163,17 +159,12 @@ public sealed class OperationCatalogGridProvider(OperationCatalog catalog) : Def
 {
     public Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
-        var search = (request.Grid.Search ?? "").Trim();
-        var all = catalog.Describe().Where(o => search.Length == 0 || o.Model.Contains(search, StringComparison.OrdinalIgnoreCase)
-            || o.Action.Contains(search, StringComparison.OrdinalIgnoreCase)).ToList();
-        var page = Math.Max(1, request.Grid.Page);
-        IReadOnlyList<object> rows = all.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize)
-            .Select(o => (object)new Dictionary<string, object?>
+        var rows = catalog.Describe().Select(o => new Dictionary<string, object?>
             {
                 ["ref"] = o.Model + "." + o.Action, ["permission"] = o.Permission ?? "", ["arguments"] = string.Join(", ", o.Arguments),
                 ["args"] = "{ " + string.Join(", ", o.Arguments.Select(a => $"\"{a}\": \"{Suggest(a)}\"")) + " }",
-            }).ToList();
-        return Task.FromResult((rows, all.Count));
+            });
+        return Task.FromResult(GridRows.Answer(rows, request.Grid));
     }
 
     public static string Suggest(string argument) => argument switch
@@ -186,13 +177,34 @@ public sealed class OperationCatalogGridProvider(OperationCatalog catalog) : Def
     };
 }
 
+/// <summary>The definitions of the kind the query names (<c>kind</c>) as choices, the ones a model gives without being written included: the key, shown with
+/// its title. Without a kind there is nothing to choose.</summary>
+public sealed class DefinitionKeyOptionsProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-keys"), IDataSourceProvider
+{
+    public async Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct)
+    {
+        if (request.Query?.GetValueOrDefault("kind") is not { Length: > 0 } kind) return [];
+        using var scope = scopes.CreateScope();
+        var store = scope.ServiceProvider.GetRequiredService<IDefinitionStore>();
+        var written = (await store.ListPublishedAsync(kind, ct: ct)).Select(d => (d.Key, d.TitleJson));
+        var ofModels = (await store.ListPublishedAsync("model", ct: ct))
+            .SelectMany(m => DerivedModelStore.DerivedKeys(m.Key).Where(d => d.Kind == kind).Select(d => (d.Key, m.TitleJson)));
+        var culture = CultureInfo.GetCultureInfo(request.Culture);
+        return written.Concat(ofModels).DistinctBy(d => d.Key).OrderBy(d => d.Key, StringComparer.Ordinal).Select(d => new FieldOption
+        {
+            Value = d.Key,
+            Label = TranslatableText.Literal(PageRenderer.TitleOf(d.TitleJson, culture) is { Length: > 0 } title ? $"{title} ({d.Key})" : d.Key)
+        }).ToList();
+    }
+}
+
 /// <summary>Who may design and who may publish: one row per role with <c>role</c>, <c>view</c>, <c>create</c>, <c>edit</c>, <c>approve</c> (yes or no, from the
-/// permission matrix through the same access check the pages use) and <c>separation</c>.</summary>
+/// permission matrix through the same access check the pages use) and <c>separation</c>, in the language of the reader.</summary>
 public sealed class DefinitionSodGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-sod"), IGridDataProvider
 {
-    /// <summary>The separation note of a role from what it may do. Pure.</summary>
-    public static string Separation(bool edit, bool approve) => edit && approve ? "one person can design and publish" : edit ? "designs only" : approve
-        ? "publishes only" : "";
+    /// <summary>The separation note of a role from what it may do; null when it may do neither. Pure.</summary>
+    public static TranslatableText? Separation(bool edit, bool approve)
+        => edit || approve ? EngineText(edit && approve ? "duties.designAndPublish" : edit ? "duties.designOnly" : "duties.publishOnly") : null;
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
@@ -200,16 +212,16 @@ public sealed class DefinitionSodGridProvider(IServiceScopeFactory scopes) : Def
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var access = scope.ServiceProvider.GetRequiredService<IDefinitionAccess>();
         var roles = await db.Roles.AsNoTracking().Select(r => r.Name!).OrderBy(n => n).ToListAsync(ct);
-        var rows = new List<object>();
+        var rows = new List<Dictionary<string, object?>>();
+        string YesNo(bool b) => DefaultTexts.In(EngineText(b ? "engine.yes" : "engine.no"), request.Culture);
         foreach (var role in roles)
         {
             async Task<bool> Can(string action) => await access.CanOpenAsync("Definitions." + action, [role], ct);
             bool view = await Can("View"), create = await Can("Create"), edit = await Can("Edit"), approve = await Can("Approve");
             if (!view && !create && !edit && !approve) continue;
-            string YesNo(bool b) => b ? "yes" : "no";
             rows.Add(new Dictionary<string, object?> { ["role"] = role, ["view"] = YesNo(view), ["create"] = YesNo(create), ["edit"] = YesNo(edit),
-                ["approve"] = YesNo(approve), ["separation"] = Separation(edit, approve) });
+                ["approve"] = YesNo(approve), ["separation"] = Separation(edit, approve) is { } note ? DefaultTexts.In(note, request.Culture) : "" });
         }
-        return (rows, rows.Count);
+        return GridRows.Answer(rows, request.Grid);
     }
 }

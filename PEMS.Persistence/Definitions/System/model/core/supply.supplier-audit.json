@@ -22,7 +22,7 @@
         "title": { "fa": "ممیزی تأمین‌کنندگان", "en": "Supplier audits" },
         "description": null,
         "permission": "Supply.View",
-        "columns": [{ "key": "code", "width": 200 }, "vendorId", "auditDate", { "key": "leadAuditor", "width": 200 }, "resultScore", { "key": "isActive", "width": 90 }],
+        "columns": [{ "key": "code", "width": 200 }, "vendorIdName", "auditDate", { "key": "leadAuditor", "width": 200 }, "resultScore", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": [
           { "key": "open", "url": "/p/supply-audit?id={id}" },
@@ -37,7 +37,8 @@
           "description": null,
           "fields": ["code", "vendorId", "auditDate", "leadAuditor", "resultScore", "isActive"],
           "search": ["code"],
-          "sort": ["-code"]
+          "sort": ["-code"],
+          "lookups": { "vendorIdName": { "field": "vendor-id", "label": "name", "orId": true } }
         }
       }
     },
@@ -49,7 +50,7 @@
         "fields": [
           { "name": "vendor-id", "optionsFrom": "po-vendors", "searched": true },
           "audit-date",
-          { "name": "lead-auditor", "kind": "text" },
+          { "name": "lead-auditor", "optionsFrom": "erm-user-options" },
           { "name": "scope", "kind": "textArea" },
           "result-score",
           { "name": "conclusion", "kind": "textArea" }
@@ -74,7 +75,7 @@
               "id": "new-finding",
               "component": "button",
               "settings": {},
-              "inputs": { "label": { "fa": "یافته‌ی جدید", "en": "New finding" }, "href": "/f/supply-audit-finding" }
+              "inputs": { "label": { "fa": "یافته‌ی جدید", "en": "New finding" }, "href": "/f/supply-audit-finding?audit={{params.id|url}}" }
             },
             { "id": "findings", "component": "def:supply-audit-finding-grid", "inputs": { "asked": "?f.auditId={{params.id|url}}" } },
             { "id": "back", "blocks": [{ "href": "/p/supply-audits", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }

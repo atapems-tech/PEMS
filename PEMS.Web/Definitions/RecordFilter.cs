@@ -175,15 +175,16 @@ public sealed class RecordFilter(RecordModel type, Func<object?, string> param)
             var v = RecordValues.Convert(field, text, null);
             return v is EntityJson.NotConvertible ? throw new GridQueryException($"'{text}' is not a value of '{name}'.") : RecordFields.Stored(type, name, v);
         }
-        var op = f.Op is "" ? (field.IsText ? "contains" : "eq") : f.Op;
-        switch (op)
+        if (f.Op is "") f = f with { Op = field.IsText ? "contains" : "eq" };
+        if (field.ClrType == typeof(DateTime?)) f = WhereDays.Whole(f);
+        switch (f.Op)
         {
             case "eq": Add(field.IsText ? $"LOWER({column}) = LOWER({Param(f.Value.Trim())})" : $"{column} = {Param(Value(f.Value))}"); break;
             case "ne": Add(field.IsText ? $"({column} IS NULL OR LOWER({column}) <> LOWER({Param(f.Value.Trim())}))"
                 : $"({column} IS NULL OR {column} <> {Param(Value(f.Value))})"); break;
             case "contains" or "startsWith" or "endsWith":
                 if (!field.IsText) throw new GridQueryException($"'{name}' is not text.");
-                Add($"{column} LIKE {Param(RecordSql.Like(f.Value.Trim(), op != "startsWith", op != "endsWith"))} ESCAPE '\\'"); break;
+                Add($"{column} LIKE {Param(RecordSql.Like(f.Value.Trim(), f.Op != "startsWith", f.Op != "endsWith"))} ESCAPE '\\'"); break;
             case "gt": Add($"{column} > {Param(Value(f.Value))}"); break;
             case "gte": Add($"{column} >= {Param(Value(f.Value))}"); break;
             case "lt": Add($"{column} < {Param(Value(f.Value))}"); break;

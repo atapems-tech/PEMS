@@ -214,7 +214,7 @@
           "equipment-criticality-rows": {
             "title": { "en": "Active criticality of the equipment, as stored", "fa": "بحرانیت فعال تجهیزها، چنان‌که ذخیره شده" },
             "permission": "EquipmentCriticality.View",
-            "fields": ["criticalityClass", "riskLevel", "safetyImpact", "productionImpact", "environmentImpact", { "name": "equipment", "hidden": true }],
+            "fields": ["criticalityClass", "riskLevel", "safetyImpact", "productionImpact", "environmentImpact", "equipmentId"],
             "where": { "is-active": true },
             "sort": ["criticality-class"],
             "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "columns": { "equipmentActive": "is-active" } }]
@@ -228,6 +228,15 @@
             "measures": [{ "name": "total", "fn": "count" }]
           }
         }
+      }
+    },
+    "sources": {
+      "equipment-published-criticality": {
+        "title": { "en": "Published criticality per equipment", "fa": "بحرانیت منتشرشده‌ی هر تجهیز" },
+        "fields": ["id", { "name": "equipment", "hidden": true }, { "name": "criticalityClass", "hidden": true }, { "name": "riskLevel", "hidden": true }],
+        "where": { "is-active": true },
+        "sort": ["id"],
+        "as": { "equipmentId": "equipment" }
       }
     }
   }

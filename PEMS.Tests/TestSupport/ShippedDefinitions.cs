@@ -41,7 +41,9 @@ public static class ShippedDefinitions
     public static ShippedFileDefinition? Find(string kind, string key, string? folder = null)
         => folder is null || folder == Folder ? Once(Found, (Kind: kind, Key: key), at => FindIn(Folder, at.Kind, at.Key)) : FindIn(folder, kind, key);
 
-    private static ShippedFileDefinition? FindIn(string folder, string kind, string key) => ShippedDefinitionFiles.Find(folder, kind, key) is { } found ? Drawn(found, folder) : null;
+    private static ShippedFileDefinition? FindIn(string folder, string kind, string key) => Raw(folder, kind, key) is { } found ? Drawn(found, folder) : null;
+
+    private static ShippedFileDefinition? Raw(string folder, string kind, string key) => ShippedDefinitionFiles.OfKind(folder, kind).FirstOrDefault(d => d.Key == key);
 
     // SCRUM-1510: the package does not change while the tests run, so what is worked out from it is worked out once for all of them
     private static readonly ConcurrentDictionary<(string Kind, string Key), Lazy<ShippedFileDefinition?>> Found = new();
@@ -57,7 +59,7 @@ public static class ShippedDefinitions
         if (page.Kind == "model" && page.Envelope["payload"] is JsonObject model && BorrowedModelParts.ModelsOf(model).Count > 0)
         {
             var whole = (JsonObject)page.Envelope.DeepClone();
-            whole["payload"] = BorrowedModelParts.Whole(model, other => ShippedDefinitionFiles.Find(folder, "model", other)?.Envelope["payload"] as JsonObject);
+            whole["payload"] = BorrowedModelParts.Whole(model, other => Raw(folder, "model", other)?.Envelope["payload"] as JsonObject);
             return page with { Envelope = whole };
         }
         if (page.Kind != "page" || page.Envelope["payload"] is not JsonObject payload) return page;
@@ -65,7 +67,7 @@ public static class ShippedDefinitions
         var changed = false;
         foreach (var regions in new[] { copy["payload"]!["regions"], copy["payload"]!["details"]?["payload"]?["regions"] }.OfType<JsonObject>())
             foreach (var part in regions.Select(r => r.Value).OfType<JsonArray>().SelectMany(r => r).OfType<JsonObject>())
-                if ((string?)part["component"] is { } name && ComponentTemplate.IsDefinitionRef(name) && ShippedDefinitionFiles.Find(folder, "component", ComponentTemplate.KeyOf(name)) is { } table
+                if ((string?)part["component"] is { } name && ComponentTemplate.IsDefinitionRef(name) && Raw(folder, "component", ComponentTemplate.KeyOf(name)) is { } table
                     && table.Payload["parameters"]?["asked"] is not null)   // the list of a model, not a component every page fills itself
                 {
                     var shown = (JsonObject)ComponentTemplate.ExpandInstances((JsonObject)table.Envelope["payload"]!, ComponentSettings.Options(part), "table").Single()!;
@@ -101,7 +103,12 @@ public static class ShippedDefinitions
 
     /// <summary>The text of the definition as its own file reads (the file itself while it is one).</summary>
     public static string Text(string kind, string key, string? folder = null)
-        => Find(kind, key, folder) is { } found ? ShippedDefinitionFiles.Text(found) : throw new FileNotFoundException($"The {kind} '{key}' is not shipped.", Path.Combine(folder ?? Folder, kind, "core", key + ".json"));
+        => Find(kind, key, folder) is { } found ? Text(found) : throw new FileNotFoundException($"The {kind} '{key}' is not shipped.", Path.Combine(folder ?? Folder, kind, "core", key + ".json"));
+
+    /// <summary>The same of one that is read already (indented, the Persian letters as they are).</summary>
+    public static string Text(ShippedFileDefinition definition) => definition.Envelope.ToJsonString(Indented);
+
+    private static readonly System.Text.Json.JsonSerializerOptions Indented = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     /// <summary>The text of a sectioned container file (model, flow, screen, module) as it is shipped: what a test reads when it asks about the whole container, not one definition it holds.</summary>
     public static string ContainerText(string kind, string key, string? folder = null)

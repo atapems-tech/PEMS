@@ -11,11 +11,10 @@ using PEMS.Web.Controllers;
 namespace PEMS.Tests.Procurement;
 
 /// <summary>
-/// تصمیم‌های مالک ۲۰۲۶-۱۰-۱۴ برای گیت P0:
-///  * P0-09 / D-OPEN-02: صفحات خواندنی خرید/انبار مجوز View می‌خواهند؛ نقش‌هایی که روی همان ماژول مجوز دیگری دارند View می‌گیرند.
-///  * P0-10 / D-OPEN-04: ایجادکننده‌ی مناقصه نمی‌تواند آن را تأیید کند؛ SystemAdmin مستثنا با ثبت ممیزی.
+/// P0-09 / D-OPEN-02: the pages of purchase and store ask the right View; a role with another right on the module gets View.
+/// P0-10 / D-OPEN-04: who makes a tender may not approve it; SystemAdmin may, and an audit event is written.
 /// (P0-10 is on the definitions now: TenderShippedTests.The_one_who_made_the_tender_may_not_approve_it_and_an_administrator_who_does_leaves_an_event.)
-/// (D-OPEN-05، ویرایشگر قرارداد ≠ تأییدکننده، در ContractOnDefinitionsShippedTests است.)
+/// (D-OPEN-05, who edits a contract does not approve it, is in ContractOnDefinitionsShippedTests.)
 /// </summary>
 public class ProcurementP0ReadAndSodDecisionTests
 {
@@ -36,7 +35,7 @@ public class ProcurementP0ReadAndSodDecisionTests
     private static FakeCurrentUserService User(params string[] roles) => new() { Roles = roles.ToList() };
 
     // ==============================================================================
-    // P0-09: هر صفحه‌ی خواندنی بدون View رد می‌شود (قبل از هر دسترسی به داده؛ وابستگی‌های دیگر عمداً null هستند)
+    // P0-09: every reading page refuses without View, before any data is read (the other dependencies are null on purpose)
     // ==============================================================================
 
     [Fact]
@@ -47,16 +46,16 @@ public class ProcurementP0ReadAndSodDecisionTests
         Assert.Equal("Contracts.Create", PEMS.Tests.TestSupport.ShippedDefinitions.Payload("form", "contract-create")["permission"]!.GetValue<string>());
         Assert.Equal("Contracts.Create", model["access"]!["gates"]!["create"]!["permission"]!.GetValue<string>());
         var (ctx, permissions, access) = await CreateAsync(nameof(Contract_CreateForm_WithoutPermission_IsForbidden));
-        Assert.False(await permissions.HasPermissionAsync(new[] { SystemRoles.Viewer }, "Contracts", "Create"));
+        Assert.False(await permissions.HasPermissionAsync(new[] { BaseRoles.Viewer }, "Contracts", "Create"));
     }
 
     [Theory]
-    [InlineData("Contracts", SystemRoles.Legal)]
-    [InlineData("Contracts", SystemRoles.QAManager)]
+    [InlineData("Contracts", BaseRoles.Legal)]
+    [InlineData("Contracts", BaseRoles.QAManager)]
     [InlineData("Contracts", SystemRoles.EngineeringManager)]
-    [InlineData("Vendors", SystemRoles.ContractManager)]
-    [InlineData("IRN", SystemRoles.QAManager)]
-    [InlineData("MaterialItem", SystemRoles.MaintenanceEngineer)]
+    [InlineData("Vendors", BaseRoles.ContractManager)]
+    [InlineData("IRN", BaseRoles.QAManager)]
+    [InlineData("MaterialItem", BaseRoles.MaintenanceEngineer)]
     public async Task EverySeededRoleWithAnotherPermission_OnTheModule_HasView(string module, string role)
     {
         var (_, permissions, _) = await CreateAsync($"seeded_{module}_{role}");

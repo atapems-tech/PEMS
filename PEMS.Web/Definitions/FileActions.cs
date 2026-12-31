@@ -79,11 +79,12 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
                 "folder is a logical folder of lower-case letters, digits, / _ - (for example shop/comments)."));
     }
 
-    internal static TranslatableText Reason(string error, string fileName, int maxMb) => error switch
+    /// <summary>Why the guard refused a file, in words; every action that takes a file says it with this.</summary>
+    internal static TranslatableText Reason(UploadCheckResult refused, string fileName) => refused.Error switch
     {
         UploadErrors.Empty => EngineText("file.fileEmpty"),
         UploadErrors.TypeNotAllowed => EngineText("file.fileFileTypeNotAllowed", fileName),
-        UploadErrors.TooLarge => EngineText("engine.fileLargerThanMb", fileName, maxMb),
+        UploadErrors.TooLarge => ModelAttachments.TooLarge(fileName, refused.LimitMb),
         UploadErrors.ContentMismatch => EngineText("file.fileContentDoesNotMatch", fileName),
         UploadErrors.Infected => EngineText("file.fileRefusedByVirusScan", fileName),
         _ => EngineText("file.fileCouldNotCheckedRefused", fileName),
@@ -130,9 +131,9 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
                 : ActionOutcome.Done(returned: none));
         var limitMb = WholeNumber(p?["maxFileMb"]) ?? 0;
         if (limitMb > 0 && file.Length > limitMb * 1024L * 1024L)
-            return (null, "", ActionOutcome.Refused(field, Reason(UploadErrors.TooLarge, file.FileName, limitMb)));
+            return (null, "", ActionOutcome.Refused(field, ModelAttachments.TooLarge(file.FileName, limitMb)));
         var check = await guard.CheckAsync(profile, file.FileName, file.ContentType, file.Length, file.Open, ct);
-        if (!check.Ok) return (null, "", ActionOutcome.Refused(field, Reason(check.Error ?? "", check.FileName ?? file.FileName, limitMb)));
+        if (!check.Ok) return (null, "", ActionOutcome.Refused(field, Reason(check, check.FileName ?? file.FileName)));
         return (file, check.FileName ?? UploadPolicy.SafeFileName(file.FileName), null);
     }
 }
@@ -230,8 +231,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         var limitMb = WholeNumber(p["maxFileMb"]) ?? 10;
         if (file.Length > limitMb * 1024L * 1024L) return No(EngineText("file.imageLargerThanMb", limitMb));
         var check = await guard.CheckAsync(UploadProfile.Image, file.FileName, file.ContentType, file.Length, file.Open, ct);
-        if (!check.Ok)
-            return No(EngineText("file.imageTypeNotSupportedOr"));
+        if (!check.Ok) return No(FileUploadAction.Reason(check, file.FileName));
         await using var stream = file.Open();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy, ct);

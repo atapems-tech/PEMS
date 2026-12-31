@@ -22,6 +22,7 @@
           }
         ]
       },
+      "permission": "VDR.Edit",
       "redirect": "/p/vdr-details?id={vdrItemId}",
       "success": {
         "en": "The comment was updated.",
@@ -118,6 +119,7 @@
           }
         ]
       },
+      "permission": "VDR.Edit",
       "redirect": "/p/vdr-details?id={vdrItemId}",
       "success": {
         "en": "Comment recorded",
@@ -228,9 +230,19 @@
             "as": "c",
             "handler": "record.read",
             "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Write a reply or attach the file of the reply.",
+                    "fa": "متن پاسخ را بنویسید یا فایل پاسخ را پیوست کنید."
+                  },
+                  "when": "isEmpty(values.responseText) and isEmpty(values.attached)"
+                }
+              ],
               "model": "vdr.comment"
             },
             "values": {
+              "attached": "step:rup.key",
               "id": "field:commentId"
             }
           },
@@ -277,6 +289,7 @@
           }
         ]
       },
+      "permission": "VDR.Edit",
       "redirect": "/p/vdr-details?id={vdrItemId}",
       "success": {
         "en": "Response recorded",
@@ -291,18 +304,19 @@
       "parameters": {
         "steps": [
           {
-            "as": "csup",
+            "as": "CommentSheetup",
             "handler": "file.upload",
             "parameters": {
               "field": "file",
               "folder": "vdr/comment-sheets",
-              "maxFileMb": 25,
+              "maxFileMb": 50,
               "profile": "attachment",
               "required": true
-            }
+            },
+            "when": "true"
           },
           {
-            "as": "csatt",
+            "as": "CommentSheetkept",
             "handler": "record.create",
             "parameters": {
               "defaults": {
@@ -318,31 +332,42 @@
               "model": "vdr.file"
             },
             "values": {
-              "fileExtension": "step:csup.extension",
-              "fileName": "step:csup.fileName",
-              "filePath": "step:csup.key",
-              "fileSize": "step:csup.size",
+              "fileExtension": "step:CommentSheetup.extension",
+              "fileName": "step:CommentSheetup.fileName",
+              "filePath": "step:CommentSheetup.key",
+              "fileSize": "step:CommentSheetup.size",
               "id": "literal:",
-              "mimeType": "step:csup.contentType"
+              "mimeType": "step:CommentSheetup.contentType"
             },
-            "when": "not isEmpty(steps.csup.key)"
+            "when": "not isEmpty(steps.CommentSheetup.key)"
           },
           {
             "handler": "record.update",
             "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "The submission was not found.",
+                    "fa": "ارسال پیدا نشد."
+                  },
+                  "when": "number(values.vdrItemId) != row['vdr-item']"
+                }
+              ],
               "map": {
                 "file": "comment-sheet-file"
               },
               "model": "vdr.submission"
             },
             "values": {
-              "file": "step:csatt.id",
-              "id": "field:submissionId"
+              "file": "step:CommentSheetkept.id",
+              "id": "field:submissionId",
+              "vdrItemId": "field:vdrItemId"
             },
-            "when": "not isEmpty(steps.csatt.id)"
+            "when": "not isEmpty(steps.CommentSheetkept.id)"
           }
         ]
       },
+      "permission": "VDR.Edit",
       "redirect": "/p/vdr-details?id={vdrItemId}",
       "success": {
         "en": "Done.",
@@ -1117,7 +1142,6 @@
               }
             },
             "model": "vdr.submission",
-            "replace": true,
             "start": {
               "header": "vendortransmittal",
               "match": "starts-with",
@@ -1483,18 +1507,19 @@
       "parameters": {
         "steps": [
           {
-            "as": "rsup",
+            "as": "ReplySheetup",
             "handler": "file.upload",
             "parameters": {
               "field": "file",
               "folder": "vdr/reply-sheets",
-              "maxFileMb": 25,
+              "maxFileMb": 50,
               "profile": "attachment",
               "required": true
-            }
+            },
+            "when": "true"
           },
           {
-            "as": "rsatt",
+            "as": "ReplySheetkept",
             "handler": "record.create",
             "parameters": {
               "defaults": {
@@ -1510,31 +1535,42 @@
               "model": "vdr.file"
             },
             "values": {
-              "fileExtension": "step:rsup.extension",
-              "fileName": "step:rsup.fileName",
-              "filePath": "step:rsup.key",
-              "fileSize": "step:rsup.size",
+              "fileExtension": "step:ReplySheetup.extension",
+              "fileName": "step:ReplySheetup.fileName",
+              "filePath": "step:ReplySheetup.key",
+              "fileSize": "step:ReplySheetup.size",
               "id": "literal:",
-              "mimeType": "step:rsup.contentType"
+              "mimeType": "step:ReplySheetup.contentType"
             },
-            "when": "not isEmpty(steps.rsup.key)"
+            "when": "not isEmpty(steps.ReplySheetup.key)"
           },
           {
             "handler": "record.update",
             "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "The submission was not found.",
+                    "fa": "ارسال پیدا نشد."
+                  },
+                  "when": "number(values.vdrItemId) != row['vdr-item']"
+                }
+              ],
               "map": {
                 "file": "reply-sheet-file"
               },
               "model": "vdr.submission"
             },
             "values": {
-              "file": "step:rsatt.id",
-              "id": "field:submissionId"
+              "file": "step:ReplySheetkept.id",
+              "id": "field:submissionId",
+              "vdrItemId": "field:vdrItemId"
             },
-            "when": "not isEmpty(steps.rsatt.id)"
+            "when": "not isEmpty(steps.ReplySheetkept.id)"
           }
         ]
       },
+      "permission": "VDR.Edit",
       "redirect": "/p/vdr-details?id={vdrItemId}",
       "success": {
         "en": "Done.",
@@ -2169,7 +2205,7 @@
             "fn": "count",
             "name": "overdue",
             "where": {
-              "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < now()",
+              "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < today()",
               "notExists": {
                 "match": {
                   "vdr-item": "id"
@@ -2183,7 +2219,7 @@
             "name": "slaOverdue",
             "where": {
               "exists": {
-                "expr": "(row['comment-date'] == null and now() > addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])) or (row['reply-sheet-date'] == null and now() > addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days']))",
+                "expr": "(row['comment-date'] == null and today() > addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])) or (row['reply-sheet-date'] == null and today() > addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days']))",
                 "match": {
                   "vdr-item": "id"
                 },
@@ -2381,7 +2417,7 @@
             "texts": "vdr.item.workflow-status"
           },
           {
-            "expression": "row['workflow-status'] != 'Closed' and row.submissionCount == 0 and row['planned-first-issue-date'] < now()",
+            "expression": "row['workflow-status'] != 'Closed' and row.submissionCount == 0 and row['planned-first-issue-date'] < today()",
             "name": "overdue"
           },
           {
@@ -2470,6 +2506,8 @@
           "discipline-code",
           "multi-discipline",
           "document-class",
+          "typology-code",
+          "responsible-party-code",
           "vendor-format-number",
           "on-hold",
           "review-step",
@@ -2676,7 +2714,7 @@
             "texts": "vdr.item.workflow-status"
           },
           {
-            "expression": "row['workflow-status'] != 'Closed' and row.submissionCount == 0 and row['planned-first-issue-date'] < now()",
+            "expression": "row['workflow-status'] != 'Closed' and row.submissionCount == 0 and row['planned-first-issue-date'] < today()",
             "name": "overdue"
           },
           {
@@ -2883,6 +2921,27 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/vdr-reviewers": {
+      "key": "vdr-reviewers",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "disciplineIds": "review-disciplines"
+        },
+        "fields": [
+          "review-disciplines"
+        ],
+        "limit": 1,
+        "model": "vdr.item",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "VDR.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/vdr-submission-options-opts": {
       "key": "vdr-submission-options-opts",
       "kind": "data-source",
@@ -2926,7 +2985,7 @@
             "name": "returnDue"
           },
           {
-            "expression": "if((row['comment-date'] == null and row.contractorDue != null), if(now() > row.contractorDue, 'contractorLate', 'contractor'), (row['reply-sheet-date'] == null and row.returnDue != null), if(now() > row.returnDue, 'returnLate', 'return'))",
+            "expression": "if((row['comment-date'] == null and row.contractorDue != null), if(today() > row.contractorDue, 'contractorLate', 'contractor'), (row['reply-sheet-date'] == null and row.returnDue != null), if(today() > row.returnDue, 'returnLate', 'return'))",
             "name": "dueKind"
           },
           {
@@ -3055,7 +3114,7 @@
             "fn": "count",
             "name": "overdue",
             "where": {
-              "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < now()",
+              "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < today()",
               "notExists": {
                 "match": {
                   "vdr-item": "id"
@@ -5318,7 +5377,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentId",
-          "optionsFrom": "mdb-equipment-options",
+          "optionsFrom": "equipment-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -5534,7 +5593,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "vendorId",
-          "optionsFrom": "mdb-vendor-options",
+          "optionsFrom": "supply.vendor.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -5723,7 +5782,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "equipmentId",
-          "optionsFrom": "mdb-equipment-options",
+          "optionsFrom": "equipment-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -5939,7 +5998,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "vendorId",
-          "optionsFrom": "mdb-vendor-options",
+          "optionsFrom": "supply.vendor.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6744,15 +6803,19 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Row ids to reject (separated by commas)",
-            "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
+            "en": "Rows to reject",
+            "fa": "ردیف‌های ردشونده"
           },
           "labelHidden": false,
           "maxLength": 4000,
           "multiple": false,
           "name": "rows",
+          "optionsArgs": {
+            "id": "id"
+          },
+          "optionsFrom": "staged-import-row-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6761,7 +6824,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -6836,15 +6899,19 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Row ids to reject (separated by commas)",
-            "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
+            "en": "Rows to reject",
+            "fa": "ردیف‌های ردشونده"
           },
           "labelHidden": false,
           "maxLength": 4000,
           "multiple": false,
           "name": "rows",
+          "optionsArgs": {
+            "id": "id"
+          },
+          "optionsFrom": "staged-import-row-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6853,7 +6920,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -9283,6 +9350,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "vdr.item.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -9507,6 +9575,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "vdr.item.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -9952,6 +10021,7 @@
                     "fa": "افزودن نظر"
                   },
                   "method": "get",
+                  "permission": "VDR.Edit",
                   "showWhen": "row.canAddComment == true",
                   "tone": "secondary",
                   "url": "/f/vdr-comment-add?vdrItemId={id}",
@@ -9966,6 +10036,7 @@
                     "fa": "بارگذاری فایل"
                   },
                   "method": "get",
+                  "permission": "VDR.Edit",
                   "showWhen": "row.canAddComment == true",
                   "tone": "secondary",
                   "url": "/f/vdr-submission-file?vdrItemId={id}",
@@ -10025,6 +10096,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "stage",
+              "labels": "vdr.item.review-step",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -10088,6 +10160,7 @@
                     "fa": "وضعیت"
                   },
                   "method": "get",
+                  "permission": "VDR.Edit",
                   "tone": "secondary",
                   "url": "/f/vdr-comment-action?vdrItemId={{params.id}}&commentId={id}",
                   "values": {}
@@ -10101,6 +10174,7 @@
                     "fa": "پاسخ"
                   },
                   "method": "get",
+                  "permission": "VDR.Edit",
                   "showWhen": "row.canReply == true",
                   "tone": "secondary",
                   "url": "/f/vdr-comment-reply?vdrItemId={{params.id}}&commentId={id}",
@@ -10370,6 +10444,7 @@
                     "fa": "وضعیت"
                   },
                   "method": "get",
+                  "permission": "VDR.Edit",
                   "tone": "secondary",
                   "url": "/f/vdr-comment-action?vdrItemId={{params.id}}&commentId={id}",
                   "values": {}
@@ -10383,6 +10458,7 @@
                     "fa": "پاسخ"
                   },
                   "method": "get",
+                  "permission": "VDR.Edit",
                   "showWhen": "row.canReply == true",
                   "tone": "secondary",
                   "url": "/f/vdr-comment-reply?vdrItemId={{params.id}}&commentId={id}",
@@ -10874,6 +10950,8 @@
             "equipment",
             "discipline",
             "class",
+            "typology-code",
+            "responsible-party-code",
             "plannedFirstIssue",
             "vendorFormatNo",
             "overdue",
@@ -10934,11 +11012,25 @@
                 "fa": "سفارش خرید"
               }
             },
+            "responsible-party-code": {
+              "key": "responsible-party-code",
+              "label": {
+                "en": "Responsible party code",
+                "fa": "کد مسئول"
+              }
+            },
             "type": {
               "key": "type",
               "label": {
                 "en": "Type",
                 "fa": "نوع"
+              }
+            },
+            "typology-code": {
+              "key": "typology-code",
+              "label": {
+                "en": "Typology code",
+                "fa": "کد تیپولوژی"
               }
             },
             "vendorFormatNo": {
@@ -11636,6 +11728,7 @@
                     "fa": "برگه‌ی نظر"
                   },
                   "method": "get",
+                  "permission": "VDR.Edit",
                   "showWhen": "row.canCommentSheet == true",
                   "tone": "secondary",
                   "url": "/f/vdr-comment-sheet?vdrItemId={{params.id}}&submissionId={id}",
@@ -11650,6 +11743,7 @@
                     "fa": "برگه‌ی پاسخ"
                   },
                   "method": "get",
+                  "permission": "VDR.Edit",
                   "showWhen": "row.canReplySheet == true",
                   "tone": "secondary",
                   "url": "/f/vdr-reply-sheet?vdrItemId={{params.id}}&submissionId={id}",
@@ -11710,6 +11804,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "category",
+              "labels": "vdr.submission.review-category",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11813,6 +11908,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "purpose",
+              "labels": "vdr.submission.purpose-code",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11934,6 +12030,7 @@
                     "fa": "برگه‌ی نظر"
                   },
                   "method": "get",
+                  "permission": "VDR.Edit",
                   "showWhen": "row.canCommentSheet == true",
                   "tone": "secondary",
                   "url": "/f/vdr-comment-sheet?vdrItemId={{params.id}}&submissionId={id}",
@@ -11948,6 +12045,7 @@
                     "fa": "برگه‌ی پاسخ"
                   },
                   "method": "get",
+                  "permission": "VDR.Edit",
                   "showWhen": "row.canReplySheet == true",
                   "tone": "secondary",
                   "url": "/f/vdr-reply-sheet?vdrItemId={{params.id}}&submissionId={id}",
@@ -12008,6 +12106,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "category",
+              "labels": "vdr.submission.review-category",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12111,6 +12210,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "purpose",
+              "labels": "vdr.submission.purpose-code",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -15931,6 +16031,7 @@
       "vdr-pins",
       "vdr-preview",
       "vdr-projects",
+      "vdr-reviewers",
       "vdr-submission-options-opts",
       "vdr-submissions",
       "vdr-vendors",
@@ -16532,16 +16633,12 @@
   "roles": {
     "(nothing)": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -16639,16 +16736,12 @@
     },
     "Admin": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -16746,16 +16839,12 @@
     },
     "Avl.Manager": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr-import-batches-grid": true,
         "/d/vdr.comment.action-status.options": true,
@@ -16854,16 +16943,12 @@
     },
     "Avl.Specialist": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr-import-batches-grid": true,
         "/d/vdr.comment.action-status.options": true,
@@ -16962,16 +17047,12 @@
     },
     "Avl.Viewer": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr-import-batches-grid": true,
         "/d/vdr.comment.action-status.options": true,
@@ -17070,16 +17151,12 @@
     },
     "ContractManager": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -17177,16 +17254,12 @@
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -17284,16 +17357,12 @@
     },
     "CorpStrategy.Council": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -17391,16 +17460,12 @@
     },
     "CorpStrategy.Office": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -17498,16 +17563,12 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -17605,16 +17666,12 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -17712,16 +17769,12 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -17819,16 +17872,12 @@
     },
     "Definitions.Editor": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -17957,6 +18006,7 @@
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
+        "/d/vdr-reviewers": true,
         "/d/vdr-submission-options-opts": true,
         "/d/vdr-submissions": true,
         "/d/vdr-vendors": true,
@@ -18200,6 +18250,7 @@
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
+        "/d/vdr-reviewers": true,
         "/d/vdr-submission-options-opts": true,
         "/d/vdr-submissions": true,
         "/d/vdr-vendors": true,
@@ -18451,6 +18502,7 @@
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
+        "/d/vdr-reviewers": true,
         "/d/vdr-submission-options-opts": true,
         "/d/vdr-submissions": true,
         "/d/vdr-vendors": true,
@@ -18669,9 +18721,6 @@
     },
     "EngineeringSupervisor": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
@@ -18680,7 +18729,6 @@
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr-dashboard": true,
         "/d/vdr-disciplines-opts": true,
@@ -18693,6 +18741,7 @@
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
+        "/d/vdr-reviewers": true,
         "/d/vdr-submission-options-opts": true,
         "/d/vdr-submissions": true,
         "/d/vdr-vendors": true,
@@ -18786,7 +18835,6 @@
         "/p/vdr-details": {
           "actions": true,
           "actions.table": {
-            "add-comment": true,
             "approve": true,
             "comment": true,
             "deactivate": true,
@@ -18800,7 +18848,6 @@
             "release": true,
             "return": true,
             "start": true,
-            "upload-file": true,
             "vendor": true
           },
           "back": true,
@@ -18814,9 +18861,7 @@
           },
           "comments.table.grid": {
             "attachment": true,
-            "reply": true,
-            "reply-attachment": true,
-            "status": true
+            "reply-attachment": true
           },
           "files": true,
           "files.table": {
@@ -18856,9 +18901,7 @@
             "upload-ftp": true
           },
           "submissions.table.grid": {
-            "comment-sheet": true,
             "comment-sheet-file": true,
-            "reply-sheet": true,
             "reply-sheet-file": true,
             "upload-ftp": true
           },
@@ -18907,16 +18950,12 @@
     },
     "Erm.Auditor": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -19014,16 +19053,12 @@
     },
     "Erm.Committee": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -19121,16 +19156,12 @@
     },
     "Erm.RiskExpert": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -19228,16 +19259,12 @@
     },
     "Erm.RiskManager": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -19335,16 +19362,12 @@
     },
     "Erm.RiskOwner": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -19442,16 +19465,12 @@
     },
     "Finance": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -19549,16 +19568,12 @@
     },
     "HSE": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -19656,16 +19671,12 @@
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -19763,16 +19774,12 @@
     },
     "Indicators.Owner": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -19870,16 +19877,12 @@
     },
     "Knowledge.Committee": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -19977,16 +19980,12 @@
     },
     "Knowledge.Contributor": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -20084,16 +20083,12 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -20191,16 +20186,12 @@
     },
     "Knowledge.Hr": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -20298,16 +20289,12 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -20405,16 +20392,12 @@
     },
     "Knowledge.Specialist": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -20512,16 +20495,12 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -20619,16 +20598,12 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -20726,16 +20701,12 @@
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -20833,16 +20804,12 @@
     },
     "Legal": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -20940,16 +20907,12 @@
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -21047,16 +21010,12 @@
     },
     "MNT.Expert": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -21154,16 +21113,12 @@
     },
     "MNT.Manager": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -21261,16 +21216,12 @@
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -21368,16 +21319,12 @@
     },
     "MNT.PlanningHead": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -21475,16 +21422,12 @@
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -21582,16 +21525,12 @@
     },
     "MaintenanceEngineer": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr-import-batches-grid": true,
         "/d/vdr.comment.action-status.options": true,
@@ -21690,16 +21629,12 @@
     },
     "Maturity.Assessor": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -21797,16 +21732,12 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -21904,16 +21835,12 @@
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -22011,16 +21938,12 @@
     },
     "PRC.Buyer": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -22118,16 +22041,12 @@
     },
     "PRC.Manager": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -22225,16 +22144,12 @@
     },
     "Productivity.Assessor": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -22332,16 +22247,12 @@
     },
     "Productivity.Committee": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -22439,16 +22350,12 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -22546,16 +22453,12 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -22653,16 +22556,12 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -22760,16 +22659,12 @@
     },
     "Productivity.Specialist": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -22867,16 +22762,12 @@
     },
     "Productivity.UnitManager": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -22974,16 +22865,12 @@
     },
     "QAManager": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -23081,16 +22968,12 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -23188,16 +23071,12 @@
     },
     "Services.Analyst": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -23295,16 +23174,12 @@
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -23402,16 +23277,12 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -23509,16 +23380,12 @@
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -23616,16 +23483,12 @@
     },
     "Services.Manager": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -23723,16 +23586,12 @@
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -23830,16 +23689,12 @@
     },
     "Services.Requester": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -23937,16 +23792,12 @@
     },
     "Services.Security": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -24044,16 +23895,12 @@
     },
     "Services.SportOfficer": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -24151,16 +23998,12 @@
     },
     "Services.TravelOfficer": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -24258,16 +24101,12 @@
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -24365,16 +24204,12 @@
     },
     "Supply.Buyer": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -24472,16 +24307,12 @@
     },
     "Supply.Committee": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -24579,16 +24410,12 @@
     },
     "Supply.Evaluator": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -24686,16 +24513,12 @@
     },
     "Supply.Expeditor": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -24793,16 +24616,12 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -24900,16 +24719,12 @@
     },
     "Supply.Manager": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -25007,16 +24822,12 @@
     },
     "Supply.Planner": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -25114,16 +24925,12 @@
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -25221,16 +25028,12 @@
     },
     "Survey.Analyst": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -25328,16 +25131,12 @@
     },
     "Survey.Manager": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -25435,16 +25234,12 @@
     },
     "Survey.Respondent": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -25587,6 +25382,7 @@
         "/d/vdr-pins": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
+        "/d/vdr-reviewers": true,
         "/d/vdr-submission-options-opts": true,
         "/d/vdr-submissions": true,
         "/d/vdr-vendors": true,
@@ -25886,9 +25682,6 @@
     },
     "Viewer": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
@@ -25896,7 +25689,6 @@
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr-dashboard": true,
         "/d/vdr-disciplines-opts": true,
@@ -25909,6 +25701,7 @@
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
+        "/d/vdr-reviewers": true,
         "/d/vdr-submission-options-opts": true,
         "/d/vdr-submissions": true,
         "/d/vdr-vendors": true,
@@ -26002,7 +25795,6 @@
         "/p/vdr-details": {
           "actions": true,
           "actions.table": {
-            "add-comment": true,
             "approve": true,
             "comment": true,
             "deactivate": true,
@@ -26016,7 +25808,6 @@
             "release": true,
             "return": true,
             "start": true,
-            "upload-file": true,
             "vendor": true
           },
           "back": true,
@@ -26030,9 +25821,7 @@
           },
           "comments.table.grid": {
             "attachment": true,
-            "reply": true,
-            "reply-attachment": true,
-            "status": true
+            "reply-attachment": true
           },
           "files": true,
           "files.table": {
@@ -26072,9 +25861,7 @@
             "upload-ftp": true
           },
           "submissions.table.grid": {
-            "comment-sheet": true,
             "comment-sheet-file": true,
-            "reply-sheet": true,
             "reply-sheet-file": true,
             "upload-ftp": true
           },
@@ -26118,16 +25905,12 @@
     },
     "WH.Manager": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,
@@ -26225,16 +26008,12 @@
     },
     "WH.Storekeeper": {
       "may": {
-        "/a/vdr-comment-action": true,
-        "/a/vdr-comment-add": true,
-        "/a/vdr-comment-sheet": true,
         "/a/vdr-discipline-approve": true,
         "/a/vdr-discipline-comment": true,
         "/a/vdr-discipline-reject": true,
         "/a/vdr-import-row-exclude": true,
         "/a/vdr-import-row-include": true,
         "/a/vdr-lead-review": true,
-        "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr.comment.action-status.options": true,
         "/d/vdr.comment.comment-category.options": true,

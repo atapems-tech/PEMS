@@ -1,10 +1,22 @@
-// The rules of the view types that need no page: the days of the two calendars, the scale of the gantt bars and how a bar changes, groups and flags.
+// The rules of the view types: the days of the two calendars, the scale of the gantt bars and how a bar changes, groups and flags, reading all rows.
 'use strict';
 const assert = require('assert');
 const page = require('./page.js');
 
+process.env.TZ = 'Asia/Tehran';   // one o'clock at night of the 27th there, still the 26th in UTC
+class Clock extends Date { constructor(...at) { super(...(at.length ? at : ['2026-12-26T21:30:00Z'])); } }
+
 const window = {};
-page.run({ window, Intl, document: { documentElement: { lang: 'en' } } }, 'pems-views-base.js', 'pems-views-gantt.js', 'pems-views-calendar.js');
+let total = 0, asked = [], online = true;
+/** A data source of so many rows that serves the page it is asked for. */
+function fetch(url) {
+    const q = new URL(url, 'http://localhost').searchParams, from = (q.get('page') - 1) * q.get('pageSize');
+    asked.push(url);
+    if (!online) return Promise.reject(new Error('offline'));
+    const items = Array.from({ length: Math.max(0, Math.min(+q.get('pageSize'), total - from)) }, (_, i) => ({ id: from + i }));
+    return Promise.resolve({ ok: true, json: () => Promise.resolve({ items, total }) });
+}
+page.run({ window, Intl, Date: Clock, URLSearchParams, fetch, document: { documentElement: { lang: 'en' } } }, 'pems-views-base.js', 'pems-views-cards.js', 'pems-views-gantt.js', 'pems-views-calendar.js');
 const Views = window.PemsViewParts;
 const plain = (v) => JSON.parse(JSON.stringify(v));   // objects of the page have other prototypes
 
@@ -42,4 +54,75 @@ const groups = Views.grouped(board, [{ g: 'x' }, { g: 'a' }], [{ value: 'a', lab
 assert.deepStrictEqual(groups.map((x) => [x.label, x.items.length]), [['A', 1], ['B', 0], ['None', 1]]);
 assert.strictEqual(Views.grouped(board, [{ g: 'a' }], [{ value: 'a', label: 'A' }]).length, 1);
 assert.strictEqual(Views.flagsOf(board, { marks: 'late, other' }).map((f) => f.value).join(), 'late');
-console.log('views ok');
+
+// a view that draws its rows at once gets the rows of all pages, up to a limit it tells
+function loading(rows) {
+    total = rows;
+    asked = [];
+    const v = view({ generation: 0, el: { status: {} }, T: { loading: '...', limited: '{0} of {1}' }, cfg: { url: '/d/rows' } });
+    v.read = new Promise((done) => Views.loadAll(v, { sort: 'from' }, (items) => { Views.say(v, ''); done(items); }));
+    return v;
+}
+async function readsAllRows() {
+    let v = loading(1200);
+    assert.deepStrictEqual(plain(await v.read).map((r) => r.id), Array.from({ length: 1200 }, (_, i) => i));
+    assert.deepStrictEqual(asked, [1, 2, 3].map((n) => '/d/rows?page=' + n + '&pageSize=500&sort=from'));
+    assert.strictEqual(v.el.status.textContent, '');
+
+    v = loading(6000);
+    assert.strictEqual((await v.read).length, 5000);
+    assert.strictEqual(v.el.status.textContent, '5,000 of 6,000');
+
+    // a view that shows something else by now stops reading and draws nothing
+    v = loading(1200);
+    v.read.then(() => assert.fail('an old answer was drawn'));
+    v.generation++;
+    await new Promise((done) => setTimeout(done, 20));
+    assert.strictEqual(asked.length, 1);
+}
+
+// "more" after a failed request asks the same page again, so no page is passed over
+async function asksAFailedPageAgain() {
+    const nodes = {};
+    window.PemsTemplate = { clone: (name) => name, fill: (name) => nodes[name] = Object.assign(element(name), { remove() {} }) };
+    total = 25;
+    asked = [];
+    const v = view({ generation: 0, el: { status: {}, body: element() }, T: { error: 'failed' }, cfg: { url: '/d/rows', pageSize: 10 } });
+    Views.showCards(v);
+    const settled = () => new Promise((done) => setTimeout(done, 20));
+    const more = async (on) => { online = on; nodes['dv-more'].querySelector('[data-slot="button"]').run(); await settled(); };
+    await settled();
+    await more(false);
+    assert.strictEqual(v.el.status.textContent, 'failed');
+    await more(true);
+    await more(true);
+    assert.deepStrictEqual(asked, [1, 2, 2, 3].map((n) => '/d/rows?page=' + n + '&pageSize=10'));
+}
+
+// the day marked as today is the day of the user, in the days of a month and in the lanes of a week
+function element(name, values) {
+    const slots = {}, el = {
+        name, values, attributes: {}, classes: new Set(), style: { setProperty() {} }, matches: () => false, addEventListener: (_, run) => { el.run = run; }, appendChild() {},
+        querySelector: (s) => slots[s] = slots[s] || element(), setAttribute: (k, x) => { el.attributes[k] = x; },
+        classList: { add() {}, toggle: (c, on) => { if (on) el.classes.add(c); } },
+        insertBefore() {}, removeAttribute() {}
+    };
+    return el;
+}
+async function markedDays(more) {
+    const made = [];
+    window.PemsTemplate = { clone: (name) => name, fill: (name, values) => { made.push(element(name, values)); return made[made.length - 1]; } };
+    total = 0;
+    const v = view(Object.assign({ generation: 0, el: { status: {}, title: {}, body: element() }, T: {}, F: { date: 'at', group: 'g' } }, more));
+    v.cfg.url = '/d/rows';
+    Views.showCalendar(v);
+    await new Promise((done) => setTimeout(done, 20));
+    return made.filter((el) => el.classes.has('is-today')).map((el) => el.name + ' ' + (el.values.text || el.attributes['data-date']));
+}
+async function marksTheDayOfTheUser() {
+    assert.deepStrictEqual(await markedDays(), ['dv-cal-day 2026-12-27']);
+    const lanes = { weekStart: 6, locale: 'en', lanes: true, groups: [{ value: 'a', label: 'A' }] };
+    assert.deepStrictEqual(await markedDays({ span: 'week', cfg: lanes }), ['dv-cal-wd 27 Sun', 'dv-cal-day 2026-12-27']);
+}
+
+readsAllRows().then(asksAFailedPageAgain).then(marksTheDayOfTheUser).then(() => console.log('views ok')).catch((e) => { console.error(e); process.exitCode = 1; });

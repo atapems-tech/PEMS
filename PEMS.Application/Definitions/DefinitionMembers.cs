@@ -198,10 +198,10 @@ public static class DefinitionMembers
     public static IReadOnlyList<DefinitionFieldError> ContainerErrors(string kind, string payloadJson, IReadOnlyDictionary<string, IDefinitionPart> kinds,
         DefinitionLimits limits, ModulePieces? modules = null)
     {
-        if (Payload(payloadJson) is not { } payload)
+        if (ServedDefinitions.Parse(payloadJson) is not { } payload)
             return [new("", "invalid", "Def_Err_Invalid", "The payload is not a JSON object.")];
         var container = DefinitionSections.Expand(kind, "", payload, modules);
-        var errors = container.Problems.ToList();
+        var errors = new List<DefinitionFieldError>();
         foreach (var held in container.Definitions)
         {
             if (!kinds.TryGetValue(held.Kind, out var handler))
@@ -210,8 +210,13 @@ public static class DefinitionMembers
                 { errors.Add(new(held.Place, "too-large", "Def_Err_TooLarge", $"The payload is larger than {limits.MaxPayloadBytes} bytes.")); continue; }
             errors.AddRange(handler.Validate(held.PayloadJson, limits).Select(e => e with { Pointer = held.At(e.Pointer) }));
         }
-        return errors;
+        errors.AddRange(StepNames.Problems(container.Definitions));
+        errors.AddRange(RowAddresses.Problems(container.Definitions));
+        return [.. container.Problems, .. Stored(errors, payload)];
     }
+
+    private static IEnumerable<DefinitionFieldError> Stored(IEnumerable<DefinitionFieldError> found, JsonObject payload)
+        => found.Select(e => e with { Pointer = PartShapes.StoredPlace(payload, e.Pointer) });
 
     /// <summary>The findings of the keyed checks (<see cref="IDefinitionKeyedCheck"/>) on every part a definition gives, each at its place in it. The store
     /// and the definition editor ask it.</summary>
@@ -224,7 +229,7 @@ public static class DefinitionMembers
                 .Select(e => e with { Pointer = held.At(e.Pointer) }));
         if (kind == DefinitionSections.Module)   // the pieces it shares with others
             found.AddRange(await PartErrorsAsync(appKey, SharedPieces.Section, key, payloadJson, checks, ct));
-        return found;
+        return found.Count > 0 && ServedDefinitions.Parse(payloadJson) is { } payload ? Stored(found, payload).ToList() : found;
     }
 
     /// <summary>The findings of the keyed checks on one part, or on the head, by its own document.</summary>
@@ -266,7 +271,7 @@ public static class DefinitionMembers
     /// <paramref name="sourceJson"/>, another payload of the same container, holds it. Null when the source does not hold it.</summary>
     public static string? WithMember(string containerKind, string containerKey, string currentJson, string sourceJson, string kind, string key)
     {
-        if (Payload(currentJson) is not { } current || Payload(sourceJson) is not { } source) return null;
+        if (ServedDefinitions.Parse(currentJson) is not { } current || ServedDefinitions.Parse(sourceJson) is not { } source) return null;
         if (DefinitionSections.Locate(containerKind, containerKey, source, kind, key) is not { } held) return null;
         if (held.Nest is { } nest)
         {
@@ -296,7 +301,7 @@ public static class DefinitionMembers
             current[MenuSection.Name] = source[MenuSection.Name]!.DeepClone();
             return current.ToJsonString();
         }
-        var parts = DefinitionSections.Parts(held.Pointer);   // its section and its entry there
+        var parts = JsonPointer.Segments(held.Pointer);   // its section and its entry there
         if (!held.Made) ModelSections.Unfold(current, kind, key);
         else if (current[parts[0]]?[parts[1]] is not JsonObject there || there.ContainsKey("payload") || ModelArrangements.Is(source, held.Pointer))
             foreach (var given in DefinitionSections.Expand(containerKind, containerKey, source).Definitions.Where(d => d.Pointer == held.Pointer))
@@ -314,7 +319,7 @@ public static class DefinitionMembers
         => Expanded(kind, key, payloadJson).GroupBy(d => (d.Kind, d.Key)).ToDictionary(g => g.Key, g => g.First());
 
     private static IReadOnlyList<SectionedDefinition> Expanded(string kind, string key, string payloadJson)
-        => Payload(payloadJson) is { } payload && DefinitionSections.IsContainerKind(kind) ? DefinitionSections.Expand(kind, key, payload).Definitions : [];
+        => ServedDefinitions.Parse(payloadJson) is { } payload && DefinitionSections.IsContainerKind(kind) ? DefinitionSections.Expand(kind, key, payload).Definitions : [];
 
     public static void Retitle(JsonObject container, SectionedDefinition held, string titleJson, string? descriptionJson)
     {
@@ -349,8 +354,6 @@ public static class DefinitionMembers
         => held.Nest is { } nest ? held.Own ? nest.Entry : nest.At + EntryOf(held with { Nest = null }, nest.Kind)
             : held.Own ? "/" + containerKind : MenuSection.Holds(held) ? MenuSection.Place : held.Made ? held.Pointer
             : held.Pointer[..held.Pointer.LastIndexOf('/')];
-
-    private static JsonObject? Payload(string payloadJson) => ServedDefinitions.Parse(payloadJson);
 
     private static bool IsWholeSection(string kind, string name) => name == MenuSection.Name && MenuSection.In(kind);
 

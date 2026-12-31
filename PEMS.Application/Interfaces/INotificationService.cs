@@ -2,8 +2,7 @@ using PEMS.Application.DTOs;
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>اعلان درون‌برنامه‌ای عمومی - قابل استفاده‌ی مجدد توسط هر ماژول (طبق اصل "استفاده از سرویس‌های موجود"، این سرویس عمداً به‌گونه‌ای طراحی شد که فقط
-/// مخصوص Letter نباشد).</summary>
+/// <summary>Notifications inside the program, for every module.</summary>
 public interface INotificationService
 {
     Task CreateAsync(int userId, string title, string message, string? linkUrl = null,
@@ -16,7 +15,7 @@ public interface INotificationService
         foreach (var userId in userIds) await CreateAsync(userId, title, message, linkUrl, relatedType, relatedId);
     }
 
-    /// <summary>Filter: all (فعال) | unread | read | dismissed.</summary>
+    /// <summary>Filter: all (the active ones) | unread | read | dismissed.</summary>
     Task<PagedResult<NotificationDto>> GetInboxAsync(int userId, string? filter, int page, int pageSize);
 
     Task<int> GetUnreadCountAsync(int userId);

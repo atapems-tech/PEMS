@@ -64,12 +64,36 @@
         "parts": {
           "content": [
             {
+              "id": "record",
+              "record": "/d/services.taxi-request",
+              "inputId": "services-taxi-request-record",
+              "fields": [
+                "number",
+                "request-date",
+                "for-person",
+                "unit",
+                "requester",
+                "out-origin",
+                "out-destination",
+                "out-at",
+                "return-origin",
+                "return-destination",
+                "return-at",
+                "notes",
+                "status_label"
+              ]
+            },
+            {
               "id": "actions",
               "component": "content-blocks",
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/services/taxi-leg/new?taxi-request={{params.id}}", "text": { "fa": "افزودن مسیر", "en": "Add a route leg" } },
+                  {
+                    "href": "/services/taxi-leg/new?taxi-request={{params.id}}",
+                    "permission": "services.taxi-leg.write",
+                    "text": { "fa": "افزودن مسیر", "en": "Add a route leg" }
+                  },
                   { "href": "/services/taxi-request", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
@@ -87,11 +111,17 @@
                 { "key": "note", "width": 200 }
               ],
               "buttons": [
-                { "key": "edit", "url": "/services/taxi-leg/{id}/edit" },
-                { "key": "delete", "url": "/a/services.taxi-leg.delete", "confirm": { "fa": "این مسیر حذف شود؟", "en": "Delete this leg?" } }
+                { "key": "edit", "url": "/services/taxi-leg/{id}/edit", "permission": "services.taxi-leg.write" },
+                {
+                  "key": "delete",
+                  "url": "/a/services.taxi-leg.delete",
+                  "permission": "services.taxi-leg.delete",
+                  "confirm": { "fa": "این مسیر حذف شود؟", "en": "Delete this leg?" }
+                }
               ],
               "buttonsWidth": 180
-            }
+            },
+            { "use": "services.approval", "with": { "model": "taxi-request" } }
           ]
         }
       }
@@ -120,8 +150,8 @@
               "responsible": { "kind": "requester-manager", "level": 1, "skip": "approve-manager" }
             },
             { "slug": "head-approval", "title": { "fa": "تأیید رئیس خدمات", "en": "Services head approval" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true }
           ],
           "transitions": [
             { "slug": "approve-manager", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["manager-approval"], "to": "head-approval" },

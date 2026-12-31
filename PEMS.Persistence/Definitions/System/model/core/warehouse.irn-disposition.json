@@ -56,7 +56,10 @@
           { "key": "by", "header": { "en": "By", "fa": "توسط" }, "width": 160 },
           { "key": "result", "width": 140 },
           { "key": "notes", "width": 260 },
-          "workflowOutcome"
+          {
+            "key": "workflowOutcome",
+            "labels": { "Pending": { "en": "Pending", "fa": "در انتظار" }, "Approved": { "en": "Approved", "fa": "تأییدشده" }, "Rejected": { "en": "Rejected", "fa": "ردشده" } }
+          }
         ],
         "width": 150,
         "args": { "id": "irnDispositions" },

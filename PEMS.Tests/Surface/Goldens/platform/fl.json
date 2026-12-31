@@ -438,15 +438,19 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Row ids to reject (separated by commas)",
-            "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
+            "en": "Rows to reject",
+            "fa": "ردیف‌های ردشونده"
           },
           "labelHidden": false,
           "maxLength": 4000,
           "multiple": false,
           "name": "rows",
+          "optionsArgs": {
+            "id": "id"
+          },
+          "optionsFrom": "staged-import-row-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -455,7 +459,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -530,15 +534,19 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Row ids to reject (separated by commas)",
-            "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
+            "en": "Rows to reject",
+            "fa": "ردیف‌های ردشونده"
           },
           "labelHidden": false,
           "maxLength": 4000,
           "multiple": false,
           "name": "rows",
+          "optionsArgs": {
+            "id": "id"
+          },
+          "optionsFrom": "staged-import-row-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -547,7 +555,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },

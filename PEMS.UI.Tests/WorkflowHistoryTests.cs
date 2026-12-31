@@ -24,6 +24,15 @@ public sealed class WorkflowHistoryTests
         Assert.Contains("<blockquote class=\"pems-wfh__comment\">Looks good</blockquote>", html);
     }
 
+    [Theory]
+    [InlineData("en", "2026-11-10 09:30")]
+    [InlineData("fa", "۱۴۰۵/۰۸/۱۹ ۰۹:۳۰")]
+    public void The_time_of_an_entry_is_in_the_calendar_of_the_reader(string culture, string shown)
+    {
+        var html = System.Net.WebUtility.HtmlDecode(Render(Sample(), culture));
+        Assert.Contains("datetime=\"2026-11-10T09:30:00\">" + shown + "</time>", html);
+    }
+
     [Fact]
     public void An_empty_history_writes_the_empty_text_in_the_language_of_the_request()
     {
@@ -50,6 +59,7 @@ public sealed class WorkflowHistoryTests
         Assert.Matches("value=\"Reject\"[^>]*data-pems-require=\"comment\"", html);
         Assert.Contains("Return: Not your stage", html);
         Assert.Contains("→ Review", html);
+        Assert.Contains("← Review", System.Net.WebUtility.HtmlDecode(RenderBar(Bar(), "fa")).Replace("\u200f", ""));   // the arrow points on, also right to left
         Assert.Matches("value=\"Return\"[^>]*disabled", html);
         Assert.Contains("title=\"Not your stage\"", html);
     }

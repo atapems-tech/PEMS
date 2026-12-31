@@ -17,7 +17,7 @@
       { "slug": "code", "maxLength": 30, "required": true },
       { "slug": "organization", "title": { "en": "Organization", "fa": "سازمان" }, "maxLength": 50, "required": true },
       { "slug": "standard-number", "title": { "en": "Standard number", "fa": "شماره استاندارد" }, "maxLength": 50, "required": true },
-      { "slug": "title", "maxLength": 300, "required": true },
+      { "slug": "title", "maxLength": 300, "required": true, "twin": "title-fa" },
       { "slug": "title-fa", "maxLength": 300 },
       { "slug": "category", "maxLength": 100, "choices": "used" },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
@@ -70,11 +70,9 @@
         "columns": [{ "key": "code", "width": 130 }, { "key": "title", "width": 260 }, "organization", "standardNumber", { "key": "isActive", "width": 80 }],
         "width": 150,
         "rows": {
-          "fields": ["code", "title", "organization", "standardNumber", "isActive"],
-          "search": ["code", "title", "organization", "standard-number"],
+          "fields": ["code", "title", "organization", "standardNumber", "isActive", { "name": "title-fa", "hidden": true }],
+          "search": ["code", "title", "title-fa", "organization", "standard-number"],
           "sort": ["organization", "standard-number"],
-          "where": { "is-active": true },
-          "asStored": true,
           "as": { "standardReferenceId": "id" }
         }
       }
@@ -96,7 +94,7 @@
           { "field": "organization" },
           { "field": "standard-number" },
           { "field": "title" },
-          { "field": "category", "maxLength": 500 },
+          { "field": "category" },
           { "field": "description", "kind": "text", "maxLength": 500 }
         ]
       },

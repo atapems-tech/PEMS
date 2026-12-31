@@ -20,7 +20,6 @@
           "fields": ["name", "disciplineId", "isActive"],
           "search": ["name"],
           "sort": ["name"],
-          "where": { "is-active": true },
           "lookups": { "detail": "discipline.name" },
           "as": { "certificationId": "id" }
         }

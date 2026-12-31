@@ -1,5 +1,5 @@
 // SCRUM-817: a form whose action needs a security-key confirmation (stepUp): the host answered the first post with the form again and this marker.
-// The ceremony runs once here (pemsPerformStepUp of webauthn.js), the two answers go into the form as hidden fields and the same form is posted again.
+// The ceremony runs once here (pemsPerformStepUp of webauthn.js), the answer goes into the form as a hidden field and the same form is posted again.
 (function () {
     "use strict";
     var marker = document.getElementById("pems-stepup-marker");
@@ -21,7 +21,6 @@
             return;
         }
         put("webAuthnAssertionJson", result.assertionResponseJson);
-        put("webAuthnOptionsJson", result.optionsJson);
         form.submit();
     });
 })();

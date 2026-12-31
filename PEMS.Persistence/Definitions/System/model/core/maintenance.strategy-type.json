@@ -20,7 +20,7 @@
     },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true },
-      { "slug": "name", "maxLength": 150, "required": true },
+      { "slug": "name", "maxLength": 150, "required": true, "twin": "name-fa" },
       { "slug": "name-fa", "maxLength": 150 },
       { "slug": "display-order", "type": "number", "default": 0 },
       { "slug": "system-default", "type": "bool", "title": { "en": "Shipped row", "fa": "ردیف پیش‌فرض سامانه" }, "default": false },
@@ -45,7 +45,6 @@
             "fields": ["code", "name", "nameFa", "isActive", "displayOrder"],
             "search": ["code", "name", "name-fa"],
             "sort": ["display-order", "name"],
-            "where": { "is-active": true },
             "asStored": true,
             "permission": "MaintenanceMasterData.View",
             "as": { "maintenanceStrategyTypeId": "id" }
@@ -56,14 +55,17 @@
     "form": {
       "mmd-create-maintenance-strategy-type": {
         "use": "maintenance.new-code",
-        "title": { "en": "Create maintenance strategy type", "fa": "ایجاد نوع استراتژی تعمیرات" },
+        "title": { "en": "Create maintenance strategy type", "fa": "ایجاد نوع استراتژی نگهداری" },
         "save": { "success": { "en": "Maintenance strategy type created.", "fa": "نوع استراتژی نگهداری ساخته شد." } }
       },
       "mmd-toggle-maintenance-strategy-type-active": {
         "use": "maintenance.toggle",
-        "title": { "en": "Activate or deactivate maintenance strategy type", "fa": "فعال یا غیرفعال کردن نوع استراتژی تعمیرات" },
+        "title": { "en": "Activate or deactivate maintenance strategy type", "fa": "فعال یا غیرفعال کردن نوع استراتژی نگهداری" },
         "save": { "success": { "en": "Maintenance strategy type status updated.", "fa": "وضعیت نوع استراتژی به‌روزرسانی شد." } }
       }
+    },
+    "sources": {
+      "rcm-strategy-type-options": { "title": { "en": "RCM strategy type choices", "fa": "گزینه‌های نوع استراتژی" }, "kind": "provider", "provider": "record-options", "label": "name", "byGrant": true }
     }
   }
 }

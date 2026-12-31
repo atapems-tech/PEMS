@@ -5,18 +5,14 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 
-// طبق دستورالعمل P0 Authenticated Load & Concurrency Baseline بند ۲.۱۳: هیچ رمزی حدس زده
-// نشد. تنها کاربر واقعی موجود (admin@pems.local) رمزش نامشخص است، پس طبق مجوز صریح همان بند
-// ("create a clearly isolated test account only if that can be done safely") این ابزار
-// حساب‌های کاملاً ایزوله و به‌وضوح نام‌گذاری‌شده (LoadTestUserNNN) می‌سازد - از طریق همان
-// UserManager/RoleManager واقعی ASP.NET Identity (نه درج خام SQL) تا Hash رمز کاملاً سازگار
-// با ورود واقعی باشد. Idempotent است - اجرای دوباره فقط ردیف‌های موجود را رد می‌کند.
+// Makes clearly named, separate test accounts (LoadTestUserNNN), so no password of a real user is needed or guessed. They come from the real UserManager and
+// RoleManager of ASP.NET Identity, so the password hash fits a real sign-in. A second run skips the accounts that exist.
 
 const string DefaultConnection =
     "Server=localhost\\SQLEXPRESS;Database=PEMSDB;Trusted_Connection=True;TrustServerCertificate=True";
 var connectionString = Environment.GetEnvironmentVariable("PEMS_TEST_CONNECTION") ?? DefaultConnection;
 
-// طبق بند ۲.۶: تایید صریح این‌که هدف دیتابیس توسعه/تست محلی است، نه یک سرور تولیدی ناشناخته.
+// the target must be a local development or test database, never an unknown server
 if (!connectionString.Contains("PEMSDB", StringComparison.OrdinalIgnoreCase) ||
     !(connectionString.Contains("localhost", StringComparison.OrdinalIgnoreCase) ||
       connectionString.Contains("127.0.0.1", StringComparison.OrdinalIgnoreCase)))
@@ -33,8 +29,8 @@ if (string.IsNullOrWhiteSpace(testUserPassword))
     Console.Error.WriteLine("Set PEMS_LOADTEST_PASSWORD or LoadTest__Password in env/local.secrets.env (a throw-away password for the LoadTest accounts; never commit it).");
     return 1;
 }
-const int GeneralUserCount = 200; // یک VU مستقل به‌ازای هر سطح همزمانی تا ۲۰۰ کاربر
-const int AdminUserCount = 10;    // فقط برای سناریوی AuditLog (نیازمند نقش SystemAdmin واقعی)
+const int GeneralUserCount = 200; // one user for each virtual user, up to 200 at once
+const int AdminUserCount = 10;    // only for the audit log, which needs the role SystemAdmin
 
 var services = new ServiceCollection();
 services.AddDbContext<PEMSDbContext>(o => o.UseSqlServer(connectionString));

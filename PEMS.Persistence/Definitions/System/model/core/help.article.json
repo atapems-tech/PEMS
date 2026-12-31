@@ -132,6 +132,15 @@
         "required": true,
         "optionsSource": { "kind": "provider", "provider": "record-options", "parameters": { "model": "help.category", "value": "id", "label": "name", "order": "display-order" } },
         "optionsFrom": null
+      },
+      "related-line": {
+        "name": "relatedArticleIds",
+        "kind": "multiSelect",
+        "label": { "en": "Related articles", "fa": "مقاله‌های مرتبط" },
+        "optionsSource": { "kind": "provider", "provider": "record-options", "parameters": { "model": "help.article", "value": "id", "label": "{code}: {title}", "order": "code" } },
+        "searched": true,
+        "maxLength": 500,
+        "span": 2
       }
     },
     "menu": {
@@ -207,7 +216,7 @@
         "twin": "summary-fa"
       },
       { "slug": "content", "title": { "fa": "محتوا (انگلیسی)", "en": "Content (English)" }, "multiline": true, "sanitize": "rich-text", "twin": "content-fa" },
-      { "slug": "keywords", "title": { "fa": "کلیدواژه‌ها (انگلیسی)", "en": "Search keywords (English)" }, "maxLength": 1000 },
+      { "slug": "keywords", "title": { "fa": "کلیدواژه‌ها (انگلیسی)", "en": "Search keywords (English)" }, "maxLength": 1000, "twin": "keywords-fa" },
       { "slug": "title-fa", "maxLength": 300, "normalize": ["trim"] },
       { "slug": "summary-fa", "title": { "fa": "خلاصه (فارسی)", "en": "Summary (Persian)" }, "maxLength": 1000, "multiline": true, "normalize": ["trim"] },
       { "slug": "content-fa", "title": { "fa": "محتوا (فارسی)", "en": "Content (Persian)" }, "multiline": true, "sanitize": "rich-text" },
@@ -254,7 +263,7 @@
           { "key": "edit", "url": "/f/help-article/{id}" },
           { "key": "visuals", "label": { "en": "Visuals", "fa": "تصاویر" }, "url": "/p/help-visuals?id={id}" },
           { "key": "addvisual", "label": { "en": "Add a visual", "fa": "افزودن تصویر" }, "url": "/f/help-visual/{id}?formMode=create" },
-          { "key": "history", "label": { "en": "History", "fa": "تاریخچه" }, "url": "/p/help-history?f.id={id}" },
+          { "key": "history", "label": { "en": "History", "fa": "تاریخچه" }, "url": "/p/help-history?id={id}" },
           { "key": "publish", "label": { "en": "Publish", "fa": "انتشار" }, "url": "/a/help-article-publish", "method": "post", "showWhen": "row.isPublished == false" },
           {
             "key": "unpublish",
@@ -309,23 +318,21 @@
       },
       "help-history": {
         "title": { "en": "Help article history", "fa": "تاریخچه‌ی مقاله" },
-        "description": { "en": "Type the article id in the filter", "fa": "شناسه‌ی مقاله را در فیلتر بنویسید" },
+        "description": { "en": "The changes of one article: open it from the articles list", "fa": "تغییرهای یک مقاله؛ از فهرست مقاله‌ها باز کنید" },
         "columns": [
-          { "key": "id", "header": { "en": "Article id (type it)", "fa": "شناسه‌ی مقاله" }, "width": 190, "type": "number" },
           { "key": "timestamp", "header": { "en": "When", "fa": "زمان" }, "width": 170, "type": "datetime" },
           { "key": "entityName", "header": { "en": "Entity", "fa": "موجودیت" }, "width": 200 },
           { "key": "action", "header": { "en": "Action", "fa": "کنش" }, "width": 120 },
           { "key": "userName", "header": { "en": "By", "fa": "توسط" }, "width": 160 },
-          { "key": "changes", "header": { "en": "Changes", "fa": "تغییرات" }, "width": 420 }
+          { "key": "changesText", "header": { "en": "Changes", "fa": "تغییرات" }, "width": 420 }
         ],
-        "args": { "idField": "timestamp", "viewsKey": null },
+        "args": { "url": "/d/help-history-rows?f.id={{params.id|url}}", "idField": "timestamp", "viewsKey": null },
         "rows": {
           "key": "help-history-rows",
           "title": { "en": "Help article history", "fa": "تاریخچهٔ مقالهٔ راهنما" },
           "permission": "help.article.write",
           "provider": "record-audit",
-          "also": ["HelpArticleTranslation"],
-          "limit": 100
+          "also": ["HelpArticleTranslation"]
         }
       },
       "help-standards": {
@@ -449,7 +456,7 @@
         "table": "def:related-table",
         "buttons": [{ "key": "open", "url": "/p/help-article-view?code={code}" }],
         "buttonsWidth": 120,
-        "columns": [{ "key": "title", "width": 360, "header": null }, { "key": "type" }],
+        "columns": [{ "key": "title", "width": 360, "header": null }, { "key": "type", "labels": "help.article.article-type" }],
         "args": { "id": "related", "title": null }
       }
     },
@@ -536,13 +543,7 @@
           { "field": "summary-fa", "kind": "textArea", "required": true },
           { "field": "content-fa", "kind": "richText", "required": true },
           { "field": "keywords-fa", "name": "searchKeywordsFa", "maxLength": 500, "span": 2, "kind": null },
-          {
-            "name": "relatedArticleIds",
-            "label": { "en": "Related article ids (comma separated)", "fa": "شناسه‌ی مقاله‌های مرتبط" },
-            "maxLength": 500,
-            "span": 2,
-            "kind": null
-          }
+          { "use": "related-line" }
         ]
       },
       "help-standard": {
@@ -606,7 +607,7 @@
           }
         },
         "fields": [
-          { "name": "identifier", "label": { "en": "Identifier (e.g. ISO 14224)", "fa": "شناسه" }, "required": true, "maxLength": 100, "kind": null },
+          { "field": "std-identifier", "name": "identifier", "label": { "en": "Identifier (e.g. ISO 14224)", "fa": "شناسه" }, "required": true, "kind": null },
           { "field": "std-issuer", "name": "issuingOrganization", "required": true, "kind": null },
           { "field": "std-edition", "name": "editionOrYear", "maxLength": 50, "kind": null },
           { "field": "std-url", "name": "officialReferenceUrl", "kind": null },
@@ -665,13 +666,7 @@
           { "field": "title-fa", "required": true, "kind": null },
           { "field": "summary-fa", "kind": "textArea", "required": true },
           { "field": "content-fa", "kind": "richText", "required": true },
-          {
-            "name": "relatedArticleIds",
-            "label": { "en": "Related article ids (comma separated)", "fa": "شناسه‌ی مقاله‌های مرتبط" },
-            "maxLength": 500,
-            "span": 2,
-            "kind": null
-          }
+          { "use": "related-line" }
         ]
       },
       "help-ask": {

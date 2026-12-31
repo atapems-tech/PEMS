@@ -113,16 +113,19 @@ public class DisciplineMasterService : IDisciplineMasterService
         var aliases = (importAliases ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
-        var others = await _ctx.Disciplines.AsNoTracking().Where(d => selfId == null || d.DisciplineId != selfId)
-            .Select(d => new { d.Code, d.Name, d.ImportAliases }).ToListAsync(ct);
-        if (others.Any(o => o.Code.Equals(c, StringComparison.OrdinalIgnoreCase))) return ("Disc_Err_DuplicateCode", c, n, null, null);
-        if (others.Any(o => o.Name.Equals(n, StringComparison.OrdinalIgnoreCase))) return ("Disc_Err_DuplicateName", c, n, null, null);
-
-        // Alias یا Code/Name خودش با هر شناسه‌ی دیسیپلین دیگر نباید برابر باشد (وگرنه Import مبهم می‌شود)
-        var foreign = others.SelectMany(o => new[] { o.Code, o.Name }.Concat((o.ImportAliases ?? "")
-            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)))
+        // an alias, a code or a name may not equal any of another discipline, or an import could not tell them apart; a code or name that stays is let be
+        var all = await _ctx.Disciplines.AsNoTracking().Select(d => new { d.DisciplineId, d.Code, d.Name, d.ImportAliases }).ToListAsync(ct);
+        var self = all.FirstOrDefault(d => d.DisciplineId == selfId);
+        var others = all.Where(d => d.DisciplineId != selfId).ToList();
+        var foreign = others.SelectMany(o => (o.ImportAliases ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        if (aliases.Any(a => foreign.Contains(a))) return ("Disc_Err_AliasConflict", c, n, null, null);
+        if (others.Any(o => o.Code.Equals(c, StringComparison.OrdinalIgnoreCase)) || (c != self?.Code && foreign.Contains(c)))
+            return ("Disc_Err_DuplicateCode", c, n, null, null);
+        if (others.Any(o => o.Name.Equals(n, StringComparison.OrdinalIgnoreCase)) || (n != self?.Name && foreign.Contains(n)))
+            return ("Disc_Err_DuplicateName", c, n, null, null);
+
+        foreign.UnionWith(others.SelectMany(o => new[] { o.Code, o.Name }));
+        if (aliases.Any(foreign.Contains)) return ("Disc_Err_AliasConflict", c, n, null, null);
 
         return (null, c, n, aliases.Count == 0 ? null : string.Join(", ", aliases), tc);
     }

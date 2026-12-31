@@ -224,19 +224,16 @@
     background: var(--pems-primary); color: var(--pems-surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pems-primary) 22%, transparent); }
 .pems-stepper[data-pems-variant="floating"] .pems-stepper__step--rejected .pems-stepper__mark { border-color: var(--bs-danger,
     var(--pems-chart-negative-text)); background: var(--bs-danger, var(--pems-chart-negative-text)); color: var(--pems-surface); }
-.pems-stepper[data-pems-variant="floating"] .pems-stepper__text { display: none; flex-direction: column; line-height: 1.25; }
-.pems-stepper[data-pems-variant="floating"] .pems-stepper__step--current .pems-stepper__text { display: flex; }
-.pems-stepper[data-pems-variant="floating"] .pems-stepper__step--current .pems-stepper__detail { display: none; }
+.pems-stepper[data-pems-variant="floating"] .pems-stepper__text { display: flex; flex-direction: column; line-height: 1.25; }
+/* closed: only the name of the current stage is seen; the others are still told */
+.pems-stepper[data-pems-variant="floating"]:not(:hover, :focus-within) :is(.pems-stepper__step:not(.pems-stepper__step--current) .pems-stepper__text,
+    .pems-stepper__step--current .pems-stepper__detail) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 .pems-stepper[data-pems-variant="floating"] .pems-stepper__label { font-weight: 600; color: var(--pems-text); }
 .pems-stepper[data-pems-variant="floating"] .pems-stepper__detail { font-size: .68rem; color: var(--pems-text-muted); }
 .pems-stepper[data-pems-variant="floating"]:hover, .pems-stepper[data-pems-variant="floating"]:focus-within { border-radius: 14px;
     padding-block: .65rem; padding-inline: .85rem; box-shadow: 0 14px 36px var(--pems-shadow); }
 .pems-stepper[data-pems-variant="floating"]:hover .pems-stepper__list,
 .pems-stepper[data-pems-variant="floating"]:focus-within .pems-stepper__list { flex-wrap: wrap; gap: .55rem .9rem; }
-.pems-stepper[data-pems-variant="floating"]:hover .pems-stepper__text,
-.pems-stepper[data-pems-variant="floating"]:focus-within .pems-stepper__text,
-.pems-stepper[data-pems-variant="floating"]:hover .pems-stepper__step--current .pems-stepper__detail,
-.pems-stepper[data-pems-variant="floating"]:focus-within .pems-stepper__step--current .pems-stepper__detail { display: flex; }
 /* floating top-end navigation strip (top-right in LTR English, top-left in RTL Persian) and toolbar-strip variant (docked into the inline-start of
    the grid toolbar: right in RTL, left in LTR) */
 :is(.pems-content-blocks[data-pems-variant="floating-strip"], .pems-content-blocks[data-pems-variant="toolbar-strip"]) { display: inline-flex;

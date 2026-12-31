@@ -4,9 +4,9 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>تنها پیاده‌سازی «درخواست‌دهنده ← سمت اصلیِ معتبر ← ParentPosition (level بار) ← دارنده‌ی معتبر». هم Enterprise Actor Resolver و هم صفحه‌ی نمایش
-/// مدیر مستقیم از همین استفاده می‌کنند؛ هیچ منطق مشابهی جای دیگر نیست. فقط می‌خواند. بدون میان‌بر مدیرعامل/Admin/Department/Team Supervisor/اولین مدیر
-/// موجود.</summary>
+/// <summary>The only way from a requester to a manager: valid primary position, parent position (level times), valid holder. The actor resolver and the page
+/// that shows the direct manager both use it. It only reads, and has no short cut to the CEO, an administrator, a department, a team supervisor or the first
+/// manager found.</summary>
 public static class OrganizationManagerChain
 {
     public static async Task<ManagerChainResult> WalkAsync(PEMSDbContext ctx, int employeeId, int level, DateTime now, CancellationToken ct = default)

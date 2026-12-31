@@ -37,6 +37,7 @@
         "title": { "en": "Activate or deactivate skill", "fa": "فعال یا غیرفعال کردن مهارت" },
         "save": { "success": { "en": "Skill status updated.", "fa": "وضعیت مهارت به‌روزرسانی شد." } }
       }
-    }
+    },
+    "sources": { "job-plan-skills": { "title": { "en": "Skills", "fa": "مهارت‌ها" }, "kind": "provider", "provider": "record-options", "label": "name" } }
   }
 }

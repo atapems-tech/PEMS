@@ -259,6 +259,22 @@ public sealed class DefinitionDesignerTests
     }
 
     [Fact]
+    public async Task The_field_of_an_effect_that_makes_a_record_is_chosen_from_that_record()
+    {
+        var (designer, _, _) = await WorldAsync(
+            ("model", "shop.order", """{ "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } } ], "model": { "titleField": "code" } }"""),
+            ("model", "shop.line", """{ "fields": [ { "slug": "order", "type": "lookup", "target": "shop.order", "title": { "en": "Order", "fa": "سفارش" } } ], "model": { "titleField": "order" } }"""),
+            ("flow", "shop.order", """
+            { "workflow": { "slug": "life", "model": "order" }, "statuses": [ { "slug": "open", "initial": true, "title": { "en": "Open", "fa": "باز" } } ],
+              "transitions": [ { "slug": "split", "from": ["open"], "to": "open", "title": { "en": "Split", "fa": "تقسیم" },
+                "effects": [ { "kind": "create-record", "model": "shop.line" }, { "kind": "set-field" } ] } ] }
+            """));
+        async Task<IEnumerable<string>> FieldsAsync(string pointer) => (await designer.SlugOptionsAsync(Flow, "fields", "en", pointer)).Select(o => o.Value);
+        Assert.Equal(["order"], await FieldsAsync("/transitions/0/effects/0"));
+        Assert.Equal(["code"], await FieldsAsync("/transitions/0/effects/1"));
+    }
+
+    [Fact]
     public async Task An_effect_writes_rows_of_values_as_expressions_and_refuses_what_it_cannot_keep()
     {
         var (designer, service, _) = await WorldAsync(

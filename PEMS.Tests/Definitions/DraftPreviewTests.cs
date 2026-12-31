@@ -71,8 +71,8 @@ public sealed class DraftPreviewTests
     {
         var grid = new DataGridOptions { Id = "orders", Url = "/d/orders", Columns = [new GridColumn { Key = "code", Width = 260 }, new GridColumn { Key = "secret", Width = 90, Hidden = true }] };
         var html = await new SampleComponentRenderer(_renderer).RenderAsync("data-grid", new Dictionary<string, object?> { ["Options"] = grid }, English);
-        Assert.Contains("inline-size:260px", html);
-        Assert.DoesNotContain("inline-size:90px", html);
+        Assert.Contains("width=\"260\"", html);
+        Assert.DoesNotContain("width=\"90\"", html);
     }
 
     [Fact]

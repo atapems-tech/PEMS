@@ -63,7 +63,9 @@ public static class RecordRowsIn
         CancellationToken ct)
     {
         var key = Str(rows[Model]) ?? "";
-        var type = await services.GetRequiredService<RecordModelRegistry>().GetAsync(key, ct)
+        var registry = services.GetRequiredService<RecordModelRegistry>();
+        if (registry.IsOff(key)) return new JsonObject { [Slot] = -1 };   // no slot: the entry keeps no row
+        var type = await registry.GetAsync(key, ct)
             ?? throw new GridQueryException($"'{key}' of {Key} is not a published model.");
         var take = Str(rows[Take]) ?? "id";
         if (RecordFields.Of(type, take) is null) throw new GridQueryException($"'{take}' is not a field of {type.Key}.");

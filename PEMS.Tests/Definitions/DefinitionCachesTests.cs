@@ -3,7 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-576 (render plans: one compile per content hash, atomic swap, last good plan) and SCRUM-574 (hydrated results per permission set: no leakage, expiry, invalidation, hit rate).</summary>
+/// <summary>SCRUM-576 (render plans: one compile per content hash, atomic swap, last good plan) and SCRUM-574 (results per permission set: no leakage, expiry, invalidation).</summary>
 public sealed class DefinitionCachesTests
 {
     private static PublishedDefinition Def(string payload, string hash, string key = "x.list") => new("page", key, "core", 1, payload, hash);
@@ -107,68 +107,26 @@ public sealed class DefinitionCachesTests
     [Fact]
     public void The_permission_set_is_the_same_for_the_same_roles_in_any_order_and_case_and_different_otherwise()
     {
-        Assert.Equal(HydrationCache.PermissionSet(["Admin", "Engineer"]), HydrationCache.PermissionSet(["engineer", " ADMIN ", "admin"]));
-        Assert.NotEqual(HydrationCache.PermissionSet(["Admin"]), HydrationCache.PermissionSet(["Admin", "Engineer"]));
-        Assert.Equal(HydrationCache.PermissionSet([]), HydrationCache.PermissionSet([" "]));
+        Assert.Equal(PermissionSetCache.Key(["Admin", "Engineer"], "s"), PermissionSetCache.Key(["engineer", " ADMIN ", "admin"], "s"));
+        Assert.NotEqual(PermissionSetCache.Key(["Admin"], "s"), PermissionSetCache.Key(["Admin", "Engineer"], "s"));
+        Assert.NotEqual(PermissionSetCache.Key(["Admin"], "s"), PermissionSetCache.Key(["Admin"], "t"));
+        Assert.Equal(PermissionSetCache.Key([], "s"), PermissionSetCache.Key([" "], "s"));
     }
 
     [Fact]
-    public async Task Users_of_one_permission_set_share_a_result_and_users_of_another_never_see_it()
-    {
-        var cache = new HydrationCache(new Clock());
-        var calls = 0;
-        Task<IReadOnlyList<string>> Load() { calls++; return Task.FromResult<IReadOnlyList<string>>(["Engineering"]); }
-
-        var adminKey = HydrationCache.Key("h1", ["Admin"], "en", "options:departments");
-        await cache.GetOrAddAsync(adminKey, TimeSpan.FromSeconds(60), Load);
-        await cache.GetOrAddAsync(HydrationCache.Key("h1", ["admin"], "en", "options:departments"), TimeSpan.FromSeconds(60), Load);       // same set, other order and case
-        Assert.Equal(1, calls);
-
-        await cache.GetOrAddAsync(HydrationCache.Key("h1", ["Auditor"], "en", "options:departments"), TimeSpan.FromSeconds(60), Load);     // another permission set: its own entry
-        Assert.Equal(2, calls);
-        await cache.GetOrAddAsync(HydrationCache.Key("h1", ["Admin"], "fa", "options:departments"), TimeSpan.FromSeconds(60), Load);       // another language
-        Assert.Equal(3, calls);
-        Assert.Equal((1L, 3L), (cache.Hits, cache.Misses));
-    }
-
-    [Fact]
-    public async Task An_entry_expires_after_its_time_to_live_so_a_data_change_shows_within_that_delay()
+    public async Task A_permission_set_shares_a_result_until_its_time_is_over_or_the_cache_is_cleared()
     {
         var clock = new Clock();
-        var cache = new HydrationCache(clock);
+        var cache = new PermissionSetCache(clock);
         var calls = 0;
-        Task<string[]> Load() { calls++; return Task.FromResult(new[] { "v" + calls }); }
-        var key = HydrationCache.Key("h1", ["Admin"], "en", "s");
-        Assert.Equal("v1", (await cache.GetOrAddAsync(key, TimeSpan.FromSeconds(30), Load))[0]);
+        async Task<string> Read(string role) => (await cache.GetOrAddAsync(PermissionSetCache.Key([role], "s"), TimeSpan.FromSeconds(30), () => Task.FromResult(new[] { "v" + ++calls })))[0];
+        Assert.Equal("v1", await Read("Admin"));
+        Assert.Equal("v2", await Read("Auditor"));   // another permission set never sees the result of the first
         clock.Now = clock.Now.AddSeconds(29);
-        Assert.Equal("v1", (await cache.GetOrAddAsync(key, TimeSpan.FromSeconds(30), Load))[0]);
+        Assert.Equal("v1", await Read("admin"));
         clock.Now = clock.Now.AddSeconds(2);
-        Assert.Equal("v2", (await cache.GetOrAddAsync(key, TimeSpan.FromSeconds(30), Load))[0]);
-    }
-
-    [Fact]
-    public async Task A_zero_time_to_live_never_caches_and_does_not_count()
-    {
-        var cache = new HydrationCache();
-        var calls = 0;
-        Task<string[]> Load() { calls++; return Task.FromResult(new[] { "x" }); }
-        await cache.GetOrAddAsync("k", TimeSpan.Zero, Load);
-        await cache.GetOrAddAsync("k", TimeSpan.Zero, Load);
-        Assert.Equal(2, calls);
-        Assert.Equal((0L, 0L), (cache.Hits, cache.Misses));
-    }
-
-    [Fact]
-    public async Task A_changed_definition_has_a_new_hash_and_evict_drops_the_old_ones()
-    {
-        var cache = new HydrationCache();
-        var calls = 0;
-        Task<string[]> Load() { calls++; return Task.FromResult(new[] { "x" }); }
-        await cache.GetOrAddAsync(HydrationCache.Key("h1", ["Admin"], "en", "s"), TimeSpan.FromMinutes(5), Load);
-        await cache.GetOrAddAsync(HydrationCache.Key("h2", ["Admin"], "en", "s"), TimeSpan.FromMinutes(5), Load);       // the new version of the definition
-        Assert.Equal(2, calls);
-        Assert.Equal(1, cache.Evict("h1"));
-        await cache.GetOrAddAsync(HydrationCache.Key("h1", ["Admin"], "en", "s"), TimeSpan.FromMinutes(5), Load);
-        Assert.Equal(3, calls);
+        Assert.Equal("v3", await Read("Admin"));
+        cache.Clear();
+        Assert.Equal("v4", await Read("Admin"));
     }
 }

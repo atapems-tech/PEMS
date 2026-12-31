@@ -83,7 +83,12 @@
           "redirect": "/p/work-order-details?id={workOrderId}",
           "permission": "WorkOrder.Edit",
           "steps": [
-            { "use": "work.part-check", "with": { "part": "Labor", "action": "Add", "gate": "actuals" }, "values": { "reason": "field:correctionReason" } },
+            {
+              "use": "work.part-check",
+              "with": { "part": "Labor", "action": "Add", "gate": "actuals" },
+              "deny": [{ "use": "work.correction-reason" }],
+              "values": { "reason": "field:correctionReason" }
+            },
             {
               "as": "hours",
               "handler": "values.compute",

@@ -169,7 +169,14 @@
       }
     },
     "sources": {
-      "organization-departments": { "title": { "en": "Departments", "fa": "دپارتمان‌ها" }, "roles": ["SystemAdmin"], "kind": "provider", "provider": "record-options", "label": "name" }
+      "organization-departments": { "title": { "en": "Departments", "fa": "دپارتمان‌ها" }, "roles": ["SystemAdmin"], "kind": "provider", "provider": "record-options", "label": "name" },
+      "corp-strategy-department-options": {
+        "title": { "fa": "واحدهای سازمانی", "en": "Organisation units" },
+        "kind": "provider",
+        "provider": "record-options",
+        "model": "organization.department",
+        "label": "name"
+      }
     }
   }
 }

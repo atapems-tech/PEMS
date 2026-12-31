@@ -42,7 +42,7 @@ public static class RecordNotify
         if (effect["about"] is { } about && !RecordSql.IsName(Str(about)))
             errors.InvalidName(at + "/about", "about is a lookup field of the record: the notification is about the record it points to.");
         if (effect["title"] is { } title) DataSourceDefinitionPart.CheckLabel(title, at + "/title", errors);
-        if (effect["link"] is { } link && (Str(link) is not { } path || !path.StartsWith('/') || path.StartsWith("//")))
+        if (effect["link"] is { } link && !IsLocalPath(link))
             errors.Add(new(at + "/link", "invalid-redirect", "Def_Err_Redirect", "link is a path of this site (it takes {id} and {field})."));
     }
 
@@ -215,17 +215,17 @@ public static class RecordNotify
         }
 
         var fa = invocation.Culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
-        string? Text(JsonNode? node) => node is JsonObject o ? Str(o[fa ? "fa" : "en"]) ?? Str(o[fa ? "en" : "fa"]) : null;
+        var (ownTitle, ownText) = (TextIn(effect["title"], invocation.Culture), TextIn(effect["text"], invocation.Culture));
         // {actor} is the full name of who did it (the user name when there is none), unless the record has a field of that name
-        if (new[] { Text(effect["title"]), Text(effect["text"]) }.Any(x => x?.Contains("{actor}", StringComparison.Ordinal) == true)
+        if (new[] { ownTitle, ownText }.Any(x => x?.Contains("{actor}", StringComparison.Ordinal) == true)
             && !after.ContainsKey("actor"))
         {
             var actor = await db.Users.AsNoTracking().Where(u => u.UserName == invocation.UserName).Select(u => u.FullName).FirstOrDefaultAsync(ct);
             after = new Dictionary<string, object?>(after, StringComparer.Ordinal) { ["actor"] = string.IsNullOrWhiteSpace(actor) ? invocation.UserName
                 : actor };
         }
-        var title = Text(effect["title"]) is { } t ? Fill(t, id, after) : defaultTitle;
-        var message = Text(effect["text"]) is { } m ? Fill(m, id, after) : Say(fa, "notification.record", type.Key, id, title);
+        var title = ownTitle is { } t ? Fill(t, id, after) : defaultTitle;
+        var message = ownText is { } m ? Fill(m, id, after) : Say(fa, "notification.record", type.Key, id, title);
         RecordSql.IsModelKey(type.Key, out var module, out var model);
         var link = Str(effect["link"]) is { } l ? Fill(l, id, after, escape: true) : type.DetailOf(id)
             ?? $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}";

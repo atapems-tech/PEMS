@@ -117,8 +117,8 @@
           { "key": "committedRecordId", "header": { "fa": "شناسه ثبت‌شده", "en": "Committed ID" }, "width": 110 }
         ],
         "buttons": [
-          { "key": "include", "label": { "fa": "پذیرش", "en": "Include" }, "url": "/a/avl-import-row-include", "method": "post" },
-          { "key": "exclude", "label": { "fa": "حذف", "en": "Exclude" }, "url": "/a/avl-import-row-exclude", "method": "post" }
+          { "key": "include", "label": { "fa": "پذیرش", "en": "Include" }, "url": "/a/avl-import-row-include", "method": "post", "showWhen": "row.decision != 'Include'" },
+          { "key": "exclude", "label": { "fa": "حذف", "en": "Exclude" }, "url": "/a/avl-import-row-exclude", "method": "post", "showWhen": "row.decision != 'Exclude'" }
         ],
         "buttonsWidth": 160,
         "args": { "id": "avl-import-rows", "url": "/d/avl-import-rows-grid?f.batchId=eq:{{params.batchId|url}}" },
@@ -226,8 +226,20 @@
         ],
         "width": 260,
         "buttons": [
-          { "key": "include", "label": { "fa": "پذیرش", "en": "Include" }, "url": "/a/{{params.import|url}}-row-include", "method": "post" },
-          { "key": "exclude", "label": { "fa": "حذف", "en": "Exclude" }, "url": "/a/{{params.import|url}}-row-exclude", "method": "post" },
+          {
+            "key": "include",
+            "label": { "fa": "پذیرش", "en": "Include" },
+            "url": "/a/{{params.import|url}}-row-include",
+            "method": "post",
+            "showWhen": "row.decision != 'Include'"
+          },
+          {
+            "key": "exclude",
+            "label": { "fa": "حذف", "en": "Exclude" },
+            "url": "/a/{{params.import|url}}-row-exclude",
+            "method": "post",
+            "showWhen": "row.decision != 'Exclude'"
+          },
           {
             "key": "replace",
             "label": { "en": "Replace", "fa": "جایگزینی" },

@@ -63,7 +63,7 @@ public static class ModelInbox
             if (transition.Condition is not { Length: > 0 } condition) return true;
             var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
             {
-                ["record"] = record.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
+                ["record"] = RecordValues.InFlow(record),
                 ["user"] = user.Root(),
             }, Clock.Now);
             return ExpressionCompiler.Compile(condition, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context);
@@ -101,6 +101,7 @@ public static class ModelInbox
                 BusinessObjectType = type.Key,
                 Flow = type.Beside,
                 BusinessObjectId = id,
+                RecordTitle = type.TitleField is { } name && row.Record.GetValueOrDefault(name) is { } text ? EntityJson.Show(text) : null,
                 StageName = status.En ?? status.Fa ?? status.Slug,
                 StageNameFa = status.Fa,
                 AssignedDate = row.EnteredAt,
@@ -228,6 +229,9 @@ public static class ModelInbox
             var first = await RowsAsync(db, type, flow, roleStatuses, mine, selected, roles, userName, 0, ct);
             if (first.Count == 0) continue;
             if (!titles.TryGetValue(module, out var title)) title = titles[module] = await TitleAsync(services, module, ct);
+            // the title of a record is shown to its readers only: a rule per row is not asked here, so a model with one keeps the number
+            var named = type.RowAccess is null && type.TitleField is { } name && type.Field(name)?.CanRead(roles) == true
+                && await RecordAccess.CanReadAsync(services, type, roles, ct) ? type : type with { TitleField = null };
             // the conditions read user.employee and user.discipline too; read once per request, and only when a condition names them
             if (flowUser is null && flow.Transitions.Any(t => t.Inbox && (FlowUser.Needs(t.Condition) || FlowUser.Needs(t.Deny))))
                 flowUser = await FlowUser.OfAsync(db, userName, roles, ct, actor, true);
@@ -236,7 +240,7 @@ public static class ModelInbox
             var taken = actor is { } taker && flow.Transitions.Any(t => t.Inbox && FlowUser.Whens(t.Deny).Any(FlowUser.NeedsSteps))
                 ? await FlowUser.StepsAsync(db, type, taker, null, ct) : null;
             items.AddRange(await CollectAsync(async page => page == 0 ? first
-                : await RowsAsync(db, type, flow, roleStatuses, mine, selected, roles, userName, page, ct), rows => Items(type, flow, rows, open, actor,
+                : await RowsAsync(db, type, flow, roleStatuses, mine, selected, roles, userName, page, ct), rows => Items(named, flow, rows, open, actor,
                 (t, record) => Holds(t, record, taken is not null && ModelFlowActors.Employee(record.GetValueOrDefault("id")) is { } id
                     && taken.TryGetValue(id, out var steps) ? conditionUser with { Steps = steps } : conditionUser),
                 title.En, title.Fa, Clock.Now)));

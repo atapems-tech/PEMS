@@ -22,6 +22,7 @@
       { "scale": 0, "slug": "amount", "type": "decimal", "required": true, "min": 0 },
       { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "maxLength": 400 }
     ],
+    "access": { "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "claim" }] } },
     "form": {
       "services.travel-cost-line.form": {
         "warnOnLeave": true,

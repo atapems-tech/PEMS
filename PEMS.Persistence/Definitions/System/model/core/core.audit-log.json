@@ -46,7 +46,7 @@
         "description": { "en": "Audit log list (page definition)", "fa": "فهرست گزارش ممیزی (تعریف صفحه)" },
         "columns": [
           { "key": "auditLogId", "width": 80, "header": { "en": "Id", "fa": "شناسه" }, "type": "number" },
-          { "key": "timestamp", "header": { "en": "When", "fa": "زمان" } },
+          { "key": "timestamp", "header": { "en": "When", "fa": "زمان" }, "href": "/p/audit-log-details?id={id}" },
           "entityName",
           { "key": "entityKeyValue", "width": 120, "header": { "en": "Key", "fa": "کلید" } },
           { "key": "action", "width": 100, "header": { "en": "Action", "fa": "عملیات" } },

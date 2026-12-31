@@ -45,7 +45,18 @@
       "work-order-review": {
         "title": { "en": "Multi-discipline review", "fa": "بازبینی چند-دیسیپلینه" },
         "table": "def:related-table",
-        "columns": [{ "key": "discipline", "width": 200 }, { "key": "status" }],
+        "columns": [
+          { "key": "discipline", "width": 200 },
+          {
+            "key": "status",
+            "labels": {
+              "Pending": { "en": "Pending", "fa": "در انتظار" },
+              "Approve": { "en": "Approve (no objection)", "fa": "تأیید (بدون ایراد)" },
+              "Comment": { "en": "Approve with a note", "fa": "تأیید با یادداشت" },
+              "Reject": { "en": "Serious objection", "fa": "ایراد جدی دارد" }
+            }
+          }
+        ],
         "buttons": [
           {
             "key": "respond",

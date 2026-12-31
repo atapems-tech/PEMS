@@ -3,9 +3,8 @@ using PEMS.Application.Interfaces;
 namespace PEMS.Tests.TestSupport;
 
 /// <summary>
-/// پیاده‌سازی ساده‌ی IPermissionService برای تست کنترلرهایی که HasPermissionAsync دارند -
-/// عمداً موتور واقعی AccessControlService/RolePermissionGrant را دور می‌زند (که جای خودش
-/// تست شده) و فقط رفتار Controller در برابر Allow/Deny را می‌سنجد. پیش‌فرض Allow=true.
+/// A simple IPermissionService for tests of how a controller answers to allow and deny. It leaves out the real AccessControlService, which has its own
+/// tests. The default is Allow=true.
 /// </summary>
 public class FakePermissionService : IPermissionService
 {

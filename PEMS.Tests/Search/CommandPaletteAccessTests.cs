@@ -8,7 +8,6 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
@@ -53,7 +52,6 @@ public class CommandPaletteAccessTests
         }
 
         public string EntityType { get; }
-        public string DisplayName => EntityType;
         public SearchAccessRule Access { get; }
         public List<GlobalSearchResultItemDto> Items { get; }
         public int Calls { get; private set; }
@@ -96,16 +94,6 @@ public class CommandPaletteAccessTests
         var group = Assert.Single(await service.SearchEverywhereAsync("ACME"));
         Assert.Equal("Vendor", group.EntityType);
         Assert.Equal("/Vendor/Details/1", Assert.Single(group.Items).Url);
-    }
-
-    [Fact]
-    public async Task RoleRule_NeedsOneOfTheRoles()
-    {
-        var rule = SearchAccessRule.Roles(SystemRoles.SystemAdmin, SystemRoles.EngineeringManager);
-        var p = new SpyProvider("Staff", rule, Item("Ali", "/Staff/1"));
-
-        Assert.Empty(await new GlobalSearchService(new[] { p }, new FakePermissionService(), User(SystemRoles.Viewer)).SearchEverywhereAsync("Ali"));
-        Assert.Single(await new GlobalSearchService(new[] { p }, new FakePermissionService(), User(SystemRoles.EngineeringManager)).SearchEverywhereAsync("Ali"));
     }
 
     [Fact]

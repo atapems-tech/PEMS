@@ -44,7 +44,8 @@ public sealed class RecordPilotInputsTests
         Assert.Equal("CHG-7-", RecordNumbering.Prefix("CHG-{field:project.id}-{seq:4}", new DateTime(2026, 12, 17), tokens));
 
         var empty = new Dictionary<string, object?>(StringComparer.Ordinal) { ["project"] = null };
-        Assert.NotNull((await RecordWrites.NumberingAsync(services, null!, Type(), null, empty, CancellationToken.None)).Refusal);
+        await using var known = new ServiceCollection().AddSingleton<IDefinitionStore>(TestSupport.ShippedFiles.Store).AddSingleton<RecordModelRegistry>().BuildServiceProvider();   // the refusal names the field
+        Assert.NotNull((await RecordWrites.NumberingAsync(known, null!, Type(), null, empty, CancellationToken.None)).Refusal);
     }
 
     [Fact]

@@ -103,7 +103,7 @@ Database (definitions + records) -> Engines (page, form, data, action, workflow,
 |---|---|---|
 | Employee, Department, Position, Project, Discipline and the user | actors, access scopes, reminders, number tokens, org chart | the organization the platform itself stands on |
 | The roles and permissions the platform's own admin pages ask for | `SystemRoles`, `[PemsOperation]` of the admin pages | they serve no module |
-| Permissions a system administrator never has by role alone | `AccessControlService.RequiresExplicitGrant` | a safety rule nobody may change in a page |
+| Permissions a system administrator never has by role alone | `AccessRule.RequiresExplicitGrant` (four approvals and the emergency override) | a safety rule nobody may change in a page; it holds also for a right without a stored row |
 | Discipline | `DisciplinesApiController`, `DisciplineMasterService` | the published address `/api/v1/disciplines`; moving its callers is the owner's decision |
 
 ### 0.3 Where a need goes
@@ -222,6 +222,7 @@ Section 0.5. The guard and the lock refuse these files (sections 4a and 6).
 
 - The switch is data of the module: `module.enabled` in its definition; missing means on. `enabledFrom` may name an existing feature switch, for an installation that had it; no new use. `admin` is never switched off.
 - Off hides every definition whose key is the module key or starts with it and a dot or a hyphen: pages, forms, actions and sources answer 404; menu, search and rights leave them out. Nothing is deleted. It works within 30 seconds, both ways.
+- What a live module names of it is no fault (SCRUM-1469): a source, lookup, count or condition over it has no rows; a part, tab, button and link is not drawn; an optional field with its choices is hidden, a required one says that the module is off. A name that is nowhere stays an error.
 - Never switch a module off by deleting or renaming its files. Data that must not survive is removed by a migration, not by the switch.
 
 ## 6. Checks before the push (SCRUM-998)
@@ -235,6 +236,7 @@ Section 0.5. The guard and the lock refuse these files (sections 4a and 6).
 | `python tools/unify/convert.py --check` | kinds, sections, nothing held or said twice, menus, size |
 | `python tools/unify/homes.py --check` | a source or action outside its home; it may not find more than before |
 | `python tools/unify/lost_parts.py --check`, `spare.py --check` | a form field no step reads; a written default |
+| `python tools/definitions/faults.py --check` | 30 classes of faults over all definitions, a button where its action refuses, a link its page does not read, a word no field holds; an accepted hit needs a reason in the file |
 
 - `guard.py`, `module_code.py`, `g3_literals.py`, `file_audit.py` and `simple.py` run in CI for pull requests to `main` (`module-guard.yml`). The checks of `tools/unify` run nowhere by themselves: run them.
 - A new check goes into a test over all definitions or into `tools/unify`. A changed guard file has its own pull request and needs the owner.

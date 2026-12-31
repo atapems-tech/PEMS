@@ -73,6 +73,20 @@ public sealed class DefinitionPartFormTests
         Assert.False(Write(P("""{"a":{}}"""), "/", DefinitionParts.Entry, null, (DefinitionParts.NameField, ""), ("part-text-x", "1"))!.Success);
     }
 
+    [Fact]
+    public void Names_are_posted_with_commas_and_a_list_that_no_name_fits_is_typed()
+    {
+        SchemaProperty[] names = [new("fields", DefinitionValueTypes.List, false, 0, 0, [], null, "schema") { Of = "fields", ItemType = DefinitionValueTypes.Text }];
+        var part = P("""{"fields":["code","due"]}""").AsObject();
+        Assert.Equal(DefinitionParts.Names, Assert.Single(DefinitionParts.Inputs(part, names)).Type);
+        Assert.Equal(DefinitionParts.Lines, Assert.Single(DefinitionParts.Inputs(P("""{"fields":["a, b"]}""").AsObject(), names)).Type);
+        var root = P("""{"a":{"fields":["code","due"]}}""");
+        Assert.Null(Write(root, "/a", DefinitionParts.Whole, null, ("part-names-fields", "due,code")));
+        Assert.Equal("""["due","code"]""", Texts(root["a"]!["fields"]));
+        Assert.Null(Write(root, "/a", DefinitionParts.Whole, null, ("part-names-fields", "")));
+        Assert.Null(root["a"]!["fields"]);
+    }
+
     private static readonly FormFieldsFrom From = new() { Source = "definition-part", Names = new Dictionary<string, string> { ["fields"] = "field-choices" }, NameArgs = new Dictionary<string, string> { ["ref"] = "ref" } };
 
     private static Task<IReadOnlyList<FieldDescriptor>> FieldsAsync(HeldMemberWorld.Request r, string pointer, string? add = null)
@@ -100,6 +114,10 @@ public sealed class DefinitionPartFormTests
         Assert.True((await r.Designer.SavePartAsync(Stored, "/list/desk-tasks/columns", Posted(("part-text-key", "name"), ("part-number-width", "140")), User)).Success);
         Assert.Equal("""["name",{"key":"name","width":140}]""", Texts((await world.New().DraftAsync("model", "desk.task"))!["list"]!["desk-tasks"]!["columns"]));
 
+        // the form says what it edits
+        TranslatableText? Title(params (string, string)[] asked) => new DefinitionPartFields(null!).Title(new("form", "designer-part", "core", "en", [], User, asked.ToDictionary(a => a.Item1, a => a.Item2)));
+        Assert.Equal("Columns: new", Title(("pointer", "/list/desk-tasks/columns"), ("add", "yes"))!.Texts["en"]);
+        Assert.Null(Title());
         // a column written short opens with its field
         var column = (await FieldsAsync(world.New(), "/list/desk-tasks/columns/0")).ToDictionary(f => f.Name);
         Assert.Equal((DefinitionParts.Whole, "name"), (column[DefinitionParts.ShapeField].Default, column["part-text-key"].Default));
@@ -134,6 +152,45 @@ public sealed class DefinitionPartFormTests
         Assert.Contains("part-en-title", fields.Keys);
         Assert.Empty(await new DefinitionPartFields(r.Services().GetRequiredService<IServiceScopeFactory>()).FieldsAsync(From,
             new PipelineRequest("form", "designer-part", "core", "en", [], User, new Dictionary<string, string?> { ["ref"] = "core:model:no.such" }), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task A_region_begins_as_an_empty_list_that_takes_parts()
+    {
+        const string parts = "/list/desk-tasks/parts";
+        var world = await HeldMemberWorld.ShippedAsync();
+        foreach (var region in new[] { "content", "side" })
+        {
+            var fields = await FieldsAsync(world.New(), parts, "yes");
+            Assert.Equal([DefinitionParts.ShapeField, DefinitionParts.NameField], fields.Select(f => f.Name));
+            var saved = await world.New().Designer.SavePartAsync(Stored, parts, $$"""{ "part-shape": "{{fields[0].Default}}", "part-name": "{{region}}" }""", User);
+            Assert.True(saved.Success, saved.Error);
+        }
+        Assert.Equal("""{"content":[],"side":[]}""", Texts((await world.New().DraftAsync("model", "desk.task"))!["list"]!["desk-tasks"]!["parts"]));
+        Assert.Equal(DefinitionParts.Item, (await FieldsAsync(world.New(), parts + "/content"))[0].Default);
+    }
+
+    [Theory]
+    [InlineData("order-list", null, "order-list")]
+    [InlineData("Shop.Order list", null, "shop-order-list")]
+    [InlineData("سفارش‌ها", "Open orders", "open-orders")]
+    [InlineData("سفارش‌ها", "", null)]
+    public void The_name_of_a_page_becomes_an_address(string name, string? title, string? expected) => Assert.Equal(expected, DefinitionParts.AddressOf(name, title));
+
+    [Fact]
+    public async Task A_new_list_gets_an_address_and_a_screen_is_checked_as_the_page_it_holds()
+    {
+        var world = await HeldMemberWorld.ShippedAsync();
+        var saved = await world.New().Designer.SavePartAsync(Stored, "/list", """{ "part-shape": "entry", "part-name": "Late tasks", "part-en-title": "Late", "part-fa-title": "دیر" }""", User);
+        Assert.True(saved.Success, saved.Error);
+        Assert.Contains("late-tasks", ((JsonObject)(await world.New().DraftAsync("model", "desk.task"))!["list"]!).Select(l => l.Key));
+
+        var registry = new PEMS.UI.Rendering.PemsComponentRegistry();
+        var check = new ScreenPartCheck([new PageDefinitionPart(registry, new PEMS.UI.Manifest.ComponentManifestCatalog(registry))], new DefinitionLimits());
+        async Task<IEnumerable<string>> FoundAsync(string page) => (await check.CheckAsync("core", "desk.wall", $$"""{ "page": {{page}} }""")).Select(e => e.Pointer);
+        Assert.Equal(["/page/regions", "/page/permission"], await FoundAsync("""{ "layout": "dashboard-page" }"""));
+        Assert.Equal(["/page/regions"], await FoundAsync("""{ "layout": "dashboard-page", "permission": "desk.wall.read", "regions": { "main": [] } }"""));
+        Assert.Equal(["/page/layout", "/page/regions/main/0/component"], await FoundAsync("""{ "permission": "desk.wall.read", "regions": { "main": [ { "id": "a", "component": "no-such" } ] } }"""));
     }
 
     private sealed class OneField : IFormFieldsSource

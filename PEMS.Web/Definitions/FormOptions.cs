@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Application.Grids;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
@@ -8,8 +9,8 @@ namespace PEMS.Web.Definitions;
 /// <summary>The hydrate stage for forms: a field with <c>optionsFrom</c> gets its options from the data source definition of that key, read with the rights of
 /// the user. A source the user may not read, or that does not exist, gives no options and a problem the host logs; the form is never filled with data the user
 /// may not see.</summary>
-public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IDataSourceProvider> providers,
-    HydrationCache? cache = null) : IDefinitionHydrator
+public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IDataSourceProvider> providers)
+    : IDefinitionHydrator
 {
     public const string OptionsKey = "options";
     public const string ProblemsKey = "problems";
@@ -31,20 +32,50 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
             // optionsSource is the same source written in the field, named after the form and the field
             var inline = field["optionsSource"] as JsonObject;
             if (name is null || (from is null && inline is null)) continue;
-            options[name] = oneField || On(field["searched"]) ? []
-                : await LoadAsync(from ?? InlineKey(definition.Source.Key, name), request,
+            if (await store.IsOffSourceAsync(from, inline?["parameters"] as JsonObject, ct)) { TellOff(field); continue; }
+            options[name] = [];
+            if (oneField || On(field["searched"])) continue;
+            try
+            {
+                options[name] = await LoadAsync(from ?? InlineKey(definition.Source.Key, name), request,
                     QueryOf(field["optionsArgs"].Deserialize<Dictionary<string, string>>(), request), problems, ct, inline);
+            }
+            catch (GridQueryException unread) { BrokenConditions.Told(unread); Tell(field, "form.choicesNotRead"); }   // more than its limit: no cut list
         }
         definition.Hydrated[OptionsKey] = options;
         definition.Hydrated[ProblemsKey] = problems;
         definition.Counts["optionLists"] = options.Count;
         definition.Counts["options"] = options.Values.Sum(o => o.Count);
-        if (cache is not null) { definition.Counts["cacheHits"] = (int)cache.Hits; definition.Counts["cacheMisses"] = (int)cache.Misses; }   // running totals
     }
+
+    /// <summary>A field whose choices belong to a module that is switched off is not drawn and keeps the value it holds; one that must be filled stays and says
+    /// why it has no choices.</summary>
+    private static void TellOff(JsonObject field)
+    {
+        foreach (var source in new[] { "optionsFrom", "optionsSource", "optionsArgs", "searched" }) field.Remove(source);
+        if (On(field["required"]) || field["requiredWhen"] is not null)
+            Tell(field, "form.moduleIsOff");
+        else field["hidden"] = true;
+    }
+
+    private static void Tell(JsonObject field, string text) => field["helpText"] = JsonSerializer.SerializeToNode(EngineText(text), PemsJson.Options);
 
     /// <summary>The options of a searched field the search finds, from its own source and with the rights of the user.</summary>
     public Task<IReadOnlyList<FieldOption>> SearchAsync(string form, FieldDescriptor field, PipelineRequest request, OptionSearch search, CancellationToken ct)
-        => LoadAsync(field.OptionsFrom ?? InlineKey(form, field.Name), request, QueryOf(field.OptionsArgs, request), [], ct, field.OptionsSource, search);
+        => LoadAsync(field.OptionsFrom ?? InlineKey(form, field.Name), request, AskedOf(field, request), [], ct, field.OptionsSource, search);
+
+    // a searched field that depends on another gives its source the value of that one too
+    private static Dictionary<string, string?> AskedOf(FieldDescriptor field, PipelineRequest request)
+    {
+        var query = QueryOf(field.OptionsArgs, request);
+        if (field.DependsArg is { Length: > 0 } argument && request.Parameters?.GetValueOrDefault(argument) is { Length: > 0 } value) query[argument] = value;
+        return query;
+    }
+
+    private static PipelineRequest WithParent(PipelineRequest request, FieldDescriptor field, IReadOnlyDictionary<string, string?> values)
+        => field is not { DependsOn: { Length: > 0 } on, DependsArg: { Length: > 0 } argument } ? request
+            : request with { Parameters = new Dictionary<string, string>(request.Parameters ?? new Dictionary<string, string>(), StringComparer.Ordinal)
+                { [argument] = values.GetValueOrDefault(on) ?? "" } };
 
     /// <summary>The options of a form with, for each searched field, the options of its chosen values: they label the field and are the ones a post may
     /// name.</summary>
@@ -58,12 +89,12 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
             var value = values.GetValueOrDefault(field.Name) ?? "";
             string[] chosen = field.Kind == FieldKind.MultiSelect ? value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 : value.Length > 0 ? [value] : [];
-            all[field.Name] = chosen.Length == 0 ? [] : await SearchAsync(form, field, request, new OptionSearch(null, 1, chosen), ct);
+            all[field.Name] = chosen.Length == 0 ? [] : await SearchAsync(form, field, WithParent(request, field, values), new OptionSearch(null, 1, chosen), ct);
         }
         return all;
     }
 
-    /// <summary>The key an inline source of options is logged and cached under: the form and the field.</summary>
+    /// <summary>The key an inline source of options is logged under: the form and the field.</summary>
     public static string InlineKey(string form, string field) => "inline:" + form + ":" + field;
 
     private static Dictionary<string, string?> QueryOf(IReadOnlyDictionary<string, string>? map, PipelineRequest request)
@@ -76,24 +107,22 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
     }
 
     /// <summary>The hydrator's own decision about a data source of options, before anything is read (<see cref="LoadAsync"/> follows it).</summary>
-    private async Task<(OptionsAccess Access, PublishedDefinition? Published, JsonObject? Root, IDataSourceProvider? Provider)> DecideAsync(string key,
-        PipelineRequest request, CancellationToken ct, JsonObject? inline = null)
+    private async Task<(OptionsAccess Access, JsonObject? Root, IDataSourceProvider? Provider)> DecideAsync(string key, PipelineRequest request,
+        CancellationToken ct, JsonObject? inline = null)
     {
-        // an inline source (a field's optionsSource) is the payload itself; its cache key holds the hash of that payload
-        var published = inline is null ? await store.GetPublishedAsync("data-source", key, request.AppKey, ct)
-            : new PublishedDefinition("data-source", key, request.AppKey, 1, inline.ToJsonString(),
-                Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(inline.ToJsonString()))));
-        if (published is null) return (OptionsAccess.Missing, null, null, null);
-        var root = (JsonObject)JsonNode.Parse(published.PayloadJson)!;
+        // an inline source (a field's optionsSource) is the payload itself
+        var root = inline ?? (await store.GetPublishedAsync("data-source", key, request.AppKey, ct) is { } published
+            ? (JsonObject)JsonNode.Parse(published.PayloadJson)! : null);
+        if (root is null) return (OptionsAccess.Missing, null, null);
         if (!await access.CanOpenAsync("data-source", key, Str(root["permission"]), request.Roles, ct) || !DefinitionRoles.Allow(root, request.Roles))
-            return (OptionsAccess.Forbidden, published, root, null);
-        if (Str(root["kind"]) == "grid") return (OptionsAccess.NotOptions, published, root, null);
-        if (Str(root["kind"]) == "static") return (OptionsAccess.Allowed, published, root, null);
+            return (OptionsAccess.Forbidden, root, null);
+        if (Str(root["kind"]) == "grid") return (OptionsAccess.NotOptions, root, null);
+        if (Str(root["kind"]) == "static") return (OptionsAccess.Allowed, root, null);
         var providerKey = Str(root["provider"]);
-        if (providerKey is null || !_providers.TryGetValue(providerKey, out var provider)) return (OptionsAccess.NoProvider, published, root, null);
+        if (providerKey is null || !_providers.TryGetValue(providerKey, out var provider)) return (OptionsAccess.NoProvider, root, null);
         if (provider.AllowedRoles is not null && !provider.AllowedRoles.Any(r => request.Roles.Contains(r, StringComparer.OrdinalIgnoreCase)))
-            return (OptionsAccess.ProviderForbidden, published, root, provider);
-        return (OptionsAccess.Allowed, published, root, provider);
+            return (OptionsAccess.ProviderForbidden, root, provider);
+        return (OptionsAccess.Allowed, root, provider);
     }
 
     private static Dictionary<string, string?> ParametersOf(JsonObject root)
@@ -103,7 +132,7 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
     /// decides it.</summary>
     public async Task<OptionsAccess> AccessAsync(string key, PipelineRequest request, CancellationToken ct = default)
     {
-        var (decided, _, root, provider) = await DecideAsync(key, request, ct);
+        var (decided, root, provider) = await DecideAsync(key, request, ct);
         if (decided != OptionsAccess.Allowed || provider is not IAccessGate<DataSourceRequest> gate) return decided;
         return await gate.MayAsync(new DataSourceRequest(request.Culture, request.Roles, request.UserName, ParametersOf(root!),
             new Dictionary<string, string?>(StringComparer.Ordinal)), ct)
@@ -122,7 +151,7 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
     private async Task<IReadOnlyList<FieldOption>> LoadAsync(string key, PipelineRequest request, Dictionary<string, string?> query, List<string> problems,
         CancellationToken ct, JsonObject? inline = null, OptionSearch? search = null)
     {
-        var (decided, published, root, provider) = await DecideAsync(key, request, ct, inline);
+        var (decided, root, provider) = await DecideAsync(key, request, ct, inline);
         switch (decided)
         {
             case OptionsAccess.Missing: problems.Add($"The data source \"{key}\" does not exist."); return [];
@@ -140,10 +169,6 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
         var dataRequest = new DataSourceRequest(request.Culture, request.Roles, request.UserName, parameters, query);
         if (search is not null && provider.Searches(parameters))
             return (await provider.LoadAsync(dataRequest with { Search = search }, ct)).Skip(search.Skip).ToList();
-        if (cache is null || provider.CacheSeconds <= 0) return Found(await provider.LoadAsync(dataRequest, ct));
-        // shared by the users of one permission set; the key holds the definition hash, the sorted roles, the culture and the parameters
-        var cacheKey = HydrationCache.Key(published!.ContentHash, request.Roles, request.Culture,
-            "options:" + key + ":" + string.Join(';', parameters.Concat(query).OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key + "=" + p.Value)));
-        return Found(await cache.GetOrAddAsync(cacheKey, TimeSpan.FromSeconds(provider.CacheSeconds), () => provider.LoadAsync(dataRequest, ct)));
+        return Found(await provider.LoadAsync(dataRequest, ct));
     }
 }

@@ -12,13 +12,13 @@
 <div @attributes="Options.Attributes" class="@Join("pems-orgchart-page", Options.Css)" id="@Options.Id" data-pems-org-chart
      data-rows-url="@rows?.Url" data-rows="@RowsJson(rows)" data-tree="@TreeJson(tree)" data-legend="@LegendJson"
      data-empty-text="@X(t.Empty)" data-error-text="@X(t.Error)" data-vacant-text="@X(t.Vacant)"
-     data-root-text="@X(t.Root)" data-view-details-text="@X(t.ViewDetails)" data-filter-empty-text="@X(t.FilterEmpty)">
+     data-root-text="@X(t.Root)" data-view-details-text="@X(t.ViewDetails)" data-filter-empty-text="@X(t.FilterEmpty)" data-limited-text="@X(t.Limited)">
 
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            @if (!string.IsNullOrEmpty(Options.BackUrl))
+            @if (LocalAddress.Is(Options.BackUrl))
             {
-                <a class="btn btn-sm btn-outline-secondary" href="@Options.BackUrl"><i class="@BackIcon" aria-hidden="true"></i> @X(t.Back)</a>
+                <a class="btn btn-sm btn-outline-secondary" href="@Options.BackUrl"><i class="bi bi-arrow-return-left" aria-hidden="true"></i> @X(t.Back)</a>
             }
             <input class="form-control form-control-sm pems-w-170" type="search" data-org="filterSearch" hidden="@noFilter"
                    placeholder="@X(t.FilterSearch)" aria-label="@X(t.FilterSearch)" autocomplete="off" />
@@ -103,6 +103,7 @@
                 <div data-org="viewport" class="pems-orgchart-viewport" hidden tabindex="0" role="tree" aria-label="@X(t.ChartLabel)">
                     <div data-org="canvas" class="pems-orgchart-canvas"></div>
                 </div>
+                <div data-org="missing" class="small text-muted" role="status"></div>
             </div></div>
 
             <div class="pems-org-legend" aria-label="@X(t.LegendTitle)" hidden="@(Options.Legend is null)">
@@ -132,7 +133,6 @@
     [Parameter, EditorRequired] public OrgChartOptions Options { get; set; } = default!;
 
     private string X(PEMS.UI.Abstractions.TranslatableText text) => Locale.Text(text);
-    private string BackIcon => "bi bi-arrow-return-" + (Locale.IsRightToLeft ? "right" : "left");
 
     /// <summary>A button of the toolbar; one that is on or off says so.</summary>
     private RenderFragment Tool(string name, string icon, TranslatableText label, bool? pressed = null) =>
@@ -145,14 +145,14 @@
     /// <summary>The kinds of the legend in their order: the script gives the nodes the colours of the swatches.</summary>
     private string? LegendJson => Options.Legend is null ? null
         : System.Text.Json.JsonSerializer.Serialize(Options.Legend.Select(l => new { l.Kind, l.Also, l.State }), PemsJson.Options);
-    private OrgChartTree? TreeSource => Options.Tree is { } tree && PemsContentBlocks.SafeHref(tree.Url) is not null ? tree : null;
+    private OrgChartTree? TreeSource => Options.Tree is { } tree && LocalAddress.Is(tree.Url) ? tree : null;
 
     private string? TreeJson(OrgChartTree? tree) => tree is null ? null : System.Text.Json.JsonSerializer.Serialize(tree with
     {
-        Filter = tree.Filter is { } choices && PemsContentBlocks.SafeHref(choices.Url) is not null ? choices : null,
+        Filter = tree.Filter is { } choices && LocalAddress.Is(choices.Url) ? choices : null,
         Levels = tree.Levels.ToDictionary(l => l.Key, l => l.Value with
         {
-            Badge = l.Value.Badge is null ? null : X(l.Value.Badge), ItemUrl = PemsContentBlocks.SafeHref(l.Value.ItemUrl)
+            Badge = l.Value.Badge is null ? null : X(l.Value.Badge), ItemUrl = LocalAddress.OrNull(l.Value.ItemUrl)
         })
     }, PemsJson.Options);
 
@@ -163,7 +163,7 @@
         var json = new Dictionary<string, object?>
         {
             ["id"] = r.Id, ["parent"] = r.Parent, ["title"] = r.Title, ["subtitle"] = r.Subtitle, ["badge"] = r.Badge,
-            ["itemUrl"] = r.ItemUrl is { Length: > 1 } u && u[0] == '/' && u[1] != '/' && u[1] != '\\' ? u : null,
+            ["itemUrl"] = LocalAddress.OrNull(r.ItemUrl),
             ["kind"] = r.Kind is null ? null : Locale.Text(r.Kind)
         };
         if (FilterOf(r) is { } filter) json["filter"] = filter;

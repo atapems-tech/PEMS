@@ -62,12 +62,22 @@
         "parts": {
           "content": [
             {
+              "id": "record",
+              "record": "/d/services.travel-cost-claim",
+              "inputId": "services-travel-cost-claim-record",
+              "fields": ["number", "claim-date", "unit", "travel-kind_label", "payee", "requester", "notes", "status_label"]
+            },
+            {
               "id": "actions",
               "component": "content-blocks",
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/services/travel-cost-line/new?claim={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  {
+                    "href": "/services/travel-cost-line/new?claim={{params.id}}",
+                    "permission": "services.travel-cost-line.write",
+                    "text": { "fa": "افزودن ردیف", "en": "Add a row" }
+                  },
                   { "href": "/services/travel-cost-claim", "text": { "fa": "بازگشت به فهرست", "en": "Back to the claims" } }
                 ]
               }
@@ -95,11 +105,17 @@
                 { "key": "amount", "type": "number" }
               ],
               "buttons": [
-                { "key": "edit", "url": "/services/travel-cost-line/{id}/edit" },
-                { "key": "delete", "url": "/a/services.travel-cost-line.delete", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" } }
+                { "key": "edit", "url": "/services/travel-cost-line/{id}/edit", "permission": "services.travel-cost-line.write" },
+                {
+                  "key": "delete",
+                  "url": "/a/services.travel-cost-line.delete",
+                  "permission": "services.travel-cost-line.delete",
+                  "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }
+                }
               ],
               "buttonsWidth": 180
-            }
+            },
+            { "use": "services.approval", "with": { "model": "travel-cost-claim" } }
           ]
         }
       }
@@ -120,8 +136,8 @@
             { "slug": "travel-check", "title": { "fa": "بررسی مسئول سفر", "en": "Travel officer check" } },
             { "slug": "head-approval", "title": { "fa": "تأیید رئیس خدمات", "en": "Services head approval" } },
             { "slug": "finance-handoff", "title": { "fa": "ارسال به مالی", "en": "Sent to finance" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true }
           ],
           "transitions": [
             { "slug": "approve-manager", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["manager-approval"], "to": "travel-check" },

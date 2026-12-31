@@ -48,6 +48,9 @@ public static class DefaultTexts
 
     public static TranslatableText ActionsColumn => Text("actionsColumn");
 
+    /// <summary>The arrow from one thing to the next, the way the language reads.</summary>
+    public static TranslatableText Arrow => Text("ui.arrow");
+
     /// <summary>The header of a grid column left out of its definition: <c>actions</c> columns, then the column key; null when there is no standard
     /// text.</summary>
     public static TranslatableText? ColumnHeader(string? key, string? type)

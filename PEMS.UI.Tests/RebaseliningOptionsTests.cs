@@ -143,10 +143,10 @@ public sealed class RebaseliningOptionsTests
         var css = UiScripts.Sheets();
         Assert.Contains("\n.pems-tabs__tab { padding-block: .5rem;", css);   // the baseline tab
         foreach (var unscoped in new[] { "\n.pems-tabs__tab {\n", "\n.pems-tabs__list {\n", "\n.pems-content-blocks a", "\n.pems-content-blocks {\n", "\n.pems-page-filters {\n",
-                     "\n.pems-record-view {\n", "\n.pems-stepper {\n", "\naside .pems-grid--single-row .pems-grid__row", "\n.pems-file-preview__bar {\n" })
+                     "\n.pems-stepper {\n", "\naside .pems-grid--single-row .pems-grid__row", "\n.pems-file-preview__bar {\n" })
             Assert.DoesNotContain(unscoped, css);
         foreach (var typed in new[] { ".pems-tabs[data-pems-variant=\"minimal\"] .pems-tabs__tab", ".pems-content-blocks[data-pems-variant=\"strip\"]", ".pems-page-filters[data-pems-variant=\"minimal\"]",
-                     ".pems-record-view[data-pems-variant=\"minimal\"]", ".pems-stepper[data-pems-variant=\"icons\"] .pems-stepper__mark", ".pems-grid--single-row[data-pems-variant=\"minimal\"]",
+                     ".pems-stepper[data-pems-variant=\"icons\"] .pems-stepper__mark", ".pems-grid--single-row[data-pems-variant=\"minimal\"]",
                      "aside .pems-grid--single-row[data-pems-variant=\"toolbar\"]", ".pems-file-preview[data-pems-variant=\"minimal\"]" })
             Assert.Contains(typed, css);
         Assert.Contains("\n.pems-tabs__tab[data-count]::after", css);   // the counter badge itself styles every look; the counter is opt-in
@@ -257,5 +257,34 @@ public sealed class RebaseliningOptionsTests
         Assert.Contains("No preview yet.", html);
         Assert.Contains("<a href=\"/f/upload?id=7\" class=\"pems-ws-link\">Upload a file</a>", html);
         Assert.Contains("<img", await Render("record-view", options with { Values = new Dictionary<string, string?> { ["id"] = "7", ["preview"] = "/files/p.png" } }));
+    }
+
+    [Fact]
+    public async Task A_file_field_is_a_link_in_words_only_while_the_record_has_a_file()   // SCRUM-1469
+    {
+        var options = new RecordViewOptions
+        {
+            Fields = [new RecordField { Key = "evidence", Label = "Evidence", Type = "file", HrefTemplate = "/a/desk.ticket.file?id={{id}}&field=evidence" }],
+            Values = new Dictionary<string, string?> { ["id"] = "7", ["evidence"] = "m/desk/ticket/a1.pdf" }
+        };
+        var html = await Render("record-view", options);
+        Assert.Contains("<a href=\"/a/desk.ticket.file?id=7&amp;field=evidence\" class=\"pems-ws-link\">Download the file</a>", html);
+        Assert.DoesNotContain("a1.pdf", html);
+        Assert.DoesNotContain("<a ", await Render("record-view", options with { Values = new Dictionary<string, string?> { ["id"] = "7", ["evidence"] = null } }));
+    }
+
+    [Theory]
+    [InlineData("/p/order?id=7", true)]
+    [InlineData("https://example.org/", false)]
+    public async Task A_field_and_an_action_link_only_to_a_page_of_this_site(string address, bool linked)
+    {
+        var html = await Render("record-view", new RecordViewOptions
+        {
+            Hero = new RecordHeroOptions { TitleKey = "name", Actions = [new RecordHeroAction { Label = "Open", Href = "{{page}}" }] },
+            Fields = [new RecordField { Key = "name", Label = "Name", HrefTemplate = "{{page}}" }],
+            Values = new Dictionary<string, string?> { ["name"] = "Pump", ["page"] = address }
+        });
+        Assert.Contains("Pump", html);
+        Assert.Equal(linked ? 2 : 0, System.Text.RegularExpressions.Regex.Matches(html, "<a href=\"").Count);
     }
 }

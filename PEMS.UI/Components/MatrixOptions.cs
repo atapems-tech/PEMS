@@ -26,6 +26,7 @@ public sealed record MatrixBand
 {
     public decimal? From { get; init; }
     public decimal? To { get; init; }
+    [KnownWords("success info warning danger primary secondary light dark")]
     public required string Tone { get; init; }
 }
 
@@ -53,6 +54,7 @@ public sealed record MatrixOptions : FrameOptions
     public required IReadOnlyList<MatrixAxis> Rows { get; init; }
     public required IReadOnlyList<MatrixAxis> Columns { get; init; }
     public IReadOnlyDictionary<string, MatrixCell> Cells { get; init; } = new Dictionary<string, MatrixCell>();
+    [KnownWords("text number select")]
     public string CellType { get; init; } = "text";
     public IReadOnlyList<MatrixChoice> Choices { get; init; } = [];
     /// <summary>A stored action (/a/{key}); an edited cell posts { row, column, value, id } as JSON (antiforgery header).</summary>
@@ -66,6 +68,7 @@ public sealed record MatrixOptions : FrameOptions
     public IReadOnlyList<MatrixBand> Bands { get; init; } = [];
     /// <summary>What a band reads: <c>value</c> (the cell, for example a count) or <c>product</c> (row key times column key, for example likelihood times
     /// impact).</summary>
+    [KnownWords("value product")]
     public string BandBy { get; init; } = "value";
     /// <summary>A link per cell of a heat map, with {row} and {column} put in (URL-encoded), for example the list filtered by that cell.</summary>
     public string? CellUrl { get; init; }

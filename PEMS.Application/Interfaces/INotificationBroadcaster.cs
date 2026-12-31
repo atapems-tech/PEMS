@@ -6,6 +6,6 @@ public interface INotificationBroadcaster
 {
     Task BroadcastNotificationAsync(int userId, NotificationDto notification, int unreadCount);
 
-    /// <summary>همگام‌سازی شمارنده در همه‌ی تب‌های همان کاربر (Read/Dismiss/MarkAll).</summary>
+    /// <summary>Brings the counter of all tabs of the same user up to date (read, dismiss, mark all).</summary>
     Task BroadcastUnreadCountAsync(int userId, int unreadCount);
 }

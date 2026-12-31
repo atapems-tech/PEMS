@@ -5,10 +5,8 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Engineering;
 
 /// <summary>
-/// طبق «PEMS EDMS Deep Repository Audit» یافته F-06/F-07 (Revision-File Binding & Integrity):
-/// این تست‌ها همان قواعد داده‌ای واقعی‌ای را اثبات می‌کنند که
-/// EngineeringDocumentsController.UploadAttachment روی آن‌ها تکیه می‌کند (مالکیت رویژن، اولین
-/// آپلود = فایل رسمی، سازگاری کامل با پیوست‌های قدیمی سطح-مدرک).
+/// The data rules behind the upload of an attachment: the revision belongs to the document, the first upload is the official file, and older
+/// attachments of the document itself stay valid.
 /// </summary>
 public class RevisionFileBindingTests
 {
@@ -90,7 +88,7 @@ public class RevisionFileBindingTests
     {
         var (ctx, doc, rev1, _) = SeedDocumentWithTwoRevisions(nameof(FirstAttachmentForRevision_HasNoExistingOfficialFile));
 
-        // همان Predicate واقعی که EngineeringDocumentsController.UploadAttachment استفاده می‌کند
+        // the same condition as the upload uses
         var hasExistingOfficial = await ctx.DocumentAttachments.AnyAsync(x =>
             x.DocumentRevisionId == rev1.RevisionId && x.IsActive && x.IsOfficial);
 
@@ -114,7 +112,7 @@ public class RevisionFileBindingTests
         });
         await ctx.SaveChangesAsync();
 
-        // همان Predicate واقعی که EngineeringDocumentsController.UploadAttachment قبل از آپلود دوم اجرا می‌کند
+        // the same condition as the upload checks before a second file
         var hasExistingOfficial = await ctx.DocumentAttachments.AnyAsync(x =>
             x.DocumentRevisionId == rev1.RevisionId && x.IsActive && x.IsOfficial);
 
@@ -141,7 +139,7 @@ public class RevisionFileBindingTests
         ctx1.Set<EngineeringDocument>().Add(doc2);
         await ctx1.SaveChangesAsync();
 
-        // همان چک مالکیتی که کنترلر قبل از هر آپلود اجرا می‌کند: آیا rev1FromDoc1 واقعاً به doc2 تعلق دارد؟
+        // the same check of the owner as before each upload: does rev1FromDoc1 belong to doc2?
         var revisionBelongsToDoc2 = await ctx1.Set<DocumentRevision>()
             .AnyAsync(x => x.RevisionId == rev1FromDoc1.RevisionId && x.DocumentId == doc2.DocumentId);
 

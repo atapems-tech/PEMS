@@ -58,12 +58,9 @@ public sealed partial class OperationInvokeAction
         foreach (var file in type == typeof(OperationFile) || type == typeof(byte[]) ? chosen.Take(1) : chosen)
         {
             if (limitMb > 0 && file.Length > limitMb * 1024L * 1024L)
-                return (null, ActionOutcome.Refused(fileField,
-                    EngineText("engine.fileLargerThanMb", file.FileName, limitMb)));
+                return (null, ActionOutcome.Refused(fileField, ModelAttachments.TooLarge(file.FileName, limitMb)));
             var check = await uploadGuard.CheckAsync(profile, file.FileName, file.ContentType, file.Length, file.Open, ct);
-            if (!check.Ok)
-                return (null, ActionOutcome.Refused(fileField,
-                    EngineText("engine.fileRefused", file.FileName, check.Error)));
+            if (!check.Ok) return (null, ActionOutcome.Refused(fileField, FileUploadAction.Reason(check, file.FileName)));
             await using var stream = file.Open();
             using var buffer = new MemoryStream();
             await stream.CopyToAsync(buffer, ct);

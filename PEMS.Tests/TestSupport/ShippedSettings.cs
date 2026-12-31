@@ -6,12 +6,13 @@ namespace PEMS.Tests.TestSupport;
 /// <summary>SCRUM-1420: the shipped settings models as they are read while nobody has saved them: the defaults of their fields.</summary>
 public static class ShippedSettings
 {
-    /// <summary>The settings rows of these models, by key; a model that is no singleton with defaults has none.</summary>
+    /// <summary>The settings rows of these models, by key; the defaults of a model until somebody saves a row, as the engine reads them.</summary>
     public static Dictionary<string, IReadOnlyDictionary<string, object?>> Of(params IEnumerable<string?> models)
     {
         var rows = new Dictionary<string, IReadOnlyDictionary<string, object?>>(StringComparer.Ordinal);
         foreach (var key in models.OfType<string>().Where(m => ShippedDefinitions.Exists("model", m)).Distinct(StringComparer.Ordinal))
-            if (ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], ShippedDefinitions.Payload("model", key)) is { Singleton: true } type && RecordRules.Unsaved(type) is { } row) rows[key] = row;
+            if (ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], ShippedDefinitions.Payload("model", key)) is { } type
+                && (type.Singleton ? RecordRules.Unsaved(type) : RecordRules.Filled(type, new Dictionary<string, object?>())) is { Count: > 0 } row) rows[key] = row;
         return rows;
     }
 

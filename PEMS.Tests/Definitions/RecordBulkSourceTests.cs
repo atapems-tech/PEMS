@@ -1,4 +1,6 @@
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using PEMS.Application.Definitions;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
@@ -45,6 +47,34 @@ public sealed class RecordBulkSourceTests
         Assert.True(none.Ok);
         Assert.Equal("0", none.Returned!["done"]);
         Assert.Single(calls);
+    }
+
+    private sealed class Journal : ILoggerFactory, ILogger
+    {
+        public List<string> Lines { get; } = [];
+        public ILogger CreateLogger(string categoryName) => this;
+        public void AddProvider(ILoggerProvider provider) { }
+        public void Dispose() { }
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+            => Lines.Add($"{logLevel} {formatter(state, exception)} {exception?.GetType().Name}");
+    }
+
+    [Fact]
+    public async Task A_row_whose_action_crashes_is_logged_and_told_in_a_plain_sentence()
+    {
+        var log = new Journal();   // no action executor in the services: the run of each row throws
+        var scopes = new ServiceCollection().AddSingleton<ILoggerFactory>(log).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>();
+        var bulk = new RecordBulkAction(scopes, null, (_, _) => Task.FromResult<(IReadOnlyList<Dictionary<string, object?>> Rows, ActionOutcome? Refused)>(([Row(12, "Pump")], null)));
+
+        var told = (await bulk.ExecuteAsync(Post("""{ "source": "late-orders", "action": "order-remind", "label": { "column": "title" } }"""), default)).Message!.Texts;
+
+        Assert.Equal("0 done, 1 failed: Pump: Something went wrong. Try again.", told["en"]);
+        Assert.Contains("مشکلی پیش آمد", told["fa"]);
+        var line = Assert.Single(log.Lines);
+        Assert.StartsWith("Error The action 'order-remind' for the row '12' failed", line);
+        Assert.EndsWith(nameof(InvalidOperationException), line);
     }
 
     [Fact]

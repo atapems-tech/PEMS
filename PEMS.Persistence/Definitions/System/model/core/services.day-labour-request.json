@@ -66,12 +66,22 @@
         "parts": {
           "content": [
             {
+              "id": "record",
+              "record": "/d/services.day-labour-request",
+              "inputId": "services-day-labour-request-record",
+              "fields": ["number", "request-date", "unit", "worker-count", "from-date", "to-date", "days", "work-time_label", "description", "requester", "status_label"]
+            },
+            {
               "id": "actions",
               "component": "content-blocks",
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/services/day-labour-worker/new?request={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  {
+                    "href": "/services/day-labour-worker/new?request={{params.id}}",
+                    "permission": "services.day-labour-worker.create",
+                    "text": { "fa": "افزودن ردیف", "en": "Add a row" }
+                  },
                   { "href": "/services/day-labour-request", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
@@ -83,7 +93,7 @@
               "idField": "request",
               "columns": [
                 { "key": "workers", "header": { "fa": "کارگران", "en": "Workers" }, "width": 90, "type": "number" },
-                { "key": "days-worked", "header": { "fa": "روزهای کارکرد", "en": "Days worked" }, "width": 120, "type": "number" },
+                { "key": "daysWorked", "header": { "fa": "روزهای کارکرد", "en": "Days worked" }, "width": 120, "type": "number" },
                 { "key": "amount", "type": "number" }
               ]
             },
@@ -100,11 +110,17 @@
                 { "key": "note", "width": 180 }
               ],
               "buttons": [
-                { "key": "edit", "url": "/services/day-labour-worker/{id}/edit" },
-                { "key": "delete", "url": "/a/services.day-labour-worker.delete", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" } }
+                { "key": "edit", "url": "/services/day-labour-worker/{id}/edit", "permission": "services.day-labour-worker.edit" },
+                {
+                  "key": "delete",
+                  "url": "/a/services.day-labour-worker.delete",
+                  "permission": "services.day-labour-worker.delete",
+                  "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }
+                }
               ],
               "buttonsWidth": 180
-            }
+            },
+            { "use": "services.approval", "with": { "model": "day-labour-request" } }
           ]
         }
       }
@@ -141,8 +157,8 @@
             { "slug": "services-approval", "title": { "fa": "تأیید خدمات", "en": "Services approval" }, "initial": true },
             { "slug": "security-approval", "title": { "fa": "تأیید ورود توسط حراست", "en": "Security approval of entry" } },
             { "slug": "attendance", "title": { "fa": "حضور و دستمزد", "en": "Attendance and wages" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true }
           ],
           "transitions": [
             {

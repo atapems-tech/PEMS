@@ -49,6 +49,14 @@
         "default": 4
       }
     ],
+    "rules": {
+      "validation": [
+        {
+          "each": [{ "low": "risk-second-from", "high": "risk-first-from" }, { "low": "years-first-under", "high": "years-second-up-to" }],
+          "part": { "use": "core.in-order", "with": { "low": "{low}", "high": "{high}" } }
+        }
+      ]
+    },
     "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Admin", "edit": "Knowledge.Admin", "delete": "Knowledge.Admin" } }
   }
 }

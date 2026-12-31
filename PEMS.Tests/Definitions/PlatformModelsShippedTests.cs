@@ -110,7 +110,7 @@ public sealed class PlatformModelsShippedTests
         var policy = Parameters("action", "sod-policies-create");
         Assert.Empty(new RecordCreateAction(null!).ValidateParameters(policy));
         Assert.Equal(["permission-a", "permission-b"], EntityJson.Names(policy["required"]));
-        var pair = policy["unique"]![0]!;
+        var pair = ShippedDefinitions.ContainerPayload("model", "core.sod-policy")["rules"]!["unique"]![0]!;   // of the model, so switching an old policy on asks it too
         Assert.Equal(["permission-a", "permission-b"], EntityJson.Names(pair["fields"]));
         Assert.True((bool)pair["symmetric"]!);                    // (A, B) is the same pair as (B, A)
         Assert.True((bool)pair["where"]!["is-active"]!);          // a switched-off policy does not block a new one

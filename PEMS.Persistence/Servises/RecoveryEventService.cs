@@ -13,7 +13,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>پیاده‌سازی <see cref="IRecoveryEventService"/>: ممیزی + ابطال نشست + اعلان مشترک برای هر سه مسیر بازیابی حساب مدیر.</summary>
+/// <summary><see cref="IRecoveryEventService"/>: audit, ending the sessions and the notification, shared by the three ways of administrator recovery.</summary>
 public class RecoveryEventService : IRecoveryEventService
 {
     public const string SecurityEventsUrl = "/p/security-events";
@@ -146,7 +146,7 @@ public class RecoveryEventService : IRecoveryEventService
             }
             catch (Exception ex)
             {
-                // شکست اعلان نباید ریست انجام‌شده را برگرداند؛ فقط لاگ می‌شود.
+                // a failed notification must not undo the reset: it is only logged
                 _log.LogError(ex, "Notification to administrator {AdminId} failed for security event {EventId}", admin.Id, ev.SecurityEventId);
             }
         }

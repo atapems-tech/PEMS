@@ -141,8 +141,8 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         if (!imported.Success)
         {
             var first = imported.Errors?.FirstOrDefault();
-            var reason = first is null ? imported.Code ?? "refused" : $"{first.Pointer} {first.Message}".Trim();
-            return new(false, PackageText.Of("package.definitionsWereNotImported", reason));
+            string Reason(bool persian) => first is null ? imported.Code ?? "refused" : $"{first.Pointer} {first.In(persian)}".Trim();
+            return new(false, PackageText.Of("package.definitionsWereNotImported", Text(new(Reason(false), Reason(true)))));
         }
         var result = imported.Value!;
         if (result.DefinitionIds.Count == 0) return new(true, Both(DefaultTexts.Text("package.nothingNew")));
@@ -151,8 +151,7 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         if (result.Unchanged > 0) parts.Add(DefaultTexts.Format("package.unchanged", result.Unchanged));
         if (set is { } id) parts.Add(DefaultTexts.Format("package.checkChangeSet", id));
         if (set is null || items.Any(i => !InChangeSet(i))) parts.Add(DefaultTexts.Text("package.publishOthers"));
-        string Joined(string lang) => string.Join(" ", parts.Select(p => DefaultTexts.In(p, lang)));
-        return new(true, new(Joined("en"), Joined("fa")), result.Created, result.Updated, set);
+        return new(true, Both(Joined(" ", parts)), result.Created, result.Updated, set);
     }
 
     private static PackageText Both(TranslatableText text) => new(DefaultTexts.In(text, "en"), DefaultTexts.In(text, "fa"));

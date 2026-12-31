@@ -6,6 +6,7 @@
     var Grid = window.PemsGridParts = window.PemsGridParts || {};
 
     var TYPING = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
+    var PRESSED = 'a[href], button, summary';
     var DIALOGS = 'dialog[open], .modal.show, [role="dialog"], [aria-modal="true"]';
 
     function moveCursor(g, step) {
@@ -67,6 +68,12 @@
         return Array.prototype.some.call(document.querySelectorAll(DIALOGS), function (d) { return d.offsetParent !== null || d.getClientRects().length > 0; });
     }
 
+    /** True when the focused thing takes the key itself: a field every key, a link or a button Enter and Space. */
+    function takesKey(at, key) {
+        if (at.isContentEditable || !at.closest) return !!at.isContentEditable;
+        return !!(at.closest(TYPING) || ((key === 'Enter' || key === ' ') && at.closest(PRESSED)));
+    }
+
     function setUpKeys(g) {
         var keys = g.cfg.keys, page = document.documentElement;
         if (!keys || !keys.length || page.hasAttribute('data-pems-grid-keys')) return;
@@ -75,11 +82,11 @@
             if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || !g.prefs.keys) return;
             var at = e.target;
             if (at === g.el.search && e.key === 'Escape') { at.blur(); Grid.closePopovers(g); e.preventDefault(); return; }
-            if ((at.closest && at.closest(TYPING)) || at.isContentEditable || isOpenDialog()) return;
+            if (takesKey(at, e.key) || isOpenDialog()) return;
             var k = keys.filter(function (x) { return isKey(x.key, e); })[0];
             if (k && runKey(g, k) !== false) e.preventDefault();
         });
     }
 
-    Object.assign(Grid, { setUpKeys: setUpKeys, isKey: isKey });
+    Object.assign(Grid, { setUpKeys: setUpKeys, isKey: isKey, takesKey: takesKey });
 })();

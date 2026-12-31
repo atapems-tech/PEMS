@@ -135,10 +135,13 @@ public static partial class ScreenFields
                 "A module screen has no model, so it has no view: a view shows the rows of a model; give the view to a screen of the model "
                     + "(module.model.screen)."));
         if (screen["page"] is not JsonObject && screen["form"] is not JsonObject)
-            errors.Add(new("", "module-screen-empty", "Def_Err_Type",
-                "A module screen holds a whole page or form (a dashboard); without one there is nothing to show at its address."));
+            errors.Add(Empty(""));
         return errors;
     }
+
+    /// <summary>The finding on a module screen that shows nothing.</summary>
+    public static DefinitionFieldError Empty(string pointer) => DefinitionFieldError.Told(pointer, "module-screen-empty", "Def_Err_Type",
+        InBoth("screen.empty"));
 
     /// <summary>A slug, or slugs joined by dots with at most <see cref="MaxHops"/> lookups followed.</summary>
     public static bool IsPath(string? path)

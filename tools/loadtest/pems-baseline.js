@@ -1,26 +1,16 @@
 // PEMS — Authenticated Load & Concurrency Baseline
 //
-// طبق دستورالعمل P0 Authenticated Load & Concurrency Baseline (۲۰۲۶-۰۸-۲۴): این اسکریپت
-// تنها ابزار بارگذاری در این مخزن است (هیچ k6/JMeter/NBomber/Artillery موجودی پیدا نشد -
-// طبق بند ۳ همین دستورالعمل، این ابزار جدید ساخته شد، نه یک چارچوب رقیب دوم).
+// The load test of PEMS (k6), the only one in this repository.
 //
-// دو سناریوی موازی:
-//   general_users  - جمعیت اصلی (۲۰۰ حساب loadtestNNN/EngineeringManager)، بین ۶ نوع صفحه‌ی
-//                    واقعی (Dashboard/Document Register/Global Search/Document Detail/
-//                    Transmittal/Equipment) در هر Iteration به‌طور تصادفی جابه‌جا می‌شود - شبیه
-//                    یک کاربر واقعی که در طول Session بین صفحات مختلف حرکت می‌کند، نه فقط یک
-//                    Endpoint ثابت.
-//   audit_log_admin - جمعیت جدا و کوچک (۱۰ حساب loadtestadminNN/SystemAdmin)، چون AuditLog
-//                    در تولید واقعی [Authorize(Roles=SystemAdmin)] است و هرگز با جمعیت عمومی
-//                    همزمان نمی‌شود - همزمانی ثابت و کوچک واقعی‌تر از مقیاس‌دهی با بقیه است.
+// Two scenarios at the same time:
+//   general_users   - 200 accounts (loadtestNNN, EngineeringManager) that open six kinds of pages in random order (dashboard, document register, global
+//                     search, document detail, transmittal, equipment), as a real user does.
+//   audit_log_admin - 10 accounts (loadtestadminNN, SystemAdmin): only an administrator may read the audit log, so this group stays small and fixed.
 //
-// ورود فقط یک‌بار به‌ازای هر VU انجام می‌شود (طبق بند ۴، سناریوی ۰۱: "Do not repeatedly create
-// users during the load test... Prefer session reuse") - نه هر Iteration؛ Cookie Jar
-// پیش‌فرض k6 (به‌ازای هر VU مجزا) این را برای بقیه‌ی Session نگه می‌دارد.
+// Each virtual user signs in once, not in each iteration: the cookie jar k6 keeps for each virtual user holds the session.
 //
-// سطح همزمانی از طریق متغیر محیطی VUS و مدت از طریق DURATION کنترل می‌شود تا هر مرحله
-// (Smoke/20/50/100/150/200) با یک اجرای جدا و ایزوله‌ی k6 قابل مقایسه با DMV Snapshot دیتابیس
-// باشد - طبق بند ۵ («تدریجی، نه پرش مستقیم به ۲۰۰»).
+// VUS sets how many users, DURATION how long. Each step (smoke, 20, 50, 100, 150, 200) is a run of its own, to compare with the figures of the database; go up
+// step by step.
 
 import http from 'k6/http';
 import { check, sleep } from 'k6';
@@ -40,12 +30,10 @@ const DURATION = __ENV.DURATION || '90s';
 const RAMP = __ENV.RAMP || '20s';
 const ADMIN_VUS = Math.min(parseInt(__ENV.ADMIN_VUS || '3', 10), ADMIN_USER_COUNT);
 
-// اسناد واقعی PEMSDB (نه داده‌ی ساختگی) طبق بند ۵ سناریوی ۰۵ - انتخاب‌شده از طریق کوئری مستقیم
-// روی DocumentRevisions.GROUP BY: سند ۲۶ رویژنی (J-80-PI-DWG-1300-0045 - duplicate) دقیقاً
-// همان سندی است که در دستورالعمل ذکر شده بود.
-const DOC_LOW = 21221;    // ۱ رویژن
-const DOC_MEDIUM = 25700; // ۱۰ رویژن
-const DOC_HIGH = 24382;   // ۲۶ رویژن - سند حساس AsSplitQuery
+// documents with few and many revisions
+const DOC_LOW = 21221;    // 1 revision
+const DOC_MEDIUM = 25700; // 10 revisions
+const DOC_HIGH = 24382;   // 26 revisions, the one that needs AsSplitQuery
 
 const EQUIPMENT_ID = 14619;
 const TRANSMITTAL_ID = 6260;
@@ -91,9 +79,7 @@ export const options = {
         },
     },
     thresholds: {
-        // آستانه‌های Baseline (طبق تجربه‌ی صنعتی برای CRUD سازمانی، نه اختراع دلبخواه) - شکست
-        // این آستانه به‌معنای Fail خودکار Build نیست، فقط در خلاصه‌ی k6 پرچم‌گذاری می‌شود تا در
-        // گزارش نهایی بدون ابهام دیده شود.
+        // The usual limits for business pages. A miss does not fail a build; k6 marks it in its summary.
         http_req_failed: ['rate<0.01'],
         pems_error_rate: ['rate<0.01'],
         http_req_duration: ['p(95)<3000'],
@@ -128,7 +114,7 @@ function login(username) {
     return ok;
 }
 
-// طبق درخواست بند ۴ سناریوی ۰۱: ورود فقط یک‌بار به‌ازای هر VU - نه هر Iteration.
+// one sign-in for each virtual user, not for each iteration
 let sessionUser = null;
 
 function ensureLoggedIn(userPrefix, userCount) {
@@ -156,12 +142,11 @@ export function generalSession() {
         return;
     }
 
-    // طبق سناریوی ۰۲: Dashboard احرازشده
+    // the dashboard
     timedGet(`${BASE}/`, dashboardTrend, 'Scenario02_Dashboard');
     sleep(randomThinkTime());
 
-    // طبق سناریوی ۰۳: Document Register - صفحه‌ی اول، Pagination، فیلتر پروژه/دیسیپلین/وضعیت،
-    // جست‌وجوی شماره/عنوان مدرک - Query سمت سرور واقعی
+    // the document register: first page, paging, filters of project, discipline and status, search by number and title
     const registerVariant = randomInt(0, 4);
     let registerUrl = `${BASE}/DocumentRegister?page=1`;
     if (registerVariant === 1) registerUrl = `${BASE}/DocumentRegister?page=2`;
@@ -170,25 +155,23 @@ export function generalSession() {
     timedGet(registerUrl, registerTrend, 'Scenario03_DocumentRegister');
     sleep(randomThinkTime());
 
-    // طبق سناریوی ۰۴: Global Search - واژه‌ی رایج، واژه‌ی نادر، شماره‌ی مدرک، بخشی از عنوان
-    const searchTerms = ['PI', 'DWG', 'J-80-PI-DWG-1300-0045', 'Datasheet', 'valve'];
+    // the global search: a common word, a rare word, a document number, a part of a title
+    const searchTerms = ['PI', 'DWG', 'DWG-1300', 'Datasheet', 'valve'];
     const term = searchTerms[randomInt(0, searchTerms.length - 1)];
     timedGet(`${BASE}/GlobalSearch?q=${encodeURIComponent(term)}`, searchTrend, 'Scenario04_GlobalSearch');
     sleep(randomThinkTime());
 
-    // طبق سناریوی ۰۵: Document Detail - کم/متوسط/زیاد رویژن (شامل سند حساس AsSplitQuery)
+    // a document with few, some and many revisions
     const docVariant = randomInt(0, 2);
     const docId = docVariant === 0 ? DOC_LOW : docVariant === 1 ? DOC_MEDIUM : DOC_HIGH;
     timedGet(`${BASE}/EngineeringDocuments/Details/${docId}`, detailTrend, 'Scenario05_DocumentDetail');
     sleep(randomThinkTime());
 
-    // طبق سناریوی ۰۶: Document Workflow - فقط مسیر خواندنی (تب History/Workflow همان صفحه‌ی
-    // Detail) - طبق بند صریح دستورالعمل از فراخوانی SubmitAsync/ApproveAsync/... در بار بالا
-    // خودداری شد تا تاریخچه‌ی گردش‌کار غیرقابل‌کنترل روی PEMSDB واقعی تولید نشود.
+    // the workflow of a document: only read (the tabs history and workflow); submit and approve are left out, so no false history is made
     timedGet(`${BASE}/EngineeringDocuments/Details/${DOC_HIGH}#workflow`, workflowTrend, 'Scenario06_WorkflowReadOnly');
     sleep(randomThinkTime());
 
-    // طبق سناریوی ۰۷: Transmittal - فهرست و جزئیات (فقط خواندنی)
+    // transmittals: list and details, only read
     if (randomInt(0, 1) === 0) {
         timedGet(`${BASE}/Transmittal`, transmittalTrend, 'Scenario07_TransmittalList');
     } else {
@@ -196,7 +179,7 @@ export function generalSession() {
     }
     sleep(randomThinkTime());
 
-    // طبق سناریوی ۰۸: Equipment - فهرست/جست‌وجو/جزئیات
+    // equipment: list, search and details
     if (randomInt(0, 1) === 0) {
         timedGet(`${BASE}/Equipment?q=PI`, equipmentTrend, 'Scenario08_EquipmentList');
     } else {
@@ -211,8 +194,7 @@ export function auditLogSession() {
         return;
     }
 
-    // طبق سناریوی ۰۹: بدون فیلتر، فیلتر EntityName، فیلتر UserName، مرتب‌سازی زمانی - دقیقاً
-    // همان جدولی که به‌تازگی ایندکس‌گذاری شد (AddAuditLogPerformanceIndexes)
+    // the audit log: no filter, by entity, by user, sorted by time
     const variant = randomInt(0, 3);
     let url = `${BASE}/Admin/AuditLog?page=1`;
     if (variant === 1) url = `${BASE}/Admin/AuditLog?entityName=EngineeringDocument&page=1`;
@@ -228,7 +210,6 @@ function randomInt(min, max) {
 }
 
 function randomThinkTime() {
-    // زمان فکر واقع‌گرایانه‌ی کاربر بین کلیک‌ها - نه Zero-Think که فقط ظرفیت خام سرور را
-    // اندازه می‌گیرد، نه رفتار واقعی ۱۵۰ کاربر روزانه.
+    // the pause of a real user between two clicks; without it only the raw capacity of the server is measured
     return 1 + Math.random() * 2;
 }

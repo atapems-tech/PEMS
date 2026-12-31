@@ -59,7 +59,7 @@
           { "name": "finding", "kind": "textArea" },
           { "name": "severity", "optionsFrom": "supply-code-finding-severity-options" },
           { "name": "action", "kind": "textArea" },
-          { "name": "action-owner", "kind": "text" },
+          { "name": "action-owner", "optionsFrom": "erm-user-options" },
           "due-date",
           "closed"
         ]

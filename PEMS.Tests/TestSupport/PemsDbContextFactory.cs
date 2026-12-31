@@ -5,10 +5,8 @@ using PEMS.Persistence.Context;
 namespace PEMS.Tests.TestSupport;
 
 /// <summary>
-/// طبق Phase E-01: دو نوع DbContext تست لازم است -
-/// (۱) InMemory برای منطقی که به SQL خام وابسته نیست (مثلاً گاردهای Freeze/Unfreeze),
-/// (۲) SQL Server واقعی برای NumberingService، چون تخصیص اتمیک آن از دستور خام
-///     T-SQL "UPDATE ... OUTPUT" استفاده می‌کند که نه InMemory و نه SQLite پشتیبانی می‌کنند.
+/// Two kinds of test context: in memory for logic without raw SQL, and a real SQL Server for NumberingService, whose "UPDATE ... OUTPUT" neither the
+/// memory database nor SQLite supports.
 /// </summary>
 public static class PemsDbContextFactory
 {
@@ -64,9 +62,7 @@ public static class PemsDbContextFactory
     }
 
     /// <summary>
-    /// طبق درخواست ممیزی: تست‌های وابسته به SQL Server واقعی نباید بی‌صدا Pass نشان بدهند وقتی
-    /// دیتابیس در دسترس نیست - این متد یک استثنای واضح پرتاب می‌کند تا علت شکست تست روشن باشد،
-    /// نه یک Skip خاموش که پوشش تست دروغین القا کند.
+    /// Throws a clear exception when there is no SQL Server, so a test never passes or is skipped in silence.
     /// </summary>
     public static PEMSDbContext CreateSqlServerOrThrow()
     {
@@ -95,12 +91,8 @@ public static class PemsDbContextFactory
     }
 
     /// <summary>
-    /// طبق پذیرش ممیزی G/M/F (بند ۴ - Database Safety): برای تست Race واقعی روی یکتایی
-    /// TransmittalNo، باید یک دیتابیس SQL Server ایزوله (نه PEMSDB مشترک Dev) استفاده شود.
-    /// همان سرور SQL Server موجود (localhost\SQLEXPRESS یا PEMS_TEST_CONNECTION) را می‌گیرد اما
-    /// InitialCatalog را به یک دیتابیس مجزا تغییر می‌دهد و کل تاریخچه‌ی Migration واقعی (همان که
-    /// روی PEMSDB اجرا می‌شود) را رویش اعمال می‌کند - نه EnsureCreated (که ممکن است Schema را
-    /// متفاوت از تولید بسازد و ایندکس‌های Unique واقعی مثل TransmittalConfiguration را از قلم بیندازد).
+    /// An isolated SQL Server database for a real race on a unique number, never the shared PEMSDB: the same server (localhost\SQLEXPRESS or
+    /// PEMS_TEST_CONNECTION) with another InitialCatalog and the real migrations, because EnsureCreated may leave out unique indexes.
     /// </summary>
     public static PEMSDbContext CreateIsolatedSqlServerOrThrow(string isolatedDatabaseName)
     {

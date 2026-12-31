@@ -42,9 +42,9 @@ public static class ReferenceDataCatalog
 
     /// <summary>The payload of a shipped list: definitions-system/reference-data/core/{list}.json, or the inner list of that key in a bundle file of the
     /// folder (platform.json). Or the same definition held in the <c>seed</c> section of a container (<see cref="ShippedDefinitionFiles"/>).</summary>
-    public static string LoadPayload(string list, string? folder = null)
+    public static string LoadPayload(string list)
     {
-        var root = folder ?? Path.Combine(AppContext.BaseDirectory, "definitions-system");
+        var root = Path.Combine(AppContext.BaseDirectory, "definitions-system");
         var path = Path.Combine(root, Folder, "core", list + ".json");
         var shipped = ShippedDefinitionFiles.OfKind(root, Folder).OrderBy(d => d.Key, StringComparer.Ordinal).ToList();
         if (shipped.FirstOrDefault(d => d.Key == list) is { } own && !ReferenceDataPart.IsBundle(own.PayloadJson)) return own.PayloadJson;
@@ -78,7 +78,7 @@ public static class ReferenceDataCatalog
         var db = services.GetRequiredService<PEMSDbContext>();
         var published = services.GetService<IDefinitionStore>() is { } store
             ? Effective(await store.ListPublishedAsync(Folder, "core", ct)).FirstOrDefault(d => d.Key == list) : null;
-        if (published is null) return Kept(list, await ApplyAsync(db, list, null, ct));
+        if (published is null) return Kept(list, await ApplyAsync(db, list, ct));
         try { return Kept(list, await ApplyPayloadAsync(db, list, published.PayloadJson, ct)); }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or FormatException or InvalidCastException
             or OverflowException or DbUpdateException or DbException)
@@ -111,8 +111,8 @@ public static class ReferenceDataCatalog
                 .ToList();
 
     /// <summary>Applies the shipped file of a list to its table.</summary>
-    public static Task<ReferenceDataApplyResult> ApplyAsync(PEMSDbContext db, string list, string? folder = null, CancellationToken ct = default)
-        => ApplyPayloadAsync(db, list, LoadPayload(list, folder), ct);
+    public static Task<ReferenceDataApplyResult> ApplyAsync(PEMSDbContext db, string list, CancellationToken ct = default)
+        => ApplyPayloadAsync(db, list, LoadPayload(list), ct);
 
     /// <summary>The list names its table; a customized copy from before an input of it takes what the shipped list says.</summary>
     private static Task<ReferenceDataApplyResult> ApplyPayloadAsync(PEMSDbContext db, string list, string payload, CancellationToken ct)

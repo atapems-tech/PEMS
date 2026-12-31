@@ -60,10 +60,8 @@ public static partial class DefinitionSections
 
     public static string MemberSection(string oldKind) => Contained.First(c => c.Value == oldKind).Key;
 
-    /// <summary>The place of an entry of a section (a JSON Pointer), and back: the names of a pointer.</summary>
-    public static string PlaceOf(string section, string key) => "/" + section + "/" + Escape(key);
-
-    public static IReadOnlyList<string> Parts(string pointer) => pointer.Length == 0 ? [] : pointer.Split('/').Skip(1).Select(Unescape).ToList();
+    /// <summary>The place of an entry of a section (a JSON Pointer).</summary>
+    public static string PlaceOf(string section, string key) => "/" + section + "/" + JsonPointer.Escape(key);
 
     // what a head section says of the definition itself, not of what the engines read
     private static readonly HashSet<string> HeadOwn = new(StringComparer.Ordinal) { "module", "slug" };
@@ -133,6 +131,7 @@ public static partial class DefinitionSections
         {
             var held = Expand(nest.Kind, nest.Key, NestedDefinitions.Named(key, whole, nest, inner), modules);
             problems.AddRange(held.Problems.Select(p => p with { Pointer = nest.At + p.Pointer }));
+            if (nest.Kind == Screen && held.Problems.Count == 0 && held.Definitions.All(d => d.Kind == MenuSection.Kind)) problems.Add(ScreenFields.Empty(nest.Entry));
             found.AddRange(held.Definitions.Select(d => d.In(nest, entry)));
         }
         foreach (var twice in found.Where(d => !d.Own).GroupBy(d => (d.Kind, d.Key, d.AppKey)).Where(g => g.Count() > 1))

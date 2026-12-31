@@ -183,10 +183,9 @@ public sealed class PermissionSetTests
     }
 
     [Fact]
-    public async Task A_switched_off_policy_is_left_as_it_is_and_an_active_one_is_added_beside_it()
+    public async Task A_separation_of_duties_an_administrator_switched_off_stays_off()   // SCRUM-1469
     {
-        // the rule of AccessControlSeeder phase 5: only an active policy for the pair, in either order, counts as present
-        var db = await WithAdminAsync(nameof(A_switched_off_policy_is_left_as_it_is_and_an_active_one_is_added_beside_it));
+        var db = await WithAdminAsync(nameof(A_separation_of_duties_an_administrator_switched_off_stays_off));
         await ApplyAsync(db, Governed);
         var first = await db.SoDPolicies.SingleAsync();
         first.IsActive = false;
@@ -194,8 +193,7 @@ public sealed class PermissionSetTests
 
         await ApplyAsync(db, Governed);
 
-        Assert.False((await db.SoDPolicies.SingleAsync(x => x.SoDPolicyId == first.SoDPolicyId)).IsActive);
-        Assert.Equal(1, await db.SoDPolicies.CountAsync(x => x.IsActive));
+        Assert.False((await db.SoDPolicies.SingleAsync()).IsActive);
     }
 
     [Fact]

@@ -38,14 +38,14 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
             .. manifest.DataSets.Select(d => DefaultTexts.Format("migrator.dataSet", d.Entity, d.Rows, d.Mode)),
             .. read.Definitions.Count > 0 && !refused ? new[] { DefaultTexts.Text("migrator.draftsNote") } : [],
         ];
-        return new(!refused, string.Join(" ", lines.Select(l => DefaultTexts.In(l, "en"))), string.Join(" ", lines.Select(Fa)));
+        return Told(!refused, Joined(" ", lines));
     }
 
     /// <summary>The text of a package action (migrator.action.*), empty for an action with none.</summary>
     private static TranslatableText ActionText(PackageAction action)
         => DefaultTexts.Find("migrator.action." + action.ToString().ToLowerInvariant()) ?? TranslatableText.Empty;
 
-    private static string Fa(TranslatableText text) => DefaultTexts.In(text, "fa");
+    private static MigratorResult Told(bool succeeded, TranslatableText text) => new(succeeded, DefaultTexts.In(text, "en"), DefaultTexts.In(text, "fa"));
 
     private async Task<PackagePlan> PlanAsync(PackageManifest manifest, string hash)
     {
@@ -71,11 +71,7 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
         var files = read.Files;
         var hash = read.PackageHash!;
         var plan = await PlanAsync(manifest, hash);
-        if (plan.Action == PackageAction.Refused)
-        {
-            var refused = DefaultTexts.Format("migrator.refused", plan.Reason);
-            return new(false, DefaultTexts.In(refused, "en"), Fa(refused));
-        }
+        if (plan.Action == PackageAction.Refused) return Told(false, DefaultTexts.Format("migrator.refused", plan.Reason));
 
         string? backup = null;
         try
@@ -83,37 +79,29 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
             var first = await ApplyPlanAsync(plan.Action, manifest, files, actor);
             backup = first.Backup;
             if (!first.Ok) return await RecordAsync(hash, manifest, actor, backup, false, first.Summary);
-            string en = first.Summary, fa = first.Summary;
-            if (read.Definitions.Count > 0)
-            {
-                // The definitions of any package become drafts in the runner's open change set (before, they were shipped and published at once); the check
-                // and the admin publish follow
-                var imported = await packages.ImportAsync(read, actor);
-                if (!imported.Ok) return await RecordAsync(hash, manifest, actor, backup, false, Join(en, imported.Message.En), Join(fa, imported.Message.Fa));
-                en = Join(en, imported.Message.En);
-                fa = Join(fa, imported.Message.Fa);
-            }
-            return await RecordAsync(hash, manifest, actor, backup, true, en, fa);
+            if (read.Definitions.Count == 0) return await RecordAsync(hash, manifest, actor, backup, true, first.Summary);
+            // The definitions of any package become drafts in the runner's open change set; the check and the admin publish follow
+            var imported = await packages.ImportAsync(read, actor);
+            return await RecordAsync(hash, manifest, actor, backup, imported.Ok, Joined(" ", [first.Summary, DefinitionPackages.Text(imported.Message)]));
         }
         catch (Exception e)
         {
             log.LogError(e, "Migrator run by {Actor} of package {Hash} failed", actor, hash[..12]);
-            var (stopped, stoppedFa) = InBoth("migrator.runFailed");
-            return await RecordAsync(hash, manifest, actor, backup, false, stopped, stoppedFa);
+            return await RecordAsync(hash, manifest, actor, backup, false, DefaultTexts.Text("migrator.runFailed"));
         }
     }
 
     /// <summary>What a package does before its definitions: nothing, its data, or the schema.</summary>
-    private async Task<(bool Ok, string Summary, string? Backup)> ApplyPlanAsync(PackageAction action, PackageManifest manifest,
+    private async Task<(bool Ok, TranslatableText Summary, string? Backup)> ApplyPlanAsync(PackageAction action, PackageManifest manifest,
         IReadOnlyDictionary<string, byte[]> files, string actor)
     {
         switch (action)
         {
             case PackageAction.Import:
-                return (true, "", null);
+                return (true, TranslatableText.Empty, null);
             case PackageAction.Feed or PackageAction.Refeed:
                 var fed = await feeds.ApplyAsync(manifest, files, ["SystemAdmin"]);
-                return fed.Ok ? (true, (action == PackageAction.Refeed ? "Refeed: " : "") + fed.Summary, null) : (false, fed.Error ?? fed.Summary, null);
+                return (fed.Ok, fed.Ok && action == PackageAction.Refeed ? DefaultTexts.Format("package.fedAgain", fed.Summary) : fed.Summary, null);
             default:   // install and update: the update service takes the backup and stops when it fails
                 var applied = await updates.ApplyAsync("Admin", actor);
                 return (applied.Succeeded, applied.Message, applied.BackupFile);
@@ -122,18 +110,17 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
 
     private static MigratorResult Refused(PackageText why) => new(false, why.En, why.Fa);
 
-    private static string Join(string first, string next) => string.IsNullOrEmpty(first) ? next : $"{first} {next}";
-
     private async Task<MigratorResult> RecordAsync(string hash, PackageManifest manifest, string actor, string? backup, bool succeeded,
-        string summary, string? summaryFa = null)
+        TranslatableText text)
     {
+        var told = Told(succeeded, text);
         db.AppliedPackages.Add(new AppliedPackage
         {
             PackageHash = hash, Kind = manifest.Kind.ToString().ToLowerInvariant(), Version = manifest.ToVersion, Succeeded = succeeded,
-            Summary = summary.Length > 1000 ? summary[..1000] : summary, BackupPoint = backup, AppliedBy = actor, AppliedAtUtc = Clock.UtcNow,
+            Summary = told.Message.Length > 1000 ? told.Message[..1000] : told.Message, BackupPoint = backup, AppliedBy = actor, AppliedAtUtc = Clock.UtcNow,
         });
         await db.SaveChangesAsync();
         log.LogInformation("Migrator run by {Actor}: package {Hash} {Result}", actor, hash[..12], succeeded ? "applied" : "failed");
-        return new(succeeded, summary, summaryFa);
+        return told;
     }
 }

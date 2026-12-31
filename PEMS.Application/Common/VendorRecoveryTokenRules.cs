@@ -16,10 +16,10 @@ public enum VendorTokenStatus
     LifetimeTooLong
 }
 
-/// <summary>محتوای توکن بازیابی فروشنده. jti شناسه‌ی یکتا برای جلوگیری از استفاده‌ی دوباره است.</summary>
+/// <summary>What the vendor's recovery token says. jti is its unique id, so it cannot be used twice.</summary>
 public sealed record VendorTokenPayload(int V, string Jti, string Fp, long Iat, long Exp);
 
-/// <summary>توکن بازیابی امضاشده‌ی فروشنده (اختیاری، پیش‌فرض خاموش).</summary>
+/// <summary>The recovery token the vendor signs (optional, off by default).</summary>
 public static class VendorRecoveryTokenRules
 {
     public const int MaxLifetimeHours = 24;

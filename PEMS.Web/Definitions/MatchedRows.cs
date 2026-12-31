@@ -10,20 +10,22 @@ namespace PEMS.Web.Definitions;
 /// reading, under the row access of the model.</summary>
 internal static class MatchedRows
 {
-    /// <summary>At most <paramref name="top"/> rows with their id and <paramref name="fields"/> (a field hidden from the reader reads empty).</summary>
+    /// <summary>At most <paramref name="top"/> rows with their id and <paramref name="fields"/> (a field hidden from the reader reads empty), the first by
+    /// <paramref name="order"/> (SQL that ends in a comma).</summary>
     public static async Task<List<Dictionary<string, object?>>> ReadAsync(IServiceProvider services, GridDataRequest request, RecordModel type,
         IReadOnlyList<string> fields, JsonObject? where, int top,
-        CancellationToken ct, Action<RecordFilter>? narrow = null, bool allRows = false, string order = "")
+        CancellationToken ct, Action<RecordFilter>? narrow = null, bool allRows = false, Func<RecordFilter, string>? order = null)
     {
         var (hidden, parameters) = (type.HiddenFrom(request.Roles), new List<object?>());
         var filter = new RecordFilter(type, parameters);
         if (!allRows) RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
         await filter.WhereAsync(services, where, request.Asked, request.UserName, ct);
         narrow?.Invoke(filter);
+        var first = order?.Invoke(filter);
         var id = RecordSql.Column(type, "id");
         var selected = string.Concat(fields.Select(f => ", " + (hidden.Contains(f) ? "NULL" : RecordSql.Column(type, f))));
         var sql = $"SELECT TOP ({top.ToString(CultureInfo.InvariantCulture)}) {id}{selected} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY "
-            + $"{order}{id};";
+            + $"{first}{id};";
         var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, ["id", .. fields], ct);
         return rows.Select(r => new Dictionary<string, object?>(r, StringComparer.Ordinal)).ToList();
     }

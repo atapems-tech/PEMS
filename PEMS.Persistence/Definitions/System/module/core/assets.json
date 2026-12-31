@@ -7,6 +7,12 @@
   "payload": {
     "module": { "slug": "assets", "enabled": true },
     "shared": {
+      "calibration-words": {
+        "Unknown": { "en": "Unknown", "fa": "نامعلوم" },
+        "Overdue": { "en": "Overdue", "fa": "معوق" },
+        "DueSoon": { "en": "Due soon", "fa": "نزدیک سررسید" },
+        "OK": { "en": "OK", "fa": "معتبر" }
+      },
       "classification-rules": {
         "model": "assets.classification-rule",
         "where": { "tier": "{tier}" },
@@ -25,14 +31,15 @@
         { "slug": "high", "value": "High", "title": { "en": "High", "fa": "زیاد" } }
       ],
       "classify": {
-        "title": { "en": "Classify as {kind} equipment", "fa": "ثبت زیررده {Kind}" },
+        "title": { "en": "Classify as {kind} equipment", "fa": "ثبت زیررده‌ی {kindFa}" },
         "openIn": "dialog",
         "warnOnLeave": true,
         "record": "mechanicalEquipmentId",
+        "load": { "source": "mechanical-equipment-{kind}-for-edit", "args": { "id": "param:mechanicalEquipmentId" } },
         "save": {
-          "title": { "en": "Classify as {kind}", "fa": "ثبت زیررده {Kind}" },
+          "title": { "en": "Classify as {kind}", "fa": "ثبت زیررده‌ی {kindFa}" },
           "permission": "Equipment.Edit",
-          "success": { "en": "{Kind} sub-class recorded.", "fa": "زیررده‌ی {Kind} تجهیز ثبت شد." },
+          "success": { "en": "{Kind} sub-class recorded.", "fa": "زیررده‌ی {kindFa} تجهیز ثبت شد." },
           "redirect": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}",
           "handler": "record.save",
           "key": ["mechanical-equipment"],

@@ -5,6 +5,7 @@ using LateApexEarlySpeed.Json.Schema;
 using LateApexEarlySpeed.Json.Schema.Common;
 using PEMS.UI.Abstractions;
 using PEMS.UI.Rendering;
+using JsonPointer = PEMS.UI.Abstractions.JsonPointer;   // the schema library has a type of this name too
 
 namespace PEMS.UI.Manifest;
 
@@ -22,19 +23,29 @@ public sealed record OptionsValidationResult(bool IsValid, IReadOnlyList<Options
 /// </summary>
 public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
 {
-    private readonly ConcurrentDictionary<string, (ComponentManifest Manifest, JsonValidator Validator, Type Component)> _cache =
+    private readonly ConcurrentDictionary<string, (ComponentManifest Manifest, JsonValidator Validator, JsonValidator Drawn, Type Component)> _cache =
         new(StringComparer.OrdinalIgnoreCase);
 
     public IReadOnlyList<ComponentManifest> All() => registry.Keys.OrderBy(k => k, StringComparer.Ordinal).Select(Get).ToList();
 
     public ComponentManifest Get(string key) => Entry(key).Manifest;
 
-    private (ComponentManifest Manifest, JsonValidator Validator, Type Component) Entry(string key) => _cache.GetOrAdd(key, k =>
+    private (ComponentManifest Manifest, JsonValidator Validator, JsonValidator Drawn, Type Component) Entry(string key) => _cache.GetOrAdd(key, k =>
     {
         var type = registry.Resolve(k);
         var manifest = ComponentManifestGenerator.Generate(k, type);
-        return (manifest, new JsonValidator(manifest.Options.ToJsonString()), type);
+        return (manifest, new JsonValidator(manifest.Options.ToJsonString()), new JsonValidator(AnyWord(manifest.Options.DeepClone()).ToJsonString()), type);
     });
+
+    /// <summary>The schema without its lists of known words (<see cref="KnownWordsAttribute"/>): a stored page with another word is still drawn. Such a list
+    /// stands beside the type of a text; the values of an enum stand alone.</summary>
+    private static JsonNode AnyWord(JsonNode schema)
+    {
+        if (schema is JsonObject o && o["type"] is JsonValue or JsonArray) o.Remove("enum");
+        var parts = schema is JsonObject named ? named.Select(p => p.Value) : (schema as JsonArray)?.AsEnumerable() ?? [];
+        foreach (var part in parts.OfType<JsonNode>()) AnyWord(part);
+        return schema;
+    }
 
     /// <summary>The schema of a component without the required properties a binding of the page supplies at render time (the steps of a
     /// stepper, the rows and columns of a matrix).</summary>
@@ -48,6 +59,9 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
     }
 
     public OptionsValidationResult Validate(string key, string optionsJson, IReadOnlyCollection<string>? suppliedByBindings = null)
+        => Check(key, optionsJson, suppliedByBindings, drawn: false);
+
+    private OptionsValidationResult Check(string key, string optionsJson, IReadOnlyCollection<string>? suppliedByBindings, bool drawn)
     {
         JsonNode? instance;
         try { instance = JsonNode.Parse(optionsJson); }
@@ -55,16 +69,13 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         if (instance is null)
             return new OptionsValidationResult(false, [new OptionsError("", "type", "validation.type", "The options must be a JSON object.")]);
 
-        var (manifest, validator, _) = Entry(key);
+        var (manifest, validator, open, _) = Entry(key);
+        if (drawn) validator = open;
         // Typed Baseline: every component takes a variant and a size (before: type); one whose options do not declare
         // them gets them checked here and stamped by the page engine
         var errors = new List<OptionsError>();
         if (instance is JsonObject withLook)
         {
-            foreach (var pointer in FormerInputs.TakeOut(key, withLook))
-                errors.Add(Make(pointer, "unknown-property", "The component no longer has this input; take it out."));
-            // A definition written before the rename keeps its look
-            ComponentLook.ReadLegacy(withLook, Declares(manifest, ComponentLook.LegacyVariant));
             // One name check for every component, also those that declare the option as their own look (data grid, stepper); null means none.
             // A declared option with its own fixed values (a size enum) is left to the component's schema.
             foreach (var option in ComponentLook.Options)
@@ -85,6 +96,9 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         {
             var pointer = e.InstanceLocation.ToString();
             var keyword = e.Keyword ?? "";
+            if (keyword == "enum" && !drawn && JsonPointer.Resolve(instance, pointer) is JsonValue filled && filled.ToString().Contains("{{", StringComparison.Ordinal))
+                continue;   // filled at the request
+            if (keyword == "type" && FitsAnother(manifest.Options, e, result.ValidationErrors)) continue;
             if (keyword == "required" && TryMissing(manifest.Options, e, instance, pointer, out var missing))
             {
                 foreach (var name in missing) errors.Add(Make(pointer + "/" + name, "required", e.ErrorMessage));
@@ -99,16 +113,12 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
     /// <summary>Validates, then turns the options JSON into the parameter dictionary the component renderer takes.</summary>
     public IDictionary<string, object?> ToParameters(string key, string optionsJson)
     {
-        if (JsonNode.Parse(optionsJson) is JsonObject stored && FormerInputs.TakeOut(key, stored).Count > 0) optionsJson = stored.ToJsonString();
-        var check = Validate(key, optionsJson);
+        var check = Check(key, optionsJson, null, drawn: true);
         if (!check.IsValid) throw new ArgumentException("The options are not valid for '" + key + "': "
             + string.Join("; ", check.Errors.Select(e => e.Pointer + " " + e.Code)), nameof(optionsJson));
-        var (manifest, _, type) = Entry(key);
+        var (manifest, _, _, type) = Entry(key);
         if (JsonNode.Parse(optionsJson) is JsonObject withLook)
-        {
-            ComponentLook.ReadLegacy(withLook, Declares(manifest, ComponentLook.LegacyVariant));   // A legacy type is the variant
             optionsJson = WithoutLook(manifest, withLook);   // An undeclared variant or size is stamped by the page engine, not a parameter
-        }
         var result = new Dictionary<string, object?>();
         var parameters = ComponentManifestGenerator.ParametersOf(type);
         if (manifest.OptionsParameter is { } name)
@@ -165,13 +175,25 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
     };
 
     /// <summary>For a failed "required" keyword, finds which property names are absent so each missing field gets its own pointer.</summary>
+    // of the shapes a value may have, one it does not have is no error while it has another: only when every shape refuses it
+    private static bool FitsAnother(JsonNode schema, ValidationError error, IEnumerable<ValidationError> all)
+    {
+        var path = error.RelativeKeywordLocation?.ToString() ?? "";
+        var at = path.LastIndexOf("/oneOf/", StringComparison.Ordinal);
+        if (at < 0) return false;
+        var shapes = path[..(at + "/oneOf/".Length)];
+        var refused = all.Where(e => e.InstanceLocation.ToString() == error.InstanceLocation.ToString()).Select(e => e.RelativeKeywordLocation?.ToString() ?? "")
+            .Where(p => p.StartsWith(shapes, StringComparison.Ordinal)).Select(p => p[shapes.Length..].Split('/')[0]).Distinct().Count();
+        return JsonPointer.Resolve(schema, shapes.TrimEnd('/')) is JsonArray given && refused < given.Count;
+    }
+
     private static bool TryMissing(JsonNode schema, ValidationError error, JsonNode instance, string instancePointer, out List<string> missing)
     {
         missing = [];
         try
         {
-            var target = Navigate(instance, instancePointer);
-            var node = Navigate(schema, error.RelativeKeywordLocation?.ToString() ?? "");
+            var target = JsonPointer.Resolve(instance, instancePointer);
+            var node = JsonPointer.Resolve(schema, error.RelativeKeywordLocation?.ToString() ?? "");
             if (target is JsonObject obj && node is JsonArray names)
             {
                 foreach (var n in names) { var s = n?.GetValue<string>(); if (s is not null && !obj.ContainsKey(s)) missing.Add(s); }
@@ -180,17 +202,5 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         }
         catch { /* fall back to the object pointer */ }
         return false;
-    }
-
-    private static JsonNode? Navigate(JsonNode root, string pointer)
-    {
-        var node = root;
-        foreach (var raw in pointer.Split('/', StringSplitOptions.RemoveEmptyEntries))
-        {
-            var part = raw.Replace("~1", "/").Replace("~0", "~");
-            node = node switch { JsonObject o => o[part], JsonArray a => a[int.Parse(part)], _ => null };
-            if (node is null) return null;
-        }
-        return node;
     }
 }

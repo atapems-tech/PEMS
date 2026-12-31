@@ -191,7 +191,15 @@
           { "key": "scheduledHours", "header": { "en": "Scheduled (h)", "fa": "ساعات برنامه‌ریزی" }, "type": "number" },
           { "key": "availableHours", "header": { "en": "Available (h)", "fa": "ظرفیت (ساعت)" }, "type": "number" },
           { "key": "utilizationPercent", "header": { "en": "Util %", "fa": "درصد اشغال" }, "width": 100, "type": "number" },
-          { "key": "loadStatus", "header": { "en": "Status", "fa": "وضعیت بار" } }
+          {
+            "key": "loadStatus",
+            "header": { "en": "Status", "fa": "وضعیت بار" },
+            "labels": {
+              "Overloaded": { "en": "Overloaded", "fa": "بیش از ظرفیت" },
+              "NearCapacity": { "en": "Near capacity", "fa": "نزدیک ظرفیت" },
+              "Normal": { "en": "Normal", "fa": "عادی" }
+            }
+          }
         ],
         "width": 120,
         "args": { "id": "work-center-load", "idField": "productionWorkCenterId" }
@@ -209,8 +217,18 @@
           { "key": "uomCode", "header": { "en": "Unit", "fa": "واحد" }, "width": 70 },
           { "key": "plannedStartDate", "header": { "en": "Start", "fa": "شروع" }, "type": "date" },
           { "key": "plannedFinishDate", "header": { "en": "Finish", "fa": "پایان" }, "type": "date" },
-          { "key": "status", "width": 110 },
-          { "key": "scheduleHealth", "header": { "en": "Health", "fa": "سلامت برنامه" }, "width": 110 }
+          { "key": "status", "width": 110, "labels": "production.order.status" },
+          {
+            "key": "scheduleHealth",
+            "header": { "en": "Health", "fa": "سلامت برنامه" },
+            "width": 110,
+            "labels": {
+              "Unscheduled": { "en": "Unscheduled", "fa": "زمان‌بندی‌نشده" },
+              "Delayed": { "en": "Delayed", "fa": "عقب‌افتاده" },
+              "AtRisk": { "en": "At risk", "fa": "در معرض تأخیر" },
+              "OnTrack": { "en": "On track", "fa": "طبق برنامه" }
+            }
+          }
         ],
         "width": 120,
         "buttons": [{ "key": "open", "url": "/p/production-order-details?id={id}" }],
@@ -266,8 +284,8 @@
           { "key": "requiredQuantity", "header": { "en": "Required", "fa": "مورد نیاز" }, "type": "number" },
           { "key": "availableQuantity", "header": { "en": "Available", "fa": "موجود آزاد" }, "type": "number" },
           { "key": "shortageQuantity", "header": { "en": "Shortage", "fa": "کسری" }, "type": "number" },
-          { "key": "isCritical", "width": 80, "type": "boolean" },
-          { "key": "status" }
+          { "key": "isCritical", "width": 80, "type": "bool" },
+          { "key": "status", "labels": { "Shortage": { "en": "Shortage", "fa": "کسری" }, "Available": { "en": "Available", "fa": "موجود" } } }
         ],
         "width": 110,
         "args": { "id": "order-shortage", "idField": "materialCode" },
@@ -513,15 +531,20 @@
             },
             {
               "id": "actions",
+              "bindings": { "record": { "source": "/d/production-order-head" }, "openSteps": { "source": "/d/production.order.workflow?f.id={{params.id|url}}&f.part=actions" } },
               "blocks": [
-                { "href": "/f/production-order-plan?id={{params.id}}", "text": { "en": "Plan", "fa": "برنامه‌ریزی" } },
-                { "href": "/f/production-order-release?id={{params.id}}", "text": { "en": "Release", "fa": "آزادسازی" } },
-                { "href": "/f/production-order-hold?id={{params.id}}", "text": { "en": "Hold", "fa": "تعلیق" } },
-                { "href": "/f/production-order-resume?id={{params.id}}", "text": { "en": "Resume", "fa": "ازسرگیری" } },
-                { "href": "/f/production-order-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "تکمیل" } },
-                { "href": "/f/production-order-close?id={{params.id}}", "text": { "en": "Close", "fa": "بستن" } },
-                { "href": "/f/production-order-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" } },
-                { "href": "/f/production-run-create?productionOrderId={{params.id}}", "text": { "en": "New run", "fa": "اجرای جدید" } },
+                { "href": "/f/production-order-plan?id={{params.id}}", "text": { "en": "Plan", "fa": "برنامه‌ریزی" }, "step": "plan" },
+                { "href": "/f/production-order-release?id={{params.id}}", "text": { "en": "Release", "fa": "آزادسازی" }, "step": "release" },
+                { "href": "/f/production-order-hold?id={{params.id}}", "text": { "en": "Hold", "fa": "تعلیق" }, "step": "hold,hold-running" },
+                { "href": "/f/production-order-resume?id={{params.id}}", "text": { "en": "Resume", "fa": "ازسرگیری" }, "step": "resume,resume-running" },
+                { "href": "/f/production-order-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "تکمیل" }, "step": "complete" },
+                { "href": "/f/production-order-close?id={{params.id}}", "text": { "en": "Close", "fa": "بستن" }, "step": "close" },
+                { "href": "/f/production-order-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" }, "step": "cancel" },
+                {
+                  "href": "/f/production-run-create?productionOrderId={{params.id}}",
+                  "text": { "en": "New run", "fa": "اجرای جدید" },
+                  "showWhen": "record.state in ['released', 'in-progress']"
+                },
                 { "href": "/p/production-orders", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
@@ -571,6 +594,7 @@
               "productionOrderId": "id",
               "material": "materialName",
               "uom": "uomCode",
+              "state": "status",
               "status": "statusName",
               "workCenter": "workCenterName",
               "equipment": "equipmentName",
@@ -772,14 +796,14 @@
             "held-event": { "use": "production.event", "with": { "event": "OrderHeld" }, "values": { "details": "record['hold-reason']" } }
           },
           "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
+            { "slug": "draft", "initial": true },
             { "slug": "planned", "title": { "en": "Planned", "fa": "زمان‌بندی‌شده" } },
             { "slug": "released", "title": { "en": "Released", "fa": "آزادشده" } },
-            { "slug": "in-progress", "title": { "en": "In progress", "fa": "در حال انجام" } },
+            { "slug": "in-progress" },
             { "slug": "on-hold", "title": { "fa": "معلق", "en": "On hold" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } },
-            { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" } },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" } }
+            { "slug": "completed" },
+            { "slug": "closed" },
+            { "slug": "cancelled" }
           ],
           "transitions": [
             {

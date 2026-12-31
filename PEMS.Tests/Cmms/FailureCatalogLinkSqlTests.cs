@@ -3,7 +3,7 @@ using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Cmms;
 
-/// <summary>B9: اسکریپت مهاجرت امن متن آزاد خرابی → کاتالوگ ISO 14224 روی دیتابیس SQL یک‌بارمصرف: dry-run پیش‌فرض، فقط تطبیق یکتا، متن اصلی دست‌نخورده.</summary>
+/// <summary>B9: the script that links free failure texts to the ISO 14224 catalog, on a throw-away SQL database: a dry run by default, only a single match, the text itself stays.</summary>
 public class FailureCatalogLinkSqlTests
 {
     private static string Script()
@@ -53,10 +53,10 @@ public class FailureCatalogLinkSqlTests
         Assert.Equal(0, await db.ScalarIntAsync("SELECT COUNT(*) FROM WorkOrders WHERE FailureModeId IS NOT NULL"));
 
         await ExecAsync(db, Script().Replace("DECLARE @Apply bit = 0;", "DECLARE @Apply bit = 1;"));
-        Assert.Equal(2, await db.ScalarIntAsync("SELECT COUNT(*) FROM WorkOrders WHERE FailureModeId IS NOT NULL"));      // WO-1 (Code, trimmed, case-insens.) و WO-2 (Name)
-        Assert.Equal(1, await db.ScalarIntAsync("SELECT COUNT(*) FROM WorkOrders WHERE FailureCauseId IS NOT NULL"));     // فقط WO-1: «wear»؛ «Gremlins» نامطابق
-        Assert.Equal(0, await db.ScalarIntAsync("SELECT COUNT(*) FROM WorkOrders WHERE WorkOrderNumber IN (N'WO-3', N'WO-4') AND FailureModeId IS NOT NULL"));   // نامطابق و مبهم (دو ردیف کاتالوگ) لمس نمی‌شود
-        Assert.Equal(1, await db.ScalarIntAsync("SELECT COUNT(*) FROM WorkOrders WHERE WorkOrderNumber = N'WO-1' AND FailureModeCode = N'  leak '"));               // متن اصلی بازنویسی نشد
+        Assert.Equal(2, await db.ScalarIntAsync("SELECT COUNT(*) FROM WorkOrders WHERE FailureModeId IS NOT NULL"));      // WO-1 (code, trimmed, any case) and WO-2 (name)
+        Assert.Equal(1, await db.ScalarIntAsync("SELECT COUNT(*) FROM WorkOrders WHERE FailureCauseId IS NOT NULL"));     // only WO-1, "wear"; "Gremlins" matches nothing
+        Assert.Equal(0, await db.ScalarIntAsync("SELECT COUNT(*) FROM WorkOrders WHERE WorkOrderNumber IN (N'WO-3', N'WO-4') AND FailureModeId IS NOT NULL"));   // no match and two matches are not touched
+        Assert.Equal(1, await db.ScalarIntAsync("SELECT COUNT(*) FROM WorkOrders WHERE WorkOrderNumber = N'WO-1' AND FailureModeCode = N'  leak '"));               // the text itself stays
 
         await ExecAsync(db, Script().Replace("DECLARE @Apply bit = 0;", "DECLARE @Apply bit = 1;"));                      // Idempotent
         Assert.Equal(2, await db.ScalarIntAsync("SELECT COUNT(*) FROM WorkOrders WHERE FailureModeId IS NOT NULL"));

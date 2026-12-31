@@ -7,8 +7,6 @@ public enum SearchAccessKind
     AnyUser,
     /// <summary>The user needs a permission-matrix grant (module + action), the same check the target page makes.</summary>
     Permission,
-    /// <summary>The user needs one of the listed roles, the same <c>[Authorize(Roles =...)]</c> the target page has.</summary>
-    Roles,
 }
 
 /// <summary>The security contract of an <c>ISearchableEntityProvider</c>. Every provider states the rule of the page its results open (list or details page),
@@ -18,7 +16,6 @@ public sealed record SearchAccessRule
     public SearchAccessKind Kind { get; private init; }
     public string? Module { get; private init; }
     public string? Action { get; private init; }
-    public IReadOnlyList<string> AnyOfRoles { get; private init; } = Array.Empty<string>();
 
     /// <summary>The row-level filter the provider applies itself (null = none); shown in tests and docs.</summary>
     public string? RowScope { get; private init; }
@@ -29,13 +26,9 @@ public sealed record SearchAccessRule
     public static SearchAccessRule Permission(string module, string action = "View", string? rowScope = null) =>
         new() { Kind = SearchAccessKind.Permission, Module = module, Action = action, RowScope = rowScope };
 
-    public static SearchAccessRule Roles(params string[] roles) =>
-        new() { Kind = SearchAccessKind.Roles, AnyOfRoles = roles };
-
     public override string ToString() => Kind switch
     {
         SearchAccessKind.Permission => $"{Module}/{Action}",
-        SearchAccessKind.Roles => "roles: " + string.Join(", ", AnyOfRoles),
         _ => "any user",
     } + (RowScope == null ? "" : $" + row scope: {RowScope}");
 }

@@ -4,8 +4,9 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>A unique rule over a field that holds a list in one text: <c>{ "fields": ["aliases"], "separator": ",", "against": ["code", "name", "aliases"],
-/// "message":... }</c>.</summary>
+/// <summary>A unique rule in which a field holds a list in one text (its <c>normalize</c> says so: <c>{ "list": "," }</c>), either way round:
+/// <c>{ "fields": ["aliases"], "separator": ",", "against": ["code", "name", "aliases"], "message":... }</c> or <c>{ "fields": ["code"], "separator": ",",
+/// "against": ["code", "aliases"] }</c>. A field that holds no list is compared as a whole.</summary>
 public static class RecordListUnique
 {
     public const string Separator = "separator", Against = "against";
@@ -26,14 +27,25 @@ public static class RecordListUnique
         => (text ?? "").Split(separator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-    /// <summary>Whether another row (of those the rule's <c>where</c> names) holds an entry of <paramref name="value"/>.</summary>
+    /// <summary>The fields of a rule that hold a list; when none says so, the field the rule is on.</summary>
+    private static HashSet<string> Lists(RecordModel type, string field, IReadOnlyList<string> against, string separator)
+    {
+        var lists = against.Append(field).Where(n => RecordFields.Of(type, n)?.Normalize?.Any(s => s.Kind == "list" && s.From == separator) == true)
+            .ToHashSet(StringComparer.Ordinal);
+        return lists.Count > 0 ? lists : [field];
+    }
+
+    /// <summary>Whether another row (of those the rule's <c>where</c> names) holds <paramref name="value"/>, or an entry of it when it is a list.</summary>
     public static async Task<bool> TakenAsync(PEMSDbContext db, RecordModel type, JsonObject rule, object? value, int? self, string? userName,
         CancellationToken ct)
     {
         var separator = Str(rule[Separator])!;
-        var entries = Entries(value as string, separator);
-        if (entries.Count == 0) return false;
+        var field = EntityJson.Names(rule["fields"])[0];
         var against = EntityJson.Names(rule[Against]);
+        var lists = Lists(type, field, against, separator);
+        var text = (value as string)?.Trim() ?? "";
+        IReadOnlyList<string> entries = lists.Contains(field) ? Entries(text, separator) : text.Length > 0 ? [text] : [];
+        if (entries.Count == 0) return false;
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         filter.Add("(" + string.Join(" OR ",
@@ -42,16 +54,16 @@ public static class RecordListUnique
         filter.Fixed(rule["where"] as JsonObject, userName);
         if (self is { } id) filter.Add($"{RecordSql.Column(type, "id")} <> {filter.Param(id)}");
         var sql = $"SELECT {string.Join(", ", against.Select(name => RecordSql.Column(type, name)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};";
-        var list = EntityJson.Names(rule["fields"])[0];
-        return (await RecordDb.RowsAsync(db, sql, parameters, against, ct)).Any(row => against.Any(name => Holds(row, name, list, entries, separator)));
+        return (await RecordDb.RowsAsync(db, sql, parameters, against, ct)).Any(row => against.Any(name => Holds(row, name, lists, entries, separator)));
     }
 
-    /// <summary>Whether a row holds one of the entries in the field <paramref name="name"/>: as an entry of its own list, else as the whole value.
+    /// <summary>Whether a row holds one of the entries in the field <paramref name="name"/>: as an entry of the list it holds, else as the whole value.
     /// Pure.</summary>
-    public static bool Holds(IReadOnlyDictionary<string, object?> row, string name, string list, IReadOnlyList<string> entries, string separator)
+    public static bool Holds(IReadOnlyDictionary<string, object?> row, string name, IReadOnlySet<string> lists, IReadOnlyList<string> entries,
+        string separator)
     {
         var text = row.GetValueOrDefault(name) as string;
-        return name == list ? Entries(text, separator).Intersect(entries, StringComparer.OrdinalIgnoreCase).Any()
+        return lists.Contains(name) ? Entries(text, separator).Intersect(entries, StringComparer.OrdinalIgnoreCase).Any()
             : entries.Contains(text?.Trim() ?? "", StringComparer.OrdinalIgnoreCase);
     }
 }

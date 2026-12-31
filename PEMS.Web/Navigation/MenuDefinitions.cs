@@ -73,8 +73,7 @@ public sealed class MenuDefinitionPart : IDefinitionPart
         else if (targets.Count != 1)
             errors.Add(new($"{at}/page", "target", "Def_Err_Required", "A link points at exactly one of page, form, model, screen or url."));
         else if (Str(item[targets[0]]) is not { } target) errors.WrongType($"{at}/{targets[0]}", $"{targets[0]} is text.");
-        else if (targets[0] == "url" ? !target.StartsWith('/') || target.StartsWith("//") || target.Contains('\\') || target.Length > 300
-            : !KeyShape.IsMatch(target))
+        else if (targets[0] == "url" ? !IsAddress(item["url"]) : !KeyShape.IsMatch(target))
             errors.Add(new($"{at}/{targets[0]}", "invalid-target", "Def_Err_Redirect",
                 targets[0] == "url" ? "url is a path of this site (starts with one /)." : $"{targets[0]} is the key of a definition."));
     }

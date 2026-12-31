@@ -240,25 +240,6 @@
         }
       }
     },
-    "sources": {
-      "dw-disciplines": {
-        "title": { "en": "Discipline workspace disciplines", "fa": "دیسیپلین‌های فضای کاری" },
-        "model": "organization.discipline",
-        "fields": ["name"],
-        "sort": ["name"],
-        "where": { "is-active": true },
-        "as": { "disciplineId": "id" }
-      },
-      "dw-projects": {
-        "title": { "en": "Discipline workspace projects", "fa": "پروژه‌های فضای کاری دیسیپلین" },
-        "model": "core.project",
-        "fields": ["projectName"],
-        "sort": ["project-name"],
-        "where": { "is-active": true },
-        "as": { "projectId": "id" }
-      },
-      "tq-projects-filter": { "title": { "en": "Projects", "fa": "پروژه‌ها" }, "model": "core.project", "fields": ["projectName"], "where": { "is-active": true }, "as": { "projectId": "id" } }
-    },
     "settings": {
       "paletteActions": [
         {

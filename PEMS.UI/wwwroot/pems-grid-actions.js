@@ -17,24 +17,24 @@
     /** The action of the row action column with this key. */
     function rowAction(g, key) { return allActions(g).filter(function (a) { return a.key === key; })[0] || null; }
 
-    /** Text with {raw.field} replaced by plain values of the row; an object or a missing value is empty. */
-    function fillRaw(text, value) { return text.replace(/\{raw\.([A-Za-z_][A-Za-z0-9_]*)\}/g, function (m, field, at) { return value(field, at); }); }
+    /** Text with {field}, or {raw.field}, replaced by plain values of the row; an object or a missing value is empty. */
+    function fillRow(text, value) { return text.replace(/\{(?:raw\.)?([A-Za-z_][A-Za-z0-9_]*)\}/g, function (m, field, at) { return value(field, at); }); }
     function scalarText(v) { return v !== null && typeof v === 'object' ? '' : Dom.text(v); }
 
-    /** The address of an action. {raw.field} as the whole address must be a path of this site; inside it, it is an encoded value. */
+    /** The address of an action. {field} as the whole address must be a path of this site; inside it, it is an encoded value. */
     function actionUrl(g, a, item) {
-        return fillRaw(a.url.split('{id}').join(encodeURIComponent(Grid.idOf(g, item))), function (field, at) {
+        return fillRow(a.url.split('{id}').join(encodeURIComponent(Grid.idOf(g, item))), function (field, at) {
             if (at) return encodeURIComponent(scalarText(item[field]));
             return Dom.isLocal(item[field]) ? item[field] : '';
         });
     }
 
-    /** What an action posts: the id, and its own values ({id} and {raw.field} are values of the row; a value named id takes its place). */
+    /** What an action posts: the id, and its own values ({id} and {field} are values of the row; a value named id takes its place). */
     function posted(g, a, item) {
         var id = Grid.idOf(g, item), values = a.values || {};
         var fields = 'id' in values ? [] : ['id=' + encodeURIComponent(id)];
         return fields.concat(Object.keys(values).map(function (name) {
-            var value = fillRaw(String(values[name]).split('{id}').join(id), function (field) { return scalarText(item[field]); });
+            var value = fillRow(String(values[name]).split('{id}').join(id), function (field) { return scalarText(item[field]); });
             return encodeURIComponent(name) + '=' + encodeURIComponent(value);
         })).join('&');
     }

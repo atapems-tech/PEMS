@@ -15,7 +15,7 @@
         "name": "overdue",
         "fn": "count",
         "where": {
-          "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < now()",
+          "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < today()",
           "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
         }
       },
@@ -38,7 +38,7 @@
         },
         "columns": 2
       },
-      "first-issue-late": { "name": "overdue", "expression": "row['workflow-status'] != 'Closed' and row.submissionCount == 0 and row['planned-first-issue-date'] < now()" },
+      "first-issue-late": { "name": "overdue", "expression": "row['workflow-status'] != 'Closed' and row.submissionCount == 0 and row['planned-first-issue-date'] < today()" },
       "code-of-the-project": {
         "handler": "record.update",
         "when": "not isEmpty(values.{code}) and not isEmpty(steps.item.project)",
@@ -451,7 +451,7 @@
               "component": "def:entity-chart",
               "inputs": {
                 "url": "/d/report-vdr-chart-by-workflow-status",
-                "labelField": "workflow-status",
+                "labelField": "statusName",
                 "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
                 "kind": "donut",
                 "ariaLabel": { "en": "By workflow status", "fa": "بر اساس وضعیت گردش" },
@@ -474,7 +474,7 @@
               "component": "def:entity-chart",
               "inputs": {
                 "url": "/d/report-vdr-chart-by-review-category",
-                "labelField": "review-category",
+                "labelField": "categoryName",
                 "series": [{ "field": "number", "name": { "en": "Submissions", "fa": "ارسال‌ها" } }],
                 "kind": "hbar",
                 "ariaLabel": { "en": "Submissions by review category", "fa": "ارسال‌ها به تفکیک دسته بازبینی" },
@@ -519,7 +519,7 @@
                 "name": "OverdueCount",
                 "fn": "count",
                 "where": {
-                  "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < now()",
+                  "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < today()",
                   "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
                 }
               }
@@ -563,6 +563,7 @@
             "permission": "VDR.View",
             "where": { "use": "core.of-the-period" },
             "groupBy": "workflow-status",
+            "lookups": [{ "name": "statusName", "field": "workflow-status" }],
             "measures": [{ "name": "number", "fn": "count" }],
             "sort": ["-number"]
           },
@@ -578,6 +579,7 @@
               "vdr-item.created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" },
               "$expr": "not isEmpty(row['review-category'])"
             },
+            "lookups": [{ "name": "categoryName", "field": "review-category" }],
             "measures": [{ "name": "number", "fn": "count" }],
             "sort": ["-number"]
           }
@@ -597,8 +599,8 @@
         "args": { "id": "vdr-counts" },
         "rows": {
           "description": {
-            "fa": "جمع مدارک فعال، معوق، معوق نسبت به SLA (۱۰ روز کاری برای نظر و ۱۵ روز کاری برای بازگشت)، درصد به‌موقع و شمار فروشندگان در معرض تأخیر؛ با فیلتر پروژه.",
-            "en": "The active vendor documents: total, overdue, past the SLA (10 working days for the comments and 15 for the return), the on-time percentage and the number of vendors at risk; filtered by project."
+            "fa": "جمع مدارک فعال، معوق، معوق نسبت به SLA، درصد به‌موقع و شمار فروشندگان در معرض تأخیر؛ با فیلتر پروژه.",
+            "en": "The active vendor documents: total, overdue, past the SLA, the on-time percentage and the number of vendors at risk; filtered by project."
           },
           "permission": "VDR.View",
           "where": { "is-active": true, "project": "param:projectId?" },
@@ -611,8 +613,8 @@
               "where": {
                 "exists": {
                   "let": {
-                    "commentLate": "row['comment-date'] == null and now() > addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])",
-                    "returnLate": "row['reply-sheet-date'] == null and now() > addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days'])"
+                    "commentLate": "row['comment-date'] == null and today() > addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])",
+                    "returnLate": "row['reply-sheet-date'] == null and today() > addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days'])"
                   },
                   "model": "vdr.submission",
                   "match": { "vdr-item": "id" },
@@ -696,6 +698,7 @@
           {
             "key": "add-comment",
             "url": "/f/vdr-comment-add?vdrItemId={id}",
+            "permission": "VDR.Edit",
             "icon": "bi-chat-square-plus",
             "showWhen": "row.canAddComment == true",
             "label": { "en": "Add a comment", "fa": "افزودن نظر" }
@@ -703,6 +706,7 @@
           {
             "key": "upload-file",
             "url": "/f/vdr-submission-file?vdrItemId={id}",
+            "permission": "VDR.Edit",
             "icon": "bi-upload",
             "showWhen": "row.canAddComment == true",
             "label": { "en": "Upload a file", "fa": "بارگذاری فایل" }
@@ -734,6 +738,8 @@
             "discipline-code",
             "multi-discipline",
             "document-class",
+            "typology-code",
+            "responsible-party-code",
             "vendor-format-number",
             "onHold",
             "review-step",
@@ -1001,7 +1007,7 @@
         "fields": [
           { "field": "sequence-no", "label": { "en": "Seq No", "fa": "ردیف" } },
           { "field": "project", "optionsFrom": "report-projects" },
-          { "field": "vendor", "optionsFrom": "mdb-vendor-options", "searched": true },
+          { "field": "vendor", "searched": true },
           {
             "name": "disciplineCodeRaw",
             "label": { "en": "Discipline code", "fa": "کد دیسیپلین" },
@@ -1010,7 +1016,7 @@
           {
             "field": "equipment",
             "label": { "en": "Related equipment (optional)", "fa": "تجهیز مرتبط (اختیاری)" },
-            "optionsFrom": "mdb-equipment-options",
+            "optionsFrom": "equipment-options",
             "searched": true
           },
           { "field": "document-type-code", "placeholder": { "en": "DWG / DSH / PRC ...", "fa": "DWG / DSH / PRC ..." } },
@@ -1243,6 +1249,7 @@
           ]
         },
         "columns": 2,
+        "load": { "source": "vdr-reviewers", "args": { "id": "param:vdrItemId" } },
         "reads": {
           "vdr-disciplines-opts": {
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
@@ -1251,6 +1258,14 @@
             "provider": "record-options",
             "model": "organization.discipline",
             "label": "name"
+          },
+          "vdr-reviewers": {
+            "title": { "en": "The reviewing disciplines of a vendor document for its form", "fa": "دیسیپلین‌های بازبین یک مدرک فروشنده برای فرم آن" },
+            "permission": "VDR.View",
+            "fields": ["review-disciplines"],
+            "where": { "id": "param:id" },
+            "limit": 1,
+            "as": { "disciplineIds": "review-disciplines" }
           }
         },
         "fields": [
@@ -1400,6 +1415,8 @@
                 { "key": "equipment", "hrefTemplate": "/p/equipment-passport?id={{equipmentId}}" },
                 "discipline",
                 { "key": "class", "label": { "en": "Class", "fa": "کلاس" }, "type": "number" },
+                { "key": "typology-code", "label": { "en": "Typology code", "fa": "کد تیپولوژی" } },
+                { "key": "responsible-party-code", "label": { "en": "Responsible party code", "fa": "کد مسئول" } },
                 { "key": "plannedFirstIssue", "label": { "en": "Planned first issue", "fa": "اولین صدور برنامه‌ریزی‌شده" }, "type": "date" },
                 { "key": "vendorFormatNo", "label": { "en": "Vendor format no.", "fa": "شماره با قالب فروشنده" }, "mono": true },
                 { "key": "overdue", "label": { "en": "Overdue", "fa": "معوق" }, "type": "bool" },
@@ -1580,7 +1597,6 @@
             "submissions": {
               "model": "vdr.submission",
               "link": "vdr-item",
-              "replace": true,
               "start": { "header": "vendortransmittal", "match": "starts-with", "skip": 1 },
               "lead": "planned-first-issue-date",
               "fields": [
@@ -1777,7 +1793,7 @@
             }
           },
           "statuses": [
-            { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
+            { "slug": "planned", "initial": true },
             {
               "slug": "discipline-review",
               "title": { "fa": "بازبینی موازی", "en": "Parallel Review" },
@@ -1797,7 +1813,7 @@
             },
             { "slug": "lead-review", "title": { "fa": "تصمیم نهایی", "en": "Final Decision" } },
             { "slug": "return-to-vendor", "title": { "fa": "بازگشت به فروشنده", "en": "Return to Vendor" } },
-            { "slug": "closed", "title": { "fa": "بسته‌شده", "en": "Closed" } },
+            { "slug": "closed" },
             { "slug": "pending-resubmission", "title": { "fa": "در انتظار ارسال مجدد", "en": "Pending Resubmission" } }
           ],
           "transitions": [

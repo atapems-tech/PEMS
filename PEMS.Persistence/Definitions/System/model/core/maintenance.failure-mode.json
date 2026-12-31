@@ -10,7 +10,7 @@
   },
   "payload": {
     "model": { "module": "maintenance", "slug": "failure-mode", "titleField": "name" },
-    "shared": { "columns": ["code", "name", "nameFa", "description", "isActive", { "equipmentClassId": "equipment-class", "causeIds": "causes" }] },
+    "shared": { "columns": ["code", "name", "nameFa", "description", "isActive", { "equipmentClassId": "equipment-class", "causeIds": "causes", "effectId": "effect", "consequenceId": "consequence" }] },
     "storage": {
       "adopt": {
         "table": { "name": "FailureModes", "key": "FailureModeId" },
@@ -26,7 +26,7 @@
     },
     "fields": [
       { "slug": "code", "maxLength": 50, "normalize": ["trim", "upper", { "replace": [" ", "_"] }] },
-      { "slug": "name", "maxLength": 200, "normalize": ["trim"] },
+      { "slug": "name", "maxLength": 200, "normalize": ["trim"], "twin": "name-fa" },
       { "slug": "name-fa", "maxLength": 200, "normalize": ["trim", "emptyNull"] },
       { "slug": "description", "multiline": true, "maxLength": 2000 },
       {
@@ -182,12 +182,11 @@
             { "name": "equipment-class", "hidden": true },
             { "name": "effect", "hidden": true },
             { "name": "consequence", "hidden": true },
-            { "name": "display-order", "hidden": true }
+            { "name": "display-order", "hidden": true },
+            { "name": "name-fa", "hidden": true }
           ],
-          "asStored": true,
-          "search": ["code", "name"],
+          "search": ["code", "name", "name-fa"],
           "sort": ["equipment-class", "display-order", "name"],
-          "where": { "is-active": true },
           "lookups": { "equipmentClass": "equipment-class.name", "failureEffect": "effect.name", "failureConsequence": "consequence.name" },
           "as": { "failureModeId": "id" }
         }
@@ -239,6 +238,8 @@
             "optionsFrom": "strategy-bulk-classes"
           },
           { "field": "causes", "name": "causeIds", "kind": "multiSelect", "optionsFrom": "failure-mode-cause-options", "maxLength": null },
+          { "field": "effect" },
+          { "field": "consequence" },
           { "field": "description", "kind": "textArea", "span": null },
           { "name": "isActive", "kind": "switch" }
         ]
@@ -247,6 +248,21 @@
         "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate failure mode", "fa": "فعال یا غیرفعال کردن حالت خرابی" },
         "save": { "success": { "en": "Failure mode status updated.", "fa": "وضعیت حالت خرابی به‌روزرسانی شد." } }
+      }
+    },
+    "sources": {
+      "rcm-mode-rows": {
+        "title": { "en": "Failure modes with their class, causes, effect and consequence", "fa": "حالت‌های خرابی با کلاس، علل، اثر و پیامد" },
+        "fields": [
+          { "name": "equipment-class", "hidden": true },
+          { "name": "causes", "hidden": true },
+          { "name": "effect", "hidden": true },
+          { "name": "consequence", "hidden": true },
+          "id"
+        ],
+        "where": { "is-active": true, "equipment-class": { "null": false } },
+        "sort": ["id"],
+        "as": { "classId": "equipment-class", "causeIds": "causes", "effectId": "effect", "consequenceId": "consequence" }
       }
     }
   }

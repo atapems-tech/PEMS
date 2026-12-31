@@ -59,6 +59,8 @@ public sealed class TreeSelectTests
         var html = Render(Location() with { ReadOnly = true, Required = true });
         Assert.Contains("disabled", html);
         Assert.Contains("aria-required=\"true\"", html);
+        Assert.Matches("type=\"hidden\"[^>]* required", html);   // the script asks for it before the form is sent
+        Assert.Contains("This field is required.", html);
         var plain = Render(Location() with { Tree = null }, "2");
         Assert.Contains("<select", plain);
         Assert.DoesNotContain("data-pems-tree-select", plain);

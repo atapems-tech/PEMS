@@ -8,7 +8,7 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>پیاده‌سازی <see cref="IAdminAccountService"/>: محافظ آخرین مدیر فعال + ریست حساب مدیر توسط مدیر دیگر.</summary>
+/// <summary><see cref="IAdminAccountService"/>: keeps the last active administrator, and resets one administrator by another.</summary>
 public class AdminAccountService : IAdminAccountService
 {
     private readonly PEMSDbContext _ctx;
@@ -39,7 +39,7 @@ public class AdminAccountService : IAdminAccountService
         var target = await _users.FindByIdAsync(targetUserId.ToString());
         var attempt = new RecoveryAttempt(RecoveryMethods.SecondAdminReset, targetUserId, target?.UserName, actorUserId, actor?.UserName, ipAddress);
 
-        // ریست خود حتی برای مدیر ممنوع است (حتی اگر هدف ناموجود باشد، اول همین بررسی می‌شود تا نتیجه‌ی ثابتی بدهد)
+        // nobody resets oneself, not even an administrator; checked first, so the answer is the same when the target does not exist
         if (actorUserId == targetUserId)
             return await Reject(attempt, RecoveryFailureReasons.SelfResetNotAllowed, AdminResetStatus.SelfResetNotAllowed, ct);
 
@@ -52,7 +52,7 @@ public class AdminAccountService : IAdminAccountService
         if (!await _users.IsInRoleAsync(target, SystemRoles.SystemAdmin))
             return await Reject(attempt, RecoveryFailureReasons.TargetNotAdmin, AdminResetStatus.TargetNotAdmin, ct);
 
-        // ۱) رمز موقت تصادفی (هرگز ثابت/پیش‌فرض)
+        // 1) a random temporary password, never a fixed one
         var temporaryPassword = AdminAccountRules.GenerateTemporaryPassword();
         var token = await _users.GeneratePasswordResetTokenAsync(target);
         var reset = await _users.ResetPasswordAsync(target, token, temporaryPassword);
@@ -61,7 +61,7 @@ public class AdminAccountService : IAdminAccountService
 
         try
         {
-            // ۲) تغییر اجباری رمز + انقضای ۲۴ ساعته
+            // 2) the password must be changed, within 24 hours
             var now = Clock.UtcNow;
             target.MustChangePassword = true;
             target.TemporaryPasswordExpiresAt = AdminAccountRules.ExpiryFrom(now);
@@ -72,7 +72,7 @@ public class AdminAccountService : IAdminAccountService
         }
         catch (Exception ex) when (ex is InvalidOperationException or DbUpdateException)
         {
-            // رمز عوض شده ولی ادامه‌ی کار ناقص ماند: رمز موقت را نشان نمی‌دهیم؛ مدیر باید ریست را تکرار کند (رمز قبلی بی‌صاحب می‌ماند)
+            // the password changed but the rest failed: the temporary password is not shown, and the administrator must repeat the reset
             return new AdminResetResult { Status = AdminResetStatus.AuditFailed, TargetUserName = target.UserName };
         }
 

@@ -445,6 +445,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/roles-details?id={id}",
               "inlineActions": 1,
               "key": "name",
               "revealOnHover": false,

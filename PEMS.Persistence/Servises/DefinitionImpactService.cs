@@ -89,8 +89,21 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
         => new(def.Kind, def.Key, def.AppKey, version.VersionNumber, def.TitleJson, Published(def), version.PayloadJson);
 
     public async Task<ImpactReport> PrecheckRollbackAsync(int id, int toVersion, CancellationToken ct = default)
+        => await RollbackAsync(await LoadAsync(id, ct), toVersion, ct);
+
+    public async Task<IReadOnlyDictionary<int, ImpactReport>> PrecheckRollbacksAsync(int id, HeldDefinition? held, IReadOnlyCollection<int> toVersions,
+        CancellationToken ct = default)
     {
-        var def = await LoadAsync(id, ct);
+        var reports = new Dictionary<int, ImpactReport>();
+        if (toVersions.Count == 0) return reports;
+        var def = await LoadAsync(id, ct);   // once: it brings the payload of every version
+        foreach (var version in toVersions)
+            reports[version] = held is null ? await RollbackAsync(def, version, ct) : await HeldRollbackAsync(def, held, version, ct);
+        return reports;
+    }
+
+    private async Task<ImpactReport> RollbackAsync(Definition? def, int toVersion, CancellationToken ct)
+    {
         if (def == null) return ImpactReport.From([Finding("blocked", "/", "impact.definitionDoesNotExist")]);
         var target = def.Versions.FirstOrDefault(v => v.VersionNumber == toVersion && v.Status is DefinitionStatus.Published or DefinitionStatus.Retired);
         if (target == null) return ImpactReport.From([Finding("blocked", "/toVersion", "impact.versionNotPublished")]);
@@ -98,9 +111,11 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
     }
 
     public async Task<ImpactReport> PrecheckHeldRollbackAsync(HeldDefinition held, int toVersion, CancellationToken ct = default)
+        => await HeldRollbackAsync(await db.Definitions.AsNoTracking().Include(d => d.Versions)
+            .FirstOrDefaultAsync(d => d.AppKey == held.ContainerAppKey && d.Kind == held.ContainerKind && d.Key == held.ContainerKey, ct), held, toVersion, ct);
+
+    private async Task<ImpactReport> HeldRollbackAsync(Definition? def, HeldDefinition held, int toVersion, CancellationToken ct)
     {
-        var def = await db.Definitions.AsNoTracking().Include(d => d.Versions)
-            .FirstOrDefaultAsync(d => d.AppKey == held.ContainerAppKey && d.Kind == held.ContainerKind && d.Key == held.ContainerKey, ct);
         var target = def?.Versions.FirstOrDefault(v => v.VersionNumber == toVersion && v.Status is DefinitionStatus.Published or DefinitionStatus.Retired);
         if (def == null || target == null)
             return ImpactReport.From([Finding("blocked", "/toVersion", "impact.versionNotPublished")]);
@@ -238,7 +253,8 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
             var storeKind = r.ToKind == "component-definition" ? "component" : r.ToKind;
             if (!_kinds.ContainsKey(storeKind)) continue;
             var published = await PublishedAsync(storeKind, r.ToKey, drafts, ct);
-            if (!published) items.Add(Finding("blocked", $"/references/{storeKind}/{r.ToKey}", "impact.referenceNotPublished", storeKind, r.ToKey, r.Role));
+            if (!published) items.Add(Finding("blocked", $"/references/{storeKind}/{r.ToKey}", "impact.referenceNotPublished",
+                EngineWords.InputName(storeKind == "data-source" ? "source" : storeKind), r.ToKey));
         }
         // Against what is served now, part by part
         if (Published(def) is { } current)

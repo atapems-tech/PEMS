@@ -381,6 +381,10 @@
           {
             "expression": "pick(row.state, 'draft', 'Submitted', 'submitted', 'Approved', 'approved', 'Reserved', 'reserved', 'Issued', 'partially-issued', 'Issued', 'issued', 'Closed', '')",
             "name": "nextStatus"
+          },
+          {
+            "expression": "row.state == 'draft'",
+            "name": "isDraft"
           }
         ],
         "fields": [
@@ -388,10 +392,7 @@
           "requisition-number",
           "requested-date",
           "purpose",
-          {
-            "hidden": true,
-            "name": "state"
-          },
+          "state",
           {
             "hidden": true,
             "name": "warehouse"
@@ -504,6 +505,10 @@
           {
             "hidden": true,
             "name": "material-item"
+          },
+          {
+            "hidden": true,
+            "name": "store-requisition"
           }
         ],
         "lookups": [
@@ -511,6 +516,11 @@
             "field": "material-item",
             "label": "{material-code} - {description}",
             "name": "material"
+          },
+          {
+            "field": "store-requisition",
+            "label": "state",
+            "name": "requisitionState"
           }
         ],
         "model": "warehouse.store-requisition-line",
@@ -575,10 +585,7 @@
           "requisition-number",
           "requested-date",
           "purpose",
-          {
-            "hidden": true,
-            "name": "state"
-          },
+          "state",
           {
             "hidden": true,
             "name": "warehouse"
@@ -1275,7 +1282,7 @@
       "submits": "/a/store-requisition-create",
       "title": {
         "en": "New store requisition",
-        "fa": "درخواست انبار جدید"
+        "fa": "درخواست کالای جدید"
       }
     },
     "/f/store-requisition-create/{id}": {
@@ -1368,7 +1375,7 @@
       "submits": "/a/store-requisition-create",
       "title": {
         "en": "New store requisition",
-        "fa": "درخواست انبار جدید"
+        "fa": "درخواست کالای جدید"
       }
     },
     "/f/store-requisition-issue-all": {
@@ -2125,6 +2132,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "from",
+              "labels": "warehouse.store-requisition-history.from-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2159,6 +2167,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "to",
+              "labels": "warehouse.store-requisition-history.to-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2229,6 +2238,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "from",
+              "labels": "warehouse.store-requisition-history.from-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2263,6 +2273,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "to",
+              "labels": "warehouse.store-requisition-history.to-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2301,6 +2312,8 @@
                     "fa": "تعیین مقدار تأییدشده"
                   },
                   "method": "get",
+                  "permission": "StoreRequisition.SetApprovedQuantity",
+                  "showWhen": "row.requisitionState == 'submitted'",
                   "tone": "secondary",
                   "url": "/f/store-requisition-set-approved?id={{params.id}}&lineId={id}&approved={raw.requested}",
                   "values": {}
@@ -2313,6 +2326,8 @@
                     "fa": "تحویل این قلم"
                   },
                   "method": "get",
+                  "permission": "StoreRequisition.Issue",
+                  "showWhen": "row.remaining > 0 and (row.requisitionState == 'reserved' or row.requisitionState == 'partially-issued')",
                   "tone": "secondary",
                   "url": "/f/store-requisition-issue-line?id={{params.id}}&lineId={id}&quantity={raw.remaining}",
                   "values": {}
@@ -2448,6 +2463,8 @@
                     "fa": "تعیین مقدار تأییدشده"
                   },
                   "method": "get",
+                  "permission": "StoreRequisition.SetApprovedQuantity",
+                  "showWhen": "row.requisitionState == 'submitted'",
                   "tone": "secondary",
                   "url": "/f/store-requisition-set-approved?id={{params.id}}&lineId={id}&approved={raw.requested}",
                   "values": {}
@@ -2460,6 +2477,8 @@
                     "fa": "تحویل این قلم"
                   },
                   "method": "get",
+                  "permission": "StoreRequisition.Issue",
+                  "showWhen": "row.remaining > 0 and (row.requisitionState == 'reserved' or row.requisitionState == 'partially-issued')",
                   "tone": "secondary",
                   "url": "/f/store-requisition-issue-line?id={{params.id}}&lineId={id}&quantity={raw.remaining}",
                   "values": {}
@@ -2600,7 +2619,8 @@
               "label": {
                 "en": "Next status",
                 "fa": "وضعیت بعدی"
-              }
+              },
+              "labels": "warehouse.store-requisition.state"
             },
             "purpose": {
               "key": "purpose",
@@ -2659,11 +2679,12 @@
       },
       "permission": "StoreRequisition.View",
       "problems": {
+        "Instance \"actions\": the record cannot be read here.": true,
         "Instance \"record\": the record cannot be read here.": true
       },
       "title": {
         "en": "Store requisition",
-        "fa": "درخواست انبار"
+        "fa": "درخواست کالا"
       }
     },
     "/p/store-requisitions": {
@@ -2830,16 +2851,17 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "state",
               "tones": {
-                "Approved": "warning",
-                "Cancelled": "danger",
-                "Closed": "success",
-                "Draft": "neutral",
-                "Issued": "success",
-                "PartiallyIssued": "warning",
-                "Rejected": "danger",
-                "Reserved": "warning",
-                "Submitted": "warning"
+                "approved": "warning",
+                "cancelled": "danger",
+                "closed": "success",
+                "draft": "neutral",
+                "issued": "success",
+                "partially-issued": "warning",
+                "rejected": "danger",
+                "reserved": "warning",
+                "submitted": "warning"
               },
               "type": "badge",
               "width": 140
@@ -4093,10 +4115,7 @@
             "approve": true,
             "issue": true
           },
-          "lines.table.grid": {
-            "approve": true,
-            "issue": true
-          },
+          "lines.table.grid": true,
           "lines.table.title": true,
           "record": true
         },
@@ -5094,10 +5113,7 @@
             "approve": true,
             "issue": true
           },
-          "lines.table.grid": {
-            "approve": true,
-            "issue": true
-          },
+          "lines.table.grid": true,
           "lines.table.title": true,
           "record": true
         },
@@ -5234,7 +5250,6 @@
             "issue": true
           },
           "lines.table.grid": {
-            "approve": true,
             "issue": true
           },
           "lines.table.title": true,

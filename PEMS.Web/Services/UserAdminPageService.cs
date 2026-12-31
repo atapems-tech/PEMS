@@ -24,6 +24,7 @@ public sealed class UserAdminPageService(
     private const string LastAdminKey =
         "This is the last active administrator. It cannot be deactivated or removed from the SystemAdmin role. Create or activate another administrator first.";
     private const string CouldNotSaveKey = "The user could not be saved: {0}";
+    private const string RoleNotSavedKey = "The role could not be saved: {0}";
 
     private static UserSaveResult Refuse(string key, string? detail = null) => new(false, key, detail);
 
@@ -164,11 +165,20 @@ public sealed class UserAdminPageService(
         var refusal = await ValidateEmployeeLinkAsync(input, null) ?? await ValidateIdentityUpFrontAsync(input, wanted);
         if (refusal != null) return refusal;
 
-        // the employee, the account, its roles and their mirror are kept together or not at all
-        var saved = await RecordTransaction.RunAsync(db, () => WriteNewAsync(input, wanted), r => r.Success, CancellationToken.None);
-        if (!saved.Success) db.ChangeTracker.Clear();
+        return await TogetherAsync(() => WriteNewAsync(input, wanted));
+    }
+
+    /// <summary>The employee, the account, its roles and their mirror are kept together, or not at all when the account could not be saved.</summary>
+    private async Task<UserSaveResult> TogetherAsync(Func<Task<UserSaveResult>> write)
+    {
+        static bool Kept(UserSaveResult r) => r.Error != CouldNotSaveKey;
+        var saved = await RecordTransaction.RunAsync(db, write, Kept, CancellationToken.None);
+        if (!Kept(saved)) db.ChangeTracker.Clear();
         return saved;
     }
+
+    private static UserSaveResult Saved(IdentityResult result, string refusal = CouldNotSaveKey) => result.Succeeded ? new UserSaveResult(true, null)
+        : Refuse(refusal, string.Join(" ", result.Errors.Select(e => e.Description)));
 
     private async Task<UserSaveResult> WriteNewAsync(UserSaveInput input, List<string> wanted)
     {
@@ -181,9 +191,8 @@ public sealed class UserAdminPageService(
         try { result = await users.CreateAsync(user, input.Password!); }
         catch (Exception ex) { result = IdentityResult.Failed(new IdentityError { Description = ex.GetBaseException().Message }); }
         if (result.Succeeded && wanted.Count > 0) result = await users.AddToRolesAsync(user, wanted);
-        if (!result.Succeeded) return Refuse(CouldNotSaveKey, string.Join(" ", result.Errors.Select(e => e.Description)));
-        await roleSync.SyncAsync(user.Id);
-        return new UserSaveResult(true, null);
+        if (result.Succeeded) await roleSync.SyncAsync(user.Id);
+        return Saved(result);
     }
 
     public async Task<UserSaveResult> UpdateAsync(UserSaveInput input, int actorId, string? actorName, string? ip)
@@ -197,13 +206,19 @@ public sealed class UserAdminPageService(
         // The last active administrator is neither deactivated nor taken out of SystemAdmin (the server decides, not the screen)
         if (await adminAccounts.WouldLeaveNoActiveAdminAsync(user.Id, input.IsActive,
             wanted.Contains(SystemRoles.SystemAdmin, StringComparer.OrdinalIgnoreCase))) return Refuse(LastAdminKey);
+        return await TogetherAsync(() => WriteChangesAsync(user, input, wanted, actorId, actorName, ip));
+    }
 
+    private async Task<UserSaveResult> WriteChangesAsync(ApplicationUser user, UserSaveInput input, List<string> wanted, int actorId, string? actorName,
+        string? ip)
+    {
         user.Email = input.Email;
         user.FullName = input.FullName;
         user.IsActive = input.IsActive;
         if (input.ExistingEmployeeId.HasValue) user.EmployeeId = input.ExistingEmployeeId.Value;
         else if (input.DepartmentId.HasValue) user.EmployeeId = await CreateEmployeeAsync(input);
-        await users.UpdateAsync(user);
+        var saved = Saved(await users.UpdateAsync(user));
+        if (!saved.Success) return saved;
 
         string? passwordError = null;
         if (!string.IsNullOrWhiteSpace(input.Password))
@@ -232,11 +247,11 @@ public sealed class UserAdminPageService(
         var current = await users.GetRolesAsync(user);
         var toRemove = current.Except(wanted).ToList();
         var toAdd = wanted.Except(current).ToList();
-        if (toRemove.Count > 0) await users.RemoveFromRolesAsync(user, toRemove);
-        IdentityResult? roleResult = toAdd.Count > 0 ? await users.AddToRolesAsync(user, toAdd) : null;
+        var roleResult = toRemove.Count > 0 ? await users.RemoveFromRolesAsync(user, toRemove) : IdentityResult.Success;
+        if (roleResult.Succeeded && toAdd.Count > 0) roleResult = await users.AddToRolesAsync(user, toAdd);
         await roleSync.SyncAsync(user.Id);          // a removed role must not keep giving access through its mirror
 
-        if (roleResult is { Succeeded: false })
+        if (!roleResult.Succeeded)
             return Refuse("User updated, but some role assignments failed: {0}",
             string.Join(", ", roleResult.Errors.Select(e => e.Description)) + (passwordError == null ? string.Empty : " / " + passwordError));
         if (passwordError != null) return Refuse("User updated, but the password was not changed: {0}", passwordError);
@@ -250,8 +265,7 @@ public sealed class UserAdminPageService(
         if (user.IsActive && await adminAccounts.WouldLeaveNoActiveAdminAsync(user.Id, willBeActive: false,
             willBeAdmin: await users.IsInRoleAsync(user, SystemRoles.SystemAdmin))) return Refuse(LastAdminKey);
         user.IsActive = !user.IsActive;
-        await users.UpdateAsync(user);
-        return new UserSaveResult(true, null);
+        return await TogetherAsync(async () => Saved(await users.UpdateAsync(user)));
     }
 
     public async Task<UserResetResult> ResetAdminAsync(int id, int actorId, string? ip)
@@ -278,21 +292,18 @@ public sealed class UserAdminPageService(
             return new UserSaveResult(false, "A role with this name already exists.", Field: "name");
         var result = await roles.CreateAsync(new ApplicationRole(name)
             { DisplayName = displayName, Description = description, ConcurrencyStamp = Guid.NewGuid().ToString() });
-        return Saved(result);
+        return Saved(result, RoleNotSavedKey);
     }
 
     public async Task<UserSaveResult> DeleteRoleAsync(int id)
     {
         if (await roles.FindByIdAsync(id.ToString()) is not { } role) return Refuse("The role was not found.");
-        if (role.IsSystemRole || SystemRoles.Names.Contains(role.Name!)) return Refuse("System roles cannot be deleted.");
-        try { return Saved(await roles.DeleteAsync(role)); }
+        if (role.IsSystemRole || role.Name == SystemRoles.SystemAdmin) return Refuse("System roles cannot be deleted.");
+        try { return Saved(await roles.DeleteAsync(role), RoleNotSavedKey); }
         catch (DbUpdateException)
         {
             db.ChangeTracker.Clear();
             return Refuse("This role is still used and cannot be deleted.");
         }
     }
-
-    private static UserSaveResult Saved(IdentityResult result) => result.Succeeded ? new UserSaveResult(true, null)
-        : Refuse("The role could not be saved: {0}", string.Join(" ", result.Errors.Select(e => e.Description)));
 }

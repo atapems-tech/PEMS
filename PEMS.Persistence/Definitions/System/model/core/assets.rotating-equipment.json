@@ -10,6 +10,7 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "rotating-equipment", "titleField": "equipment-type" },
+    "shared": { "part": { "model": "assets.rotating-equipment", "parent": "mechanical-equipment", "measure": "latest", "where": { "is-active": true }, "everyRow": true } },
     "storage": {
       "adopt": {
         "entity": "RotatingEquipment",
@@ -79,10 +80,31 @@
     "form": {
       "mechanical-equipment-classify-rotating": {
         "use": "assets.classify",
-        "with": { "kind": "rotating", "Kind": "Rotating" },
+        "with": { "kind": "rotating", "Kind": "Rotating", "kindFa": "دوار" },
+        "reads": {
+          "mechanical-equipment-rotating-for-edit": {
+            "title": { "en": "The rotating part of an equipment for its form", "fa": "بخش دوار یک تجهیز برای فرم آن" },
+            "permission": "Equipment.Edit",
+            "model": "assets.mechanical-equipment",
+            "fields": ["id"],
+            "where": { "id": "param:id" },
+            "limit": 1,
+            "counts": [
+              { "use": "part", "name": "equipmentType", "field": "equipment-type" },
+              { "use": "part", "name": "flowRate", "field": "flow-rate" },
+              { "use": "part", "name": "head", "field": "head" },
+              { "use": "part", "name": "speedRPM", "field": "speed-rpm" },
+              { "use": "part", "name": "powerKW", "field": "power-kw" },
+              { "use": "part", "name": "driverType", "field": "driver-type" },
+              { "use": "part", "name": "bearingType", "field": "bearing-type" },
+              { "use": "part", "name": "lubricationType", "field": "lubrication-type" },
+              { "use": "part", "name": "description", "field": "description" }
+            ]
+          }
+        },
         "fields": [
           { "field": "equipment-type" },
-          { "field": "flow-rate" },
+          { "field": "flow-rate", "min": 0 },
           "head",
           { "field": "speed-rpm", "name": "speedRPM" },
           { "field": "power-kw", "name": "powerKW" },

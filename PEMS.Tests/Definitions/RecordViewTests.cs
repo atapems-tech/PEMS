@@ -41,6 +41,7 @@ public sealed class RecordViewTests
         public string Key => "fake-wf";
         public IReadOnlyCollection<string>? AllowedRoles => null;
         public string Status { get; set; } = "review";
+        public bool ByRule { get; set; }
         public Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
         {
             if (request.Grid.Filters.FirstOrDefault(f => f.Field == "id")?.Value != "7") return Task.FromResult(((IReadOnlyList<object>)[], 0));
@@ -49,7 +50,7 @@ public sealed class RecordViewTests
                   "transitions": [ { "slug": "submit", "from": ["draft"], "to": "review", "action": "Submit", "title": { "en": "Submit", "fa": "ارسال" } }, { "slug": "approve", "from": ["review"], "to": "approved", "action": "Approve", "title": { "en": "Approve", "fa": "تأیید" } },
                                    { "slug": "reject", "from": ["review"], "to": "draft", "action": "Reject", "title": { "en": "Reject", "fa": "رد" } } ] }
                 """)!;
-            var checks = flow.Leaving(Status).Select(t => (t, t.Slug == "approve" ? new FlowCheck(true, true, null) : new FlowCheck(false, true, TranslatableText.Of(("en", "Not yours"), ("fa", "از آن شما نیست"))))).ToList();
+            var checks = flow.Leaving(Status).Select(t => (t, t.Slug == "approve" ? new FlowCheck(true, true, null) : new FlowCheck(false, true, TranslatableText.Of(("en", "Not yours"), ("fa", "از آن شما نیست"))) { ByRule = ByRule })).ToList();
             var submitted = new Dictionary<string, object?> { ["transition"] = "submit", ["from-status"] = "draft", ["to-status"] = "review", ["created-by"] = "sara", ["created-at"] = new DateTime(2026, 11, 10), ["comment"] = "<i>ready</i>" };
             IReadOnlyList<object> rows = ModelWorkflowProvider.Rows(flow, 7, Status, "en", request.Grid.Filters.FirstOrDefault(f => f.Field == "part")?.Value, checks, [submitted], new Dictionary<string, string> { ["sara"] = "Sara Ahmadi" });
             return Task.FromResult((rows, rows.Count));
@@ -75,6 +76,18 @@ public sealed class RecordViewTests
 
     private readonly ManyRows _many = new();
 
+    /// <summary>The colours of a heat map as a source works them out from settings.</summary>
+    private sealed class Bands : IGridDataProvider
+    {
+        public string Key => "bands";
+        public IReadOnlyCollection<string>? AllowedRoles => null;
+        public Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
+        {
+            IReadOnlyList<object> rows = [new Dictionary<string, object?> { ["from"] = 7m, ["tone"] = "warning" }, new Dictionary<string, object?> { ["from"] = null, ["tone"] = "success" }];
+            return Task.FromResult((rows, 2));
+        }
+    }
+
     private sealed class Allow(bool open) : IDefinitionAccess
     {
         public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(open);
@@ -98,8 +111,9 @@ public sealed class RecordViewTests
         _store["component/entity-details"] = ShippedComponents.Payload("entity-details");
         _store["data-source/things-grid"] = "{\"kind\":\"grid\",\"provider\":\"fake\",\"parameters\":{}}";
         _store["data-source/many-grid"] = "{\"kind\":\"grid\",\"provider\":\"many\",\"parameters\":{}}";
+        _store["data-source/bands-grid"] = "{\"kind\":\"grid\",\"provider\":\"bands\",\"parameters\":{}}";
         _store["data-source/thing-workflow"] = "{\"kind\":\"grid\",\"provider\":\"fake-wf\",\"parameters\":{}}";
-        _renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), catalog, overlay, new DataSourceExecutor(overlay, new Allow(open), [_rows, _workflow, _many]));
+        _renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), catalog, overlay, new DataSourceExecutor(overlay, new Allow(open), [_rows, _workflow, _many, new Bands()]));
     }
 
     private static readonly CultureInfo En = new("en");
@@ -420,7 +434,11 @@ public sealed class RecordViewTests
         Assert.DoesNotContain("data-row=", heat.Html);
         Assert.Contains("data-pems-matrix=\"\"", heat.Html);
 
+        var toned = await _renderer.RenderAsync(Page(Matrix(",\"variant\":\"heatmap\",\"bandsUrl\":\"/d/bands-grid\"")), Request(null), En);
+        Assert.Empty(toned.Problems);
+        Assert.Contains("text-bg-warning", toned.Html);                    // 7 is from the first row of the source
     }
+
     [Fact]
     public async Task The_layered_diagram_takes_its_boxes_from_a_source_and_encodes_their_labels()   // SCRUM-1010
     {
@@ -470,4 +488,33 @@ public sealed class RecordViewTests
         Assert.Empty(none.Problems);
         Assert.DoesNotContain("instanceId", none.Html);
     }
+
+    [Fact]
+    public async Task A_link_of_a_step_is_shown_open_or_with_its_reason_and_an_unknown_step_is_told()   // SCRUM-1469
+    {
+        _store["data-source/shop.thing.workflow"] = _store["data-source/thing-workflow"];
+        _store["flow/shop.thing"] = "{\"transitions\":[{\"slug\":\"approve\"},{\"slug\":\"reject\"}]}";
+        var page = Page("{\"layout\":\"detail-page\",\"regions\":{\"content\":[{\"id\":\"a\",\"component\":\"content-blocks\",\"bindings\":{\"openSteps\":{\"source\":\"/d/shop.thing.workflow?f.id={{params.id|url}}\"}}," +
+            "\"inputs\":{\"blocks\":[{\"href\":\"/f/yes\",\"text\":\"Yes\",\"step\":\"approve\"},{\"href\":\"/f/no\",\"text\":\"No\",\"step\":\"reject\"},{\"href\":\"/f/lost\",\"text\":\"Lost\",\"step\":\"aprove\"}]}}]}}");
+
+        var hidden = await _renderer.RenderAsync(page, Request("7"), En);
+        _workflow.ByRule = true;
+        var shown = await _renderer.RenderAsync(page, Request("7"), En);
+
+        Assert.Contains("href=\"/f/yes\"", hidden.Html);
+        Assert.DoesNotContain("Not yours", hidden.Html);
+        Assert.Contains("No: Not yours", shown.Html);
+        Assert.DoesNotContain("/f/no", shown.Html);
+        Assert.Contains("aprove", Assert.Single(shown.Problems));
+        Assert.DoesNotContain("/f/lost", shown.Html);
+    }
+
+    [Theory]
+    [InlineData("[]", "/bindings")]
+    [InlineData("\"/d/things-grid\"", "/bindings")]
+    [InlineData("{\"each\":\"/d/things-grid\"}", "/bindings/each")]
+    [InlineData("{\"openSteps\":[]}", "/bindings/openSteps")]
+    public void Bindings_that_are_no_object_are_a_finding(string bindings, string at)
+        => Assert.Contains(_pageKind.Validate("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"t\",\"component\":\"kpi-tile\",\"bindings\":" + bindings + "}]}}", new DefinitionLimits()),
+            e => e.Pointer == "/regions/content/0" + at);
 }

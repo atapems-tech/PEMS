@@ -1,5 +1,237 @@
 {
   "addresses": {
+    "/a/failure-causes-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "failure-causes-create",
+      "kind": "action",
+      "parameters": {
+        "gate": "create",
+        "map": {
+          "code": "code",
+          "displayOrder": "display-order",
+          "mechanisms": "mechanisms",
+          "name": "name",
+          "nameFa": "name-fa"
+        },
+        "model": "maintenance.failure-cause"
+      },
+      "redirect": "/p/failure-causes",
+      "success": {
+        "en": "Failure cause created.",
+        "fa": "علت خرابی ایجاد شد."
+      }
+    },
+    "/a/failure-causes-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "failure-causes-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "code": "code",
+          "displayOrder": "display-order",
+          "mechanisms": "mechanisms",
+          "name": "name",
+          "nameFa": "name-fa"
+        },
+        "model": "maintenance.failure-cause",
+        "permission": "MaintenanceMasterData.Edit"
+      },
+      "redirect": "/p/failure-causes",
+      "success": {
+        "en": "Failure cause saved.",
+        "fa": "علت خرابی ذخیره شد."
+      }
+    },
+    "/a/failure-causes-toggle": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "failure-causes-toggle",
+      "kind": "action",
+      "parameters": {
+        "model": "maintenance.failure-cause",
+        "permission": "MaintenanceMasterData.Edit"
+      },
+      "redirect": "/p/failure-causes",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
+    "/a/failure-consequences-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "failure-consequences-create",
+      "kind": "action",
+      "parameters": {
+        "gate": "create",
+        "map": {
+          "category": "category",
+          "code": "code",
+          "displayOrder": "display-order",
+          "name": "name",
+          "nameFa": "name-fa"
+        },
+        "model": "maintenance.failure-consequence"
+      },
+      "redirect": "/p/failure-consequences",
+      "success": {
+        "en": "Failure consequence created.",
+        "fa": "پیامد خرابی ایجاد شد."
+      }
+    },
+    "/a/failure-consequences-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "failure-consequences-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "category": "category",
+          "code": "code",
+          "displayOrder": "display-order",
+          "name": "name",
+          "nameFa": "name-fa"
+        },
+        "model": "maintenance.failure-consequence",
+        "permission": "MaintenanceMasterData.Edit"
+      },
+      "redirect": "/p/failure-consequences",
+      "success": {
+        "en": "Failure consequence saved.",
+        "fa": "پیامد خرابی ذخیره شد."
+      }
+    },
+    "/a/failure-consequences-toggle": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "failure-consequences-toggle",
+      "kind": "action",
+      "parameters": {
+        "model": "maintenance.failure-consequence",
+        "permission": "MaintenanceMasterData.Edit"
+      },
+      "redirect": "/p/failure-consequences",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
+    "/a/failure-effects-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "failure-effects-create",
+      "kind": "action",
+      "parameters": {
+        "gate": "create",
+        "map": {
+          "code": "code",
+          "displayOrder": "display-order",
+          "name": "name",
+          "nameFa": "name-fa"
+        },
+        "model": "maintenance.failure-effect"
+      },
+      "redirect": "/p/failure-effects",
+      "success": {
+        "en": "Failure effect created.",
+        "fa": "اثر خرابی ایجاد شد."
+      }
+    },
+    "/a/failure-effects-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "failure-effects-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "code": "code",
+          "displayOrder": "display-order",
+          "name": "name",
+          "nameFa": "name-fa"
+        },
+        "model": "maintenance.failure-effect",
+        "permission": "MaintenanceMasterData.Edit"
+      },
+      "redirect": "/p/failure-effects",
+      "success": {
+        "en": "Failure effect saved.",
+        "fa": "اثر خرابی ذخیره شد."
+      }
+    },
+    "/a/failure-effects-toggle": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "failure-effects-toggle",
+      "kind": "action",
+      "parameters": {
+        "model": "maintenance.failure-effect",
+        "permission": "MaintenanceMasterData.Edit"
+      },
+      "redirect": "/p/failure-effects",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
+    "/a/failure-mechanisms-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "failure-mechanisms-create",
+      "kind": "action",
+      "parameters": {
+        "gate": "create",
+        "map": {
+          "code": "code",
+          "displayOrder": "display-order",
+          "name": "name",
+          "nameFa": "name-fa"
+        },
+        "model": "maintenance.failure-mechanism"
+      },
+      "redirect": "/p/failure-mechanisms",
+      "success": {
+        "en": "Failure mechanism created.",
+        "fa": "مکانیزم خرابی ایجاد شد."
+      }
+    },
+    "/a/failure-mechanisms-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "failure-mechanisms-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "code": "code",
+          "displayOrder": "display-order",
+          "name": "name",
+          "nameFa": "name-fa"
+        },
+        "model": "maintenance.failure-mechanism",
+        "permission": "MaintenanceMasterData.Edit"
+      },
+      "redirect": "/p/failure-mechanisms",
+      "success": {
+        "en": "Failure mechanism saved.",
+        "fa": "مکانیزم خرابی ذخیره شد."
+      }
+    },
+    "/a/failure-mechanisms-toggle": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "failure-mechanisms-toggle",
+      "kind": "action",
+      "parameters": {
+        "model": "maintenance.failure-mechanism",
+        "permission": "MaintenanceMasterData.Edit"
+      },
+      "redirect": "/p/failure-mechanisms",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
     "/a/failure-mode-create": {
       "handler": "record.create",
       "handlerGate": true,
@@ -10,7 +242,9 @@
         "map": {
           "causeIds": "causes",
           "code": "code",
+          "consequenceId": "consequence",
           "description": "description",
+          "effectId": "effect",
           "equipmentClassId": "equipment-class",
           "isActive": "is-active",
           "name": "name",
@@ -63,7 +297,9 @@
         "map": {
           "causeIds": "causes",
           "code": "code",
+          "consequenceId": "consequence",
           "description": "description",
+          "effectId": "effect",
           "equipmentClassId": "equipment-class",
           "isActive": "is-active",
           "name": "name",
@@ -76,6 +312,145 @@
         "en": "Catalogue saved.",
         "fa": "کاتالوگ ذخیره شد."
       }
+    },
+    "/d/failure-causes-grid": {
+      "key": "failure-causes-grid",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "displayOrder": "display-order",
+          "isActive": "is-active",
+          "nameFa": "name-fa"
+        },
+        "fields": [
+          "code",
+          "name",
+          "name-fa",
+          "display-order",
+          "is-active"
+        ],
+        "model": "maintenance.failure-cause",
+        "search": [
+          "code",
+          "name",
+          "name-fa"
+        ],
+        "sort": [
+          "display-order",
+          "name"
+        ]
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/failure-consequences-grid": {
+      "key": "failure-consequences-grid",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "displayOrder": "display-order",
+          "isActive": "is-active",
+          "nameFa": "name-fa"
+        },
+        "fields": [
+          "code",
+          "name",
+          "name-fa",
+          "display-order",
+          "is-active"
+        ],
+        "model": "maintenance.failure-consequence",
+        "search": [
+          "code",
+          "name",
+          "name-fa"
+        ],
+        "sort": [
+          "display-order",
+          "name"
+        ]
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/failure-effects-grid": {
+      "key": "failure-effects-grid",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "displayOrder": "display-order",
+          "isActive": "is-active",
+          "nameFa": "name-fa"
+        },
+        "fields": [
+          "code",
+          "name",
+          "name-fa",
+          "display-order",
+          "is-active"
+        ],
+        "model": "maintenance.failure-effect",
+        "search": [
+          "code",
+          "name",
+          "name-fa"
+        ],
+        "sort": [
+          "display-order",
+          "name"
+        ]
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/failure-mechanism-options": {
+      "key": "failure-mechanism-options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "name",
+        "model": "maintenance.failure-mechanism"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/failure-mechanisms-grid": {
+      "key": "failure-mechanisms-grid",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "displayOrder": "display-order",
+          "isActive": "is-active",
+          "nameFa": "name-fa"
+        },
+        "fields": [
+          "code",
+          "name",
+          "name-fa",
+          "display-order",
+          "is-active"
+        ],
+        "model": "maintenance.failure-mechanism",
+        "search": [
+          "code",
+          "name",
+          "name-fa"
+        ],
+        "sort": [
+          "display-order",
+          "name"
+        ]
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/d/failure-mode-cause-options": {
       "key": "failure-mode-cause-options",
@@ -448,6 +823,1056 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/f/failure-causes": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "nameFa",
+        "displayOrder",
+        "mechanisms"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "displayOrder": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "displayOrder",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "mechanisms": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Failure mechanisms",
+            "fa": "مکانیزم‌های خرابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "mechanisms",
+          "optionsFrom": "failure-mechanism-options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "nameFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Persian name",
+            "fa": "نام فارسی"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "nameFa",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "failure-causes",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/failure-causes-create",
+      "title": {
+        "en": "New failure cause",
+        "fa": "علت خرابی جدید"
+      }
+    },
+    "/f/failure-causes/{id}": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "nameFa",
+        "displayOrder",
+        "mechanisms"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "displayOrder": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "displayOrder",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "mechanisms": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Failure mechanisms",
+            "fa": "مکانیزم‌های خرابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "mechanisms",
+          "optionsFrom": "failure-mechanism-options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "nameFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Persian name",
+            "fa": "نام فارسی"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "nameFa",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "failure-causes",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/failure-causes-edit",
+      "title": {
+        "en": "Edit failure cause",
+        "fa": "ویرایش علت خرابی"
+      }
+    },
+    "/f/failure-consequences": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "nameFa",
+        "displayOrder",
+        "category"
+      ],
+      "fields": {
+        "category": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Category",
+            "fa": "دسته"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "category",
+          "optionsFrom": "maintenance.failure-consequence.category.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "displayOrder": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "displayOrder",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "nameFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Persian name",
+            "fa": "نام فارسی"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "nameFa",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "failure-consequences",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/failure-consequences-create",
+      "title": {
+        "en": "New failure consequence",
+        "fa": "پیامد خرابی جدید"
+      }
+    },
+    "/f/failure-consequences/{id}": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "nameFa",
+        "displayOrder",
+        "category"
+      ],
+      "fields": {
+        "category": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Category",
+            "fa": "دسته"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "category",
+          "optionsFrom": "maintenance.failure-consequence.category.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "displayOrder": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "displayOrder",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "nameFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Persian name",
+            "fa": "نام فارسی"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "nameFa",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "failure-consequences",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/failure-consequences-edit",
+      "title": {
+        "en": "Edit failure consequence",
+        "fa": "ویرایش پیامد خرابی"
+      }
+    },
+    "/f/failure-effects": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "nameFa",
+        "displayOrder"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "displayOrder": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "displayOrder",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "nameFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Persian name",
+            "fa": "نام فارسی"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "nameFa",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "failure-effects",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/failure-effects-create",
+      "title": {
+        "en": "New failure effect",
+        "fa": "اثر خرابی جدید"
+      }
+    },
+    "/f/failure-effects/{id}": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "nameFa",
+        "displayOrder"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "displayOrder": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "displayOrder",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "nameFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Persian name",
+            "fa": "نام فارسی"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "nameFa",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "failure-effects",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/failure-effects-edit",
+      "title": {
+        "en": "Edit failure effect",
+        "fa": "ویرایش اثر خرابی"
+      }
+    },
+    "/f/failure-mechanisms": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "nameFa",
+        "displayOrder"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "displayOrder": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "displayOrder",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "nameFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Persian name",
+            "fa": "نام فارسی"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "nameFa",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "failure-mechanisms",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/failure-mechanisms-create",
+      "title": {
+        "en": "New failure mechanism",
+        "fa": "مکانیزم خرابی جدید"
+      }
+    },
+    "/f/failure-mechanisms/{id}": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "nameFa",
+        "displayOrder"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "displayOrder": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "displayOrder",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "nameFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Persian name",
+            "fa": "نام فارسی"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "nameFa",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "failure-mechanisms",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/failure-mechanisms-edit",
+      "title": {
+        "en": "Edit failure mechanism",
+        "fa": "ویرایش مکانیزم خرابی"
+      }
+    },
     "/f/failure-mode": {
       "fieldOrder": [
         "code",
@@ -455,6 +1880,8 @@
         "nameFa",
         "equipmentClassId",
         "causeIds",
+        "effectId",
+        "consequenceId",
         "description",
         "isActive"
       ],
@@ -509,6 +1936,31 @@
           "secret": false,
           "slugFrozen": false
         },
+        "consequenceId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Failure consequence",
+            "fa": "پیامد خرابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "consequenceId",
+          "optionsFrom": "maintenance.failure-consequence.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
         "description": {
           "autoFocus": false,
           "columnToggles": false,
@@ -522,6 +1974,31 @@
           "maxLength": 2000,
           "multiple": false,
           "name": "description",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "effectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Failure effect",
+            "fa": "اثر خرابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "effectId",
+          "optionsFrom": "maintenance.failure-effect.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -650,6 +2127,8 @@
         "nameFa",
         "equipmentClassId",
         "causeIds",
+        "effectId",
+        "consequenceId",
         "description",
         "isActive"
       ],
@@ -704,6 +2183,31 @@
           "secret": false,
           "slugFrozen": false
         },
+        "consequenceId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Failure consequence",
+            "fa": "پیامد خرابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "consequenceId",
+          "optionsFrom": "maintenance.failure-consequence.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
         "description": {
           "autoFocus": false,
           "columnToggles": false,
@@ -717,6 +2221,31 @@
           "maxLength": 2000,
           "multiple": false,
           "name": "description",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "effectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Failure effect",
+            "fa": "اثر خرابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "effectId",
+          "optionsFrom": "maintenance.failure-effect.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -836,6 +2365,702 @@
       "title": {
         "en": "Edit failure mode",
         "fa": "ویرایش حالت خرابی"
+      }
+    },
+    "/p/failure-causes": {
+      "key": "failure-causes",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "code",
+            "name",
+            "nameFa",
+            "displayOrder",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/failure-causes/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "inDialog": false,
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/failure-causes-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "displayOrder": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "displayOrder",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "nameFa": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Persian name",
+                "fa": "نام فارسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "nameFa",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/failure-causes-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New failure cause",
+            "fa": "علت خرابی جدید"
+          },
+          "links": {
+            "href": "/f/failure-causes"
+          }
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "template": "entity-list",
+      "title": {
+        "en": "Failure causes",
+        "fa": "علل خرابی"
+      }
+    },
+    "/p/failure-consequences": {
+      "key": "failure-consequences",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "code",
+            "name",
+            "nameFa",
+            "displayOrder",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/failure-consequences/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "inDialog": false,
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/failure-consequences-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "displayOrder": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "displayOrder",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "nameFa": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Persian name",
+                "fa": "نام فارسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "nameFa",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/failure-consequences-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New failure consequence",
+            "fa": "پیامد خرابی جدید"
+          },
+          "links": {
+            "href": "/f/failure-consequences"
+          }
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "template": "entity-list",
+      "title": {
+        "en": "Failure consequences",
+        "fa": "پیامدهای خرابی"
+      }
+    },
+    "/p/failure-effects": {
+      "key": "failure-effects",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "code",
+            "name",
+            "nameFa",
+            "displayOrder",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/failure-effects/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "inDialog": false,
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/failure-effects-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "displayOrder": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "displayOrder",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "nameFa": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Persian name",
+                "fa": "نام فارسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "nameFa",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/failure-effects-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New failure effect",
+            "fa": "اثر خرابی جدید"
+          },
+          "links": {
+            "href": "/f/failure-effects"
+          }
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "template": "entity-list",
+      "title": {
+        "en": "Failure effects",
+        "fa": "اثرهای خرابی"
+      }
+    },
+    "/p/failure-mechanisms": {
+      "key": "failure-mechanisms",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "code",
+            "name",
+            "nameFa",
+            "displayOrder",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/failure-mechanisms/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "inDialog": false,
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/failure-mechanisms-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "displayOrder": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "displayOrder",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "nameFa": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Persian name",
+                "fa": "نام فارسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "nameFa",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/failure-mechanisms-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New failure mechanism",
+            "fa": "مکانیزم خرابی جدید"
+          },
+          "links": {
+            "href": "/f/failure-mechanisms"
+          }
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "template": "entity-list",
+      "title": {
+        "en": "Failure mechanisms",
+        "fa": "مکانیزم‌های خرابی"
       }
     },
     "/p/failure-mode-catalog": {
@@ -1202,11 +3427,28 @@
   "appliers": {},
   "definitions": {
     "action": [
+      "failure-causes-create",
+      "failure-causes-edit",
+      "failure-causes-toggle",
+      "failure-consequences-create",
+      "failure-consequences-edit",
+      "failure-consequences-toggle",
+      "failure-effects-create",
+      "failure-effects-edit",
+      "failure-effects-toggle",
+      "failure-mechanisms-create",
+      "failure-mechanisms-edit",
+      "failure-mechanisms-toggle",
       "failure-mode-create",
       "failure-mode-deactivate",
       "failure-mode-edit"
     ],
     "data-source": [
+      "failure-causes-grid",
+      "failure-consequences-grid",
+      "failure-effects-grid",
+      "failure-mechanism-options",
+      "failure-mechanisms-grid",
       "failure-mode-cause-options",
       "failure-mode-class-filter",
       "failure-mode-grid",
@@ -1216,9 +3458,17 @@
       "failure-steps"
     ],
     "form": [
+      "failure-causes",
+      "failure-consequences",
+      "failure-effects",
+      "failure-mechanisms",
       "failure-mode"
     ],
     "page": [
+      "failure-causes",
+      "failure-consequences",
+      "failure-effects",
+      "failure-mechanisms",
       "failure-mode-catalog"
     ],
     "reference-data": [
@@ -1234,9 +3484,18 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1245,9 +3504,18 @@
     },
     "Admin": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1256,9 +3524,18 @@
     },
     "Avl.Manager": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1267,9 +3544,18 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1278,9 +3564,18 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1289,9 +3584,18 @@
     },
     "ContractManager": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1300,9 +3604,18 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1311,9 +3624,18 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1322,9 +3644,18 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1333,9 +3664,18 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1344,9 +3684,18 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1355,9 +3704,18 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1366,9 +3724,18 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1377,9 +3744,18 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1388,9 +3764,18 @@
     },
     "DocumentController": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1399,9 +3784,26 @@
     },
     "EngineeringManager": {
       "may": {
+        "/a/failure-causes-create": true,
+        "/a/failure-causes-edit": true,
+        "/a/failure-causes-toggle": true,
+        "/a/failure-consequences-create": true,
+        "/a/failure-consequences-edit": true,
+        "/a/failure-consequences-toggle": true,
+        "/a/failure-effects-create": true,
+        "/a/failure-effects-edit": true,
+        "/a/failure-effects-toggle": true,
+        "/a/failure-mechanisms-create": true,
+        "/a/failure-mechanisms-edit": true,
+        "/a/failure-mechanisms-toggle": true,
         "/a/failure-mode-create": true,
         "/a/failure-mode-deactivate": true,
         "/a/failure-mode-edit": true,
+        "/d/failure-causes-grid": true,
+        "/d/failure-consequences-grid": true,
+        "/d/failure-effects-grid": true,
+        "/d/failure-mechanism-options": true,
+        "/d/failure-mechanisms-grid": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-grid": true,
@@ -1409,12 +3811,52 @@
         "/d/failure-repeats": true,
         "/d/failure-rows": true,
         "/d/failure-steps": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true,
+        "/p/failure-causes": true,
+        "/p/failure-consequences": true,
+        "/p/failure-effects": true,
+        "/p/failure-mechanisms": true,
         "/p/failure-mode-catalog": true
       },
       "menu": {},
       "shows": {
+        "/p/failure-causes": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/failure-consequences": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/failure-effects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/failure-mechanisms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
         "/p/failure-mode-catalog": {
           "catalog": {
             "deactivate": true,
@@ -1432,9 +3874,26 @@
     },
     "EngineeringSupervisor": {
       "may": {
+        "/a/failure-causes-create": true,
+        "/a/failure-causes-edit": true,
+        "/a/failure-causes-toggle": true,
+        "/a/failure-consequences-create": true,
+        "/a/failure-consequences-edit": true,
+        "/a/failure-consequences-toggle": true,
+        "/a/failure-effects-create": true,
+        "/a/failure-effects-edit": true,
+        "/a/failure-effects-toggle": true,
+        "/a/failure-mechanisms-create": true,
+        "/a/failure-mechanisms-edit": true,
+        "/a/failure-mechanisms-toggle": true,
         "/a/failure-mode-create": true,
         "/a/failure-mode-deactivate": true,
         "/a/failure-mode-edit": true,
+        "/d/failure-causes-grid": true,
+        "/d/failure-consequences-grid": true,
+        "/d/failure-effects-grid": true,
+        "/d/failure-mechanism-options": true,
+        "/d/failure-mechanisms-grid": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-grid": true,
@@ -1442,12 +3901,52 @@
         "/d/failure-repeats": true,
         "/d/failure-rows": true,
         "/d/failure-steps": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true,
+        "/p/failure-causes": true,
+        "/p/failure-consequences": true,
+        "/p/failure-effects": true,
+        "/p/failure-mechanisms": true,
         "/p/failure-mode-catalog": true
       },
       "menu": {},
       "shows": {
+        "/p/failure-causes": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/failure-consequences": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/failure-effects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/failure-mechanisms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
         "/p/failure-mode-catalog": {
           "catalog": {
             "deactivate": true,
@@ -1465,9 +3964,18 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1476,9 +3984,18 @@
     },
     "Erm.Committee": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1487,9 +4004,18 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1498,9 +4024,18 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1509,9 +4044,18 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1520,9 +4064,18 @@
     },
     "Finance": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1531,9 +4084,18 @@
     },
     "HSE": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1542,9 +4104,18 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1553,9 +4124,18 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1564,9 +4144,18 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1575,9 +4164,18 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1586,9 +4184,18 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1597,9 +4204,18 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1608,9 +4224,18 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1619,9 +4244,18 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1630,9 +4264,18 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1641,9 +4284,18 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1652,9 +4304,18 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1663,9 +4324,18 @@
     },
     "Legal": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1674,9 +4344,18 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1685,9 +4364,18 @@
     },
     "MNT.Expert": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1696,9 +4384,18 @@
     },
     "MNT.Manager": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1707,9 +4404,18 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1718,9 +4424,18 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1729,9 +4444,18 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1740,9 +4464,26 @@
     },
     "MaintenanceEngineer": {
       "may": {
+        "/a/failure-causes-create": true,
+        "/a/failure-causes-edit": true,
+        "/a/failure-causes-toggle": true,
+        "/a/failure-consequences-create": true,
+        "/a/failure-consequences-edit": true,
+        "/a/failure-consequences-toggle": true,
+        "/a/failure-effects-create": true,
+        "/a/failure-effects-edit": true,
+        "/a/failure-effects-toggle": true,
+        "/a/failure-mechanisms-create": true,
+        "/a/failure-mechanisms-edit": true,
+        "/a/failure-mechanisms-toggle": true,
         "/a/failure-mode-create": true,
         "/a/failure-mode-deactivate": true,
         "/a/failure-mode-edit": true,
+        "/d/failure-causes-grid": true,
+        "/d/failure-consequences-grid": true,
+        "/d/failure-effects-grid": true,
+        "/d/failure-mechanism-options": true,
+        "/d/failure-mechanisms-grid": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-grid": true,
@@ -1750,12 +4491,52 @@
         "/d/failure-repeats": true,
         "/d/failure-rows": true,
         "/d/failure-steps": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true,
+        "/p/failure-causes": true,
+        "/p/failure-consequences": true,
+        "/p/failure-effects": true,
+        "/p/failure-mechanisms": true,
         "/p/failure-mode-catalog": true
       },
       "menu": {},
       "shows": {
+        "/p/failure-causes": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/failure-consequences": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/failure-effects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/failure-mechanisms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
         "/p/failure-mode-catalog": {
           "catalog": {
             "deactivate": true,
@@ -1773,9 +4554,18 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1784,9 +4574,18 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1795,9 +4594,18 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1806,9 +4614,18 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1817,9 +4634,18 @@
     },
     "PRC.Manager": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1828,9 +4654,18 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1839,9 +4674,18 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1850,9 +4694,18 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1861,9 +4714,18 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1872,9 +4734,18 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1883,9 +4754,18 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1894,9 +4774,18 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1905,9 +4794,18 @@
     },
     "QAManager": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1916,9 +4814,18 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1927,9 +4834,18 @@
     },
     "Services.Analyst": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1938,9 +4854,18 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1949,9 +4874,18 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1960,9 +4894,18 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1971,9 +4914,18 @@
     },
     "Services.Manager": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1982,9 +4934,18 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1993,9 +4954,18 @@
     },
     "Services.Requester": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -2004,9 +4974,18 @@
     },
     "Services.Security": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -2015,9 +4994,18 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -2026,9 +5014,18 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -2037,9 +5034,18 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -2048,9 +5054,18 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -2059,9 +5074,18 @@
     },
     "Supply.Committee": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -2070,9 +5094,18 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -2081,9 +5114,18 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -2092,9 +5134,18 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -2103,9 +5154,18 @@
     },
     "Supply.Manager": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -2114,9 +5174,18 @@
     },
     "Supply.Planner": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -2125,9 +5194,18 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -2136,9 +5214,18 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -2147,9 +5234,18 @@
     },
     "Survey.Manager": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -2158,9 +5254,18 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -2169,9 +5274,26 @@
     },
     "SystemAdmin": {
       "may": {
+        "/a/failure-causes-create": true,
+        "/a/failure-causes-edit": true,
+        "/a/failure-causes-toggle": true,
+        "/a/failure-consequences-create": true,
+        "/a/failure-consequences-edit": true,
+        "/a/failure-consequences-toggle": true,
+        "/a/failure-effects-create": true,
+        "/a/failure-effects-edit": true,
+        "/a/failure-effects-toggle": true,
+        "/a/failure-mechanisms-create": true,
+        "/a/failure-mechanisms-edit": true,
+        "/a/failure-mechanisms-toggle": true,
         "/a/failure-mode-create": true,
         "/a/failure-mode-deactivate": true,
         "/a/failure-mode-edit": true,
+        "/d/failure-causes-grid": true,
+        "/d/failure-consequences-grid": true,
+        "/d/failure-effects-grid": true,
+        "/d/failure-mechanism-options": true,
+        "/d/failure-mechanisms-grid": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-grid": true,
@@ -2179,12 +5301,52 @@
         "/d/failure-repeats": true,
         "/d/failure-rows": true,
         "/d/failure-steps": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true,
+        "/p/failure-causes": true,
+        "/p/failure-consequences": true,
+        "/p/failure-effects": true,
+        "/p/failure-mechanisms": true,
         "/p/failure-mode-catalog": true
       },
       "menu": {},
       "shows": {
+        "/p/failure-causes": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/failure-consequences": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/failure-effects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/failure-mechanisms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
         "/p/failure-mode-catalog": {
           "catalog": {
             "deactivate": true,
@@ -2202,6 +5364,11 @@
     },
     "Viewer": {
       "may": {
+        "/d/failure-causes-grid": true,
+        "/d/failure-consequences-grid": true,
+        "/d/failure-effects-grid": true,
+        "/d/failure-mechanism-options": true,
+        "/d/failure-mechanisms-grid": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-grid": true,
@@ -2209,12 +5376,52 @@
         "/d/failure-repeats": true,
         "/d/failure-rows": true,
         "/d/failure-steps": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true,
+        "/p/failure-causes": true,
+        "/p/failure-consequences": true,
+        "/p/failure-effects": true,
+        "/p/failure-mechanisms": true,
         "/p/failure-mode-catalog": true
       },
       "menu": {},
       "shows": {
+        "/p/failure-causes": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/failure-consequences": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/failure-effects": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/failure-mechanisms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
         "/p/failure-mode-catalog": {
           "catalog": {
             "deactivate": true,
@@ -2232,9 +5439,18 @@
     },
     "WH.Manager": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -2243,9 +5459,18 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/d/failure-mechanism-options": true,
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-names": true,
+        "/f/failure-causes": true,
+        "/f/failure-causes/{id}": true,
+        "/f/failure-consequences": true,
+        "/f/failure-consequences/{id}": true,
+        "/f/failure-effects": true,
+        "/f/failure-effects/{id}": true,
+        "/f/failure-mechanisms": true,
+        "/f/failure-mechanisms/{id}": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },

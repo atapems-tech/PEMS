@@ -11,11 +11,8 @@ using PEMS.Web.Security;
 namespace PEMS.Tests.Authorization;
 
 /// <summary>
-/// طبق «PEMS — P0 AI Pipeline Endpoint Hardening»: AIExtractionController/TableExtractionController/
-/// RelationshipController/EngineeringDocumentIntelligenceController/OCRProcessingController هیچ‌کدام
-/// بررسی مجوزی نداشتند - Approve/ConfirmRow/BulkConfirm/ConfirmSuggestedLink/ApproveClassification/
-/// AdvanceStage/Retry (که پیشنهاد AI را به داده‌ی معتبر تبدیل می‌کنند یا Job پس‌زمینه صف می‌کنند)
-/// برای هر کاربر احرازهویت‌شده‌ای باز بودند. همون الگوی ImportPipelineAuthorizationTests.cs.
+/// Every action of the AI pages that turns a proposal into real data or queues a job needs a right (approve, confirm, link, classify, advance, retry).
+/// The same pattern as ImportPipelineAuthorizationTests.cs.
 /// </summary>
 public class AIPipelineAuthorizationTests
 {
@@ -36,15 +33,12 @@ public class AIPipelineAuthorizationTests
     }
 
     // ================= OCRProcessing =================
-    // طبق ممیزی: OCRProcessingController.Retry مستقیم Hangfire.BackgroundJob.Enqueue (استاتیک، به
-    // JobStorage.Current وابسته) را صدا می‌زند - در تست واحد بدون Storage واقعی قابل‌فراخوانی
-    // نیست. مسیر «رد بدون مجوز» کاملاً امن تست می‌شود (Forbid قبل از رسیدن به Enqueue برمی‌گردد،
-    // پس هیچ Job ای صف نمی‌شود). مسیر «مجاز» بدون واداشتن Hangfire به اجرا، مستقیماً از طریق خودِ
-    // IPermissionService تایید می‌شود - اثبات می‌کند نقش‌های مجاز واقعاً از گیت رد می‌شوند.
+    // Retry puts a job into Hangfire, which needs a real job storage, so only the refusal runs here: it returns before the queue.
+    // That the allowed roles pass the gate is checked on IPermissionService itself.
 
     [Theory]
     [InlineData(SystemRoles.EngineeringManager)]
-    [InlineData(SystemRoles.DocumentController)]
+    [InlineData(BaseRoles.DocumentController)]
     public async Task OCR_Retry_AuthorizedRoles_WouldPassTheGate(string role)
     {
         var (_, perms, _) = await CreateInfra(nameof(OCR_Retry_AuthorizedRoles_WouldPassTheGate) + role, role);

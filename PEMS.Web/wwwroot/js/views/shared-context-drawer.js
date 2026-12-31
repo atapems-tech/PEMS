@@ -2,17 +2,17 @@
         var drawer = document.getElementById('pemsContextDrawer');
         if (!drawer) return;
 
-        var loadedForKey = null;
+        var loadedForKey = null, body = document.getElementById('pemsContextDrawerBody');
+        var waiting = Array.prototype.slice.call(body.childNodes);   // the skeleton the server drew: shown again for every article that is read
 
         drawer.addEventListener('show.bs.offcanvas', function (evt) {
             var trigger = evt.relatedTarget;
             var contextKey = trigger ? trigger.getAttribute('data-context-key') : null;
             if (!contextKey || contextKey === loadedForKey) return;
 
-            var body = document.getElementById('pemsContextDrawerBody');
-            PemsSkeleton.show(body, 'card');
+            body.replaceChildren.apply(body, waiting);
 
-            fetch(drawer.dataset.contextUrl + '?key=' + encodeURIComponent(contextKey))
+            PemsFetch.answer(drawer.dataset.contextUrl + '?key=' + encodeURIComponent(contextKey))
                 .then(function (r) { return r.json(); })
                 .then(function (data) {
                     loadedForKey = contextKey;

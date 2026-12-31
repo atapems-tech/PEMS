@@ -28,6 +28,7 @@ public sealed class DefinitionEditorRowsTests
         Assert.Equal("", rows["title"]["openUrl"]);
 
         Assert.Equal("columns is 1 or 2.", rows["columns"]["problem"]);
+        Assert.NotEqual("columns is 1 or 2.", ByIndex(DefinitionPayloadGridProvider.Rows(Ref, "/", root, problems, persian: true))["columns"]["problem"]);
         Assert.EndsWith("&type=number", (string)rows["columns"]["editUrl"]!);
         Assert.EndsWith("&type=yes-no", (string)rows["warnOnLeave"]["editUrl"]!);
         Assert.EndsWith("&type=text", (string)rows["note"]["editUrl"]!);

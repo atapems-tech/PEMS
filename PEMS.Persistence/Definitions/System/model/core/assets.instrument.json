@@ -94,6 +94,7 @@
       { "slug": "next-calibration-due", "type": "datetime", "title": { "fa": "سررسید کالیبراسیون بعدی", "en": "Next calibration due" } }
     ],
     "rules": {
+      "validation": [{ "use": "core.in-order", "with": { "low": "range-min", "high": "range-max" } }],
       "unique": [
         {
           "fields": ["equipment"],
@@ -132,8 +133,10 @@
             "header": { "en": "Calibration", "fa": "کالیبراسیون" },
             "width": 125,
             "type": "badge",
-            "tones": { "Overdue": "danger", "DueSoon": "warning", "OK": "success" }
-          }
+            "tones": { "Overdue": "danger", "DueSoon": "warning", "OK": "success" },
+            "labels": { "use": "assets.calibration-words" }
+          },
+          { "key": "isActive", "width": 80 }
         ],
         "width": 160,
         "buttons": [
@@ -157,8 +160,8 @@
           "use": "row",
           "key": "instrument-grid",
           "title": { "en": "Instrument list", "fa": "فهرست ابزار دقیق" },
-          "where": { "is-active": true },
-          "sort": ["equipment.tag-number"]
+          "sort": ["equipment.tag-number"],
+          "more": { "fields": ["isActive"] }
         },
         "actions": {
           "instrument-export": {
@@ -176,7 +179,8 @@
               { "field": "model", "header": { "en": "Model", "fa": "مدل" } },
               "lastCalibrationDate",
               { "field": "nextCalibrationDue", "header": { "en": "Next due", "fa": "سررسید بعدی" } },
-              { "field": "calibrationStatus", "header": { "en": "Status", "fa": "وضعیت" } }
+              { "field": "calibrationStatus", "header": { "en": "Status", "fa": "وضعیت" } },
+              "isActive"
             ]
           },
           "instrument-toggle-active": {
@@ -198,7 +202,7 @@
           "system",
           { "key": "processVariable", "width": 140 },
           { "key": "unit", "width": 70 },
-          { "key": "calibrationStatus", "header": { "en": "Calibration", "fa": "کالیبراسیون" }, "width": 110 },
+          { "key": "calibrationStatus", "header": { "en": "Calibration", "fa": "کالیبراسیون" }, "width": 110, "labels": { "use": "assets.calibration-words" } },
           { "key": "lastCalibrationDate", "width": 120, "type": "date" },
           { "key": "nextCalibrationDue", "header": { "en": "Next due", "fa": "سررسید بعدی" }, "width": 120, "type": "date" },
           { "key": "currentStatus", "header": { "en": "Status", "fa": "وضعیت" } }
@@ -431,7 +435,7 @@
                 { "key": "range", "label": { "en": "Range", "fa": "محدوده" } },
                 "unit",
                 "accuracy",
-                { "key": "calibrationStatus", "label": { "en": "Calibration status", "fa": "وضعیت کالیبراسیون" } },
+                { "key": "calibrationStatus", "label": { "en": "Calibration status", "fa": "وضعیت کالیبراسیون" }, "labels": { "use": "assets.calibration-words" } },
                 "calibrationInterval",
                 { "key": "lastCalibrationDate", "type": "date" },
                 { "key": "nextCalibrationDue", "label": { "en": "Next due", "fa": "سررسید بعدی" }, "type": "date" },

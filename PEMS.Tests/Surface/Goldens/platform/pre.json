@@ -136,9 +136,15 @@
                   "when": "isEmpty(values.existingMrId)"
                 }
               ],
+              "texts": {
+                "remarksText": {
+                  "en": "From pre-procurement",
+                  "fa": "از پیش‌تدارکات"
+                }
+              },
               "values": {
                 "now": "now()",
-                "remarks": "'From pre-procurement #' + text(values.id) + ' (' + values.source + ')'",
+                "remarks": "values.remarksText",
                 "user": "user.name"
               }
             },
@@ -331,10 +337,16 @@
                   "when": "values.source == 'MaterialRequisition'"
                 }
               ],
+              "texts": {
+                "remarksText": {
+                  "en": "From pre-procurement",
+                  "fa": "از پیش‌تدارکات"
+                }
+              },
               "values": {
                 "description": "isEmpty(trim(values.description)) ? values.demandDescription : trim(values.description)",
                 "now": "now()",
-                "remarks": "'From pre-procurement #' + text(values.id) + ' (' + values.source + ')'",
+                "remarks": "values.remarksText",
                 "user": "user.name"
               }
             },
@@ -717,7 +729,7 @@
             "name": "item"
           },
           {
-            "expression": "pick(row['source-type'], 'WorkOrderDirectPurchase', row.workOrderNumber, 'MaterialRequisition', row.requisitionNumber, '#' + text(row['source-requisition']))",
+            "expression": "pick(row['source-type'], 'WorkOrderDirectPurchase', row.workOrderNumber, 'MaterialRequisition', row.requisitionNumber, coalesce(row.materialCode, row.description))",
             "name": "sourceNumber"
           },
           {
@@ -886,7 +898,7 @@
             "name": "item"
           },
           {
-            "expression": "if(row['source-type'] == 'WorkOrderDirectPurchase', row.workOrderNumber, if(row['source-type'] == 'MaterialRequisition', row.requisitionNumber, '#' + text(row['source-requisition'])))",
+            "expression": "if(row['source-type'] == 'WorkOrderDirectPurchase', row.workOrderNumber, if(row['source-type'] == 'MaterialRequisition', row.requisitionNumber, coalesce(row.materialCode, row.description)))",
             "name": "sourceNumber"
           }
         ],
@@ -1912,6 +1924,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "source",
+              "labels": "supply.demand.source-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2137,6 +2150,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "source",
+              "labels": "supply.demand.source-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2333,7 +2347,8 @@
               "label": {
                 "en": "Source",
                 "fa": "منبع"
-              }
+              },
+              "labels": "supply.demand.source-type"
             },
             "sourceNumber": {
               "hrefTemplate": "{{sourceHref}}",

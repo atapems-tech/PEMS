@@ -187,7 +187,7 @@ public static class RecordCreateManySources
             "from" => row.GetValueOrDefault(Str(node)!) is { } own ? EntityJson.Show(own) : null,
             "value" => AsText(node),
             "input" => invocation.Values.GetValueOrDefault(Str(node)!),
-            _ => Place.Replace(Str(node) ?? ValuesComputeStep.TextIn(node, invocation.Culture), place =>
+            _ => Place.Replace(TextIn(node, invocation.Culture) ?? "", place =>
             {
                 if (place.Groups[2].Value == Stored) return EntityJson.Show(row.GetValueOrDefault($"{place.Groups[1].Value}.{Stored}"));
                 var from = !place.Groups[2].Success ? row

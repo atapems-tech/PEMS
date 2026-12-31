@@ -50,6 +50,9 @@ public sealed class OverlayComponentsTests : IAsyncLifetime
         var html = await Render("stepper", o, "en");
         Has("pems-stepper__step--done", html); Has("pems-stepper__step--current", html); Has("pems-stepper__step--upcoming", html);
         Assert.Equal(1, Regex.Matches(html, "aria-current=\"step\"").Count);
+        Assert.Equal(1, Regex.Matches(html, "<span class=\"visually-hidden\">Done</span>").Count);   // told, not only coloured
+        Assert.DoesNotContain("tabindex", html);
+        Has("<ol class=\"pems-stepper__list\" tabindex=\"0\">", await Render("stepper", o with { Variant = "floating" }, "en"));   // opens with the keyboard too
     }
 
     [Fact]

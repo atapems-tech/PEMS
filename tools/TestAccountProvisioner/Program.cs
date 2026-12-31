@@ -8,16 +8,16 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Services;
 
-// «TEST-PCAT» - حساب‌های تست مجازی برای گردش‌کار درخواست کاتالوگ قطعه (Part Catalogue Request).
+// "TEST-PCAT": test accounts for the workflow of a part catalogue request.
 //
-// قواعد این ابزار:
-//  * پیش‌فرض Dry-run است (فقط می‌خواند و برنامه را چاپ می‌کند)؛ نوشتن فقط با --apply.
-//  * دیتابیس هدف باید صریحاً با PEMS_TEST_CONNECTION داده شود (پیش‌فرض ندارد) و باید محلی و دارای PEMSDB در نام باشد.
-//  * فقط «افزودن» است: هیچ رکورد موجودی (کارمند/کاربر/نقش/پیکربندی مسئولیت/Pool دیگران) ویرایش یا حذف نمی‌شود.
-//    تشخیص رکورد تست: PersonnelCode «TEST-PCAT-nnn»، نام کاربری «test-pcat-*»، نقش «TEST.PCAT.*»، کد سمت «TEST-PCAT-POS-*»، دپارتمان/دیسیپلین «TESTPCAT».
-//  * ساخت کاربر از مسیر UserManager واقعی؛ رمز تصادفی تولید و فقط در فایل خصوصی کاربر (خارج از مخزن) نوشته می‌شود، نه در کد/خروجی Git.
-//  * نقش‌های موجودِ مورد نیاز «پیکربندی فعلی مسئولیت‌ها» (EngineeringManager، MNT.Manager، WH.Manager) فقط به کاربران تست «داده» می‌شوند؛
-//    پیکربندی مسئولیت‌ها تغییر نمی‌کند.
+// The rules of this tool:
+//  * It only reads and prints its plan; it writes only with --apply.
+//  * The database must be given in PEMS_TEST_CONNECTION (no default), be local and have PEMSDB in its name.
+//  * It only adds: no existing employee, user, role, responsibility or pool is edited or deleted.
+//    A test record is known by: PersonnelCode "TEST-PCAT-nnn", user "test-pcat-*", role "TEST.PCAT.*", position "TEST-PCAT-POS-*", department "TESTPCAT".
+//  * Users are made by the real UserManager; the random passwords go only to a private file outside the repository.
+//  * The roles that the responsibilities ask for (EngineeringManager, MNT.Manager, WH.Manager) are only given to the test users; the responsibilities
+//    themselves do not change.
 
 var apply = args.Contains("--apply");
 var resetPasswords = args.Contains("--reset-passwords");
@@ -156,7 +156,7 @@ foreach (var pe in people)
     }
     else Say("REUSE", $"Employee {pe.Code} (id {emp.EmployeeId})");
 
-    // سمت اصلی (EmployeeAssignment) از سرویس سازمانی مرکزی
+    // the primary position (EmployeeAssignment), by the organization service
     if (emp != null && posIds.TryGetValue(pe.PosCode, out var posId))
     {
         var has = await db.EmployeeAssignments.AnyAsync(a => a.EmployeeId == emp.EmployeeId && a.PositionId == posId && a.IsActive && a.IsPrimary);
@@ -169,7 +169,7 @@ foreach (var pe in people)
         }
     }
 
-    // کاربر برنامه
+    // the user of the program
     var user = await users.FindByNameAsync(pe.User);
     string? pwdNote = null;
     if (user == null)
@@ -204,7 +204,7 @@ foreach (var pe in people)
         await sync.SyncAsync(user.Id);
     }
 
-    // Pool مسئولیت (فقط افزودن ردیف جدید برای کارمند تست)
+    // the pool of the responsibility: only a new row for the test employee
     if (pe.PoolKey != null && emp != null)
     {
         var inPool = await db.Database.SqlQuery<int>(
@@ -218,8 +218,8 @@ foreach (var pe in people)
 }
 
 // ---------------------------------------------------------------- responsibility position lists (additive only)
-// «MaintenanceSupervisor» در پیکربندی فعلی از نوع PositionScope با فهرست سمت‌های مشخص است؛ هر سمت یک دارنده‌ی فعال دارد
-// (سمت‌های موجود در اختیار کارمند دیگری‌اند). سمت تست به انتهای فهرست «افزوده» می‌شود؛ ردیف‌های موجود دست‌نخورده می‌مانند.
+// "MaintenanceSupervisor" is a PositionScope with a list of positions, each held by another employee. The test position is added at the end of the list; the
+// rows that exist stay as they are.
 foreach (var (key, posCode) in new[] { ("MaintenanceSupervisor", "TEST-PCAT-POS-MAINT") })
 {
     var resp = await db.WorkflowActorResponsibilities.Include(r => r.Positions).FirstOrDefaultAsync(r => r.ResponsibilityKey == key);

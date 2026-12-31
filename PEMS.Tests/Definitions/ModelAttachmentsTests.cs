@@ -207,7 +207,7 @@ public sealed class ModelAttachmentsTests
 
         var guard = new Guard(UploadCheckResult.Reject(UploadErrors.TypeNotAllowed, "run.exe"));
         var refused = await new RecordAttachAction(guard, scopes).ExecuteAsync(Upload(File("run.exe", 10)), default);
-        Assert.Equal("File run.exe was refused (TypeNotAllowed).", En(refused.FieldErrors!["file"]));
+        Assert.Equal("File run.exe: this file type is not allowed here.", En(refused.FieldErrors!["file"]));
         Assert.Equal(UploadProfile.Attachment, guard.Asked);   // the model's profile
     }
 

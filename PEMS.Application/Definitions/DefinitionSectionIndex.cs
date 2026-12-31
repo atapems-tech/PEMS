@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.UI.Abstractions;
 
@@ -25,6 +24,9 @@ public sealed record HeldDefinition(PublishedDefinition Definition, string Conta
 /// them: built from the published rows by <see cref="DefinitionSections.Expand"/>, the same rule the files use.</summary>
 public sealed class DefinitionSectionIndex
 {
+    /// <summary>The hash of a definition by which a change of its text is seen.</summary>
+    public static string Hash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text))).ToLowerInvariant();
+
     private readonly Dictionary<(string AppKey, string Kind, string Key), HeldDefinition> _held;
     private readonly Dictionary<(string AppKey, string Kind, string Key), HeldDefinition> _whole;
     private readonly HashSet<(string AppKey, string Kind, string Key)> _containers;
@@ -52,7 +54,7 @@ public sealed class DefinitionSectionIndex
                      .ThenBy(r => r.AppKey, StringComparer.Ordinal).ThenBy(r => r.Key, StringComparer.Ordinal))
         {
             read.Add(row);
-            if (row.Kind == DefinitionSections.Module && Payload(row) is { } payload)
+            if (row.Kind == DefinitionSections.Module && ServedDefinitions.Parse(row.PayloadJson) is { } payload)
             {
                 modules.Add(row.Key, payload);
                 pieces.Add(row.Key, payload);
@@ -128,12 +130,6 @@ public sealed class DefinitionSectionIndex
     /// <summary>True when the row (<paramref name="kind"/>, <paramref name="key"/>) is one of those the index reads.</summary>
     public bool IsContainer(string kind, string key, string appKey = "core") => _containers.Contains((appKey, kind, key));
 
-    private static JsonObject? Payload(StoredContainer row)
-    {
-        try { return JsonNode.Parse(row.PayloadJson) as JsonObject; }
-        catch (JsonException) { return null; }
-    }
-
     /// <summary>The parts of each row, read once: a publish changes one row, and the others give what they gave as long as the pieces of the modules and the
     /// engine texts are the same.</summary>
     private sealed class ExpandedRows(ModulePieces pieces)
@@ -147,12 +143,10 @@ public sealed class DefinitionSectionIndex
         {
             var id = (_basis, row.Kind, row.Key, row.PayloadJson);
             if (Known.TryGetValue(id, out var known)) return known;
-            if (Payload(row) is not { } payload) return null;
+            if (ServedDefinitions.Parse(row.PayloadJson) is not { } payload) return null;
             if (Known.Count >= Most) Known.Clear();
             var parts = DefinitionSections.Expand(row.Kind, row.Key, payload, pieces).Definitions;
             return Known[id] = parts.Concat(NestedDefinitions.WithoutHead(row.Kind, payload, parts)).Select(d => (d, Hash(d.PayloadJson))).ToList();
         }
-
-        private static string Hash(string payloadJson) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(payloadJson))).ToLowerInvariant();
     }
 }

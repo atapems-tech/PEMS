@@ -8,9 +8,9 @@
     "model": { "module": "survey", "slug": "questionnaire", "titleField": "title" },
     "menu": { "in": "survey", "order": 40, "key": "survey-questionnaire", "icon": "bi-list-check" },
     "fields": [
-      { "slug": "title", "maxLength": 200, "required": true },
+      { "slug": "title", "maxLength": 200, "required": true, "twin": "title-fa" },
       { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 200 },
-      { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 1000, "multiline": true },
+      { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 1000, "multiline": true, "twin": "description-fa" },
       { "slug": "description-fa", "title": { "fa": "شرح فارسی", "en": "Persian description" }, "maxLength": 1000, "multiline": true }
     ],
     "list": {
@@ -42,7 +42,11 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/survey/question/new?questionnaire={{params.id}}", "text": { "fa": "افزودن پرسش", "en": "Add a question" } },
+                  {
+                    "href": "/survey/question/new?questionnaire={{params.id}}",
+                    "permission": "survey.question.write",
+                    "text": { "fa": "افزودن پرسش", "en": "Add a question" }
+                  },
                   { "href": "/survey/questionnaire", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
@@ -61,10 +65,11 @@
                 { "key": "weight", "width": 80, "type": "number" }
               ],
               "buttons": [
-                { "key": "edit", "url": "/survey/question/{id}/edit" },
+                { "key": "edit", "url": "/survey/question/{id}/edit", "permission": "survey.question.write" },
                 {
                   "key": "delete",
                   "url": "/a/survey.question.delete",
+                  "permission": "survey.question.delete",
                   "confirm": {
                     "fa": "این پرسش حذف شود؟ دوره‌های ساخته‌شده نسخه‌ی خود را نگه می‌دارند.",
                     "en": "Delete this question? Campaigns already created keep their own copy."

@@ -255,30 +255,12 @@
       "parameters": {
         "steps": [
           {
-            "as": "e",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "tag-number": "tag"
-              },
-              "missing": {
-                "en": "No equipment has this tag.",
-                "fa": "هیچ تجهیزی با این تگ پیدا نشد."
-              },
-              "model": "assets.equipment",
-              "permission": "TableExtraction.Approve"
-            },
-            "values": {
-              "tag": "field:equipmentTagNumber"
-            }
-          },
-          {
             "handler": "action.run",
             "parameters": {
               "action": "table-extraction-confirm-row"
             },
             "values": {
-              "equipmentId": "step:e.id",
+              "equipmentId": "field:equipmentId",
               "rowId": "field:rowId"
             }
           }
@@ -362,7 +344,7 @@
               "permission": "TableExtraction.Create"
             },
             "values": {
-              "id": "field:attachmentId"
+              "id": "field:id"
             }
           },
           {
@@ -381,7 +363,7 @@
               "source": "table-extraction-read-head"
             },
             "values": {
-              "id": "field:attachmentId",
+              "id": "field:id",
               "mode": "literal:nai"
             }
           },
@@ -415,7 +397,7 @@
               "model": "ai.table-batch"
             },
             "values": {
-              "file": "field:attachmentId",
+              "file": "field:id",
               "name": "step:f.file-name",
               "rows": "step:h.rows"
             }
@@ -456,7 +438,7 @@
             },
             "values": {
               "batch": "step:b.id",
-              "id": "field:attachmentId",
+              "id": "field:id",
               "mode": "literal:nai"
             }
           }
@@ -602,11 +584,18 @@
       "parameters": {
         "as": {
           "createdDate": "created-at",
-          "extractionMethod": "method",
+          "extractionMethod": "methodText",
           "sourceFileName": "file-name",
           "tableExtractionBatchId": "id",
           "totalRows": "total-rows"
         },
+        "computed": [
+          {
+            "expression": "row.method",
+            "name": "methodText",
+            "texts": "ai.table-batch.method"
+          }
+        ],
         "counts": [
           {
             "model": "ai.table-row",
@@ -677,7 +666,7 @@
           "cableNo": "cable-no",
           "dcsTagNo": "dcs-tag-no",
           "equipment": "equipmentTag",
-          "instrument": "instrumentNo",
+          "instrument": "instrumentType",
           "junctionBox": "junction-box",
           "matchStatus": "match-status",
           "matchedEquipmentId": "equipment",
@@ -689,10 +678,6 @@
           {
             "expression": "row['match-status'] == 'Confirmed' or row['match-status'] == 'Rejected'",
             "name": "reviewed"
-          },
-          {
-            "expression": "if(isEmpty(row.instrument), '', '#' + text(row.instrument))",
-            "name": "instrumentNo"
           },
           {
             "expression": "row['match-status'] == 'MatchedNoInstrument' or row['match-status'] == 'MatchedHasInstrument'",
@@ -725,6 +710,11 @@
             "label": "tag-number",
             "labelAccess": "grid",
             "name": "equipmentTag"
+          },
+          {
+            "field": "instrument",
+            "label": "instrument-type",
+            "name": "instrumentType"
           }
         ],
         "model": "ai.table-row",
@@ -1413,7 +1403,7 @@
       "fieldOrder": [
         "rowId",
         "batchId",
-        "equipmentTagNumber"
+        "equipmentId"
       ],
       "fields": {
         "batchId": {
@@ -1440,18 +1430,19 @@
           "secret": false,
           "slugFrozen": false
         },
-        "equipmentTagNumber": {
+        "equipmentId": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Equipment tag",
-            "fa": "تگ تجهیز"
+            "en": "Equipment",
+            "fa": "تجهیز"
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "equipmentTagNumber",
+          "name": "equipmentId",
+          "optionsFrom": "equipment-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1460,7 +1451,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -1502,7 +1493,7 @@
       "fieldOrder": [
         "rowId",
         "batchId",
-        "equipmentTagNumber"
+        "equipmentId"
       ],
       "fields": {
         "batchId": {
@@ -1529,18 +1520,19 @@
           "secret": false,
           "slugFrozen": false
         },
-        "equipmentTagNumber": {
+        "equipmentId": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Equipment tag",
-            "fa": "تگ تجهیز"
+            "en": "Equipment",
+            "fa": "تجهیز"
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "equipmentTagNumber",
+          "name": "equipmentId",
+          "optionsFrom": "equipment-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1549,7 +1541,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -2037,10 +2029,10 @@
           ],
           "fields": {
             "attachmentId": {
-              "kind": "text",
+              "hidden": true,
               "label": {
-                "en": "File id",
-                "fa": "شناسه فایل"
+                "en": "File",
+                "fa": "فایل"
               },
               "name": "attachmentId",
               "value": "{{params.attachmentId}}"
@@ -2055,12 +2047,28 @@
               "value": "{{params.hint}}"
             },
             "mode": {
-              "kind": "text",
+              "kind": "select",
               "label": {
-                "en": "Mode (ai or nai)",
-                "fa": "حالت (ai یا nai)"
+                "en": "Mode",
+                "fa": "حالت"
               },
               "name": "mode",
+              "options": [
+                {
+                  "label": {
+                    "en": "With ai",
+                    "fa": "با هوش مصنوعی"
+                  },
+                  "value": "ai"
+                },
+                {
+                  "label": {
+                    "en": "No ai",
+                    "fa": "بدون هوش مصنوعی"
+                  },
+                  "value": "nai"
+                }
+              ],
               "value": "{{params.mode}}"
             }
           },
@@ -2812,7 +2820,6 @@
           "component": "record-view",
           "fieldOrder": [
             "sourceFileName",
-            "tableExtractionBatchId",
             "extractionMethod",
             "totalRows",
             "createdDate",
@@ -2876,14 +2883,6 @@
                 "en": "File",
                 "fa": "فایل"
               }
-            },
-            "tableExtractionBatchId": {
-              "key": "tableExtractionBatchId",
-              "label": {
-                "en": "Batch",
-                "fa": "بسته"
-              },
-              "type": "number"
             },
             "totalRows": {
               "key": "totalRows",

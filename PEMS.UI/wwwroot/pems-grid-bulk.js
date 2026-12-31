@@ -43,10 +43,10 @@
         /** Posts one part of the ids, then the next; the first refusal stops the rest and its reason stays in the status line. */
         function post(ids, from) {
             var next = Math.min(from + IDS_IN_PART, ids.length);
-            if (ids.length > IDS_IN_PART) say(fmt(g.T.showing, Grid.number(from + 1), Grid.number(next), Grid.number(ids.length)));
-            return fetch(a.url, {
-                method: 'POST', credentials: 'same-origin', body: JSON.stringify({ action: a.key, ids: ids.slice(from, next) }),
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'RequestVerificationToken': Dom.token() }
+            if (ids.length > IDS_IN_PART) say(fmt(g.T.showing, Dom.number(from + 1), Dom.number(next), Dom.number(ids.length)));
+            return window.PemsFetch.answer(a.url, {
+                method: 'POST', body: JSON.stringify({ action: a.key, ids: ids.slice(from, next) }),
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
             }).then(function (r) {
                 return r.json().catch(function () { return {}; }).then(function (body) {
                     body = body || {};
@@ -59,7 +59,7 @@
         }
         function send(ids) {
             if (!a.formUrl) return post(ids, 0);
-            if (ids.length > IDS_IN_ADDRESS) { say(fmt(g.T.tooMany, Grid.number(IDS_IN_ADDRESS))); return null; }
+            if (ids.length > IDS_IN_ADDRESS) { say(fmt(g.T.tooMany, Dom.number(IDS_IN_ADDRESS))); return null; }
             location.href = Dom.withQuery(a.formUrl, 'ids=' + ids.map(encodeURIComponent).join(','));
             return null;
         }
@@ -128,12 +128,16 @@
     function drawBulk(g) {
         var bar = g.el.bulk, count = g.allMatching ? g.total : Object.keys(g.selection).length;
         var actions = g.cfg.bulkActions.filter(function (a) { return fitsPage(a.whenParam); });
+        var holder = slot(bar, 'bulkActions'), had = Dom.focusIn(bar), unfolded = !!holder.querySelector('details[open]');
         bar.hidden = !g.cfg.selectable || (g.bulkBottom ? !actions.length : !count);
-        if (bar.hidden) return;
-        var holder = slot(bar, 'bulkActions');
+        if (bar.hidden) { if (had) g.el.scroller.focus({ preventScroll: true }); return; }
         slot(bar, 'bulkText').textContent = count ? fmt(g.T.selected, count) : g.T.selectRows || 'Select rows to act on them';
         holder.textContent = '';
         (g.bulkBottom ? drawBottom : drawTop)(g, holder, actions, count);
+        if (unfolded && count && holder.querySelector('details')) holder.querySelector('details').open = true;
+        if (!had) return;
+        Dom.focusAgain(bar, had, { preventScroll: true });
+        if (!bar.contains(document.activeElement)) g.el.scroller.focus({ preventScroll: true });
     }
 
     Object.assign(Grid, {

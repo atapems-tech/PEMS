@@ -16,8 +16,8 @@ using Microsoft.Extensions.Hosting;
 namespace PEMS.Tests.TestSupport;
 
 /// <summary>
-/// رندر یک View واقعی کامپایل‌شده‌ی PEMS.Web (بدون هاست وب، بدون HTTP، بدون دیتابیس) تا تست‌ها بتوانند HTML نهایی را بررسی کنند. فقط برای تست «چه کنترل‌هایی
-/// رندر می‌شوند»: Layout/ViewStart اجرا نمی‌شود و آدرس‌سازی مسیر (asp-action) خروجی ندارد، پس تشخیص فرم‌ها با نام فیلدها انجام می‌شود.
+/// Draws a real compiled view of PEMS.Web without host, HTTP or database, to check which controls are there. Layout and ViewStart do not run and
+/// asp-action gives no address, so a form is found by the names of its fields.
 /// </summary>
 public static class RazorViewRenderer
 {
@@ -40,12 +40,12 @@ public static class RazorViewRenderer
 
         await using var provider = services.BuildServiceProvider();
         var http = new DefaultHttpContext { RequestServices = provider };
-        // با Endpoint، IUrlHelperFactory مسیر LinkGenerator را می‌گیرد (بدون IRouter قدیمی)؛ مسیری ثبت نشده، پس آدرس‌ها null می‌شوند
+        // with an endpoint IUrlHelperFactory takes the LinkGenerator; no route is registered, so the addresses are null
         http.SetEndpoint(new Endpoint(_ => Task.CompletedTask, EndpointMetadataCollection.Empty, "test"));
         var routeData = new RouteData();
         routeData.Values["controller"] = controller.GetType().Name.Replace("Controller", "");
         routeData.Values["action"] = "Details";
-        // Area-Viewها: partialهای هم‌پوشه (Areas/{area}/Views/{controller}/_X) فقط با مقدار area پیدا می‌شوند
+        // the partials beside an area view are found only with the value area
         var area = controller.GetType().GetCustomAttributes(typeof(AreaAttribute), inherit: true).OfType<AreaAttribute>().FirstOrDefault();
         if (area != null) routeData.Values["area"] = area.RouteValue;
         var actionContext = new ActionContext(http, routeData, new ActionDescriptor());

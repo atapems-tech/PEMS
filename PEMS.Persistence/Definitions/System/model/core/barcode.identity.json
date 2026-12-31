@@ -153,14 +153,14 @@
           { "key": "symbology", "width": 115 },
           { "key": "targetType", "header": { "en": "Target", "fa": "هدف" }, "width": 130 },
           { "key": "targetId", "width": 90, "type": "number" },
-          { "key": "status", "width": 115, "type": "badge", "tones": { "Active": "success", "Retired": "neutral", "Damaged": "danger" } },
+          { "key": "status", "width": 115, "type": "badge", "tones": { "Active": "success", "Disabled": "neutral", "Revoked": "danger", "Replaced": "info" } },
           { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 140, "type": "date" },
           { "key": "printCount", "header": { "en": "Prints", "fa": "تعداد چاپ" }, "width": 90, "type": "number" }
         ],
         "width": 110,
         "buttons": [
           { "key": "label", "label": { "en": "Label (PDF)", "fa": "برچسب (PDF)" }, "url": "/x/barcode-label-pdf?id={id}" },
-          { "key": "print", "label": { "en": "Print and record", "fa": "چاپ و ثبت" }, "url": "/f/barcode-print?id={id}" }
+          { "key": "print", "label": { "en": "Print and record", "fa": "چاپ و ثبت" }, "url": "/f/barcode-print?id={id}", "showWhen": "row.status == 'Active'" }
         ],
         "buttonsWidth": 220,
         "args": { "idField": "barcodeIdentityId" },
@@ -206,7 +206,6 @@
         "layout": "detail-page",
         "permission": "Barcode.Approve",
         "columns": [
-          { "key": "equipmentId", "header": { "en": "Id", "fa": "شناسه" }, "width": 80, "type": "number" },
           { "key": "tagNumber", "width": 160 },
           { "key": "name", "width": 240 },
           { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" } },
@@ -355,7 +354,7 @@
               "refuse": [
                 {
                   "when": "not (values.targetType in choices['barcode.identity.target-type'])",
-                  "message": { "en": "The target type \"{targetType}\" is not supported.", "fa": "نوع هدف «{targetType}» پشتیبانی نمی‌شود." }
+                  "message": { "en": "Barcodes are not made for this kind of record.", "fa": "برای این نوع رکورد بارکد ساخته نمی‌شود." }
                 }
               ],
               "compute": { "symbology": "isEmpty(values.symbology) ? 'Code128' : values.symbology" }
@@ -366,7 +365,7 @@
               "refuse": [
                 {
                   "when": "values.found == '0'",
-                  "message": { "en": "The record ({targetType} #{targetId}) was not found.", "fa": "رکورد هدف ({targetType} #{targetId}) پیدا نشد." }
+                  "message": { "en": "The chosen record was not found.", "fa": "رکورد انتخاب‌شده پیدا نشد." }
                 }
               ],
               "values": { "found": "step:t.count" }
@@ -506,8 +505,8 @@
               "id": "field:id",
               "permission": "Barcode.Delete",
               "where": { "id": "param:id" },
-              "set": { "status": "'Replaced'", "revoked-at": "now()", "revoked-by": "values.actor", "revoke-reason": "'Replaced by a new barcode'" },
-              "values": { "actor": "context:employeeId" }
+              "set": { "status": "'Replaced'", "revoked-at": "now()", "revoked-by": "values.actor", "revoke-reason": "values.why" },
+              "values": { "actor": "context:employeeId", "why": { "en": "Replaced by a new barcode", "fa": "با بارکد تازه جایگزین شد" } }
             },
             {
               "as": "new",
@@ -675,12 +674,10 @@
                 { "key": "success", "header": { "en": "Resolved", "fa": "شناسایی" }, "width": 100, "type": "bool" },
                 { "key": "errorMessage", "header": { "en": "Problem", "fa": "مشکل" }, "width": 260 },
                 { "key": "targetType", "header": { "en": "Target", "fa": "هدف" }, "width": 130 },
-                { "key": "targetId", "header": { "en": "Id", "fa": "شناسه" }, "width": 80, "type": "number" },
-                { "key": "label", "header": { "en": "Record", "fa": "رکورد" }, "width": 260 },
-                { "key": "status", "width": 100 },
-                { "key": "targetUrl", "header": { "en": "Open", "fa": "باز کردن" }, "width": 300 }
+                { "key": "label", "header": { "en": "Record", "fa": "رکورد" }, "width": 260, "href": "{targetUrl}" },
+                { "key": "status", "width": 100 }
               ],
-              "filtered": ["code", "expectedTargetType", "expectedTargetId"]
+              "filtered": ["code"]
             }
           ]
         }
@@ -718,7 +715,7 @@
                     { "value": "ProductionBatch", "label": { "en": "Production batch", "fa": "بچ تولید" } }
                   ]
                 },
-                { "name": "expectedTargetId", "label": { "en": "Expected target id", "fa": "شناسه‌ی هدف مورد انتظار" }, "kind": "text" }
+                { "name": "expectedTarget", "label": { "en": "Expected tag or code", "fa": "تگ یا کد مورد انتظار" }, "kind": "text" }
               ],
               "inputId": "verify-filters",
               "resetUrl": "/p/barcode-verify"
@@ -733,7 +730,6 @@
                 { "key": "mismatch", "header": { "en": "Mismatch", "fa": "عدم تطابق" }, "width": 100, "type": "bool" },
                 { "key": "errorMessage", "header": { "en": "Problem", "fa": "مشکل" }, "width": 240 },
                 { "key": "targetType", "header": { "en": "Target", "fa": "هدف" }, "width": 130 },
-                { "key": "targetId", "header": { "en": "Id", "fa": "شناسه" }, "width": 80, "type": "number" },
                 { "key": "label", "header": { "en": "Record", "fa": "رکورد" }, "width": 240 },
                 { "key": "status", "width": 115, "type": "badge", "tones": { "Active": "success", "Disabled": "warning", "Revoked": "danger", "Replaced": "neutral" } }
               ],
@@ -825,14 +821,14 @@
           {
             "compute": {
               "let": {
-                "expected": "not isEmpty(param.expectedTargetType) and not isEmpty(param.expectedTargetId)",
-                "other": "lower(row.targetType) != lower(param.expectedTargetType) or text(row.targetId) != text(param.expectedTargetId)",
+                "other-type": "not isEmpty(param.expectedTargetType) and lower(row.targetType) != lower(param.expectedTargetType)",
+                "other-record": "not isEmpty(param.expectedTarget) and not startsWith(lower(row.label) + ' ', lower(trim(param.expectedTarget)) + ' ')",
                 "store-page": "pick(row.targetType, 'Warehouse', '/p/inventory-master-data', 'StorageLocation', '/p/inventory-master-data', '')",
                 "page": "pick(row.targetType, 'Equipment', '/p/equipment-passport?id=' + text(row.targetId), 'MaterialItem', '/p/material-item-details?id=' + text(row.targetId), let.store-page)"
               },
               "success": "row.status == 'Active'",
               "errorCode": "isEmpty(row.asked) ? 'BARCODE_INVALID' : isEmpty(row.status) ? 'BARCODE_NOT_FOUND' : row.status == 'Active' ? '' : row.status == 'Disabled' ? 'BARCODE_DISABLED' : 'BARCODE_REVOKED'",
-              "mismatch": "row.status == 'Active' and let.expected and let.other",
+              "mismatch": "row.status == 'Active' and (let.other-type or let.other-record)",
               "targetUrl": "row.status != 'Active' ? '' : let.page"
             }
           },

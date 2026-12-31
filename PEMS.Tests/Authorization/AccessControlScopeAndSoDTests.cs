@@ -10,20 +10,13 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Authorization;
 
 /// <summary>
-/// طبق سند RBAC-ABAC Authorization Architecture (فاز ۲): Scope-Based Access (بخش ۱۱) و
-/// Separation of Duties (بخش ۱۰) - این‌ها فقط در مسیر AuthorizeAsync (آگاه از کاربر) واقعی‌اند؛
-/// AuthorizeForRolesAsync (مسیر سازگاری با PermissionService موجود،
-/// اثبات‌شده در AccessControlParityTests) عمداً بدون Scope/SoD باقی مانده و این فایل به آن
-/// دست نمی‌زند.
+/// Access by scope and separation of duties work only in AuthorizeAsync, which knows the user. AuthorizeForRolesAsync has neither on purpose
+/// (see AccessControlParityTests).
 /// </summary>
 public class AccessControlScopeAndSoDTests
 {
-    // طبق ممیزی: PermissionService.SeedDefaultsAsync عمداً این‌جا فراخوانی نمی‌شود - آن سرویس
-    // یک باگ نهفته‌ی از قبل موجود دارد (خارج از محدوده‌ی این فاز، در گزارش مستند شده) که روی یک
-    // دیتابیس کاملاً خالی (دقیقاً وضعیت InMemory تست) باعث می‌شود EngineeringDocuments/
-    // MaterialRequisition اصلاً Seed نشوند. تست‌های Scope/SoD این فایل روی مکانیزم جدید
-    // AccessControlService تمرکز دارند، نه روی داده‌ی Legacy - پس Permission/RolePermissionGrant
-    // موردنیاز مستقیماً و به‌صورت قطعی ساخته می‌شود (GrantAsync)، مستقل از هر کوئرک Seed قدیمی.
+    // PermissionService.SeedDefaultsAsync is not called: on an empty database it leaves out some modules. The rights these tests need are made by
+    // GrantAsync, so they do not depend on the old seed.
     private static async Task<(PEMS.Persistence.Context.PEMSDbContext ctx, AccessControlService accessControl)> SeedAsync(string dbName)
     {
         var ctx = PemsDbContextFactory.CreateInMemory(dbName);
@@ -61,7 +54,7 @@ public class AccessControlScopeAndSoDTests
         return user;
     }
 
-    // ==================== سلسله‌مراتب Department (بخش ۲) ====================
+    // ==================== The tree of departments ====================
 
     [Fact]
     public async Task Department_ParentDepartmentId_SupportsRealHierarchy()
@@ -81,7 +74,7 @@ public class AccessControlScopeAndSoDTests
         Assert.Equal(parent.DepartmentId, reloaded.ParentDepartment!.DepartmentId);
     }
 
-    // ==================== Position (بخش ۳) ====================
+    // ==================== Position ====================
 
     [Fact]
     public async Task Position_LinksToEmployeeAndDepartment_WithoutTouchingLegacyStringField()
@@ -103,7 +96,7 @@ public class AccessControlScopeAndSoDTests
         var employee = new Employee
         {
             FirstName = "Test", LastName = "Employee",
-            Position = "سمت آزاد قدیمی", // رشته‌ی آزاد دست‌نخورده
+            Position = "سمت آزاد قدیمی", // free text, left as it is
             PositionId = position.PositionId,
             DepartmentId = dept.DepartmentId,
             DisciplineId = disc.DisciplineId
@@ -117,24 +110,24 @@ public class AccessControlScopeAndSoDTests
         Assert.Equal("Senior Mechanical Engineer", reloaded.PositionRef!.Title);
     }
 
-    // ==================== Scope-Based Access (بخش ۱۱) ====================
+    // ==================== Access by scope ====================
 
     [Fact]
     public async Task AuthorizeAsync_GlobalRoleAssignment_AllowsRegardlessOfContext()
     {
         var (ctx, accessControl) = await SeedAsync(nameof(AuthorizeAsync_GlobalRoleAssignment_AllowsRegardlessOfContext));
-        await GrantAsync(ctx, SystemRoles.DisciplineEngineer, "EngineeringDocuments", "Edit");
+        await GrantAsync(ctx, BaseRoles.DisciplineEngineer, "EngineeringDocuments", "Edit");
         var user = await CreateUserAsync(ctx, "global.user");
-        var role = ctx.Roles.First(r => r.Name == SystemRoles.DisciplineEngineer);
+        var role = ctx.Roles.First(r => r.Name == BaseRoles.DisciplineEngineer);
 
-        // طبق AspNetUserRoles مستقیم = Global، بدون محدودیت Scope
+        // a role straight from AspNetUserRoles is global, without a scope
         ctx.UserRoles.Add(new Microsoft.AspNetCore.Identity.IdentityUserRole<int> { UserId = user.Id, RoleId = role.Id });
         await ctx.SaveChangesAsync();
 
         var decision = await accessControl.AuthorizeAsync(new AccessControlRequest
         {
             UserId = user.Id, ResourceName = "EngineeringDocuments", ActionName = "Edit",
-            Context = new Dictionary<string, string> { ["Discipline"] = "999" } // نامرتبط - نباید مهم باشد
+            Context = new Dictionary<string, string> { ["Discipline"] = "999" } // has nothing to do with it
         });
 
         Assert.True(decision.Allowed);
@@ -145,9 +138,9 @@ public class AccessControlScopeAndSoDTests
     public async Task AuthorizeAsync_ScopedRoleAssignment_MatchingContext_Allows()
     {
         var (ctx, accessControl) = await SeedAsync(nameof(AuthorizeAsync_ScopedRoleAssignment_MatchingContext_Allows));
-        await GrantAsync(ctx, SystemRoles.DisciplineEngineer, "EngineeringDocuments", "Edit");
+        await GrantAsync(ctx, BaseRoles.DisciplineEngineer, "EngineeringDocuments", "Edit");
         var user = await CreateUserAsync(ctx, "scoped.match.user");
-        var role = ctx.Roles.First(r => r.Name == SystemRoles.DisciplineEngineer);
+        var role = ctx.Roles.First(r => r.Name == BaseRoles.DisciplineEngineer);
 
         ctx.RoleAssignments.Add(new RoleAssignment
         {
@@ -170,9 +163,9 @@ public class AccessControlScopeAndSoDTests
     public async Task AuthorizeAsync_ScopedRoleAssignment_MismatchedContext_DeniesByScope()
     {
         var (ctx, accessControl) = await SeedAsync(nameof(AuthorizeAsync_ScopedRoleAssignment_MismatchedContext_DeniesByScope));
-        await GrantAsync(ctx, SystemRoles.DisciplineEngineer, "EngineeringDocuments", "Edit");
+        await GrantAsync(ctx, BaseRoles.DisciplineEngineer, "EngineeringDocuments", "Edit");
         var user = await CreateUserAsync(ctx, "scoped.mismatch.user");
-        var role = ctx.Roles.First(r => r.Name == SystemRoles.DisciplineEngineer);
+        var role = ctx.Roles.First(r => r.Name == BaseRoles.DisciplineEngineer);
 
         ctx.RoleAssignments.Add(new RoleAssignment
         {
@@ -194,9 +187,9 @@ public class AccessControlScopeAndSoDTests
     public async Task AuthorizeAsync_ScopedRoleAssignment_NoContextProvided_DeniesByScope()
     {
         var (ctx, accessControl) = await SeedAsync(nameof(AuthorizeAsync_ScopedRoleAssignment_NoContextProvided_DeniesByScope));
-        await GrantAsync(ctx, SystemRoles.DisciplineEngineer, "EngineeringDocuments", "Edit");
+        await GrantAsync(ctx, BaseRoles.DisciplineEngineer, "EngineeringDocuments", "Edit");
         var user = await CreateUserAsync(ctx, "scoped.nocontext.user");
-        var role = ctx.Roles.First(r => r.Name == SystemRoles.DisciplineEngineer);
+        var role = ctx.Roles.First(r => r.Name == BaseRoles.DisciplineEngineer);
 
         ctx.RoleAssignments.Add(new RoleAssignment
         {
@@ -213,7 +206,7 @@ public class AccessControlScopeAndSoDTests
         Assert.Equal(AccessDecisionReason.DeniedByScope, decision.Reason);
     }
 
-    // ==================== Separation of Duties (بخش ۱۰) ====================
+    // ==================== Separation of duties ====================
 
     [Fact]
     public async Task AuthorizeAsync_SoDPolicy_SameUserSameResource_SecondActionDenied()
@@ -270,7 +263,7 @@ public class AccessControlScopeAndSoDTests
         });
         Assert.True(createDecision.Allowed);
 
-        // تاییدِ یک رکورد کاملاً متفاوت - نباید تحت‌تاثیر SoD روی MR-2001 قرار بگیرد
+        // approving another record: the separation of duties on MR-2001 does not touch it
         var approveDecisionOtherRecord = await accessControl.AuthorizeAsync(new AccessControlRequest
         {
             UserId = user.Id, ResourceName = "MaterialRequisition", ActionName = "Approve", ResourceId = "MR-2002"
@@ -291,7 +284,7 @@ public class AccessControlScopeAndSoDTests
         ctx.UserRoles.Add(new Microsoft.AspNetCore.Identity.IdentityUserRole<int> { UserId = user.Id, RoleId = role.Id });
         await ctx.SaveChangesAsync();
 
-        // عمداً هیچ SoDPolicy تعریف نشده
+        // no SoDPolicy on purpose
 
         var createDecision = await accessControl.AuthorizeAsync(new AccessControlRequest
         {

@@ -4,8 +4,8 @@ using System.Runtime.CompilerServices;
 namespace PEMS.Tests.Web;
 
 /// <summary>
-/// قانون سراسری هدر صفحه: هیچ مسیر/URL فنی یا زنجیره‌ی Breadcrumb «Dashboard / Section / Title» به‌عنوان هدر
-/// پیش‌فرض رندر نمی‌شود (B12, SCRUM-1165: the former _PageHeader partial is gone; pages use the page-hero component).
+/// No technical address and no chain "Dashboard / Section / Title" is drawn as the default header of a page
+/// (B12, SCRUM-1165: the former _PageHeader partial is gone; pages use the page-hero component).
 /// </summary>
 public class GlobalPageHeaderTests
 {

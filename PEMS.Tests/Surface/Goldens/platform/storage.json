@@ -102,7 +102,7 @@
       "key": "storage-locations-parent-location-id-options",
       "kind": "data-source",
       "parameters": {
-        "label": "name",
+        "label": "{warehouse.code} - {name}",
         "model": "warehouse.storage-location"
       },
       "provider": "record-options",

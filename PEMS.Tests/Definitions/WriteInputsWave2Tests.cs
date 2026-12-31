@@ -67,7 +67,7 @@ public sealed class WriteInputsWave2Tests
         var delete = new RecordDeleteAction(null!);
         Assert.Empty(delete.ValidateParameters(Obj("""{ "model": "wq.link", "missing": "ok", "cascade": [ { "links": "related" }, { "model": "wq.visual", "parent": "article" }, { "lookup": "article" } ] }""")));
         Assert.Equal(["/missing"], delete.ValidateParameters(Obj("""{ "model": "wq.link", "missing": "fine" }""")).Select(e => e.Pointer));
-        Assert.Equal(["/cascade/0"], delete.ValidateParameters(Obj("""{ "model": "wq.link", "cascade": [ { "rows": "x" } ] }""")).Select(e => e.Pointer));
+        Assert.Equal(["/cascade/0", "/cascade/0/rows"], delete.ValidateParameters(Obj("""{ "model": "wq.link", "cascade": [ { "rows": "x" } ] }""")).Select(e => e.Pointer));
         Assert.Equal(["/cascade"], delete.ValidateParameters(Obj("""{ "model": "wq.link", "deactivate": true, "cascade": [ { "links": "related" } ] }""")).Select(e => e.Pointer));
         Assert.True(RecordCascade.MissingOk(Obj("""{ "missing": "ok" }""")));
         Assert.False(RecordCascade.MissingOk(Obj("""{ "model": "wq.link" }""")));

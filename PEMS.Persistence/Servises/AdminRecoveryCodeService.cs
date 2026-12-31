@@ -11,10 +11,10 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>پیاده‌سازی <see cref="IAdminRecoveryCodeService"/>: کدهای بازیابی یکبارمصرف حساب مدیر.</summary>
+/// <summary><see cref="IAdminRecoveryCodeService"/>: the one-time recovery codes of an administrator.</summary>
 public class AdminRecoveryCodeService : IAdminRecoveryCodeService
 {
-    // برای نام کاربری ناموجود هم یک هش محاسبه می‌شود تا زمان پاسخ وجود حساب را لو ندهد
+    // a hash is also computed for an unknown user name, so the time of the answer does not tell whether the account exists
     private static readonly byte[] DummySalt = new byte[RecoveryCodeRules.SaltLength];
 
     private readonly PEMSDbContext _ctx;
@@ -57,7 +57,7 @@ public class AdminRecoveryCodeService : IAdminRecoveryCodeService
         }
         await _ctx.SaveChangesAsync(ct);
 
-        // خود کدها هرگز لاگ نمی‌شوند
+        // the codes themselves are never logged
         _log.LogInformation("Recovery codes generated for administrator {UserId}: batch={BatchId} count={Count} revoked={Revoked}",
             userId, batch, codes.Count, previous.Count);
 
@@ -93,7 +93,7 @@ public class AdminRecoveryCodeService : IAdminRecoveryCodeService
             return await Reject(attempt, RecoveryFailureReasons.InvalidCode, RecoveryCodeRedeemStatus.Rejected, ct);
         }
 
-        // رمز جدید پیش از مصرف کد بررسی می‌شود تا یک رمز ضعیف کد را هدر ندهد
+        // the new password is checked before the code is used, so a weak password does not waste a code
         var passwordErrors = await ValidatePasswordAsync(user, request.NewPassword);
         if (passwordErrors.Count > 0)
         {
@@ -107,7 +107,7 @@ public class AdminRecoveryCodeService : IAdminRecoveryCodeService
     private async Task<RecoveryCodeRedeemResult> SpendAsync(AdminRecoveryCode match, ApplicationUser user, RecoveryAttempt attempt,
         string newPassword, CancellationToken ct)
     {
-        // مصرف کد؛ concurrency token تضمین می‌کند دو درخواست هم‌زمان با یک کد فقط یکی موفق شود
+        // the code is used; the concurrency token lets only one of two requests at once succeed
         match.UsedAtUtc = Clock.UtcNow;
         try { await _ctx.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException)
@@ -121,7 +121,7 @@ public class AdminRecoveryCodeService : IAdminRecoveryCodeService
             var token = await _users.GeneratePasswordResetTokenAsync(user);
             AdminMfaReset.Require(await _users.ResetPasswordAsync(user, token, newPassword));
 
-            // رمز را خودِ صاحب حساب انتخاب کرده است: تغییر اجباری و رمز موقت لازم نیست
+            // the owner chose this password: no forced change and no temporary password
             user.MustChangePassword = false;
             user.TemporaryPasswordExpiresAt = null;
             await AdminMfaReset.ApplyAsync(_ctx, _users, user, ct);

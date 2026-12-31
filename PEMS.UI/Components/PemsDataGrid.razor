@@ -35,7 +35,7 @@
                 @if (!string.IsNullOrEmpty(Options.ViewsKey)) { @Tool("views", "bi-bookmark", t.Views) }
                 @if (!string.IsNullOrEmpty(Options.ExportUrl)) { @Tool("export", "bi-file-earmark-spreadsheet", t.Export) }
                 @Markup(places?.Create)
-                @if (LocalPath(own?.PreviewUrl)) { @Tool("pane", "bi-layout-split", PaneTexts(own!).ReadingPane) }
+                @if (LocalAddress.Is(own?.PreviewUrl)) { @Tool("pane", "bi-layout-split", PaneTexts(own!).ReadingPane) }
                 @if (own is not null) { @Tool("settings", "bi-gear", PaneTexts(own).Settings) }
                 @foreach (var link in places?.Links ?? []) { @DockedLink(link) }
                 @Markup(places?.Buttons)
@@ -156,9 +156,6 @@
         DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
     };
 
-    private static bool LocalPath(string? href) =>
-        href is { Length: > 0 } && href[0] == '/' && !href.StartsWith("//", StringComparison.Ordinal) && !href.StartsWith("/\\", StringComparison.Ordinal);
-
     /// <summary>The personal settings of the list; the preview address only as a path of this site, the pane only off or side.</summary>
     private object Settings(GridSettings s)
     {
@@ -166,7 +163,7 @@
         string T(TranslatableText t) => Locale.Text(t);
         return new
         {
-            previewUrl = LocalPath(s.PreviewUrl) ? s.PreviewUrl : null, titleField = s.TitleField, paneActions = s.PaneActions,
+            previewUrl = LocalAddress.OrNull(s.PreviewUrl), titleField = s.TitleField, paneActions = s.PaneActions,
             pane = s.Pane == "side" ? "side" : "off", markReadAction = s.MarkReadAction, markRead = s.MarkRead, confirmAction = s.ConfirmAction,
             confirm = s.Confirm, pageSizes = Offered(s).ToList(),
             texts = new
@@ -206,7 +203,7 @@
                 confirm = a.Confirm is null ? null : T(a.Confirm), tone = a.Tone, icon = a.Icon, overflow = a.Overflow ? true : (bool?)null,
                 whenParam = a.WhenParam }),
             keys = Options.Keys.Select(k => new { key = k.Key, label = T(k.Label), command = k.Command, action = k.Action,
-                href = k.Href is { } h && h.StartsWith('/') && !h.StartsWith("//", StringComparison.Ordinal) ? h : null }),
+                href = LocalAddress.OrNull(k.Href) }),
             fit = Options.Fit,
             facets = Options.Facets is { } fc ? new { field = fc.Field, source = fc.Source } : null,
             // Written only when the list has personal settings, so a grid without them keeps its configuration byte for byte
@@ -218,9 +215,14 @@
                 selectRows = T(t.SelectRows), selectAllMatching = T(t.SelectAllMatching), filter = T(t.Filter), delete = T(t.Delete), more = T(t.More),
                 viewScopeMe = T(t.ViewScopeMe), page = T(t.Page), pageSize = T(t.PageSize), all = T(t.All), resetColumns = T(t.ResetColumns),
                 showing = T(t.Showing), dayOverdue = T(t.DayOverdue), daysOverdue = T(t.DaysOverdue), dueToday = T(t.DueToday), dayLeft = T(t.DayLeft),
-                daysLeft = T(t.DaysLeft), tooMany = T(t.TooMany)
+                daysLeft = T(t.DaysLeft), tooMany = T(t.TooMany),
+                // what no page words itself: names for a screen reader, and what is said about saved views
+                selectRow = Own("selectRow"), selectLoaded = Own("selectLoaded"), columnBack = Own("columnBack"), columnOn = Own("columnOn"),
+                columnWidth = Own("columnWidth"), pinColumn = Own("pinColumn"), viewNotSaved = Own("viewNotSaved"), viewNotDeleted = Own("viewNotDeleted"),
+                viewKeptHere = Own("viewKeptHere"), replaceRoleView = Own("replaceRoleView"), deleteRoleView = Own("deleteRoleView")
             }
         };
         return JsonSerializer.Serialize(config, ConfigJsonOptions);
+        string Own(string name) => T(PEMS.UI.Abstractions.DefaultTexts.Text("ui.grid." + name));
     }
 }

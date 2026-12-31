@@ -16,6 +16,9 @@ public sealed class RecordModelRegistry(IDefinitionStore store)
         return ModelRecords.Parse(module, model, definition.PayloadJson) with { Title = title };
     }
 
+    /// <summary>Whether the model belongs to a module that is switched off: a read that names it has no rows of it, and no fault.</summary>
+    public bool IsOff(string? key) => store.IsOffModel(key);
+
     /// <summary>Every published model as the engine reads it; the admin module's own models included.</summary>
     public async Task<IReadOnlyList<RecordModel>> ModelsAsync(CancellationToken ct)
         => (await store.ListPublishedAsync(SlugKinds.Model, "core", ct))

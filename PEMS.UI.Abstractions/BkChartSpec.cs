@@ -1,11 +1,15 @@
 using System.Text.Json;
+using PEMS.UI.Abstractions;
 
 // Moved from PEMS.Web so the chart component of PEMS.UI can take it. The namespace is kept on purpose, so no page or controller has to change.
 namespace PEMS.Web.Models;
 
-/// <summary>توصیف یک نمودار Bklit برای صفحه‌های گزارش و KPI.</summary>
-public sealed class BkChartSpec
+/// <summary>Describes a Bklit chart for the report and KPI pages.</summary>
+public sealed record BkChartSpec
 {
+    /// <summary>The most bars the browser draws; the component says so when there are more.</summary>
+    public const int MostBars = 20;
+
     public const string Primary = "var(--pems-chart-primary, #3b82f6)";
     public const string Secondary = "var(--pems-chart-secondary, #a855f7)";
     public const string Tertiary = "var(--pems-chart-tertiary, #14b8a6)";
@@ -15,7 +19,9 @@ public sealed class BkChartSpec
     public const string Neutral = "var(--pems-chart-neutral, #94a3b8)";
     public const string Accent = "var(--pems-chart-accent, #d98c2b)";
 
-    // bar, hbar, donut, gauge, line
+    public const string Kinds = "bar hbar line donut gauge";
+
+    [KnownWords(Kinds)]
     public string Kind { get; init; } = "bar";
     public string AriaLabel { get; init; } = string.Empty;
     public string EmptyText { get; init; } = "—";

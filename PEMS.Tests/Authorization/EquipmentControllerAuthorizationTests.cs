@@ -8,7 +8,7 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Authorization;
 
 /// <summary>
-/// طبق «PEMS Phase 2B»: ایجاد تجهیز مجوز Equipment.Create می‌خواهد (از نقش‌های پیش‌فرض فقط MaintenanceEngineer)؛ دیدن فهرست و جزئیات برای همه‌ی نقش‌ها باز می‌ماند.
+/// Creating equipment needs Equipment.Create (of the default roles only MaintenanceEngineer); every role may see the list and the details.
 /// </summary>
 public class EquipmentControllerAuthorizationTests
 {
@@ -26,9 +26,9 @@ public class EquipmentControllerAuthorizationTests
 
     [Fact]
     public async Task Create_ViewerRole_IsNotAllowed()
-        => Assert.False(await MayAsync(nameof(Create_ViewerRole_IsNotAllowed), SystemRoles.Viewer, "Equipment", "Create"));
+        => Assert.False(await MayAsync(nameof(Create_ViewerRole_IsNotAllowed), BaseRoles.Viewer, "Equipment", "Create"));
 
     [Fact]
     public async Task Create_MaintenanceEngineer_IsAllowed()
-        => Assert.True(await MayAsync(nameof(Create_MaintenanceEngineer_IsAllowed), SystemRoles.MaintenanceEngineer, "Equipment", "Create"));
+        => Assert.True(await MayAsync(nameof(Create_MaintenanceEngineer_IsAllowed), BaseRoles.MaintenanceEngineer, "Equipment", "Create"));
 }

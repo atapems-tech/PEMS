@@ -170,6 +170,22 @@ public sealed class ContentBlocksTests
         Assert.DoesNotContain("data-pems-variant", tabs);
         Assert.Equal(tabs, Render(links with { Variant = "default" }));
     }
+
+    [Theory]
+    [InlineData(null, 1)]
+    [InlineData(null, 2)]
+    [InlineData("buttons", 2)]
+    public void A_denied_link_has_no_address_and_says_why_in_words(string? variant, int links)   // SCRUM-1469
+    {
+        var denied = new ContentBlock { Href = "/f/complete", Text = "Complete", DeniedReason = "No output is recorded." };
+        var html = Render(new ContentBlocksOptions { Variant = variant, Blocks = new[] { denied, new ContentBlock { Href = "/f/cancel", Text = "Cancel" } }.Take(links).ToList() });
+
+        Assert.DoesNotContain("/f/complete", html);
+        Assert.Matches("<a class=\"[^\"]*disabled\" role=\"link\" aria-disabled=\"true\" tabindex=\"0\" title=\"No output is recorded.\">Complete</a>", html);
+        Assert.Contains("Complete: No output is recorded.</p>", html);
+        if (variant is not null) Assert.Contains("<a class=\"btn btn-sm btn-primary\" href=\"/f/cancel\">Cancel</a>", html);   // the first link that can be used stands out
+    }
+
     private sealed class OnPage(string path) : Microsoft.AspNetCore.Http.IHttpContextAccessor
     {
         public Microsoft.AspNetCore.Http.HttpContext? HttpContext { get; set; } = new Microsoft.AspNetCore.Http.DefaultHttpContext { Request = { Path = path } };

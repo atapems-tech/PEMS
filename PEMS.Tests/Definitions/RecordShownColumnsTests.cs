@@ -73,6 +73,8 @@ public sealed class RecordShownColumnsTests
         var latest = new RecordShownColumns.Column("L", RecordFields.Of(Type(), "created-at")!, Type());   // a stamp in UTC, asked in local time
         Assert.Equal("L >= @p3", RecordShownColumns.Condition(latest, new("latest", "gte", "2026-03-03T00:30:00"), Param));
         Assert.Equal(new DateTime(2026, 3, 3, 0, 30, 0, DateTimeKind.Local).ToUniversalTime(), p[3]);
+        Assert.Equal("L < @p4", RecordShownColumns.Condition(latest, new("latest", "lte", "2026-03-03"), Param));   // the whole of the day
+        Assert.Equal(new DateTime(2026, 3, 4, 0, 0, 0, DateTimeKind.Local).ToUniversalTime(), p[4]);
         Assert.Throws<GridQueryException>(() => RecordShownColumns.Condition(number, new("children", "contains", "3"), Param));
         Assert.StartsWith("T LIKE ", RecordShownColumns.Condition(new("T", Type().Field("code")!), new("placePath", "", "North"), Param), StringComparison.Ordinal);
     }
@@ -107,7 +109,8 @@ public sealed class RecordShownColumnsTests
     [InlineData("range", "5..10", false)]
     [InlineData("range", "10..", true)]
     [InlineData("gt", "x", false)]
-    [InlineData("", "1", true)]
+    [InlineData("", "10", true)]
+    [InlineData("", "1", false)]
     public void A_filter_in_memory_compares_a_number_as_a_number(string op, string value, bool holds)
         => Assert.Equal(holds, GridFilterMatch.Holds(10, new("n", op, value)));
 

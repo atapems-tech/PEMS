@@ -87,6 +87,7 @@
             "label": { "en": "Notify hold point", "fa": "اعلان نقطه‌ی توقف" },
             "url": "/a/qc-itp-notify-hold-point",
             "method": "post",
+            "showWhen": "row.state == 'pending'",
             "permission": "Inspection.Create",
             "confirm": { "en": "Record the hold point notice?", "fa": "اعلان ثبت شود؟" },
             "values": { "lineItemId": "{id}" }
@@ -111,7 +112,13 @@
             { "name": "categoryName", "field": "inspection-category" },
             { "name": "statusName", "field": "status" }
           ],
-          "as": { "discipline": "disciplineName", "inspectionCategory": "categoryName", "referenceCodeStandard": "reference-standard", "status": "statusName" }
+          "as": {
+            "discipline": "disciplineName",
+            "inspectionCategory": "categoryName",
+            "referenceCodeStandard": "reference-standard",
+            "state": "status",
+            "status": "statusName"
+          }
         },
         "actions": {
           "qc-itp-notify-hold-point": {
@@ -121,16 +128,22 @@
             "redirect": "/p/qc-itps",
             "redirectBack": true,
             "steps": [
-              { "as": "line", "handler": "record.read", "id": "field:lineItemId" },
               {
                 "as": "notice",
                 "handler": "record.update",
                 "id": "field:lineItemId",
+                "deny": [
+                  { "when": "row.status == 'notified'", "message": { "fa": "این ردیف پیش‌تر اعلان شده است.", "en": "This line item was already notified." } },
+                  {
+                    "when": "row.status in ['passed', 'failed']",
+                    "message": { "fa": "بازرسی این ردیف ثبت شده و دیگر اعلان نمی‌شود.", "en": "The inspection of this line item is recorded; it is not notified any more." }
+                  }
+                ],
                 "map": ["notifiedDate", "notifiedBy"],
                 "values": { "notifiedDate": "literal:$now", "notifiedBy": "context:employeeId" }
               }
             ],
-            "step": { "take": "notify", "id": "lineItemId", "when": "steps.line.status == 'pending'" }
+            "step": { "take": "notify", "id": "lineItemId" }
           }
         }
       }
@@ -168,7 +181,7 @@
         "payload": {
           "flow": { "slug": "itp-line" },
           "statuses": [
-            { "slug": "pending", "title": { "fa": "در انتظار", "en": "Pending" }, "initial": true },
+            { "slug": "pending", "initial": true },
             { "slug": "notified", "title": { "fa": "اعلان‌شده", "en": "Notified" } },
             { "slug": "passed", "title": { "fa": "قبول", "en": "Passed" } },
             { "slug": "failed", "title": { "fa": "مردود", "en": "Failed" } }

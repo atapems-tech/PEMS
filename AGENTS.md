@@ -20,9 +20,24 @@ The entry point for every AI agent and every developer in PEMS. The rules live i
 
 **The engine cannot say it?** Extend it generically in the same task ([chapter 10](docs/guidelines/10-module-development-pattern.md) section 4). **Touching old module code?** It ends equal or smaller, without a new name.
 
+## What is known about the code already: read it, do not learn it again
+
+| Need | Take |
+|---|---|
+| the way of a page, list, form, action, workflow or definition, and where each kind of rule belongs | [find your way](docs/how-to/find-your-way.md), one page |
+| the file for some words, a class or an action key; who uses it, its tests, its links in the graph | `python tools/definitions/where.py <words>`, 4 seconds |
+| what stands in a file, before you read it | `python tools/definitions/outline.py <class or definition>`: its members or parts with their lines, a tenth of the text; then read only those lines |
+| how two parts are connected, over several steps | graphify: `graphify path "<A>" "<B>"`, `graphify explain "<X>"`, with the `--graph` that `python tools/graphify/update.py` prints |
+| what is read, right and closed, and which lines changed since | `python tools/definitions/areas.py`; read only the open lines, then `--close <area>` |
+| what an engine, component or definition can say | `python tools/definitions/inputs.py <name>` |
+
+Read only the two or three files these name. **What you had to find out and they did not say, you add in the same task**: one line on that page, or a better first line of the file. 
+
+**The graph is updated at the start of a large task only** (a refactor over many files, an audit, a new engine): `python tools/graphify/update.py`, 2 to 4 minutes, no tokens. Not after a step, not for a small task, and never committed. It finds about 85 of 100 uses, so before you delete or rename something `where.py <Class>` decides, which reads the code itself.
+
 ## The order of every task
 
-1. **READ** the [reading map](docs/guidelines/README.md), the chapters it names for your task, and the Jira issue with its neighbours. Say in your first message that you did.
+1. **READ** the [reading map](docs/guidelines/README.md), the chapters it names for your task, and the Jira issue with its neighbours. Say in your first message that you did. Then use what is known about the code already (next section).
 2. **PLAN.** Pull `main`, choose the batch, state the plan; the go-ahead approves it ([chapter 00](docs/guidelines/00-task-lifecycle.md) section 0). For a module, definition, engine or component first run `python tools/module-guard/plan_check.py <plan or module key>` and give its answer per need: fits, or generic extension.
 3. **START in Jira** before any code: the issue In Progress, assigned, in the open sprint, with a start comment. Never touch an issue that another person or agent holds.
 4. **WORK** on one branch per job from fresh `main`. Reuse and modify what exists. Every file you edit ends better (chapter 10 sections 0.2c to 0.2e), with less and simple code. Before an edit `python tools/module-guard/file_audit.py <files>`; before the push:

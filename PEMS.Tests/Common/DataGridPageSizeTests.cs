@@ -3,8 +3,7 @@ using PEMS.Application.Common;
 namespace PEMS.Tests.Common;
 
 /// <summary>
-/// طبق سند «PEMS — Global Data Grid Standard» بند ۳۳ (Required Tests - Pagination):
-/// Default page size = 50، اندازه‌های مجاز ۲۰/۵۰/۱۰۰، و بازگشت امن هر مقدار نامعتبر به ۵۰.
+/// The page size of a list is 50 by default; 20, 50 and 100 are allowed, and any other value gives 50.
 /// </summary>
 public class DataGridPageSizeTests
 {

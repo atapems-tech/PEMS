@@ -32,7 +32,18 @@
               ]
             },
             "type": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "text",
+                "number",
+                "date",
+                "datetime",
+                "bool",
+                "badge",
+                "file",
+                "html",
+                "image"
+              ]
             },
             "labels": {
               "type": [

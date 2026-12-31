@@ -34,6 +34,11 @@ public static partial class EngineWords
     public static TranslatableText InputName(string name) => DefaultTexts.Find("inputName." + name)
         ?? TranslatableText.Of(("en", Capital().Replace(char.ToUpperInvariant(name[0]) + name[1..], m => " " + m.Value.ToLowerInvariant())), ("fa", name));
 
+    /// <summary>What a fixed value of an input is called (<c>choiceName.*</c>, with the name of the input in front when one word means two things); one
+    /// without a title is the value itself.</summary>
+    public static TranslatableText ChoiceName(string input, string value) => DefaultTexts.Find($"choiceName.{input}.{value}")
+        ?? DefaultTexts.Find("choiceName." + value) ?? TranslatableText.Literal(value);
+
     [GeneratedRegex("(?<=[a-z0-9])[A-Z]")]
     private static partial Regex Capital();
 
@@ -55,6 +60,13 @@ public static partial class EngineWords
     public static TranslatableText Joined(IReadOnlyCollection<string> words)
         => TranslatableText.Of(DefaultTexts.Languages
             .Select(l => (l, (string?)string.Join(DefaultTexts.In(DefaultTexts.Text("list.comma"), l), words))).ToArray());
+
+    /// <summary>These texts one after the other, in each language; an empty one is left out.</summary>
+    public static TranslatableText Joined(string separator, IEnumerable<TranslatableText> texts)
+    {
+        var told = texts.Where(t => !t.IsEmpty).ToList();
+        return TranslatableText.Of(DefaultTexts.Languages.Select(l => (l, (string?)string.Join(separator, told.Select(t => DefaultTexts.In(t, l))))).ToArray());
+    }
 
     /// <summary>The text the program ships: what the engines write into a definition does not follow a text an administrator changed.</summary>
     public static JsonObject Shipped(string key)

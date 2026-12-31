@@ -8,10 +8,10 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>The audit history of one record as a grid source: <c>{ "kind": "grid", "provider": "record-audit", "parameters": { "model": "help.article",
-/// "also": ["HelpArticleTranslation"], "limit": 100, "roles": ["SystemAdmin"] } }</c>, asked as <c>/d/{key}?f.id={id}</c>.</summary>
+/// "also": ["HelpArticleTranslation"], "roles": ["SystemAdmin"] } }</c>, asked as <c>/d/{key}?f.id={id}</c>.</summary>
 public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-audit"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
-    public const int DefaultLimit = 100, MaxLimit = 500, MaxAlso = 5;
+    public const int MaxLimit = 500, MaxAlso = 5;
 
     private static readonly System.Text.RegularExpressions.Regex EntityName = new("^[A-Za-z][A-Za-z0-9.-]{0,127}$",
         System.Text.RegularExpressions.RegexOptions.CultureInvariant);
@@ -24,7 +24,7 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
             errors.WrongType("/also", $"also is a list of 1 to {MaxAlso} entity names whose audit rows carry the same key (for example the rows of a side "
                 + "table).");
         errors.Expect(parameters?["limit"], n => WholeNumber(n) is >= 1 and <= MaxLimit, "/limit",
-            $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out).");
+            $"limit is a whole number from 1 to {MaxLimit} (every row when left out).");
         // "fields": only the changes of these columns (a row without one of them is left out); "gate": a named row gate of the model the reader must pass, else
         // there is no history
         if (parameters?["fields"] is { } only
@@ -63,17 +63,28 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
         return parts.Count == 0 ? null : string.Join(" | ", parts);
     }
 
-    /// <summary>The cap of a source (<c>limit</c>, else <see cref="DefaultLimit"/>).</summary>
-    public static int Limit(string? limit) => RecordLookups.Id(limit) is { } cap && cap is >= 1 and <= MaxLimit ? cap : DefaultLimit;
+    /// <summary>The most rows the source gives on all its pages (<c>limit</c>), for a pipeline that reads them together; else every row.</summary>
+    public static int Limit(string? limit) => RecordLookups.Id(limit) is { } cap && cap is >= 1 and <= MaxLimit ? cap : int.MaxValue;
 
-    /// <summary>The read of the history of the record <paramref name="id"/>; the values go into <paramref name="parameters"/>.</summary>
-    public static string Sql(IReadOnlyList<string> entities, int id, int limit, List<object?> parameters)
+    /// <summary>The audit rows of the record <paramref name="id"/>, of <paramref name="fields"/> only those that changed one of them; the values go into
+    /// <paramref name="parameters"/>.</summary>
+    public static string From(IReadOnlyList<string> entities, int id, IReadOnlyCollection<string> fields, List<object?> parameters)
     {
         string Param(object? value) => RecordDb.Param(parameters, value);
-        var top = Param(limit);
         var names = string.Join(", ", entities.Select(e => Param(e)));
-        return $"SELECT TOP ({top}) [Timestamp], [EntityName], [Action], [ChangedFieldsSummary], [UserName] FROM [dbo].[AuditLogs] WHERE [EntityName] IN "
-            + $"({names}) AND [EntityKeyValue] = {Param(id.ToString(CultureInfo.InvariantCulture))} ORDER BY [Timestamp] DESC, [AuditLogId] DESC;";
+        var key = Param(id.ToString(CultureInfo.InvariantCulture));
+        var changed = fields.SelectMany(f => new[] { $"{f}: %", $"% | {f}: %" }).Select(like => $"[ChangedFieldsSummary] LIKE {Param(like)}").ToList();
+        return $" FROM [dbo].[AuditLogs] WHERE [EntityName] IN ({names}) AND [EntityKeyValue] = {key}"
+            + (changed.Count == 0 ? "" : $" AND ({string.Join(" OR ", changed)})");
+    }
+
+    /// <summary>One page of the rows, newest first, of the first <paramref name="total"/>; null: the page is behind them.</summary>
+    public static string? Page(string from, GridRequest grid, int total, List<object?> parameters)
+    {
+        var skip = (Math.Max(grid.Page, 1) - 1L) * grid.PageSize;
+        return skip >= total ? null
+            : $"SELECT [Timestamp], [EntityName], [Action], [ChangedFieldsSummary], [UserName]{from} ORDER BY [Timestamp] DESC, [AuditLogId] DESC "
+                + $"OFFSET {RecordDb.Param(parameters, skip)} ROWS FETCH NEXT {RecordDb.Param(parameters, Math.Min(grid.PageSize, total - skip))} ROWS ONLY;";
     }
 
     /// <summary>The read of the model and the named roles, as the run asks them first.</summary>
@@ -97,19 +108,18 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
             && !(await RecordGates.AllowedAsync(services, db, type, gateName, [id], request.Roles, request.UserName, ct)).Contains(id))
             return ([], 0);
         var parameters = new List<object?>();
-        var sql = Sql(Entities(type, request.Parameters.GetValueOrDefault("also")), id, Limit(request.Parameters.GetValueOrDefault("limit")), parameters);
+        var only = EntityJson.Names(request.Parameters.Json("fields")).ToList();
+        var from = From(Entities(type, request.Parameters.GetValueOrDefault("also")), id, only, parameters);
+        var total = Math.Min(await RecordDb.CountAsync(db, $"SELECT COUNT(*){from};", parameters, ct), Limit(request.Parameters.GetValueOrDefault("limit")));
+        if (Page(from, request.Grid, total, parameters) is not { } sql) return ([], total);
         var rows = await RecordDb.RowsAsync(db, sql, parameters, ["timestamp", "entityName", "action", "changes", "userName"], ct);
-        if (request.Parameters.GetValueOrDefault("fields") is { } onlyJson)
-        {
-            var only = EntityJson.Names(JsonNode.Parse(onlyJson)).ToList();
-            foreach (var row in rows) row["changes"] = Only(row["changes"] as string, only);
-            rows = rows.Where(r => r["changes"] is not null).ToList();
-        }
         foreach (var row in rows)
         {
+            if (only.Count > 0) row["changes"] = Only(row["changes"] as string, only);
             foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);
             row["id"] = id;
         }
-        return (rows.Cast<object>().ToList(), rows.Count);
+        await RecordChangeTexts.ApplyAsync(services, db, type, rows, "changes", "changesText", request.Roles, request.UserName, request.Culture, ct);
+        return (rows.Cast<object>().ToList(), total);
     }
 }

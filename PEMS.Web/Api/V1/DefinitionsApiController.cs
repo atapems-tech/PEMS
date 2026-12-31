@@ -250,12 +250,19 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [ApiPermission(Module, "Approve")]
     [ProducesResponseType<DefinitionResource>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status409Conflict, ApiProblem.ContentType)]
+    [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status422UnprocessableEntity, ApiProblem.ContentType)]
     [EndpointSummary("Roll back to an older version")]
-    [EndpointDescription("Publishes an older version again as a new version number; history is never rewritten. "
-        + "Needs permission Approve and If-Match with the envelope ETag.")]
+    [EndpointDescription("Publishes an older version again as a new version number; history is never rewritten. A version that no longer fits (it points at "
+        + "a definition that is gone, or drops stored data) answers 422 with the pointers. Needs permission Approve and If-Match with the envelope ETag.")]
     public Task<IActionResult> Rollback(int id, [FromBody] RollbackInput input, CancellationToken ct)
-        => AtEnvelopeAsync(id, async revision => input.ToVersion is null or < 1 ? NoVersion("Say which version to publish again.")
-            : await DetailResultAsync(await service.RollbackAsync(id, input.ToVersion.Value, revision, Actor, ct)), ct);
+        => AtEnvelopeAsync(id, async revision =>
+        {
+            if (input.ToVersion is not { } version || version < 1) return NoVersion("Say which version to publish again.");
+            // the same check as in the editor; a version that is not there is refused by the store, in its own words
+            var report = await impact.PrecheckRollbackAsync(id, version, ct);
+            if (report.Blocked && report.Items.All(i => i.Path != "/toVersion")) return DefinitionProblems.Of(report);
+            return await DetailResultAsync(await service.RollbackAsync(id, version, revision, Actor, ct));
+        }, ct);
 
     [HttpPost("{id:int}/actions/reset-to-shipped")]
     [ApiPermission(Module, "Approve")]

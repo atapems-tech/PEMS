@@ -49,17 +49,15 @@
         },
         "edit": { "title": { "fa": "ویرایش: تحویل سهمیه‌ی ماهانه", "en": "Edit: monthly quota delivery" }, "actionKey": "services.quota-delivery.edit" },
         "fields": [
-          "period",
+          { "use": "services.month" },
           "delivery-date",
           "location",
           "receiver-name",
           {
             "name": "receiver",
             "label": { "fa": "کاربر تحویل‌گیرنده (تأیید دریافت)", "en": "Receiver user (confirms the receipt)" },
-            "kind": "select",
             "optionsFrom": "erm-user-options",
-            "required": true,
-            "maxLength": null
+            "required": true
           },
           { "name": "note", "span": 2 }
         ]
@@ -71,12 +69,22 @@
         "parts": {
           "content": [
             {
+              "id": "record",
+              "record": "/d/services.quota-delivery",
+              "inputId": "services-quota-delivery-record",
+              "fields": ["number", "period", "delivery-date", "location", "receiver-name", "receiver", "officer", "note", "status_label"]
+            },
+            {
               "id": "actions",
               "component": "content-blocks",
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/services/quota-delivery-line/new?delivery={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  {
+                    "href": "/services/quota-delivery-line/new?delivery={{params.id}}",
+                    "permission": "services.quota-delivery-line.create",
+                    "text": { "fa": "افزودن ردیف", "en": "Add a row" }
+                  },
                   { "href": "/services/quota-delivery", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
@@ -104,11 +112,17 @@
                 { "key": "note", "width": 240 }
               ],
               "buttons": [
-                { "key": "edit", "url": "/services/quota-delivery-line/{id}/edit" },
-                { "key": "delete", "url": "/a/services.quota-delivery-line.delete", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" } }
+                { "key": "edit", "url": "/services/quota-delivery-line/{id}/edit", "permission": "services.quota-delivery-line.edit" },
+                {
+                  "key": "delete",
+                  "url": "/a/services.quota-delivery-line.delete",
+                  "permission": "services.quota-delivery-line.delete",
+                  "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }
+                }
               ],
               "buttonsWidth": 180
-            }
+            },
+            { "use": "services.approval", "with": { "model": "quota-delivery" } }
           ]
         }
       }
@@ -129,8 +143,8 @@
               "title": { "fa": "تأیید تحویل‌گیرنده", "en": "Receiver confirmation" },
               "responsible": { "kind": "record-field", "field": "receiver", "skip": "confirm-receipt" }
             },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true }
           ],
           "transitions": [
             { "slug": "delivered", "title": { "fa": "تحویل شد", "en": "Delivered" }, "from": ["delivery"], "to": "receipt", "roles": ["Services.AccommodationOfficer"] },

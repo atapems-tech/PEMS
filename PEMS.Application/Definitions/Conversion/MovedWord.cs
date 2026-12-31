@@ -7,8 +7,8 @@ namespace PEMS.Application.Definitions;
 /// <paramref name="With"/>. A word and a new name may be a path from that object (<c>inputs.treeUrl</c>).</summary>
 /// <param name="With">What the object says: a text, <c>"*"</c> for anything, <c>"^…"</c> for a pattern, the name <c>"*"</c> for one of its parts,
 /// <c>null</c> for a part it does not have; without it every object that has the word.</param>
-/// <param name="Word">The old word; without it the whole object is meant. A last name <c>*</c> (<c>set.*</c>) means every part whose value fits what
-/// <paramref name="With"/> says of it.</param>
+/// <param name="Word">The old word; without it the whole object is meant. A last name <c>*</c> (<c>set.*</c>) means every part, or every
+/// entry of a list, whose value fits what <paramref name="With"/> says of it.</param>
 /// <param name="Now">The new names; without them the word goes.</param>
 /// <param name="As">The new value, where <c>*</c> is the old one and <c>$1</c> what the pattern of <paramref name="With"/> found in it; without it the value
 /// stays.</param>
@@ -54,8 +54,11 @@ public sealed record MovedWord(JsonObject? With, string? Word, IReadOnlyList<str
 
     private void Values(JsonObject o)
     {
-        if (Holder(o, Word!) is not { } holder) return;
-        foreach (var (name, value) in holder.ToList()) if (Fits(value, Asked(Word!))) holder[name] = Said(value);
+        var path = Word!.Split('.')[..^1];
+        if (path.Aggregate((JsonNode?)o, (node, name) => (node as JsonObject)?[name]) is JsonArray list)
+            for (var i = 0; i < list.Count; i++) { if (Fits(list[i], Asked(Word!))) list[i] = Said(list[i]); }
+        else if (Holder(o, Word!) is { } holder)
+            foreach (var (name, value) in holder.ToList()) if (Fits(value, Asked(Word!))) holder[name] = Said(value);
     }
 
     // the old value in the words of the new one
@@ -126,6 +129,7 @@ public sealed record MovedWord(JsonObject? With, string? Word, IReadOnlyList<str
     private static bool Fits(JsonNode? node, JsonNode? asked) => asked switch
     {
         null => true,
+        JsonObject parts when node is JsonArray list => parts.Count == 1 && parts["*"] is JsonValue entry && list.Any(one => Fits(one, entry)),
         JsonObject parts => node is JsonObject o
             && parts.All(p => p.Key == "*" ? o.Any(one => Fits(one.Value, p.Value)) : p.Value is null ? o[p.Key] is null
                 : o[p.Key] is { } own && Fits(own, p.Value)),

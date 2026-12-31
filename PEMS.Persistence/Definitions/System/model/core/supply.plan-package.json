@@ -109,7 +109,7 @@
           "need-date",
           "lead-time-days",
           "safety-margin-days",
-          { "name": "owner", "kind": "text" },
+          { "name": "owner", "optionsFrom": "erm-user-options" },
           "unit-name",
           { "name": "state", "optionsFrom": "supply-code-overall-status-options" }
         ]

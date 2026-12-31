@@ -31,15 +31,18 @@
         "words": {
           "employee": "CommodityOverride",
           "position": "Commodity:",
-          "none": "No commodity responsibility mapping exists.",
-          "noGroup": "The business object has no commodity group; commodity responsibility cannot be resolved.",
+          "none": { "en": "No commodity responsibility mapping exists.", "fa": "هیچ مسئولی برای گروه‌های کالا تعریف نشده است." },
+          "noGroup": {
+            "en": "The business object has no commodity group; commodity responsibility cannot be resolved.",
+            "fa": "این رکورد گروه کالا ندارد و مسئول گروه کالا تعیین نمی‌شود."
+          },
           "otherState": "WRONG_COMMODITY_SCOPE",
-          "notCovered": "No active mapping covers this commodity group.",
-          "other": "Responsible for another commodity group ({group}).",
+          "notCovered": { "en": "No active mapping covers this commodity group.", "fa": "هیچ مسئول فعالی این گروه کالا را پوشش نمی‌دهد." },
+          "other": { "en": "Responsible for another commodity group ({group}).", "fa": "مسئول گروه کالای دیگری است ({group})." },
           "emptyCode": "COMMODITY_WITHOUT_RESPONSIBLE",
-          "empty": "No commodity group has a responsible position/employee.",
+          "empty": { "en": "No commodity group has a responsible position/employee.", "fa": "هیچ گروه کالایی سمت یا فرد مسئول ندارد." },
           "fewCode": "COMMODITY_PARTIALLY_MAPPED",
-          "few": "{missing} of {total} commodity groups have no responsible mapping."
+          "few": { "en": "{missing} of {total} commodity groups have no responsible mapping.", "fa": "{missing} گروه از {total} گروه کالا مسئول ندارند." }
         }
       }
     },
@@ -85,7 +88,7 @@
         "columns": [
           { "key": "responsibilityKey", "header": { "en": "Responsibility", "fa": "مسئولیت" }, "width": 160 },
           { "key": "group", "width": 300 },
-          { "key": "position", "header": { "en": "Position", "fa": "پست" } },
+          { "key": "position" },
           "employee",
           { "key": "priority", "width": 90 },
           { "key": "isActive", "width": 90 }
@@ -145,8 +148,26 @@
           ]
         },
         "columns": 1,
+        "reads": {
+          "pc-admin-commodity-responsibility-choices": {
+            "title": { "en": "Responsibilities by commodity group", "fa": "مسئولیت‌های وابسته به گروه کالا" },
+            "permission": "PartCatalogue.Admin",
+            "kind": "provider",
+            "provider": "record-options",
+            "model": "part-catalogue.responsibility",
+            "value": "responsibility-key",
+            "label": "display-name",
+            "order": "display-name",
+            "where": { "kind": "CommodityPosition" }
+          }
+        },
         "fields": [
-          { "field": "responsibility-key" },
+          {
+            "field": "responsibility-key",
+            "label": { "en": "Responsibility", "fa": "مسئولیت" },
+            "kind": "select",
+            "optionsFrom": "pc-admin-commodity-responsibility-choices"
+          },
           { "field": "commodity-group", "optionsFrom": "pc-admin-group-choices", "searched": true },
           { "field": "position", "optionsFrom": "pc-admin-position-choices", "searched": true },
           {
@@ -171,17 +192,6 @@
         },
         "record": "id",
         "columns": 1
-      }
-    },
-    "sources": {
-      "pc-admin-position-choices": {
-        "title": { "en": "Positions", "fa": "پست‌ها" },
-        "permission": "PartCatalogue.Admin",
-        "kind": "provider",
-        "provider": "record-options",
-        "model": "part-catalogue.position",
-        "label": "{position-no} - {title}",
-        "order": "title"
       }
     }
   }

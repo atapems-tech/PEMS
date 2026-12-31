@@ -9,6 +9,15 @@
         "defaults": {
           "is-required": true
         },
+        "deny": [
+          {
+            "message": {
+              "en": "Choose an employee or write the name of the guest.",
+              "fa": "کارمند را انتخاب کنید یا نام مهمان را بنویسید."
+            },
+            "when": "isEmpty(values.employee) and isEmpty(values['external-name'])"
+          }
+        ],
         "map": {
           "employee": "employee",
           "external-name": "external-name",
@@ -31,7 +40,7 @@
         "map": {
           "agenda": "agenda",
           "location": "location",
-          "meetingDate": "meeting-date",
+          "meeting-date": "meeting-date",
           "organizerName": "organizer-name",
           "projectId": "project",
           "title": "title"
@@ -713,7 +722,7 @@
     "/f/meeting-create": {
       "fieldOrder": [
         "title",
-        "meetingDate",
+        "meeting-date",
         "location",
         "organizerName",
         "projectId",
@@ -770,30 +779,19 @@
           "secret": false,
           "slugFrozen": false
         },
-        "meetingDate": {
+        "meeting-date": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "dateTime",
           "label": {
             "en": "Date and time",
             "fa": "تاریخ و ساعت"
           },
           "labelHidden": false,
-          "messages": {
-            "pattern": {
-              "en": "Type the date and the time as YYYY-MM-DD HH:mm.",
-              "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید."
-            }
-          },
           "multiple": false,
-          "name": "meetingDate",
+          "name": "meeting-date",
           "ordered": false,
-          "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
-          "placeholder": {
-            "en": "YYYY-MM-DD HH:mm",
-            "fa": "YYYY-MM-DD HH:mm"
-          },
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -893,7 +891,7 @@
     "/f/meeting-create/{id}": {
       "fieldOrder": [
         "title",
-        "meetingDate",
+        "meeting-date",
         "location",
         "organizerName",
         "projectId",
@@ -950,30 +948,19 @@
           "secret": false,
           "slugFrozen": false
         },
-        "meetingDate": {
+        "meeting-date": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "dateTime",
           "label": {
             "en": "Date and time",
             "fa": "تاریخ و ساعت"
           },
           "labelHidden": false,
-          "messages": {
-            "pattern": {
-              "en": "Type the date and the time as YYYY-MM-DD HH:mm.",
-              "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید."
-            }
-          },
           "multiple": false,
-          "name": "meetingDate",
+          "name": "meeting-date",
           "ordered": false,
-          "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
-          "placeholder": {
-            "en": "YYYY-MM-DD HH:mm",
-            "fa": "YYYY-MM-DD HH:mm"
-          },
           "readOnly": false,
           "reload": false,
           "required": true,

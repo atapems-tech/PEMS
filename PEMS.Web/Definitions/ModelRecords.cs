@@ -147,6 +147,7 @@ public static class ModelRecords
             MaxFileMb = file ? RecordFiles.LimitOf(f) : null,
             Rank = type == "decimal" ? RecordRanks.Parse(f["rank"]) : null,
             TwinField = text && IsSlug(f["twin"]) ? Str(f["twin"]) : null,
+            ChangesOf = text ? Str(f["changesOf"]) : null,
             // P16 normalize and sanitize, P15 codec, P13 clamp and the next order number
             Normalize = text ? FieldNormalize.Parse(f["normalize"]) : null,
             Sanitize = text && Str(f["sanitize"]) == FieldNormalize.RichText ? FieldNormalize.RichText : null,

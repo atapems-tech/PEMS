@@ -8,7 +8,8 @@ namespace PEMS.Web.Definitions;
 
 /// <summary><c>file.ftp</c>, sends one uploaded file to the FTP server the platform is configured with (<c>IFtpUploadService</c>, the <c>Ftp</c> settings) and
 /// returns <c>remotePath</c> and <c>fileName</c>, so a following step of <c>action.steps</c> can keep the path on a record.</summary>
-public sealed class FtpUploadAction(IUploadGuard guard, IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
+public sealed class FtpUploadAction(IUploadGuard guard, IServiceScopeFactory scopes, ILogger<FtpUploadAction>? log = null)
+    : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "file.ftp";
 
@@ -36,6 +37,7 @@ public sealed class FtpUploadAction(IUploadGuard guard, IServiceScopeFactory sco
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
+            log?.LogError(ex, "The file was not sent to the FTP server.");
             return ActionOutcome.Refused(Worded(p?["failed"], "file.ftpUploadFailed"));
         }
     }

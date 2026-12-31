@@ -19,11 +19,26 @@ public interface IDefinitionPartSchema
 public sealed record SchemaProperty(string Name, string Type, bool Required, int Present, int Seen, IReadOnlyList<string> Examples, string? Description,
     string Source)
 {
-    /// <summary>What the value is a name of (the <c>of</c> of a catalog line: fields, models, permissions, statuses): the editor offers those names.</summary>
+    /// <summary>What the value is a name of (the <c>of</c> of a catalog line: fields, models, permissions, statuses), or each text of a
+    /// list: the editor offers those names.</summary>
     public string? Of { get; init; }
 
     /// <summary>The values a declared line allows (its <c>enum</c>).</summary>
     public IReadOnlyList<string> Choices { get; init; } = [];
+
+    /// <summary>What the values allowed are names of in the catalog (<c>action:</c>, <c>source:</c>): each has its own words there.</summary>
+    public string? ChoicesIn { get; init; }
+
+    /// <summary>Why the value is only edited as text (the <c>asText</c> of a catalog line); null for every other one.</summary>
+    public string? AsText { get; init; }
+
+    /// <summary>For which values of its neighbours the property is there (the <c>for</c> of a catalog line, <c>{ "kind": ["notify"] }</c>); null when it is
+    /// for every part.</summary>
+    public JsonObject? For { get; init; }
+
+    /// <summary>Whether the property says something in <paramref name="part"/>: it is written there, or it is for a part of these values.</summary>
+    public bool Fits(JsonObject? part) => For is null || part is null || part.ContainsKey(Name)
+        || For.All(f => part[f.Key] is not { } value || f.Value is JsonArray fitting && fitting.Any(v => JsonNode.DeepEquals(v, value)));
 
     /// <summary>The value type of the items of a list; empty when it is not known.</summary>
     public string ItemType { get; init; } = DefinitionValueTypes.Empty;
@@ -81,52 +96,14 @@ public static class DefinitionValueTypes
         };
         return type switch
         {
-            "object" => s["additionalProperties"] is JsonObject ap && ap["type"]?.ToString() == "string" && !s.ContainsKey("properties") ? Texts : Object,
+            // a text in each language holds at least one; any other object of texts is a map
+            "object" => s["additionalProperties"] is JsonObject ap && ap["type"]?.ToString() == "string" && s.ContainsKey("minProperties") ? Texts : Object,
             "array" => List,
             "string" => Text,
             "number" or "integer" => Number,
             "boolean" => YesNo,
             _ => Empty
         };
-    }
-}
-
-/// <summary>JSON Pointer (RFC 6901) helpers: segments, escaping, parent, append and resolution over a <see cref="JsonNode"/>.</summary>
-public static class JsonPointer
-{
-    public static string Escape(string segment) => segment.Replace("~", "~0").Replace("/", "~1");
-    public static string Unescape(string segment) => segment.Replace("~1", "/").Replace("~0", "~");
-
-    public static IReadOnlyList<string> Segments(string? pointer)
-        => string.IsNullOrEmpty(pointer) || pointer == "/" ? Array.Empty<string>() : pointer.TrimStart('/').Split('/').Select(Unescape).ToList();
-
-    public static string Of(IEnumerable<string> segments)
-    {
-        var text = string.Concat(segments.Select(s => "/" + Escape(s)));
-        return text.Length == 0 ? "/" : text;
-    }
-
-    public static string Append(string? pointer, string segment) => Of(Segments(pointer).Append(segment));
-
-    /// <summary>The pointer one level up; the root's parent is the root.</summary>
-    public static string Parent(string? pointer)
-    {
-        var s = Segments(pointer);
-        return s.Count == 0 ? "/" : Of(s.Take(s.Count - 1));
-    }
-
-    /// <summary>The node at the pointer, or null when a segment does not exist (a JSON null value also answers null).</summary>
-    public static JsonNode? Resolve(JsonNode? root, string? pointer)
-    {
-        var node = root;
-        foreach (var segment in Segments(pointer))
-            node = node switch
-            {
-                JsonObject o => o[segment],
-                JsonArray a when int.TryParse(segment, out var i) && i >= 0 && i < a.Count => a[i],
-                _ => null
-            };
-        return node;
     }
 }
 
@@ -244,17 +221,25 @@ public static class DefinitionSchemas
         if (node is not JsonObject obj || Deref(root, obj)?["properties"] is not JsonObject properties) return [];
         var required = (Deref(root, obj)?["required"] as JsonArray)?.Select(r => r?.ToString()).ToHashSet(StringComparer.Ordinal)
             ?? new HashSet<string?>(StringComparer.Ordinal);
+        var named = (Deref(root, obj)?["inline"] ?? properties.Select(p => (p.Value as JsonObject)?["select"]).FirstOrDefault(s => s is not null)) as JsonObject;
         return properties.Select(p =>
         {
             var ps = Deref(root, p.Value) as JsonObject;
             var examples = (ps?["enum"] as JsonArray)?.Where(e => e is not null).Take(MaxExamples)
                 .Select(e => AsText(e)!).ToList() ?? new List<string>();
             var description = DefinitionCatalog.Text((p.Value as JsonObject)?["description"], culture) ?? DefinitionCatalog.Text(ps?["description"], culture);
+            var group = p.Key == Str(named?["by"]) ? Str(named?["in"]) : null;
             string? Hint(string name) => ((p.Value as JsonObject)?[name] ?? ps?[name])?.ToString();
+            var items = ps?["items"] is { } each ? Deref(root, each) : null;
             return new SchemaProperty(p.Key, DefinitionValueTypes.OfSchema(ps), required.Contains(p.Key), 0, 0, examples, description, "schema")
             {
-                Of = Hint("of"), Short = Hint("short"), Choices = (ps?["enum"] as JsonArray)?.OfType<JsonValue>().Select(e => e.ToString()).ToList() ?? [],
-                ItemType = ps?["items"] is { } items ? DefinitionValueTypes.OfSchema(Deref(root, items)) : DefinitionValueTypes.Empty,
+                Of = Hint("of") ?? (items as JsonObject)?["of"]?.ToString(), Short = Hint("short"),
+                AsText = DefinitionCatalog.Text((p.Value as JsonObject)?["asText"] ?? ps?["asText"], culture),
+                For = (p.Value as JsonObject)?["for"] as JsonObject ?? ps?["for"] as JsonObject,
+                ChoicesIn = group, Choices = group is not null ? DefinitionCatalog.InputKeys.Where(k => k.StartsWith(group, StringComparison.Ordinal))
+                    .Select(k => k[group.Length..]).Order(StringComparer.Ordinal).ToList()
+                    : (ps?["enum"] as JsonArray)?.OfType<JsonValue>().Select(e => e.ToString()).ToList() ?? [],
+                ItemType = items is null ? DefinitionValueTypes.Empty : DefinitionValueTypes.OfSchema(items),
             };
         }).ToList();
     }

@@ -85,8 +85,8 @@
   "rules-are-rows": [
     {"with": {"do": "*", "match": "*", "rules": "*"}, "word": "rules"},
     {"with": {"do": "*", "rules": null, "name": "EXACT"}, "shipped": {"do": "*", "rules": "*", "name": "EXACT"}},
-    {"with": {"do": "*", "rules": null, "name": "HIGH", "label": "HIGH (exact Type+Name)"}, "shipped": {"do": "*", "rules": "*", "name": "HIGH", "label": "HIGH (exact Type+Name)"}},
-    {"with": {"do": "*", "rules": null, "name": "HIGH", "label": "HIGH (Type+Name prefix)"}, "shipped": {"do": "*", "rules": "*", "name": "HIGH", "label": "HIGH (Type+Name prefix)"}},
+    {"with": {"do": "*", "rules": null, "name": "HIGH", "label": "HIGH (exact Type+Name)"}, "shipped": {"do": "*", "rules": "*", "name": "HIGH", "label": {"en": "HIGH (exact Type+Name)"}}},
+    {"with": {"do": "*", "rules": null, "name": "HIGH", "label": "HIGH (Type+Name prefix)"}, "shipped": {"do": "*", "rules": "*", "name": "HIGH", "label": {"en": "HIGH (Type+Name prefix)"}}},
     {"with": {"do": "*", "rules": null, "name": "MEDIUM"}, "shipped": {"do": "*", "rules": "*", "name": "MEDIUM"}},
     {"with": {"recordType": "assets.classification-suggestion", "set": {"reason": "reason"}}, "shipped": {"recordType": "assets.classification-suggestion", "set": "*"}}
   ],
@@ -117,5 +117,43 @@
     { "with": { "entity": "^[A-Z]", "values": "*", "ifMade": "*" }, "shipped": true },
     { "with": { "read": "*", "set": { "*": "^.*[a-z]\\.[A-Z]" } }, "shipped": true },
     { "with": { "from": "*", "field": "*", "by": "^[A-Z]" }, "shipped": true }
+  ],
+  "components-that-went": [
+    { "with": { "component": "^(pems-)?(calendar|checklist-card)$" } }
+  ],
+  "first-words-of-the-components": [
+    { "with": { "component": "^(alert|badge|breadcrumb|button|drawer)$" }, "word": "settings.skin" },
+    { "with": { "component": "^(alert|badge|breadcrumb|button|drawer)$" }, "word": "inputs.skin" },
+    { "with": { "component": "alert" }, "word": "inputs.traceId" },
+    { "with": { "component": "alert" }, "word": "inputs.traceLabel" },
+    { "with": { "component": "alert" }, "word": "inputs.copyLabel" },
+    { "with": { "component": "alert" }, "word": "inputs.dismissLabel" },
+    { "with": { "component": "button" }, "word": "settings.opens" },
+    { "with": { "component": "button" }, "word": "inputs.rowKey" },
+    { "with": { "component": "comments-thread" }, "word": "inputs.expandAll" },
+    { "with": { "component": "comments-thread" }, "word": "inputs.collapseAll" },
+    { "with": { "component": "context-drawer" }, "word": "inputs.loadingLabel" },
+    { "with": { "component": "data-grid" }, "word": "inputs.rowDetail" },
+    { "with": { "component": "data-grid" }, "word": "inputs.dockLinks.to" },
+    { "with": { "component": "data-grid" }, "word": "inputs.dockLinks.nav" },
+    { "with": { "component": "page-filters" }, "word": "inputs.reset" },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.presentation" },
+    { "with": { "component": "row" }, "word": "settings.gapX" },
+    { "with": { "component": "row" }, "word": "settings.gapY" },
+    { "with": { "component": "secret-reveal" }, "word": "inputs.copyLabel" },
+    { "with": { "component": "secret-reveal" }, "word": "inputs.copiedText" },
+    { "with": { "component": "secret-reveal" }, "word": "inputs.printLabel" },
+    { "with": { "component": "secret-reveal" }, "word": "inputs.downloadLabel" },
+    { "with": { "component": "stepper" }, "word": "settings.orientation" },
+    { "with": { "key": "*", "itemHrefTemplate": "*" }, "word": "itemHrefTemplate" },
+    { "with": { "key": "*", "itemLabelKey": "*" }, "word": "itemLabelKey" },
+    { "with": { "name": "*", "owner": "^(?i:platform|application)$" }, "word": "owner" },
+    { "with": { "component": "^(?!def:|button(-frame)?$)", "settings": { "type": "*", "variant": null } }, "word": "settings.type", "now": ["settings.variant"] },
+    { "with": { "component": "^def:(entity-dashboard|entity-list|entity-matrix|related-table)$", "inputs": { "type": "*", "variant": null } }, "word": "inputs.type", "now": ["inputs.variant"] },
+    { "with": { "tab": { "key": "*", "type": "*", "variant": null } }, "word": "tab.type", "now": ["tab.variant"] },
+    { "with": { "dockLinks": { "icons": { "*": "plus" } } }, "word": "dockLinks.icons.*", "as": "bi-plus-lg" },
+    { "with": { "dockLinks": { "icons": { "*": "excel" } } }, "word": "dockLinks.icons.*", "as": "bi-file-earmark-excel" },
+    { "with": { "dockLinks": { "icons": { "*": "upload" } } }, "word": "dockLinks.icons.*", "as": "bi-upload" },
+    { "with": { "dockLinks": { "icons": { "*": "link" } } }, "word": "dockLinks.icons.*", "as": "bi-link-45deg" }
   ]
 }

@@ -101,7 +101,7 @@ public sealed class ModulePieces
         var named = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (name, value) in groups)
         {
-            var at = "/" + DefinitionSections.Escape(name);
+            var at = "/" + JsonPointer.Escape(name);
             if (value is not JsonObject group || group[Models] is not JsonArray { Count: > 0 } list || list.Any(m => Str(m) is null) || group.Count == 1)
             {
                 yield return Wrong(at, "A group is { models: [keys], ...access }: the models and what a model writes in its access.");

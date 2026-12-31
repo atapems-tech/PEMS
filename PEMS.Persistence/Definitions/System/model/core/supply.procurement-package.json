@@ -24,13 +24,6 @@
         "isActive": "is-active",
         "procurementPackageId": "id"
       },
-      "read-communication": {
-        "as": "communication",
-        "handler": "record.read",
-        "model": "supply.procurement-communication",
-        "match": { "id": "communicationId", "package": "packageId" },
-        "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." }
-      },
       "counts": [
         { "name": "mrs", "model": "supply.material-requisition", "parent": "package", "on": "id" },
         { "name": "mrqs", "model": "supply.mr-quotation", "parent": "package", "on": "id" },
@@ -74,7 +67,20 @@
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model" },
       { "slug": "title", "required": true, "maxLength": 300 },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "multiline": true, "maxLength": 1000 },
-      { "slug": "stage", "maxLength": 50, "default": "MR" },
+      {
+        "slug": "stage",
+        "maxLength": 50,
+        "default": "MR",
+        "choices": [
+          { "slug": "mr", "value": "MR", "title": { "fa": "درخواست کالا (MR)", "en": "Material requisition (MR)" } },
+          { "slug": "vendor-inquiry", "value": "VendorInquiry", "title": { "fa": "استعلام از فروشنده", "en": "Vendor inquiry" } },
+          { "slug": "technical-clarification", "value": "TechnicalClarification", "title": { "fa": "شفاف‌سازی فنی", "en": "Technical clarification" } },
+          { "slug": "mrq", "value": "MRQ", "title": { "fa": "درخواست استعلام بها (MRQ)", "en": "Quotation request (MRQ)" } },
+          { "slug": "response", "value": "Response", "title": { "fa": "پاسخ فروشنده", "en": "Vendor response" } },
+          { "slug": "approval", "value": "Approval", "title": { "fa": "تأیید", "en": "Approval" } },
+          { "slug": "closeout", "value": "Closeout", "title": { "fa": "خاتمه", "en": "Closeout" } }
+        ]
+      },
       {
         "slug": "package-status",
         "title": { "fa": "وضعیت", "en": "Status" },
@@ -131,7 +137,7 @@
     },
     "list": {
       "procurement-packages": {
-        "title": { "en": "Procurement packages", "fa": "بسته‌های خرید" },
+        "title": { "en": "Procurement packages", "fa": "بسته‌های تدارکات" },
         "description": { "en": "MR, MRQ, vendor inquiries, clarifications and approvals in one package", "fa": "MR، MRQ، استعلام فروشنده، شفاف‌سازی و تأییدها در یک بسته" },
         "permission": "ProcurementPackage.View",
         "columns": [
@@ -139,13 +145,8 @@
           { "key": "project", "width": 180 },
           { "key": "discipline" },
           { "key": "title", "width": 280 },
-          { "key": "stage", "width": 120 },
-          {
-            "key": "status",
-            "width": 110,
-            "type": "badge",
-            "tones": { "Closed": "success", "Open": "neutral", "InProgress": "warning", "Answered": "warning", "Cancelled": "danger" }
-          },
+          { "key": "stage", "width": 180, "labels": "supply.procurement-package.stage" },
+          { "key": "status", "width": 110, "type": "badge", "tones": { "Closed": "success", "Open": "neutral", "InProgress": "warning", "Cancelled": "danger" } },
           { "key": "mrs", "header": { "en": "MRs", "fa": "MR" }, "width": 80, "type": "number" },
           { "key": "mrqs", "header": { "en": "MRQs", "fa": "درخواست استعلام بها" }, "width": 80, "type": "number" },
           { "key": "openCommunications", "header": { "en": "Open communications", "fa": "مکاتبات باز" }, "type": "number" },
@@ -178,7 +179,6 @@
           "as": { "use": "names" },
           "lookups": { "projectText": "project.project-name", "disciplineText": "discipline.name" },
           "counts": { "use": "counts" },
-          "title": { "fa": "بسته‌های تدارکات", "en": "Procurement packages" },
           "sort": ["-created-at"],
           "where": { "is-active": true }
         }
@@ -260,7 +260,7 @@
         },
         "record": "packageId",
         "fields": [
-          { "name": "type", "required": true, "maxLength": 60 },
+          { "name": "type", "kind": "select", "optionsFrom": "supply.procurement-communication.type.options", "required": true },
           { "name": "subject", "required": true, "maxLength": 300 },
           { "name": "body", "kind": "textArea", "required": true, "maxLength": 2000, "span": 2 },
           { "name": "vendorId", "kind": "select", "optionsFrom": "procurement-package-vendors", "searched": true }
@@ -292,7 +292,7 @@
               "gate": "edit",
               "deny": [
                 {
-                  "when": "not (values.newStage in ['MR', 'VendorInquiry', 'TechnicalClarification', 'MRQ', 'Response', 'Approval', 'Closeout'])",
+                  "when": "not (values.newStage in choices['supply.procurement-package.stage'])",
                   "message": { "fa": "مرحله‌ی نامعتبر.", "en": "The stage is not valid." }
                 },
                 {
@@ -311,7 +311,14 @@
           ]
         },
         "record": "packageId",
-        "fields": [{ "field": "stage", "name": "newStage", "required": true }]
+        "fields": [
+          {
+            "field": "stage",
+            "name": "newStage",
+            "required": true,
+            "options": { "of": "supply.procurement-package.stage", "only": ["mr", "vendor-inquiry", "technical-clarification", "mrq", "response", "approval"] }
+          }
+        ]
       },
       "procurement-package-approve": {
         "columns": 1,
@@ -425,7 +432,7 @@
                 { "key": "title", "wide": true },
                 "project",
                 "discipline",
-                "stage",
+                { "key": "stage", "labels": "supply.procurement-package.stage" },
                 { "key": "status", "type": "badge" },
                 { "key": "mrs", "label": { "en": "MRs", "fa": "MR" }, "type": "number" },
                 { "key": "mrqs", "label": { "en": "MRQs", "fa": "درخواست استعلام بها" }, "type": "number" },
@@ -436,46 +443,50 @@
                 "titleKey": "packageNumber",
                 "subtitleKey": "title",
                 "metaTemplate": "{{project}} · {{discipline}}",
-                "badges": [{ "key": "status", "tone": "warning", "tones": { "Closed": "success", "Cancelled": "neutral" } }, { "key": "stage", "tone": "info" }],
+                "badges": [
+                  { "key": "status", "tone": "warning", "tones": { "Closed": "success", "Cancelled": "neutral" } },
+                  { "key": "stage", "tone": "info", "labels": "supply.procurement-package.stage" }
+                ],
                 "actions": [
-                  {
-                    "label": { "en": "Relationships", "fa": "روابط" },
-                    "href": "/p/relationship-explorer?kind=package&id={{procurementPackageId}}",
-                    "icon": "bi-diagram-3"
-                  },
+                  { "label": { "en": "Relationships", "fa": "روابط" }, "href": "/p/relationship-explorer?package={{procurementPackageId}}", "icon": "bi-diagram-3" },
                   { "label": { "en": "Tenders", "fa": "مناقصه‌ها" }, "href": "/p/tenders?procurementPackageId={{procurementPackageId}}", "icon": "bi-list-ul" },
                   {
                     "label": { "en": "New tender", "fa": "مناقصه‌ی جدید" },
                     "href": "/f/tender-create?procurementPackageId={{procurementPackageId}}",
-                    "icon": "bi-plus-lg"
+                    "icon": "bi-plus-lg",
+                    "permission": "Tender.Create"
                   },
                   {
                     "label": { "en": "Move to a stage", "fa": "انتقال به مرحله" },
                     "href": "/f/procurement-package-advance?packageId={{procurementPackageId}}",
                     "icon": "bi-arrow-right-circle",
                     "modal": true,
-                    "when": "isOpen"
+                    "when": "isOpen",
+                    "permission": "ProcurementPackage.Edit"
                   },
                   {
                     "label": { "en": "Link existing MR", "fa": "پیوند MR موجود" },
                     "href": "/f/procurement-package-link-mr?packageId={{procurementPackageId}}",
                     "icon": "bi-link-45deg",
                     "modal": true,
-                    "when": "isOpen"
+                    "when": "isOpen",
+                    "permission": "ProcurementPackage.Edit"
                   },
                   {
                     "label": { "en": "Add clarification", "fa": "افزودن شفاف‌سازی" },
                     "href": "/f/procurement-package-add-communication?packageId={{procurementPackageId}}",
                     "icon": "bi-chat-left-text",
                     "modal": true,
-                    "when": "isOpen"
+                    "when": "isOpen",
+                    "permission": "ProcurementPackage.Edit"
                   },
                   {
                     "label": { "en": "Record approval", "fa": "ثبت تأیید" },
                     "href": "/f/procurement-package-approve?packageId={{procurementPackageId}}",
                     "icon": "bi-check2-square",
                     "modal": true,
-                    "when": "isOpen"
+                    "when": "isOpen",
+                    "permission": "ProcurementPackage.Approve"
                   },
                   {
                     "label": { "en": "Close out package", "fa": "بستن پکیج" },
@@ -483,7 +494,8 @@
                     "icon": "bi-flag",
                     "primary": true,
                     "modal": true,
-                    "when": "canCloseout"
+                    "when": "canCloseout",
+                    "permission": "ProcurementPackage.Approve"
                   }
                 ]
               }
@@ -526,7 +538,8 @@
                   "held": "len(before(row.steps, ',' + coalesce(row.stage, '') + ','))",
                   "state": "if(row['package-status'] == 'Closed', 'done', row.own == row.held, 'current', row.own < row.held and row.held < len(row.steps), 'done', 'upcoming')"
                 }
-              }
+              },
+              { "texts": { "label": { "of": "label", "texts": "supply.procurement-package.stage" } } }
             ]
           },
           "procurement-package-mrs": {
@@ -553,39 +566,13 @@
             "model": "supply.tender",
             "fields": ["tenderNumber", "title", "tender-status", "awarded-bid", "awardedDate", "contract", "package"],
             "where": { "package": "param:id" },
-            "lookups": { "awardedBid": "awarded-bid.bid-number" },
+            "lookups": [
+              { "name": "awardedBid", "field": "awarded-bid", "label": "bid-number" },
+              { "name": "contractNo", "field": "contract", "label": "contract-no", "labelAccess": "grid" }
+            ],
             "as": { "status": "tender-status", "awardedBidId": "awarded-bid", "contractId": "contract", "procurementPackageId": "package", "tenderId": "id" }
           }
         }
-      }
-    },
-    "actions": {
-      "procurement-package-respond": {
-        "title": { "fa": "پاسخ به شفاف‌سازی", "en": "Respond to a clarification" },
-        "permission": "ProcurementPackage.Edit",
-        "success": { "fa": "پاسخ ثبت شد.", "en": "The response was saved." },
-        "redirect": "/p/procurement-package-details?id={packageId}",
-        "steps": [
-          { "use": "read-communication" },
-          {
-            "as": "response",
-            "handler": "record.create",
-            "model": "supply.procurement-communication-response",
-            "gate": "edit",
-            "map": ["responseText", { "communicationId": "communication" }]
-          },
-          { "use": "supply.question-answered", "gate": "edit" }
-        ]
-      },
-      "procurement-package-communication-status": {
-        "title": { "fa": "تعیین وضعیت شفاف‌سازی", "en": "Set the status of a clarification" },
-        "permission": "ProcurementPackage.Edit",
-        "success": { "fa": "وضعیت ثبت شد.", "en": "The status was saved." },
-        "redirect": "/p/procurement-package-details?id={packageId}",
-        "steps": [
-          { "use": "read-communication" },
-          { "handler": "record.update", "model": "supply.procurement-communication", "id": "field:communicationId", "gate": "edit", "map": ["actionStatus"] }
-        ]
       }
     }
   }

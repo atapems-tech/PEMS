@@ -27,9 +27,6 @@ internal static class ChangeSetRows
 
     public static string Time(DateTime? at) => at is { } utc ? Clock.Local(utc).ToString("s", CultureInfo.InvariantCulture) : "";
 
-    public static IReadOnlyList<object> Page(IEnumerable<object> rows, GridDataRequest request)
-        => rows.Skip(Math.Max(0, request.Grid.Page - 1) * Math.Max(1, request.Grid.PageSize)).Take(Math.Max(1, request.Grid.PageSize)).ToList();
-
     public static ActionOutcome Outcome(ChangeSetOutcome outcome, string? redirect = null)
         => outcome.Ok ? ActionOutcome.Done(outcome.Message.Text, redirect) : ActionOutcome.Refused(outcome.Message.Text);
 
@@ -50,10 +47,6 @@ public sealed class ChangeSetsGridProvider(IServiceScopeFactory scopes) : Defini
         var sets = await ChangeSetTables.ListAsync(db, status.Length == 0 ? null : status, owner.Length == 0 ? null : owner, ct);
         if (WorkbenchRows.FilterValue(request, "id") is { Length: > 0 } one) sets = sets.Where(s => ChangeSetRows.Id(one) == s.Id).ToList();
         var approve = await scope.ServiceProvider.GetRequiredService<IPermissionService>().HasPermissionAsync(request.Roles, "Definitions", "Approve");
-        var search = request.Grid.Search?.Trim();
-        if (!string.IsNullOrEmpty(search))
-            sets = sets.Where(s => s.Name.Contains(search, StringComparison.OrdinalIgnoreCase) || s.Owner.Contains(search, StringComparison.OrdinalIgnoreCase)
-                || (s.Description ?? "").Contains(search, StringComparison.OrdinalIgnoreCase)).ToList();
         var rows = sets.Select(s =>
         {
             var row = new Dictionary<string, object?>
@@ -64,9 +57,9 @@ public sealed class ChangeSetsGridProvider(IServiceScopeFactory scopes) : Defini
                     ?? "", ["publishedAt"] = ChangeSetRows.Time(s.PublishedAt),
             };
             foreach (var (flag, allowed) in May(s.Status, s.Owner, request.UserName, approve)) row[flag] = allowed;   // a button shows only when it would work
-            return (object)row;
-        }).ToList();
-        return (ChangeSetRows.Page(rows, request), rows.Count);
+            return row;
+        });
+        return GridRows.Answer(rows, request.Grid, "status", "owner", "id");
     }
 
     /// <summary>What a user may do with a set in <paramref name="status"/>, as the handlers check it, so a button shows only when it would work: publish, undo
@@ -95,7 +88,7 @@ public sealed class ChangeSetItemsGridProvider(IServiceScopeFactory scopes) : De
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         if (!await ChangeSetTables.ReadyAsync(db, ct)) return ([], 0);
         var items = await ChangeSetTables.ItemsAsync(db, id, ct);
-        var rows = items.Select(i => (object)new Dictionary<string, object?>
+        var rows = items.Select(i => new Dictionary<string, object?>
         {
             ["itemId"] = i.Id, ["kind"] = i.Kind, ["key"] = i.Key, ["version"] = i.Version, ["status"] = i.Status,
                 ["statusText"] = ChangeSetRows.Status(i.Status, request.Culture),
@@ -104,8 +97,8 @@ public sealed class ChangeSetItemsGridProvider(IServiceScopeFactory scopes) : De
                 ["historyUrl"] = $"/p/definition-history?ref={Uri.EscapeDataString(i.Reference)}",
             ["previewUrl"] = i.Status == ChangeSetItemStatus.Draft ? DefinitionEditorLinks.Preview(i.Reference, id)
                 : $"{DefinitionEditorLinks.Preview(i.Reference)}&version={i.Version}",
-        }).ToList();
-        return (ChangeSetRows.Page(rows, request), rows.Count);
+        });
+        return GridRows.Answer(rows, request.Grid, "id");
     }
 }
 
@@ -122,15 +115,15 @@ public sealed class ChangeSetCheckGridProvider(IServiceScopeFactory scopes) : De
         if (check is null) return ([], 0);
         var section = WorkbenchRows.FilterValue(request, "section");
         var rows = check.Findings.Select((f, n) => (Finding: f, N: n + 1)).Where(x => section.Length == 0 || x.Finding.Section == section)
-            .Select(x => (object)new Dictionary<string, object?>
+            .Select(x => new Dictionary<string, object?>
         {
             ["n"] = x.N, ["section"] = x.Finding.Section, ["sectionText"] = ChangeSetRows.Section(x.Finding.Section, request.Culture),
                 ["item"] = x.Finding.Item,
             ["severity"] = x.Finding.Severity, ["severityText"] = ChangeSetRows.Severity(x.Finding.Severity, request.Culture),
                 ["message"] = x.Finding.Message.In(request.Culture),
             ["link"] = x.Finding.Link ?? "", ["hasLink"] = !string.IsNullOrEmpty(x.Finding.Link), ["sql"] = x.Finding.Sql ?? "",
-        }).ToList();
-        return (ChangeSetRows.Page(rows, request), rows.Count);
+        });
+        return GridRows.Answer(rows, request.Grid, "id", "section");
     }
 }
 

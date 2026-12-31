@@ -37,21 +37,32 @@
 
     /** A formatter of days in a calendar (jalali or gregorian) and the language of the view. */
     function formatter(v, calendar, parts) {
-        var locale = calendar === 'jalali' ? 'fa-u-ca-persian-nu-latn' : (v.cfg.locale === 'fa' ? 'fa' : 'en') + '-u-ca-gregory-nu-latn';
+        var fa = v.cfg.locale === 'fa', locale = (fa || calendar === 'jalali' ? 'fa' : 'en') + (calendar === 'jalali' ? '-u-ca-persian' : '-u-ca-gregory')
+            + (fa ? '-nu-arabext' : '-nu-latn');
         return new Intl.DateTimeFormat(locale, Object.assign({ timeZone: 'UTC' }, parts));
     }
 
     // ---- the status line and the requests
 
-    function sayView(v, message) { v.el.status.textContent = message || ''; }
+    /** Shows a message; without one the line tells when rows are missing. */
+    function sayView(v, message) { v.el.status.textContent = message || v.missing || ''; }
 
     /** Reads rows and gives them to draw; the answer of an older request, or of a view that shows something else by now, is dropped. */
-    function loadRows(v, query, draw, before) {
+    function loadRows(v, query, draw, before, read) {
         var mine = ++v.generation;
+        function isCurrent() { return mine === v.generation; }
         sayView(v, v.T.loading);
-        Promise.resolve(before).then(function () { return Dom.getJson(Dom.withQuery(v.cfg.url, new URLSearchParams(query).toString())); })
-            .then(function (data) { if (mine === v.generation) draw(data.items || [], data.total); })
-            .catch(function () { if (mine === v.generation) sayView(v, v.T.error); });
+        Promise.resolve(before).then(function () { return (read || Dom.getPage)(v.cfg.url, query, isCurrent); })
+            .then(function (data) { if (isCurrent()) draw(data.items || [], data.total); })
+            .catch(function () { if (isCurrent()) sayView(v, v.T.error); });
+    }
+
+    /** As loadRows, with the rows of all pages: for a view that draws its rows at once. */
+    function loadAll(v, query, draw, before) {
+        loadRows(v, query, function (items, total) {
+            v.missing = total > items.length ? Dom.fmt(v.T.limited, items.length, total) : '';
+            draw(items);
+        }, before, Dom.getAll);
     }
 
     // ---- a row
@@ -168,8 +179,8 @@
 
     Object.assign(Views, {
         iso: iso, utc: utc, addDays: addDays, daysBetween: daysBetween, dateKey: dateKey, dayOf: dayOf, today: today, jparts: jparts, jFirst:
-        jFirst, formatter: formatter, say: sayView, load: loadRows, idOf: itemId, field: fieldText, setLink: setLink, keepMoveFields: keepMoveFields, toneOf:
-        knownTone, flagsOf: flagsOf, markFlags: markFlags, cardFor: cardFor, loadGroups: loadGroups, grouped: grouped, move: moveCard, draggable:
+        jFirst, formatter: formatter, say: sayView, load: loadRows, loadAll: loadAll, idOf: itemId, field: fieldText, setLink: setLink, keepMoveFields:
+        keepMoveFields, toneOf: knownTone, flagsOf: flagsOf, markFlags: markFlags, cardFor: cardFor, loadGroups: loadGroups, grouped: grouped, move: moveCard, draggable:
         draggable, droppable: droppable, arrows: arrows
     });
 })();

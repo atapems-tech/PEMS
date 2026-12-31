@@ -29,7 +29,6 @@ public sealed class ErrorMapperTests
     [Fact]
     public void Existing_exceptions_of_the_codebase_and_the_framework_are_mapped_without_touching_their_throw_sites()
     {
-        Assert.Equal("frozen", PemsErrorMapper.Describe(new DocumentFrozenException("frozen")).Code);
         Assert.Equal(new PemsErrorInfo(PemsErrorKind.Conflict, 409, "concurrency"), PemsErrorMapper.Describe(new DbUpdateConcurrencyException("row changed")));
         Assert.Equal(new PemsErrorInfo(PemsErrorKind.Unavailable, 503, "timeout", 5), PemsErrorMapper.Describe(new TimeoutException()));
         Assert.Equal(403, PemsErrorMapper.Describe(new UnauthorizedAccessException()).Status);
@@ -39,7 +38,7 @@ public sealed class ErrorMapperTests
     [Fact]
     public void A_wrapped_exception_is_found_and_anything_else_is_a_generic_500()
     {
-        Assert.Equal("frozen", PemsErrorMapper.Describe(new InvalidOperationException("outer", new DocumentFrozenException("dup"))).Code);
+        Assert.Equal("timeout", PemsErrorMapper.Describe(new InvalidOperationException("outer", new TimeoutException())).Code);
         var unknown = PemsErrorMapper.Describe(new Exception("SELECT * FROM Users failed at C:\\app\\secret.cs"));
         Assert.Equal(new PemsErrorInfo(PemsErrorKind.Unexpected, 500, "server-error"), unknown);
         Assert.DoesNotContain("SELECT", unknown.Title);

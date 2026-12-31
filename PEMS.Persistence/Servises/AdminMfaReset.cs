@@ -5,16 +5,16 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>گام مشترک هر سه مسیر بازیابی حساب مدیر: ریست MFA برای ثبت‌نام مجدد و باز کردن قفل حساب. کلید authenticator و کدهای بازیابی خودِ Identity حذف،
-/// passkeyها غیرفعال (نه حذف؛ سابقه می‌ماند) و پرچم MfaEnrollmentRequired روشن می‌شود. کدهای بازیابی PEMS دست نمی‌خورند: متعلق به صاحب حساب‌اند و مستقل از
-/// دستگاه MFA هستند.</summary>
+/// <summary>The step the three ways of administrator recovery share: MFA is set up anew and the account is unlocked. The authenticator key and the recovery
+/// codes of Identity are deleted, the passkeys are switched off (not deleted, the history stays) and MfaEnrollmentRequired is set. The recovery codes of PEMS
+/// stay: they belong to the owner of the account, not to the MFA device.</summary>
 internal static class AdminMfaReset
 {
     private const string UserStoreProvider = "[AspNetUserStore]";
     private const string AuthenticatorKeyToken = "AuthenticatorKey";
     private const string RecoveryCodesToken = "RecoveryCodes";
 
-    /// <summary>تغییرات قبلی روی <paramref name="target"/> (مثلاً MustChangePassword) با همین UpdateAsync ذخیره می‌شوند.</summary>
+    /// <summary>Earlier changes on <paramref name="target"/> (such as MustChangePassword) are saved by the same UpdateAsync.</summary>
     public static async Task ApplyAsync(PEMSDbContext ctx, UserManager<ApplicationUser> users, ApplicationUser target, CancellationToken ct)
     {
         target.MfaEnrollmentRequired = true;

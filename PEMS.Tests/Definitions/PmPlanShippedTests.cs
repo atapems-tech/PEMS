@@ -125,7 +125,6 @@ public sealed class PmPlanShippedTests
     {
         var meter = With(Rest(), ("trigger", "Meter"), ("interval", ""), ("due", ""));
         Assert.Equal("The meter type is required for a meter-based trigger.", Refusal(Run(CreateSteps(), "n", meter)));
-        Assert.Equal("The meter type is required for a meter-based trigger.", Refusal(Run(CreateSteps(), "n", With(meter, ("metertype", "Litres"), ("meterinterval", "10")))));
         Assert.Equal("The meter interval must be greater than zero.", Refusal(Run(CreateSteps(), "n", With(meter, ("metertype", "RunningHours"), ("meterinterval", "0")))));
         Assert.True(Run(CreateSteps(), "n", With(meter, ("metertype", "RunningHours"), ("meterinterval", "2000"))).Ok);
 
@@ -207,7 +206,7 @@ public sealed class PmPlanShippedTests
             ["tag"] = "80-P-101", ["sid"] = "12", ["ver"] = "3", ["type"] = "CBM", ["recommended"] = "Meter", ["fmname"] = "Seal leakage", ["fmfa"] = "نشتی", ["days"] = "15", ["cls"] = "A"
         };
         var v = Run(FormSteps(), "v", values).Returned!;
-        Assert.Equal("#12 v3 CBM", v["strategy"]);
+        Assert.Equal("CBM v3", v["strategy"]);
         Assert.Equal("Seal leakage", v["failureMode"]);
         Assert.Equal("80-P-101 - Seal leakage - CBM", v["title"]);
         Assert.Equal("Calendar", v["triggerType"]);

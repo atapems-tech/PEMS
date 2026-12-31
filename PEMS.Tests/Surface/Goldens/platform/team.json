@@ -1518,6 +1518,50 @@
       "provider": "rows-tree",
       "serves": "provider"
     },
+    "/d/team-parent-now": {
+      "key": "team-parent-now",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "newParentTeamId": "parent-team"
+        },
+        "fields": [
+          "parent-team"
+        ],
+        "limit": 1,
+        "model": "organization.team",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "Team.Edit",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/team-position-for-edit": {
+      "key": "team-position-for-edit",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "sortOrder": "sort-order"
+        },
+        "fields": [
+          "title",
+          "sort-order",
+          "description"
+        ],
+        "limit": 1,
+        "model": "organization.position",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "Team.Edit",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/team-positions": {
       "key": "team-positions",
       "kind": "data-source",
@@ -1547,8 +1591,22 @@
         },
         "computed": [
           {
-            "expression": "row.holderCount == 0 ? 'Vacant' : 'Occupied'",
-            "name": "status"
+            "expression": "row.holderCount == 0 ? 'VACANT' : 'OCCUPIED'",
+            "name": "status",
+            "texts": {
+              "INACTIVE": {
+                "en": "Inactive",
+                "fa": "غیرفعال"
+              },
+              "OCCUPIED": {
+                "en": "Occupied",
+                "fa": "پرشده"
+              },
+              "VACANT": {
+                "en": "Vacant",
+                "fa": "خالی"
+              }
+            }
           },
           {
             "expression": "dateOf(row.heldFrom)",
@@ -4961,6 +5019,7 @@
                     "fa": "خالی"
                   },
                   "method": "post",
+                  "showWhen": "row.holderCount > 0",
                   "tone": "secondary",
                   "url": "/a/team-position-vacate",
                   "values": {}
@@ -4973,6 +5032,7 @@
                     "fa": "جابه‌جایی کارمند"
                   },
                   "method": "get",
+                  "showWhen": "row.holderCount > 0",
                   "tone": "secondary",
                   "url": "/f/team-position-move-employee?fromPositionId={id}&returnTeamId={{params.teamId|url}}",
                   "values": {}
@@ -4986,7 +5046,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/team-position-update?positionId={id}&returnTeamId={{params.teamId|url}}&title={raw.title}&sortOrder={raw.sortOrder}",
+                  "url": "/f/team-position-update?positionId={id}&returnTeamId={{params.teamId|url}}",
                   "values": {}
                 },
                 {
@@ -5276,6 +5336,8 @@
       "team-maintenance-roles",
       "team-members",
       "team-organization-tree",
+      "team-parent-now",
+      "team-position-for-edit",
       "team-positions",
       "team-positions-base",
       "team-profile",
@@ -5837,6 +5899,8 @@
         "/d/team-maintenance-roles": true,
         "/d/team-members": true,
         "/d/team-organization-tree": true,
+        "/d/team-parent-now": true,
+        "/d/team-position-for-edit": true,
         "/d/team-positions": true,
         "/d/team-positions-base": true,
         "/d/team-profile": true,
@@ -5943,6 +6007,8 @@
         "/d/team-maintenance-roles": true,
         "/d/team-members": true,
         "/d/team-organization-tree": true,
+        "/d/team-parent-now": true,
+        "/d/team-position-for-edit": true,
         "/d/team-positions": true,
         "/d/team-positions-base": true,
         "/d/team-profile": true,
@@ -6774,6 +6840,8 @@
         "/d/team-maintenance-roles": true,
         "/d/team-members": true,
         "/d/team-organization-tree": true,
+        "/d/team-parent-now": true,
+        "/d/team-position-for-edit": true,
         "/d/team-positions": true,
         "/d/team-positions-base": true,
         "/d/team-profile": true,
@@ -7924,6 +7992,8 @@
         "/d/team-maintenance-roles": true,
         "/d/team-members": true,
         "/d/team-organization-tree": true,
+        "/d/team-parent-now": true,
+        "/d/team-position-for-edit": true,
         "/d/team-positions": true,
         "/d/team-positions-base": true,
         "/d/team-profile": true,

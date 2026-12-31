@@ -13,10 +13,8 @@ using PEMS.Web.Controllers;
 namespace PEMS.Tests.Authorization;
 
 /// <summary>
-/// Procurement Lifecycle - Work Package B: (۱) PO دستی جدید Draft است و فقط با انتقال
-/// اعتبارسنجی‌شده‌ی IssueAsync (مجوز Approve + SoD) صادر می‌شود؛ (۲) بای‌پس سراسری SystemAdmin
-/// روی تاییدیه‌های حساس تدارکات (ProcurementPackage/Tender/PurchaseOrder/Contracts با Approve)
-/// اعمال نمی‌شود، ولی بای‌پس برای سایر اقدامات و Grant صریح اضطراری حفظ می‌شود.
+/// A purchase order made by hand is a draft and is issued only by IssueAsync (the right Approve and separation of duties). The general bypass of
+/// SystemAdmin does not cover the sensitive approvals of procurement; it stays for other actions, and an explicit emergency grant works.
 /// </summary>
 public class ProcurementApprovalBreakGlassTests
 {
@@ -48,7 +46,7 @@ public class ProcurementApprovalBreakGlassTests
         return user;
     }
 
-    /// <summary>Grant صریح (مسیر مدیریتی) برای نقش؛ Permission را در صورت نبود می‌سازد.</summary>
+    /// <summary>An explicit grant for a role; makes the permission when it is missing.</summary>
     private static async Task GrantAsync(PEMSDbContext ctx, string role, string resource, string action)
     {
         var permission = await ctx.Permissions.FirstOrDefaultAsync(p => p.ResourceName == resource && p.ActionName == action);
@@ -70,11 +68,11 @@ public class ProcurementApprovalBreakGlassTests
     [InlineData("Tender", "Approve", true)]
     [InlineData("PurchaseOrder", "Approve", true)]
     [InlineData("Contracts", "Approve", true)]
-    [InlineData("ExecutionGate", "EmergencyOverride", true)]    // Break-Glass موجود حفظ شده
+    [InlineData("ExecutionGate", "EmergencyOverride", true)]    // the emergency right stays
     [InlineData("ProcurementPackage", "Edit", false)]
     [InlineData("PurchaseOrder", "Create", false)]
     [InlineData("Tender", "Edit", false)]
-    [InlineData("Equipment", "Approve", false)]                  // بای‌پس سراسری برای ماژول‌های دیگر دست‌نخورده
+    [InlineData("Equipment", "Approve", false)]                  // the general bypass of other modules is unchanged
     public void RequiresExplicitGrant_CoversExactlyTheVerifiedSensitiveApprovals(string resource, string action, bool expected)
         => Assert.Equal(expected, AccessRule.RequiresExplicitGrant(resource, action));
 
@@ -116,7 +114,7 @@ public class ProcurementApprovalBreakGlassTests
         var permissions = new PermissionService(ctx, new AccessControlService(ctx));
 
         Assert.True(await permissions.HasPermissionAsync(new List<string> { SystemRoles.SystemAdmin }, "ProcurementPackage", "Approve"));
-        // و Grant صریح برای یک منبع، منبع دیگر را باز نمی‌کند
+        // an explicit grant for one resource does not open another
         Assert.False(await permissions.HasPermissionAsync(new List<string> { SystemRoles.SystemAdmin }, "Tender", "Approve"));
     }
 
@@ -126,9 +124,9 @@ public class ProcurementApprovalBreakGlassTests
         var ctx = await CreateSeededDbAsync(nameof(OrdinaryRole_WithoutApprove_IsDenied_AndAuthorizedApprover_IsAllowed));
         var permissions = new PermissionService(ctx, new AccessControlService(ctx));
 
-        Assert.False(await permissions.HasPermissionAsync(new List<string> { SystemRoles.DisciplineEngineer }, "ProcurementPackage", "Approve"));
+        Assert.False(await permissions.HasPermissionAsync(new List<string> { BaseRoles.DisciplineEngineer }, "ProcurementPackage", "Approve"));
         Assert.True(await permissions.HasPermissionAsync(new List<string> { SystemRoles.EngineeringManager }, "ProcurementPackage", "Approve"));
-        Assert.True(await permissions.HasPermissionAsync(new List<string> { SystemRoles.ContractManager }, "Tender", "Approve"));
+        Assert.True(await permissions.HasPermissionAsync(new List<string> { BaseRoles.ContractManager }, "Tender", "Approve"));
     }
 
     // ───────────────────── SystemAdmin bypass scope (user-aware path + SoD + audit) ─────────────────────
@@ -157,7 +155,7 @@ public class ProcurementApprovalBreakGlassTests
         var admin = await AddUserAsync(ctx, "admin", SystemRoles.SystemAdmin);
         var access = new AccessControlService(ctx);
 
-        // ادمین (با بای‌پس Create) رکورد را می‌سازد و سپس سعی می‌کند همان را تایید کند
+        // the administrator makes the record by the bypass and then tries to approve it
         var create = await access.AuthorizeAsync(new AccessControlRequest
         { UserId = admin.Id, ResourceName = "ProcurementPackage", ActionName = "Create", ResourceId = "7" });
         Assert.True(create.Allowed);

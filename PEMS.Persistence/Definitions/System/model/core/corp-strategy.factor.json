@@ -366,8 +366,8 @@
               "blocks": [
                 {
                   "text": {
-                    "fa": "IFE روی محور افقی و EFE روی محور عمودی است؛ آستانه‌ها ۲ و ۳. خانه‌های ۱، ۲ و ۴: رشد و توسعه؛ ۳، ۵ و ۷: حفظ و نگهداری؛ ۶، ۸ و ۹: برداشت یا واگذاری.",
-                    "en": "IFE is on the horizontal axis and EFE on the vertical axis; the thresholds are 2 and 3. Cells 1, 2 and 4: grow and build; 3, 5 and 7: hold and maintain; 6, 8 and 9: harvest or divest."
+                    "fa": "IFE روی محور افقی و EFE روی محور عمودی است؛ آستانه‌ها در حدهای مدیریت استراتژیک ثبت می‌شوند. خانه‌های ۱، ۲ و ۴: رشد و توسعه؛ ۳، ۵ و ۷: حفظ و نگهداری؛ ۶، ۸ و ۹: برداشت یا واگذاری.",
+                    "en": "IFE is on the horizontal axis and EFE on the vertical axis; the thresholds are kept in the strategic management limits. Cells 1, 2 and 4: grow and build; 3, 5 and 7: hold and maintain; 6, 8 and 9: harvest or divest."
                   }
                 },
                 { "href": "/p/corp-strategy-cycle", "text": { "fa": "خانه‌ی IE هر دوره", "en": "IE cell of each cycle" } }

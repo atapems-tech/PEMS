@@ -1,0 +1,45 @@
+{
+  "kind": "model",
+  "key": "maintenance.failure-mechanism",
+  "appKey": "core",
+  "version": 1,
+  "title": { "en": "Failure mechanism", "fa": "مکانیزم خرابی" },
+  "description": {
+    "en": "The failure mechanisms of the ISO 14224 catalogue on the FailureMechanisms table: the ways a failure cause works.",
+    "fa": "مکانیزم‌های خرابی کاتالوگ ISO 14224 روی جدول FailureMechanisms: راه‌هایی که یک علت خرابی اثر می‌کند."
+  },
+  "payload": {
+    "model": { "module": "maintenance", "slug": "failure-mechanism", "titleField": "name" },
+    "storage": {
+      "adopt": {
+        "table": { "name": "FailureMechanisms", "key": "FailureMechanismId" },
+        "columns": { "system-default": "IsSystemDefault" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
+        "write": true
+      }
+    },
+    "fields": [
+      { "slug": "code", "maxLength": 50, "required": true },
+      { "slug": "name", "maxLength": 200, "twin": "name-fa", "required": true },
+      { "slug": "name-fa", "maxLength": 200 },
+      { "slug": "display-order", "type": "number", "default": 0 },
+      { "slug": "system-default", "type": "bool", "title": { "en": "Shipped row", "fa": "ردیف پیش‌فرض سامانه" }, "default": false }
+    ],
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code is already used.", "fa": "این کد قبلاً استفاده شده است." } }] },
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derived": "none",
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
+      "gates": { "use": "maintenance.master-data-gates" }
+    },
+    "list": {
+      "failure-mechanisms": {
+        "use": "maintenance.catalogue-list",
+        "with": { "page": "failure-mechanisms", "one": "failure mechanism", "oneFa": "مکانیزم خرابی", "en": "Failure mechanisms", "fa": "مکانیزم‌های خرابی" }
+      }
+    },
+    "form": {
+      "failure-mechanisms": { "use": "maintenance.catalogue-form", "with": { "page": "failure-mechanisms", "one": "failure mechanism", "en": "Failure mechanism", "fa": "مکانیزم خرابی" } }
+    }
+  }
+}

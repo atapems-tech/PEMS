@@ -26,7 +26,7 @@ public static class RecordLookupVia
         Dictionary<int, Dictionary<string, object?>> middle = [];
         if (await RecordAccess.CanReadAsync(services, target, roles, ct) && held.CanRead(roles))
         {
-            var ids = rows.Select(r => RecordLookups.Id(r.GetValueOrDefault(via))).OfType<int>().Distinct().Take(RecordLookups.MaxIds).ToList();
+            var ids = rows.Select(r => RecordLookups.Id(r.GetValueOrDefault(via))).OfType<int>().Distinct().ToList();
             middle = (await RecordLookups.LabelsAsync(db, target, field, ids, roles, userName, culture, ct))
                 .ToDictionary(v => v.Key, v => new Dictionary<string, object?>(StringComparer.Ordinal) { [field] = v.Value });
             var second = (JsonObject)lookup.DeepClone();

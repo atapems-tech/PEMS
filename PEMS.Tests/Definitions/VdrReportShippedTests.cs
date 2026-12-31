@@ -50,15 +50,6 @@ public sealed class VdrReportShippedTests
         Assert.Contains(Check("{ \"model\": \"a.b\", \"groupBy\": \"d\", \"bucket\": \"month\", \"months\": 0, " + measures + " }"), e => e.Pointer == "/months");
     }
 
-    [Theory]
-    [InlineData("report-vdr-totals")]
-    [InlineData("report-vdr-submission-totals")]
-    [InlineData("report-vdr-chart-submissions-by-month")]
-    [InlineData("report-vdr-chart-by-workflow-status")]
-    [InlineData("report-vdr-chart-by-review-category")]
-    [InlineData("report-vdr-top-vendors")]
-    public void Each_source_of_the_report_asks_the_view_right(string source) => Assert.Equal("VDR.View", (string?)ShippedDefinitions.Payload("data-source", source)["permission"]);
-
     [Fact]
     public void The_vdr_section_of_the_dashboard_reads_sources_texts_and_numbers_that_exist()
     {

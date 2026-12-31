@@ -29,8 +29,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "The transition from {status} to Active is not allowed.",
-                    "fa": "گذار از وضعیت {status} به فعال مجاز نیست."
+                    "en": "Only an approved strategy can be activated.",
+                    "fa": "فقط استراتژی تأییدشده را می‌توان فعال کرد."
                   },
                   "when": "values.status != 'Approved'"
                 }
@@ -1956,8 +1956,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "The transition from {status} to Approved is not allowed.",
-                    "fa": "گذار از وضعیت {status} به تأییدشده مجاز نیست."
+                    "en": "Only a strategy in review can be approved.",
+                    "fa": "فقط استراتژی در حال بازبینی را می‌توان تأیید کرد."
                   },
                   "when": "values.status != 'InReview'"
                 },
@@ -2077,8 +2077,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "The transition from {status} to Draft is not allowed.",
-                    "fa": "گذار از وضعیت {status} به پیش‌نویس مجاز نیست."
+                    "en": "Only a strategy in review can be returned.",
+                    "fa": "فقط استراتژی در حال بازبینی را می‌توان برگرداند."
                   },
                   "when": "values.status != 'InReview'"
                 },
@@ -2206,8 +2206,8 @@
                 },
                 {
                   "message": {
-                    "en": "A strategy with status {status} cannot be edited.",
-                    "fa": "استراتژی با وضعیت {status} قابل ویرایش نیست."
+                    "en": "Only a draft, an approved or an active strategy can be edited.",
+                    "fa": "فقط استراتژی پیش‌نویس، تأییدشده یا فعال قابل ویرایش است."
                   },
                   "when": "not (values.status in ['Draft', 'Approved', 'Active']) or values.active != 'true'"
                 }
@@ -2577,8 +2577,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "The transition from {status} to in review is not allowed.",
-                    "fa": "گذار از وضعیت {status} به در حال بازبینی مجاز نیست."
+                    "en": "Only a draft can be sent for review.",
+                    "fa": "فقط پیش‌نویس را می‌توان برای بازبینی فرستاد."
                   },
                   "when": "values.status != 'Draft'"
                 }
@@ -4326,6 +4326,10 @@
           {
             "expression": "row['review-date'] != null and row['review-date'] < now() and row.status == 'Active'",
             "name": "reviewOverdue"
+          },
+          {
+            "gate": "edit",
+            "name": "canEdit"
           }
         ],
         "counts": [
@@ -4549,6 +4553,12 @@
           "maintenanceStrategyId": "strategy",
           "overrideStatus": "override-status"
         },
+        "computed": [
+          {
+            "expression": "row.status == 'Active' and row.strategyActive == true and row.strategyStatus in ['Approved', 'Active'] and row.strategyKind in ['Preventive', 'Predictive', 'CBM', 'FailureFinding']",
+            "name": "canPlan"
+          }
+        ],
         "counts": [
           {
             "everyRow": true,
@@ -4566,10 +4576,25 @@
           {
             "hidden": true,
             "name": "equipment"
+          },
+          {
+            "hidden": true,
+            "name": "status"
           }
         ],
         "lookups": [
           {
+            "field": "strategy",
+            "label": "strategy-type",
+            "labelAccess": "grid",
+            "name": "strategyType"
+          },
+          {
+            "columns": {
+              "strategyActive": "is-active",
+              "strategyKind": "strategy-type",
+              "strategyStatus": "status"
+            },
             "field": "strategy",
             "label": "version-number",
             "labelAccess": "grid",
@@ -6362,15 +6387,19 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Row ids to reject (separated by commas)",
-            "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
+            "en": "Rows to reject",
+            "fa": "ردیف‌های ردشونده"
           },
           "labelHidden": false,
           "maxLength": 4000,
           "multiple": false,
           "name": "rows",
+          "optionsArgs": {
+            "id": "id"
+          },
+          "optionsFrom": "staged-import-row-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6379,7 +6408,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -6454,15 +6483,19 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Row ids to reject (separated by commas)",
-            "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
+            "en": "Rows to reject",
+            "fa": "ردیف‌های ردشونده"
           },
           "labelHidden": false,
           "maxLength": 4000,
           "multiple": false,
           "name": "rows",
+          "optionsArgs": {
+            "id": "id"
+          },
+          "optionsFrom": "staged-import-row-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6471,7 +6504,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -6780,15 +6813,19 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Row ids to reject (separated by commas)",
-            "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
+            "en": "Rows to reject",
+            "fa": "ردیف‌های ردشونده"
           },
           "labelHidden": false,
           "maxLength": 4000,
           "multiple": false,
           "name": "rows",
+          "optionsArgs": {
+            "id": "id"
+          },
+          "optionsFrom": "staged-import-row-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6797,7 +6834,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -6872,15 +6909,19 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Row ids to reject (separated by commas)",
-            "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
+            "en": "Rows to reject",
+            "fa": "ردیف‌های ردشونده"
           },
           "labelHidden": false,
           "maxLength": 4000,
           "multiple": false,
           "name": "rows",
+          "optionsArgs": {
+            "id": "id"
+          },
+          "optionsFrom": "staged-import-row-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6889,7 +6930,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -9048,6 +9089,32 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "conflict",
+              "labels": {
+                "AlreadyAssigned": {
+                  "en": "Already assigned",
+                  "fa": "از قبل تخصیص یافته"
+                },
+                "ConflictingStrategy": {
+                  "en": "Another strategy is assigned",
+                  "fa": "استراتژی دیگری تخصیص یافته"
+                },
+                "CriticalityBlocks": {
+                  "en": "Criticality does not allow it",
+                  "fa": "بحرانیت اجازه نمی‌دهد"
+                },
+                "None": {
+                  "en": "No conflict",
+                  "fa": "بدون تداخل"
+                },
+                "NotFound": {
+                  "en": "Not found",
+                  "fa": "یافت نشد"
+                },
+                "TagClassMismatch": {
+                  "en": "Class differs",
+                  "fa": "کلاس متفاوت است"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -9167,6 +9234,32 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "conflict",
+              "labels": {
+                "AlreadyAssigned": {
+                  "en": "Already assigned",
+                  "fa": "از قبل تخصیص یافته"
+                },
+                "ConflictingStrategy": {
+                  "en": "Another strategy is assigned",
+                  "fa": "استراتژی دیگری تخصیص یافته"
+                },
+                "CriticalityBlocks": {
+                  "en": "Criticality does not allow it",
+                  "fa": "بحرانیت اجازه نمی‌دهد"
+                },
+                "None": {
+                  "en": "No conflict",
+                  "fa": "بدون تداخل"
+                },
+                "NotFound": {
+                  "en": "Not found",
+                  "fa": "یافت نشد"
+                },
+                "TagClassMismatch": {
+                  "en": "Class differs",
+                  "fa": "کلاس متفاوت است"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -9621,6 +9714,12 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "key",
+              "labels": {
+                "Unrated": {
+                  "en": "Unrated",
+                  "fa": "ارزیابی‌نشده"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -9721,6 +9820,12 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "key",
+              "labels": {
+                "Unrated": {
+                  "en": "Unrated",
+                  "fa": "ارزیابی‌نشده"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -9917,6 +10022,12 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "criticalityClass",
+              "labels": {
+                "Unrated": {
+                  "en": "Unrated",
+                  "fa": "ارزیابی‌نشده"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -10066,6 +10177,12 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "criticalityClass",
+              "labels": {
+                "Unrated": {
+                  "en": "Unrated",
+                  "fa": "ارزیابی‌نشده"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -10253,19 +10370,6 @@
                   "showWhen": "row.canActivate == true",
                   "tone": "secondary",
                   "url": "/f/strategy-activate?id={id}",
-                  "values": {}
-                },
-                {
-                  "inDialog": false,
-                  "key": "assign",
-                  "label": {
-                    "en": "Assign",
-                    "fa": "تخصیص"
-                  },
-                  "method": "get",
-                  "showWhen": "row.canAssign == true",
-                  "tone": "secondary",
-                  "url": "/f/strategy-assign?strategyId={id}",
                   "values": {}
                 },
                 {
@@ -11033,6 +11137,64 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "action",
+              "labels": {
+                "Activated": {
+                  "en": "Activated",
+                  "fa": "فعال‌سازی"
+                },
+                "Approved": {
+                  "en": "Approved",
+                  "fa": "تأیید"
+                },
+                "Assigned": {
+                  "en": "Assigned",
+                  "fa": "تخصیص"
+                },
+                "Created": {
+                  "en": "Created",
+                  "fa": "ایجاد"
+                },
+                "Edited": {
+                  "en": "Edited",
+                  "fa": "ویرایش"
+                },
+                "NewVersion": {
+                  "en": "New version",
+                  "fa": "نسخه‌ی جدید"
+                },
+                "OverrideApproved": {
+                  "en": "Override approved",
+                  "fa": "تأیید استثنا"
+                },
+                "OverrideRejected": {
+                  "en": "Override rejected",
+                  "fa": "رد استثنا"
+                },
+                "OverrideRequested": {
+                  "en": "Override requested",
+                  "fa": "درخواست استثنا"
+                },
+                "Rejected": {
+                  "en": "Rejected",
+                  "fa": "رد"
+                },
+                "Retired": {
+                  "en": "Retired",
+                  "fa": "کنار گذاشته شد"
+                },
+                "Submitted": {
+                  "en": "Submitted",
+                  "fa": "ارسال"
+                },
+                "Superseded": {
+                  "en": "Superseded",
+                  "fa": "جایگزین شد"
+                },
+                "Unassigned": {
+                  "en": "Unassigned",
+                  "fa": "لغو تخصیص"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11067,6 +11229,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "fromStatus",
+              "labels": "maintenance.strategy-history.from-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11101,6 +11264,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "toStatus",
+              "labels": "maintenance.strategy-history.to-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11169,6 +11333,64 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "action",
+              "labels": {
+                "Activated": {
+                  "en": "Activated",
+                  "fa": "فعال‌سازی"
+                },
+                "Approved": {
+                  "en": "Approved",
+                  "fa": "تأیید"
+                },
+                "Assigned": {
+                  "en": "Assigned",
+                  "fa": "تخصیص"
+                },
+                "Created": {
+                  "en": "Created",
+                  "fa": "ایجاد"
+                },
+                "Edited": {
+                  "en": "Edited",
+                  "fa": "ویرایش"
+                },
+                "NewVersion": {
+                  "en": "New version",
+                  "fa": "نسخه‌ی جدید"
+                },
+                "OverrideApproved": {
+                  "en": "Override approved",
+                  "fa": "تأیید استثنا"
+                },
+                "OverrideRejected": {
+                  "en": "Override rejected",
+                  "fa": "رد استثنا"
+                },
+                "OverrideRequested": {
+                  "en": "Override requested",
+                  "fa": "درخواست استثنا"
+                },
+                "Rejected": {
+                  "en": "Rejected",
+                  "fa": "رد"
+                },
+                "Retired": {
+                  "en": "Retired",
+                  "fa": "کنار گذاشته شد"
+                },
+                "Submitted": {
+                  "en": "Submitted",
+                  "fa": "ارسال"
+                },
+                "Superseded": {
+                  "en": "Superseded",
+                  "fa": "جایگزین شد"
+                },
+                "Unassigned": {
+                  "en": "Unassigned",
+                  "fa": "لغو تخصیص"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11203,6 +11425,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "fromStatus",
+              "labels": "maintenance.strategy-history.from-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11237,6 +11460,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "toStatus",
+              "labels": "maintenance.strategy-history.to-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12180,7 +12404,7 @@
                     "fa": "ویرایش"
                   },
                   "method": "get",
-                  "showWhen": "row.status != 'Retired'",
+                  "showWhen": "row.canEdit == true",
                   "tone": "secondary",
                   "url": "/f/strategy/{id}",
                   "values": {}
@@ -12448,7 +12672,7 @@
                     "fa": "ویرایش"
                   },
                   "method": "get",
-                  "showWhen": "row.status != 'Retired'",
+                  "showWhen": "row.canEdit == true",
                   "tone": "secondary",
                   "url": "/f/strategy/{id}",
                   "values": {}
@@ -12724,7 +12948,7 @@
         },
         "strategy-tag-assignments.table": {
           "columnOrder": [
-            "maintenanceStrategyId",
+            "strategyType",
             "strategyVersion",
             "overrideStatus",
             "planCount",
@@ -12753,6 +12977,7 @@
                     "fa": "ایجاد برنامه نگهداری"
                   },
                   "method": "get",
+                  "showWhen": "row.canPlan == true",
                   "tone": "secondary",
                   "url": "/f/maintenance-plan-create/{id}",
                   "values": {}
@@ -12772,23 +12997,6 @@
               "sortable": false,
               "type": "actions",
               "width": 120
-            },
-            "maintenanceStrategyId": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Strategy",
-                "fa": "استراتژی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "maintenanceStrategyId",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 110
             },
             "overrideStatus": {
               "actions": [],
@@ -12824,6 +13032,23 @@
               "sortable": false,
               "type": "number",
               "width": 90
+            },
+            "strategyType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Strategy",
+                "fa": "استراتژی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "strategyType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
             },
             "strategyVersion": {
               "actions": [],
@@ -12850,7 +13075,7 @@
         },
         "strategy-tag-assignments.table.grid": {
           "columnOrder": [
-            "maintenanceStrategyId",
+            "strategyType",
             "strategyVersion",
             "overrideStatus",
             "planCount",
@@ -12879,6 +13104,7 @@
                     "fa": "ایجاد برنامه نگهداری"
                   },
                   "method": "get",
+                  "showWhen": "row.canPlan == true",
                   "tone": "secondary",
                   "url": "/f/maintenance-plan-create/{id}",
                   "values": {}
@@ -12898,23 +13124,6 @@
               "sortable": false,
               "type": "actions",
               "width": 120
-            },
-            "maintenanceStrategyId": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Strategy",
-                "fa": "استراتژی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "maintenanceStrategyId",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 110
             },
             "overrideStatus": {
               "actions": [],
@@ -12950,6 +13159,23 @@
               "sortable": false,
               "type": "number",
               "width": 90
+            },
+            "strategyType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Strategy",
+                "fa": "استراتژی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "strategyType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
             },
             "strategyVersion": {
               "actions": [],
@@ -12996,6 +13222,12 @@
               "label": {
                 "en": "Criticality",
                 "fa": "بحرانیت"
+              },
+              "labels": {
+                "Unrated": {
+                  "en": "Unrated",
+                  "fa": "ارزیابی‌نشده"
+                }
               }
             },
             "equipmentClassName": {
@@ -14660,7 +14892,6 @@
           "actions.table": {
             "activate": true,
             "approve": true,
-            "assign": true,
             "bulk-assign": true,
             "edit": true,
             "reject": true,
@@ -14902,7 +15133,6 @@
           "actions.table": {
             "activate": true,
             "approve": true,
-            "assign": true,
             "bulk-assign": true,
             "edit": true,
             "reject": true,
@@ -16707,7 +16937,6 @@
           "actions.table": {
             "activate": true,
             "approve": true,
-            "assign": true,
             "bulk-assign": true,
             "edit": true,
             "reject": true,
@@ -19253,7 +19482,6 @@
           "actions.table": {
             "activate": true,
             "approve": true,
-            "assign": true,
             "bulk-assign": true,
             "edit": true,
             "reject": true,
@@ -19447,7 +19675,6 @@
           "actions.table": {
             "activate": true,
             "approve": true,
-            "assign": true,
             "bulk-assign": true,
             "edit": true,
             "reject": true,

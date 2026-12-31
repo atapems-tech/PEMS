@@ -33,7 +33,6 @@
         var rail = box.querySelector(':scope > .pems-mailbox__rail');
         if (!rail || rail.querySelector('.pems-mailbox__rail-toggle') || !window.PemsTemplate) return;
         var btn = window.PemsTemplate.clone('mailbox-rail-toggle'), icon = btn.querySelector('[data-slot="icon"]');
-        var isRtl = document.documentElement.dir.toLowerCase() === 'rtl';
 
         function applyRail(collapsed) {
             box.classList.toggle('is-rail-collapsed', collapsed);
@@ -41,7 +40,7 @@
             var tip = btn.getAttribute(collapsed ? 'data-label-expand' : 'data-label-collapse');
             btn.setAttribute('aria-label', tip);
             btn.setAttribute('title', tip);
-            icon.className = 'bi bi-chevron-double-' + (collapsed === isRtl ? 'left' : 'right');
+            icon.className = 'bi bi-chevron-double-' + (collapsed ? 'right' : 'left');
         }
 
         rail.querySelectorAll('.pems-sidenav__item:not([title])').forEach(function (a) {
@@ -64,7 +63,18 @@
         return level ? +level[1] : 0;
     }
 
-    function initBranch(li, descendants, folded) {
+    /** Hides what stands under a folded entry, on every level: an entry that opens shows its own, but not what is folded further down. */
+    function drawLevels(items) {
+        var under = Infinity;   // the level of the folded entry above
+        items.forEach(function (li) {
+            var depth = depthOf(li), toggle = li.querySelector(':scope > .pems-sidenav__tree-toggle');
+            if (depth <= under) under = Infinity;
+            li.hidden = depth > under;
+            if (!li.hidden && toggle && toggle.getAttribute('aria-expanded') === 'false') under = depth;
+        });
+    }
+
+    function initBranch(li, descendants, folded, draw) {
         var link = li.querySelector(':scope > .pems-sidenav__item'), toggle = window.PemsTemplate.clone('sidenav-tree-toggle');
         var label = link ? (link.querySelector('.pems-sidenav__label span:not(.pems-sidenav__dot)') || link).textContent.trim() : '';
         var key = (link && link.getAttribute('href')) || label;
@@ -74,10 +84,7 @@
         toggle.setAttribute('title', tip);
         li.insertBefore(toggle, li.firstChild);
 
-        function fold(on) {
-            toggle.setAttribute('aria-expanded', on ? 'false' : 'true');
-            descendants.forEach(function (child) { child.hidden = on; });
-        }
+        function fold(on) { toggle.setAttribute('aria-expanded', on ? 'false' : 'true'); }
         // the branch of the page in view is always open
         fold(!!folded[key] && !descendants.some(function (c) { return c.querySelector('.pems-sidenav__item--active'); }));
         toggle.addEventListener('click', function (e) {
@@ -85,6 +92,7 @@
             e.preventDefault();
             e.stopPropagation();
             fold(on);
+            draw();
             if (on) folded[key] = 1; else delete folded[key];
             rememberState(TREE_KEY, JSON.stringify(folded));
         });
@@ -92,11 +100,13 @@
 
     function initTree(ul, folded) {
         var items = Array.prototype.filter.call(ul.children, function (el) { return el.tagName === 'LI'; });
+        function draw() { drawLevels(items); }
         items.forEach(function (li, i) {
             var end = i + 1;
             while (end < items.length && depthOf(items[end]) > depthOf(li)) end++;
-            if (end > i + 1 && !li.querySelector(':scope > .pems-sidenav__tree-toggle')) initBranch(li, items.slice(i + 1, end), folded);
+            if (end > i + 1 && !li.querySelector(':scope > .pems-sidenav__tree-toggle')) initBranch(li, items.slice(i + 1, end), folded, draw);
         });
+        draw();
     }
 
     // ---- the search box over the items: what holds the typed text stays, and what it stands under

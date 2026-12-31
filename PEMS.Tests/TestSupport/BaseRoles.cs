@@ -7,6 +7,14 @@ namespace PEMS.Tests.TestSupport;
 public static class BaseRoles
 {
     public const string Set = "platform-roles";
+    public const string EngineeringSupervisor = "EngineeringSupervisor";
+    public const string DisciplineEngineer = "DisciplineEngineer";
+    public const string DocumentController = "DocumentController";
+    public const string MaintenanceEngineer = "MaintenanceEngineer";
+    public const string ContractManager = "ContractManager";
+    public const string QAManager = "QAManager";
+    public const string Viewer = "Viewer";
+    public const string Legal = "Legal";
     public const string WarehouseManager = "WH.Manager";
     public const string WarehouseStorekeeper = "WH.Storekeeper";
     public const string ProcurementBuyer = "PRC.Buyer";
@@ -14,7 +22,7 @@ public static class BaseRoles
 
     public static IReadOnlyList<JsonObject> All { get; } = ShippedDefinitions.Payload("permission-set", Set)["roles"]!.AsArray().Select(r => r!.AsObject()).ToList();
     public static IReadOnlyList<string> Names { get; } = All.Select(r => (string)r["name"]!).ToList();
-    /// <summary>The twelve the platform's code names (<c>SystemRoles</c>); the others belong to a department and have its prefix.</summary>
+    /// <summary>The twelve of the whole product; the others belong to a department and have its prefix.</summary>
     public static IReadOnlyList<string> OfPlatform { get; } = Names.Where(n => !n.Contains('.')).ToList();
 
     /// <summary>Makes the base roles as an install does; returns what it told.</summary>

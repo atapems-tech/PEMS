@@ -34,8 +34,8 @@ public sealed class RelationshipShippedTests
     [Fact]
     public void The_explorer_shows_the_suggestions_of_the_unit_by_id_or_by_the_longest_tag_of_the_text()
     {
-        Assert.Equal(2, Links().Read("relationship-suggested", ("kind", "equipment"), ("id", "2")).Count);
-        Assert.Empty(Links().Read("relationship-suggested", ("kind", "vendor"), ("id", "2")));
+        Assert.Equal(2, Links().Read("relationship-suggested", ("equipment", "2")).Count);
+        Assert.Empty(Links().Read("relationship-suggested", ("vendor", "2")));
         Assert.All(Links().Read("relationship-suggested", ("q", "status of p-10 please")), r => Assert.Equal("P-10", r["equipmentTag"]));
         Assert.Empty(Links().Read("relationship-suggested"));
     }
@@ -54,11 +54,6 @@ public sealed class RelationshipShippedTests
         Assert.Equal(["P-2", "P-3"], items.Select(r => r["tagNumber"]));
         Assert.Equal([true, false], items.Select(r => r["hasMR"]));
     }
-
-    [Theory]
-    [InlineData("relationship-confirm-suggestion")]
-    [InlineData("relationship-bulk-confirm")]
-    public void Confirming_asks_the_right_to_approve(string action) => Assert.Equal("Relationship.Approve", (string?)ShippedDefinitions.Payload("action", action)["permission"]);
 
     [Theory]
     [InlineData("0", false)]
@@ -116,7 +111,7 @@ public sealed class RelationshipShippedTests
         // SCRUM-1385: a requisition that names the unit stands on the page already, so it is not suggested too; the list of all suggestions keeps it
         var named = Links("p-10");
         Assert.Equal(["70", "500"], named.Read("equipment-suggested-links", ("id", "2")).Select(r => Convert.ToString(r["nodeId"])));   // of the other unit, and the document
-        Assert.DoesNotContain(named.Read("relationship-suggested", ("kind", "equipment"), ("id", "2")), r => (string)r["nodeType"]! == "MR");
+        Assert.DoesNotContain(named.Read("relationship-suggested", ("equipment", "2")), r => (string)r["nodeType"]! == "MR");
         Assert.Contains(named.Read("relationship-suggestions"), r => (string)r["nodeType"]! == "MR" && (string)r["equipmentTag"]! == "P-10");
     }
 

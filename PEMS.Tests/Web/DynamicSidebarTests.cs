@@ -79,8 +79,8 @@ public class DynamicSidebarTests
 
         Assert.Equal(1, changed);
         row = env.Ctx.NavigationMenuItems.Single(x => x.Key == "eng.transmittal");
-        Assert.Equal("Perm:VDR.View", row.VisibilityRule);          // مالکیت کد
-        Assert.Equal("مدارک فروشنده", row.TitleFa);                // مالکیت مدیر
+        Assert.Equal("Perm:VDR.View", row.VisibilityRule);          // owned by the code
+        Assert.Equal("مدارک فروشنده", row.TitleFa);                // owned by the administrator
         Assert.Equal("bi-star", row.Icon);
         Assert.Equal(5, row.SortOrder);
         Assert.False(row.IsActive);
@@ -124,7 +124,7 @@ public class DynamicSidebarTests
         Assert.Contains(before, i => i.Key == "eng.transmittal");
         Assert.True((await env.Menu.UpdateAsync(new NavigationMenuItemEditInput { Key = "eng.transmittal", ParentKey = "sec.procurement", IsActive = true, Icon = "bi-journal-check" })).Success);
         var moved = (await env.Menu.GetMenuAsync()).Single(i => i.Key == "eng.transmittal");
-        Assert.Equal("sec.procurement", moved.ParentKey);   // کش باطل شده است
+        Assert.Equal("sec.procurement", moved.ParentKey);   // the cache was cleared
     }
 
     [Fact]
@@ -186,7 +186,7 @@ public class DynamicSidebarTests
     [Fact]
     public async Task Badges_WithoutALinkedEmployee_SkipMyWorkWithoutFailing()
     {
-        var (myWork, _) = Stub<IMyWorkService>.New();        // هر فراخوانی = خطا؛ نباید صدا زده شود
+        var (myWork, _) = Stub<IMyWorkService>.New();        // every call is an error: it must not be called
         var (notifications, ns) = Stub<INotificationService>.New();
         ns.On["GetUnreadCountAsync"] = _ => Task.FromResult(1);
         var tasks = new FakeReads(0);

@@ -99,7 +99,7 @@
       "rcm-fmea-analysis-rows": {
         "title": { "en": "FMEA analyses of a class, as stored", "fa": "تحلیل‌های FMEA یک کلاس، چنان‌که ذخیره شده" },
         "permission": "RCMFMEA.View",
-        "fields": ["title", "revision", "state", "preparedBy", "approvedBy", "approvedAt"],
+        "fields": ["title", "description", "revision", "state", "preparedBy", "approvedBy", "approvedAt"],
         "where": { "equipment-class": "param:id", "is-active": true },
         "sort": ["-revision"]
       },

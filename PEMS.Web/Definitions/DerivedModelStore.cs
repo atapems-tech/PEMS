@@ -11,6 +11,8 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
 {
     private readonly IDefinitionStore inner = new BorrowedPartsStore(stored);
 
+    public ModuleSwitch? Switch => inner.Switch;
+
     private readonly OfferCache _offers = offers ?? OfferCache.Shared;
 
     /// <summary>The entity catalog the options of a lookup to a platform entity are read from (<paramref name="catalog"/>, else the platform's own,
@@ -39,6 +41,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
                 ("data-source", modelKey + "." + ModelDefaults.WorkflowSuffix),
             ("data-source", modelKey + "." + ModelDefaults.OptionsGridSuffix),   // only while a cascading lookup points to the model
             ("data-source", modelKey + "." + ModelDefaults.TreeNodesSuffix),   // only while the model has a tree lookup
+            ("action", modelKey + "." + RecordFiles.ActionSlug),   // only while the model has a file field
             ("action", modelKey + "." + ModelDefaults.ToggleSuffix),   // only while a screen names the active switch
             .. ModelDefaults.Actions.Append(ModelDefaults.TransitionSuffix).Select(verb => ("action", modelKey + "." + verb)),
         ];
@@ -182,19 +185,13 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         return index.Faults.TryGetValue(model.Key, out var fault) ? throw Unreadable(model.Key, fault) : index;
     }
 
-    private static JsonObject? PayloadOf(PublishedDefinition definition)
-    {
-        try { return JsonNode.Parse(definition.PayloadJson) as JsonObject; }
-        catch (JsonException) { return null; }
-    }
-
     private async Task<List<(PublishedDefinition Screen, JsonObject Payload, string? Purpose)>> ScreensAsync(ModelInfo model, string appKey,
         CancellationToken ct)
     {
         var prefix = model.Key + ".";
         var screens = new List<(PublishedDefinition, JsonObject, string?)>();
         foreach (var s in await inner.ListPublishedAsync(SlugKinds.Screen, appKey, ct))
-            if (s.Key.StartsWith(prefix, StringComparison.Ordinal) && s.Key.IndexOf('.', prefix.Length) < 0 && PayloadOf(s) is { } payload)
+            if (s.Key.StartsWith(prefix, StringComparison.Ordinal) && s.Key.IndexOf('.', prefix.Length) < 0 && ServedDefinitions.Parse(s.PayloadJson) is { } payload)
                 screens.Add((s, payload, Str(payload["purpose"])));
         return screens;
     }
@@ -242,7 +239,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         }
         foreach (var d in await inner.ListPublishedAsync("form", appKey, ct))
         {
-            if (!d.PayloadJson.Contains(saveKey, StringComparison.Ordinal) || PayloadOf(d) is not { } payload) continue;
+            if (!d.PayloadJson.Contains(saveKey, StringComparison.Ordinal) || ServedDefinitions.Parse(d.PayloadJson) is not { } payload) continue;
             Offer(payload);
             written = true;
             hash.Append("form ").Append(d.Key).Append(':').Append(d.ContentHash).Append(';');
@@ -270,7 +267,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
             payload["permission"] = kind == "page" ? model.ReadPermission : model.SavePermission;   // none when everyone may (Strip below)
         ModelOpenAccess.Strip(payload);
         var json = payload.ToJsonString();
-        var hash = ModelInfo.HashOf("screen:" + kind + ":" + key + ":" + screen.ContentHash + ":" + json);
+        var hash = DefinitionSectionIndex.Hash("screen:" + kind + ":" + key + ":" + screen.ContentHash + ":" + json);
         return new PublishedDefinition(kind, key, screen.AppKey, screen.VersionNumber, json, hash, screen.TitleJson) { Module = screen.Module };
     }
 
@@ -280,7 +277,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         if (payload is null) return null;
         ModelOpenAccess.Strip(payload);   // a permission that everyone holds is left out, not written as null
         var json = payload.ToJsonString();
-        var hash = ModelInfo.HashOf("derived-model:" + kind + ":" + key + ":" + model.Hash + ":" + screenHash + ":" + json);
+        var hash = DefinitionSectionIndex.Hash("derived-model:" + kind + ":" + key + ":" + model.Hash + ":" + screenHash + ":" + json);
         return new PublishedDefinition(kind, key, "core", model.Version, json, hash, (title ?? model.Title).ToJsonString()) { Module = model.HeldBy };
     }
 }

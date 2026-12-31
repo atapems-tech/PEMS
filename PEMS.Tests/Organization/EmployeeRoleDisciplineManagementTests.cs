@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Application.Organization;
@@ -15,6 +16,7 @@ using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
 using PEMS.Web.Security;
+using PEMS.Web.Services;
 
 namespace PEMS.Tests.Organization;
 
@@ -92,6 +94,23 @@ public class EmployeeRoleDisciplineManagementTests
         Assert.False(await Allowed(e, u.Id, "Thing", "View"));         // fixed
         var row = await e.Ctx.RoleAssignments.AsNoTracking().SingleAsync();
         Assert.False(row.IsActive); Assert.NotNull(row.EffectiveTo);    // deactivated, never deleted
+    }
+
+    [Fact]
+    public async Task A_role_without_a_stored_assignment_is_reported_with_the_type_of_a_stored_one()
+    {
+        var e = NewEnv();
+        var role = await Role(e, "RoleA");
+        var u = await User(e, "u1");
+        e.Ctx.UserRoles.Add(new IdentityUserRole<int> { UserId = u.Id, RoleId = role.Id }); await e.Ctx.SaveChangesAsync();
+        var report = new AuthorizationReportService(e.Ctx, null!, null!, e.Users);
+
+        var before = Assert.Single(await report.AssignmentsOfUserAsync(u.Id));
+        await new UserRoleAssignmentSynchronizer(e.Ctx).SyncAsync(u.Id);
+        var stored = Assert.Single(await report.AssignmentsOfUserAsync(u.Id));
+
+        Assert.Equal(("Direct", "Global"), (before.AssignmentType, before.ScopeType));
+        Assert.Equal((stored.AssignmentType, stored.ScopeType), (before.AssignmentType, before.ScopeType));
     }
 
     [Fact]
@@ -227,7 +246,7 @@ public class EmployeeRoleDisciplineManagementTests
         Assert.Equal("The user could not be saved: {0}", result.Error);                  // the Identity policy message, the password is never echoed
         Assert.Empty(e.Ctx.Employees); Assert.Empty(e.Ctx.Users);                         // before: an employee was created, and a duplicate on every resubmit
 
-        // ارسال دوباره با رمز معتبر: دقیقاً یک کارمند و یک کاربر
+        // sent again with a valid password: exactly one employee and one user
         var again = await NewUsersController(e).Create(new UserForm { UserName = "weak", Email = "w@t.io", FullName = "Weak User", Password = "Abc@123456", DepartmentId = dept, DisciplineId = disc, SelectedRoles = new() { "RoleX" } });
         UsersFacade.Saved(again);
         Assert.Equal(1, await e.Ctx.Employees.CountAsync()); Assert.Equal(1, await e.Ctx.Users.CountAsync());
@@ -288,6 +307,28 @@ public class EmployeeRoleDisciplineManagementTests
         Assert.False(await Allowed(e, u.Id, "ResB2", "View"));                                      // no roles
     }
 
+    [Fact]
+    public async Task An_edit_or_a_switch_that_the_account_rules_refuse_is_told_and_changes_nothing()
+    {
+        var e = NewEnv(); var (dept, disc) = await Org(e.Ctx);
+        e.Sp.GetRequiredService<IOptions<IdentityOptions>>().Value.User.RequireUniqueEmail = true;
+        var emp = new Employee { FirstName = "E", LastName = "E", DepartmentId = dept, DisciplineId = disc, IsActive = true }; e.Ctx.Employees.Add(emp); await e.Ctx.SaveChangesAsync();
+        var other = await User(e, "other"); other.Email = "taken@t.io"; other.NormalizedEmail = "TAKEN@T.IO"; await e.Ctx.SaveChangesAsync();
+        var u = await User(e, "editme", emp.EmployeeId);                                            // an older account without an address
+
+        var edit = await NewUsersController(e).Edit(new UserForm { Id = u.Id, UserName = "editme", Email = "taken@t.io", FullName = "New Name", IsActive = false, ExistingEmployeeId = emp.EmployeeId });
+        var toggle = await NewUsersController(e).ToggleActive(u.Id);
+
+        foreach (var refused in new[] { edit, toggle })
+        {
+            UsersFacade.Refused(refused);
+            Assert.Equal("The user could not be saved: {0}", refused.Error);
+            Assert.False(string.IsNullOrWhiteSpace(refused.Detail));
+        }
+        var stored = await e.Ctx.Users.AsNoTracking().SingleAsync(x => x.Id == u.Id);
+        Assert.Equal(("editme", (string?)null, true), (stored.FullName, stored.Email, stored.IsActive));
+    }
+
     // ------------------------------------------------------------------ Discipline master data
 
     [Fact]
@@ -304,6 +345,8 @@ public class EmployeeRoleDisciplineManagementTests
         Assert.Equal("Disc_Err_DuplicateName", (await svc.CreateAsync(new("NEW", "mechanical eng", null, null, null))).ErrorKey);
         Assert.Equal("Disc_Err_AliasConflict", (await svc.CreateAsync(new("ELE", "Electrical", null, "me", null))).ErrorKey);       // alias clashes with another alias
         Assert.Equal("Disc_Err_AliasConflict", (await svc.CreateAsync(new("ELE", "Electrical", null, "MEC", null))).ErrorKey);      // alias clashes with another code
+        Assert.Equal("Disc_Err_DuplicateCode", (await svc.CreateAsync(new("mech", "Other name", null, null, null))).ErrorKey);     // a code that is an alias of another
+        Assert.Equal("Disc_Err_DuplicateName", (await svc.CreateAsync(new("NEW", "me", null, null, null))).ErrorKey);              // a name that is one
         Assert.Equal("Disc_Err_Required", (await svc.CreateAsync(new("", "x", null, null, null))).ErrorKey);
         Assert.Equal("Disc_Err_TransmittalCode", (await svc.CreateAsync(new("TTT", "Tx", null, null, "12"))).ErrorKey);
 
@@ -324,10 +367,10 @@ public class EmployeeRoleDisciplineManagementTests
         // exactly what the sidebar evaluates
         Assert.True(await perm.HasPermissionAsync(new[] { SystemRoles.EngineeringManager }, "DisciplineMaster", "View"));
         Assert.True(await perm.HasPermissionAsync(new[] { SystemRoles.SystemAdmin }, "DisciplineMaster", "View"));
-        foreach (var r in new[] { SystemRoles.DisciplineEngineer, SystemRoles.EngineeringSupervisor, SystemRoles.Viewer, SystemRoles.QAManager, SystemRoles.MaintenanceEngineer })
+        foreach (var r in new[] { BaseRoles.DisciplineEngineer, BaseRoles.EngineeringSupervisor, BaseRoles.Viewer, BaseRoles.QAManager, BaseRoles.MaintenanceEngineer })
             Assert.False(await perm.HasPermissionAsync(new[] { r }, "DisciplineMaster", "View"), r);
         // granting the permission to any other role (matrix) makes the link appear for it - no code change
-        await perm.SetAsync(SystemRoles.QAManager, ["DisciplineMaster.View"], new HashSet<string> { "DisciplineMaster.View" });
-        Assert.True(await perm.HasPermissionAsync(new[] { SystemRoles.QAManager }, "DisciplineMaster", "View"));
+        await perm.SetAsync(BaseRoles.QAManager, ["DisciplineMaster.View"], new HashSet<string> { "DisciplineMaster.View" });
+        Assert.True(await perm.HasPermissionAsync(new[] { BaseRoles.QAManager }, "DisciplineMaster", "View"));
     }
 }

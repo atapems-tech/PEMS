@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """The one home of every source and action (chapter 10, section 0.2a): what one container uses stands there; what several use in the model of its module
 whose rows it reads; what several use and reads others in one that uses it, and in the module when it stands in none of them. A member never goes to another
-module than its only user's: with a module switched off its members go too.
+module than its only user's: with a module switched off its members go too. So what several modules use never stands in one of them, only with its rows.
+An action that works on the rows of the model it stands in is at home there, whoever shows its button; what is written with a shared piece of its container
+stays beside that piece, as long as its user is of the same module; so does what is worked out of other sources of its module.
 
     python tools/unify/homes.py --check                 # every source and action outside its home; answers 1 when there is one
     python tools/unify/homes.py --move core.bid erm     # moves those that stand in, or go to, these modules (or models); each only when it stays the same
@@ -32,6 +34,18 @@ def of_program() -> set[tuple[str, str]]:
     return set().union(*(mu.named(line) for line in found.split()))
 
 
+def asked_by(program: set[tuple[str, str]], what: tuple[str, str]) -> bool:
+    """Whether the program asks for a member: by its whole address, or by a beginning that ends with a dash and gets its last word there."""
+    return what in program or any(section == what[0] and key.endswith("-") and what[1].startswith(key) for section, key in program)
+
+
+def names_piece(node, own: dict) -> bool:
+    """Whether a part is written with a piece of the `shared` it stands beside."""
+    if isinstance(node, dict):
+        return node.get("use") in own or any(names_piece(v, own) for v in node.values())
+    return isinstance(node, list) and any(names_piece(v, own) for v in node)
+
+
 class Homes:
     """Where the members of the containers stand, who uses them and what they read."""
 
@@ -42,6 +56,8 @@ class Homes:
         self.module = {key: doc["key"] for doc in docs.values() if doc["kind"] == "module" for v in (doc["payload"].get("contents") or {}).values()
             for key in v}
         self.held, self.stands = {}, {}
+        self.pieces = {(s, k) for doc in readable.files().values() if (own := doc["payload"].get("shared")) for s in KINDS
+            for k, entry in (doc["payload"].get(s) or {}).items() if names_piece(entry, own)}
         for path, doc in docs.items():
             for d in cv.unpack(doc):
                 section = next((s for s, k in cv.MEMBER_KIND.items() if k == d["kind"]), None)
@@ -58,12 +74,14 @@ class Homes:
         for path, doc in self.docs.items():
             for what in ((s, k) for s in KINDS for k in doc["payload"].get(s) or {}):
                 by = {self.held[u][0] if isinstance(u, tuple) else u for u in self.users.get(what, ()) if not isinstance(u, tuple) or u in self.held}
-                if by == {path} or what in program:
+                if by == {path} or asked_by(program, what):
                     continue
-                reads = {t for t in mu.texts(self.held[what][1]) if t in self.path}
+                payload = self.held[what][1]
+                asked = (payload.get("parameters") or {}).get("fieldOf")   # the choices of one field are read by the right of its model
+                reads = {asked} & {*self.path} or {t for t in mu.texts(payload) if t in self.path}
                 model = self.path[next(iter(reads))] if len(reads) == 1 else None
-                if model and self.module_of(model) != self.module_of(path):
-                    model = None
+                if model and self.module_of(model) != self.module_of(path) and {self.module_of(p) for p in by} <= {self.module_of(path)}:
+                    model = None   # only its own module asks: it goes with that module; one that others ask too goes with its rows
                 if not by:
                     reason, home = NOBODY, ""
                 elif model and (model in by | {path} or len(by) > 1):
@@ -74,6 +92,11 @@ class Homes:
                     continue
                 else:
                     reason, home = MODULE, self.modules[self.module_of(path)]
+                near, own = home and self.module_of(home) == self.module_of(path), self.module_of(path)
+                if near and what in self.pieces or what[0] == "actions" and doc["key"] in reads:
+                    continue
+                if not near and by and any(self.module_of(self.held["sources", t][0]) == own for t in mu.texts(payload) if ("sources", t) in self.held):
+                    continue   # worked out of the sources of its own module, for a page of another
                 if home != path:
                     out.append((what, path, reason, home))
         return out

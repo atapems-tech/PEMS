@@ -40,7 +40,7 @@ public static partial class StagedImportClassifier
 
         var converted = Blank(value) ? null : RecordValues.Convert(field, EntityJson.Show(value), userName);
         if (converted is EntityJson.NotConvertible)
-            messages.Say(field.Name, "invalid", Levels.Error, EngineText("stagedImport.derivedValueDoesNotFit", Msg(field.Named("en"), field.Named("fa"))));
+            messages.Say(field.Name, "invalid", Levels.Error, EngineText("stagedImport.derivedValueDoesNotFit", field.Named()));
         else
         {
             mapped[field.Name] = converted;

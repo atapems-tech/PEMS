@@ -18,9 +18,8 @@
 
     /** A form post to an action of the site; the answer is JSON. */
     function postBody(url, body, options) {
-        return fetch(url, Object.assign({
-            method: 'POST', credentials: 'same-origin', body: body,
-            headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': Dom.token() }
+        return window.PemsFetch.answer(url, Object.assign({
+            method: 'POST', body: body, headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }
         }, options));
     }
 
@@ -47,12 +46,19 @@
 
     function gridAddress(g, params) { return Dom.withQuery(g.cfg.url, params.toString()); }
 
+    /** One page of the rows; a refusal is rejected with its answer, which may tell the user why ({ told }). */
+    function read(address, signal) {
+        return window.PemsFetch.answer(address, { headers: { 'Accept': 'application/json' }, signal: signal }).then(function (r) {
+            return r.json().then(function (data) { return r.ok ? data : Promise.reject(data); });
+        });
+    }
+
     function fetchPage(g, n) {
         if (g.pages[n] || g.inflight[n]) return;
         g.inflight[n] = true;
         g.el.scroller.setAttribute('aria-busy', 'true');
         var mine = g.generation;   // a late answer of an older query is ignored
-        Dom.getJson(gridAddress(g, query(g, n)), g.abort ? { signal: g.abort.signal } : null)
+        read(gridAddress(g, query(g, n)), g.abort ? g.abort.signal : undefined)
             .then(function (data) {
                 if (mine !== g.generation) return;
                 g.pages[n] = data.items || [];
@@ -63,7 +69,8 @@
             .catch(function (err) {
                 if ((err && err.name === 'AbortError') || mine !== g.generation) return;
                 g.failed = true;
-                g.el.status.textContent = g.T.error;
+                g.told = (err && err.told) || '';
+                g.el.status.textContent = g.told || g.T.error;
             })
             .then(function () {
                 if (mine !== g.generation) return;

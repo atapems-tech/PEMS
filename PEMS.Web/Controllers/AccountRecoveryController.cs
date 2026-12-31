@@ -11,8 +11,8 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>بازیابی حساب مدیر با کد یکبارمصرف، بدون ورود. نرخ درخواست برای هر IP محدود است و کد نادرست شمارنده‌ی قفل حساب را بالا می‌برد؛
-/// پیام خطا عمومی است تا وجود حساب یا درستی کد لو نرود.</summary>
+/// <summary>Recovers an administrator account with a one-time code, without signing in. Requests are limited per IP and a wrong code counts towards the lock
+/// of the account; the error is general, so it tells neither whether the account exists nor whether the code is right.</summary>
 [AllowAnonymous]
 [EnableRateLimiting(RecoveryRateLimiting.PolicyName)]
 public class AccountRecoveryController : Controller
@@ -53,17 +53,14 @@ public class AccountRecoveryController : Controller
             case RecoveryCodeRedeemStatus.PasswordRejected:
                 foreach (var error in result.PasswordErrors) ModelState.AddModelError("NewPassword", error);
                 break;
-            case RecoveryCodeRedeemStatus.LockedOut:
-                ModelState.AddModelError(string.Empty, _localizer["Too many failed attempts. The account is locked for a while; try again later."]);
-                break;
-            default:
+            default:   // a locked account too; the reason is in the log
                 ModelState.AddModelError(string.Empty, _localizer["The user name or recovery code is not valid."]);
                 break;
         }
         return await Page(posted["UserName"]);
     }
 
-    // کد و رمز هرگز به فرم برنمی‌گردند
+    // the code and the password never go back to the form
     private Task<ViewResult> Page(string? userName) => _pages.ShowAsync(this, "account-recovery",
         new CodePageData { Fields = new Dictionary<string, string?> { ["UserName"] = userName } });
 }

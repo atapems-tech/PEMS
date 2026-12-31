@@ -128,7 +128,7 @@
           { "key": "rank", "header": { "fa": "رتبه", "en": "Rank" }, "width": 90 },
           { "key": "categoryLabel", "header": { "fa": "دسته", "en": "Category" }, "width": 200 }
         ],
-        "buttons": [{ "key": "score", "label": { "fa": "امتیاز دادن", "en": "Score" }, "url": "/f/km-lesson-score" }],
+        "buttons": [{ "key": "score", "label": { "fa": "امتیاز دادن", "en": "Score" }, "url": "/f/km-lesson-score?lesson={id}" }],
         "buttonsWidth": 180,
         "rows": {
           "title": { "fa": "درس‌آموخته‌های منتظر ارزیابی خبرگان", "en": "Lessons waiting for expert review" },
@@ -171,7 +171,24 @@
         "rows": {
           "key": "km-lesson-grid",
           "title": { "fa": "ردیف‌های درس‌آموخته", "en": "Lesson learned rows" },
-          "fields": ["code", "subject", "experience", "lesson", "kind", "sourceKind", "isGroup", "impact", "repeatability", "rank", "speed", "categoryId", "unit", "followUpOwner", "status", "isActive"],
+          "fields": [
+            "code",
+            "subject",
+            "experience",
+            "lesson",
+            "kind",
+            "sourceKind",
+            "isGroup",
+            "impact",
+            "repeatability",
+            "rank",
+            "speed",
+            "categoryId",
+            "unit",
+            "followUpOwner",
+            "status",
+            "isActive"
+          ],
           "search": ["code", "subject", "unit"],
           "sort": ["-code"],
           "lookups": { "categoryLabel": "category.title" }
@@ -258,8 +275,12 @@
             {
               "id": "actions",
               "blocks": [
-                { "href": "/f/km-lesson/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                { "href": "/f/km-lesson-score", "text": { "fa": "افزودن امتیاز خبره", "en": "Add an expert score" } },
+                { "href": "/f/km-lesson/{{params.id}}", "permission": "Knowledge.Edit", "text": { "fa": "ویرایش", "en": "Edit" } },
+                {
+                  "href": "/f/km-lesson-score?lesson={{params.id|url}}",
+                  "permission": "Knowledge.Review",
+                  "text": { "fa": "افزودن امتیاز خبره", "en": "Add an expert score" }
+                },
                 { "href": "/p/km-lessons", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
@@ -290,8 +311,8 @@
       "km.lesson": {
         "title": { "fa": "ارزیابی درس‌آموخته", "en": "Lesson learned review" },
         "description": {
-          "fa": "بررسی کامل‌بودن ظرف ۵ روز کاری، ارزیابی بی‌نام خبرگان، انتشار و اقدام‌های پیگیری.",
-          "en": "Completeness check within 5 working days, anonymous expert review, publication and follow-up actions."
+          "fa": "بررسی کامل‌بودن، ارزیابی بی‌نام خبرگان، انتشار و اقدام‌های پیگیری.",
+          "en": "Completeness check, anonymous expert review, publication and follow-up actions."
         },
         "payload": {
           "flow": { "slug": "approval" },
@@ -306,8 +327,8 @@
             { "slug": "expert-review", "title": { "fa": "ارزیابی خبرگان", "en": "Expert review" } },
             { "slug": "publication", "title": { "fa": "انتشار", "en": "Publication" } },
             { "slug": "in-action", "title": { "fa": "در دست اقدام", "en": "In action" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "rejected", "final": true, "aside": true }
           ],
           "transitions": [
             {

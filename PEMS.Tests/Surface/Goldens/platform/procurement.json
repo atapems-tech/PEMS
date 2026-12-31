@@ -113,7 +113,7 @@
                     "en": "The stage is not valid.",
                     "fa": "مرحله‌ی نامعتبر."
                   },
-                  "when": "not (values.newStage in ['MR', 'VendorInquiry', 'TechnicalClarification', 'MRQ', 'Response', 'Approval', 'Closeout'])"
+                  "when": "not (values.newStage in choices['supply.procurement-package.stage'])"
                 },
                 {
                   "message": {
@@ -768,6 +768,14 @@
               "own": "len(before(row.steps, ',' + row.label + ','))",
               "state": "if(row['package-status'] == 'Closed', 'done', row.own == row.held, 'current', row.own < row.held and row.held < len(row.steps), 'done', 'upcoming')"
             }
+          },
+          {
+            "texts": {
+              "label": {
+                "of": "label",
+                "texts": "supply.procurement-package.stage"
+              }
+            }
           }
         ]
       },
@@ -803,6 +811,12 @@
             "field": "awarded-bid",
             "label": "bid-number",
             "name": "awardedBid"
+          },
+          {
+            "field": "contract",
+            "label": "contract-no",
+            "labelAccess": "grid",
+            "name": "contractNo"
           }
         ],
         "model": "supply.tender",
@@ -1007,15 +1021,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Type",
             "fa": "نوع"
           },
           "labelHidden": false,
-          "maxLength": 60,
           "multiple": false,
           "name": "type",
+          "optionsFrom": "supply.procurement-communication.type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1151,15 +1165,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Type",
             "fa": "نوع"
           },
           "labelHidden": false,
-          "maxLength": 60,
           "multiple": false,
           "name": "type",
+          "optionsFrom": "supply.procurement-communication.type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1214,29 +1228,25 @@
       ],
       "fields": {
         "newStage": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Stage",
             "fa": "مرحله"
           },
-          "labelHidden": false,
           "maxLength": 50,
-          "multiple": false,
           "name": "newStage",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "supply.procurement-package.stage",
+            "only": [
+              "mr",
+              "vendor-inquiry",
+              "technical-clarification",
+              "mrq",
+              "response",
+              "approval"
+            ]
+          },
+          "required": true
         },
         "packageId": {
           "autoFocus": false,
@@ -1279,29 +1289,25 @@
       ],
       "fields": {
         "newStage": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Stage",
             "fa": "مرحله"
           },
-          "labelHidden": false,
           "maxLength": 50,
-          "multiple": false,
           "name": "newStage",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "supply.procurement-package.stage",
+            "only": [
+              "mr",
+              "vendor-inquiry",
+              "technical-clarification",
+              "mrq",
+              "response",
+              "approval"
+            ]
+          },
+          "required": true
         },
         "packageId": {
           "autoFocus": false,
@@ -1608,14 +1614,16 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Status (Open, Responded, Closed)",
-            "fa": "وضعیت (باز، پاسخ‌داده‌شده، بسته‌شده)"
+            "en": "Status",
+            "fa": "وضعیت"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "actionStatus",
+          "optionsFrom": "supply.procurement-communication.action-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1697,14 +1705,16 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Status (Open, Responded, Closed)",
-            "fa": "وضعیت (باز، پاسخ‌داده‌شده، بسته‌شده)"
+            "en": "Status",
+            "fa": "وضعیت"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "actionStatus",
+          "optionsFrom": "supply.procurement-communication.action-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2608,6 +2618,7 @@
                     "fa": "پاسخ"
                   },
                   "method": "get",
+                  "permission": "ProcurementPackage.Edit",
                   "tone": "secondary",
                   "url": "/f/procurement-package-respond?packageId={{params.id}}&communicationId={id}",
                   "values": {}
@@ -2620,6 +2631,7 @@
                     "fa": "تعیین وضعیت"
                   },
                   "method": "get",
+                  "permission": "ProcurementPackage.Edit",
                   "tone": "secondary",
                   "url": "/f/procurement-package-communication-status?packageId={{params.id}}&communicationId={id}",
                   "values": {}
@@ -2811,6 +2823,7 @@
                     "fa": "پاسخ"
                   },
                   "method": "get",
+                  "permission": "ProcurementPackage.Edit",
                   "tone": "secondary",
                   "url": "/f/procurement-package-respond?packageId={{params.id}}&communicationId={id}",
                   "values": {}
@@ -2823,6 +2836,7 @@
                     "fa": "تعیین وضعیت"
                   },
                   "method": "get",
+                  "permission": "ProcurementPackage.Edit",
                   "tone": "secondary",
                   "url": "/f/procurement-package-communication-status?packageId={{params.id}}&communicationId={id}",
                   "values": {}
@@ -3488,7 +3502,7 @@
             "status",
             "awardedBid",
             "awardedDate",
-            "contractId"
+            "contractNo"
           ],
           "columns": {
             "awardedBid": {
@@ -3525,22 +3539,22 @@
               "type": "date",
               "width": 130
             },
-            "contractId": {
+            "contractNo": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Contract id",
+                "en": "Contract",
                 "fa": "قرارداد"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "contractId",
+              "key": "contractNo",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
-              "width": 110
+              "type": "text",
+              "width": 140
             },
             "status": {
               "actions": [],
@@ -3610,7 +3624,7 @@
             "status",
             "awardedBid",
             "awardedDate",
-            "contractId"
+            "contractNo"
           ],
           "columns": {
             "awardedBid": {
@@ -3647,22 +3661,22 @@
               "type": "date",
               "width": 130
             },
-            "contractId": {
+            "contractNo": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Contract id",
+                "en": "Contract",
                 "fa": "قرارداد"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "contractId",
+              "key": "contractNo",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
-              "width": 110
+              "type": "text",
+              "width": 140
             },
             "status": {
               "actions": [],
@@ -3798,7 +3812,8 @@
               "label": {
                 "en": "Stage",
                 "fa": "مرحله"
-              }
+              },
+              "labels": "supply.procurement-package.stage"
             },
             "status": {
               "key": "status",
@@ -3806,6 +3821,7 @@
                 "en": "Status",
                 "fa": "وضعیت"
               },
+              "labels": "supply.procurement-package.package-status",
               "type": "badge"
             },
             "title": {
@@ -3818,7 +3834,7 @@
             }
           },
           "links": {
-            "hero.actions[0].href": "/p/relationship-explorer?kind=package&id={{procurementPackageId}}",
+            "hero.actions[0].href": "/p/relationship-explorer?package={{procurementPackageId}}",
             "hero.actions[1].href": "/p/tenders?procurementPackageId={{procurementPackageId}}",
             "hero.actions[2].href": "/f/tender-create?procurementPackageId={{procurementPackageId}}",
             "hero.actions[3].href": "/f/procurement-package-advance?packageId={{procurementPackageId}}",
@@ -4039,11 +4055,12 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "stage",
+              "labels": "supply.procurement-package.stage",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 120
+              "width": 180
             },
             "status": {
               "actions": [],
@@ -4056,11 +4073,11 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.procurement-package.package-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "tones": {
-                "Answered": "warning",
                 "Cancelled": "danger",
                 "Closed": "success",
                 "InProgress": "warning",
@@ -4268,11 +4285,12 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "stage",
+              "labels": "supply.procurement-package.stage",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 120
+              "width": 180
             },
             "status": {
               "actions": [],
@@ -4285,11 +4303,11 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.procurement-package.package-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "tones": {
-                "Answered": "warning",
                 "Cancelled": "danger",
                 "Closed": "success",
                 "InProgress": "warning",
@@ -4335,7 +4353,7 @@
       "permission": "ProcurementPackage.View",
       "title": {
         "en": "Procurement packages",
-        "fa": "بسته‌های خرید"
+        "fa": "بسته‌های تدارکات"
       }
     }
   },
@@ -4924,10 +4942,7 @@
             "respond": true,
             "status": true
           },
-          "pkgComms.table.grid": {
-            "respond": true,
-            "status": true
-          },
+          "pkgComms.table.grid": true,
           "pkgComms.table.title": true,
           "pkgMrqs": true,
           "pkgMrqs.table": true,
@@ -5663,10 +5678,7 @@
             "respond": true,
             "status": true
           },
-          "pkgComms.table.grid": {
-            "respond": true,
-            "status": true
-          },
+          "pkgComms.table.grid": true,
           "pkgComms.table.title": true,
           "pkgMrqs": true,
           "pkgMrqs.table": true,
@@ -5742,10 +5754,7 @@
             "respond": true,
             "status": true
           },
-          "pkgComms.table.grid": {
-            "respond": true,
-            "status": true
-          },
+          "pkgComms.table.grid": true,
           "pkgComms.table.title": true,
           "pkgMrqs": true,
           "pkgMrqs.table": true,
@@ -6592,10 +6601,7 @@
             "respond": true,
             "status": true
           },
-          "pkgComms.table.grid": {
-            "respond": true,
-            "status": true
-          },
+          "pkgComms.table.grid": true,
           "pkgComms.table.title": true,
           "pkgMrqs": true,
           "pkgMrqs.table": true,

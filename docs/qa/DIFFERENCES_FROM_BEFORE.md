@@ -1031,3 +1031,105 @@ Words that changed (page or form: before → now):
 | NG10 | Improvement | A new subtask asked for the numbers of the space, the type and the sprint; from the task page nothing was filled in | Type and sprint are choices of the space of the parent task, and the space is always that of the parent | New subtask |
 | NG11 | Limitation | Anybody could type the number of a document, an equipment or an employee they had no right to see | The list offers only what the user may see: it is empty for documents without the right to write letters, for equipment without any right that reads equipment, for employees without the right to create tasks; these fields may stay empty | New technical query, new MOC, meetings |
 | NG12 | Limitation | An inactive document, work order, project or employee could be linked by its number, and a parent task from another space | Only active ones are offered, and as parent only tasks of the same space; a parent already stored stays | The same forms, edit a task |
+
+## Last points of the quality table (SCRUM-1469)
+
+| No. | Kind | Before | Now | Where to look |
+|---|---|---|---|---|
+| LP1 | Improvement | The step buttons of production, receipt, store requisition, replenishment, criticality and shift handover showed in every status and were then refused | A button shows only while its step is open for the user | Pages of these records |
+| LP2 | Improvement | Approve and close of an NCR, an inspection plan and a change showed in every status or to every role | They show in the right status and to the roles of the step | NCR, inspection plan, MOC |
+| LP3 | Improvement | An NCR that was opened again kept the name and date of its earlier closing | The next disposition clears them; rows already stored are not changed | NCR |
+| LP4 | Improvement | Several approvals of enterprise risk, supply and general services waited in "My work", and their page had no button for the step | The page shows the steps the user may take, with the roles and rights they always had | Risk register, supplier, taxi, travel cost and similar |
+| LP5 | Limitation | A row that was switched off left its list, so nobody could switch it on again | It stays in the list with "Active: no"; the materials have the filter "Only active" | Maintenance master data, assets, instruments, materials |
+| LP6 | Improvement | A new tender without a package in its address could not be saved | The form asks the package | New tender |
+| LP7 | Improvement | A new line of a supply plan, opening or audit asked its record again | It is filled from the page | Supply plan, opening minutes, supplier audit |
+| LP8 | Improvement | A refused edit of a user said "saved" | The reason is told and nothing is kept | Users |
+| LP9 | Improvement | Boards, trees, gantts and calendars showed only the first page of the rows | They show all rows up to 5000, and say so when there are more | Task board, equipment tree, maintenance calendar |
+| LP10 | Improvement | Just after midnight the calendar marked the day before as today | It marks the day of the user | Calendars |
+| LP11 | Improvement | Results of a data feed and refusals of a package were only in English | Persian and English | Update center |
+| LP12 | Improvement | Buttons in the head of a contract, tender, package, requisition, vendor and equipment showed to everyone who read the page and were then refused | They show to who holds the right of the step | Pages of these records |
+| LP13 | Improvement | Row buttons of contract revisions, production, IRN, store requisition, order lines, findings and failures showed in every status | A row shows a button in the status in which its action is accepted | These lists |
+| LP14 | Improvement | The work request of an inspection and the source of a finding were written in English for everyone | They are in the language of the user | Inspections, findings |
+| LP15 | Limitation | A maintenance plan that was switched off left its list, so nobody could switch it on again | It stays in the list, after the active plans, with "Activate" | Maintenance plans |
+| LP16 | Improvement | A production recipe showed today as the day it was made | It shows the day of its first entry in the audit log; empty when that is not there | Production recipe |
+| LP17 | Improvement | Lists showed the number of the parent category, strategy, contract, work request and supplier | They show the name or the document number | Material categories, strategies of a tag, tenders, findings, supplier levels |
+| LP18 | Improvement | A Persian reader saw the English item, question, stage or failure mode though the Persian text was filled | The Persian text shows in lists and choices | Services, surveys, productivity, maturity, maintenance master data, parts catalogue |
+| LP19 | Improvement | The answer form of a survey did not show the question | It shows the question and its scale | Survey answers |
+| LP20 | Improvement | "Edit" and "Add a row" showed to people who may only read | They show to who holds the right of the form | Maturity, productivity, services, surveys, knowledge |
+| LP21 | Improvement | "Add" on a knowledge page asked again which record it belongs to | It is filled from the page | Interview, key employee, lesson, suggestion, transfer plan |
+| LP22 | Improvement | A file uploaded to a record could not be opened again from nine kinds of record | Who may read the record opens its file | Risk audits and reports, award letters, guarantees, saving evidence |
+| LP23 | Improvement | A step closed by a rule was missing or was refused after the click | The button is shown disabled with its reason | Details of records with a workflow |
+| LP24 | Improvement | Forms opened empty and a save emptied what was stored | They open with the stored values | NCR disposition, quotation, vendor qualification, document submit and others |
+| LP25 | Improvement | A date in a form or filter was Gregorian on a Persian page | It has the Jalali calendar | Any form or filter with a date |
+| LP26 | Improvement | Edit, New and other buttons showed to people who were then refused | They show to who holds the right of the form or action they open | All lists |
+| LP27 | Improvement | Lists showed the stored word of a choice | They show its title in the language of the reader | Tenders, quotations, histories, risk levels |
+| LP28 | Improvement | What was due today was already overdue in some lists | It is overdue from the next day in all | Letters, documents, technical queries, assignments, home counts |
+| LP29 | Improvement | A period in a report left out its last day | The last day counts whole | Engineering, VDR, procurement and maintenance reports, stock ledger |
+| LP30 | Improvement | With a module switched off, pages of other modules showed faults or empty lists | What belongs to that module is left out; a required field says why it is empty | Any page that shows a part of another module |
+| LP31 | Limitation | A reply without text and file was saved and closed the comment | It is refused with a text | Comments of vendor and engineering documents |
+| LP32 | Limitation | A new wage rate could start before the open one | It is refused with a text | Employee details, labor rate |
+| LP33 | Limitation | A hold point could be notified again and lost its first date | It is notified once | Inspection and test plan details |
+| LP34 | Limitation | A second page listed the tags (/p/tags), without a link to it | Tags have one page | Letter tags |
+| LP35 | Improvement | The colours of the risk map and the scorecard were fixed | They follow the limits of the settings | Risk dashboard, strategy scorecard |
+| LP36 | Improvement | A failed row of a bulk run, a data feed or an import gave no reason | Each row is told with its reason | Bulk actions, data feeds, imports |
+| LP37 | Improvement | Administrator lists (versions, differences, texts, usages) could not be sorted or filtered, and differences stopped at 500 rows | Every header sorts and filters, and all rows can be reached | Definition history, migrator history |
+| LP38 | Improvement | A refused upload said only that it failed | The reason is said, with the limit in MB | Any upload field |
+| LP39 | Improvement | A long document was read by the AI to its first 6,000 characters without a word | The summary says that only the first part was read, and the limit is a value of the AI settings | A file after its analysis, AI settings |
+| LP40 | Improvement | Without an AI engine a search by meaning said "no result", and the analysis of relationships said "finished" | Both say that nothing was searched | Knowledge base, relationships of a document |
+| LP41 | Improvement | The search page did not say that it shows only the first hits of a type | It says how many there are | Search page |
+| LP42 | Improvement | The diagnosis of a responsibility showed program codes | It shows words in both languages | Diagnosis of the part catalogue |
+| LP43 | Improvement | The History tab repeated its first ten rows | Each page shows older changes, back to the first | History of a task, of a help article |
+| LP44 | Improvement | A rule of separation of duties that was switched off came back with the next version | It stays off | Separation of duties |
+| LP45 | Improvement | A refusal over a line of a record named the line by an inner number | It names the line by its title | Store requisition, reserve and issue |
+| LP46 | Improvement | A history showed inner names and numbers ("AssignedToEmployeeId: 4 -> 9") | It shows the titles of the fields and the names | History of tasks, letters, strategies |
+| LP47 | Improvement | When the session had ended, a save could look done | "Sign in again" is shown | Any form or list |
+| LP48 | Improvement | The text editor lost tables and rewrote a text nobody had changed | Tables stay, and an untouched text stays as it is stored | Help articles, letters |
+| LP49 | Improvement | A list lost the focus and the open menu when it was drawn again; columns moved only by mouse | Both stay; columns move and get a width by the keyboard | Any list |
+| LP50 | Improvement | A refused view of a role looked saved | The reason is shown, and a replaced or deleted view of a role asks first | Saved views of a list |
+| LP51 | Limitation | The top search box opened when the Tab key reached it | It opens on a click, on typing or on Enter | Top search box |
+| LP52 | Improvement | Charts, dates and counts showed English words, Gregorian months and Latin digits on Persian pages | They follow the language and the calendar of the reader | Charts, histories, conversations |
+| LP53 | Improvement | A bar chart left out rows after the twentieth without a word | It says that only the first 20 are drawn | Any bar chart |
+| LP54 | Improvement | The arrows of "Back" and between two states pointed the wrong way in Persian | They follow the direction of the page | Any page with "Back", history of a record |
+| LP55 | Improvement | An empty required field in a closed part of a form stopped the save without a word | The part opens and the field is named | Long forms |
+| LP56 | Limitation | A word that a component does not know (a tone, a kind) was accepted and gave an empty place | It is refused when the page is saved | Definition editor |
+| LP57 | Improvement | A step of a flow copied a moment without its time | The time is kept. A condition of an own flow that compares a moment with today() may answer otherwise on that very day | Steps of a flow |
+| LP58 | Limitation | A discipline could take a code or name that another one holds as an import alias | It is refused with a text | Discipline master data |
+| LP59 | Limitation | A rollback over the REST API could publish a version whose targets are gone | It is refused with the reasons | POST /api/v1/definitions/{id}/actions/rollback |
+| LP60 | Improvement | "Apply" of an approved RCM decision failed for time, usage and condition based types and for "no strategy" | It makes the right strategy, and is not offered where none is meant; the plan has a first due date | RCM analysis, Decisions; PM plan |
+| LP61 | Limitation | A CBM strategy could be made for another equipment than its monitoring point | The point is chosen and its equipment follows | Condition monitoring |
+| LP62 | Improvement | A permit that passed by an emergency override read "Eligible" | It reads "Allowed by emergency override", with the bypassed conditions in a column | Permit, decisions of the gate |
+| LP63 | Improvement | Texts of the FMEA and the RCM were asked and shown nowhere; the notes of a review could not be written | Columns in the lists; a small form with an optional note | FMEA and RCM pages, RCM recommendations |
+| LP64 | Improvement | "Repeat failure" went by the count alone, and one waiting recommendation held back the other equipment of the strategy | It also needs two failures of one mode within the set gap, and is counted per equipment | RCM recommendations |
+| LP65 | Improvement | An alarm of a point without a profile was missing in the counts | It is counted | CBM dashboard |
+| LP66 | Improvement | Two dates without "Custom" were ignored, a long trend was cut without a word, its file had stored words | Given dates decide, the newest 2000 readings are shown and the file has all, in the words of the reader | Trend of a monitoring point |
+| LP67 | Limitation | Items of any FMEA could be chosen for a decision | Only those of the FMEA the RCM is based on | RCM, add a decision |
+| LP68 | Improvement | A monitoring point and a line of a draft FMEA or RCM could not be corrected | Edit, and switch off for a point, with the edit right of the area | Monitoring points, FMEA and RCM pages |
+| LP69 | Limitation | "Ready" was possible without a point; switched-off equipment was offered for a new point | Ready needs a point, telemetry needs an online reading; only active equipment is offered | Condition monitoring |
+| LP70 | Improvement | Refusals, notes and titles showed stored English words and inner numbers | The words of the reader and the tag | RCM recommendations, criticality, AI insights, permits, plan |
+| LP71 | Improvement | Sixty Persian headers had no unit; units of the KPIs were English; Persian texts read like a machine | Units as in English, in Persian; natural terms | Failure analysis, KPI, equipment, FMEA, RCM, help |
+| LP72 | Improvement | "Items in stock" showed a percent; "Documents under review" counted submitted ones only | "Share of items in stock"; also those in IDC review and checked | KPI dashboard |
+| LP73 | Improvement | A step of the catalogue diagnosis had a form of three values nobody reads | The form is gone | /p/pc-admin |
+| LP74 | Improvement | Buttons, choices and an import of the catalogue offered what does not work | Only what works is offered; the report counts and filters what it names, with months in words | /p/pc-admin, /p/pc-report |
+| LP75 | Improvement | No stop and no target of production could be recorded | List of stops on the run with "Record a stop" and "Close the stop"; a page of targets | /p/production-run-details, /p/production-targets |
+| LP76 | Improvement | Code, name and unit of a product or component were typed; a wrong code matched nothing without a word | The code is suggested from the materials and fills the name; units come from the unit list; default "raw material" | /f/production-recipe, /f/production-recipe-add-item |
+| LP77 | Improvement | Products, work centers, recipes and components could not be corrected or switched off | Edit and on/off with the right to edit production | Their lists, /p/production-recipe-details |
+| LP78 | Improvement | The stock ledger showed "WorkOrder 123" with the inner number | The kind in words and the number of the document in its own column | /p/inventory-ledger, material page |
+| LP79 | Limitation | A location, category, risk group or objective could be its own parent | Refused with a reason; a location stays in its warehouse | /f/storage-locations, /f/material-categories, /f/erm-rbs |
+| LP80 | Improvement | Suppliers and sections of the catalogue had no add and edit; its texts had inner words and two names for one thing | List and forms with the right of the administration; one word each | /p/pc-admin-suppliers, /p/pc-admin |
+| LP81 | Improvement | An urgent work request became Medium | Urgent is the highest priority | Work request, calculated priority |
+| LP82 | Limitation | A suggested tag that exists was "approved" without a change; a class given meanwhile was kept without a word; an unknown discipline or MR was "applied" | Refused with the reason | Document intelligence, equipment and AI classification |
+| LP83 | Limitation | A status word was typed; a lower limit above the higher one and an unknown code were saved | Chosen; refused in thirteen models; refused when it is changed | Evaluation limits, condition priorities, maintenance settings, classification rules |
+| LP84 | Limitation | A quantity of 0 or less was saved for material, skill and task | The form asks for more than 0 | Work order, job plan |
+| LP85 | Improvement | Record numbers and exact tags were typed | Searched lists; a link starts with its record | Relationship explorer, table extraction |
+| LP86 | Improvement | "Due" showed the day of asking | "Raised on" and "Requested on"; a work order shows its due day | Equipment, relationship explorer |
+| LP87 | Improvement | A wrong loop stayed for ever | The button "Take off", with the right that assigns | Instrument, control loop |
+| LP88 | Improvement | The lists hid the Persian name; effect and consequence had no field; record numbers and program words were shown | Name shown and searched; two selects; words of the reader | Maintenance master data, failure mode, shift handover, table extraction |
+| LP89 | Improvement | A register that was imported again replaced all revisions of a document | Revisions are updated by their number, new ones are added, the others stay, and the change is in the history. An empty cell changes nothing | VDR, import of a register |
+| LP90 | Improvement | Limits and rules of permits had no page | One page with five lists and forms, with the right "Permit.Configure" (role HSE at first); a lower limit above the higher one is refused | Menu "Permit limits", /p/permit-limits |
+| LP91 | Limitation | A travel cost row and a taxi route leg had a rule of their own | They follow their request: who sees it sees them, in lists and sums | Travel cost claim, taxi request |
+| LP92 | Limitation | Adding a comment, its status and reply, the comment sheet and the reply sheet had no right of their own | Form and button ask the right "VDR.Edit" | VDR document |
+| LP93 | Limitation | - | A confirmation by passkey is good for five minutes and once; after that the page asks to try again | Any step confirmed by passkey, registering a passkey |
+| LP94 | Limitation | The page of the recovery codes had several answers | One general answer; the reason is in the log | /AccountRecovery |
+| LP95 | Improvement | A refused receipt, decision or release showed the stored status word | The status in the words of the reader | Receipt from an order, rejected lines, release for shipment |
+| LP96 | Improvement | The key of a definition was typed for a role grant | It is chosen by a search from the definitions of the chosen kind | /f/definition-grant-create |
+| LP97 | Improvement | Failures without a recorded mode counted as repeated failures of one mode | Only failures of the same recorded mode are repeated ones | RCM, due reviews |

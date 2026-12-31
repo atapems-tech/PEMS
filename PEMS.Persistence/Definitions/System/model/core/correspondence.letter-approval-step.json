@@ -29,7 +29,12 @@
       {
         "slug": "status",
         "maxLength": 20,
-        "choices": [{ "slug": "pending", "value": "Pending" }, { "slug": "approved", "value": "Approved" }, { "slug": "rejected", "value": "Rejected" }]
+        "choices": [
+          { "slug": "pending", "value": "Pending" },
+          { "slug": "approved", "value": "Approved" },
+          { "slug": "returned", "value": "Returned", "title": { "fa": "برگشت برای اصلاح", "en": "Returned" } },
+          { "slug": "rejected", "value": "Rejected" }
+        ]
       },
       { "slug": "decided-date", "type": "datetime", "title": { "fa": "تصمیم‌گیری", "en": "Decided" } },
       { "slug": "comment" }

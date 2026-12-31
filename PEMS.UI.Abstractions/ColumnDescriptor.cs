@@ -15,7 +15,6 @@ public sealed record ColumnDescriptor
     public ColumnAlignment Alignment { get; init; } = ColumnAlignment.Start;
     /// <summary>The width in pixels the column asks for; left out, the table divides the room itself.</summary>
     public int? Width { get; init; }
-    public bool Sortable { get; init; }
     public ValueKind Kind { get; init; } = ValueKind.Auto;
     public TranslatableText? TrueText { get; init; }
     public TranslatableText? FalseText { get; init; }

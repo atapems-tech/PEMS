@@ -139,18 +139,26 @@
         { "key": "firstPass", "header": { "en": "First pass", "fa": "تأیید در اولین بار" }, "width": 130 },
         { "width": 110, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
       ],
-      "rejection-fields": {
-        "select": {
-          "documentId": "id",
-          "documentNo": "documentNo",
-          "discipline": "discipline",
-          "vendor": "vendor",
-          "status": "status",
-          "rejections": "rejections",
-          "revisions": "revisions",
-          "firstPass": "firstPass"
+      "rejection-fields": [
+        {
+          "texts": {
+            "status": { "of": "status", "texts": "documents.item.state" },
+            "firstPass": { "of": "firstPass", "texts": { "Yes": { "en": "Yes", "fa": "بله" }, "No": { "en": "No", "fa": "خیر" } } }
+          }
+        },
+        {
+          "select": {
+            "documentId": "id",
+            "documentNo": "documentNo",
+            "discipline": "discipline",
+            "vendor": "vendor",
+            "status": "status",
+            "rejections": "rejections",
+            "revisions": "revisions",
+            "firstPass": "firstPass"
+          }
         }
-      },
+      ],
       "ai-stage-texts": {
         "Uploaded": { "fa": "بارگذاری‌شده", "en": "Uploaded" },
         "AIProcessing": { "fa": "در حال پردازش هوشمند", "en": "AI processing" },
@@ -185,7 +193,7 @@
         }
       ],
       "late": {
-        "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < now()))"
+        "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < today()))"
       }
     },
     "menu": {
@@ -640,7 +648,7 @@
             "width": 135,
             "inlineActions": 4,
             "actions": [
-              { "key": "edit", "url": "/f/eng-doc-edit?id={id}" },
+              { "key": "edit", "url": "/f/eng-doc-edit?id={id}", "showWhen": "row.frozen != true" },
               { "key": "view", "url": "/p/eng-doc-details?id={id}", "label": { "en": "View", "fa": "مشاهده" } },
               { "key": "delete", "url": "/f/eng-doc-delete?id={id}", "tone": "danger" }
             ]
@@ -726,7 +734,7 @@
               "expression": "if(diffDays(coalesce(row['actual-date'], now()), row['planned-date']) >= 1, diffDays(coalesce(row['actual-date'], now()), row['planned-date']), null)"
             },
             { "name": "statusKey", "expression": "coalesce(row['status'], 'Draft')" },
-            { "name": "frozenText", "expression": "if(row.frozen, 'Yes', '')" },
+            { "name": "frozenText", "expression": "if(row.frozen, 'Yes', '')", "texts": { "Yes": { "en": "Yes", "fa": "بله" } } },
             { "name": "documentTypeText", "expression": "row['document-type']", "texts": "documents.item.document-type" }
           ],
           "searchParam": "search",
@@ -969,7 +977,7 @@
               { "name": "ApprovedCount", "fn": "count", "where": { "status": { "in": ["Approved", "Issued"] } } },
               { "name": "PendingCount", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
               { "name": "RejectedCount", "fn": "count", "where": { "status": "Rejected" } },
-              { "name": "OverdueCount", "fn": "count", "where": { "planned-date": { "lt": "$now" }, "actual-date": { "null": true } } },
+              { "name": "OverdueCount", "fn": "count", "where": { "planned-date": { "lt": "$today" }, "actual-date": { "null": true } } },
               { "name": "AvgDaysToApprove", "fn": "avg", "days": { "from": "created-at", "to": "approved-date" } }
             ]
           },
@@ -1227,7 +1235,8 @@
             { "name": "approved-by", "hidden": true },
             { "name": "frozen-by", "hidden": true },
             { "name": "frozen-date", "hidden": true },
-            { "name": "freeze-reason", "hidden": true }
+            { "name": "freeze-reason", "hidden": true },
+            { "name": "unfreeze-reason", "hidden": true }
           ],
           "where": { "use": "this-document" },
           "lookups": [
@@ -1257,6 +1266,7 @@
           "computed": [
             { "name": "revision", "expression": "coalesce(row['revision-no'], '00')" },
             { "name": "statusText", "expression": "coalesce(row.status, 'Draft')", "texts": "documents.item.state" },
+            { "name": "statusKey", "expression": "coalesce(row.status, 'Draft')" },
             {
               "name": "nextStep",
               "expression": "if(row.status == 'Issued' and not isEmpty(row['client-status']) or row.status in ['Client Approved', 'Archived', 'Superseded'], null, coalesce(row.status, 'Draft'))",
@@ -1302,6 +1312,7 @@
               },
               "expression": "if(row.frozen == true, coalesce(row['revision-no'], '00') + let.person + let.since + let.because, null)"
             },
+            { "name": "unfrozenNote", "expression": "if(row.frozen == true or isEmpty(row['unfreeze-reason']), null, row['unfreeze-reason'])" },
             { "name": "mayFreeze", "gate": "freeze" },
             { "name": "mayUnfreeze", "gate": "unfreeze" },
             { "name": "mayHold", "gate": "hold" },
@@ -2142,7 +2153,7 @@
           "steps": [
             { "as": "rup", "handler": "file.upload", "field": "replyAttachment", "profile": "attachment", "folder": "engineering-comments/replies", "maxFileMb": 25 },
             { "use": "vdr.file-of-a-comment", "with": { "step": "ratt", "upload": "rup" } },
-            { "as": "c", "handler": "record.read", "model": "vdr.comment", "id": "field:commentId" },
+            { "use": "vdr.written-or-attached" },
             { "handler": "record.update", "model": "vdr.comment", "id": "field:commentId", "writes": ["response-text"] },
             {
               "handler": "record.update",
@@ -2562,6 +2573,7 @@
         "save": {
           "steps": [{ "as": "d", "handler": "record.update", "map": { "idcDisciplineIds": "review-disciplines" }, "values": { "idcDisciplineIds": "field:idcDisciplineIds" } }]
         },
+        "load": { "source": "eng-doc-reviewers", "args": { "id": "param:id" } },
         "reads": {
           "eng-doc-submit-disciplines-opts": {
             "title": { "fa": "دیسیپلین‌های IDC", "en": "Disciplines for the IDC" },
@@ -2574,6 +2586,14 @@
             "label": "{name}",
             "order": "name",
             "where": { "is-active": true, "notExists": { "model": "documents.item", "match": { "discipline": "id" }, "where": { "id": "param:id" } } }
+          },
+          "eng-doc-reviewers": {
+            "title": { "en": "The reviewing disciplines of a document for its form", "fa": "دیسیپلین‌های بازبین یک مدرک برای فرم آن" },
+            "permission": "EngineeringDocuments.View",
+            "fields": ["review-disciplines"],
+            "where": { "id": "param:id" },
+            "limit": 1,
+            "as": { "idcDisciplineIds": "review-disciplines" }
           }
         },
         "fields": [
@@ -2662,7 +2682,7 @@
               "compute": { "official": "if(not isEmpty(values.revisionId) and values.held != 'true', 'true', 'false')" },
               "values": { "revisionId": "field:revisionId", "held": "step:o.found" }
             },
-            { "as": "up", "handler": "file.upload", "field": "file", "profile": "attachment", "folder": "documents", "maxFileMb": 50, "required": true },
+            { "as": "up", "handler": "file.upload", "field": "file", "profile": "attachment", "folder": "documents", "maxFileMb": 25, "required": true },
             {
               "as": "row",
               "handler": "record.create",
@@ -3322,6 +3342,7 @@
                   {
                     "key": "statusText",
                     "tone": "neutral",
+                    "toneField": "statusKey",
                     "tones": {
                       "Approved": "success",
                       "Issued": "success",
@@ -3330,15 +3351,7 @@
                       "Revise & Resubmit": "danger",
                       "Submitted": "warning",
                       "IDC Review": "warning",
-                      "Checked": "info",
-                      "تاییدشده": "success",
-                      "صادرشده": "success",
-                      "تایید کارفرما": "success",
-                      "ردشده": "danger",
-                      "اصلاح و ارسال مجدد": "danger",
-                      "ارسال‌شده": "warning",
-                      "بازبینی IDC": "warning",
-                      "بررسی‌شده": "info"
+                      "Checked": "info"
                     }
                   },
                   { "key": "revision", "tone": "neutral", "prefix": { "en": "Rev", "fa": "ویرایش" } }
@@ -3359,6 +3372,7 @@
                       }
                     ]
                   },
+                  { "key": "unfrozenNote", "tone": "neutral", "icon": "bi-unlock", "prefix": { "en": "Unfrozen, because:", "fa": "رفع انجماد به دلیل:" } },
                   { "key": "nextStep", "tone": "info", "icon": "bi-arrow-right-short", "prefix": { "en": "Next step:", "fa": "اقدام بعدی:" } }
                 ]
               }
@@ -3853,6 +3867,10 @@
                       "rejections": { "en": "{rejections} rejection(s)", "fa": "{rejections} بار رد" },
                       "revisions": { "en": "Revision pressure", "fa": "بازنگری‌های پیاپی" }
                     }
+                  },
+                  "severity": {
+                    "of": "severity",
+                    "texts": { "Critical": { "en": "Critical", "fa": "بحرانی" }, "High": { "en": "High", "fa": "زیاد" }, "Medium": { "en": "Medium", "fa": "متوسط" } }
                   }
                 }
               },
@@ -3929,6 +3947,7 @@
                   "approvedRate": "grouped(row.approvedShare * 100, 1) + '%'"
                 }
               },
+              { "texts": { "firstPassRate": { "of": "firstPassRate", "texts": { "N/A": { "en": "N/A", "fa": "نامشخص" } } } } },
               { "select": ["total", "approved", "pending", "rejected", "frozen", "overdue", "healthScore", "firstPassRate", "approvedRate"] }
             ]
           },
@@ -4366,6 +4385,16 @@
         "model": "core.project",
         "label": "project-name",
         "activeOnly": false
+      },
+      "report-disciplines": {
+        "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
+        "description": { "en": "The active disciplines, for the filter of the reports", "fa": "دیسیپلین‌های فعال، برای فیلتر گزارش‌ها" },
+        "kind": "provider",
+        "provider": "record-options",
+        "model": "organization.discipline",
+        "label": "name",
+        "fieldOf": "documents.item",
+        "field": "discipline"
       }
     },
     "actions": {
@@ -4482,8 +4511,8 @@
             ]
           },
           "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
-            { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
+            { "slug": "draft", "initial": true },
+            { "slug": "submitted" },
             {
               "slug": "idc-review",
               "title": { "fa": "بازبینی IDC", "en": "IDC Review" },
@@ -4503,9 +4532,9 @@
               }
             },
             { "slug": "checked", "title": { "fa": "بررسی‌شده", "en": "Checked" } },
-            { "slug": "approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-            { "slug": "issued", "title": { "fa": "صادرشده", "en": "Issued" } },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" } },
+            { "slug": "approved" },
+            { "slug": "issued" },
+            { "slug": "rejected" },
             { "slug": "revise", "title": { "fa": "اصلاح و ارسال مجدد", "en": "Revise & resubmit" } },
             { "slug": "client-approved", "title": { "fa": "تأیید کارفرما", "en": "Client Approved" }, "final": true },
             { "slug": "archived", "title": { "fa": "بایگانی‌شده", "en": "Archived" }, "final": true },

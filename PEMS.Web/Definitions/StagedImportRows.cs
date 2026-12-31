@@ -111,14 +111,14 @@ internal sealed class StagedImportRows(IServiceProvider services, PEMSDbContext 
         CancellationToken ct)
     {
         if (await ModelAsync(field.Target, ct) is not { } type || spec["create"] is not JsonObject create)
-            return (null, EngineText("stagedImport.lookupCannotCreateRows", field.Name));
+            return (null, EngineText("stagedImport.lookupCannotCreateRows", field.Named()));
         if (EntityJson.Names(create["requires"]).Any(required => Blank(token(required))) || ScopeOf(spec, token) is not { } scope) return (null, null);
         var key = (EntityJson.Names(spec["match"]).Contains("code") ? Str(spec["code"]) : null) ?? Str(spec["name"]) ?? type.TitleField;
         var cacheKey = type.Key + "|" + string.Join(",", scope.Select(s => s.Key + "=" + EntityJson.Show(s.Value)));
         if (!_cache.TryGetValue(cacheKey, out var map))
         {
             if (key is null || await ReadAsync(db, type, [key], scope, ct) is not { } rows)
-                return (null, EngineText("stagedImport.lookupNoKeyProperty", field.Name));
+                return (null, EngineText("stagedImport.lookupNoKeyProperty", field.Named()));
             map = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (var r in rows)
                 if (!Blank(r[key])) map.TryAdd(Normal(EntityJson.Show(r[key])), RecordDb.IdOf(r));
@@ -157,7 +157,7 @@ internal sealed class StagedImportRows(IServiceProvider services, PEMSDbContext 
         if (await ModelAsync(model, ct) is not { } type || type.Field(field) is null) return EngineText("stagedImport.notWritableProperty", field, model ?? "");
         return await RecordFields.RowAsync(db, type, id, ct) is { } stored
             && await RecordWrites.UpdateAsync(services, db, type, id, stored, new(StringComparer.Ordinal) { [field] = value }, userName, ct) is { } refused
-                ? StagedImportRuns.Reason(refused) : null;
+                ? StagedImportRuns.Reason(refused, type) : null;
     }
 
     private async Task<RecordModel?> ModelAsync(string? key, CancellationToken ct)
@@ -179,7 +179,7 @@ internal sealed class StagedImportRows(IServiceProvider services, PEMSDbContext 
         var flow = await ModelFlows.ForAsync(services, type, ct);
         if (flow is not null) flow = flow with { StartGiven = true };
         return await RecordTransaction.RunAsync(db, () => RecordWrites.CreateRowAsync(services, db, type, row, userName, roles, null, flow, null, rollups: true,
-            ct), refused => refused is null, ct) is { } why ? StagedImportRuns.Reason(why) : null;
+            ct), refused => refused is null, ct) is { } why ? StagedImportRuns.Reason(why, type) : null;
     }
 
     /// <summary>The row of the templates of <paramref name="values"/> (<see cref="StagedImportTemplates"/>): one token alone is its value as it is, <c>{now}</c>
@@ -192,7 +192,7 @@ internal sealed class StagedImportRows(IServiceProvider services, PEMSDbContext 
             if ((type.Field(name) ?? (name is "is-active" or "created-at" ? RecordFields.Of(type, name) : null)) is not { } field)
                 return (row, EngineText("stagedImport.notWritableProperty", name, type.Key));
             row[name] = Fit(field, Str(template) is { } written ? StagedImportTemplates.Expand(written, token) : template);
-            if (row[name] is EntityJson.NotConvertible) return (row, EngineText("stagedImport.valueDoesNotFit", name));
+            if (row[name] is EntityJson.NotConvertible) return (row, EngineText("stagedImport.valueDoesNotFit", field.Named()));
         }
         return (row, null);
     }

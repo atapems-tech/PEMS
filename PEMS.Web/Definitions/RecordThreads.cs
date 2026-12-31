@@ -5,11 +5,10 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>The whole thread of a record whose rows answer each other (a lookup to its own type names the row that is answered): up to the first row, then down
-/// to every answer.</summary>
+/// to every answer, however long it is; no row is asked twice, so a loop in the data ends the walk.</summary>
 public static class RecordThreads
 {
     public const string Key = "thread";
-    public const int MaxLevels = 12;
 
     public static bool IsShape(JsonNode? operand) => operand is JsonObject o && o.All(p => CatalogInputs.Of("where.thread").Contains(p.Key))
         && RecordSql.IsName(Str(o["parent"])) && o["of"] is JsonValue && (o["up"] is null || IsYesNo(o["up"]));
@@ -24,7 +23,7 @@ public static class RecordThreads
     {
         var parentOf = new Dictionary<int, int?>();
         var open = ids.Distinct().ToList();
-        for (var level = 0; level < MaxLevels && open.Count > 0; level++)
+        while (open.Count > 0)
         {
             foreach (var (id, parent) in await parents(open)) parentOf[id] = parent;
             open = open.Select(i => parentOf.GetValueOrDefault(i)).OfType<int>().Where(p => !parentOf.ContainsKey(p)).Distinct().ToList();
@@ -39,7 +38,7 @@ public static class RecordThreads
         var members = firstOf.Values.Distinct().ToDictionary(r => r, r => new HashSet<int> { r });
         var owner = members.Keys.ToDictionary(r => r, r => r);
         open = members.Keys.ToList();
-        for (var level = 0; level < MaxLevels && open.Count > 0; level++)
+        while (open.Count > 0)
         {
             var next = new List<int>();
             foreach (var (id, parent) in await children(open))
@@ -49,11 +48,11 @@ public static class RecordThreads
         return firstOf.ToDictionary(f => f.Key, f => (IReadOnlySet<int>)members[f.Value]);
     }
 
-    /// <summary>The row and the rows above it, at most <see cref="MaxLevels"/> of them; a loop in the data ends the walk. Pure over the read up.</summary>
+    /// <summary>The row and every row above it. Pure over the read up.</summary>
     public static async Task<IReadOnlySet<int>> UpAsync(int id, Func<IReadOnlyCollection<int>, Task<IReadOnlyDictionary<int, int?>>> parents)
     {
         var rows = new HashSet<int>();
-        for (int? at = id; at is { } row && rows.Count < MaxLevels && !rows.Contains(row);)
+        for (int? at = id; at is { } row && !rows.Contains(row);)
         {
             if (!(await parents([row])).TryGetValue(row, out var above)) break;
             rows.Add(row);

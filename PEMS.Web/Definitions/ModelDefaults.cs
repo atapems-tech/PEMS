@@ -149,6 +149,7 @@ public static partial class ModelDefaults
         {
             var field = new JsonObject { ["key"] = ShownName(f), ["label"] = f.Label.DeepClone(), ["type"] = ColumnType(f.Type) };
             if (f.Multiline) field["wide"] = true;
+            if (f.Type == RecordFiles.FileType) Lines.WriteFile(field, model.Key, f.Slug);
             fields.Add(field);
         }
         var args = new JsonObject
@@ -178,6 +179,10 @@ public static partial class ModelDefaults
     /// <summary>The data source <c>m.x.workflow</c> of the detail screen: the record's statuses, the transitions the user may take, and its history
     /// (<see cref="ModelWorkflowProvider"/>).</summary>
     public static JsonObject WorkflowSource(ModelInfo model) => Source(model, new JsonObject { ["model"] = model.Key }, "model-workflow");
+
+    /// <summary>The action <c>m.x.file</c>: the file a record holds, for who reads the record.</summary>
+    public static JsonObject FileAction(ModelInfo model)
+        => Handler(model, FileDownloadAction.HandlerKey, model.ReadPermission, new JsonObject { ["model"] = model.Key, ["inline"] = true });
 
     /// <summary>The action <c>m.x.transition</c> the transition buttons post to (<c>workflow.transition</c>); it needs the read right, and each transition its
     /// own <c>m.x.{transition}</c>.</summary>

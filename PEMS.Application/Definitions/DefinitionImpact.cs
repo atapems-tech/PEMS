@@ -17,10 +17,10 @@ public sealed record ImpactReport(string Verdict, IReadOnlyList<ImpactItem> Item
         => new(items.Any(i => i.Severity == "blocked") ? "blocked" : items.Any(i => i.Severity == "warning") ? "warnings" : "allowed", items);
 
     /// <summary>The report as one line per finding, for a message to a person.</summary>
-    public string Text() => string.Join(" ", Items.Where(i => i.Severity != "safe").Select(i => $"[{i.Severity}] {i.Path}: {i.Message}"));
+    public string Text() => string.Join(" ", Items.Where(i => i.Severity != "safe").Select(i => i.Message));
 
     /// <summary>The same with the Persian message of each finding that has one.</summary>
-    public string TextFa() => string.Join(" ", Items.Where(i => i.Severity != "safe").Select(i => $"[{i.Severity}] {i.Path}: {i.MessageFa ?? i.Message}"));
+    public string TextFa() => string.Join(" ", Items.Where(i => i.Severity != "safe").Select(i => i.MessageFa ?? i.Message));
 }
 
 /// <summary>What a definition points at: the <c>Kind</c> and <c>Key</c> of the target, the <c>Role</c> of the reference and whether the target <c>Exists</c> as
@@ -58,6 +58,17 @@ public interface IDefinitionImpact
     /// holds (<see cref="IDefinitionService.RollbackHeldAsync"/>).</summary>
     Task<ImpactReport> PrecheckHeldRollbackAsync(HeldDefinition held, int toVersion, CancellationToken ct = default)
         => Task.FromResult(ImpactReport.From([new ImpactItem("blocked", "/", "This definition cannot be rolled back on its own.")]));
+
+    /// <summary>The two checks above for several versions, by their number: the definition <paramref name="id"/>, or only <paramref name="held"/> of
+    /// it.</summary>
+    async Task<IReadOnlyDictionary<int, ImpactReport>> PrecheckRollbacksAsync(int id, HeldDefinition? held, IReadOnlyCollection<int> toVersions,
+        CancellationToken ct = default)
+    {
+        var reports = new Dictionary<int, ImpactReport>();
+        foreach (var version in toVersions)
+            reports[version] = held is null ? await PrecheckRollbackAsync(id, version, ct) : await PrecheckHeldRollbackAsync(held, version, ct);
+        return reports;
+    }
 }
 
 /// <summary>The compatibility rules between two payloads of one kind. Pure: JSON in, findings out, so every kind gets the rule without its own code.</summary>

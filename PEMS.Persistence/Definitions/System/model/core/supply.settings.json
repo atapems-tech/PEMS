@@ -133,6 +133,14 @@
         "default": 0.1
       }
     ],
+    "rules": {
+      "validation": [
+        {
+          "each": [{ "low": "grade-c-from", "high": "grade-b-from" }, { "low": "grade-b-from", "high": "grade-a-from" }],
+          "part": { "use": "core.in-order", "with": { "low": "{low}", "high": "{high}" } }
+        }
+      ]
+    },
     "access": { "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" } }
   }
 }

@@ -62,6 +62,8 @@ public sealed record DateHidden
     public string Value { get; init; } = "";
     public bool Disabled { get; init; }
     public string? Form { get; init; }
+    /// <summary>The suggestion and the check of the field (pems-field-watch.js), which read the ISO value.</summary>
+    public string? Watch { get; init; }
 }
 
 /// <summary>Inputs of <see cref="PemsDate"/>: the visible input with every attribute already resolved (native date input, or the text input of the Jalali
@@ -70,6 +72,24 @@ public sealed record DateOptions
 {
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
     public DateHidden? Hidden { get; init; }
+
+    /// <summary>A Persian page shows a date in the Jalali calendar, another page in the control of the browser; both post ISO.</summary>
+    internal static bool IsJalali => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
+
+    /// <summary>The Jalali picker and the ISO text it posts under <paramref name="name"/>; <paramref name="more"/> are attributes of the visible input.</summary>
+    internal static DateOptions Jalali(string id, string name, string? value, string css, bool time = false, string? watch = null,
+        IReadOnlyDictionary<string, object>? more = null)
+    {
+        var hidden = new DateHidden { Id = id + "-iso", Name = name, Value = DateTimeText.Iso(value, time), Watch = watch };
+        var attributes = new Dictionary<string, object>
+        {
+            ["type"] = "text", ["id"] = id, ["class"] = css, ["value"] = DateTimeText.Jalali(value, time), ["dir"] = "ltr", ["autocomplete"] = "off",
+            ["placeholder"] = time ? "1403/01/01 08:00" : "1403/01/01",
+            ["data-jdp"] = "", [time ? "data-pems-date-time" : "data-jdp-only-date"] = "", ["data-pems-date-target"] = "#" + hidden.Id
+        };
+        foreach (var (key, given) in more ?? new Dictionary<string, object>()) attributes[key] = given;
+        return new DateOptions { Attributes = attributes, Hidden = hidden };
+    }
 }
 
 /// <summary>Small helpers the frame components share.</summary>

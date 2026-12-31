@@ -20,7 +20,7 @@ public partial class PemsRecordView
         if (!string.IsNullOrWhiteSpace(f.HrefTemplate) && !string.IsNullOrWhiteSpace(raw))
         {
             var href = Merge(f.HrefTemplate);
-            if (!string.IsNullOrWhiteSpace(href) && !href.EndsWith("=", StringComparison.Ordinal))
+            if (LocalAddress.Is(href) && !href.EndsWith('='))
             {
                 b.OpenElement(0, "a");
                 b.AddAttribute(1, "href", href);
@@ -40,8 +40,8 @@ public partial class PemsRecordView
         {
             // R2 of the Typed Baseline: the field's own empty text, and a link to fill it (the baseline "No preview yet. Upload a file")
             b.AddContent(0, Locale.Text(f.EmptyText ?? Options.Texts.Empty));
-            if (f.EmptyLabel is not null && !string.IsNullOrWhiteSpace(f.EmptyHref) && Merge(f.EmptyHref) is { Length: > 0 } emptyHref
-                && emptyHref.StartsWith('/') && !emptyHref.StartsWith("//", StringComparison.Ordinal) && !emptyHref.EndsWith('='))
+            if (f.EmptyLabel is not null && !string.IsNullOrWhiteSpace(f.EmptyHref) && Merge(f.EmptyHref) is { } emptyHref
+                && LocalAddress.Is(emptyHref) && !emptyHref.EndsWith('='))
             {
                 b.AddContent(17, " ");
                 b.OpenElement(18, "a");
@@ -77,12 +77,15 @@ public partial class PemsRecordView
             case "datetime" when DateTime.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt):
                 b.AddContent(10, Locale.Format(dt, ValueKind.DateTime));
                 break;
+            case "file":   // the value is the key of its storage, no text for a reader
+                b.AddContent(23, Locale.Text(DefaultTexts.RowActionLabel("file")!));
+                break;
             case "html" when Services.GetService(typeof(IStoredMarkup)) is IStoredMarkup markup:   // without a cleaner it is text like any other
                 var clean = markup.Clean(raw);
                 // a table in it scrolls by itself, the page never does
                 b.AddMarkupContent(12, clean.Contains("<table", StringComparison.OrdinalIgnoreCase) ? $"<div class=\"table-responsive\">{clean}</div>" : clean);
                 break;
-            case "image" when raw.StartsWith("/", StringComparison.Ordinal) && !raw.StartsWith("//", StringComparison.Ordinal):
+            case "image" when LocalAddress.Is(raw):
                 b.OpenElement(13, "img");
                 b.AddAttribute(14, "class", "pems-ws-preview-img");
                 b.AddAttribute(15, "src", raw);

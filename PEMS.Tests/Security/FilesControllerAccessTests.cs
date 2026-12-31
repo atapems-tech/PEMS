@@ -76,9 +76,7 @@ public class FilesControllerAccessTests : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        // پاک‌سازی داده‌ی این اجرا - طبق انضباط این نشست (بدون آلودگی دائمی حتی روی DB ایزوله)
-        // طبق محدودیت واقعی EF Core: ExecuteDelete روی سلسله‌مراتب TPT (Document/EngineeringDocument)
-        // پشتیبانی نمی‌شود - بارگذاری‌و-حذف معمولی به‌جای آن، هم‌الگو با اسکریپت پاک‌سازی قبلی این نشست
+        // removes the data of this run; ExecuteDelete does not work on the TPT tree of Document, so the rows are read and removed
         var attachments = await _ctx.DocumentAttachments.Where(x => x.FileName.StartsWith("FST-")).ToListAsync();
         _ctx.DocumentAttachments.RemoveRange(attachments);
         await _ctx.SaveChangesAsync();
@@ -105,7 +103,7 @@ public class FilesControllerAccessTests : IAsyncLifetime
         await _ctx.SaveChangesAsync();
 
         await _ctx.DisposeAsync();
-        // پاک‌سازی پوشه‌ی موقت Best-Effort است - نباید نتیجه‌ی تست واقعی را زیر سؤال ببرد
+        // removing the temporary folder may fail without failing the test
         try { if (Directory.Exists(_storageRoot)) Directory.Delete(_storageRoot, recursive: true); }
         catch (IOException) { }
     }
@@ -334,7 +332,7 @@ public class FilesControllerAccessTests : IAsyncLifetime
             DocumentId = doc.DocumentId,
             FileName = "FST-traversal.txt",
             FileExtension = ".txt",
-            // طبق بند صریح ممیزی: تلاش برای خروج از ریشه‌ی امن با ../ - هرگز نباید سرویس شود
+            // a path that leaves the safe root by ../ is never served
             FilePath = "../../../../windows/win32.ini",
             FileSize = 1,
             MimeType = "text/plain",

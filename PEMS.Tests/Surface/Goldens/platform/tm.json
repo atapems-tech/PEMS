@@ -213,8 +213,8 @@
                 "archived": "value"
               },
               "result": {
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
+                "en": "{done} task(s) updated, {failed} task(s) were not changed: {reasons}",
+                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {reasons}"
               }
             },
             "values": {
@@ -254,8 +254,8 @@
                 "assigneeEmployeeId": "value"
               },
               "result": {
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
+                "en": "{done} task(s) updated, {failed} task(s) were not changed: {reasons}",
+                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {reasons}"
               }
             },
             "values": {
@@ -295,8 +295,8 @@
                 "sprintId": "value"
               },
               "result": {
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
+                "en": "{done} task(s) updated, {failed} task(s) were not changed: {reasons}",
+                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {reasons}"
               }
             },
             "values": {
@@ -336,8 +336,8 @@
                 "status": "value"
               },
               "result": {
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
+                "en": "{done} task(s) updated, {failed} task(s) were not changed: {reasons}",
+                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {reasons}"
               }
             },
             "values": {
@@ -491,8 +491,8 @@
                 "archived": "value"
               },
               "result": {
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
+                "en": "{done} task(s) updated, {failed} task(s) were not changed: {reasons}",
+                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {reasons}"
               }
             },
             "values": {
@@ -532,8 +532,8 @@
                 "assigneeEmployeeId": "value"
               },
               "result": {
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
+                "en": "{done} task(s) updated, {failed} task(s) were not changed: {reasons}",
+                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {reasons}"
               }
             },
             "values": {
@@ -597,8 +597,8 @@
                 "sprintId": "value"
               },
               "result": {
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
+                "en": "{done} task(s) updated, {failed} task(s) were not changed: {reasons}",
+                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {reasons}"
               }
             },
             "values": {
@@ -638,8 +638,8 @@
                 "status": "value"
               },
               "result": {
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
+                "en": "{done} task(s) updated, {failed} task(s) were not changed: {reasons}",
+                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {reasons}"
               }
             },
             "values": {
@@ -1182,28 +1182,6 @@
               "id": "literal:",
               "itemId": "step:item.id"
             }
-          },
-          {
-            "handler": "record.save",
-            "parameters": {
-              "gate": "watch",
-              "key": [
-                "item",
-                "employee"
-              ],
-              "map": {
-                "employeeId": "employee",
-                "itemId": "item"
-              },
-              "model": "tasks.watcher",
-              "onExisting": "keep"
-            },
-            "values": {
-              "employeeId": "field:assigneeEmployeeId",
-              "id": "literal:",
-              "itemId": "step:item.id"
-            },
-            "when": "not isEmpty(values.assigneeEmployeeId)"
           }
         ]
       },
@@ -3217,11 +3195,11 @@
         "spaceKey": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Space key (needed for status, assignee and sprint)",
-            "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)"
+            "en": "spaceKey",
+            "fa": "spaceKey"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3243,14 +3221,30 @@
           "columnToggles": false,
           "default": "true",
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Archive (true) or restore (false)",
-            "fa": "بایگانی (true) یا بازگردانی (false)"
+            "en": "Archive or restore",
+            "fa": "بایگانی یا بازگردانی"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "value",
+          "options": [
+            {
+              "label": {
+                "en": "Archive",
+                "fa": "بایگانی"
+              },
+              "value": "true"
+            },
+            {
+              "label": {
+                "en": "Restore",
+                "fa": "بازگردانی"
+              },
+              "value": "false"
+            }
+          ],
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3307,11 +3301,11 @@
         "spaceKey": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Space key (needed for status, assignee and sprint)",
-            "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)"
+            "en": "spaceKey",
+            "fa": "spaceKey"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3333,14 +3327,30 @@
           "columnToggles": false,
           "default": "true",
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Archive (true) or restore (false)",
-            "fa": "بایگانی (true) یا بازگردانی (false)"
+            "en": "Archive or restore",
+            "fa": "بایگانی یا بازگردانی"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "value",
+          "options": [
+            {
+              "label": {
+                "en": "Archive",
+                "fa": "بایگانی"
+              },
+              "value": "true"
+            },
+            {
+              "label": {
+                "en": "Restore",
+                "fa": "بازگردانی"
+              },
+              "value": "false"
+            }
+          ],
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3398,17 +3408,27 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Space key (needed for status, assignee and sprint)",
-            "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)"
+            "en": "Space of the tasks",
+            "fa": "فضای وظایف"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "spaceKey",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "label": "{key} - {name}",
+              "model": "tasks.work-space",
+              "value": "key"
+            },
+            "permission": "Task.View",
+            "provider": "record-options"
+          },
           "ordered": false,
           "readOnly": false,
-          "reload": false,
+          "reload": true,
           "required": false,
           "reveal": false,
           "rowFilter": false,
@@ -3491,17 +3511,27 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Space key (needed for status, assignee and sprint)",
-            "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)"
+            "en": "Space of the tasks",
+            "fa": "فضای وظایف"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "spaceKey",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "label": "{key} - {name}",
+              "model": "tasks.work-space",
+              "value": "key"
+            },
+            "permission": "Task.View",
+            "provider": "record-options"
+          },
           "ordered": false,
           "readOnly": false,
-          "reload": false,
+          "reload": true,
           "required": false,
           "reveal": false,
           "rowFilter": false,
@@ -3584,17 +3614,27 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Space key (needed for status, assignee and sprint)",
-            "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)"
+            "en": "Space of the tasks",
+            "fa": "فضای وظایف"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "spaceKey",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "label": "{key} - {name}",
+              "model": "tasks.work-space",
+              "value": "key"
+            },
+            "permission": "Task.View",
+            "provider": "record-options"
+          },
           "ordered": false,
           "readOnly": false,
-          "reload": false,
+          "reload": true,
           "required": false,
           "reveal": false,
           "rowFilter": false,
@@ -3677,17 +3717,27 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Space key (needed for status, assignee and sprint)",
-            "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)"
+            "en": "Space of the tasks",
+            "fa": "فضای وظایف"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "spaceKey",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "label": "{key} - {name}",
+              "model": "tasks.work-space",
+              "value": "key"
+            },
+            "permission": "Task.View",
+            "provider": "record-options"
+          },
           "ordered": false,
           "readOnly": false,
-          "reload": false,
+          "reload": true,
           "required": false,
           "reveal": false,
           "rowFilter": false,
@@ -3770,17 +3820,27 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Space key (needed for status, assignee and sprint)",
-            "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)"
+            "en": "Space of the tasks",
+            "fa": "فضای وظایف"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "spaceKey",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "label": "{key} - {name}",
+              "model": "tasks.work-space",
+              "value": "key"
+            },
+            "permission": "Task.View",
+            "provider": "record-options"
+          },
           "ordered": false,
           "readOnly": false,
-          "reload": false,
+          "reload": true,
           "required": false,
           "reveal": false,
           "rowFilter": false,
@@ -3863,17 +3923,27 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Space key (needed for status, assignee and sprint)",
-            "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)"
+            "en": "Space of the tasks",
+            "fa": "فضای وظایف"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "spaceKey",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "label": "{key} - {name}",
+              "model": "tasks.work-space",
+              "value": "key"
+            },
+            "permission": "Task.View",
+            "provider": "record-options"
+          },
           "ordered": false,
           "readOnly": false,
-          "reload": false,
+          "reload": true,
           "required": false,
           "reveal": false,
           "rowFilter": false,
@@ -3930,11 +4000,11 @@
         "archived": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Archive (true) or restore (false)",
-            "fa": "بایگانی (true) یا بازگردانی (false)"
+            "en": "archived",
+            "fa": "archived"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3994,11 +4064,11 @@
         "archived": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Archive (true) or restore (false)",
-            "fa": "بایگانی (true) یا بازگردانی (false)"
+            "en": "archived",
+            "fa": "archived"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4323,7 +4393,7 @@
         "key": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Space key",
@@ -4349,14 +4419,30 @@
           "columnToggles": false,
           "default": "true",
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Archive (true) or restore (false)",
-            "fa": "بایگانی (true) یا بازگردانی (false)"
+            "en": "Archive or restore",
+            "fa": "بایگانی یا بازگردانی"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "value",
+          "options": [
+            {
+              "label": {
+                "en": "Archive",
+                "fa": "بایگانی"
+              },
+              "value": "true"
+            },
+            {
+              "label": {
+                "en": "Restore",
+                "fa": "بازگردانی"
+              },
+              "value": "false"
+            }
+          ],
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -4413,7 +4499,7 @@
         "key": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Space key",
@@ -4439,14 +4525,30 @@
           "columnToggles": false,
           "default": "true",
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Archive (true) or restore (false)",
-            "fa": "بایگانی (true) یا بازگردانی (false)"
+            "en": "Archive or restore",
+            "fa": "بایگانی یا بازگردانی"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "value",
+          "options": [
+            {
+              "label": {
+                "en": "Archive",
+                "fa": "بایگانی"
+              },
+              "value": "true"
+            },
+            {
+              "label": {
+                "en": "Restore",
+                "fa": "بازگردانی"
+              },
+              "value": "false"
+            }
+          ],
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -4503,7 +4605,7 @@
         "key": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Space key",
@@ -4596,7 +4698,7 @@
         "key": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Space key",
@@ -4689,7 +4791,7 @@
         "key": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Space key",
@@ -4782,7 +4884,7 @@
         "key": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Space key",
@@ -4875,7 +4977,7 @@
         "key": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Space key",
@@ -4968,7 +5070,7 @@
         "key": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Space key",
@@ -5169,7 +5271,7 @@
         "key": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Space key",
@@ -5285,7 +5387,7 @@
         "key": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Space key",
@@ -6450,7 +6552,7 @@
         "key": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Space key",
@@ -6617,7 +6719,7 @@
         "key": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Space key",
@@ -7877,7 +7979,7 @@
         "key": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Space key",
@@ -7970,7 +8072,7 @@
         "key": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Space key",
@@ -8216,7 +8318,7 @@
         "key": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Space key",
@@ -8280,7 +8382,7 @@
         "key": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Space key",
@@ -9916,7 +10018,7 @@
         "key": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Space key",
@@ -10083,7 +10185,7 @@
         "key": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Space key",
@@ -10220,11 +10322,11 @@
         "watch": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Watch (true) or stop (false)",
-            "fa": "پیگیری (true) یا توقف (false)"
+            "en": "watch",
+            "fa": "watch"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10284,11 +10386,11 @@
         "watch": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Watch (true) or stop (false)",
-            "fa": "پیگیری (true) یا توقف (false)"
+            "en": "watch",
+            "fa": "watch"
           },
           "labelHidden": false,
           "multiple": false,

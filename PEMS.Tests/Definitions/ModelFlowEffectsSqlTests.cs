@@ -80,6 +80,37 @@ public sealed class ModelFlowEffectsSqlTests
     }
 
     [Fact]
+    public async Task A_refused_allocation_names_the_line_by_its_title_not_by_its_id()
+    {
+        const string item = """{ "titleField": "code", "fields": [ { "slug": "code", "type": "text", "maxLength": 30, "title": { "fa": "کد", "en": "Code" } } ] }""";
+        const string wanted = """
+            { "titleField": "item", "fields": [
+                { "slug": "request", "type": "lookup", "target": "@module.request", "title": { "fa": "درخواست", "en": "Request" } },
+                { "slug": "item", "type": "lookup", "target": "@module.item", "title": { "fa": "کالا", "en": "Item" } },
+                { "slug": "quantity", "type": "decimal", "title": { "fa": "مقدار", "en": "Quantity" } },
+                { "slug": "consumed", "type": "decimal", "title": { "fa": "مصرف", "en": "Consumed" } },
+                { "slug": "of", "type": "number", "title": { "fa": "ردیف", "en": "Line" } },
+                { "slug": "state", "type": "text", "maxLength": 20, "title": { "fa": "حالت", "en": "State" } } ] }
+            """;
+        const string allocate = """
+            { "kind": "allocate", "lines": { "model": "@module.line", "parent": "request", "quantity": "line.quantity" },
+              "balance": { "model": "@module.hold", "match": { "item": "line.item" } },
+              "allocation": { "model": "@module.hold", "line": "of", "parent": "request", "quantity": "quantity", "consumed": "consumed", "status": "state",
+                "statuses": { "active": "a", "partial": "p", "full": "f", "released": "r" } } }
+            """;
+        await using var h = await ModelSqlHarness.StartAsync(("request", Request.Replace("\"amount\"", "\"quantity\"", StringComparison.Ordinal)), ("item", item), ("line", wanted), ("hold", wanted));
+        h.Workflow("request", RequestFlow("{}").Replace("""{ "kind": "create-record", "model": "@module.task", "values": {} }""", allocate, StringComparison.Ordinal));
+        var id = await CreateAsync(h, "Pump");
+        var valve = (await h.CreateAsync("item", new JsonObject { ["code"] = "code" }, new Dictionary<string, string?> { ["code"] = "VALVE-4" })).Returned!["id"]!;
+        Assert.True((await h.CreateAsync("line", new JsonObject { ["request"] = "request", ["item"] = "item", ["quantity"] = "quantity" },
+            new Dictionary<string, string?> { ["request"] = id, ["item"] = valve, ["quantity"] = "3" })).Ok);
+
+        var moved = await MoveAsync(h, "request", id, "finish");
+
+        Assert.Equal("There is not enough free quantity for line VALVE-4.", moved.FormError!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
+    }
+
+    [Fact]
     public async Task A_duplicate_created_row_undoes_the_step()
     {
         await using var h = await ModelSqlHarness.StartAsync(("request", Request), ("line", Line), ("task", Chore));

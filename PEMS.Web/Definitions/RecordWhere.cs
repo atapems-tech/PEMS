@@ -208,6 +208,15 @@ public static class RecordWhere
         // the groups of $all too
         var paths = Keys(where).Concat(Objects(where[RecordWhereGroups.AllKey]).SelectMany(Keys)).Where(k => k.Contains('.')).ToList();
         if (paths.Count == 0) return where;
+        // no row of a module that is switched off fits a condition
+        bool IsOff(JsonObject w) => w.Any(e => e.Key.Contains('.') && type.Field(e.Key.Split('.')[0]) is { Type: "lookup", Target: { } far }
+            && RecordSql.IsModel(far) && services.GetRequiredService<RecordModelRegistry>().IsOff(far));
+        if (IsOff(where) || Objects(where[RecordWhereGroups.AllKey]).Any(IsOff)) { filter.Add("1 = 0"); return null; }
+        if (Objects(where[WhereWords.OrKey]).Any(IsOff))
+        {
+            where = (JsonObject)where.DeepClone();
+            where[WhereWords.OrKey] = new JsonArray(Objects(where[WhereWords.OrKey]).Where(b => !IsOff(b)).Select(b => b.DeepClone()).ToArray());
+        }
         var targets = new Dictionary<string, RecordModel>(StringComparer.Ordinal);
         foreach (var lookup in paths.Select(p => p.Split('.')[0]).Distinct(StringComparer.Ordinal))
             if (type.Field(lookup) is { Type: "lookup", Target: { } targetKey } && RecordSql.IsModel(targetKey)

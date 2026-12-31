@@ -177,6 +177,11 @@ public sealed class FileActionsTests
         Assert.Empty(text.MissingLanguages(["en", "fa"]));
         Assert.Contains("run.exe", text.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
         Assert.Empty(storage.Saved);
+        // the limit that refused is told, not the one of the definition; a scan that could not run is told as such
+        async Task<string> Told(UploadCheckResult answer) => (await new FileUploadAction(new Guard(answer), Scopes(storage))
+            .ExecuteAsync(Invocation(P(UploadJson), [File("attachment", "a.pdf", 100)]), default)).FieldErrors!["attachment"].Resolve(System.Globalization.CultureInfo.GetCultureInfo("en"));
+        Assert.Equal("File a.pdf is larger than 25 MB.", await Told(UploadCheckResult.Reject(UploadErrors.TooLarge, "a.pdf", 25)));
+        Assert.Equal("File a.pdf could not be checked and was refused.", await Told(UploadCheckResult.Reject(UploadErrors.ScanFailed, "a.pdf")));
     }
 
     [Fact]
@@ -246,7 +251,7 @@ public sealed class FileActionsTests
         var lines = Encoding.UTF8.GetString(file.Bytes, 3, file.Bytes.Length - 3).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
         Assert.Equal("\"Name\",\"Qty\",\"Open\"", lines[0]);
         Assert.Equal(1201, lines.Length);                                                  // header + 1200 rows
-        Assert.Equal("\"Row 1, \"\"quoted\"\"\",\"1\",\"false\"", lines[2]);              // commas and quotes survive
+        Assert.Equal("\"Row 1, \"\"quoted\"\"\",\"1\",\"No\"", lines[2]);              // commas and quotes survive
     }
 
     [Fact]
@@ -330,12 +335,18 @@ public sealed class FileActionsTests
     public void An_exported_date_is_written_as_the_grid_shows_it_never_as_raw_iso(string value, string culture, string expected)
         => Assert.Equal(expected, FileExportAction.CellText(JsonValue.Create(value), System.Globalization.CultureInfo.GetCultureInfo(culture)));
 
+    [Theory]
+    [InlineData(true, "fa", "بله")]
+    [InlineData(false, "fa", "خیر")]
+    [InlineData(true, "en", "Yes")]
+    public void An_exported_yes_or_no_is_a_word_in_the_language_of_the_reader(bool value, string culture, string expected)
+        => Assert.Equal(expected, FileExportAction.CellText(JsonValue.Create(value), System.Globalization.CultureInfo.GetCultureInfo(culture)));
+
     [Fact]
-    public void Numbers_and_flags_keep_their_text()
+    public void A_number_keeps_its_text_and_no_value_is_empty()
     {
         var en = System.Globalization.CultureInfo.GetCultureInfo("en");
         Assert.Equal("12", FileExportAction.CellText(JsonValue.Create(12), en));
-        Assert.Equal("true", FileExportAction.CellText(JsonValue.Create(true), en));
         Assert.Equal("", FileExportAction.CellText(null, en));
     }
 

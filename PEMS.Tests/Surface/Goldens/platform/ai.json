@@ -592,6 +592,45 @@
             }
           },
           {
+            "as": "found",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "tag-number": "tagNumber"
+              },
+              "model": "assets.equipment-tag",
+              "optional": true,
+              "permission": "AIExtraction.Approve",
+              "where": {
+                "is-active": true
+              }
+            },
+            "values": {
+              "tagNumber": "step:t.tag-number"
+            }
+          },
+          {
+            "handler": "record.read",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "The tag {values.tagNumber} already belongs to the equipment {row.tag-number}. Choose that equipment, or reject the tag if it was read wrongly.",
+                    "fa": "تگ {values.tagNumber} از قبل به تجهیز {row.tag-number} تعلق دارد. همان تجهیز را انتخاب کنید، یا اگر تگ اشتباه خوانده شده آن را رد کنید."
+                  },
+                  "when": "not isEmpty(row['tag-number'])"
+                }
+              ],
+              "model": "assets.equipment",
+              "permission": "AIExtraction.Approve"
+            },
+            "values": {
+              "id": "step:found.equipment",
+              "tagNumber": "step:t.tag-number"
+            },
+            "when": "steps.found.found == 'true' and text(steps.found.equipment) != text(values.equipmentId)"
+          },
+          {
             "as": "tag",
             "handler": "record.save",
             "parameters": {
@@ -827,6 +866,13 @@
               "en": "Recurring NCR pattern from (NCRs of one equipment)",
               "fa": "الگوی تکراری NCR از چند مورد برای یک تجهیز"
             }
+          },
+          {
+            "field": "read-chars",
+            "header": {
+              "en": "Characters read of a document (more takes longer)",
+              "fa": "تعداد نویسه‌ای که از یک مدرک خوانده می‌شود (بیشتر، زمان‌برتر است)"
+            }
           }
         ],
         "dataSource": "ai.settings",
@@ -852,6 +898,7 @@
           "confidence-tags": "confidence-tags",
           "confidence-text": "confidence-text",
           "ncr-pattern-from": "ncr-pattern-from",
+          "read-chars": "read-chars",
           "search-description": "search-description",
           "search-filters": "search-filters",
           "search-keywords": "search-keywords",
@@ -1337,7 +1384,7 @@
           "id": "param:id"
         },
         "ask": {
-          "chars": 6000,
+          "chars": "settings['ai.settings']['read-chars']",
           "prompt": "You are an assistant that extracts structured engineering data from technical documents\n(drawings, datasheets, procedures, reports) used in an industrial plant.\n\nRead the document text below and return ONLY a single valid JSON object, with no explanation,\nno markdown code fences, and no extra text before or after it. If a field is unknown, use null.\nIf there are no equipment tags or specifications in the text, return empty arrays for them.\n\nThe JSON must follow exactly this shape:\n\n{shape}\n\nDocument text (between the ---START--- and ---END--- markers):\n---START---\n{text}\n---END---\n\nReturn only the JSON object now.\n"
         },
         "file": "file-path",
@@ -1345,8 +1392,8 @@
           "confidence": "round((settings['ai.settings']['confidence-base']) + (if(row.equipmentTagsCount > 0, settings['ai.settings']['confidence-tags'], 0)) + (if(row.specificationsCount > 0, settings['ai.settings']['confidence-specifications'], 0)) + (if(row.usedOcr, 0, settings['ai.settings']['confidence-text'])), 1)",
           "keywords": "if(isEmpty(row.words), null, left(row.words, len(row.words) - 2))",
           "summary": {
-            "en": "isEmpty(row.title) ? 'The document holds ' + text(row.equipmentTagsCount) + ' equipment tags and ' + text(row.specificationsCount) + ' specifications' : row.title",
-            "fa": "isEmpty(row.title) ? 'مدرک شامل ' + text(row.equipmentTagsCount) + ' تگ تجهیز و ' + text(row.specificationsCount) + ' مشخصه فنی استخراج‌شده' : row.title"
+            "en": "(isEmpty(row.title) ? 'The document holds ' + text(row.equipmentTagsCount) + ' equipment tags and ' + text(row.specificationsCount) + ' specifications' : row.title) + if(row.cut, ' (only the first part of the document was read)', '')",
+            "fa": "(isEmpty(row.title) ? 'مدرک شامل ' + text(row.equipmentTagsCount) + ' تگ تجهیز و ' + text(row.specificationsCount) + ' مشخصه فنی استخراج‌شده' : row.title) + if(row.cut, ' (فقط بخش نخست مدرک خوانده شد)', '')"
           },
           "words": "if(isEmpty(row.discipline), '', row.discipline + ', ') + if(isEmpty(row.documentType), '', row.documentType + ', ') + if(isEmpty(row.equipmentTagsKeys), '', row.equipmentTagsKeys + ', ')"
         },
@@ -1549,6 +1596,23 @@
         "maxRows": 50000,
         "source": "ai-insights-delayed",
         "stages": [
+          {
+            "texts": {
+              "documentStatus": {
+                "of": "status",
+                "texts": "documents.item.state"
+              },
+              "vendorStatus": {
+                "of": "status",
+                "texts": "vdr.item.workflow-status"
+              }
+            }
+          },
+          {
+            "compute": {
+              "status": "coalesce(if(row.kind == 'vendor', row.vendorStatus, row.documentStatus), row.status)"
+            }
+          },
           {
             "group": {
               "by": [
@@ -2551,6 +2615,7 @@
           "search-keywords",
           "search-tags",
           "ncr-pattern-from",
+          "read-chars",
           "is-active",
           "created-at"
         ],
@@ -2842,7 +2907,8 @@
         "search-summary",
         "search-keywords",
         "search-tags",
-        "ncr-pattern-from"
+        "ncr-pattern-from",
+        "read-chars"
       ],
       "fields": {
         "confidence-base": {
@@ -3028,6 +3094,33 @@
           "min": 2,
           "multiple": false,
           "name": "ncr-pattern-from",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "read-chars": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "6000",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Characters read of a document (more takes longer)",
+            "fa": "تعداد نویسه‌ای که از یک مدرک خوانده می‌شود (بیشتر، زمان‌برتر است)"
+          },
+          "labelHidden": false,
+          "max": 200000,
+          "min": 1000,
+          "multiple": false,
+          "name": "read-chars",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3291,7 +3384,8 @@
         "search-summary",
         "search-keywords",
         "search-tags",
-        "ncr-pattern-from"
+        "ncr-pattern-from",
+        "read-chars"
       ],
       "fields": {
         "confidence-base": {
@@ -3477,6 +3571,33 @@
           "min": 2,
           "multiple": false,
           "name": "ncr-pattern-from",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "read-chars": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "6000",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Characters read of a document (more takes longer)",
+            "fa": "تعداد نویسه‌ای که از یک مدرک خوانده می‌شود (بیشتر، زمان‌برتر است)"
+          },
+          "labelHidden": false,
+          "max": 200000,
+          "min": 1000,
+          "multiple": false,
+          "name": "read-chars",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -4698,7 +4819,7 @@
       },
       "title": {
         "en": "Engineering Copilot",
-        "fa": "همیار مهندسی"
+        "fa": "دستیار مهندسی"
       }
     },
     "/p/ai-search": {
@@ -4969,6 +5090,7 @@
             "search-keywords",
             "search-tags",
             "ncr-pattern-from",
+            "read-chars",
             "_actions"
           ],
           "columns": {
@@ -5146,6 +5268,23 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "ncr-pattern-from",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "read-chars": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Characters read of a document (more takes longer)",
+                "fa": "تعداد نویسه‌ای که از یک مدرک خوانده می‌شود (بیشتر، زمان‌برتر است)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "read-chars",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5362,7 +5501,8 @@
             "search-summary",
             "search-keywords",
             "search-tags",
-            "ncr-pattern-from"
+            "ncr-pattern-from",
+            "read-chars"
           ],
           "fields": {
             "confidence-base": {
@@ -5418,6 +5558,14 @@
               "label": {
                 "en": "Recurring NCR pattern from (NCRs of one equipment)",
                 "fa": "الگوی تکراری NCR از چند مورد برای یک تجهیز"
+              },
+              "type": "number"
+            },
+            "read-chars": {
+              "key": "read-chars",
+              "label": {
+                "en": "Characters read of a document (more takes longer)",
+                "fa": "تعداد نویسه‌ای که از یک مدرک خوانده می‌شود (بیشتر، زمان‌برتر است)"
               },
               "type": "number"
             },
@@ -5751,6 +5899,21 @@
             ]
           }
         ],
+        "rules": [
+          {
+            "counts": [],
+            "field": "high",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This value must be at least the lower limit ({= values['medium']}).",
+              "fa": "این مقدار نباید از حد پایین‌تر ({= values['medium']}) کمتر باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['high'] < values['medium']"
+          }
+        ],
         "write": {
           "create": "ai.confidence-setting.write",
           "delete": "ai.confidence-setting.delete",
@@ -6016,6 +6179,9 @@
           "ncr-pattern-from": {
             "default": 3
           },
+          "read-chars": {
+            "default": 6000
+          },
           "search-description": {
             "default": 0.3
           },
@@ -6077,7 +6243,10 @@
           "file": {},
           "file-name": {},
           "method": {
-            "default": "Deterministic"
+            "choices": [
+              "deterministic"
+            ],
+            "default": "deterministic"
           },
           "staged-by": {
             "default": "$employee"

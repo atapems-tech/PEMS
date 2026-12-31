@@ -10,7 +10,7 @@ public sealed class DepartmentConfiguration() : Mapping<Department>(builder =>
 
     builder.HasIndex(x => x.Name).IsUnique();
 
-    // سلسله‌مراتب خودارجاع - Restrict تا حذف یک دپارتمان والد، زیرمجموعه‌هایش را یتیم/آبشاری حذف نکند
+    // Restrict, so deleting a parent department neither deletes nor orphans the ones below it
     builder.Restrict(x => x.ParentDepartment);
 });
 

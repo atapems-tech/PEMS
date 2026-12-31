@@ -3845,7 +3845,7 @@
             "model": "correspondence.letter-referral",
             "where": {
               "due-date": {
-                "lt": "$now"
+                "lt": "$today"
               },
               "status": {
                 "ne": "Completed"
@@ -4457,7 +4457,7 @@
         "model": "correspondence.letter-referral",
         "where": {
           "due-date": {
-            "lt": "$now"
+            "lt": "$today"
           },
           "exists": {
             "match": {
@@ -4493,7 +4493,7 @@
         "model": "tasks.item",
         "where": {
           "due-date": {
-            "lt": "$now"
+            "lt": "$today"
           },
           "exists": {
             "match": {
@@ -4852,9 +4852,6 @@
             ]
           },
           {
-            "limit": 10
-          },
-          {
             "compute": {
               "html": "fillTokensHtml(('<p><strong>{{Subject}}</strong> — <span>{{Number}}</span> · <span>{{From}}</span> · <span>{{Date}}</span></p>'), 'Subject', row.subject, 'Number', row['letter-number'], 'From', row.sender, 'Date', dateOf(row['letter-date'])) + coalesce(row.body, '')"
             }
@@ -4979,7 +4976,17 @@
             "name": "to"
           },
           {
-            "expression": "if(isEmpty(row.to), '', '→ ' + row.to + '\\n') + if(isEmpty(row.ccNames), '', 'Cc: ' + row.ccNames + '\\n') + plainText(row.body)",
+            "expression": "if(isEmpty(row.to), '', 'to')",
+            "name": "arrow",
+            "texts": {
+              "to": {
+                "en": "→ ",
+                "fa": "← "
+              }
+            }
+          },
+          {
+            "expression": "if(isEmpty(row.to), '', row.arrow + row.to + '\\n') + if(isEmpty(row.ccNames), '', 'Cc: ' + row.ccNames + '\\n') + plainText(row.body)",
             "name": "text"
           },
           {
@@ -5801,7 +5808,7 @@
             "name": "overdueReferrals",
             "where": {
               "due-date": {
-                "lt": "$now"
+                "lt": "$today"
               }
             }
           },
@@ -6187,7 +6194,9 @@
       "parameters": {
         "as": {
           "date": "letter-date",
+          "documentDate": "document-date",
           "number": "letter-number",
+          "receiptChannel": "receipt-channel",
           "reference": "reference-number",
           "relatedDocumentId": "related-document",
           "relatedMrId": "related-mr",
@@ -6369,6 +6378,8 @@
           "sender",
           "receiver",
           "letter-date",
+          "document-date",
+          "receipt-channel",
           "reference-number",
           "category",
           "response-required",
@@ -6435,7 +6446,9 @@
       "parameters": {
         "as": {
           "date": "letter-date",
+          "documentDate": "document-date",
           "number": "letter-number",
+          "receiptChannel": "receipt-channel",
           "reference": "reference-number",
           "relatedDocumentId": "related-document",
           "relatedMrId": "related-mr",
@@ -6592,6 +6605,8 @@
           "sender",
           "receiver",
           "letter-date",
+          "document-date",
+          "receipt-channel",
           "reference-number",
           "category",
           "response-required",
@@ -6758,7 +6773,7 @@
               "columns": {
                 "action": "action",
                 "actor": "userName",
-                "note": "changes",
+                "note": "changesText",
                 "when": "timestamp"
               },
               "source": "letter-events-audit"
@@ -7282,7 +7297,7 @@
             "parent": "letter",
             "where": {
               "due-date": {
-                "lt": "$now"
+                "lt": "$today"
               },
               "status": {
                 "ne": "Completed"
@@ -7742,7 +7757,7 @@
                   "model": "correspondence.letter-referral",
                   "where": {
                     "due-date": {
-                      "lt": "$now"
+                      "lt": "$today"
                     },
                     "status": {
                       "ne": "Completed"
@@ -8300,7 +8315,7 @@
             "name": "to"
           },
           {
-            "expression": "row.status != 'Completed' and not isEmpty(row['due-date']) and row['due-date'] < now()",
+            "expression": "row.status != 'Completed' and not isEmpty(row['due-date']) and row['due-date'] < today()",
             "name": "overdue"
           },
           {
@@ -9076,7 +9091,7 @@
             "name": "overdueReferrals",
             "where": {
               "due-date": {
-                "lt": "$now"
+                "lt": "$today"
               },
               "status": {
                 "ne": "Completed"
@@ -9142,7 +9157,7 @@
             "name": "overdueReferrals",
             "where": {
               "due-date": {
-                "lt": "$now"
+                "lt": "$today"
               },
               "status": {
                 "ne": "Completed"
@@ -18396,6 +18411,7 @@
                 "en": "Type",
                 "fa": "نوع"
               },
+              "labels": "correspondence.letter.letter-type",
               "section": {
                 "en": "Routing & metadata",
                 "fa": "اطلاعات و مسیریابی"
@@ -18409,6 +18425,8 @@
             "sender",
             "receiver",
             "date",
+            "documentDate",
+            "receiptChannel",
             "responseDue"
           ],
           "fields": {
@@ -18419,6 +18437,22 @@
                 "fa": "تاریخ"
               },
               "type": "date"
+            },
+            "documentDate": {
+              "key": "documentDate",
+              "label": {
+                "en": "Date on the letter",
+                "fa": "تاریخ روی نامه"
+              },
+              "type": "date"
+            },
+            "receiptChannel": {
+              "key": "receiptChannel",
+              "label": {
+                "en": "Receipt channel",
+                "fa": "راه دریافت"
+              },
+              "labels": "correspondence.letter.receipt-channel"
             },
             "receiver": {
               "key": "receiver",
@@ -20262,7 +20296,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "correspondence.letter.status"
             },
             "subject": {
               "key": "subject",
@@ -21911,7 +21946,8 @@
               "label": {
                 "en": "Confidentiality",
                 "fa": "محرمانگی"
-              }
+              },
+              "labels": "correspondence.letter-template.confidentiality"
             },
             "name": {
               "key": "name",
@@ -21925,7 +21961,8 @@
               "label": {
                 "en": "Priority",
                 "fa": "اولویت"
-              }
+              },
+              "labels": "correspondence.letter-template.priority"
             },
             "subjectText": {
               "key": "subjectText",
@@ -21940,7 +21977,8 @@
               "label": {
                 "en": "Type",
                 "fa": "نوع"
-              }
+              },
+              "labels": "correspondence.letter-template.letter-type"
             }
           }
         },

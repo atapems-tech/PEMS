@@ -1,5 +1,5 @@
 // Copy / print buttons for a secret that is shown exactly once (SCRUM-354: temporary admin password).
-// Markup contract: a container with [data-pems-secret-reveal] holding [data-secret-value], [data-secret-copy] (optional data-copied-text),
+// Markup contract: a container with [data-pems-secret-reveal] holding [data-secret-value], [data-secret-copy] (data-copied-text and data-by-hand-text),
 // [data-secret-print] and optionally [data-secret-download="file-name.txt"].
 (function () {
     'use strict';
@@ -14,14 +14,7 @@
 
         if (copy && value) {
             copy.addEventListener('click', function () {
-                var text = value.textContent.trim();
-                var markCopied = function () {
-                    var copied = copy.getAttribute('data-copied-text');
-                    if (copied) { copy.textContent = copied; }
-                };
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(text).then(markCopied, function () { /* the value stays selectable (user-select-all) */ });
-                }
+                window.PemsDom.copy(value).then(function (done) { copy.textContent = copy.getAttribute(done ? 'data-copied-text' : 'data-by-hand-text'); });
             });
         }
 

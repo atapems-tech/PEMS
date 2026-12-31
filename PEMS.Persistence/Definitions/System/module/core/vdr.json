@@ -34,6 +34,19 @@
           "mimeType": "step:{upload}.contentType"
         }
       },
+      "written-or-attached": {
+        "as": "c",
+        "handler": "record.read",
+        "model": "vdr.comment",
+        "id": "field:commentId",
+        "values": { "attached": "step:rup.key" },
+        "deny": [
+          {
+            "when": "isEmpty(values.responseText) and isEmpty(values.attached)",
+            "message": { "fa": "متن پاسخ را بنویسید یا فایل پاسخ را پیوست کنید.", "en": "Write a reply or attach the file of the reply." }
+          }
+        ]
+      },
       "vendor-by-name": {
         "vendorId": {
           "from": "vendorName",

@@ -134,7 +134,7 @@
           { "key": "inquiryDate", "header": { "en": "Inquiry", "fa": "تاریخ استعلام" }, "width": 130, "type": "date" },
           { "key": "quotedAmount", "type": "number" },
           { "key": "currency", "width": 80 },
-          "status",
+          { "key": "status", "labels": "supply.mr-quotation.quotation-status" },
           { "key": "technical", "type": "badge", "tones": { "Pending": "warning", "Passed": "success", "Failed": "danger" } },
           { "key": "commercial", "type": "badge", "tones": { "Pending": "warning", "Passed": "success", "Failed": "danger" } },
           { "key": "approval", "type": "badge", "tones": { "Pending": "warning", "Approved": "success", "Rejected": "danger" } }
@@ -200,6 +200,16 @@
           ]
         },
         "record": ["mrId", "mrqId"],
+        "load": { "source": "mr-quotation-for-edit", "args": { "id": "param:mrqId" } },
+        "reads": {
+          "mr-quotation-for-edit": {
+            "title": { "en": "The evaluation of a quotation for its form", "fa": "ارزیابی یک استعلام برای فرم آن" },
+            "permission": "MaterialRequisition.Edit",
+            "fields": ["technical", "commercial", "approval"],
+            "where": { "id": "param:id" },
+            "limit": 1
+          }
+        },
         "fields": [
           { "field": "technical", "required": true },
           { "field": "commercial", "required": true },
@@ -218,7 +228,7 @@
           "defaults": { "quotation-status": "Sent" }
         },
         "record": "mrId",
-        "fields": [{ "field": "mrq-number" }, { "field": "vendor-name" }, { "field": "inquiry-date", "kind": "date" }, { "field": "quoted-amount" }, "currency", "notes"]
+        "fields": [{ "field": "mrq-number" }, { "field": "vendor-name" }, { "field": "inquiry-date", "kind": "date" }, { "field": "quoted-amount", "min": 0 }, "currency", "notes"]
       }
     },
     "sources": {

@@ -1088,7 +1088,6 @@
         "also": [
           "HelpArticleTranslation"
         ],
-        "limit": 100,
         "model": "help.article"
       },
       "permission": "help.article.write",
@@ -1716,15 +1715,25 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Related article ids (comma separated)",
-            "fa": "شناسه‌ی مقاله‌های مرتبط"
+            "en": "Related articles",
+            "fa": "مقاله‌های مرتبط"
           },
           "labelHidden": false,
           "maxLength": 500,
           "multiple": false,
           "name": "relatedArticleIds",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "label": "{code}: {title}",
+              "model": "help.article",
+              "order": "code",
+              "value": "id"
+            },
+            "provider": "record-options"
+          },
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1733,7 +1742,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false,
           "span": 2
@@ -2238,15 +2247,25 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Related article ids (comma separated)",
-            "fa": "شناسه‌ی مقاله‌های مرتبط"
+            "en": "Related articles",
+            "fa": "مقاله‌های مرتبط"
           },
           "labelHidden": false,
           "maxLength": 500,
           "multiple": false,
           "name": "relatedArticleIds",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "label": "{code}: {title}",
+              "model": "help.article",
+              "order": "code",
+              "value": "id"
+            },
+            "provider": "record-options"
+          },
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2255,7 +2274,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false,
           "span": 2
@@ -2875,7 +2894,7 @@
             "fa": "شناسه"
           },
           "labelHidden": false,
-          "maxLength": 100,
+          "maxLength": 50,
           "multiple": false,
           "name": "identifier",
           "ordered": false,
@@ -3069,15 +3088,25 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Related article ids (comma separated)",
-            "fa": "شناسه‌ی مقاله‌های مرتبط"
+            "en": "Related articles",
+            "fa": "مقاله‌های مرتبط"
           },
           "labelHidden": false,
           "maxLength": 500,
           "multiple": false,
           "name": "relatedArticleIds",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "label": "{code}: {title}",
+              "model": "help.article",
+              "order": "code",
+              "value": "id"
+            },
+            "provider": "record-options"
+          },
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3086,7 +3115,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false,
           "span": 2
@@ -3577,7 +3606,7 @@
             "fa": "شناسه"
           },
           "labelHidden": false,
-          "maxLength": 100,
+          "maxLength": 50,
           "multiple": false,
           "name": "identifier",
           "ordered": false,
@@ -3771,15 +3800,25 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Related article ids (comma separated)",
-            "fa": "شناسه‌ی مقاله‌های مرتبط"
+            "en": "Related articles",
+            "fa": "مقاله‌های مرتبط"
           },
           "labelHidden": false,
           "maxLength": 500,
           "multiple": false,
           "name": "relatedArticleIds",
+          "optionsSource": {
+            "kind": "provider",
+            "parameters": {
+              "label": "{code}: {title}",
+              "model": "help.article",
+              "order": "code",
+              "value": "id"
+            },
+            "provider": "record-options"
+          },
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3788,7 +3827,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false,
           "span": 2
@@ -4951,7 +4990,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/p/help-history?f.id={id}",
+                  "url": "/p/help-history?id={id}",
                   "values": {}
                 },
                 {
@@ -5213,7 +5252,8 @@
               "label": {
                 "en": "Article type",
                 "fa": "نوع مقاله"
-              }
+              },
+              "labels": "help.article.article-type"
             }
           }
         },
@@ -5285,6 +5325,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "type",
+              "labels": "help.article.article-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5362,6 +5403,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "type",
+              "labels": "help.article.article-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5393,12 +5435,11 @@
       "parts": {
         "grid": {
           "columnOrder": [
-            "id",
             "timestamp",
             "entityName",
             "action",
             "userName",
-            "changes"
+            "changesText"
           ],
           "columns": {
             "action": {
@@ -5418,7 +5459,7 @@
               "type": "text",
               "width": 120
             },
-            "changes": {
+            "changesText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -5428,7 +5469,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "changes",
+              "key": "changesText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5451,23 +5492,6 @@
               "sortable": true,
               "type": "text",
               "width": 200
-            },
-            "id": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Article id (type it)",
-                "fa": "شناسه‌ی مقاله"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "id",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 190
             },
             "timestamp": {
               "actions": [],
@@ -5506,7 +5530,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/help-history-rows"
+            "url": "/d/help-history-rows?f.id={{params.id|url}}"
           }
         }
       },

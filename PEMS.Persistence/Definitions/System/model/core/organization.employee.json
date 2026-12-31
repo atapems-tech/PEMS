@@ -460,7 +460,8 @@
               "when": "steps.v.change == 'true'",
               "model": "organization.assignment",
               "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true },
-              "set": { "is-active": "false", "end-date": "now()", "notes": "'Position changed'" }
+              "set": { "is-active": "false", "end-date": "now()", "notes": "values.why" },
+              "values": { "why": { "en": "Position changed", "fa": "سمت تغییر کرد" } }
             },
             {
               "use": "placed",
@@ -622,6 +623,7 @@
                   "accountStatus": "isEmpty(row.accountUser) ? '' : row.accountActive ? 'Active' : 'Inactive'"
                 }
               },
+              { "texts": { "accountStatus": { "of": "accountStatus", "texts": { "use": "organization.employment-words" } } } },
               {
                 "select": {
                   "id": "id",
@@ -687,15 +689,16 @@
                 "model": "organization.assignment",
                 "parent": "employee",
                 "on": "id",
-                "where": { "is-active": true, "is-primary": true, "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())" }
+                "where": { "use": "organization.in-force", "is-primary": true }
               }
             ],
             "computed": [
-              { "name": "status", "expression": "row['is-active'] ? 'Active' : 'Inactive'" },
+              { "name": "status", "expression": "row['is-active'] ? 'Active' : 'Inactive'", "texts": { "use": "organization.employment-words" } },
               { "name": "hireDate", "expression": "dateOf(row['hire-date'])" },
+              { "name": "kind", "expression": "row['personnel-type']", "texts": "organization.employee.personnel-type" },
               {
                 "name": "personnelType",
-                "expression": "row['personnel-type'] + (row['personnel-type'] != 'Internal' and !isEmpty(row.vendorName) ? ' (' + row.vendorName + ')' : '')"
+                "expression": "row.kind + (row['personnel-type'] != 'Internal' and !isEmpty(row.vendorName) ? ' (' + row.vendorName + ')' : '')"
               }
             ],
             "as": { "position": "job-title" }
@@ -761,7 +764,7 @@
         "searchParam": "search",
         "lookups": { "departmentName": "department.name", "disciplineName": "discipline.name", "vendorName": "vendor.name" },
         "labels": [{ "name": "fullName", "template": "{first-name} {last-name}" }],
-        "computed": [{ "name": "status", "expression": "row['is-active'] ? 'Active' : 'Inactive'" }],
+        "computed": [{ "name": "status", "expression": "row['is-active'] ? 'Active' : 'Inactive'", "texts": { "use": "organization.employment-words" } }],
         "as": { "employeeId": "id", "position": "job-title", "department": "departmentName", "discipline": "disciplineName", "vendor": "vendorName" }
       },
       "organization-employees": {
@@ -787,7 +790,8 @@
         "label": "{title} [{position-code}]",
         "where": { "is-active": true, "notExists": { "model": "organization.assignment", "match": { "position": "id" }, "where": { "is-active": true } } },
         "model": "organization.position"
-      }
+      },
+      "production-employees": { "title": { "en": "People", "fa": "افراد" }, "kind": "provider", "provider": "record-options", "label": "{first-name} {last-name}", "order": "first-name" }
     }
   }
 }

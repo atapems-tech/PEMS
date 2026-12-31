@@ -43,6 +43,8 @@ const row = { id: 'a/b', no: 'x&y', list: [1], own: '/p/1', far: '//host/1' };
 const url = (address) => Grid.actionUrl(g, { url: address }, row);
 assert.strictEqual(url('/p/doc?id={id}&no={raw.no}&none={raw.none}&list={raw.list}'), '/p/doc?id=a%2Fb&no=x%26y&none=&list=');
 assert.deepStrictEqual(['{raw.own}', '{raw.far}', '{raw.none}'].map(url), ['/p/1', '', '']);
+assert.strictEqual(url('/f/doc/{id}?no={no}&none={none}'), '/f/doc/a%2Fb?no=x%26y&none=', 'a value of the row by its name alone');
+assert.deepStrictEqual(['{own}', '{far}'].map(url), ['/p/1', '']);
 
 // the colour of a badge comes from the definition, never from the words of its value
 const tone = (column, value, item) => Grid.toneOf(column, item || {}, value);
@@ -71,8 +73,14 @@ assert.ok(Grid.isKey('j', { key: 'J' }) && Grid.isKey('j', { key: 'ت', code: 'K
 assert.ok(Grid.isKey('/', { key: '/', code: 'Slash', shiftKey: false }) && !Grid.isKey('/', { key: '؟', code: 'Slash', shiftKey: true }));
 assert.ok(Grid.isKey('?', { key: '؟', code: 'Slash', shiftKey: true }));
 
+// a focused field takes every key, a focused link or button Enter and Space, so a shortcut never presses for it
+const focused = (kind) => ({ closest: (selector) => selector.split(', ').includes(kind) });
+assert.deepStrictEqual([['input', 'j'], ['button', 'Enter'], ['a[href]', ' '], ['button', 'j'], ['div', 'Enter']].map(([kind, key]) => Grid.takesKey(focused(kind), key)),
+    [true, true, true, false, false]);
+
 // a day and its time follow the calendar and the digits of the page
 assert.strictEqual(Grid.plainText({ type: 'datetime' }, '2026-12-29T08:05:00'), '2026-12-29 08:05');
+assert.strictEqual(Grid.plainText({ type: 'month' }, '2026-12'), '2026-12');
 
 // "select all" reads every page of the query; the ids are posted in parts, and the first refusal stops the rest with its reason
 (async () => {
@@ -100,5 +108,15 @@ assert.strictEqual(Grid.plainText({ type: 'datetime' }, '2026-12-29T08:05:00'), 
     const form = many();
     await Grid.runBulk(form, { key: 'assign', formUrl: '/f/x' });
     assert.strictEqual(form.el.status.textContent, 'max 500', 'an address holds only so many ids');
+
+    // a refusal that tells the user why stands in the status line; any other one is the common word
+    for (const [body, said] of [[{ error: 'x', told: 'not searched' }, 'not searched'], [{ error: 'Unknown field' }, 'failed']]) {
+        world.fetch = () => answer(false, body);
+        const one = Object.assign(many(), { pages: {}, inflight: {}, generation: 1 });
+        one.el.scroller = { setAttribute: () => { } };
+        Grid.fetchPage(one, 1);
+        await new Promise((r) => setTimeout(r, 0));
+        assert.strictEqual(one.el.status.textContent, said);
+    }
     console.log('pems-grid: ok');
 })().catch((e) => { console.error(e); process.exit(1); });

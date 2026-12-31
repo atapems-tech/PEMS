@@ -98,7 +98,7 @@
           }
         },
         "edit": { "title": { "en": "Edit maturity assessment", "fa": "ویرایش ارزیابی بلوغ" }, "warnOnLeave": true },
-        "fields": ["process", "period", "assess-date", "assessor", "approver"]
+        "fields": ["process", "period", "assess-date", { "name": "assessor", "optionsFrom": "erm-user-options" }, { "name": "approver", "optionsFrom": "erm-user-options" }]
       }
     },
     "detail": {
@@ -117,7 +117,7 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/maturity/assessment/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/maturity/assessment/{{params.id}}/edit", "permission": "maturity.assessment.write", "text": { "en": "Edit", "fa": "ویرایش" } },
                   { "href": "/maturity/assessment", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }
@@ -177,19 +177,13 @@
           "flow": { "slug": "assessment" },
           "statuses": [
             { "slug": "approval", "title": { "en": "Process owner approval", "fa": "تأیید متولی فرآیند" }, "initial": true },
-            { "slug": "completed", "title": { "en": "Completed", "fa": "تکمیل‌شده" }, "final": true },
-            { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" }, "final": true },
-            { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true },
+            { "slug": "cancelled", "final": true }
           ],
           "transitions": [
             { "slug": "approve", "from": ["approval"], "to": "completed", "roles": ["Maturity.ProcessOwner"], "forbidInitiator": true, "requirePermission": true },
-            {
-              "slug": "return-to-the-assessor",
-              "title": { "en": "Return to the assessor", "fa": "بازگشت به ارزیاب" },
-              "from": ["approval"],
-              "to": "rejected",
-              "roles": ["Maturity.ProcessOwner"]
-            }
+            { "slug": "return-to-the-assessor", "title": { "fa": "رد", "en": "Reject" }, "from": ["approval"], "to": "rejected", "roles": ["Maturity.ProcessOwner"] }
           ],
           "legacy": {
             "stages": ["approval"],

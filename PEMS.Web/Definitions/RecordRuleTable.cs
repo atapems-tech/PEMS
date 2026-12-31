@@ -19,7 +19,7 @@ public sealed record RuleTableRule(IReadOnlyList<string> When, string Result, st
 
 /// <summary>One tier of a rule table: <paramref name="From"/> names the model whose rows are its rules
 /// (<c>"rules": { model, where, when, result, reason, sort }</c>).</summary>
-public sealed record RuleTableTier(string Name, string Label, bool Fill, IReadOnlyList<(string Field, bool Starts)> Match, JsonObject? From)
+public sealed record RuleTableTier(string Name, TranslatableText Label, bool Fill, IReadOnlyList<(string Field, bool Starts)> Match, JsonObject? From)
 {
     public IReadOnlyList<RuleTableRule> Rules { get; init; } = [];
 }
@@ -72,18 +72,27 @@ public sealed record RuleTable(string RecordModel, JsonObject Where, string Resu
     private static RuleTableTier Tier(JsonObject t)
     {
         var name = Str(t["name"]) ?? "";
-        return new(name, Str(t["label"]) ?? name, Str(t["do"]) != "suggest",
+        return new(name, AccessSteps.Text(t["label"]) ?? Str(t["label"]) ?? name, Str(t["do"]) != "suggest",
             (t["match"] as JsonObject ?? []).Select(m => (m.Key, Str(m.Value) == "starts")).ToList(),
             t["rules"] as JsonObject);
     }
 
+    /// <summary>The codes a rule may give, with the id of their row: the active rows of the coded list.</summary>
+    public async Task<Dictionary<string, int>> CodesAsync(IRecordRows rows, CancellationToken ct)
+    {
+        var codes = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var r in await rows.RowsAsync(ResultType, [ResultCode], new JsonObject { ["is-active"] = true }, null, 5000, null, ct))
+            if (r.GetValueOrDefault(ResultCode)?.ToString() is { Length: > 0 } code && RecordLookups.Id(r["id"]) is { } id) codes.TryAdd(code, id);
+        return codes;
+    }
+
     /// <summary>The first rule that fits the texts of a row, in the order of the tiers; with <paramref name="known"/> only rules whose code is one of them.
     /// Pure.</summary>
-    public (RuleTableTier Tier, RuleTableRule Rule)? Find(IReadOnlyDictionary<string, object?> row, IReadOnlySet<string>? known = null)
+    public (RuleTableTier Tier, RuleTableRule Rule)? Find(IReadOnlyDictionary<string, object?> row, IReadOnlyDictionary<string, int>? known = null)
     {
         foreach (var tier in Tiers)
             foreach (var rule in tier.Rules)
-                if (Fits(tier, rule, row) && (known is null || known.Contains(rule.Result))) return (tier, rule);
+                if (Fits(tier, rule, row) && (known is null || known.ContainsKey(rule.Result))) return (tier, rule);
         return null;
     }
 
@@ -128,13 +137,10 @@ public static class RuleTableRun
         CancellationToken ct)
     {
         var rows = services.GetRequiredService<IRecordRows>();
-        var codes = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        foreach (var r in await rows.RowsAsync(table.ResultType, [table.ResultCode], null, null, 5000, null, ct))
-            if (r.GetValueOrDefault(table.ResultCode)?.ToString() is { Length: > 0 } code && RecordLookups.Id(r["id"]) is { } id) codes.TryAdd(code, id);
-        var known = codes.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var codes = await table.CodesAsync(rows, ct);
         var problems = new List<string>();
         int filled = 0, suggested = 0, last = 0;
-        while (known.Count > 0)
+        while (codes.Count > 0)
         {
             var where = (JsonObject)table.Where.DeepClone();
             where["id"] = new JsonObject { ["gt"] = last };   // page by id: a row no rule fits stays undecided and must not come back
@@ -143,7 +149,7 @@ public static class RuleTableRun
             {
                 if (RecordLookups.Id(row["id"]) is not { } id) continue;
                 last = Math.Max(last, id);
-                if (table.Find(row, known) is not { } match) continue;
+                if (table.Find(row, codes) is not { } match) continue;
                 string? refused;
                 if (match.Tier.Fill)
                 {
@@ -337,12 +343,14 @@ public sealed class RuleMatchProvider(IServiceScopeFactory scopes) : DefinitionH
             $"SELECT {string.Join(", ", inputs.Select(i => RecordSql.Column(type, i)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};", parameters, inputs,
             ct);
         if (rows.Count == 0) return ([], 0);
-        var match = (await table.WithRulesAsync(services.GetRequiredService<IRecordRows>(), ct)).Find(rows[0]);
+        var records = services.GetRequiredService<IRecordRows>();
+        var match = (await table.WithRulesAsync(records, ct)).Find(rows[0], await table.CodesAsync(records, ct));   // as the run decides it
         var labels = request.Parameters.Json("labels") as JsonObject;
         var persian = request.Culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         var row = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["id"] = id, ["tier"] = match?.Tier.Label, ["reason"] = match?.Rule.ReasonIn(persian), ["result"] = match?.Rule.Result,
+            ["id"] = id, ["tier"] = match?.Tier.Label.Resolve(CultureInfo.GetCultureInfo(request.Culture)),
+            ["reason"] = match?.Rule.ReasonIn(persian), ["result"] = match?.Rule.Result,
             ["input"] = match is { } m ? RuleTable.Input(m.Tier, m.Rule, rows[0], f => Str(labels?[f]?[persian ? "fa" : "en"]) ?? f, persian) : null,
         };
         return ([row], 1);

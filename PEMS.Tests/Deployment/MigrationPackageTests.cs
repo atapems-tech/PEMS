@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using PEMS.Application.Migration;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Tests.Deployment;
 
@@ -70,6 +71,8 @@ public sealed class MigrationPackageTests : IDisposable
         var good = Build(PackageKind.Feed);
         Assert.Contains("checksum", Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(Rewrite(good, z => z["data/departments.json"] = Encoding.UTF8.GetBytes("[{\"code\":\"HACKED\"}]")), Trust)).Message);
         Assert.Contains("missing", Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(Rewrite(good, z => z.Remove("data/departments.json")), Trust)).Message);
+        var bare = Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(Rewrite(good, z => z.Remove("manifest.json")), Trust));
+        Assert.Equal(("The package has no manifest.json.", "بسته فایل manifest.json ندارد."), (DefaultTexts.In(bare.Reason, "en"), DefaultTexts.In(bare.Reason, "fa")));
         Assert.Contains("not listed", Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(Rewrite(good, z => z["extra.sql"] = Encoding.UTF8.GetBytes("drop table x")), Trust)).Message);
     }
 

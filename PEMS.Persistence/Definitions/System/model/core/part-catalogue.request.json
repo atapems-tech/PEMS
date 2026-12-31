@@ -390,7 +390,7 @@
           { "key": "requestType", "header": { "en": "Type", "fa": "نوع" }, "width": 90 },
           { "key": "status" },
           { "key": "urgent", "width": 80 },
-          { "key": "currentStep", "header": { "en": "Step", "fa": "گام" }, "width": 140 },
+          { "key": "currentStep", "header": { "en": "Step", "fa": "گام" }, "width": 140, "labels": { "use": "part-catalogue.step-words" } },
           { "key": "section", "width": 110 },
           { "key": "technicalClassCode", "header": { "en": "Class", "fa": "کلاس" }, "width": 110 },
           { "key": "technicalClassDescription", "width": 240 },
@@ -400,10 +400,7 @@
           { "key": "submittedDate", "header": { "en": "Submitted", "fa": "ارسال" }, "width": 120, "type": "date" }
         ],
         "width": 130,
-        "buttons": [
-          { "key": "open", "url": "/p/pc-request-details?id={id}" },
-          { "key": "edit", "label": { "en": "Edit (draft)", "fa": "ویرایش (پیش‌نویس)" }, "url": "/f/pc-request-edit?id={id}" }
-        ],
+        "buttons": [{ "key": "open", "url": "/p/pc-request-details?id={id}" }, { "key": "edit", "url": "/f/pc-request-edit?id={id}", "showWhen": "row.canEdit == true" }],
         "buttonsWidth": 200,
         "args": { "url": "/d/pc-requests", "filtered": ["search", "status", "requestType", "sectionId", "view", "urgent"] },
         "parts": {
@@ -425,7 +422,12 @@
                 { "name": "requestType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "source": "/d/part-catalogue.request.request-type.options" },
                 { "name": "sectionId", "kind": "select", "options": [], "source": "/d/pc-report-sections-filter", "valueField": "id", "labelField": "code" },
                 { "name": "search", "kind": "text" },
-                { "name": "urgent", "label": { "en": "Urgent only (true)", "fa": "فقط فوری (true)" }, "kind": "text" }
+                {
+                  "name": "urgent",
+                  "label": { "en": "Urgent only", "fa": "فقط فوری" },
+                  "kind": "select",
+                  "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
+                }
               ],
               "inputId": "pc-request-filters",
               "resetUrl": "/p/pc-requests"
@@ -507,6 +509,7 @@
             "technicalClassDescription": "technical-class.description",
             "requesterName": "requester.{first-name} {last-name}"
           },
+          "computed": [{ "name": "canEdit", "gate": "edit" }],
           "as": { "currentStep": "current-step-key", "section": "sectionCode", "requester": "requesterName", "createdDate": "created-at" }
         },
         "reads": {
@@ -1499,11 +1502,24 @@
             {
               "id": "edit-tools",
               "settings": { "variant": "buttons" },
+              "bindings": { "record": { "source": "/d/pc-request-head" } },
               "blocks": [
-                { "href": "/f/pc-request-generate-number?id={{params.id}}", "text": { "en": "Generate the request number", "fa": "تولید شماره درخواست" } },
-                { "href": "/f/pc-request-load-part?id={{params.id}}", "text": { "en": "Load an existing part", "fa": "بارگذاری قطعه موجود" } },
-                { "href": "/f/pc-request-add-equipment?id={{params.id}}", "text": { "en": "Add equipment", "fa": "افزودن تجهیز" } },
-                { "href": "/f/pc-request-upload-attachment?id={{params.id}}", "text": { "en": "Upload an attachment", "fa": "بارگذاری پیوست" } }
+                {
+                  "href": "/f/pc-request-generate-number?id={{params.id}}",
+                  "text": { "en": "Generate the request number", "fa": "تولید شماره درخواست" },
+                  "showWhen": "record.canEdit == true and isEmpty(record.requestNumber)"
+                },
+                {
+                  "href": "/f/pc-request-load-part?id={{params.id}}",
+                  "text": { "en": "Load an existing part", "fa": "بارگذاری قطعه موجود" },
+                  "showWhen": "record.canEdit == true and record.requestType == 'Change'"
+                },
+                { "href": "/f/pc-request-add-equipment?id={{params.id}}", "text": { "en": "Add equipment", "fa": "افزودن تجهیز" }, "showWhen": "record.canEdit == true" },
+                {
+                  "href": "/f/pc-request-upload-attachment?id={{params.id}}",
+                  "text": { "en": "Upload an attachment", "fa": "بارگذاری پیوست" },
+                  "showWhen": "record.canEdit == true"
+                }
               ]
             },
             {
@@ -1525,7 +1541,12 @@
                   "label": { "en": "Part number", "fa": "شماره‌ی قطعه" },
                   "section": { "en": "Request Information", "fa": "اطلاعات درخواست" }
                 },
-                { "key": "activeStep", "label": { "en": "Current step", "fa": "گام جاری" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
+                {
+                  "key": "activeStep",
+                  "label": { "en": "Current step", "fa": "گام جاری" },
+                  "section": { "en": "Request Information", "fa": "اطلاعات درخواست" },
+                  "labels": { "use": "part-catalogue.step-words" }
+                },
                 { "key": "createdDate", "label": { "en": "Created", "fa": "ایجاد" }, "type": "date", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                 {
                   "key": "submittedDate",
@@ -1614,7 +1635,7 @@
                     "tone": "danger",
                     "tones": { "Draft": "neutral", "InApproval": "info", "Returned": "warning", "OrgResolution": "warning", "Completed": "success" }
                   },
-                  { "key": "activeStep", "tone": "info", "icon": "bi-signpost-split" },
+                  { "key": "activeStep", "tone": "info", "icon": "bi-signpost-split", "labels": { "use": "part-catalogue.step-words" } },
                   { "key": "assignedPartNumber", "tone": "success", "prefix": { "en": "Part No", "fa": "شماره قطعه" } }
                 ],
                 "actions": [
@@ -1684,15 +1705,27 @@
               "idField": "stepKey",
               "columns": [
                 { "key": "order", "width": 80, "type": "number" },
-                { "key": "stepKey", "header": { "en": "Stage", "fa": "مرحله" }, "width": 160 },
-                { "field": "kind", "width": 110 },
+                { "key": "stepKey", "header": { "en": "Stage", "fa": "مرحله" }, "width": 160, "labels": { "use": "part-catalogue.step-words" } },
+                { "field": "kind", "width": 110, "labels": "part-catalogue.step.kind" },
                 {
                   "key": "status",
                   "width": 110,
                   "type": "badge",
-                  "tones": { "Approved": "success", "Active": "info", "Skipped": "neutral", "Pending": "neutral", "Returned": "warning", "Cancelled": "danger" }
+                  "tones": { "Approved": "success", "Active": "info", "Skipped": "neutral", "Pending": "neutral", "Returned": "warning", "Cancelled": "danger" },
+                  "labels": "part-catalogue.request-step.status"
                 },
-                { "key": "skipReason", "header": { "en": "Skip reason", "fa": "دلیل رد شدن" }, "width": 200 },
+                {
+                  "key": "skipReason",
+                  "header": { "en": "Skip reason", "fa": "دلیل رد شدن" },
+                  "width": 200,
+                  "labels": {
+                    "NoSuperiorManager": { "en": "No superior manager", "fa": "مدیر مافوق ندارد" },
+                    "Condition:CriticalOrCapital": { "en": "Neither critical nor capital", "fa": "بحرانی یا سرمایه‌ای نیست" },
+                    "Condition:SectionNeedsSpareReview": { "en": "The section needs no spare parts review", "fa": "بخش به بررسی قطعات نیاز ندارد" },
+                    "Condition:NewManufacturer": { "en": "The manufacturer is not new", "fa": "سازنده جدید نیست" },
+                    "Condition:PlanningMethodNotA": { "en": "The planning method is A", "fa": "روش برنامه‌ریزی A است" }
+                  }
+                },
                 { "key": "assignedTo", "header": { "en": "Assigned to", "fa": "مسئول" }, "width": 200 },
                 { "key": "decidedDate", "header": { "en": "Decided", "fa": "تصمیم" }, "width": 150, "type": "date" }
               ],
@@ -2045,7 +2078,7 @@
                   "maxConsumption": "if(row.maximum == null, '', text(row.maximum))",
                   "installedQuantity": "coalesce(row.quantities, '')",
                   "wantedDay": "dateOf(row.wanted)",
-                  "wantedReceiptDate": "if(isEmpty(row.wanted), 'UnPlaned', row.wantedDay)",
+                  "wantedReceiptDate": "if(isEmpty(row.wanted), 'Unplanned', row.wantedDay)",
                   "storageVolume": "coalesce(row.volume, '')",
                   "critical": "if(row.isCritical == true, 'YES', 'NO')",
                   "originatorDate": "dateOf(row.submitted)",
@@ -2058,8 +2091,8 @@
                   "partCataloguerTel": "''",
                   "inventoryControllerTel": "''",
                   "determinedLine": "if(isEmpty(row.wanted), '', 'Determined Date: ' + row.wantedDay)",
-                  "plannedLine": "if(isEmpty(row.wanted), '', 'Planed  ✔')",
-                  "unplannedLine": "if(isEmpty(row.wanted), 'UnPlaned  ✔', '')"
+                  "plannedLine": "if(isEmpty(row.wanted), '', 'Planned  ✔')",
+                  "unplannedLine": "if(isEmpty(row.wanted), 'Unplanned  ✔', '')"
                 }
               }
             ]
@@ -2485,7 +2518,7 @@
             "CommodityGroup2Id": { "field": "commodity-group-2" }
           },
           "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
+            { "slug": "draft", "initial": true },
             {
               "slug": "returned",
               "title": { "fa": "برگشت برای اصلاح", "en": "Returned" },
@@ -2564,7 +2597,6 @@
             },
             {
               "slug": "completed",
-              "title": { "fa": "تکمیل‌شده", "en": "Completed" },
               "final": true,
               "enter": [
                 { "kind": "set-field", "field": "status", "value": "'Completed'" },
@@ -2586,7 +2618,6 @@
             },
             {
               "slug": "cancelled",
-              "title": { "fa": "لغوشده", "en": "Cancelled" },
               "final": true,
               "enter": [
                 { "use": "notices-done" },

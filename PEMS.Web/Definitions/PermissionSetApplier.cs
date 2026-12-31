@@ -6,7 +6,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>Writes the permission sets into the permission, role and grant tables. It only adds: a right an administrator gave or took back stays.</summary>
+/// <summary>Writes the permission sets into the permission, role and grant tables. It only adds: a right an administrator gave or took back, and a
+/// separation of duties they switched off, stays.</summary>
 public static class PermissionSetApplier
 {
     private sealed record PermissionSet(string Key, JsonObject Root)
@@ -111,9 +112,9 @@ public static class PermissionSetApplier
         var ended = sets.SelectMany(s => s.Of("separationOfDuties")).Where(p => Str(p["insteadOf"]) is not null)
             .Select(p => permissions.TryGetValue(Str(p["first"]) ?? "", out var a) && permissions.TryGetValue(Str(p["insteadOf"])!, out var b) ? Pair(a, b) : default)
             .ToHashSet();
-        var active = await db.SoDPolicies.Where(p => p.IsActive).ToListAsync(ct);
-        foreach (var policy in active.Where(p => ended.Contains(Pair(p.PermissionAId, p.PermissionBId)))) policy.IsActive = false;
-        var known = active.Where(p => p.IsActive).Select(p => Pair(p.PermissionAId, p.PermissionBId)).ToHashSet();
+        var stored = await db.SoDPolicies.ToListAsync(ct);
+        foreach (var policy in stored.Where(p => ended.Contains(Pair(p.PermissionAId, p.PermissionBId)))) policy.IsActive = false;
+        var known = stored.Select(p => Pair(p.PermissionAId, p.PermissionBId)).ToHashSet();   // one that was switched off stays off
         var added = 0;
         foreach (var set in sets)
             foreach (var pair in set.Of("separationOfDuties"))

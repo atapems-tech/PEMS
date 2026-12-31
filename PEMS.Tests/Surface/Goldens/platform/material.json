@@ -261,102 +261,135 @@
       }
     },
     "/a/material-stock-transfer": {
-      "handler": "record.post",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "material-stock-transfer",
       "kind": "action",
       "parameters": {
-        "legs": [
+        "steps": [
           {
-            "activeOnly": true,
-            "add": {
-              "on-hand-quantity": "0 - number(posted.quantity)"
+            "as": "from",
+            "handler": "record.read",
+            "parameters": {
+              "model": "warehouse.warehouse",
+              "permission": "MaterialItem.Edit"
             },
-            "balance": "warehouse.stock",
-            "key": {
-              "material-item": "posted.materialItemId",
-              "storage-location": "posted.fromStorageLocationId",
-              "warehouse": "posted.fromWarehouseId"
+            "values": {
+              "id": "field:fromWarehouseId"
+            }
+          },
+          {
+            "as": "to",
+            "handler": "record.read",
+            "parameters": {
+              "model": "warehouse.warehouse",
+              "permission": "MaterialItem.Edit"
             },
-            "ledger": {
-              "model": "warehouse.movement",
-              "values": {
-                "employee": "user.employee",
-                "material-item": "posted.materialItemId",
-                "quantity": "number(posted.quantity)",
-                "reason": "isEmpty(posted.reason) ? fillTokens(step.texts.why, 'warehouse', text(posted.toWarehouseId)) : posted.reason",
-                "reference-type": "'Manual'",
-                "storage-location": "posted.fromStorageLocationId",
-                "transaction-date": "now()",
-                "transaction-type": "'TransferOut'",
-                "warehouse": "posted.fromWarehouseId"
-              }
-            },
-            "refuse": [
-              {
-                "message": {
-                  "en": "Not enough stock to transfer - available at the source warehouse: {= coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0)}.",
-                  "fa": "موجودی قابل‌انتقال کافی نیست - موجودی قابل‌مصرف در انبار مبدأ: {= coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0)}."
+            "values": {
+              "id": "field:toWarehouseId"
+            }
+          },
+          {
+            "handler": "record.post",
+            "parameters": {
+              "legs": [
+                {
+                  "activeOnly": true,
+                  "add": {
+                    "on-hand-quantity": "0 - number(posted.quantity)"
+                  },
+                  "balance": "warehouse.stock",
+                  "key": {
+                    "material-item": "posted.materialItemId",
+                    "storage-location": "null",
+                    "warehouse": "posted.fromWarehouseId"
+                  },
+                  "ledger": {
+                    "model": "warehouse.movement",
+                    "values": {
+                      "employee": "user.employee",
+                      "material-item": "posted.materialItemId",
+                      "quantity": "number(posted.quantity)",
+                      "reason": "isEmpty(posted.reason) ? fillTokens(step.texts.why, 'warehouse', posted.toWarehouse) : posted.reason",
+                      "reference-type": "'Manual'",
+                      "storage-location": "null",
+                      "transaction-date": "now()",
+                      "transaction-type": "'TransferOut'",
+                      "warehouse": "posted.fromWarehouseId"
+                    }
+                  },
+                  "refuse": [
+                    {
+                      "message": {
+                        "en": "Not enough stock to transfer - available at the source warehouse: {= coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0)}.",
+                        "fa": "موجودی قابل‌انتقال کافی نیست - موجودی قابل‌مصرف در انبار مبدأ: {= coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0)}."
+                      },
+                      "when": "coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0) < number(posted.quantity)"
+                    }
+                  ],
+                  "stamp": "last-updated",
+                  "texts": {
+                    "why": {
+                      "en": "Transfer to warehouse {{warehouse}}",
+                      "fa": "انتقال به انبار {{warehouse}}"
+                    }
+                  }
                 },
-                "when": "coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0) < number(posted.quantity)"
-              }
-            ],
-            "stamp": "last-updated",
-            "texts": {
-              "why": {
-                "en": "Transfer to warehouse {{warehouse}}",
-                "fa": "انتقال به انبار {{warehouse}}"
-              }
+                {
+                  "add": {
+                    "on-hand-quantity": "number(posted.quantity)"
+                  },
+                  "balance": "warehouse.stock",
+                  "create": true,
+                  "key": {
+                    "material-item": "posted.materialItemId",
+                    "storage-location": "null",
+                    "warehouse": "posted.toWarehouseId"
+                  },
+                  "ledger": {
+                    "model": "warehouse.movement",
+                    "values": {
+                      "employee": "user.employee",
+                      "material-item": "posted.materialItemId",
+                      "quantity": "number(posted.quantity)",
+                      "reason": "isEmpty(posted.reason) ? fillTokens(step.texts.why, 'warehouse', posted.fromWarehouse) : posted.reason",
+                      "reference-type": "'Manual'",
+                      "storage-location": "null",
+                      "transaction-date": "now()",
+                      "transaction-type": "'TransferIn'",
+                      "warehouse": "posted.toWarehouseId"
+                    }
+                  },
+                  "stamp": "last-updated",
+                  "texts": {
+                    "why": {
+                      "en": "Transfer from warehouse {{warehouse}}",
+                      "fa": "انتقال از انبار {{warehouse}}"
+                    }
+                  }
+                }
+              ],
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The transferred quantity must be greater than zero.",
+                    "fa": "مقدار انتقال باید بزرگ‌تر از صفر باشد."
+                  },
+                  "when": "coalesce(number(posted.quantity), 0) <= 0"
+                },
+                {
+                  "message": {
+                    "en": "The source and the target of a transfer cannot be the same.",
+                    "fa": "مبدأ و مقصد انتقال نمی‌توانند یکی باشند."
+                  },
+                  "when": "posted.fromWarehouseId == posted.toWarehouseId"
+                }
+              ]
+            },
+            "values": {
+              "fromWarehouse": "step:from.code",
+              "toWarehouse": "step:to.code"
             }
-          },
-          {
-            "add": {
-              "on-hand-quantity": "number(posted.quantity)"
-            },
-            "balance": "warehouse.stock",
-            "create": true,
-            "key": {
-              "material-item": "posted.materialItemId",
-              "storage-location": "posted.toStorageLocationId",
-              "warehouse": "posted.toWarehouseId"
-            },
-            "ledger": {
-              "model": "warehouse.movement",
-              "values": {
-                "employee": "user.employee",
-                "material-item": "posted.materialItemId",
-                "quantity": "number(posted.quantity)",
-                "reason": "isEmpty(posted.reason) ? fillTokens(step.texts.why, 'warehouse', text(posted.fromWarehouseId)) : posted.reason",
-                "reference-type": "'Manual'",
-                "storage-location": "posted.toStorageLocationId",
-                "transaction-date": "now()",
-                "transaction-type": "'TransferIn'",
-                "warehouse": "posted.toWarehouseId"
-              }
-            },
-            "stamp": "last-updated",
-            "texts": {
-              "why": {
-                "en": "Transfer from warehouse {{warehouse}}",
-                "fa": "انتقال از انبار {{warehouse}}"
-              }
-            }
-          }
-        ],
-        "refuse": [
-          {
-            "message": {
-              "en": "The transferred quantity must be greater than zero.",
-              "fa": "مقدار انتقال باید بزرگ‌تر از صفر باشد."
-            },
-            "when": "coalesce(number(posted.quantity), 0) <= 0"
-          },
-          {
-            "message": {
-              "en": "The source and the target of a transfer cannot be the same.",
-              "fa": "مبدأ و مقصد انتقال نمی‌توانند یکی باشند."
-            },
-            "when": "posted.fromWarehouseId == posted.toWarehouseId && coalesce(posted.fromStorageLocationId, '') == coalesce(posted.toStorageLocationId, '')"
           }
         ]
       },
@@ -373,8 +406,7 @@
       "parameters": {
         "as": {
           "isActive": "is-active",
-          "materialCategoryId": "id",
-          "parentCategoryId": "parent-category"
+          "materialCategoryId": "id"
         },
         "fields": [
           "code",
@@ -382,6 +414,13 @@
           "description",
           "parent-category",
           "is-active"
+        ],
+        "lookups": [
+          {
+            "field": "parent-category",
+            "label": "name",
+            "name": "parentCategory"
+          }
         ],
         "model": "warehouse.material-category",
         "search": [
@@ -645,11 +684,12 @@
         "as": {
           "date": "transaction-date",
           "inventoryTransactionId": "id",
+          "referenceType": "reference-type",
           "type": "transaction-type"
         },
         "computed": [
           {
-            "expression": "coalesce(row['reference-type'], '-') + (row['reference-id'] == null ? '' : ' ' + text(row['reference-id']))",
+            "expression": "if(row['reference-type'] == 'WorkOrder', row.workOrderNumber, if(row['reference-type'] == 'StoreRequisition', row.requisitionNumber, if(row['reference-type'] == 'IrnReceipt', row.receiptNumber, null)))",
             "name": "reference"
           },
           {
@@ -684,6 +724,24 @@
         ],
         "limit": 20,
         "lookups": [
+          {
+            "from": "reference-id",
+            "label": "work-order-number",
+            "name": "workOrderNumber",
+            "target": "work.work-order"
+          },
+          {
+            "from": "reference-id",
+            "label": "requisition-number",
+            "name": "requisitionNumber",
+            "target": "warehouse.store-requisition"
+          },
+          {
+            "from": "reference-id",
+            "label": "irn-number",
+            "name": "receiptNumber",
+            "target": "warehouse.irn"
+          },
           {
             "field": "warehouse",
             "label": "code",
@@ -878,7 +936,12 @@
             }
           ],
           "category": "param:categoryId?",
-          "is-active": true
+          "is-active": {
+            "in": [
+              "param:onlyActive?",
+              true
+            ]
+          }
         }
       },
       "permission": "MaterialItem.View",
@@ -2774,7 +2837,7 @@
             "code",
             "name",
             "description",
-            "parentCategoryId",
+            "parentCategory",
             "isActive",
             "_actions"
           ],
@@ -2893,7 +2956,7 @@
               "type": "text",
               "width": 240
             },
-            "parentCategoryId": {
+            "parentCategory": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2903,12 +2966,12 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "parentCategoryId",
+              "key": "parentCategory",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
-              "width": 100
+              "type": "text",
+              "width": 200
             }
           },
           "component": "data-grid",
@@ -3747,6 +3810,7 @@
             "type",
             "warehouseCode",
             "quantity",
+            "referenceType",
             "reference",
             "by",
             "reasonText"
@@ -3824,8 +3888,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Reference",
-                "fa": "مرجع"
+                "en": "Document number",
+                "fa": "شماره‌ی سند"
               },
               "hidden": false,
               "hideZero": false,
@@ -3836,6 +3900,24 @@
               "sortable": true,
               "type": "text",
               "width": 160
+            },
+            "referenceType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reference",
+                "fa": "مرجع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "referenceType",
+              "labels": "warehouse.movement.reference-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
             },
             "type": {
               "actions": [],
@@ -3848,6 +3930,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "type",
+              "labels": "warehouse.movement.transaction-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3887,6 +3970,7 @@
             "type",
             "warehouseCode",
             "quantity",
+            "referenceType",
             "reference",
             "by",
             "reasonText"
@@ -3964,8 +4048,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Reference",
-                "fa": "مرجع"
+                "en": "Document number",
+                "fa": "شماره‌ی سند"
               },
               "hidden": false,
               "hideZero": false,
@@ -3976,6 +4060,24 @@
               "sortable": true,
               "type": "text",
               "width": 160
+            },
+            "referenceType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reference",
+                "fa": "مرجع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "referenceType",
+              "labels": "warehouse.movement.reference-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
             },
             "type": {
               "actions": [],
@@ -3988,6 +4090,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "type",
+              "labels": "warehouse.movement.transaction-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4047,7 +4150,8 @@
             "q",
             "categoryId",
             "lowStockOnly",
-            "criticalOnly"
+            "criticalOnly",
+            "onlyActive"
           ],
           "fields": {
             "categoryId": {
@@ -4099,6 +4203,24 @@
                 }
               ],
               "value": "{{params.lowStockOnly}}"
+            },
+            "onlyActive": {
+              "kind": "select",
+              "label": {
+                "en": "Only active",
+                "fa": "فقط فعال"
+              },
+              "name": "onlyActive",
+              "options": [
+                {
+                  "label": {
+                    "en": "Yes",
+                    "fa": "بله"
+                  },
+                  "value": "true"
+                }
+              ],
+              "value": "{{params.onlyActive}}"
             },
             "q": {
               "kind": "text",
@@ -4360,7 +4482,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/material-items-grid?f.q={{params.q|url}}&f.categoryId={{params.categoryId|url}}&f.lowStockOnly={{params.lowStockOnly|url}}&f.criticalOnly={{params.criticalOnly|url}}"
+            "url": "/d/material-items-grid?f.q={{params.q|url}}&f.categoryId={{params.categoryId|url}}&f.lowStockOnly={{params.lowStockOnly|url}}&f.criticalOnly={{params.criticalOnly|url}}&f.onlyActive={{params.onlyActive|url}}"
           }
         },
         "new": {
@@ -4574,17 +4696,15 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "state",
               "tones": {
-                "Approved": "success",
-                "Cancelled": "danger",
-                "Closed": "success",
-                "Draft": "neutral",
-                "Evaluated": "success",
-                "Issued to Procurement": "success",
-                "Rejected": "danger",
-                "Sent": "info",
-                "Submitted": "info",
-                "Under Technical Review": "warning"
+                "approved": "success",
+                "cancelled": "danger",
+                "closed": "success",
+                "draft": "neutral",
+                "issued": "success",
+                "submitted": "info",
+                "technical-review": "warning"
               },
               "type": "badge",
               "width": 160
@@ -4772,17 +4892,15 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "state",
               "tones": {
-                "Approved": "success",
-                "Cancelled": "danger",
-                "Closed": "success",
-                "Draft": "neutral",
-                "Evaluated": "success",
-                "Issued to Procurement": "success",
-                "Rejected": "danger",
-                "Sent": "info",
-                "Submitted": "info",
-                "Under Technical Review": "warning"
+                "approved": "success",
+                "cancelled": "danger",
+                "closed": "success",
+                "draft": "neutral",
+                "issued": "success",
+                "submitted": "info",
+                "technical-review": "warning"
               },
               "type": "badge",
               "width": 160

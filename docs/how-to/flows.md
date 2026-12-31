@@ -64,7 +64,7 @@ A model says in `storage.persons` that its rows name responsible persons; no cod
 
 `set-field`, `create-record`, `update-records`, `clone-record`, `notify`, `resolve-notifications`, `personal-rules`, `post`, and for quantities that are held `allocate`, `consume`, `release`, `settle`.
 
-- A value is an expression over `record`, `posted`, `user`, `step` and, over child rows, `row`. A fixed text is quoted: `"'Closed'"`. `now()` is the time of the move.
+- A value is an expression over `record`, `posted`, `user`, `step` and, over child rows, `row`. A fixed text is quoted: `"'Closed'"`. `now()` is the time of the move. A day of the record compares with `today()`, a moment (it keeps its time) with `now()`, in conditions and values alike.
 - `match` and `where` are the words of a [where](read-rows.md#2-which-rows-the-words-of-where), not expressions.
 - `"when": "!isEmpty(posted.x)"` leaves a field alone when nothing was posted.
 - A text that is stored stands in fa and en in `texts` of the effect, read as `step.texts.name`: it is written in the language of the person who takes the step.

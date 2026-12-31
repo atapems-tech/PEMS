@@ -10,9 +10,9 @@
     "menu": { "in": "productivity", "order": 14, "key": "productivity-values", "title": { "en": "Values and behaviour codes", "fa": "ارزش‌ها و کدهای رفتاری" } },
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },
-      { "slug": "name", "title": { "en": "Value", "fa": "ارزش" }, "maxLength": 200, "required": true },
+      { "slug": "name", "title": { "en": "Value", "fa": "ارزش" }, "maxLength": 200, "required": true, "twin": "name-fa" },
       { "slug": "name-fa", "title": { "en": "Value (Persian)", "fa": "ارزش (فارسی)" }, "maxLength": 200 },
-      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true, "twin": "description-fa" },
       { "slug": "description-fa", "title": { "en": "Description (Persian)", "fa": "شرح (فارسی)" }, "multiline": true },
       { "slug": "display-order", "type": "number" }
     ],
@@ -52,7 +52,7 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/productivity/value/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/productivity/value/{{params.id}}/edit", "permission": "productivity.value.write", "text": { "en": "Edit", "fa": "ویرایش" } },
                   { "href": "/productivity/value", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }

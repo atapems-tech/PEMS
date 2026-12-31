@@ -9,13 +9,6 @@
         "deny": [
           {
             "message": {
-              "en": "The status is required.",
-              "fa": "وضعیت الزامی است."
-            },
-            "when": "isEmpty(trim(values.status))"
-          },
-          {
-            "message": {
               "en": "Enter at least one of the low or high values; an empty or assumed threshold is not saved.",
               "fa": "حداقل یکی از مقدار پایین یا بالا باید وارد شود؛ آستانه‌ی خالی یا فرضی ثبت نمی‌شود."
             },
@@ -133,7 +126,7 @@
       "redirect": "/p/maintenance-master-data",
       "success": {
         "en": "Evaluation profile created. Now add its real limits from the Add evaluation limit button.",
-        "fa": "پروفایل ارزیابی ساخته شد. حالا آستانه‌های واقعی را از دکمه‌ی «افزودن آستانه» وارد کنید."
+        "fa": "پروفایل ارزیابی ساخته شد. حالا آستانه‌های واقعی را از دکمه‌ی «افزودن آستانه‌ی ارزیابی» وارد کنید."
       }
     },
     "/a/mmd-create-group": {
@@ -590,14 +583,17 @@
           "maintenanceGroupId": "group",
           "maintenanceTypeId": "maintenance-type"
         },
-        "asStored": true,
         "fields": [
           "code",
           "name",
           "group",
           "maintenance-type",
           "is-active",
-          "display-order"
+          "display-order",
+          {
+            "hidden": true,
+            "name": "name-fa"
+          }
         ],
         "lookups": [
           {
@@ -614,16 +610,14 @@
         "model": "maintenance.activity",
         "search": [
           "code",
-          "name"
+          "name",
+          "name-fa"
         ],
         "sort": [
           "group",
           "display-order",
           "name"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "provider": "record",
       "providerGate": true,
@@ -656,10 +650,7 @@
         ],
         "sort": [
           "name"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "provider": "record",
       "providerGate": true,
@@ -811,10 +802,10 @@
           "equipmentClassId": "equipment-class",
           "evaluationProfileId": "id",
           "isActive": "is-active",
+          "operatingCondition": "operating-condition",
           "standardReferenceId": "standard-reference",
           "variableType": "variable-type"
         },
-        "asStored": true,
         "counts": [
           {
             "model": "maintenance.evaluation-limit",
@@ -828,7 +819,12 @@
           "variable-type",
           "standard-reference",
           "equipment-class",
-          "is-active"
+          "operating-condition",
+          "is-active",
+          {
+            "hidden": true,
+            "name": "name-fa"
+          }
         ],
         "lookups": [
           {
@@ -846,6 +842,7 @@
         "search": [
           "code",
           "name",
+          "name-fa",
           "variable-type"
         ],
         "sort": [
@@ -865,7 +862,6 @@
           "failureModeId": "id",
           "isActive": "is-active"
         },
-        "asStored": true,
         "fields": [
           "code",
           "name",
@@ -885,6 +881,10 @@
           {
             "hidden": true,
             "name": "display-order"
+          },
+          {
+            "hidden": true,
+            "name": "name-fa"
           }
         ],
         "lookups": [
@@ -907,16 +907,14 @@
         "model": "maintenance.failure-mode",
         "search": [
           "code",
-          "name"
+          "name",
+          "name-fa"
         ],
         "sort": [
           "equipment-class",
           "display-order",
           "name"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "permission": "MaintenanceMasterData.View",
       "provider": "record",
@@ -1000,10 +998,7 @@
         "sort": [
           "display-order",
           "name"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "provider": "record",
       "providerGate": true,
@@ -1031,14 +1026,17 @@
           "maintenanceStrategyTypeId": "maintenance-strategy-type",
           "pMTemplateId": "id"
         },
-        "asStored": true,
         "fields": [
           "code",
           "name",
           "equipment-class",
           "maintenance-strategy-type",
           "is-active",
-          "display-order"
+          "display-order",
+          {
+            "hidden": true,
+            "name": "name-fa"
+          }
         ],
         "lookups": [
           {
@@ -1056,16 +1054,14 @@
         "model": "maintenance.pm-template",
         "search": [
           "code",
-          "name"
+          "name",
+          "name-fa"
         ],
         "sort": [
           "equipment-class",
           "display-order",
           "name"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "provider": "record",
       "providerGate": true,
@@ -1110,10 +1106,7 @@
         ],
         "sort": [
           "name"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "provider": "record",
       "providerGate": true,
@@ -1146,10 +1139,7 @@
         ],
         "sort": [
           "name"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "provider": "record",
       "providerGate": true,
@@ -1164,28 +1154,29 @@
           "standardNumber": "standard-number",
           "standardReferenceId": "id"
         },
-        "asStored": true,
         "fields": [
           "code",
           "title",
           "organization",
           "standard-number",
-          "is-active"
+          "is-active",
+          {
+            "hidden": true,
+            "name": "title-fa"
+          }
         ],
         "model": "maintenance.standard-reference",
         "search": [
           "code",
           "title",
+          "title-fa",
           "organization",
           "standard-number"
         ],
         "sort": [
           "organization",
           "standard-number"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "provider": "record",
       "providerGate": true,
@@ -1230,10 +1221,7 @@
         "sort": [
           "display-order",
           "name"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "provider": "record",
       "providerGate": true,
@@ -1371,30 +1359,22 @@
           "slugFrozen": false
         },
         "status": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "textArea",
+          "kind": "select",
           "label": {
             "en": "Status",
             "fa": "وضعیت"
           },
-          "labelHidden": false,
-          "maxLength": 500,
-          "multiple": false,
           "name": "status",
-          "optionsFrom": "maintenance.evaluation-limit.status.options",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "maintenance.evaluation-limit.status",
+            "only": [
+              "normal",
+              "warning",
+              "alarm",
+              "critical"
+            ]
+          },
+          "required": true
         }
       },
       "key": "mmd-add-evaluation-limit",
@@ -1538,30 +1518,22 @@
           "slugFrozen": false
         },
         "status": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "textArea",
+          "kind": "select",
           "label": {
             "en": "Status",
             "fa": "وضعیت"
           },
-          "labelHidden": false,
-          "maxLength": 500,
-          "multiple": false,
           "name": "status",
-          "optionsFrom": "maintenance.evaluation-limit.status.options",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "maintenance.evaluation-limit.status",
+            "only": [
+              "normal",
+              "warning",
+              "alarm",
+              "critical"
+            ]
+          },
+          "required": true
         }
       },
       "key": "mmd-add-evaluation-limit",
@@ -1640,7 +1612,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -1732,7 +1704,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -1767,15 +1739,16 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Condition",
             "fa": "وضعیت تجهیز"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 50,
           "multiple": false,
           "name": "condition",
+          "optionsFrom": "maintenance.condition-priority.condition.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1834,15 +1807,16 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Condition",
             "fa": "وضعیت تجهیز"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 50,
           "multiple": false,
           "name": "condition",
+          "optionsFrom": "maintenance.condition-priority.condition.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1909,7 +1883,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 30,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -1959,7 +1933,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -1984,7 +1958,7 @@
             "fa": "نام فارسی"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
@@ -2027,7 +2001,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 30,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -2077,7 +2051,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -2102,7 +2076,7 @@
             "fa": "نام فارسی"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
@@ -2168,13 +2142,12 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "dateTime",
           "label": {
             "en": "Effective from",
             "fa": "تاریخ اثر"
           },
           "labelHidden": false,
-          "maxLength": 500,
           "multiple": false,
           "name": "effectiveFrom",
           "ordered": false,
@@ -2391,13 +2364,12 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "dateTime",
           "label": {
             "en": "Effective from",
             "fa": "تاریخ اثر"
           },
           "labelHidden": false,
-          "maxLength": 500,
           "multiple": false,
           "name": "effectiveFrom",
           "ordered": false,
@@ -2901,7 +2873,7 @@
           "kind": "select",
           "label": {
             "en": "Maintenance type",
-            "fa": "نوع تعمیرات"
+            "fa": "نوع نگهداری"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3071,7 +3043,7 @@
           "kind": "select",
           "label": {
             "en": "Maintenance type",
-            "fa": "نوع تعمیرات"
+            "fa": "نوع نگهداری"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3167,7 +3139,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 30,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -3217,7 +3189,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -3242,7 +3214,7 @@
             "fa": "نام فارسی"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
@@ -3264,7 +3236,7 @@
       "submits": "/a/mmd-create-maintenance-strategy-type",
       "title": {
         "en": "Create maintenance strategy type",
-        "fa": "ایجاد نوع استراتژی تعمیرات"
+        "fa": "ایجاد نوع استراتژی نگهداری"
       }
     },
     "/f/mmd-create-maintenance-strategy-type/{id}": {
@@ -3285,7 +3257,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 30,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -3335,7 +3307,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -3360,7 +3332,7 @@
             "fa": "نام فارسی"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
@@ -3382,7 +3354,7 @@
       "submits": "/a/mmd-create-maintenance-strategy-type",
       "title": {
         "en": "Create maintenance strategy type",
-        "fa": "ایجاد نوع استراتژی تعمیرات"
+        "fa": "ایجاد نوع استراتژی نگهداری"
       }
     },
     "/f/mmd-create-maintenance-type": {
@@ -3403,7 +3375,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 30,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -3453,7 +3425,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -3478,7 +3450,7 @@
             "fa": "نام فارسی"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
@@ -3500,7 +3472,7 @@
       "submits": "/a/mmd-create-maintenance-type",
       "title": {
         "en": "Create maintenance type",
-        "fa": "ایجاد نوع تعمیرات"
+        "fa": "ایجاد نوع نگهداری"
       }
     },
     "/f/mmd-create-maintenance-type/{id}": {
@@ -3521,7 +3493,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 30,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -3571,7 +3543,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -3596,7 +3568,7 @@
             "fa": "نام فارسی"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
@@ -3618,7 +3590,7 @@
       "submits": "/a/mmd-create-maintenance-type",
       "title": {
         "en": "Create maintenance type",
-        "fa": "ایجاد نوع تعمیرات"
+        "fa": "ایجاد نوع نگهداری"
       }
     },
     "/f/mmd-create-qualification": {
@@ -3688,7 +3660,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -3780,7 +3752,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -3872,7 +3844,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -3964,7 +3936,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -4009,7 +3981,7 @@
             "fa": "دسته"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 100,
           "multiple": false,
           "name": "category",
           "optionsFrom": "maintenance.standard-reference.category.options",
@@ -4180,7 +4152,7 @@
             "fa": "دسته"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 100,
           "multiple": false,
           "name": "category",
           "optionsFrom": "maintenance.standard-reference.category.options",
@@ -5411,7 +5383,7 @@
       "submits": "/a/mmd-toggle-maintenance-strategy-type-active",
       "title": {
         "en": "Activate or deactivate maintenance strategy type",
-        "fa": "فعال یا غیرفعال کردن نوع استراتژی تعمیرات"
+        "fa": "فعال یا غیرفعال کردن نوع استراتژی نگهداری"
       }
     },
     "/f/mmd-toggle-maintenance-strategy-type-active/{id}": {
@@ -5450,7 +5422,7 @@
       "submits": "/a/mmd-toggle-maintenance-strategy-type-active",
       "title": {
         "en": "Activate or deactivate maintenance strategy type",
-        "fa": "فعال یا غیرفعال کردن نوع استراتژی تعمیرات"
+        "fa": "فعال یا غیرفعال کردن نوع استراتژی نگهداری"
       }
     },
     "/f/mmd-toggle-maintenance-type-active": {
@@ -5489,7 +5461,7 @@
       "submits": "/a/mmd-toggle-maintenance-type-active",
       "title": {
         "en": "Activate or deactivate maintenance type",
-        "fa": "فعال یا غیرفعال کردن نوع تعمیرات"
+        "fa": "فعال یا غیرفعال کردن نوع نگهداری"
       }
     },
     "/f/mmd-toggle-maintenance-type-active/{id}": {
@@ -5528,7 +5500,7 @@
       "submits": "/a/mmd-toggle-maintenance-type-active",
       "title": {
         "en": "Activate or deactivate maintenance type",
-        "fa": "فعال یا غیرفعال کردن نوع تعمیرات"
+        "fa": "فعال یا غیرفعال کردن نوع نگهداری"
       }
     },
     "/f/mmd-toggle-p-m-template-active": {

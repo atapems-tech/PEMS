@@ -11,7 +11,7 @@
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },
       { "slug": "criterion", "type": "choice", "title": { "en": "EFQM criterion", "fa": "معیار EFQM" }, "required": true, "choices": "productivity.assessment.criterion" },
-      { "slug": "question", "maxLength": 500, "required": true },
+      { "slug": "question", "maxLength": 500, "required": true, "twin": "question-fa" },
       { "slug": "question-fa", "title": { "en": "Question (Persian)", "fa": "پرسش (فارسی)" }, "maxLength": 500 },
       {
         "slug": "evidence-state",

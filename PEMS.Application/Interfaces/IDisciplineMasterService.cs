@@ -26,7 +26,7 @@ public static class DisciplineErrorKeys
     public const string InUse = "Disc_Err_InUse";
 }
 
-/// <summary>Master-data مدیریت دیسیپلین روی همان Entity موجود (Discipline).</summary>
+/// <summary>Manages the disciplines (Discipline).</summary>
 public interface IDisciplineMasterService
 {
     // REST API (the pages read and write through the generic entity layer): row version and a result that carries the stored record.

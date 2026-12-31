@@ -7,7 +7,7 @@
   "payload": {
     "module": { "slug": "work", "enabled": true },
     "shared": {
-      "asked-action": { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "required": true, "maxLength": 100 },
+      "asked-action": { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "required": true, "maxLength": 100, "hidden": true },
       "action-and-comment": [{ "use": "work.asked-action" }, { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }],
       "criticality-of-equipment": [
         {
@@ -68,13 +68,11 @@
         "gate": "{gate}",
         "flowStep": true,
         "missing": { "en": "Work Order not found.", "fa": "دستور کار یافت نشد." },
-        "deny": [
-          {
-            "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)",
-            "message": { "en": "A reason is required for a correction.", "fa": "ثبت دلیل برای اصلاح الزامی است." }
-          }
-        ],
         "values": { "part": "literal:{part}", "action": "literal:{action}" }
+      },
+      "correction-reason": {
+        "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)",
+        "message": { "en": "A reason is required for a correction.", "fa": "ثبت دلیل برای اصلاح الزامی است." }
       },
       "created": { "handler": "access.record", "resource": "WorkOrder", "action": "Create", "reason": "Created the work order", "values": { "resourceId": "step:order.id" } },
       "edited": { "handler": "access.record", "resource": "WorkOrder", "action": "Edit", "reason": "Edited the work order", "values": { "resourceId": "step:phase.id" } },
@@ -266,7 +264,6 @@
       "linkTargets": { "work.work-order-review": "/p/work-order-details?id={id}" }
     },
     "sources": {
-      "job-plan-skills": { "title": { "en": "Skills", "fa": "مهارت‌ها" }, "kind": "provider", "provider": "record-options", "model": "maintenance.skill", "label": "name" },
       "work-order-material-item-options-opts": {
         "title": { "en": "Stock material items", "fa": "اقلام انباری" },
         "kind": "provider",
@@ -280,7 +277,7 @@
     "screens": {
       "work.cmms-operations": {
         "title": { "en": "CMMS operations dashboard", "fa": "داشبورد عملیات CMMS" },
-        "description": { "en": "Work requests, work orders, PM compliance and maintenance types", "fa": "درخواست‌ها، دستور کارها، تطابق PM و نوع تعمیرات" },
+        "description": { "en": "Work requests, work orders, PM compliance and maintenance types", "fa": "درخواست‌ها، دستور کارها، تطابق PM و نوع نگهداری" },
         "payload": {
           "screen": { "module": "work", "slug": "cmms-operations" },
           "menu": { "in": "sec.cmms", "order": 150, "key": "cmms.operations", "title": { "en": "CMMS Operations", "fa": "عملیات CMMS" }, "icon": "bi-speedometer2" },
@@ -375,7 +372,7 @@
                   },
                   {
                     "id": "type-summary",
-                    "tab": { "key": "types", "label": { "en": "Maintenance types", "fa": "نوع تعمیرات" }, "icon": "bi-pie-chart" },
+                    "tab": { "key": "types", "label": { "en": "Maintenance types", "fa": "نوع نگهداری" }, "icon": "bi-pie-chart" },
                     "record": "/d/cmms-ops-type-summary",
                     "bindings": { "record": { "source": "/d/cmms-ops-type-summary", "first": true } },
                     "fields": ["dataStatus", { "key": "emergencyWorkRatio", "label": { "en": "Emergency work ratio", "fa": "نسبت کار اضطراری" } }]
@@ -426,7 +423,7 @@
                   "maxRows": 200000
                 },
                 "cmms-ops-type-summary": {
-                  "title": { "en": "Maintenance type summary", "fa": "خلاصه‌ی نوع تعمیرات" },
+                  "title": { "en": "Maintenance type summary", "fa": "خلاصه‌ی نوع نگهداری" },
                   "model": "work.work-order",
                   "measures": [
                     { "name": "total", "fn": "count" },

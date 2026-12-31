@@ -27,7 +27,7 @@ public class OrganizationSubordinateResolver : IOrganizationSubordinateResolver
         var activeEmployees = await _ctx.Employees.AsNoTracking().Where(e => e.IsActive)
             .Select(e => new { e.EmployeeId, e.FirstName, e.LastName }).ToDictionaryAsync(e => e.EmployeeId, ct);
 
-        // سمت اصلیِ معتبر؛ بدون آن هیچ رابطه‌ای حدس زده نمی‌شود
+        // the valid primary position; without it no relation is guessed
         var primaries = assignments.Where(a => a.EmployeeId == employeeId && a.IsPrimary).ToList();
         if (primaries.Count != 1 || !byId.TryGetValue(primaries[0].PositionId, out var mine)) return OrgRelations.Empty;
 

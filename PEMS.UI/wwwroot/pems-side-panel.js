@@ -5,7 +5,8 @@
 //  - The form is posted in the background. A form in the answer (a refusal with its errors, or the next step) is shown in the panel; any other answer is the
 //    page after the save: the parts named in data-refresh are taken from it, the message is said in the panel, and the focus goes back to the link that
 //    opened the form. With data-stay a save that leads to another page leaves the user here and the parts are read again.
-//  - An action button (a form to /a/) inside such a part runs in place too, and window "pems:changed" reads the parts again (a card was moved).
+//  - An action button (a form to /a/) inside such a part runs in place too, and window "pems:changed" reads the parts again (a card was moved); its
+//    detail may say what follows (then). The focus stays where it was in a part that is read again, and a list stays scrolled and unfolded as it was.
 // Without script, and for every other link, nothing changes. Texts are inputs on the panel.
 (function (root, factory) {
     var api = factory();
@@ -45,12 +46,12 @@
 
     function plainClick(e) { return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey; }
 
-    // ---- one panel `p`: its elements, the forms it takes, the address of the form shown (opened) and the number of the last request (asked)
+    // ---- one panel `p`: its elements, the forms it takes, the address of the form shown (opened) and the number of the last request (asked) for a form and for the parts
 
     function panelParts(panel) {
         var heading = panel.querySelector('.pems-side__title');
         return {
-            panel: panel, heading: heading, restingTitle: heading.textContent, opened: '', asked: 0,
+            panel: panel, heading: heading, restingTitle: heading.textContent, opened: '', asked: { form: 0, parts: 0 }, saving: Promise.resolve(),
             stay: panel.hasAttribute('data-stay'), forms: wordsOf(panel.getAttribute('data-pems-side-panel')), partIds: wordsOf(panel.getAttribute('data-refresh')),
             body: panel.querySelector('[data-pems-side-body]'), empty: panel.querySelector('[data-pems-side-empty]'),
             status: panel.querySelector('[data-pems-side-status]'), close: panel.querySelector('[data-pems-side-close]')
@@ -62,18 +63,15 @@
 
     /** The parts of the page that show what the forms change. */
     function partsOf(p) { return p.partIds.map(function (id) { return document.getElementById(id); }).filter(Boolean); }
-    function linksTo(part, href) {
-        return Array.prototype.filter.call(part.querySelectorAll('a[href]'), function (a) { return a.getAttribute('href') === href; });
-    }
 
     /** Marks the links that open the form in the panel. */
     function markCurrent(p) {
         document.querySelectorAll('[data-pems-side-current]').forEach(function (a) { a.removeAttribute('data-pems-side-current'); });
-        if (p.opened) partsOf(p).forEach(function (part) { linksTo(part, p.opened).forEach(function (a) { a.setAttribute('data-pems-side-current', ''); }); });
+        if (p.opened) partsOf(p).forEach(function (part) { window.PemsDom.linksTo(part, p.opened).forEach(function (a) { a.setAttribute('data-pems-side-current', ''); }); });
     }
 
     function focusOn(part, href) {
-        var link = linksTo(part, href)[0];
+        var link = window.PemsDom.linksTo(part, href)[0];
         if (link) link.focus();
         return !!link;
     }
@@ -131,26 +129,26 @@
 
     // ---- requests: the answer is a page; null when it failed or a newer request was made
 
-    function requestPage(p, url, options) {
-        var mine = ++p.asked;
+    function requestPage(p, url, options, what) {
+        var line = what || 'form', mine = ++p.asked[line];   // a form that is opened does not stop the parts from being read again
         sayPanel(p, 'loading');
         p.panel.setAttribute('aria-busy', 'true');
-        return fetch(url, Object.assign({ credentials: 'same-origin' }, options)).then(function (r) {
+        return window.PemsFetch.answer(url, options).then(function (r) {
             return r.text().then(function (html) { return { ok: r.ok, url: r.url, doc: new DOMParser().parseFromString(html, 'text/html') }; });
         }).then(function (answer) {
             p.panel.removeAttribute('aria-busy');
-            if (mine !== p.asked) return null;
+            if (mine !== p.asked[line]) return null;
             p.status.textContent = '';
             return answer;
-        }).catch(function () {
+        }).catch(function (e) {
             p.panel.removeAttribute('aria-busy');
-            if (mine === p.asked) sayPanel(p, 'failed');
-            return null;
+            if (mine === p.asked[line]) sayPanel(p, 'failed');
+            return e.status === 401 && !options ? { ok: false } : null;   // signed out while reading: the page itself leads to the sign-in
         });
     }
 
     function openInPanel(p, href) {
-        return mayLeave(p).then(function (yes) { return yes ? requestPage(p, href) : null; }).then(function (a) {
+        return p.saving.then(function () { return mayLeave(p); }).then(function (yes) { return yes ? requestPage(p, href) : null; }).then(function (a) {
             if (!a) return;
             var form = a.ok && a.doc.querySelector('form.pems-form');
             if (!form) { location.assign(href); return; }   // signed out, refused or no form: the page itself says why
@@ -159,21 +157,38 @@
         });
     }
 
+    var SCROLLED = 'ol, ul';
+
+    function keepScroll(old, now) {
+        var lists = now.querySelectorAll(SCROLLED);
+        old.querySelectorAll(SCROLLED).forEach(function (list, i) { if (list.scrollLeft && lists[i]) lists[i].scrollLeft = list.scrollLeft; });
+    }
+
+    /** What was unfolded stays unfolded. */
+    function keepOpen(old, now) {
+        var folds = now.querySelectorAll('details');
+        old.querySelectorAll('details').forEach(function (fold, i) { if (folds[i]) folds[i].open = fold.open; });
+    }
+
     /** Takes the parts of the page from a newer copy of it; the focus stays on the same thing when it is still there. */
     function refreshParts(p, doc) {
         partsOf(p).forEach(function (old) {
-            var now = doc.getElementById(old.id), href = old.contains(document.activeElement) ? document.activeElement.getAttribute('href') : null;
+            var now = doc.getElementById(old.id), focused = window.PemsDom.focusIn(old);
             if (!now) return;
             if (old.pemsGrid) { old.pemsGrid.reload(); return; }   // a grid reads its rows itself
             now = document.importNode(now, true);
-            old.replaceWith(now);
-            if (href) focusOn(now, href);
+            old.after(now);
+            keepScroll(old, now);
+            keepOpen(old, now);
+            old.remove();
+            if (window.PemsOverlay) window.PemsOverlay.init(now);   // its menus close on Escape again
+            if (focused) window.PemsDom.focusAgain(now, focused);
         });
         markCurrent(p);
     }
 
     function reloadPage(p, message, url) {
-        return requestPage(p, url || location.href).then(function (a) {
+        return requestPage(p, url || location.href, null, 'parts').then(function (a) {
             if (!a) return;
             if (!a.ok) { location.reload(); return; }
             refreshParts(p, a.doc);
@@ -192,7 +207,7 @@
             var said = (toast && toast.textContent.trim()) || panelText(p, 'saved'), again = pageAfter(a.url, location.href);
             var elsewhere = new URL(a.url, location.href).pathname !== location.pathname;
             if (elsewhere && p.stay) again = location.href;
-            if (again) { rest(p); return reloadPage(p, said, again).then(function () { backTo(p, from); }); }
+            if (again) { rest(p); reloadPage(p, said, again).then(function () { if (!p.opened) backTo(p, from); }); return; }   // not out of a form opened meanwhile
             if (!elsewhere || !p.partIds.some(function (id) { return a.doc.getElementById(id); })) { location.assign(a.url); return; }   // the save leads to another page
             rest(p);
             refreshParts(p, a.doc);
@@ -201,9 +216,16 @@
         });
     }
 
+    /** A part of the page may change only while no changed form stands open: the form is of a place the change could move. */
+    function mayChange(p) {
+        if (isChanged(p)) sayPanel(p, 'unsaved');
+        return !isChanged(p);
+    }
+
     /** An action button of a refreshed part: posted as the page would post it, the answer read as JSON. */
     function postAction(p, form) {
-        fetch(form.getAttribute('action'), { method: 'POST', body: new FormData(form), credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        if (!mayChange(p)) return;
+        window.PemsFetch.answer(form.getAttribute('action'), { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } })
             .then(function (r) { return r.json(); })
             .then(function (a) {
                 if (!a.ok) { sayPanel(p, 'failed', a.error); return; }
@@ -233,7 +255,8 @@
             var inPart = (form.getAttribute('action') || '').indexOf('/a/') === 0 && partsOf(p).some(function (part) { return part.contains(form); });
             if (!inPanel && !inPart) return;
             e.preventDefault();
-            if (inPanel) saveForm(p, form, e.submitter); else postAction(p, form);
+            if (!inPanel) { postAction(p, form); return; }
+            p.saving = saveForm(p, form, e.submitter).catch(function () { sayPanel(p, 'failed'); });   // another form opens after its answer
         });
 
         p.close.addEventListener('click', function () {
@@ -241,7 +264,12 @@
             mayLeave(p).then(function (yes) { if (yes) { rest(p); backTo(p, from); } });
         });
         panel.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !p.close.hidden && !e.defaultPrevented) p.close.click(); });
-        window.addEventListener('pems:changed', function (e) { reloadPage(p, e.detail && e.detail.message); });
+        window.addEventListener('pems:changing', function (e) { if (!mayChange(p)) e.preventDefault(); });
+        window.addEventListener('pems:changed', function (e) {
+            var detail = e.detail || {};
+            if (!isChanged(p)) rest(p);   // the place it was opened for may have moved
+            reloadPage(p, detail.message).then(function () { if (detail.then) detail.then(); });
+        });
     }
 
     function startPanels() {

@@ -75,6 +75,7 @@
                     "fa": "چاپ و ثبت"
                   },
                   "method": "get",
+                  "showWhen": "row.status == 'Active'",
                   "tone": "secondary",
                   "url": "/f/barcode-print?id={id}",
                   "values": {}
@@ -163,8 +164,9 @@
               "sortable": true,
               "tones": {
                 "Active": "success",
-                "Damaged": "danger",
-                "Retired": "neutral"
+                "Disabled": "neutral",
+                "Replaced": "info",
+                "Revoked": "danger"
               },
               "type": "badge",
               "width": 115

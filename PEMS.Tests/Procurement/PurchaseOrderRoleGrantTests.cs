@@ -1,4 +1,3 @@
-using PEMS.Persistence.Identity;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Procurement;
@@ -14,7 +13,7 @@ public class PurchaseOrderRoleGrantTests
     {
         var ctx = PemsDbContextFactory.CreateInMemory(nameof(ExistingProcurementRoles_GetPurchaseOrderRights));
         // another role already has rights of purchase orders, the procurement roles have none
-        await StoredRights.SetAsync(ctx, SystemRoles.ContractManager, held: true, "PurchaseOrder.View", "PurchaseOrder.Create", "PurchaseOrder.Edit");
+        await StoredRights.SetAsync(ctx, BaseRoles.ContractManager, held: true, "PurchaseOrder.View", "PurchaseOrder.Create", "PurchaseOrder.Edit");
 
         await ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 

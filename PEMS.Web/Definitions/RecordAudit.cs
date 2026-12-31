@@ -51,7 +51,7 @@ public static class RecordAudit
 
     /// <summary>The names the log gives a field, one for each column a write of it sets: the entity's properties for an adopted table, else the field's own
     /// name.</summary>
-    private static IReadOnlyList<string> Names(RecordModel type, string field)
+    internal static IReadOnlyList<string> Names(RecordModel type, string field)
     {
         if (type.Adopt is not { } adopt) return [field];
         if (adopt.Values.GetValueOrDefault(field) is { } values) return [values.Column];

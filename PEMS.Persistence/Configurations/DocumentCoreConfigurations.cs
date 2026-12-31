@@ -14,8 +14,8 @@ public sealed class DocumentConfiguration() : Mapping<Document>(builder =>
     builder.HasIndex(x => new { x.IsActive, x.ProjectId, x.CreatedDate });
     builder.HasIndex(x => new { x.IsActive, x.Status });
 
-    // جلوگیری از تکرار شماره‌ی مدرک در سطح دیتابیس - چه از مسیر خودکار (NumberingService اتمیک) چه از مسیر شماره‌گذاری دستی (CanManualNumber). فیلتر روی
-    // مقادیر غیرخالی چون بعضی رکوردهای قدیمی/تست ممکن است DocumentNo خالی داشته باشند و SQL Server یک ایندکس Unique معمولی بیش از یک NULL/خالی را رد می‌کند.
+    // No document number twice, whether it came from NumberingService or was typed by hand (CanManualNumber). Only over filled values: old records may have an
+    // empty number, and a plain unique index of SQL Server refuses a second empty one.
     builder.HasIndex(x => x.DocumentNo)
         .IsUnique()
         .HasFilter("[DocumentNo] IS NOT NULL AND [DocumentNo] <> ''");

@@ -55,14 +55,14 @@ public sealed partial class PageRenderer
         var tabs = new List<Tab>();
         var plain = new List<JsonObject>();
         string? look = null;
-        foreach (var instance in instances.OfType<JsonObject>())
+        foreach (var instance in await LiveAsync(instances, render.Ct))
         {
             if (instance["tab"] is not JsonObject settings || Str(settings["key"]) is not { } key || string.IsNullOrWhiteSpace(key))
                 { plain.Add(instance); continue; }
-            if (tabs.Find(t => t.Key == key) is not { } tab) tabs.Add(tab = new Tab(key, settings));
+            if (tabs.Find(t => t.Key == key) is not { } tab)
+                tabs.Add(tab = new Tab(key, (JsonObject)instances.OfType<JsonObject>().First(i => TabOf(i) == key)["tab"]!));
             tab.Instances.Add(instance);
-            if (look is null && ComponentLook.Named(ComponentLook.Of(settings, ComponentLook.Variant)
-                ?? ComponentLook.Of(settings, ComponentLook.LegacyVariant)) is { } named && ComponentLook.IsValid(named)) look = named;
+            if (look is null && ComponentLook.Named(ComponentLook.Of(settings, ComponentLook.Variant)) is { } named && ComponentLook.IsValid(named)) look = named;
         }
         await WriteInstanceListAsync(plain, render, html);
         if (tabs.Count == 0) return;
@@ -106,9 +106,10 @@ public sealed partial class PageRenderer
 
     /// <summary>The source of the searched filter <paramref name="field"/> of the page or of its template; null when there is none.</summary>
     public async Task<string?> SearchedFilterAsync(ResolvedDefinition page, string field, string appKey, CancellationToken ct)
-        => page.Payload is JsonObject root ? PageFilterChoices.SearchedSource(await ResolveRegionsAsync(root, appKey, [], ct, page.Source.Key), field) : null;
+        => page.Payload is JsonObject root ? PageFilterChoices.SearchedSource(await ResolveRegionsAsync(root, appKey, null, [], ct, page.Source.Key), field) : null;
 
-    private async Task<JsonObject> ResolveRegionsAsync(JsonObject root, string appKey, List<string> problems, CancellationToken ct, string? pageKey = null)
+    private async Task<JsonObject> ResolveRegionsAsync(JsonObject root, string appKey, IReadOnlyCollection<string>? roles, List<string> problems,
+        CancellationToken ct, string? pageKey = null)
     {
         var regions = new JsonObject();
         if (Str(root["template"]) is { } key)
@@ -119,7 +120,7 @@ public sealed partial class PageRenderer
                 try
                 {
                     // ${page} defaults take the page key
-                    foreach (var (name, list) in ComponentTemplate.ExpandRegions(await PieceAsync(definition, ct),
+                    foreach (var (name, list) in ComponentTemplate.ExpandRegions(await PieceAsync(definition, roles, ct),
                         root["args"] as JsonObject, pageKey))
                         regions[name] = list?.DeepClone();
                 }

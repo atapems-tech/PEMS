@@ -17,7 +17,7 @@ public sealed partial class DefinitionCatalogInputsTests
     // The lists that stay in the engines: lists of VALUES an input may take (types, operators, measures, tags, folders), not of input names. "File.cs:Name".
     private static readonly HashSet<string> Stays = new(StringComparer.Ordinal)
     {
-        "WhereWords.cs:Operators", "WhereWords.cs:Narrowing", "FileActions.cs:Folders", "OperationDefinitions.cs:ContextNames",
+        "DefinitionEditorProviders.cs:Asked", "PageRenderer.Rights.cs:Buttons", "WhereWords.cs:Operators", "WhereWords.cs:Narrowing", "FileActions.cs:Folders", "OperationDefinitions.cs:ContextNames",
         "LayoutDefinitionPart.cs:Tags", "ModelAttachments.cs:NotLinks", "ModelDefinitionKind.cs:Types", "ModelOpenAccess.cs:None", "ModuleDataAppliers.cs:ApplierKinds",
         "ModuleDataAppliers.cs:SidebarKinds", "RecordFilter.cs:WhereOperators", "RecordAggregate.cs:Functions", "RecordAggregate.cs:Derived", "RecordRanks.cs:WhereOperators",
         "RecordReadColumns.cs:Measures", "RecordRollups.cs:Measures", "RecordShownColumns.cs:Measures", "ModelWorkflowProvider.cs:Parts", "StepsRowProvider.cs:ReadHandlers", "RowsPipelineStages.cs:Names", "RowsPipelineStages.cs:ComputeFunctions", "RowsPipelineStages.cs:MeasureFunctions",
@@ -206,6 +206,15 @@ public sealed partial class DefinitionCatalogInputsTests
         var source = new JsonObject { ["kind"] = "provider", ["provider"] = "record-object", ["parameters"] = new JsonObject() };
         Assert.Equal(CatalogInputs.Of("source:record-object").ToArray(), At("data-source", source, "/parameters").Select(p => p.Name).ToArray());
         Assert.Equal(CatalogInputs.Of("page.instance").ToArray(), At("page", new JsonObject { ["regions"] = new JsonObject { ["main"] = new JsonArray(new JsonObject()) } }, "/regions/main/0").Select(p => p.Name).ToArray());
+        // the short form: the inputs of what a part names stand on the part itself, also in a definition as it is stored
+        var model = new JsonObject { ["actions"] = new JsonObject { ["send"] = new JsonObject { ["handler"] = "file.export" } } };
+        var send = DefinitionSchemas.FromSchema(DefinitionCatalog.Root, DefinitionCatalog.SchemaFor("model", model, stored: true), "/actions/send", "en");
+        Assert.Superset(new HashSet<string> { "handler", "dataSource" }, send.Select(p => p.Name).ToHashSet());
+        Assert.DoesNotContain("profile", send.Select(p => p.Name));
+        Assert.Contains("file.upload", send.Single(p => p.Name == "handler").Choices);
+        // a text in each language is told from a map of texts, also when nothing is written yet
+        var button = DefinitionSchemas.FromSchema(DefinitionCatalog.Root, DefinitionCatalog.Root["inputs"]!["definition-card.button"], "/", "en").ToDictionary(p => p.Name, p => p.Type);
+        Assert.Equal((DefinitionValueTypes.Texts, DefinitionValueTypes.Object), (button["label"], button["values"]));
         // the catalog itself is not changed by the exact schema of a document
         Assert.Null(DefinitionCatalog.Root["inputs"]!["action"]!["properties"]!["parameters"]!["properties"]);
     }

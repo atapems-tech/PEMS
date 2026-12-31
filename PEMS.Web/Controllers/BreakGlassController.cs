@@ -16,8 +16,8 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>بازیابی break-glass روی سرور. صفحه فقط وقتی پاسخ می‌دهد که فایل درخواست (کمتر از ۱۵ دقیقه) در پوشه‌ی تعریف‌شده باشد - یا مسیر
-/// توکن فروشنده صریحاً روشن باشد - و درخواست از localhost یا شبکه‌ی مدیریتی بیاید؛ در غیر این صورت 404.</summary>
+/// <summary>Break-glass recovery on the server. The page answers only when a request file younger than 15 minutes is in the configured folder, or the way with
+/// the vendor's token is switched on, and the request comes from localhost or the management network; otherwise 404.</summary>
 [AllowAnonymous]
 [EnableRateLimiting(RecoveryRateLimiting.PolicyName)]
 [Route("break-glass")]

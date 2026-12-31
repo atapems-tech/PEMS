@@ -49,6 +49,18 @@
         "default": 60
       }
     ],
+    "rules": {
+      "validation": [
+        {
+          "each": [
+            { "low": "audit-weak-from", "high": "audit-acceptable-from" },
+            { "low": "audit-acceptable-from", "high": "audit-good-from" },
+            { "low": "audit-good-from", "high": "audit-very-good-from" }
+          ],
+          "part": { "use": "core.in-order", "with": { "low": "{low}", "high": "{high}" } }
+        }
+      ]
+    },
     "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" } }
   }
 }

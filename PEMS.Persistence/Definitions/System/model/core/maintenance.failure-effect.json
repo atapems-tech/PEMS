@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Failure effect", "fa": "اثر خرابی" },
   "description": {
-    "en": "The failure effects of the ISO 14224 catalogue on the FailureEffects table (read only for users; the shipped rows arrive by the seed list of the module).",
-    "fa": "اثرهای خرابی کاتالوگ ISO 14224 روی جدول FailureEffects (برای کاربر فقط خواندنی؛ ردیف‌های پیش‌فرض با فهرست seed ماژول می‌آیند)."
+    "en": "The failure effects of the ISO 14224 catalogue on the FailureEffects table; the shipped rows arrive by the seed list of the module.",
+    "fa": "اثرهای خرابی کاتالوگ ISO 14224 روی جدول FailureEffects؛ ردیف‌های پیش‌فرض با فهرست seed ماژول می‌آیند."
   },
   "payload": {
     "model": { "module": "maintenance", "slug": "failure-effect", "titleField": "name" },
@@ -19,12 +19,27 @@
       }
     },
     "fields": [
-      { "slug": "code", "maxLength": 50 },
-      { "slug": "name", "maxLength": 200 },
+      { "slug": "code", "maxLength": 50, "required": true },
+      { "slug": "name", "maxLength": 200, "twin": "name-fa", "required": true },
       { "slug": "name-fa", "maxLength": 200 },
-      { "slug": "display-order", "type": "number" },
+      { "slug": "display-order", "type": "number", "default": 0 },
       { "slug": "system-default", "type": "bool", "title": { "en": "Shipped row", "fa": "ردیف پیش‌فرض سامانه" }, "default": false }
     ],
-    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] } }
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code is already used.", "fa": "این کد قبلاً استفاده شده است." } }] },
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derived": "read",
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
+      "gates": { "use": "maintenance.master-data-gates" }
+    },
+    "list": {
+      "failure-effects": {
+        "use": "maintenance.catalogue-list",
+        "with": { "page": "failure-effects", "one": "failure effect", "oneFa": "اثر خرابی", "en": "Failure effects", "fa": "اثرهای خرابی" }
+      }
+    },
+    "form": {
+      "failure-effects": { "use": "maintenance.catalogue-form", "with": { "page": "failure-effects", "one": "failure effect", "en": "Failure effect", "fa": "اثر خرابی" } }
+    }
   }
 }

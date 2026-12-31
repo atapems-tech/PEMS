@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using PEMS.Application.Expressions;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
@@ -181,6 +182,17 @@ public sealed class PermitModelsShippedTests
     }
 
     [Fact]
+    public void An_emergency_override_is_shown_as_one_with_the_conditions_it_bypassed()
+    {
+        var shown = ShippedDefinitions.Payload("data-source", "permit-gate-decisions")["parameters"]!["computed"]!.AsArray().ToDictionary(c => (string)c!["name"]!, c => (string)c!["expression"]!);
+        string? Of(string name, bool over) => (string?)ExpressionCompiler.Compile(shown[name], ["row"]).Evaluate(new ExpressionContext(new Dictionary<string, object?>
+            { ["row"] = ShippedRows.Row(("is-override", over), ("result", "Eligible"), ("reasons", "No gas test"), ("override-reason", "Fire")) }, new DateTime(2026, 12, 23)));
+
+        Assert.Equal(("Override", "No gas test", "Fire"), (Of("resultText", true), Of("bypassed", true), Of("reasonText", true)));
+        Assert.Equal(("Eligible", "", "No gas test"), (Of("resultText", false), Of("bypassed", false), Of("reasonText", false)));
+    }
+
+    [Fact]
     public void A_blocked_start_of_work_leaves_its_decision_behind_and_a_passed_one_moves_the_permit()
     {
         var steps = ShippedDefinitions.Payload("action", "execution-gate-start-work")["parameters"]!["steps"]!.AsArray().ToDictionary(s => s!["as"]!.GetValue<string>(), s => s!);
@@ -202,5 +214,45 @@ public sealed class PermitModelsShippedTests
         var seed = ShippedDefinitions.Payload("reference-data", list);
         Assert.Equal(rows, seed["rows"]!.AsArray().Count);
         Assert.NotEmpty(seed["addMissing"]!.AsArray());
+    }
+
+    // ---- who keeps the limits and rules
+
+    [Theory]
+    [InlineData("gas-limit", "permit-gas-limits")]
+    [InlineData("gas-validity", "permit-gas-validities")]
+    [InlineData("execution-requirement", "permit-execution-requirements")]
+    [InlineData("simops-rule", "permit-simops-rules")]
+    [InlineData("competency-requirement", "permit-competency-requirements")]
+    public void Every_limit_has_a_list_and_a_form_under_one_right(string slug, string page)
+    {
+        const string right = "Permit.Configure";
+        Assert.Equal(right, (string?)ShippedDefinitions.Payload("data-source", page)["permission"]);
+        foreach (var verb in new[] { "create", "edit", "toggle" })
+        {
+            var action = ShippedDefinitions.Payload("action", $"{page}-{verb}");
+            Assert.Equal(right, (string?)action["permission"] ?? (string?)action["parameters"]!["permission"]);
+        }
+        Assert.Equal("/f/" + page, (string?)Limits().Select(p => p["inputs"]?["blocks"]?[0]?["href"]).Single(h => (string?)h == "/f/" + page));
+        Assert.Contains($"\"/d/{page}", ShippedDefinitions.Text("page", "permit-limits"));
+        Assert.NotEmpty(ShippedDefinitions.Payload("model", "permits." + slug)["unique"]!.AsArray());   // two rows for one thing would contradict each other
+    }
+
+    private static IEnumerable<JsonObject> Limits()
+        => ((JsonObject)ShippedDefinitions.Payload("page", "permit-limits")["regions"]!).SelectMany(r => r.Value!.AsArray()).OfType<JsonObject>();
+
+    [Fact]
+    public void The_limits_of_permits_are_kept_by_the_HSE_role()
+    {
+        Assert.Equal("Permit.Configure", (string?)ShippedDefinitions.Payload("page", "permit-limits")["permission"]);
+        Assert.Contains("Permit.Configure", ShippedDefinitions.Rights("permit-governance")["HSE"]);
+    }
+
+    [Fact]
+    public void A_competency_rule_names_the_actions_the_authority_check_asks_for()
+    {
+        var asked = ShippedDefinitions.Payload("data-source", "permit-authority")["parameters"]!["cases"]!.AsArray().Select(c => (string)c!["values"]!["action"]!);
+        var action = ModelRecords.Parse("permits", "competency-requirement", ShippedDefinitions.Payload("model", "permits.competency-requirement").ToJsonString()).Field("action")!;
+        Assert.Equal(asked.Order(StringComparer.Ordinal), action.Choices!.Select(c => c.Value).Order(StringComparer.Ordinal));
     }
 }

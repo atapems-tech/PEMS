@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
@@ -29,9 +28,7 @@ public sealed class ScreenFieldsCheck(PEMSDbContext db) : IDefinitionKeyedCheck
     public async Task<IReadOnlyList<DefinitionFieldError>> CheckAsync(string appKey, string key, string payloadJson, CancellationToken ct = default)
     {
         if (!Slug.TryParseKey(SlugKinds.Screen, key, out var module, out var model, out var slug)) return [];
-        JsonObject? screen;
-        try { screen = JsonNode.Parse(payloadJson) as JsonObject; } catch (JsonException) { return []; }
-        if (screen is null) return [];
+        if (ServedDefinitions.Parse(payloadJson) is not { } screen) return [];
         var app = string.IsNullOrWhiteSpace(appKey) ? "core" : appKey.Trim();
         if (model is null)
         {
@@ -78,8 +75,6 @@ public sealed class ScreenFieldsCheck(PEMSDbContext db) : IDefinitionKeyedCheck
             })
             .FirstOrDefaultAsync(ct);
         var payload = found?.Draft ?? found?.Published;
-        if (payload is not null) payload = DefinitionSections.HeadOf(SlugKinds.Model, key, payload);
-        if (payload is null) return null;
-        try { return JsonNode.Parse(payload) as JsonObject; } catch (JsonException) { return null; }
+        return payload is null ? null : ServedDefinitions.Parse(DefinitionSections.HeadOf(SlugKinds.Model, key, payload));
     }
 }

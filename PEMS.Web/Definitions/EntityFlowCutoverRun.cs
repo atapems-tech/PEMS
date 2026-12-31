@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.Json.Nodes;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
@@ -24,10 +23,7 @@ public static class EntityFlowCutoverRun
         var problems = new List<string>();
         foreach (var published in await store.ListPublishedAsync(SlugKinds.Flow, "core", ct))
         {
-            JsonObject? root;
-            try { root = JsonNode.Parse(published.PayloadJson) as JsonObject; }
-            catch (System.Text.Json.JsonException) { continue; }
-            if (EntityFlowCutover.Parse(root?["legacy"]) is not { } legacy) continue;
+            if (EntityFlowCutover.Parse(ServedDefinitions.Parse(published.PayloadJson)?["legacy"]) is not { } legacy) continue;
             if (ModelFlow.Parse(published.Key, published.PayloadJson) is not { } flow || await registry.GetAsync(published.Key, ct) is not { } type
                 || ModelFlow.StatusField(type) is null)
                 problems.Add($"{published.Key}: the flow, its model or the model's status field is not published; the entity cut-over waits.");

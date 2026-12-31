@@ -185,14 +185,23 @@
           { "key": "inspectionPlan", "header": { "en": "ITP", "fa": "ITP" }, "width": 120 }
         ],
         "width": 90,
-        "buttons": [{ "key": "release", "label": { "en": "Release inspection", "fa": "آزادسازی بازرسی" }, "url": "/f/po-release-inspection?id={{params.id}}&lineId={id}" }],
+        "buttons": [
+          {
+            "key": "release",
+            "label": { "en": "Release inspection", "fa": "آزادسازی بازرسی" },
+            "url": "/f/po-release-inspection?id={{params.id}}&lineId={id}",
+            "showWhen": "row.orderState == 'issued' and isEmpty(row.inspectionReleasedAt)",
+            "permission": "IRN.Approve"
+          }
+        ],
         "buttonsWidth": 180,
         "args": { "id": "receiving", "idField": "purchaseOrderLineId" },
         "rows": {
           "title": { "en": "Purchase order receiving", "fa": "دریافت سفارش خرید" },
           "use": "receiving-lines",
           "permission": "PurchaseOrder.View",
-          "where": { "order": "param:id" }
+          "where": { "order": "param:id" },
+          "more": { "fields": [{ "name": "order", "hidden": true }], "lookups": { "orderState": "order.state" } }
         }
       }
     },
@@ -203,18 +212,6 @@
         "record": ["id", "lineId"],
         "fields": [{ "field": "inspection-plan", "name": "inspectionTestPlanId", "optionsFrom": "qc-itp-options", "searched": true }],
         "columns": 1
-      }
-    },
-    "sources": {
-      "irn-order-lines": {
-        "title": { "en": "Lines of the order of a receipt", "fa": "ردیف‌های سفارش یک رسید" },
-        "permission": "IRN.Create",
-        "kind": "provider",
-        "provider": "record-options",
-        "model": "warehouse.order-line",
-        "label": "{line-no} - {description}",
-        "order": "line-no",
-        "where": { "order": { "inRows": { "model": "warehouse.irn", "take": "purchase-order", "where": { "id": "param:id" } } } }
       }
     }
   }

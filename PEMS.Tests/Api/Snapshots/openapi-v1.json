@@ -66,16 +66,6 @@
         "summary": "Create a definition as a draft",
         "description": "Creates the envelope and a draft version 1. The kind is model, module, flow or screen; the payload may be incomplete until validation.",
         "operationId": "Definitions_Create",
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Optional; a replay with the same key and body returns the first response.",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -922,14 +912,6 @@
               "type": "integer",
               "format": "int32"
             }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Optional; a replay with the same key and body returns the first response.",
-            "schema": {
-              "type": "string"
-            }
           }
         ],
         "responses": {
@@ -995,14 +977,6 @@
               "pattern": "^-?(?:0|[1-9]\\d*)$",
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Optional; a replay with the same key and body returns the first response.",
-            "schema": {
-              "type": "string"
             }
           }
         ],
@@ -1089,14 +1063,6 @@
               "pattern": "^-?(?:0|[1-9]\\d*)$",
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Optional; a replay with the same key and body returns the first response.",
-            "schema": {
-              "type": "string"
             }
           }
         ],
@@ -1210,14 +1176,6 @@
               "type": "integer",
               "format": "int32"
             }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Optional; a replay with the same key and body returns the first response.",
-            "schema": {
-              "type": "string"
-            }
           }
         ],
         "responses": {
@@ -1297,14 +1255,6 @@
             "schema": {
               "type": "boolean"
             }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Optional; a replay with the same key and body returns the first response.",
-            "schema": {
-              "type": "string"
-            }
           }
         ],
         "responses": {
@@ -1365,7 +1315,7 @@
           "Definitions"
         ],
         "summary": "Roll back to an older version",
-        "description": "Publishes an older version again as a new version number; history is never rewritten. Needs permission Approve and If-Match with the envelope ETag.",
+        "description": "Publishes an older version again as a new version number; history is never rewritten. A version that no longer fits (it points at a definition that is gone, or drops stored data) answers 422 with the pointers. Needs permission Approve and If-Match with the envelope ETag.",
         "operationId": "Definitions_Rollback",
         "parameters": [
           {
@@ -1376,14 +1326,6 @@
               "pattern": "^-?(?:0|[1-9]\\d*)$",
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Optional; a replay with the same key and body returns the first response.",
-            "schema": {
-              "type": "string"
             }
           }
         ],
@@ -1438,6 +1380,16 @@
               }
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Not signed in.",
             "content": {
@@ -1476,14 +1428,6 @@
               "pattern": "^-?(?:0|[1-9]\\d*)$",
               "type": "integer",
               "format": "int32"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Optional; a replay with the same key and body returns the first response.",
-            "schema": {
-              "type": "string"
             }
           }
         ],
@@ -1547,16 +1491,6 @@
         "summary": "Import definitions from a package",
         "description": "Checks every item (kind, payload, content hash) and creates drafts; nothing is published.",
         "operationId": "Definitions_Import",
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Optional; a replay with the same key and body returns the first response.",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -1687,7 +1621,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "description": "Optional; a replay with the same key and body returns the first response.",
+            "description": "Optional; a replay with the same key and body within 24 hours returns the first response. A restart of the server forgets the keys.",
             "schema": {
               "type": "string"
             }

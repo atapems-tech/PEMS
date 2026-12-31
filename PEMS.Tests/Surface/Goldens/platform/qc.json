@@ -1,5 +1,58 @@
 {
   "addresses": {
+    "/a/qc-disciplines-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "qc-disciplines-create",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "code": "code",
+          "name": "name"
+        },
+        "model": "quality.discipline"
+      },
+      "permission": "quality.settings.write",
+      "redirect": "/p/qc-disciplines",
+      "success": {
+        "en": "Discipline created.",
+        "fa": "دیسیپلین ایجاد شد."
+      }
+    },
+    "/a/qc-disciplines-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "qc-disciplines-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "code": "code",
+          "name": "name"
+        },
+        "model": "quality.discipline"
+      },
+      "permission": "quality.settings.write",
+      "redirect": "/p/qc-disciplines",
+      "success": {
+        "en": "Discipline saved.",
+        "fa": "دیسیپلین ذخیره شد."
+      }
+    },
+    "/a/qc-disciplines-toggle": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "qc-disciplines-toggle",
+      "kind": "action",
+      "parameters": {
+        "model": "quality.discipline"
+      },
+      "permission": "quality.settings.write",
+      "redirect": "/p/qc-disciplines",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
     "/a/qc-itp-add-line-item": {
       "handler": "action.steps",
       "handlerGate": true,
@@ -107,19 +160,25 @@
       "parameters": {
         "steps": [
           {
-            "as": "line",
-            "handler": "record.read",
-            "parameters": {
-              "model": "quality.itp-line"
-            },
-            "values": {
-              "id": "field:lineItemId"
-            }
-          },
-          {
             "as": "notice",
             "handler": "record.update",
             "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This line item was already notified.",
+                    "fa": "این ردیف پیش‌تر اعلان شده است."
+                  },
+                  "when": "row.status == 'notified'"
+                },
+                {
+                  "message": {
+                    "en": "The inspection of this line item is recorded; it is not notified any more.",
+                    "fa": "بازرسی این ردیف ثبت شده و دیگر اعلان نمی‌شود."
+                  },
+                  "when": "row.status in ['passed', 'failed']"
+                }
+              ],
               "map": {
                 "notifiedBy": "notified-by",
                 "notifiedDate": "notified-date"
@@ -141,8 +200,7 @@
             "values": {
               "id": "field:lineItemId",
               "transition": "literal:notify"
-            },
-            "when": "steps.line.status == 'pending'"
+            }
           }
         ]
       },
@@ -455,6 +513,32 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/qc-disciplines-grid": {
+      "key": "qc-disciplines-grid",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "isActive": "is-active"
+        },
+        "fields": [
+          "code",
+          "name",
+          "is-active"
+        ],
+        "model": "quality.discipline",
+        "search": [
+          "code",
+          "name"
+        ],
+        "sort": [
+          "code"
+        ]
+      },
+      "permission": "quality.settings.write",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/qc-equipment-options": {
       "key": "qc-equipment-options",
       "kind": "data-source",
@@ -484,6 +568,7 @@
           "package": "packageName",
           "packageId": "package",
           "referenceCodeStandard": "reference-standard",
+          "state": "status",
           "status": "statusName"
         },
         "computed": [
@@ -550,6 +635,7 @@
           "referenceCodeStandard": "reference-standard",
           "responsibleParty": "responsible-party",
           "sequenceNo": "sequence-no",
+          "state": "status",
           "status": "statusName"
         },
         "fields": [
@@ -818,6 +904,32 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/qc-ncr-for-disposition": {
+      "key": "qc-ncr-for-disposition",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "correctiveAction": "corrective-action",
+          "preventiveAction": "preventive-action",
+          "rootCause": "root-cause"
+        },
+        "fields": [
+          "disposition",
+          "root-cause",
+          "corrective-action",
+          "preventive-action"
+        ],
+        "limit": 1,
+        "model": "quality.ncr",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "Inspection.Create",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/qc-ncr-head": {
       "key": "qc-ncr-head",
       "kind": "data-source",
@@ -834,6 +946,7 @@
           "raisedDate": "raised-date",
           "rootCause": "root-cause",
           "severity": "severityName",
+          "state": "status",
           "status": "statusName"
         },
         "computed": [
@@ -1126,6 +1239,138 @@
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/f/qc-disciplines": {
+      "fieldOrder": [
+        "code",
+        "name"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 150,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "qc-disciplines",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/qc-disciplines-create",
+      "title": {
+        "en": "New discipline",
+        "fa": "دیسیپلین جدید"
+      }
+    },
+    "/f/qc-disciplines/{id}": {
+      "fieldOrder": [
+        "code",
+        "name"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 150,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "qc-disciplines",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/qc-disciplines-edit",
+      "title": {
+        "en": "Edit discipline",
+        "fa": "ویرایش دیسیپلین"
+      }
     },
     "/f/qc-itp-add-line-item": {
       "fieldOrder": [
@@ -3394,7 +3639,8 @@
             "blocks[1].href": "/f/qc-itp-create",
             "blocks[2].href": "/f/qc-ncr-create",
             "blocks[3].href": "/p/qc-itps",
-            "blocks[4].href": "/p/qc-ncrs"
+            "blocks[4].href": "/p/qc-ncrs",
+            "blocks[5].href": "/p/qc-disciplines"
           }
         },
         "recent-itps": {
@@ -3766,6 +4012,144 @@
         "fa": "کنترل کیفیت / تضمین کیفیت"
       }
     },
+    "/p/qc-disciplines": {
+      "key": "qc-disciplines",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "code",
+            "name",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/qc-disciplines/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "inDialog": false,
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/qc-disciplines-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 360
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/qc-disciplines-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New discipline",
+            "fa": "دیسیپلین جدید"
+          },
+          "links": {
+            "href": "/f/qc-disciplines"
+          }
+        }
+      },
+      "permission": "quality.settings.write",
+      "template": "entity-list",
+      "title": {
+        "en": "Disciplines of quality control",
+        "fa": "دیسیپلین‌های کنترل کیفیت"
+      }
+    },
     "/p/qc-itp-details": {
       "key": "qc-itp-details",
       "kind": "page",
@@ -3818,6 +4202,7 @@
                   },
                   "method": "post",
                   "permission": "Inspection.Create",
+                  "showWhen": "row.state == 'pending'",
                   "tone": "secondary",
                   "url": "/a/qc-itp-notify-hold-point",
                   "values": {
@@ -3915,7 +4300,6 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "inspectionCategory",
-              "labels": "quality.itp-line.inspection-category",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4029,6 +4413,7 @@
                   },
                   "method": "post",
                   "permission": "Inspection.Create",
+                  "showWhen": "row.state == 'pending'",
                   "tone": "secondary",
                   "url": "/a/qc-itp-notify-hold-point",
                   "values": {
@@ -4126,7 +4511,6 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "inspectionCategory",
-              "labels": "quality.itp-line.inspection-category",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5175,6 +5559,9 @@
   "appliers": {},
   "definitions": {
     "action": [
+      "qc-disciplines-create",
+      "qc-disciplines-edit",
+      "qc-disciplines-toggle",
       "qc-itp-add-line-item",
       "qc-itp-approve",
       "qc-itp-create",
@@ -5200,6 +5587,7 @@
       "qc-active-itp-count",
       "qc-contract-options",
       "qc-discipline-options",
+      "qc-disciplines-grid",
       "qc-equipment-options",
       "qc-itp-head",
       "qc-itp-line-items",
@@ -5210,6 +5598,7 @@
       "qc-kpi-by-discipline",
       "qc-kpi-by-month",
       "qc-kpi-by-severity",
+      "qc-ncr-for-disposition",
       "qc-ncr-head",
       "qc-ncr-list",
       "qc-open-ncr-count",
@@ -5219,6 +5608,7 @@
       "qc-recent-ncrs"
     ],
     "form": [
+      "qc-disciplines",
       "qc-itp-add-line-item",
       "qc-itp-approve",
       "qc-itp-create",
@@ -5230,6 +5620,7 @@
     ],
     "page": [
       "qc",
+      "qc-disciplines",
       "qc-itp-details",
       "qc-itps",
       "qc-kpi",
@@ -5260,6 +5651,126 @@
     }
   },
   "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
     "EngineeringManager": {
       "may": {
         "/a/qc-itp-add-line-item": true,
@@ -5283,6 +5794,7 @@
         "/d/qc-kpi-by-discipline": true,
         "/d/qc-kpi-by-month": true,
         "/d/qc-kpi-by-severity": true,
+        "/d/qc-ncr-for-disposition": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
         "/d/qc-open-ncr-count": true,
@@ -5290,6 +5802,8 @@
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -5398,6 +5912,7 @@
         "/d/qc-kpi-by-discipline": true,
         "/d/qc-kpi-by-month": true,
         "/d/qc-kpi-by-severity": true,
+        "/d/qc-ncr-for-disposition": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
         "/d/qc-open-ncr-count": true,
@@ -5405,6 +5920,8 @@
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -5490,6 +6007,206 @@
         }
       }
     },
+    "Erm.Auditor": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
     "MaintenanceEngineer": {
       "may": {
         "/a/qc-itp-add-line-item": true,
@@ -5513,6 +6230,7 @@
         "/d/qc-kpi-by-discipline": true,
         "/d/qc-kpi-by-month": true,
         "/d/qc-kpi-by-severity": true,
+        "/d/qc-ncr-for-disposition": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
         "/d/qc-open-ncr-count": true,
@@ -5520,6 +6238,8 @@
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -5604,6 +6324,102 @@
           "new": true
         }
       }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
     },
     "QAManager": {
       "may": {
@@ -5629,6 +6445,7 @@
         "/d/qc-kpi-by-discipline": true,
         "/d/qc-kpi-by-month": true,
         "/d/qc-kpi-by-severity": true,
+        "/d/qc-ncr-for-disposition": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
         "/d/qc-open-ncr-count": true,
@@ -5636,6 +6453,8 @@
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -5721,8 +6540,195 @@
         }
       }
     },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
     "SystemAdmin": {
       "may": {
+        "/a/qc-disciplines-create": true,
+        "/a/qc-disciplines-edit": true,
+        "/a/qc-disciplines-toggle": true,
         "/a/qc-itp-add-line-item": true,
         "/a/qc-itp-approve": true,
         "/a/qc-itp-create": true,
@@ -5735,6 +6741,7 @@
         "/d/qc-active-itp-count": true,
         "/d/qc-contract-options": true,
         "/d/qc-discipline-options": true,
+        "/d/qc-disciplines-grid": true,
         "/d/qc-equipment-options": true,
         "/d/qc-itp-head": true,
         "/d/qc-itp-line-items": true,
@@ -5745,6 +6752,7 @@
         "/d/qc-kpi-by-discipline": true,
         "/d/qc-kpi-by-month": true,
         "/d/qc-kpi-by-severity": true,
+        "/d/qc-ncr-for-disposition": true,
         "/d/qc-ncr-head": true,
         "/d/qc-ncr-list": true,
         "/d/qc-open-ncr-count": true,
@@ -5752,6 +6760,8 @@
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true,
         "/f/qc-itp-add-line-item": true,
         "/f/qc-itp-add-line-item/{id}": true,
         "/f/qc-itp-approve": true,
@@ -5769,6 +6779,7 @@
         "/f/qc-ncr-disposition": true,
         "/f/qc-ncr-disposition/{id}": true,
         "/p/qc": true,
+        "/p/qc-disciplines": true,
         "/p/qc-itp-details": true,
         "/p/qc-itps": true,
         "/p/qc-kpi": true,
@@ -5793,6 +6804,13 @@
           "recent-ncrs.table": {
             "open": true
           }
+        },
+        "/p/qc-disciplines": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
         },
         "/p/qc-itp-details": {
           "actions": true,
@@ -5857,6 +6875,8 @@
         "/d/qc-project-options": true,
         "/d/qc-recent-itps": true,
         "/d/qc-recent-ncrs": true,
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true,
         "/p/qc": true,
         "/p/qc-itp-details": true,
         "/p/qc-itps": true,
@@ -5920,6 +6940,22 @@
           }
         }
       }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/qc-disciplines": true,
+        "/f/qc-disciplines/{id}": true
+      },
+      "menu": {},
+      "shows": {}
     }
   },
   "workflows": {}

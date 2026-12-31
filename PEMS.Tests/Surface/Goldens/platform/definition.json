@@ -283,6 +283,13 @@
       "provider": "definition-diff",
       "serves": "grid"
     },
+    "/d/definition-grant-keys": {
+      "key": "definition-grant-keys",
+      "kind": "data-source",
+      "permission": "Definitions.View",
+      "provider": "definition-keys",
+      "serves": "provider"
+    },
     "/d/definition-grants-grid": {
       "key": "definition-grants-grid",
       "kind": "data-source",
@@ -1335,8 +1342,14 @@
         "definitionKey": {
           "autoFocus": false,
           "columnToggles": false,
+          "dependsArg": "kind",
+          "dependsOn": "kind",
+          "helpText": {
+            "en": "Choose the kind first.",
+            "fa": "نخست نوع را انتخاب کنید."
+          },
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Definition key",
             "fa": "کلید تعریف"
@@ -1351,6 +1364,7 @@
           },
           "multiple": false,
           "name": "definitionKey",
+          "optionsFrom": "definition-grant-keys",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1359,7 +1373,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -1507,8 +1521,14 @@
         "definitionKey": {
           "autoFocus": false,
           "columnToggles": false,
+          "dependsArg": "kind",
+          "dependsOn": "kind",
+          "helpText": {
+            "en": "Choose the kind first.",
+            "fa": "نخست نوع را انتخاب کنید."
+          },
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Definition key",
             "fa": "کلید تعریف"
@@ -1523,6 +1543,7 @@
           },
           "multiple": false,
           "name": "definitionKey",
+          "optionsFrom": "definition-grant-keys",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1531,7 +1552,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -3320,6 +3341,20 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "change",
+              "labels": {
+                "added": {
+                  "en": "Added",
+                  "fa": "افزوده"
+                },
+                "changed": {
+                  "en": "Changed",
+                  "fa": "تغییرکرده"
+                },
+                "removed": {
+                  "en": "Removed",
+                  "fa": "حذف‌شده"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3328,7 +3363,7 @@
             },
             "from": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Before",
                 "fa": "قبل"
@@ -3362,7 +3397,7 @@
             },
             "to": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "After",
                 "fa": "بعد"
@@ -3569,7 +3604,7 @@
             },
             "reason": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Why",
                 "fa": "دلیل"
@@ -3580,7 +3615,7 @@
               "key": "reason",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
+              "sortable": false,
               "type": "text",
               "width": 360
             },
@@ -3595,6 +3630,24 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": {
+                "Draft": {
+                  "en": "Draft",
+                  "fa": "پیش‌نویس"
+                },
+                "Published": {
+                  "en": "Published",
+                  "fa": "منتشرشده"
+                },
+                "Retired": {
+                  "en": "Earlier version",
+                  "fa": "نسخه پیشین"
+                },
+                "Validated": {
+                  "en": "Checked draft",
+                  "fa": "پیش‌نویس بررسی‌شده"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3620,7 +3673,7 @@
             },
             "verdict": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Publish again?",
                 "fa": "انتشار دوباره؟"
@@ -3629,9 +3682,23 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "verdict",
+              "labels": {
+                "allowed": {
+                  "en": "Possible",
+                  "fa": "ممکن است"
+                },
+                "blocked": {
+                  "en": "Not possible",
+                  "fa": "ممکن نیست"
+                },
+                "warnings": {
+                  "en": "Possible, with warnings",
+                  "fa": "ممکن است، با هشدار"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
+              "sortable": false,
               "type": "text",
               "width": 130
             }
@@ -3888,6 +3955,40 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "metric",
+              "labels": {
+                "cacheHits": {
+                  "en": "Read from memory",
+                  "fa": "خواندن از حافظه"
+                },
+                "cacheMisses": {
+                  "en": "Read from the database",
+                  "fa": "خواندن از پایگاه داده"
+                },
+                "evictions": {
+                  "en": "Memory renewed",
+                  "fa": "نوسازی حافظه"
+                },
+                "retainRetiredVersions": {
+                  "en": "Earlier versions are kept",
+                  "fa": "نگهداری نسخه‌های پیشین"
+                },
+                "stampReads": {
+                  "en": "Checks for changes",
+                  "fa": "بررسی تغییرها"
+                },
+                "totalBytes": {
+                  "en": "Size of the store, bytes",
+                  "fa": "حجم مخزن (بایت)"
+                },
+                "warnMb": {
+                  "en": "Warning size, MB",
+                  "fa": "حد هشدار (مگابایت)"
+                },
+                "warning": {
+                  "en": "Above the warning size",
+                  "fa": "بیش از حد هشدار"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4619,6 +4720,7 @@
     ],
     "data-source": [
       "definition-diff-grid",
+      "definition-grant-keys",
       "definition-grants-grid",
       "definition-growth-grid",
       "definition-health-grid",
@@ -4730,6 +4832,7 @@
         "/a/definition-import": true,
         "/a/definition-validate": true,
         "/d/definition-diff-grid": true,
+        "/d/definition-grant-keys": true,
         "/d/definition-growth-grid": true,
         "/d/definition-health-grid": true,
         "/d/definition-kinds-grid": true,
@@ -4883,6 +4986,7 @@
         "/a/definition-reset-shipped": true,
         "/a/definition-validate": true,
         "/d/definition-diff-grid": true,
+        "/d/definition-grant-keys": true,
         "/d/definition-grants-grid": true,
         "/d/definition-growth-grid": true,
         "/d/definition-health-grid": true,

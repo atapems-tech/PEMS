@@ -51,12 +51,13 @@
           "parent": "checklist",
           "fa": "چک‌لیست نظافت",
           "en": "Cleaning checklist",
+          "head": ["week-start", "staff-name", "area", "officer", "note"],
           "totals": "totals",
           "total-of": "checklist",
           "total-columns": [
             { "key": "items", "header": { "fa": "اقلام (هر کدام ۷ روز)", "en": "Items (x 7 days possible)" }, "width": 180, "type": "number" },
-            { "key": "done-days", "header": { "fa": "روزهای انجام‌شده", "en": "Days done" }, "type": "number" },
-            { "key": "done-pct", "header": { "fa": "درصد انجام", "en": "Done %" }, "width": 100, "type": "number" }
+            { "key": "doneDays", "header": { "fa": "روزهای انجام‌شده", "en": "Days done" }, "type": "number" },
+            { "key": "donePct", "header": { "fa": "درصد انجام", "en": "Done %" }, "width": 100, "type": "number" }
           ],
           "row-columns": [
             { "key": "item_label", "header": { "fa": "مورد خدمت", "en": "Service item" }, "width": 220 },

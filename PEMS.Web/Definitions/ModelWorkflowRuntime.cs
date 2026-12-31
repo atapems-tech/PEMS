@@ -1,6 +1,6 @@
-using System.Data.Common;
 using System.Globalization;
 using System.Text.Json.Nodes;
+using Microsoft.Data.SqlClient;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Persistence.Context;
@@ -117,7 +117,12 @@ public static partial class ModelFlows
         if (transition.Gate is { } gate
             && (recordId is not { } gateId || !await RecordGates.AllowsAsync(services, Db(), type, gate, gateId, roles, userName, ct)))
             return new(false, true, RecordGates.MessageOf(type, gate));
-        if (await DeniedAsync(services, Db(), type, transition, row, recordId, roles, userName, ct) is { } denied) return denied;
+        // a rule alone closes the step when the parties, the condition and the authority would let the user take it
+        async Task<FlowCheck> ByRuleAsync(FlowCheck refused) => refused with { ByRule = (parties is null || RefusalOf(transition, parties) is null)
+            && await UnmetAsync(services, transition, row, roles, userName, parties?.Actor, ct) is null && await UnauthorizedAsync() is null };
+        async Task<FlowCheck?> UnauthorizedAsync()
+            => transition.Authority is { } authority ? await ModelFlowAuthority.CheckAsync(services, authority, row, roles, ct) : null;
+        if (await DeniedAsync(services, Db(), type, transition, row, recordId, roles, userName, ct) is { } denied) return await ByRuleAsync(denied);
         if (ModelFlowActors.Needs(transition))
         {
             if (parties is null)
@@ -128,10 +133,9 @@ public static partial class ModelFlows
             if (RefusalOf(transition, parties) is { } sod) return sod;
         }
         if (await UnmetAsync(services, transition, row, roles, userName, parties?.Actor, ct) is { } unmet) return unmet;
-        if (await BrokenAsync(services, type, transition, row, recordId, userName, ct) is { } broken) return broken;
+        if (await BrokenAsync(services, type, transition, row, recordId, userName, ct) is { } broken) return await ByRuleAsync(broken);
         // the authority of the step, a rule table that names the role the actor must hold for this record
-        if (transition.Authority is { } authority && await ModelFlowAuthority.CheckAsync(services, authority, row, roles, ct) is { } unauthorized)
-            return unauthorized;
+        if (await UnauthorizedAsync() is { } unauthorized) return unauthorized;
         // a step that belongs to an approval beside the record waits for it; the last question, so the reasons above are told first
         if (transition.Beside is not { } beside) return FlowCheck.Yes;
         var waits = recordId is { } besideId ? await beside.RefusalAsync(services, type, besideId, ct) : NotSetUpText;
@@ -191,7 +195,7 @@ public static partial class ModelFlows
         {
             var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
             {
-                ["record"] = row.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
+                ["record"] = RecordValues.InFlow(row),
                 ["user"] = user.Root(),
             }, Clock.Now);
             return ExpressionCompiler.Compile(condition, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context)
@@ -297,6 +301,6 @@ public static partial class ModelFlows
         RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
         try { return await RecordDb.RowsAsync(db, HistorySelect, [module, model, id],
             ["transition", "from-status", "to-status", "comment", "role", "created-by", "created-at", "employee", "legacy", "action"], ct); }
-        catch (DbException) { return []; }
+        catch (SqlException e) when (ModelFlowActors.NotMadeYet(e.Number)) { return []; }
     }
 }

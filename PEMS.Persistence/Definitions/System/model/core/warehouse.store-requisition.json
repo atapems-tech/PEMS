@@ -78,15 +78,7 @@
       "refuse-with-reason": { "take": "cancel", "comment": "reason", "deny": [{ "use": "employee-needed" }], "values": { "reason": "field:reason" } },
       "row": {
         "permission": "StoreRequisition.View",
-        "fields": [
-          "id",
-          "requisitionNumber",
-          "requestedDate",
-          "purpose",
-          { "name": "state", "hidden": true },
-          { "name": "warehouse", "hidden": true },
-          { "name": "requested-by", "hidden": true }
-        ],
+        "fields": ["id", "requisitionNumber", "requestedDate", "purpose", "state", { "name": "warehouse", "hidden": true }, { "name": "requested-by", "hidden": true }],
         "lookups": { "warehouseCode": "warehouse.code", "requestedBy": "requested-by.{first-name} {last-name}" },
         "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.store-requisition.state" }]
       },
@@ -252,16 +244,17 @@
           {
             "key": "status",
             "type": "badge",
+            "toneField": "state",
             "tones": {
-              "Closed": "success",
-              "Issued": "success",
-              "Rejected": "danger",
-              "Cancelled": "danger",
-              "Draft": "neutral",
-              "Submitted": "warning",
-              "Approved": "warning",
-              "Reserved": "warning",
-              "PartiallyIssued": "warning"
+              "closed": "success",
+              "issued": "success",
+              "rejected": "danger",
+              "cancelled": "danger",
+              "draft": "neutral",
+              "submitted": "warning",
+              "approved": "warning",
+              "reserved": "warning",
+              "partially-issued": "warning"
             }
           },
           { "key": "warehouseCode", "width": 110 },
@@ -290,7 +283,7 @@
             {
               "id": "new",
               "blocks": [
-                { "href": "/f/store-requisition-create", "text": { "en": "New store requisition", "fa": "درخواست انبار جدید" } },
+                { "href": "/f/store-requisition-create", "text": { "en": "New store requisition", "fa": "درخواست کالای جدید" } },
                 { "href": "/p/inventory", "text": { "en": "Inventory dashboard", "fa": "داشبورد موجودی" } }
               ]
             },
@@ -310,7 +303,13 @@
         "settings": { "pageSize": 25 },
         "columns": [
           { "key": "material", "width": 300 },
-          { "key": "supply", "header": { "en": "Supply", "fa": "نوع تأمین" }, "type": "badge", "tones": { "Stock": "neutral", "DirectPurchase": "warning" } },
+          {
+            "key": "supply",
+            "header": { "en": "Supply", "fa": "نوع تأمین" },
+            "type": "badge",
+            "tones": { "Stock": "neutral", "DirectPurchase": "warning" },
+            "labels": "work.work-order-material.supply-code"
+          },
           { "key": "required", "header": { "en": "Required", "fa": "مورد نیاز" } },
           { "key": "sourced", "header": { "en": "Sourced", "fa": "تأمین‌شده" }, "width": 110 },
           { "key": "unsourced", "header": { "en": "Open", "fa": "باز" }, "width": 100, "type": "number" },
@@ -332,11 +331,11 @@
     "form": {
       "warehouse-intake-source-all": {
         "title": { "en": "Source every open line", "fa": "تأمین همه‌ی اقلام باز" },
-        "submitLabel": { "en": "Raise store requisition", "fa": "ساخت درخواست انبار" },
+        "submitLabel": { "en": "Raise store requisition", "fa": "ساخت درخواست کالا" },
         "openIn": "dialog",
         "save": {
           "permission": "StoreRequisition.Create",
-          "success": { "en": "The store requisition was raised.", "fa": "درخواست انبار ثبت شد." },
+          "success": { "en": "The store requisition was raised.", "fa": "درخواست کالا ثبت شد." },
           "redirect": "/p/warehouse-intake?id={workOrderId}",
           "steps": [{ "use": "intake" }, { "use": "finish-intake" }]
         },
@@ -357,11 +356,11 @@
       },
       "warehouse-intake-source-line": {
         "title": { "en": "Source one line", "fa": "تأمین یک قلم" },
-        "submitLabel": { "en": "Raise store requisition", "fa": "ساخت درخواست انبار" },
+        "submitLabel": { "en": "Raise store requisition", "fa": "ساخت درخواست کالا" },
         "openIn": "dialog",
         "save": {
           "permission": "StoreRequisition.Create",
-          "success": { "en": "The store requisition was raised.", "fa": "درخواست انبار ثبت شد." },
+          "success": { "en": "The store requisition was raised.", "fa": "درخواست کالا ثبت شد." },
           "redirect": "/p/warehouse-intake?id={workOrderId}",
           "steps": [
             {
@@ -408,7 +407,7 @@
         ]
       },
       "store-requisition-create": {
-        "title": { "en": "New store requisition", "fa": "درخواست انبار جدید" },
+        "title": { "en": "New store requisition", "fa": "درخواست کالای جدید" },
         "openIn": "dialog",
         "submitLabel": { "en": "Create", "fa": "ایجاد" },
         "save": {
@@ -510,7 +509,7 @@
     },
     "detail": {
       "store-requisition-details": {
-        "title": { "en": "Store requisition", "fa": "درخواست انبار" },
+        "title": { "en": "Store requisition", "fa": "درخواست کالا" },
         "description": { "en": "One requisition: status flow, lines, quantities and history", "fa": "یک درخواست: جریان وضعیت، اقلام، مقدارها و تاریخچه" },
         "permission": "StoreRequisition.View",
         "parts": {
@@ -522,7 +521,7 @@
               "fields": [
                 { "key": "requisitionNumber", "label": { "en": "Number", "fa": "شماره" }, "mono": true },
                 "status",
-                { "key": "nextStatus", "label": { "en": "Next status", "fa": "وضعیت بعدی" } },
+                { "key": "nextStatus", "label": { "en": "Next status", "fa": "وضعیت بعدی" }, "labels": "warehouse.store-requisition.state" },
                 { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
                 "requestedBy",
                 "approvedBy",
@@ -533,15 +532,28 @@
             },
             {
               "id": "actions",
+              "bindings": {
+                "record": { "source": "/d/store-requisition-detail" },
+                "openSteps": { "source": "/d/warehouse.store-requisition.workflow?f.id={{params.id|url}}&f.part=actions" }
+              },
               "blocks": [
-                { "href": "/f/store-requisition-advance?id={{params.id}}", "text": { "en": "Move to the next status", "fa": "رفتن به وضعیت بعدی" } },
-                { "href": "/f/store-requisition-issue-all?id={{params.id}}", "text": { "en": "Issue everything that is reserved", "fa": "تحویل همه‌ی رزرو" } },
-                { "href": "/f/store-requisition-close-short?id={{params.id}}", "text": { "en": "Close with a shortage", "fa": "بستن با کسری" } },
-                { "href": "/f/store-requisition-reject?id={{params.id}}", "text": { "en": "Reject", "fa": "رد" } },
-                { "href": "/f/store-requisition-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" } },
+                {
+                  "href": "/f/store-requisition-advance?id={{params.id}}",
+                  "text": { "en": "Move to the next status", "fa": "رفتن به وضعیت بعدی" },
+                  "step": "submit,approve,reserve,issue,close"
+                },
+                {
+                  "href": "/f/store-requisition-issue-all?id={{params.id}}",
+                  "text": { "en": "Issue everything that is reserved", "fa": "تحویل همه‌ی رزرو" },
+                  "step": "issue"
+                },
+                { "href": "/f/store-requisition-close-short?id={{params.id}}", "text": { "en": "Close with a shortage", "fa": "بستن با کسری" }, "step": "close-short" },
+                { "href": "/f/store-requisition-reject?id={{params.id}}", "text": { "en": "Reject", "fa": "رد" }, "step": "reject" },
+                { "href": "/f/store-requisition-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" }, "step": "cancel" },
                 {
                   "href": "/f/store-requisition-add-line?storeRequisitionId={{params.id}}",
-                  "text": { "en": "Add a line (Draft only)", "fa": "افزودن قلم (فقط پیش‌نویس)" }
+                  "text": { "en": "Add a line (Draft only)", "fa": "افزودن قلم (فقط پیش‌نویس)" },
+                  "showWhen": "record.isDraft == true"
                 },
                 { "href": "/p/store-requisitions", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
@@ -562,7 +574,8 @@
                 {
                   "name": "nextStatus",
                   "expression": "pick(row.state, 'draft', 'Submitted', 'submitted', 'Approved', 'approved', 'Reserved', 'reserved', 'Issued', 'partially-issued', 'Issued', 'issued', 'Closed', '')"
-                }
+                },
+                { "name": "isDraft", "expression": "row.state == 'draft'" }
               ]
             }
           }
@@ -578,11 +591,11 @@
         "parts": {
           "content": [
             {
-              "source": "/d/warehouse-intake-header?f.id={{params.id|url}}",
+              "source": "/d/warehouse-intake-figures?f.id={{params.id|url}}",
               "tiles": [
                 { "id": "t-wo", "value": "workOrderNumber", "label": { "en": "Work order", "fa": "دستور کار" }, "icon": "bi-wrench" },
-                { "id": "t-status", "value": "workOrderStatus", "label": { "en": "Work order status", "fa": "وضعیت دستور کار" }, "icon": "bi-flag" },
-                { "id": "t-state", "value": "state", "label": { "en": "Intake state", "fa": "وضعیت دریافت" }, "icon": "bi-inboxes" },
+                { "id": "t-status", "value": "statusText", "label": { "en": "Work order status", "fa": "وضعیت دستور کار" }, "icon": "bi-flag" },
+                { "id": "t-state", "value": "stateText", "label": { "en": "Intake state", "fa": "وضعیت دریافت" }, "icon": "bi-inboxes" },
                 { "id": "t-open", "value": "openLines", "label": { "en": "Open lines", "fa": "اقلام باز" }, "icon": "bi-list-check", "settings": { "tone": "warning" } }
               ]
             },
@@ -609,7 +622,7 @@
                 {
                   "text": {
                     "en": "Pick the warehouse that supplies the lines. A draft store requisition is raised for that warehouse with each line linked to its work-order line; submit, approve, reserve and issue it as usual. Direct-purchase lines go to procurement, not to the warehouse.",
-                    "fa": "انبار تأمین‌کننده را انتخاب کنید. برای آن انبار یک درخواست انبار پیش‌نویس ساخته می‌شود که هر ردیفش به ردیف دستور کار وصل است؛ ارسال، تأیید، رزرو و تحویل آن مثل همیشه انجام می‌شود. ردیف‌های خرید مستقیم به تدارکات می‌روند، نه انبار."
+                    "fa": "انبار تأمین‌کننده را انتخاب کنید. برای آن انبار یک پیش‌نویس درخواست کالا ساخته می‌شود که هر ردیفش به ردیف دستور کار وصل است؛ ارسال، تأیید، رزرو و تحویل آن مثل همیشه انجام می‌شود. ردیف‌های خرید مستقیم به تدارکات می‌روند، نه انبار."
                   }
                 }
               ]
@@ -633,7 +646,7 @@
               "fields": [],
               "notices": [
                 {
-                  "text": { "en": "You need the Store Requisition Create permission to source lines.", "fa": "برای تأمین ردیف‌ها مجوز «ایجاد درخواست انبار» لازم است." },
+                  "text": { "en": "You need the Store Requisition Create permission to source lines.", "fa": "برای تأمین ردیف‌ها مجوز ایجاد درخواست کالا لازم است." },
                   "when": "noPermission",
                   "tone": "neutral",
                   "icon": "bi-lock"
@@ -703,6 +716,27 @@
             "sets": { "use": "warehouse.intake-of-an-order", "lines": { "use": "warehouse.lines-of-intake" } },
             "rows": "lines",
             "columns": ["workOrderMaterialId", "material", "supply", "required", "sourced", "unsourced", "requisitions"]
+          },
+          "warehouse-intake-figures": {
+            "title": { "fa": "ارقام دریافت انبار", "en": "Warehouse intake figures" },
+            "permission": "StoreRequisition.View",
+            "source": "warehouse-intake-header",
+            "args": { "id": "param:id" },
+            "stages": [
+              {
+                "texts": {
+                  "statusText": { "of": "workOrderStatus", "texts": "work.work-order.status" },
+                  "stateText": {
+                    "of": "state",
+                    "texts": {
+                      "Open": { "en": "Waiting for the warehouse", "fa": "در انتظار انبار" },
+                      "Sourced": { "en": "Sourced", "fa": "تأمین‌شده" },
+                      "NotRequested": { "en": "Not requested", "fa": "درخواست نشده" }
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       }
@@ -818,15 +852,15 @@
             }
           },
           "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
-            { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
-            { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
+            { "slug": "draft", "initial": true },
+            { "slug": "submitted" },
+            { "slug": "approved" },
             { "slug": "reserved", "title": { "fa": "رزروشده", "en": "Reserved" } },
             { "slug": "partially-issued", "title": { "fa": "تحویل بخشی", "en": "Partially issued" } },
-            { "slug": "issued", "title": { "en": "Issued", "fa": "صادرشده" } },
-            { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" }, "final": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true }
+            { "slug": "issued" },
+            { "slug": "closed", "final": true },
+            { "slug": "rejected", "final": true },
+            { "slug": "cancelled", "final": true }
           ],
           "transitions": [
             { "slug": "submit", "title": { "fa": "ارسال", "en": "Submit" }, "from": ["draft"], "to": "submitted", "gate": "submit", "effects": [{ "use": "log" }] },

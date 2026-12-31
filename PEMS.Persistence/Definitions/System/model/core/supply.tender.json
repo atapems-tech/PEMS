@@ -19,21 +19,6 @@
         "reason": "SoD exemption: SystemAdmin approved a tender they created (owner decision D-OPEN-04, Tender Create<->Approve)",
         "values": { "resourceId": "step:tender.id" }
       },
-      "read-tender": {
-        "as": "tender",
-        "handler": "record.read",
-        "match": { "id": "tenderKey" },
-        "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." },
-        "values": { "tenderKey": "field:tenderId" }
-      },
-      "read-bid": {
-        "as": "bid",
-        "handler": "record.read",
-        "model": "supply.bid",
-        "match": { "id": "bidKey" },
-        "missing": { "fa": "پیشنهاد یافت نشد.", "en": "The bid was not found." },
-        "values": { "bidKey": "field:bidId" }
-      },
       "separate-duties": {
         "as": "sod",
         "handler": "values.compute",
@@ -170,7 +155,7 @@
           { "key": "issueDate", "width": 120, "type": "date" },
           { "key": "responseDeadline", "header": { "en": "Deadline", "fa": "مهلت" }, "width": 120, "type": "date" },
           { "key": "bidCount", "header": { "en": "Bids", "fa": "پیشنهادها" }, "width": 80, "type": "number" },
-          { "key": "contractId", "width": 90 }
+          { "key": "contractNo", "header": { "en": "Contract", "fa": "قرارداد" } }
         ],
         "buttons": [{ "key": "open", "url": "/p/tender-details?id={id}" }],
         "buttonsWidth": 120,
@@ -186,7 +171,16 @@
           "content": [
             {
               "id": "filters",
-              "filters": [{ "name": "procurementPackageId", "label": { "en": "Package id", "fa": "شناسه‌ی پکیج" }, "kind": "text" }],
+              "filters": [
+                {
+                  "name": "procurementPackageId",
+                  "label": { "en": "Package", "fa": "پکیج" },
+                  "kind": "select",
+                  "source": "/d/tenders-packages-filter",
+                  "labelField": "label",
+                  "searched": true
+                }
+              ],
               "inputId": "tender-filters",
               "resetUrl": "/p/tenders"
             },
@@ -199,7 +193,21 @@
           "where": { "package": "param:procurementPackageId?" },
           "sort": ["-id"],
           "counts": [{ "name": "bidCount", "model": "supply.bid", "parent": "tender" }],
-          "more": { "fields": ["issueDate"] }
+          "more": { "fields": ["issueDate"], "lookups": [{ "name": "contractNo", "field": "contract", "label": "contract-no", "labelAccess": "grid" }] }
+        },
+        "reads": {
+          "tenders-packages-filter": {
+            "title": { "en": "Packages of the tenders", "fa": "پکیج‌های مناقصه‌ها" },
+            "permission": "Tender.View",
+            "source": "tender-list",
+            "maxRows": 50000,
+            "stages": [
+              { "group": { "by": ["package"], "measures": { "label": { "calc": "first", "of": "packageNumber" } } } },
+              { "compute": { "value": "text(row.package)" } },
+              { "sort": ["label"] },
+              { "select": { "value": "value", "label": "label" } }
+            ]
+          }
         }
       },
       "procurement-package-tenders": {
@@ -211,7 +219,7 @@
           { "key": "status", "width": 120 },
           { "key": "awardedBid", "width": 180 },
           { "key": "awardedDate", "width": 130, "type": "date" },
-          { "key": "contractId", "header": { "en": "Contract id", "fa": "قرارداد" }, "width": 110, "type": "number" }
+          { "key": "contractNo", "header": { "en": "Contract", "fa": "قرارداد" } }
         ],
         "args": { "id": "pkgTenders", "idField": "tenderId" }
       },
@@ -348,8 +356,29 @@
           "redirect": "/p/tenders",
           "steps": [{ "as": "tender", "handler": "record.create", "gate": "create", "map": ["*", { "procurementPackageId": "package" }] }]
         },
-        "record": "procurementPackageId",
+        "reads": {
+          "tender-package-options": {
+            "title": { "fa": "بسته‌های تدارکات", "en": "Procurement packages" },
+            "kind": "provider",
+            "provider": "record-options",
+            "model": "supply.procurement-package",
+            "permission": "Tender.Create",
+            "opensRows": true,
+            "label": "package-number",
+            "fieldOf": "supply.tender",
+            "field": "package",
+            "order": "-created-at"
+          }
+        },
         "fields": [
+          {
+            "name": "procurementPackageId",
+            "kind": "select",
+            "label": { "en": "Procurement package", "fa": "بسته‌ی خرید" },
+            "required": true,
+            "optionsFrom": "tender-package-options",
+            "searched": true
+          },
           "title",
           { "field": "issue-date", "kind": "date" },
           { "field": "response-deadline", "kind": "date" },
@@ -370,7 +399,7 @@
           "success": { "fa": "دریافت پیشنهاد بسته شد.", "en": "Bidding was closed." },
           "redirect": "/p/tender-details?id={tenderId}",
           "steps": [
-            { "use": "read-tender" },
+            { "use": "supply.read-tender" },
             {
               "handler": "record.update",
               "id": "field:tenderId",
@@ -398,7 +427,7 @@
           "redirect": "/p/contract-details?id={c.id}",
           "steps": [
             { "handler": "access.check", "resource": "Tender", "action": "Approve", "mode": "strict", "values": { "resourceId": "field:tenderId" } },
-            { "use": "read-tender" },
+            { "use": "supply.read-tender" },
             { "use": "separate-duties" },
             { "use": "log-exemption" },
             {
@@ -469,7 +498,7 @@
           "success": { "fa": "مناقصه برای پیشنهاد باز شد.", "en": "The tender was opened for bidding." },
           "redirect": "/p/tender-details?id={tenderId}",
           "steps": [
-            { "use": "read-tender" },
+            { "use": "supply.read-tender" },
             {
               "handler": "record.update",
               "id": "field:tenderId",
@@ -497,7 +526,7 @@
           "success": { "fa": "شفاف‌سازی ثبت شد.", "en": "The clarification was raised." },
           "redirect": "/p/tender-details?id={tenderId}",
           "steps": [
-            { "use": "read-tender" },
+            { "use": "supply.read-tender" },
             { "use": "package-of-tender", "permission": "Tender.Edit" },
             {
               "as": "communication",
@@ -553,7 +582,14 @@
         "description": { "en": "One tender with its vendors, bids, clarifications and next steps", "fa": "یک مناقصه با فروشندگان، پیشنهادها، شفاف‌سازی‌ها و گام‌های بعدی" },
         "version": 2,
         "parts": {
-          "header": [{ "id": "back", "component": "button", "settings": { "tone": "neutral" }, "inputs": { "label": { "en": "Back to list", "fa": "بازگشت به فهرست" }, "icon": "bi-arrow-left", "href": "/p/tenders" } }],
+          "header": [
+            {
+              "id": "back",
+              "component": "button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "label": { "en": "Back to list", "fa": "بازگشت به فهرست" }, "icon": "bi-arrow-left", "href": "/p/tenders" }
+            }
+          ],
           "content": [
             {
               "id": "head",
@@ -566,7 +602,11 @@
                 { "key": "status", "type": "badge" },
                 { "key": "responseDeadline", "label": { "en": "Deadline", "fa": "مهلت" }, "type": "date" },
                 { "key": "requiresVendorQualification", "type": "bool" },
-                { "key": "awardedTo", "label": { "en": "Awarded to", "fa": "برنده" }, "wide": true }
+                { "key": "awardedTo", "label": { "en": "Awarded to", "fa": "برنده" }, "wide": true },
+                { "key": "technicalRequirements", "wide": true },
+                { "key": "commercialRequirements", "wide": true },
+                { "key": "inspectionRequirements", "wide": true },
+                { "key": "contractualRequirements", "wide": true }
               ],
               "hero": {
                 "titleKey": "tenderNumber",
@@ -579,30 +619,50 @@
                     "href": "/f/tender-open-for-bidding?tenderId={{id}}",
                     "modal": true,
                     "when": "canOpen",
-                    "primary": true
+                    "primary": true,
+                    "permission": "Tender.Edit"
                   },
                   {
                     "label": { "en": "Close bidding", "fa": "بستن" },
                     "href": "/f/tender-close-bidding?tenderId={{id}}",
                     "modal": true,
                     "when": "canClose",
-                    "primary": true
+                    "primary": true,
+                    "permission": "Tender.Edit"
                   },
-                  { "label": { "en": "Invite a vendor", "fa": "دعوت از فروشنده" }, "href": "/f/tender-invite-vendor?tenderId={{id}}", "modal": true, "when": "canInvite" },
+                  {
+                    "label": { "en": "Invite a vendor", "fa": "دعوت از فروشنده" },
+                    "href": "/f/tender-invite-vendor?tenderId={{id}}",
+                    "modal": true,
+                    "when": "canInvite",
+                    "permission": "Tender.Edit"
+                  },
                   {
                     "label": { "en": "Send invitations by email", "fa": "ارسال دعوت‌نامه با ایمیل" },
                     "href": "/f/tender-send-invitations?tenderId={{id}}",
                     "modal": true,
                     "when": "canSendInvitations"
                   },
-                  { "label": { "en": "Submit a bid", "fa": "ثبت پیشنهاد" }, "href": "/f/tender-submit-bid?tenderId={{id}}", "modal": true, "when": "canBid" },
-                  { "label": { "en": "Raise a clarification", "fa": "طرح شفاف‌سازی" }, "href": "/f/tender-raise-clarification?tenderId={{id}}", "modal": true },
+                  {
+                    "label": { "en": "Submit a bid", "fa": "ثبت پیشنهاد" },
+                    "href": "/f/tender-submit-bid?tenderId={{id}}",
+                    "modal": true,
+                    "when": "canBid",
+                    "permission": "Tender.Edit"
+                  },
+                  {
+                    "label": { "en": "Raise a clarification", "fa": "طرح شفاف‌سازی" },
+                    "href": "/f/tender-raise-clarification?tenderId={{id}}",
+                    "modal": true,
+                    "permission": "Tender.Edit"
+                  },
                   {
                     "label": { "en": "Create contract draft", "fa": "ایجاد پیش‌نویس قرارداد" },
                     "href": "/f/tender-create-contract?tenderId={{id}}",
                     "modal": true,
                     "when": "canCreateContract",
-                    "primary": true
+                    "primary": true,
+                    "permission": "Tender.Approve"
                   },
                   {
                     "label": { "en": "View contract", "fa": "مشاهده‌ی قرارداد" },
@@ -651,7 +711,7 @@
               },
               { "name": "emailOff", "expression": "!site.mail" },
               { "name": "inviteClosedHint", "expression": "hasPermission('Tender.Edit') and !(row['tender-status'] == 'Draft' or row['tender-status'] == 'Open')" },
-              { "name": "canCreateContract", "expression": "row['tender-status'] == 'Awarded' and isEmpty(row.contract)" },
+              { "name": "canCreateContract", "expression": "hasPermission('Contracts.Create') and row['tender-status'] == 'Awarded' and isEmpty(row.contract)" },
               { "name": "hasContract", "expression": "!isEmpty(row.contract)" },
               {
                 "name": "awardedTo",
@@ -660,7 +720,7 @@
             ],
             "as": { "procurementPackageId": "package" },
             "more": {
-              "fields": ["requiresVendorQualification", "awarded-bid"],
+              "fields": ["requiresVendorQualification", "awarded-bid", "technicalRequirements", "commercialRequirements", "inspectionRequirements", "contractualRequirements"],
               "lookups": [
                 {
                   "name": "awardedBidNumber",
@@ -676,90 +736,6 @@
       }
     },
     "actions": {
-      "tender-record-evaluation": {
-        "title": { "fa": "ثبت ارزیابی", "en": "Record an evaluation" },
-        "permission": "Tender.Edit",
-        "success": { "fa": "ارزیابی ثبت شد.", "en": "The evaluation was recorded." },
-        "redirect": "/p/tender-details?id={tenderId}",
-        "steps": [
-          { "use": "read-bid" },
-          {
-            "as": "v",
-            "handler": "values.compute",
-            "refuse": [
-              {
-                "when": "values.evaluationType != 'Technical' and values.evaluationType != 'Commercial'",
-                "message": { "fa": "نوع ارزیابی باید فنی یا بازرگانی باشد.", "en": "The evaluation is Technical or Commercial." }
-              },
-              {
-                "when": "values.decision != 'Pending' and values.decision != 'Passed' and values.decision != 'Failed'",
-                "message": { "fa": "تصمیم ارزیابی باید در انتظار، قبول یا مردود باشد.", "en": "The decision is Pending, Passed or Failed." }
-              },
-              {
-                "when": "values.status != 'Submitted' and values.status != 'UnderTechnicalEvaluation' and values.status != 'UnderCommercialEvaluation'",
-                "message": { "fa": "ارزیابی روی این پیشنهاد در وضعیت فعلی مجاز نیست.", "en": "This bid cannot be evaluated in its present status." }
-              }
-            ],
-            "compute": { "next": "values.evaluationType == 'Technical' ? 'UnderTechnicalEvaluation' : 'UnderCommercialEvaluation'" },
-            "values": { "status": "step:bid.bid-status" }
-          },
-          {
-            "as": "evaluation",
-            "handler": "record.create",
-            "model": "supply.bid-evaluation",
-            "gate": "edit",
-            "map": ["evaluationType", "evaluator", "disciplineRole", "decision", "comment", { "bidId": "bid" }],
-            "values": { "evaluator": "context:employeeId" }
-          },
-          { "handler": "record.update", "model": "supply.bid", "id": "field:bidId", "gate": "edit", "map": { "next": "bid-status" }, "values": { "next": "step:v.next" } }
-        ]
-      },
-      "tender-request-negotiation": {
-        "title": { "fa": "پیشنهاد مذاکره", "en": "Propose a negotiation" },
-        "permission": "Tender.Edit",
-        "success": { "fa": "مذاکره پیشنهاد شد.", "en": "The negotiation was proposed." },
-        "redirect": "/p/tender-details?id={tenderId}",
-        "steps": [
-          { "use": "read-bid" },
-          {
-            "as": "m",
-            "handler": "record.measure",
-            "measures": [{ "name": "rounds", "model": "supply.bid-negotiation", "where": { "bid": "param:bidKey" } }],
-            "values": { "bidKey": "field:bidId" }
-          },
-          {
-            "as": "v",
-            "handler": "values.compute",
-            "compute": { "round": "number(values.rounds) + 1", "previous": "isEmpty(values.negotiated) ? values.original : values.negotiated" },
-            "values": { "rounds": "step:m.rounds", "negotiated": "step:bid.negotiated-value", "original": "step:bid.original-value" }
-          },
-          {
-            "as": "negotiation",
-            "handler": "record.create",
-            "model": "supply.bid-negotiation",
-            "gate": "edit",
-            "map": [
-              "negotiatedValue",
-              "participants",
-              "commercialChanges",
-              "technicalChanges",
-              "contractualChanges",
-              "justification",
-              "supportingDocumentReference",
-              { "bidId": "bid", "round": "round-no", "previous": "previous-value" }
-            ],
-            "values": { "step:v": ["round", "previous"] }
-          },
-          {
-            "handler": "record.update",
-            "model": "supply.bid",
-            "id": "field:bidId",
-            "gate": "edit",
-            "map": { "next": "bid-status" },
-            "values": { "next": "literal:UnderNegotiation" }
-          }
-        ]
-      },
       "tender-approve-negotiation": {
         "title": { "fa": "تأیید مذاکره", "en": "Approve the negotiation" },
         "permission": "Tender.Approve",
@@ -775,7 +751,7 @@
             "missing": { "fa": "این مذاکره یافت نشد.", "en": "The negotiation was not found." },
             "values": { "bidKey": "field:bidId", "waiting": "literal:Proposed" }
           },
-          { "use": "read-bid" },
+          { "use": "supply.read-bid" },
           {
             "as": "tender",
             "handler": "record.read",
@@ -816,7 +792,7 @@
         "redirect": "/p/tender-details?id={tenderId}",
         "steps": [
           { "handler": "access.check", "resource": "Tender", "action": "Approve", "mode": "strict", "values": { "resourceId": "field:tenderId" } },
-          { "use": "read-tender" },
+          { "use": "supply.read-tender" },
           { "use": "separate-duties" },
           { "use": "log-exemption" },
           {
@@ -935,32 +911,6 @@
             "map": { "status": "tender-status", "bid": "awarded-bid", "date": "awarded-date", "by": "awarded-by" },
             "values": { "status": "literal:Awarded", "bid": "field:bidId", "date": "literal:$now", "by": "context:employeeId" }
           }
-        ]
-      },
-      "tender-respond-clarification": {
-        "title": { "fa": "پاسخ به شفاف‌سازی", "en": "Respond to a clarification" },
-        "permission": "Tender.Edit",
-        "success": { "fa": "پاسخ ثبت شد.", "en": "The response was recorded." },
-        "redirect": "/p/tender-details?id={tenderId}",
-        "steps": [
-          { "use": "read-tender" },
-          {
-            "as": "communication",
-            "handler": "record.read",
-            "model": "supply.procurement-communication",
-            "match": { "id": "communicationId", "package": "packageId" },
-            "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." },
-            "permission": "Tender.Edit",
-            "values": { "packageId": "step:tender.package" }
-          },
-          {
-            "as": "response",
-            "handler": "record.create",
-            "model": "supply.procurement-communication-response",
-            "gate": "clarify",
-            "map": ["responseText", { "communicationId": "communication" }]
-          },
-          { "use": "supply.question-answered", "gate": "clarify", "permission": "Tender.Edit" }
         ]
       }
     }

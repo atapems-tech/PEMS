@@ -36,8 +36,7 @@ public static partial class RecordReadColumns
         var key = value switch { bool b => b ? "true" : "false", IFormattable f => f.ToString(null, CultureInfo.InvariantCulture), _ => value.ToString()
             ?? "" };
         if (texts[key] is not JsonObject text) return value is false ? null : value;   // a flag that is off and has no text shows nothing
-        var fa = culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
-        return Str(text[fa ? "fa" : "en"]) ?? Str(text[fa ? "en" : "fa"]) ?? value;
+        return TextIn(text, culture) ?? value;
     }
 
     public static object? Text(JsonObject column, object? value, string? culture, IReadOnlyDictionary<string, object?> row)
@@ -221,6 +220,7 @@ public static partial class RecordReadColumns
             var measure = Str(c["measure"]) ?? "count";
             var on = Str(c["on"]);   // the parent lookup is matched to this field of the row instead of its id
             var keys = on is null ? ids : Ids(on);
+            if (registry.IsOff(Str(c["model"]))) { FillCount(rows, name, measure, null, measure == Running ? null : on); continue; }
             var child = await registry.GetAsync(Str(c["model"]), ct) ?? throw new GridQueryException($"The count '{name}' is not set up.");
             // a tree count reads the rows' own type too, under the reader's access to it
             var own = c["tree"] is not null && await registry.GetAsync(parameters.GetValueOrDefault("model"), ct) is { } rowType

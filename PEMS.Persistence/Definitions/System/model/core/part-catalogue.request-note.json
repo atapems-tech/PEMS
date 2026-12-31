@@ -47,7 +47,7 @@
         "columns": [
           { "key": "createdDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 150, "type": "date" },
           { "key": "author", "header": { "en": "Person", "fa": "فرد" }, "width": 180 },
-          { "key": "stepKey", "header": { "en": "Stage", "fa": "مرحله" } },
+          { "key": "stepKey", "header": { "en": "Stage", "fa": "مرحله" }, "labels": { "use": "part-catalogue.step-words" } },
           { "key": "text", "width": 420 }
         ],
         "args": { "id": "notes", "idField": "createdDate", "texts": { "empty": { "en": "No notes.", "fa": "یادداشتی وجود ندارد." } } },

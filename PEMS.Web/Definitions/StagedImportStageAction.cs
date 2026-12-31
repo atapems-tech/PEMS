@@ -63,7 +63,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
             return Refused(EngineText("stagedImport.onlyXlsxXlsmOrCsv"));
         var kind = textRows is not null ? UploadProfile.Pdf : ext == ".csv" ? UploadProfile.Csv : UploadProfile.Spreadsheet;
         var check = await guard.CheckAsync(kind, file.FileName, file.ContentType, file.Length, file.Open, ct);
-        if (!check.Ok) return Refused(EngineText("stagedImport.uploadedFileFailedSecurityValidation"));
+        if (!check.Ok) return Refused(FileUploadAction.Reason(check, file.FileName));
 
         using var scope = ActionScope.Open(Scopes);
         var services = scope.ServiceProvider;

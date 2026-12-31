@@ -5,7 +5,7 @@ public enum PemsErrorKind
 {
     /// <summary>The record or resource does not exist (or the caller may not know it exists).</summary>
     NotFound,
-    /// <summary>The request is fine but the current state refuses it: concurrency, a unique key, a frozen document, a wrong workflow stage.</summary>
+    /// <summary>The request is fine but the current state refuses it: concurrency, a unique key, a wrong workflow stage.</summary>
     Conflict,
     /// <summary>The input breaks a rule the user can fix.</summary>
     Validation,

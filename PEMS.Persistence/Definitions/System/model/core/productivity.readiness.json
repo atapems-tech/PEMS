@@ -53,7 +53,19 @@
         "cancelUrl": "/productivity/readiness",
         "create": { "title": { "en": "New readiness assessment", "fa": "ارزیابی آمادگی جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
         "edit": { "title": { "en": "Edit readiness assessment", "fa": "ویرایش ارزیابی آمادگی" }, "warnOnLeave": true },
-        "fields": ["program", "assess-date", "affected-units", "people", "assessor", "awareness", "desire", "knowledge", "ability", "reinforcement", "evidence"]
+        "fields": [
+          "program",
+          "assess-date",
+          "affected-units",
+          "people",
+          { "name": "assessor", "optionsFrom": "erm-user-options" },
+          "awareness",
+          "desire",
+          "knowledge",
+          "ability",
+          "reinforcement",
+          "evidence"
+        ]
       }
     },
     "detail": {
@@ -86,7 +98,7 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/productivity/readiness/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/productivity/readiness/{{params.id}}/edit", "permission": "productivity.readiness.write", "text": { "en": "Edit", "fa": "ویرایش" } },
                   { "href": "/productivity/readiness", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }

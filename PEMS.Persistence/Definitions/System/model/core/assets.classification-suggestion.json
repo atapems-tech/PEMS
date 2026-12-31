@@ -112,7 +112,16 @@
                 "as": "equipment",
                 "handler": "record.update-where",
                 "model": "assets.equipment",
-                "where": { "id": "param:equipment", "equipment-class": null },
+                "where": { "id": "param:equipment" },
+                "refuse": [
+                  {
+                    "when": "not isEmpty(row['equipment-class'])",
+                    "message": {
+                      "en": "This equipment already has a class, so the suggestion was not applied. Reject the suggestion to close it.",
+                      "fa": "این تجهیز از قبل کلاس دارد و پیشنهاد اعمال نشد. برای بستن پیشنهاد آن را رد کنید."
+                    }
+                  }
+                ],
                 "set": {
                   "equipment-class": "values.class",
                   "classification-confidence": "values.confidence",

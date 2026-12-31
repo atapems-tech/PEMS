@@ -30,8 +30,26 @@
     ],
     "rules": {
       "unique": [
-        { "fields": ["code"], "whenChanged": true, "message": { "en": "Another discipline already uses this code.", "fa": "دیسیپلین دیگری از این کد استفاده می‌کند." } },
-        { "fields": ["name"], "whenChanged": true, "message": { "en": "Another discipline already uses this name.", "fa": "دیسیپلین دیگری با این نام وجود دارد." } },
+        {
+          "fields": ["code"],
+          "separator": ",",
+          "against": ["code", "import-aliases"],
+          "whenChanged": true,
+          "message": {
+            "en": "Another discipline already uses this code, or has it among its names in imports.",
+            "fa": "دیسیپلین دیگری از این کد استفاده می‌کند یا آن را در «نام‌ها در ورود اطلاعات» دارد."
+          }
+        },
+        {
+          "fields": ["name"],
+          "separator": ",",
+          "against": ["name", "import-aliases"],
+          "whenChanged": true,
+          "message": {
+            "en": "Another discipline already uses this name, or has it among its names in imports.",
+            "fa": "دیسیپلین دیگری با این نام وجود دارد یا این نام را در «نام‌ها در ورود اطلاعات» دارد."
+          }
+        },
         {
           "fields": ["import-aliases"],
           "separator": ",",
@@ -232,7 +250,16 @@
         "kind": "provider",
         "provider": "record-options",
         "label": "name"
-      }
+      },
+      "letter-compose-disciplines-opts": { "title": { "en": "Disciplines (letter compose)", "fa": "دیسیپلین‌ها (نگارش نامه)" }, "kind": "provider", "provider": "record-options", "label": "name" },
+      "dw-disciplines": {
+        "title": { "en": "Discipline workspace disciplines", "fa": "دیسیپلین‌های فضای کاری" },
+        "fields": ["name"],
+        "sort": ["name"],
+        "where": { "is-active": true },
+        "as": { "disciplineId": "id" }
+      },
+      "mmd-disciplines-choices": { "title": { "en": "Disciplines", "fa": "رشته‌ها" }, "kind": "provider", "provider": "record-options", "label": "name" }
     }
   }
 }

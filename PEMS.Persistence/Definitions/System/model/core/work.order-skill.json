@@ -104,7 +104,7 @@
         "fields": [
           { "field": "skill", "optionsFrom": "work-order-skill-options-opts", "optionsArgs": { "id": "workOrderId" } },
           { "field": "minimum-level", "name": "minimumProficiencyLevel", "label": { "en": "Minimum level (optional)", "fa": "حداقل سطح (اختیاری)" } },
-          { "field": "planned-hours", "step": "0.5" }
+          { "field": "planned-hours", "step": "0.5", "min": 0.5 }
         ],
         "reads": {
           "work-order-skill-options-opts": { "title": { "en": "Skills", "fa": "مهارت‌ها" }, "kind": "provider", "provider": "record-options", "model": "maintenance.skill", "label": "name" }

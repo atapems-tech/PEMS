@@ -1,12 +1,10 @@
 using System.Collections.Concurrent;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-// The render plans and the two caches of the definition pipeline. Both are measured first (stage timings and counts) and both are safe by construction.
+// The render plans of the definition pipeline and the results the users of one permission set share.
 
 /// <summary>One definition version compiled for the pipeline: parsed once, never changed; every request works on its own copy
 /// (<see cref="Instantiate"/>).</summary>
@@ -26,8 +24,6 @@ public sealed class RenderPlanCache
     /// <summary>How many plans were compiled (diagnostics: after warm-up this stays flat).</summary>
     public long Compiles => Interlocked.Read(ref _compiles);
 
-    public int Count => _plans.Count;
-
     /// <summary>The plan of this version; the last good plan when this version does not compile; null when there is none at all.</summary>
     public RenderPlan? Get(PublishedDefinition published)
     {
@@ -46,57 +42,30 @@ public sealed class RenderPlanCache
             return _plans.TryGetValue(id, out var lastGood) ? lastGood.Plan : null;
         }
     }
-
-    public void Clear() => _plans.Clear();
 }
 
-/// <summary>Hydrated results (option lists, lookups) shared by the users of one permission set. The key is (definition content hash, the sorted roles, culture,
-/// scope).</summary>
-public sealed class HydrationCache(TimeProvider? time = null)
+/// <summary>Results shared by the users of one permission set (the items of the menu they see). The key is (the sorted roles, scope).</summary>
+public sealed class PermissionSetCache(TimeProvider? time = null)
 {
     private sealed record Entry(object Value, DateTimeOffset Expires);
 
     private readonly TimeProvider _time = time ?? TimeProvider.System;
     private readonly ConcurrentDictionary<string, Entry> _entries = new(StringComparer.Ordinal);
-    private long _hits;
-    private long _misses;
 
-    public long Hits => Interlocked.Read(ref _hits);
-    public long Misses => Interlocked.Read(ref _misses);
+    /// <summary>The same roles in any order and case are the same set.</summary>
+    public static string Key(IEnumerable<string> roles, string scope)
+        => string.Join(',', roles.Select(r => r.Trim().ToLowerInvariant()).Where(r => r.Length > 0).Distinct().OrderBy(r => r, StringComparer.Ordinal))
+            + "|" + scope;
 
-    /// <summary>The permission set as a short stable hash: the same roles in any order and case are the same set.</summary>
-    public static string PermissionSet(IEnumerable<string> roles)
-        => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join(',',
-            roles.Select(r => r.Trim().ToLowerInvariant()).Where(r => r.Length > 0).Distinct().OrderBy(r => r, StringComparer.Ordinal)))))[..16];
-
-    public static string Key(string contentHash, IEnumerable<string> roles, string culture, string scope)
-        => string.Join('|', contentHash, PermissionSet(roles), culture.ToLowerInvariant(), scope);
-
-    /// <summary>The cached value, or the one <paramref name="factory"/> makes (kept for <paramref name="ttl"/>). A zero or negative time to live never
-    /// caches.</summary>
+    /// <summary>The cached value, or the one <paramref name="factory"/> makes (kept for <paramref name="ttl"/>).</summary>
     public async Task<T> GetOrAddAsync<T>(string key, TimeSpan ttl, Func<Task<T>> factory) where T : class
     {
-        if (ttl <= TimeSpan.Zero) return await factory();
         var now = _time.GetUtcNow();
-        if (_entries.TryGetValue(key, out var hit) && hit.Expires > now)
-        {
-            Interlocked.Increment(ref _hits);
-            return (T)hit.Value;
-        }
-        Interlocked.Increment(ref _misses);
+        if (_entries.TryGetValue(key, out var hit) && hit.Expires > now) return (T)hit.Value;
         var value = await factory();
         _entries[key] = new Entry(value, now + ttl);
         return value;
     }
 
     public void Clear() => _entries.Clear();
-
-    /// <summary>Drops the entries of one definition hash (a definition change or an explicit invalidation).</summary>
-    public int Evict(string contentHash)
-    {
-        var removed = 0;
-        foreach (var key in _entries.Keys.Where(k => k.StartsWith(contentHash + "|", StringComparison.Ordinal)))
-            if (_entries.TryRemove(key, out _)) removed++;
-        return removed;
-    }
 }

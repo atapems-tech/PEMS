@@ -11,7 +11,7 @@
             @foreach (var choice in Options.Languages)
             {
                 <li><a class="@FrameMarkup.Join("dropdown-item culture-switch", Active(choice) ? "active" : null)"
-                    href="@Address(choice)">@Locale.Text(choice.Text)</a></li>
+                    href="@Address(choice)" aria-current="@(Active(choice) ? "true" : null)">@Locale.Text(choice.Text)</a></li>
             }
         </ul>
     </div>
@@ -38,5 +38,5 @@ else
     private bool Active(LanguageChoice choice) => Locale.Culture.TwoLetterISOLanguageName == choice.Culture;
     private string Address(LanguageChoice choice)
         => "/Culture/SetCulture?culture=" + Uri.EscapeDataString(choice.Culture) + "&returnUrl="
-            + Uri.EscapeDataString(PemsContentBlocks.SafeHref(Options.ReturnUrl) ?? "/");
+            + Uri.EscapeDataString(LocalAddress.OrNull(Options.ReturnUrl) ?? "/");
 }

@@ -128,7 +128,10 @@
           "computed": [
             { "name": "status", "expression": "row.state", "texts": "documents.transmittal.state" },
             { "name": "purpose", "expression": "row['purpose-code']", "texts": "documents.item.issue-purpose" },
-            { "name": "responseOverdue", "expression": "row['response-required'] == true and row['response-received-date'] == null and row['response-due-date'] < now()" }
+            {
+              "name": "responseOverdue",
+              "expression": "row['response-required'] == true and row['response-received-date'] == null and row['response-due-date'] < today()"
+            }
           ],
           "as": { "no": "transmittal-no", "from": "from-party", "to": "to-party", "date": "transmittal-date" }
         }
@@ -198,8 +201,12 @@
           "lookups": { "project": "project-id.project-name", "reissuedFrom": "supersedes.transmittal-no" },
           "computed": [
             { "name": "status", "expression": "row.state", "texts": "documents.transmittal.state" },
+            { "name": "arrow", "expression": "'to'", "texts": { "to": { "fa": "‏←‏", "en": "→" } } },
             { "name": "purpose", "expression": "row['purpose-code']", "texts": "documents.item.issue-purpose" },
-            { "name": "responseOverdue", "expression": "row['response-required'] == true and row['response-received-date'] == null and row['response-due-date'] < now()" },
+            {
+              "name": "responseOverdue",
+              "expression": "row['response-required'] == true and row['response-received-date'] == null and row['response-due-date'] < today()"
+            },
             { "name": "cancelled", "expression": "if(row.state == 'cancelled', dateOf(row['cancelled-date']) + ' - ' + coalesce(row['cancelled-reason'], ''), null)" },
             { "name": "canSend", "gate": "send" },
             { "name": "canCancel", "gate": "cancel" },
@@ -506,7 +513,7 @@
               "fields": [],
               "hero": {
                 "titleKey": "no",
-                "metaTemplate": "{{project}} · {{from}} → {{to}} · {{purpose}}",
+                "metaTemplate": "{{project}} · {{from}} {{arrow}} {{to}} · {{purpose}}",
                 "badges": [
                   {
                     "key": "status",
@@ -565,10 +572,10 @@
         "payload": {
           "flow": { "slug": "transmittal" },
           "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
-            { "slug": "sent", "title": { "fa": "ارسال‌شده", "en": "Sent" } },
+            { "slug": "draft", "initial": true },
+            { "slug": "sent" },
             { "slug": "acknowledged", "title": { "fa": "تأییدشده", "en": "Acknowledged" } },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" } }
+            { "slug": "cancelled" }
           ],
           "transitions": [
             {

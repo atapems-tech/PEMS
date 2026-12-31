@@ -34,6 +34,13 @@ public sealed class LostLinksShippedTests
     private static readonly Regex Built = new(@"/(f|d|a|x)/\{\{params\.(\w+)[^}]*\}\}([A-Za-z0-9._-]*)", RegexOptions.Compiled);
     /// <summary>A parameter an address hands over: <c>&amp;import=mrs-import</c>.</summary>
     private static readonly Regex Given = new(@"[?&](\w+)=([A-Za-z0-9][A-Za-z0-9._-]*)", RegexOptions.Compiled);
+    /// <summary>A value of the page put into an address as it is; only an id is safe there, anything else needs <c>|url</c>.</summary>
+    private static readonly Regex Bare = new(@"[?&][\w.-]+=(?:[a-z]+:)?\{\{params\.(?!id\}|\w*Id\})\w+\}\}", RegexOptions.Compiled);
+
+    [Fact]
+    public void A_text_of_the_page_is_escaped_in_an_address()
+        => Assert.Empty(Package().Where(t => Bare.IsMatch(t.Text)).Select(t => $"{t.Who}: {t.Text}").Distinct());
+
     /// <summary>Properties that never hold the key of a source or an action.</summary>
     private static readonly HashSet<string> NoKey = new(StringComparer.Ordinal) { "model", "service", "slug", "field", "name", "id", "key", "type", "kind", "value" };
 

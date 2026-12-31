@@ -12,7 +12,7 @@
         { "key": "code", "width": 140 },
         { "key": "name", "width": 240 },
         { "key": "description", "width": 300 },
-        { "key": "parentCategoryId", "header": { "en": "Parent", "fa": "والد" }, "type": "number" },
+        { "key": "parentCategory", "header": { "en": "Parent", "fa": "والد" }, "width": 200 },
         "isActive"
       ]
     },
@@ -23,7 +23,14 @@
       { "slug": "code", "maxLength": 30, "required": true },
       { "slug": "name", "maxLength": 150, "required": true },
       { "slug": "description", "multiline": true },
-      { "slug": "parent-category", "type": "lookup", "title": { "en": "Parent category", "fa": "دسته‌ی والد" }, "target": "warehouse.material-category" }
+      {
+        "slug": "parent-category",
+        "type": "lookup",
+        "title": { "en": "Parent category", "fa": "دسته‌ی والد" },
+        "target": "warehouse.material-category",
+        "tree": true,
+        "maxDepth": 20
+      }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }] },
     "list": {
@@ -37,8 +44,9 @@
         "args": { "idField": "materialCategoryId" },
         "rows": {
           "title": { "en": "Material categories rows", "fa": "ردیف‌های دسته‌بندی‌های مواد" },
-          "as": ["parentCategoryId", "isActive", { "materialCategoryId": "id" }],
-          "search": ["code", "name", "description"]
+          "as": ["isActive", { "materialCategoryId": "id" }],
+          "search": ["code", "name", "description"],
+          "lookups": { "parentCategory": "parent-category.name" }
         }
       },
       "material-categories-grid": {

@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Application.Grids;
+using PEMS.Persistence.Definitions;
 using PEMS.Persistence.Services;
 using PEMS.Web.Definitions;
 
@@ -65,6 +66,18 @@ public sealed class DefinitionStudioTests
     private static void Done((bool Success, string? Error) result) => Assert.True(result.Success, result.Error);
 
     [Fact]
+    public async Task Everything_a_definition_can_say_has_a_card_also_what_it_does_not_say_yet()
+    {
+        var world = await NewAsync(("model", Order), ("flow", Life));
+        async Task<JsonArray> CardsAsync(string show, string at, string tab = "") => (JsonArray)Assert.Single(await world.RowsAsync(new DefinitionSectionsProvider(world.Scopes),
+            new() { ["openUrl"] = "/p/x?at={at}" }, ("ref", Stored), ("show", show), ("at", at), ("tab", tab)))["items"]!;
+        Assert.Contains(await CardsAsync("tab", "", "workflow"), c => (string?)c!["url"] == "/p/x?at=%2Freminders");
+        Assert.Empty(await CardsAsync("held", "/reminders"));
+        Assert.EndsWith("&add=yes", (string)Assert.Single(await CardsAsync("more", "/reminders"))!["url"]!, StringComparison.Ordinal);
+        Assert.NotEmpty(await CardsAsync("held", "/fields/0"));
+    }
+
+    [Fact]
     public async Task The_next_status_comes_with_the_step_that_leads_to_it()
     {
         var world = await NewAsync(("model", Order), ("flow", Life));
@@ -112,6 +125,24 @@ public sealed class DefinitionStudioTests
     }
 
     [Fact]
+    public async Task A_name_and_an_order_of_statuses_are_undone_in_the_order_they_were_made()
+    {
+        var world = await NewAsync(("model", WithLife));
+        Assert.True((await world.Workbench.PublishAsync(Model, User)).Success);
+        var cards = await world.RowsAsync(new DefinitionCardsProvider(world.Scopes), [], ("ref", Model), ("list", "statuses"));
+        Assert.Equal(["Draft", "Done"], cards.Select(c => (string)c["title"]!));
+        Done(await world.Designer.MoveToAsync((string)cards[1]["key"]!, 0, User));
+        Done(await world.Designer.SaveNameAsync(Model, "Purchase", "خرید", User));
+        async Task<(string? First, string Name)> NowAsync() => ((string?)(await world.RowsAsync(new DefinitionCardsProvider(world.Scopes), [], ("ref", Model), ("list", "statuses")))[0]["title"],
+            Assert.Single(await world.Designer.NameAsync(Model)).TitleEn);
+        Assert.Equal(("Done", "Purchase"), await NowAsync());
+        Done(await world.Designer.UndoDraftAsync(Model, User));
+        Assert.Equal(("Done", "Order"), await NowAsync());
+        Done(await world.Designer.UndoDraftAsync(Model, User));
+        Assert.Equal(("Draft", "Order"), await NowAsync());
+    }
+
+    [Fact]
     public async Task The_publish_form_tells_the_changes_of_the_draft()
     {
         var world = await NewAsync(("model", Order));
@@ -146,6 +177,44 @@ public sealed class DefinitionStudioTests
         Assert.False((await world.Designer.UndoDraftAsync(Model, User)).Success);
     }
 
+    [Fact]
+    public async Task A_second_workflow_is_found_before_it_is_published_and_only_the_published_one_has_fixed_basics()
+    {
+        var world = await NewAsync(("module", """{ "module": { "slug": "shop" } }"""), ("model", WithLife));
+        Assert.True((await world.Workbench.PublishAsync(Model, User)).Success);
+        const string second = "core:flow:shop.order-approval", places = "/workflows/shop.order-approval";
+        // added in the form of the section: a name and a title are enough
+        var added = await world.Designer.SavePartAsync(Stored, "/workflows", """{ "part-shape": "entry", "part-name": "Order approval", "part-en-title": "Approval", "part-fa-title": "تأیید" }""", User);
+        Assert.True(added.Success, added.Error);
+        // a name the key cannot be made from is refused at once, not at publishing
+        foreach (var name in new[] { "تأیید", "other.approval", "shop." })
+            Assert.False((await world.Designer.SavePartAsync(Stored, "/workflows", $$"""{ "part-shape": "entry", "part-name": "{{name}}", "part-fa-title": "تأیید" }""", User)).Success, name);
+        Assert.Equal([(Flow, true), (second, false)], (await world.Designer.FlowsAsync(Model, "en")).Select(f => (f.Value, f.Open)));
+        Assert.Equal([(Flow, false), (second, true)], (await world.Designer.FlowsAsync(Model, "en", second)).Select(f => (f.Value, f.Open)));
+        Done(await world.Designer.SaveWorkflowStatusAsync(second, new WorkflowStatusInput("", "", "Waiting", "منتظر"), User));
+        async Task<IEnumerable<string>> StatusesAsync(string reference, string? pointer = null)
+            => (await world.Designer.SlugOptionsAsync(reference, "statuses", "en", pointer)).Select(s => s.Value);
+        Assert.Equal(["waiting"], await StatusesAsync(second));
+        Assert.Equal(["waiting"], await StatusesAsync(Stored, places + "/payload/transitions"));
+        Assert.Equal(["draft", "done"], await StatusesAsync(Model));
+        Assert.Equal(Model, await FlowsOfModel.ModelOfAsync(world.Definitions, second));
+
+        var served = (await ServedDefinitions.FindAsync(world.Definitions, Stored))!;
+        var fixedPlaces = ReadOnlyPlaces.Of(served, await ServedDefinitions.CurrentAsync(world.Definitions, served));
+        Assert.NotNull(fixedPlaces.At("/workflows/shop.order/payload/flow/of"));   // also what it does not say
+        Assert.Null(fixedPlaces.At(places + "/payload/flow/model"));
+    }
+
+    [Fact]
+    public async Task The_last_item_takes_its_list_along()
+    {
+        var world = await NewAsync(("model", Order.TrimEnd()[..^1] + """, "rules": { "unique": [ { "fields": [ "code" ] }, { "fields": [ "due" ] } ] } }"""));
+        Done(await world.Designer.RemoveRowAsync(Stored + "|/rules/unique|0", User));
+        Assert.Single((JsonArray)(await world.DraftAsync("model"))["rules"]!["unique"]!);
+        Done(await world.Designer.RemoveRowAsync(Stored + "|/rules/unique|0", User));
+        Assert.Null((await world.DraftAsync("model"))["rules"]!["unique"]);
+    }
+
     private const string Shown = """
         { "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } }, { "slug": "amount", "type": "decimal", "title": { "en": "Amount", "fa": "مبلغ" } },
                       { "slug": "supplier", "type": "lookup", "target": "shop.supplier", "title": { "en": "Supplier", "fa": "تأمین‌کننده" } } ],
@@ -166,37 +235,94 @@ public sealed class DefinitionStudioTests
     public async Task A_field_is_shown_in_the_list_and_the_form_with_what_they_read_and_save()
     {
         var world = await NewAsync(("model", Shown));
-        Done(await world.Designer.AddLineAsync(Stored, "/list/orders/columns", "amount", User));
-        Done(await world.Designer.AddLineAsync(Stored, "/form/order/fields", "amount", User));
+        Done(await world.Designer.AddLineAsync(Stored, "/list/orders/columns", "amount", null, User));
+        Done(await world.Designer.AddLineAsync(Stored, "/form/order/fields", "amount", null, User));
         var model = await world.DraftAsync("model");
         Assert.Equal("amount", (string?)model["list"]!["orders"]!["columns"]![2]);                       // before the buttons
         Assert.Equal(["code", "amount"], ((JsonArray)model["list"]!["orders"]!["rows"]!["fields"]!).Select(f => (string)f!));
         Assert.Equal("amount", (string?)model["form"]!["order"]!["save"]!["map"]!["amount"]);
-        Done(await world.Designer.AddLineAsync(Stored, "/form/order-both/fields", "amount", User));
+        Done(await world.Designer.AddLineAsync(Stored, "/form/order-both/fields", "amount", null, User));
         var both = (await world.DraftAsync("model"))["form"]!["order-both"]!;
         Assert.All(["create", "edit"], mode => Assert.Equal("amount", (string?)both[mode]!["save"]!["map"]!["amount"]));   // a new record and one that is there
-        Done(await world.Designer.AddLineAsync(Stored, "/form/order-steps/fields", "amount", User));   // SCRUM-1429: the step that writes the model itself gets the field, the step of another model stays
+        Done(await world.Designer.AddLineAsync(Stored, "/form/order-steps/fields", "amount", null, User));   // SCRUM-1429: the step that writes the model itself gets the field, the step of another model stays
         var steps = (await world.DraftAsync("model"))["form"]!["order-steps"]!;
         Assert.Equal("amount", (string?)steps["fields"]![1]!["field"]);
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""[{"handler":"record.create","writes":["code","amount"]},{"handler":"record.create","parameters":{"model":"shop.order-note","map":{"note":"code"}}}]"""), steps["save"]!["steps"]), steps.ToJsonString());
         Done(await world.Designer.RemoveLineAsync(Stored + "|/form/order-steps/fields|1", User));
         Assert.Equal("""["code"]""", (await world.DraftAsync("model"))["form"]!["order-steps"]!["save"]!["steps"]![0]!["writes"]!.ToJsonString());
-        Done(await world.Designer.AddLineAsync(Stored, "/form/order-first/fields", "amount", User));   // SCRUM-1430: of two records it makes, the one of the model gets the field
+        Done(await world.Designer.AddLineAsync(Stored, "/form/order-first/fields", "amount", null, User));   // SCRUM-1430: of two records it makes, the one of the model gets the field
         Assert.Equal([["amount", "code"], ["note"]], ((JsonArray)(await world.DraftAsync("model"))["form"]!["order-first"]!["save"]!["steps"]!).Select(s => ((JsonObject)s!["parameters"]!["map"]!).Select(f => f.Key).Order().ToArray()));
-        Done(await world.Designer.AddLineAsync(Stored, "/form/order-asked/fields", "amount", User));   // it saves what the form asks: nothing else to change
-        Done(await world.Designer.AddLineAsync(Stored, "/form/order-flat/fields", "amount", User));
+        Done(await world.Designer.AddLineAsync(Stored, "/form/order-asked/fields", "amount", null, User));   // it saves what the form asks: nothing else to change
+        Done(await world.Designer.AddLineAsync(Stored, "/form/order-flat/fields", "amount", null, User));
         var forms = (await world.DraftAsync("model"))["form"]!;
         Assert.Equal("""[{"handler":"record.create"}]""", forms["order-asked"]!["save"]!["steps"]!.ToJsonString());
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"code":"code","amount":"amount"}"""), forms["order-flat"]!["save"]!["steps"]![0]!["map"]));
-        Assert.False((await world.Designer.AddLineAsync(Stored, "/form/order-raise/fields", "amount", User)).Success);   // an action of its own
-        Assert.False((await world.Designer.AddLineAsync(Stored, "/form/order-note/fields", "amount", User)).Success);    // it writes a record of another model
-        Assert.False((await world.Designer.AddLineAsync(Stored, "/form/order/fields", "amount", User)).Success);      // twice
-        Assert.False((await world.Designer.AddLineAsync(Stored, "/form/order/fields", "nothing", User)).Success);
+        Assert.False((await world.Designer.AddLineAsync(Stored, "/form/order-raise/fields", "amount", null, User)).Success);   // an action of its own
+        Assert.False((await world.Designer.AddLineAsync(Stored, "/form/order-note/fields", "amount", null, User)).Success);    // it writes a record of another model
+        Assert.False((await world.Designer.AddLineAsync(Stored, "/form/order/fields", "amount", null, User)).Success);      // twice
+        Assert.False((await world.Designer.AddLineAsync(Stored, "/form/order/fields", "nothing", null, User)).Success);
 
         Done(await world.Designer.RemoveLineAsync(Stored + "|/form/order/fields|2", User));
         model = await world.DraftAsync("model");
         Assert.False(((JsonObject)model["form"]!["order"]!["save"]!["map"]!).ContainsKey("amount"));                 // not saved as empty
         Assert.Contains("amount", Slug.SlugsIn(model["fields"]));
+    }
+
+    [Fact]
+    public async Task A_form_with_several_steps_asks_which_one_saves_a_new_field()
+    {
+        var world = await NewAsync(("model", """
+            { "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } }, { "slug": "reason", "type": "text", "title": { "en": "Reason", "fa": "علت" } } ],
+              "form": { "split": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.update", "map": { "code": "code" } },
+                                   { "handler": "record.update", "id": "step:next.id", "when": "steps.next.found == 'true'", "map": { "code": "code" } },
+                                   { "handler": "record.create", "model": "shop.order-note", "map": { "code": "text" } } ] } },
+                        "refuse": { "fields": [ "code" ], "step": "refuse" } } }
+            """));
+        const string lines = "/form/split/fields";
+        Task<List<JsonObject>> RestAsync(string form) => world.RowsAsync(new DefinitionLinesProvider(world.Scopes),
+            new() { ["url"] = "/f/ask?lines={lines}&field={field}", ["buttons"] = """[{ "action": "add" }]""" }, ("ref", Stored), ("section", "form"), ("view", form), ("show", "rest"));
+        var card = Assert.Single(await RestAsync("split"));
+        Assert.Equal(("/f/ask?lines=%2Fform%2Fsplit%2Ffields&field=reason", 0), ((string)card["url"]!, card["buttons"]!.AsArray().Count));   // the card opens the question
+        Assert.Equal(["1", "2", FormSaves.Everywhere], (await world.Designer.SaveStepsAsync(Stored, lines, "en")).Select(s => s.Value));
+        Assert.False((await world.Designer.AddLineAsync(Stored, lines, "reason", null, User)).Success);
+        Assert.False((await world.Designer.AddLineAsync(Stored, lines, "reason", "3", User)).Success);        // the record of another model
+
+        Done(await world.Designer.AddLineAsync(Stored, lines, "reason", "1", User));
+        var steps = (await world.DraftAsync("model"))["form"]!["split"]!["save"]!["steps"]!.AsArray();
+        Assert.Equal([true, false, false], steps.Select(s => ((JsonObject)s!["map"]!).ContainsKey("reason")));
+        Done(await world.Designer.RemoveLineAsync(Stored + "|" + lines + "|1", User));
+        Done(await world.Designer.AddLineAsync(Stored, lines, "reason", FormSaves.Everywhere, User));
+        steps = (await world.DraftAsync("model"))["form"]!["split"]!["save"]!["steps"]!.AsArray();
+        Assert.Equal([true, true, false], steps.Select(s => ((JsonObject)s!["map"]!).ContainsKey("reason")));
+
+        Assert.Equal("add", (string?)Assert.Single(await RestAsync("refuse"))["buttons"]![0]!["action"]);
+        Assert.Contains("workflow", (await world.Designer.AddLineAsync(Stored, "/form/refuse/fields", "reason", null, User)).Error, StringComparison.Ordinal);   // it says why
+    }
+
+    [Fact]
+    public async Task The_columns_of_a_table_inside_a_page_are_changed_like_those_of_a_list()
+    {
+        var world = await NewAsync(("model", """
+            { "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } }, { "slug": "amount", "type": "decimal", "title": { "en": "Amount", "fa": "مبلغ" } } ],
+              "sources": { "same-day": { "title": { "en": "Of the same day", "fa": "همان روز" }, "fields": [ "code" ] } },
+              "detail": { "order": { "title": { "en": "Order", "fa": "سفارش" }, "parts": { "content": [
+                { "id": "near", "table": "/d/same-day?f.id={{params.id}}", "columns": [ "code", { "width": 80, "actions": [] } ] },
+                { "id": "notes", "table": "/d/order-notes", "columns": [ "text", "author" ] } ] } } } }
+            """));
+        const string near = "/detail/order/parts/content/0/columns", notes = "/detail/order/parts/content/1/columns";
+        Task<List<JsonObject>> CardsAsync(string table, string show) => world.RowsAsync(new DefinitionLinesProvider(world.Scopes), [], ("ref", Stored), ("section", "list"), ("view", table), ("show", show));
+        Assert.Equal([(near, "Order: Of the same day"), (notes, "Order: notes")], (await CardsAsync("", "views")).Select(v => ((string)v["key"]!, (string)v["title"]!)));
+        Assert.Equal("Amount", (string?)Assert.Single(await CardsAsync(near, "rest"))["title"]);
+
+        Done(await world.Designer.AddLineAsync(Stored, near, "amount", null, User));
+        Done(await world.Designer.SaveLineAsync(Stored + "|" + near + "|0", "Number", "شماره", null, null, User));
+        Done(await world.Designer.MoveToAsync(Stored + "|" + notes + "|1", 0, User));
+        Assert.False((await world.Designer.AddLineAsync(Stored, notes, "amount", null, User)).Success);         // its rows are not of this model
+        var model = await world.DraftAsync("model");
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""[{"field":"code","header":{"en":"Number","fa":"شماره"}},"amount",{"width":80,"actions":[]}]"""), JsonPointer.Resolve(model, near)));
+        Assert.Equal(["code", "amount"], model["sources"]!["same-day"]!["fields"]!.AsArray().Select(f => (string)f!));
+        Assert.Equal(["author", "text"], JsonPointer.Resolve(model, notes)!.AsArray().Select(f => (string)f!));
+        Assert.Equal(("list", near), (await world.Designer.LineAsync(Stored + "|" + near + "|0")) is [var line] ? (line.Part, line.View) : default);
     }
 
     [Fact]
@@ -206,7 +332,8 @@ public sealed class DefinitionStudioTests
         const string row = Stored + "|/list/orders/columns|0";
         Done(await world.Designer.SaveLineAsync(row, "Number", "شماره", 120, null, User));
         Assert.Equal(("list", "orders", "code", "Number", "120"), (await world.Designer.LineAsync(row)) is [var line] ? (line.Part, line.View, line.Name, line.TitleEn, line.Width) : default);
-        Done(await world.Designer.SaveLineAsync(row, "", "", null, null, User));
+        Assert.False((await world.Designer.SaveLineAsync(row, "Number", "شماره", 120, null, User, "another")).Success);   // it was moved since
+        Done(await world.Designer.SaveLineAsync(row, "", "", null, null, User, "code"));
         Assert.Equal("code", (string?)(await world.DraftAsync("model"))["list"]!["orders"]!["columns"]![0]);
         Assert.False((await world.Designer.SaveLineAsync(row, "Only English", "", null, null, User)).Success);
         Assert.False((await world.Designer.SaveLineAsync(row, null, null, 5000, null, User)).Success);
@@ -358,6 +485,54 @@ public sealed class DefinitionStudioTests
         Done(await world.Designer.SetScalarAsync(Stored, "/shared/values/columns/1", "code", "text", User));   // the piece itself: every place that uses it follows
         Assert.Equal(["Code", "Code"], await ColumnsAsync("order-old"));
         Assert.Equal("""{"use":"values"}""", (await world.DraftAsync("model"))["list"]!["order-old"]!.ToJsonString());
+    }
+
+    [Fact]
+    public async Task A_form_that_was_just_added_takes_its_first_field_and_makes_a_new_record()
+    {
+        var world = await NewAsync(("model", """
+            { "model": { "module": "shop", "slug": "order" }, "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } } ],
+              "form": { "orders": { "title": { "en": "Order", "fa": "سفارش" } }, "change": { "edit": {}, "name": { "en": "Change", "fa": "تغییر" } } } }
+            """));
+        foreach (var form in new[] { "orders", "change" }) Done(await world.Designer.AddLineAsync(Stored, $"/form/{form}/fields", "code", null, User));
+        var forms = (await world.DraftAsync("model"))["form"]!;
+        Assert.Equal("code", (string?)forms["orders"]!["fields"]![0]);
+        Assert.NotNull(forms["orders"]!["create"]);
+        Assert.Null(forms["change"]!["create"]);
+    }
+
+    [Fact]
+    public async Task A_list_that_was_just_added_takes_its_first_column()
+    {
+        var world = await NewAsync(("model", """
+            { "model": { "module": "shop", "slug": "order" }, "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } } ],
+              "list": { "order": { "title": { "en": "Orders", "fa": "سفارش‌ها" } } } }
+            """));
+        Task<List<JsonObject>> ShownAsync(string show) => world.RowsAsync(new DefinitionLinesProvider(world.Scopes), new(), ("ref", Stored), ("section", "list"), ("show", show));
+        Assert.Empty(await ShownAsync("lines"));
+        Assert.Equal("Code", (string?)Assert.Single(await ShownAsync("rest"))["title"]);
+        Done(await world.Designer.AddLineAsync(Stored, "/list/order/columns", "code", null, User));
+        Assert.Equal("Code", (string?)Assert.Single(await ShownAsync("lines"))["title"]);
+        Assert.Contains(DefinitionSections.Expand("model", "shop.order", await world.DraftAsync("model")).Definitions, d => (d.Kind, d.Key) == ("data-source", "order-grid"));   // its page reads them
+        Assert.False((await world.Designer.AddLineAsync(Stored, "/list/order/other", "code", null, User)).Success);
+        Assert.Contains("order", (await world.Designer.KeyOptionsAsync("page", reference: Stored)).Select(o => o.Value));   // a place of the menu may open it at once
+        Assert.Contains("kpi-tile", (await world.Designer.ComponentOptionsAsync("en")).Select(o => o.Value));
+    }
+
+    [Theory]
+    [InlineData("""[ "date" ]""", "date", "true")]
+    [InlineData("""[ { "name": "code", "where": { "date.year": 2 } } ]""", "date", "true")]
+    [InlineData("""[ { "name": "code", "type": "date" } ]""", "due-date", "")]
+    public async Task A_field_that_a_list_names_keeps_its_slug_when_its_name_changes(string columns, string expected, string named)
+    {
+        var world = await NewAsync(("model", $$"""
+            { "model": { "module": "shop", "slug": "order" }, "fields": [ { "slug": "code", "type": "text" }, { "slug": "date", "type": "date" } ],
+              "list": { "orders": { "title": { "en": "Orders", "fa": "سفارش‌ها" }, "rows": {}, "columns": {{columns}} } } }
+            """));
+        Assert.Equal(named, ((FieldItemValues)(await world.Designer.SlugItemAsync(Model, "fields", "date"))[0]).Named);
+        Done(await world.Designer.SaveModelFieldAsync(Model, new ModelFieldInput("date", "due-date", "Due date", "سررسید", Type: "date"), User));
+        Assert.Equal(["code", expected], Slug.SlugsIn((await world.DraftAsync("model"))["fields"]));
+        Assert.Equal(named.Length == 0, (await world.Designer.RemoveItemAsync(Model, "fields", expected, User)).Success);
     }
 
     [Fact]

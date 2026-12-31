@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace PEMS.Tests.TestSupport;
 
-/// <summary>INotificationService ثبت‌کننده برای تست سرویس‌های نامه.</summary>
+/// <summary>An INotificationService that records, for the tests of the letter services.</summary>
 public sealed class LetterTestNotifications : INotificationService
 {
     public bool Throw { get; set; }
@@ -32,8 +32,8 @@ public sealed class LetterTestNotifications : INotificationService
 }
 
 /// <summary>
-/// دادهٔ پایه‌ی تست‌های نوشتن/تایید نامه: دپارتمان ENG، هفت کارمند فعال (E1..E7) با کاربر هم‌شماره (101..107)،
-/// نقش «Reviewers» که Approve ماژول Correspondence دارد و کاربران ۱۰۶/۱۰۷/۱۰۵ عضو آن‌اند (۱۰۱ نویسنده عضو نیست).
+/// The data of the letter tests: the department ENG, seven active employees (E1 to E7) with the users 101 to 107, and the role "Reviewers", which may
+/// approve correspondence, with the users 105, 106 and 107 (the writer 101 is not in it).
 /// </summary>
 public static class LetterTestWorld
 {

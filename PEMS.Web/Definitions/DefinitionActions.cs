@@ -83,7 +83,7 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
         // a definition that needs a confirmation never runs without a verifier
         if (stepUp is null) return new ActionResult(ActionStatus.Refused, refused, null, null);
         var asked = new StepUpRequest(invocation.UserName, Str(confirmation["resource"]) ?? "", Str(confirmation["action"]) ?? "",
-            invocation.Values.GetValueOrDefault("webAuthnAssertionJson"), invocation.Values.GetValueOrDefault("webAuthnOptionsJson"), invocation.IpAddress);
+            invocation.Values.GetValueOrDefault("webAuthnAssertionJson"), invocation.IpAddress);
         var check = await stepUp.VerifyAsync(asked, ct);
         return check.Status switch
         {
@@ -130,6 +130,13 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
         return Str(root["provider"]) is { } provider && _providers.TryGetValue(provider, out var registered) ? (root, registered) : null;
     }
 
+    // the rows of a module that is switched off, by the key of the source or by the model it reads: there are none, whoever asks
+    private bool IsOff(GridSource source, JsonObject? root)
+        => root is null ? source.Read is null && store.IsOff("/d/" + source.Key) : store.IsOffModel(Str((root["parameters"] as JsonObject)?["model"]));
+
+    /// <summary>Whether all the rows of a data source belong to a module that is switched off, so what shows them is not drawn.</summary>
+    public Task<bool> IsOffAsync(string key, CancellationToken ct) => store.IsOffSourceAsync(key, null, ct);
+
     /// <summary>The parameters of the definition. <paramref name="under"/> is the permission of the source that reads this one (a rows-pipeline, never a
     /// request): a provider that asks the permission itself reads under it when its own parameters name none.</summary>
     internal static Dictionary<string, string?> ParametersOf(JsonNode? given, IGridDataProvider? provider = null, string? under = null)
@@ -143,8 +150,9 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
     public async Task<DataStatus> AccessAsync(GridSource source, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core",
         CancellationToken ct = default, string? under = null)
     {
-        if (await GridAsync(source, appKey, ct) is not { } found) return DataStatus.NotFound;
+        if (await GridAsync(source, appKey, ct) is not { } found) return IsOff(source, null) ? DataStatus.Ok : DataStatus.NotFound;
         var (root, provider) = found;
+        if (IsOff(source, root)) return DataStatus.Ok;
         if (!await AllowedAsync(source, root, provider, roles, ct)) return DataStatus.Forbidden;
         if (provider is IAccessGate<GridDataRequest> gate)
         {
@@ -158,8 +166,10 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
     public async Task<DataResult> QueryAsync(GridSource source, IEnumerable<KeyValuePair<string, string?>> query, string culture,
         IReadOnlyCollection<string> roles, string? userName, string appKey = "core", CancellationToken ct = default, string? under = null)
     {
-        if (await GridAsync(source, appKey, ct) is not { } found) return new DataResult(DataStatus.NotFound);
+        if (await GridAsync(source, appKey, ct) is not { } found)
+            return IsOff(source, null) ? new DataResult(DataStatus.Ok, []) : new DataResult(DataStatus.NotFound);
         var (root, provider) = found;
+        if (IsOff(source, root)) return new DataResult(DataStatus.Ok, []);
         if (!await AllowedAsync(source, root, provider, roles, ct)) return new DataResult(DataStatus.Forbidden);
 
         var asked = query.ToList();
@@ -175,7 +185,7 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
             var (items, total) = await provider.QueryAsync(new GridDataRequest(grid, culture, roles, userName, parameters, values), ct);
             return new DataResult(DataStatus.Ok, items, total, HasMore: (long)grid.Page * grid.PageSize < total, Opened: Str(root[OpenedAction.Property]));
         }
-        catch (GridQueryException ex) { return new DataResult(DataStatus.Invalid, Error: ex.Message); }
+        catch (GridQueryException ex) { return new DataResult(DataStatus.Invalid, Error: ex.Message, Told: ex.ForUser ? ex.Message : null); }
         catch (UnauthorizedAccessException) { return new DataResult(DataStatus.Forbidden); }
     }
 }

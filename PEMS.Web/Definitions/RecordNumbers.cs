@@ -120,7 +120,7 @@ public static class RecordNumbers
         var id = row.GetValueOrDefault("id") is { } rowId ? EntityJson.Show(rowId) : null;
         // a plain field part is never empty in a number (as the lookup tokens of an insert)
         foreach (var part in parts.Where(p => p.Kind == "field" && p.Mode is null && p.Else is null))
-            if (values.GetValueOrDefault(part.Text) is null or "") return (null, Empty(part.Text));
+            if (values.GetValueOrDefault(part.Text) is null or "") return (null, await EmptyAsync(services, type, part.Text, ct));
         var counterParts = parts.Where(p => p.Kind == "counter").ToList();
         var scopes = new Dictionary<NumberPart, string>();
         foreach (var part in counterParts)
@@ -157,7 +157,8 @@ public static class RecordNumbers
             foreach (var (path, value) in await ValuesAsync(services, db, type, row, unread.Select(p => new NumberPart("field", p)).ToList(), ct))
                 values[path] = value;
         foreach (var (path, text) in require)
-            if (values.GetValueOrDefault(path) is null or "") return text?.Deserialize<TranslatableText>(PemsJson.Options) ?? Empty(path);
+            if (values.GetValueOrDefault(path) is null or "") return text?.Deserialize<TranslatableText>(PemsJson.Options)
+                ?? await EmptyAsync(services, type, path, ct);
         return null;
     }
 
@@ -250,8 +251,8 @@ public static class RecordNumbers
     }
 
     private static TranslatableText NotSetUp => EngineText("record.numberNotSetUp");
-    private static TranslatableText Empty(string path)
-        => EngineText("record.numberNeedsValueWhichEmpty", path);
+    internal static async Task<TranslatableText> EmptyAsync(IServiceProvider services, RecordModel type, string path, CancellationToken ct)
+        => EngineText("record.numberNeedsValueWhichEmpty", await RecordFields.LabelAsync(services, type, path, ct));
 }
 
 /// <summary>Works out a number for one existing record and writes it. <c>"scheme": "Order"</c>: while the administrator has an active numbering scheme of that

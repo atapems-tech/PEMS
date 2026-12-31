@@ -97,7 +97,7 @@
           }
         ]
       },
-      "redirect": "/p/reliability-condition-monitoring?equipmentId={equipmentId}",
+      "redirect": "/p/reliability-condition-monitoring?equipmentId={point.equipment}",
       "success": {
         "en": "The finding was recorded.",
         "fa": "یافته ثبت شد."
@@ -119,6 +119,21 @@
             },
             "values": {
               "id": "field:findingId"
+            }
+          },
+          {
+            "as": "e",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "equipment"
+              },
+              "model": "assets.equipment",
+              "optional": true,
+              "permission": "WorkRequest.Create"
+            },
+            "values": {
+              "equipment": "step:f.equipment"
             }
           },
           {
@@ -147,8 +162,8 @@
                   "fa": "یافته ({{condition}}) در تاریخ {{date}}: {{description}}"
                 },
                 "titleText": {
-                  "en": "Finding - {{condition}} - Equipment #{{equipment}}",
-                  "fa": "یافته - {{condition}} - تجهیز شماره {{equipment}}"
+                  "en": "Finding - {{condition}} - {{equipment}}",
+                  "fa": "یافته - {{condition}} - {{equipment}}"
                 }
               },
               "values": {
@@ -161,7 +176,7 @@
               "condition": "step:f.condition",
               "description": "step:f.description",
               "employeeId": "context:employeeId",
-              "equipment": "step:f.equipment",
+              "equipment": "step:e.tag-number",
               "id": "step:f.id",
               "observedAt": "step:f.observed-at",
               "workRequest": "step:f.work-request"
@@ -190,7 +205,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "priority": "given(values.priority, 'Medium')"
+                "priority": "values.priority == 'Critical' ? 'Urgent' : given(values.priority, 'Medium')"
               }
             },
             "values": {
@@ -286,12 +301,23 @@
           "inspectionRecordId": "inspection-record",
           "observedAt": "observed-at",
           "recommendedAction": "recommended-action",
+          "workRequest": "workRequestNumber",
           "workRequestId": "work-request"
         },
         "computed": [
           {
-            "expression": "if(isEmpty(row['condition-reading']), if(isEmpty(row['inspection-record']), \"\", \"Inspection #\" + text(row['inspection-record'])), \"Reading #\" + text(row['condition-reading']))",
-            "name": "source"
+            "expression": "isEmpty(row['condition-reading']) ? (isEmpty(row['inspection-record']) ? '' : 'inspection') : 'reading'",
+            "name": "source",
+            "texts": {
+              "inspection": {
+                "en": "Inspection",
+                "fa": "بازرسی"
+              },
+              "reading": {
+                "en": "Condition reading",
+                "fa": "قرائت پایش وضعیت"
+              }
+            }
           },
           {
             "expression": "row.status",
@@ -328,6 +354,12 @@
             "field": "failure-cause",
             "label": "name",
             "name": "failureCause"
+          },
+          {
+            "field": "work-request",
+            "label": "request-number",
+            "labelAccess": "grid",
+            "name": "workRequestNumber"
           }
         ],
         "model": "reliability.finding",

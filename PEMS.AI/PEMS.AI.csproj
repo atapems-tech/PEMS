@@ -19,8 +19,7 @@
     <PackageReference Include="ClosedXML" Version="0.104.1" />
     <PackageReference Include="Tesseract" Version="5.2.0" />
 
-    <!-- این پروژه یک Class Library ساده است (نه ASP.NET Core)، پس این Abstraction ها
-         باید صریحاً اضافه شوند تا ILogger<T>, IOptions<T>, IConfiguration در دسترس باشند -->
+    <!-- A plain class library, not ASP.NET Core: the abstractions of ILogger<T>, IOptions<T> and IConfiguration are named here. -->
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.10" />
     <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.10" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.10" />

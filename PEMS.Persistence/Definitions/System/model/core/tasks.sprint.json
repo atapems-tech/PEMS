@@ -10,6 +10,10 @@
   },
   "payload": {
     "model": { "module": "tasks", "slug": "sprint", "titleField": "name" },
+    "shared": {
+      "space-key": { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true, "hidden": true },
+      "step-of-the-sprint": { "step": { "take": "{take}", "id": "sprintId" }, "redirect": "/p/task-backlog?key={key}", "redirectBack": true, "columns": 2, "fields": [{ "use": "space-key" }] }
+    },
     "storage": {
       "adopt": {
         "entity": "Sprint",
@@ -81,14 +85,14 @@
         ],
         "width": 200,
         "buttons": [
-          { "key": "start", "url": "/f/tm-start-sprint?sprintId={id}&key={{params.key}}", "showWhen": "row.canStart == true", "label": { "en": "Start", "fa": "شروع" } },
+          { "key": "start", "url": "/f/tm-start-sprint?sprintId={id}&key={{params.key|url}}", "showWhen": "row.canStart == true", "label": { "en": "Start", "fa": "شروع" } },
           {
             "key": "complete",
-            "url": "/f/tm-complete-sprint?sprintId={id}&key={{params.key}}",
+            "url": "/f/tm-complete-sprint?sprintId={id}&key={{params.key|url}}",
             "showWhen": "row.canComplete == true",
             "label": { "en": "Complete", "fa": "تکمیل" }
           },
-          { "key": "edit", "url": "/f/tm-update-sprint?sprintId={id}&key={{params.key}}", "showWhen": "row.canManage == true" }
+          { "key": "edit", "url": "/f/tm-update-sprint?sprintId={id}&key={{params.key|url}}", "showWhen": "row.canManage == true" }
         ],
         "buttonsWidth": 360,
         "args": { "id": "task-backlog-sprints", "title": null },
@@ -213,17 +217,6 @@
         "first": [{ "value": "", "label": { "fa": "بک‌لاگ", "en": "Backlog" } }],
         "where": { "work-space": "param:id", "status": { "ne": "closed" } }
       },
-      "tm-sprint-options-of-a-task": {
-        "title": { "fa": "اسپرینت‌های باز فضای یک وظیفه", "en": "Open sprints of the space of a task" },
-        "permission": "Task.Create",
-        "kind": "provider",
-        "provider": "record-options",
-        "label": "{name}",
-        "order": "start-date",
-        "first": [{ "value": "", "label": { "fa": "بک‌لاگ", "en": "Backlog" } }],
-        "where": { "status": { "ne": "closed" }, "exists": { "model": "tasks.item", "match": { "work-space": "work-space" }, "where": { "id": "param:id" } } },
-        "keepCurrent": { "id": "param:id", "model": "tasks.item", "field": "sprint", "suffix": { "fa": "بسته", "en": "closed" } }
-      },
       "tm-sprint-key-options-opts": {
         "title": { "fa": "اسپرینت‌های باز یک فضا", "en": "Open sprints of a space" },
         "permission": "Task.View",
@@ -236,10 +229,6 @@
         "where": { "work-space.key": "param:key", "status": { "ne": "closed" } }
       }
     },
-    "shared": {
-      "space-key": { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true },
-      "step-of-the-sprint": { "step": { "take": "{take}", "id": "sprintId" }, "redirect": "/p/task-backlog?key={key}", "redirectBack": true, "columns": 2, "fields": [{ "use": "space-key" }] }
-    },
     "workflows": {
       "tasks.sprint": {
         "title": { "fa": "چرخه‌ی اسپرینت", "en": "Sprint lifecycle" },
@@ -251,7 +240,7 @@
           "flow": { "slug": "sprint" },
           "statuses": [
             { "slug": "future", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
-            { "slug": "active", "title": { "fa": "فعال", "en": "Active" } },
+            { "slug": "active" },
             { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" }, "final": true }
           ],
           "transitions": [

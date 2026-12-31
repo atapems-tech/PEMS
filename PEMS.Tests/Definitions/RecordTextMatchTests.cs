@@ -5,8 +5,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// تطبیق FREE FORMAT TEXT با Technical Class. بخش «مرجع واقعی» همه‌ی ۴۱۶۱ ردیف فایل docs/part-catalogue/TECHNICAL CLASSESS-2026-08-29.xlsx
-/// را می‌خواند و ثابت می‌کند الگوریتم برای هیچ کلاسی کلاس «دیگری» را به‌صورت قطعی انتخاب نمی‌کند.
+/// Matches free text to a technical class. The part on the real reference reads all 4161 rows of
+/// docs/part-catalogue/TECHNICAL CLASSESS-2026-08-29.xlsx and shows that no class is ever matched with certainty to another one.
 /// </summary>
 public class RecordTextMatchTests
 {

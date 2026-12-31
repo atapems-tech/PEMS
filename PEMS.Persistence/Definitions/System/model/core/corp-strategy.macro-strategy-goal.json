@@ -19,7 +19,7 @@
         "new": { "fa": "پیوند استراتژی و هدف کلان جدید", "en": "New macro strategy and goal link" },
         "rows": {
           "title": { "fa": "ردیف‌های پیوند استراتژی و هدف کلان", "en": "Macro strategy and goal link rows" },
-          "search": ["macro-strategy"],
+          "search": ["macro-strategy.title", "macro-goal.title"],
           "sort": ["macro-strategy"],
           "lookups": { "macroStrategyName": "macro-strategy.title", "macroGoalName": "macro-goal.title" },
           "as": ["macroStrategyId", "macroGoalId", "isActive"]

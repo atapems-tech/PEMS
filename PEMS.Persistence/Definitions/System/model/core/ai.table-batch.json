@@ -31,7 +31,11 @@
     "fields": [
       { "slug": "file", "type": "lookup", "target": "ai.file", "required": true },
       { "slug": "file-name", "title": { "en": "File name", "fa": "نام فایل" } },
-      { "slug": "method", "default": "Deterministic" },
+      {
+        "slug": "method",
+        "default": "Deterministic",
+        "choices": [{ "slug": "deterministic", "value": "Deterministic", "title": { "en": "By fixed rules", "fa": "با قاعده‌های ثابت" } }]
+      },
       { "slug": "total-rows", "type": "number", "title": { "en": "Rows", "fa": "ردیف‌ها" }, "default": 0 },
       { "slug": "staged-by", "type": "lookup", "title": { "en": "Staged by", "fa": "ثبت‌کننده" }, "use": "tasks.person", "default": "$employee" }
     ],
@@ -175,25 +179,23 @@
         "title": { "en": "Link the row to an equipment", "fa": "اتصال ردیف به تجهیز" },
         "submitLabel": { "en": "Link the row to an equipment", "fa": "اتصال ردیف به تجهیز" },
         "save": {
-          "title": { "en": "Link a row to an equipment by its tag", "fa": "اتصال ردیف به تجهیز با تگ" },
+          "title": { "en": "Link a row to an equipment", "fa": "اتصال ردیف به تجهیز" },
           "permission": "TableExtraction.Approve",
           "success": { "en": "Confirmed and linked to the instrument.", "fa": "تأیید شد و به ابزار دقیق وصل شد." },
           "redirect": "/p/table-extraction-review?batchId={batchId}",
-          "steps": [
-            {
-              "as": "e",
-              "handler": "record.read",
-              "model": "assets.equipment",
-              "permission": "TableExtraction.Approve",
-              "match": { "tag-number": "tag" },
-              "missing": { "en": "No equipment has this tag.", "fa": "هیچ تجهیزی با این تگ پیدا نشد." },
-              "values": { "tag": "field:equipmentTagNumber" }
-            },
-            { "handler": "action.run", "action": "table-extraction-confirm-row", "values": { "rowId": "field:rowId", "equipmentId": "step:e.id" } }
-          ]
+          "steps": [{ "handler": "action.run", "action": "table-extraction-confirm-row", "values": { "rowId": "field:rowId", "equipmentId": "field:equipmentId" } }]
         },
         "record": ["rowId", "batchId"],
-        "fields": [{ "name": "equipmentTagNumber", "label": { "en": "Equipment tag", "fa": "تگ تجهیز" }, "required": true }]
+        "fields": [
+          {
+            "name": "equipmentId",
+            "label": { "en": "Equipment", "fa": "تجهیز" },
+            "kind": "select",
+            "optionsFrom": "equipment-options",
+            "searched": true,
+            "required": true
+          }
+        ]
       },
       "table-extraction-reject-row": {
         "title": { "en": "Reject the row", "fa": "رد ردیف" },
@@ -239,8 +241,7 @@
               "bindings": { "record": { "source": "/d/table-extraction-batch", "id": "{{params.batchId}}" } },
               "fields": [
                 { "key": "sourceFileName", "label": { "en": "File", "fa": "فایل" } },
-                { "key": "tableExtractionBatchId", "label": { "en": "Batch", "fa": "بسته" }, "type": "number" },
-                "extractionMethod",
+                { "key": "extractionMethod", "label": { "en": "Method", "fa": "روش" } },
                 { "key": "totalRows", "type": "number" },
                 { "key": "createdDate", "label": { "en": "Created", "fa": "ایجاد" }, "type": "datetime" },
                 { "key": "unmatched", "label": { "en": "Unmatched", "fa": "بدون تطبیق" }, "type": "number" },
@@ -278,7 +279,8 @@
               { "name": "confirmed", "model": "ai.table-row", "parent": "batch", "permission": "TableExtraction.View", "where": { "match-status": "Confirmed" } },
               { "name": "rejected", "model": "ai.table-row", "parent": "batch", "permission": "TableExtraction.View", "where": { "match-status": "Rejected" } }
             ],
-            "as": { "tableExtractionBatchId": "id", "sourceFileName": "file-name", "extractionMethod": "method", "createdDate": "created-at" }
+            "computed": [{ "name": "methodText", "expression": "row.method", "texts": "ai.table-batch.method" }],
+            "as": { "tableExtractionBatchId": "id", "sourceFileName": "file-name", "extractionMethod": "methodText", "createdDate": "created-at" }
           }
         }
       }

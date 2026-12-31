@@ -54,6 +54,12 @@ public static class DefinitionEditorPayload
         => await ServedDefinitions.FindAsync(definitions, reference, ct: ct) is { } served
             ? (served, await ServedDefinitions.CurrentAsync(definitions, served, ct)) : (null, null);
 
+    /// <summary>The page the grid asks of finished rows: searched, filtered and sorted. The definition and its place are read by the source itself.</summary>
+    internal static (IReadOnlyList<object> Items, int Total) Page(List<object> rows, GridDataRequest request)
+        => GridRows.Page(rows.Cast<IDictionary<string, object?>>(), request.Grid, Asked);
+
+    private static readonly HashSet<string> Asked = new(StringComparer.OrdinalIgnoreCase) { "ref", "pointer" };
+
     public static JsonNode? Parse(string? payload)
     {
         if (payload is null) return null;
@@ -76,8 +82,7 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes,
         if (await PartSchema.ReadAsync(scope.ServiceProvider, catalog, reference, pointer, request.Culture, ct) is not { } part) return ([], 0);
 
         var rows = Rows(reference, pointer, part.Node, part.Properties, part.Fixed);
-        var page = Math.Max(1, request.Grid.Page);
-        return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
+        return DefinitionEditorPayload.Page(rows, request);
     }
 
     /// <summary>The rows of the schema at a node: for an object one row per expected property with its pointer and edit link; for a list the properties of its
@@ -161,15 +166,26 @@ public static class DefinitionEditorProblems
     {
         var problems = (served.IsMember ? await OfAsync(services, served.Summary, document, ct)
             : await OfAsync(services, served.Row, version.RowPayload, ct, stored: true)).ToList();
-        // what nothing reads in a container, as validate and publish tell it (against the published version, so a row already stored shows nothing new)
-        if (!served.IsMember)
-        {
-            var published = (await ServedDefinitions.PublishedAsync(definitions, served.Row, ct))?.PayloadJson;
-            problems.AddRange(PEMS.Persistence.Services.DefinitionService.UnreadErrors(served.Row.Kind, version.RowPayload, published));
-            if (published is not null) problems.AddRange(ReadOnlyParts.Changed(served.Row.Kind, published, version.RowPayload));
-        }
+        // and what only a draft is refused for: what nothing reads in it, what it loses, changes or takes from another definition
+        if (served.IsMember) return problems;
+        problems = problems.Union((await definitions.CheckDraftAsync(served.Row.Id, ct: ct)).Errors ?? []).ToList();
+        // and for what it names that is not there
+        if (version.IsDraft && services.GetService<IDefinitionImpact>() is { } impact && ServedDefinitions.Parse(version.RowPayload) is { } root)
+            problems.AddRange((await impact.PrecheckPublishAsync(served.Row.Id, ct)).Items.Where(i => i.Severity == "blocked")
+                .Select(i => new DefinitionFieldError(PlaceOf(root, i.Path), "missing-reference", "Def_Err_UnknownField", i.Message, i.MessageFa)));
         return problems;
     }
+
+    // a missing definition stands where the draft names it first; an address that was only made from the name of its part has no place
+    private static string PlaceOf(JsonNode root, string path)
+        => JsonPointer.Segments(path) is ["references", _, var key, ..] ? NamedAt(root, key, "") ?? "/" : path;
+
+    private static string? NamedAt(JsonNode? node, string key, string at) => node switch
+    {
+        JsonObject o => o.Select(p => NamedAt(p.Value, key, JsonPointer.Append(at, p.Key))).FirstOrDefault(found => found is not null),
+        JsonArray list => list.Select((item, i) => NamedAt(item, key, JsonPointer.Append(at, $"{i}"))).FirstOrDefault(found => found is not null),
+        _ => JsonText.Str(node)?.Split('/', '?', '$', ':').Contains(key) == true ? at : null,
+    };
 
     /// <summary>A pointer of a finding as the editor shows it: an empty pointer is the root.</summary>
     public static string Normalize(string pointer) => string.IsNullOrEmpty(pointer) ? "/" : pointer;
@@ -187,8 +203,7 @@ public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) 
         var (served, version, document, problems) = found;
         var rows = Rows(reference, DefinitionEditorPayload.Parse(document), problems, served.IsMember ? null
             : new DefinitionPlaces(served.Row, version.RowPayload));
-        var page = Math.Max(1, request.Grid.Page);
-        return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
+        return DefinitionEditorPayload.Page(rows, request);
     }
 
     public static List<object> Rows(string reference, JsonNode? root, IReadOnlyList<DefinitionFieldError> problems, DefinitionPlaces? places = null)
@@ -200,7 +215,8 @@ public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) 
             return (object)new Dictionary<string, object?>
             {
                 ["rowId"] = reference + "|" + i, ["pointer"] = pointer, ["code"] = p.Code, ["message"] = p.In(IsPersian),
-                ["openUrl"] = DefinitionEditorLinks.Open(at, parent),
+                ["openUrl"] = DefinitionEditorLinks.Open(at, parent), ["place"] = JsonPointer.Parent(pointer),
+                ["where"] = string.Join(" › ", PartNames.Way(root, pointer, IsPersian).Select(p => p.Title)),
                 ["editUrl"] = inside == "/" ? ""
                     : DefinitionEditorLinks.Edit(at, inside, DefinitionValueTypes.Of(JsonPointer.Resolve(document, inside)), parent)
             };
@@ -272,8 +288,7 @@ public sealed class DefinitionUpstreamGridProvider(IServiceScopeFactory scopes) 
         var places = served.Held is { SameRow: true }
             ? new DefinitionPlaces(served.Row, (await ServedDefinitions.PublishedAsync(definitions, served.Row, ct))?.PayloadJson) : null;
         var rows = Rows(reference, upstream.Value!, places);
-        var page = Math.Max(1, request.Grid.Page);
-        return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
+        return DefinitionEditorPayload.Page(rows, request);
     }
 
     public static List<object> Rows(string reference, DefinitionUpstream upstream, DefinitionPlaces? places = null)

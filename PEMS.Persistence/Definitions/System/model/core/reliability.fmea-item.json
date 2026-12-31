@@ -10,6 +10,78 @@
   },
   "payload": {
     "model": { "module": "reliability", "slug": "fmea-item" },
+    "shared": {
+      "in-a-draft": [
+        {
+          "as": "analysis",
+          "handler": "record.read",
+          "model": "reliability.fmea-analysis",
+          "id": "{analysis}",
+          "missing": { "en": "FMEA analysis not found.", "fa": "تحلیل FMEA یافت نشد." },
+          "permission": "RCMFMEA.Edit"
+        },
+        {
+          "as": "draft",
+          "handler": "values.compute",
+          "refuse": [
+            {
+              "when": "values.state != 'draft'",
+              "message": {
+                "en": "Items are added and changed only while the FMEA is a draft. Return it to draft or make a new FMEA draft.",
+                "fa": "مورد فقط تا وقتی FMEA پیش‌نویس است افزوده یا ویرایش می‌شود. آن را به پیش‌نویس بازگردانید یا پیش‌نویس FMEA جدید بسازید."
+              }
+            }
+          ],
+          "values": { "state": "step:analysis.state" }
+        }
+      ],
+      "causes-of-the-mode": [
+        {
+          "as": "mode",
+          "handler": "record.read",
+          "model": "maintenance.failure-mode",
+          "id": "field:failureModeId",
+          "missing": { "en": "The failure mode was not found.", "fa": "حالت خرابی یافت نشد." },
+          "permission": "RCMFMEA.Edit"
+        },
+        {
+          "as": "first",
+          "handler": "values.compute",
+          "compute": { "cause": "if(isEmpty(values.causes), '', before(text(values.causes), ','))" },
+          "values": { "causes": "step:mode.causes" }
+        },
+        {
+          "as": "cause",
+          "handler": "record.read",
+          "when": "not isEmpty(steps.first.cause)",
+          "model": "maintenance.failure-cause",
+          "id": "step:first.cause",
+          "permission": "RCMFMEA.Edit"
+        },
+        {
+          "as": "way",
+          "handler": "values.compute",
+          "compute": { "mechanism": "if(isEmpty(values.mechanisms), '', before(text(values.mechanisms), ','))" },
+          "values": { "mechanisms": "step:cause.mechanisms" }
+        }
+      ],
+      "words-of-an-item": [
+        { "field": "failure-mode", "optionsFrom": "rcm-failure-mode-options", "searched": true, "optionsArgs": { "equipmentClassId": "equipmentClassId" } },
+        {
+          "field": "functional-failure",
+          "label": { "en": "Functional failure (optional)", "fa": "خرابی کارکردی (اختیاری)" },
+          "optionsFrom": "rcm-functional-failure-options",
+          "optionsArgs": { "equipmentClassId": "equipmentClassId" }
+        },
+        { "field": "detection-method", "kind": "text", "maxLength": 500, "span": null },
+        { "field": "existing-control", "kind": "text", "maxLength": 500, "span": null },
+        { "field": "recommended-action", "kind": "text", "maxLength": 500, "span": null },
+        { "field": "severity", "label": { "en": "Severity (1-10)", "fa": "شدت (۱ تا ۱۰)" }, "min": 1, "max": 10 },
+        { "field": "occurrence", "label": { "en": "Occurrence (1-10)", "fa": "وقوع (۱ تا ۱۰)" }, "min": 1, "max": 10 },
+        { "field": "detectability", "label": { "en": "Detectability (1-10)", "fa": "قابلیت تشخیص (۱ تا ۱۰)" }, "min": 1, "max": 10 },
+        { "field": "strategy-type", "name": "maintenanceStrategyTypeId", "optionsFrom": "rcm-strategy-type-options" }
+      ]
+    },
     "storage": {
       "adopt": {
         "table": { "name": "FMEAItems", "key": "FMEAItemId" },
@@ -51,9 +123,9 @@
       { "slug": "standard-reference", "type": "number", "title": { "en": "Standard reference", "fa": "مرجع استاندارد" } }
     ],
     "access": {
-      "everyone": ["read", "create"],
+      "everyone": ["read", "create", "edit"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
-      "gates": { "create": { "permission": "RCMFMEA.Edit" } },
+      "gates": { "create": { "permission": "RCMFMEA.Edit" }, "edit": { "permission": "RCMFMEA.Edit" } },
       "derived": "read"
     },
     "form": {
@@ -65,62 +137,8 @@
           "success": { "en": "FMEA item added.", "fa": "ردیف FMEA اضافه شد." },
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
           "steps": [
-            {
-              "as": "mode",
-              "handler": "record.read",
-              "model": "maintenance.failure-mode",
-              "id": "field:failureModeId",
-              "missing": { "en": "The failure mode was not found.", "fa": "حالت خرابی یافت نشد." },
-              "permission": "RCMFMEA.Edit"
-            },
-            {
-              "as": "analysis",
-              "handler": "record.read",
-              "model": "reliability.fmea-analysis",
-              "id": "field:fmeaAnalysisId",
-              "missing": { "en": "FMEA analysis not found.", "fa": "تحلیل FMEA یافت نشد." },
-              "permission": "RCMFMEA.Edit"
-            },
-            {
-              "as": "open",
-              "handler": "values.compute",
-              "compute": { "status": "if(values.state == 'draft', 'DRAFT', values.state == 'under-review', 'UNDER_REVIEW', upper(values.state))" },
-              "values": { "state": "step:analysis.state" }
-            },
-            {
-              "as": "draft",
-              "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "values.state != 'draft'",
-                  "message": {
-                    "en": "Cannot add items to an FMEA analysis with status '{status}'. Only DRAFT analyses are editable.",
-                    "fa": "به تحلیل FMEA با وضعیت «{status}» نمی‌توان مورد افزود؛ فقط تحلیل پیش‌نویس قابل ویرایش است."
-                  }
-                }
-              ],
-              "values": { "state": "step:analysis.state", "status": "step:open.status" }
-            },
-            {
-              "as": "first",
-              "handler": "values.compute",
-              "compute": { "cause": "if(isEmpty(values.causes), '', before(text(values.causes), ','))" },
-              "values": { "causes": "step:mode.causes" }
-            },
-            {
-              "as": "cause",
-              "handler": "record.read",
-              "when": "not isEmpty(steps.first.cause)",
-              "model": "maintenance.failure-cause",
-              "id": "step:first.cause",
-              "permission": "RCMFMEA.Edit"
-            },
-            {
-              "as": "way",
-              "handler": "values.compute",
-              "compute": { "mechanism": "if(isEmpty(values.mechanisms), '', before(text(values.mechanisms), ','))" },
-              "values": { "mechanisms": "step:cause.mechanisms" }
-            },
+            { "use": "in-a-draft", "with": { "analysis": "field:fmeaAnalysisId" } },
+            { "use": "causes-of-the-mode" },
             {
               "as": "new",
               "handler": "record.create",
@@ -142,21 +160,63 @@
             "optionsFrom": "rcm-draft-fmea-options",
             "optionsArgs": { "equipmentClassId": "equipmentClassId" }
           },
-          { "field": "failure-mode", "optionsFrom": "rcm-failure-mode-options", "searched": true, "optionsArgs": { "equipmentClassId": "equipmentClassId" } },
-          {
-            "field": "functional-failure",
-            "label": { "en": "Functional failure (optional)", "fa": "خرابی کارکردی (اختیاری)" },
-            "optionsFrom": "rcm-functional-failure-options",
-            "optionsArgs": { "equipmentClassId": "equipmentClassId" }
-          },
-          { "field": "detection-method", "kind": "text", "maxLength": 500, "span": null },
-          { "field": "existing-control", "kind": "text", "maxLength": 500, "span": null },
-          { "field": "recommended-action", "kind": "text", "maxLength": 500, "span": null },
-          { "field": "severity", "label": { "en": "Severity (1-10)", "fa": "شدت (۱ تا ۱۰)" }, "min": 1, "max": 10 },
-          { "field": "occurrence", "label": { "en": "Occurrence (1-10)", "fa": "وقوع (۱ تا ۱۰)" }, "min": 1, "max": 10 },
-          { "field": "detectability", "label": { "en": "Detectability (1-10)", "fa": "قابلیت تشخیص (۱ تا ۱۰)" }, "min": 1, "max": 10 },
-          { "field": "strategy-type", "name": "maintenanceStrategyTypeId", "optionsFrom": "rcm-strategy-type-options" }
+          { "use": "words-of-an-item" }
         ]
+      },
+      "rcm-fmea-edit-item": {
+        "title": { "en": "Change an FMEA item", "fa": "ویرایش مورد FMEA" },
+        "openIn": "dialog",
+        "save": {
+          "title": { "en": "Change FMEA item", "fa": "ویرایش ردیف FMEA" },
+          "permission": "RCMFMEA.Edit",
+          "success": { "en": "FMEA item changed.", "fa": "ردیف FMEA ویرایش شد." },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
+          "steps": [
+            {
+              "as": "item",
+              "handler": "record.read",
+              "id": "field:fmeaItemId",
+              "missing": { "en": "The FMEA item was not found.", "fa": "ردیف FMEA یافت نشد." },
+              "permission": "RCMFMEA.Edit"
+            },
+            { "use": "in-a-draft", "with": { "analysis": "step:item.analysis" } },
+            { "use": "causes-of-the-mode" },
+            {
+              "as": "saved",
+              "handler": "record.update",
+              "id": "field:fmeaItemId",
+              "gate": "edit",
+              "permission": "RCMFMEA.Edit",
+              "map": ["*", "cause", "mechanism", "effect", "consequence"],
+              "values": { "cause": "step:first.cause", "mechanism": "step:way.mechanism", "effect": "step:mode.effect", "consequence": "step:mode.consequence" }
+            }
+          ]
+        },
+        "record": ["equipmentClassId", "fmeaItemId"],
+        "load": { "source": "rcm-fmea-item-form", "args": { "id": "param:fmeaItemId" } },
+        "reads": {
+          "rcm-fmea-item-form": {
+            "title": { "en": "FMEA item", "fa": "مورد FMEA" },
+            "description": { "en": "The saved values of one FMEA item for its form", "fa": "مقادیر ذخیره‌شده‌ی یک مورد FMEA برای فرم آن" },
+            "permission": "RCMFMEA.Edit",
+            "opensRows": true,
+            "fields": [
+              "failureModeId",
+              "functionalFailureId",
+              "detectionMethod",
+              "existingControl",
+              "recommendedAction",
+              "severity",
+              "occurrence",
+              "detectability",
+              { "name": "strategy-type", "hidden": true }
+            ],
+            "where": { "id": "param:id" },
+            "asStored": true,
+            "as": { "maintenanceStrategyTypeId": "strategy-type" }
+          }
+        },
+        "fields": [{ "use": "words-of-an-item" }]
       }
     },
     "sources": {
@@ -167,12 +227,16 @@
           "severity",
           "occurrence",
           "detectability",
+          "detectionMethod",
+          "existingControl",
+          "recommendedAction",
           { "name": "analysis", "hidden": true },
           { "name": "failure-mode", "hidden": true },
           { "name": "cause", "hidden": true },
           { "name": "effect", "hidden": true },
           { "name": "consequence", "hidden": true },
-          { "name": "strategy-type", "hidden": true }
+          { "name": "strategy-type", "hidden": true },
+          { "name": "functional-failure", "hidden": true }
         ],
         "where": { "analysis.equipment-class": "param:id", "analysis.is-active": true },
         "sort": ["-analysis"],
@@ -182,20 +246,10 @@
           { "name": "failureCauseName", "field": "cause", "label": "name", "permission": "RCMFMEA.View" },
           { "name": "failureEffectName", "field": "effect", "label": "name", "permission": "RCMFMEA.View" },
           { "name": "failureConsequenceName", "field": "consequence", "label": "name", "permission": "RCMFMEA.View" },
-          { "name": "strategyTypeName", "field": "strategy-type", "label": "name", "permission": "RCMFMEA.View" }
+          { "name": "strategyTypeName", "field": "strategy-type", "label": "name", "permission": "RCMFMEA.View" },
+          { "name": "functionalFailureTitle", "field": "functional-failure", "label": "title", "permission": "RCMFMEA.View" }
         ],
         "as": { "fmeaItemId": "id" }
-      },
-      "rcm-approved-fmea-item-options": {
-        "title": { "fa": "موردهای FMEA تأییدشده (گزینه‌ها)", "en": "Approved FMEA items (choices)" },
-        "permission": "RCMFMEA.View",
-        "fields": [{ "name": "analysis", "hidden": true }, { "name": "failure-mode", "hidden": true }, "id"],
-        "where": { "analysis.equipment-class": "param:equipmentClassId", "analysis.is-active": true, "analysis.state": "approved" },
-        "sort": ["-analysis", "id"],
-        "lookups": [{ "name": "mode", "field": "failure-mode", "label": "name", "permission": "RCMFMEA.View" }, { "name": "analysisTitle", "field": "analysis", "label": "title" }],
-        "labels": [{ "name": "choice", "template": "{mode} ({analysisTitle})" }],
-        "value": "id",
-        "label": "choice"
       },
       "rcm-failure-mode-options": {
         "title": { "en": "RCM failure mode choices", "fa": "گزینه‌های حالت خرابی" },

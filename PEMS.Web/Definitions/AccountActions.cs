@@ -32,7 +32,7 @@ public sealed class AccountCreateAction(IServiceScopeFactory scopes) : Definitio
         if (parameters?["secret"] is not JsonObject secret)
             { errors.Required("/secret", "secret holds the texts of the page that shows the one-time password."); return; }
         foreach (var name in Texts) if (Text(secret, name) is null) errors.Required("/secret/" + name, $"{name} is a text in fa and en.");
-        if (secret["backUrl"] is { } back && Str(back)?.StartsWith('/') != true) errors.WrongType("/secret/backUrl", "backUrl is an address of this site.");
+        if (secret["backUrl"] is { } back && !IsLocalPath(back)) errors.WrongType("/secret/backUrl", "backUrl is an address of this site.");
     }
 
     private static TranslatableText? Text(JsonObject secret, string name)
@@ -104,8 +104,7 @@ public sealed class AccountsProvider(IServiceScopeFactory? scopes = null) : Defi
         var account = await db.Users.AsNoTracking().Where(u => u.EmployeeId == employeeId).OrderBy(u => u.Id).Select(u => new { u.Id, u.UserName, u.IsActive })
             .FirstOrDefaultAsync(ct);
         if (account is null) return ([], 0);
-        var roles = await (from ur in db.UserRoles join r in db.Roles on ur.RoleId equals r.Id where ur.UserId == account.Id orderby r.Name select r.Name!)
-            .ToListAsync(ct);
+        var roles = await FlowUser.RolesAsync(db, account.Id, ct);
         return ([new Dictionary<string, object?>(StringComparer.Ordinal) { ["id"] = account.Id, ["userName"] = account.UserName,
             ["isActive"] = account.IsActive, ["roles"] = string.Join(", ", roles) }], 1);
     }

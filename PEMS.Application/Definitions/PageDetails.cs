@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
@@ -20,8 +19,7 @@ public static class PageDetails
     public static JsonObject? BlockOf(string payloadJson)
     {
         if (!payloadJson.Contains("\"" + Property + "\"", StringComparison.Ordinal)) return null;   // most pages have none: no parse
-        try { return JsonNode.Parse(payloadJson) is JsonObject o && o[Property] is JsonObject block && block["payload"] is JsonObject ? block : null; }
-        catch (JsonException) { return null; }
+        return ServedDefinitions.Parse(payloadJson)?[Property] is JsonObject block && block["payload"] is JsonObject ? block : null;
     }
 
     /// <summary>The details page held by the list page <paramref name="list"/>, or null when it holds none.</summary>

@@ -45,7 +45,7 @@ public sealed class CommandPaletteService(IGlobalSearchService search, IStringLo
         {
             var language = Persian ? "fa" : "en";
             CommandPaletteItem Item(System.Text.Json.Nodes.JsonNode of)
-                => new(ModuleSettings.Text(of["title"], language), null, Local(of["url"]!.GetValue<string>()), of["icon"]!.GetValue<string>());
+                => new(JsonText.TextIn(of["title"], language) ?? "", null, Local(of["url"]!.GetValue<string>()), of["icon"]!.GetValue<string>());
             foreach (var action in await ModelLinks.PaletteAsync(definitions))
                 if (await search.IsAllowedAsync(RuleOf(action["permission"]?.GetValue<string>()))) list.Add(Item(action));
             foreach (var link in await ModuleSettings.ListAsync(definitions, ModuleSettings.TopbarLinks)) list.Add(Item(link));

@@ -19,10 +19,11 @@
       { "slug": "approved-on", "type": "date", "title": { "fa": "تاریخ تصویب", "en": "Approved on" } },
       { "slug": "status", "type": "status" }
     ],
+    "rules": { "validation": [{ "use": "core.in-order", "with": { "low": "medium-from", "high": "high-from" } }] },
     "list": {
       "erm-criteria": {
         "columns": [{ "key": "title", "width": 280 }, "mediumFrom", "highFrom", "approvedOn", "status"],
-        "buttons": ["edit", "toggle"],
+        "buttons": [{ "key": "open", "url": "/erm/criteria/{id}" }, "edit", "toggle"],
         "new": { "fa": "جدید: معیار ریسک", "en": "New: Risk criterion" },
         "rows": {
           "title": { "fa": "فهرست معیارهای ریسک", "en": "Risk criteria list" },
@@ -42,6 +43,21 @@
         },
         "edit": { "title": { "fa": "ویرایش: معیار ریسک", "en": "Edit: Risk criterion" }, "actionKey": "erm-criteria-update" },
         "fields": ["title", "title-fa", "medium-from", "high-from", "approved-on"]
+      }
+    },
+    "sources": {
+      "erm-risk-bands": {
+        "title": { "fa": "رنگ‌های نقشه‌ی ریسک", "en": "Colours of the risk map" },
+        "permission": "Erm.View",
+        "provider": "record-sets",
+        "sets": {
+          "bands": {
+            "rows": [{ "tone": "danger" }, { "tone": "warning" }, { "tone": "success" }],
+            "add": { "from": "if(row.tone == 'danger', settings['erm.criteria']['high-from'], row.tone == 'warning', settings['erm.criteria']['medium-from'], null)" }
+          }
+        },
+        "rows": "bands",
+        "columns": ["from", "tone"]
       }
     },
     "workflows": {

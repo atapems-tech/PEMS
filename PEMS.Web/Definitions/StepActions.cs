@@ -127,6 +127,7 @@ public sealed partial class StepsAction(IServiceProvider services, IActionTransa
         var handlers = Handlers();
         foreach (var node in (invocation.Parameters?["steps"] as JsonArray ?? []).OfType<JsonObject>())
         {
+            if (invocation.Offered && node["when"] is not null) continue;
             if (Str(node["handler"]) is not { } key || !handlers.TryGetValue(key, out var handler)) continue;
             if (!DefinitionRoles.HasOne(handler.AllowedRoles, invocation.Roles)) return false;
             if (handler is IAccessGate<ActionInvocation> gate && !await gate.MayAsync(invocation with { Parameters = node["parameters"] as JsonObject }, ct))
@@ -256,7 +257,7 @@ public enum StepUpStatus { Passed, Challenge, Denied }
 
 /// <summary>What the host needs to decide a step-up: who, which protected action (for the audit), and the answer of the security key if the browser already did
 /// the ceremony.</summary>
-public sealed record StepUpRequest(string? UserName, string Resource, string Action, string? AssertionJson, string? OptionsJson, string? IpAddress);
+public sealed record StepUpRequest(string? UserName, string Resource, string Action, string? AssertionJson, string? IpAddress);
 
 public sealed record StepUpResult(StepUpStatus Status, string? OptionsJson = null, string? Error = null);
 
@@ -278,7 +279,7 @@ public sealed class WebAuthnStepUpVerifier(IServiceScopeFactory scopes) : IStepU
             : await db.Users.Where(u => u.UserName == request.UserName).Select(u => (int?)u.Id).FirstOrDefaultAsync(ct);
         if (userId is null) return await DenyAsync(scope.ServiceProvider, null, request, "The signed-in user could not be identified.");
 
-        if (string.IsNullOrWhiteSpace(request.AssertionJson) || string.IsNullOrWhiteSpace(request.OptionsJson))
+        if (string.IsNullOrWhiteSpace(request.AssertionJson))
         {
             if (!await webauthn.HasAnyCredentialAsync(userId.Value))
                 return await DenyAsync(scope.ServiceProvider, userId, request, "No security key is registered for the user.");
@@ -288,7 +289,7 @@ public sealed class WebAuthnStepUpVerifier(IServiceScopeFactory scopes) : IStepU
         }
         try
         {
-            var (success, error, _) = await webauthn.CompleteAssertionAsync(userId.Value, request.AssertionJson, request.OptionsJson);
+            var (success, error, _) = await webauthn.CompleteAssertionAsync(userId.Value, request.AssertionJson);
             if (!success) return await DenyAsync(scope.ServiceProvider, userId, request, error ?? "The security key answer was not accepted.");
             await RecordPassAsync(scope.ServiceProvider, userId.Value, request);
             return new StepUpResult(StepUpStatus.Passed);

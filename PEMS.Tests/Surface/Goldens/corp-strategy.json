@@ -3417,7 +3417,8 @@
         ],
         "model": "corp-strategy.action-component",
         "search": [
-          "action"
+          "action.title",
+          "component-type.title"
         ],
         "sort": [
           "action"
@@ -3459,7 +3460,8 @@
         ],
         "model": "corp-strategy.action-cost",
         "search": [
-          "action"
+          "action.title",
+          "cost-type.title"
         ],
         "sort": [
           "action"
@@ -3701,7 +3703,9 @@
         ],
         "model": "corp-strategy.body-meeting",
         "search": [
-          "body"
+          "body.title",
+          "decision",
+          "decision-fa"
         ],
         "sort": [
           "body"
@@ -3741,7 +3745,11 @@
         ],
         "model": "corp-strategy.body-member",
         "search": [
-          "body"
+          "body.title",
+          "post",
+          "post-fa",
+          "body-role",
+          "body-role-fa"
         ],
         "sort": [
           "body"
@@ -4187,7 +4195,8 @@
         ],
         "model": "corp-strategy.macro-strategy-goal",
         "search": [
-          "macro-strategy"
+          "macro-strategy.title",
+          "macro-goal.title"
         ],
         "sort": [
           "macro-strategy"
@@ -4310,7 +4319,8 @@
         ],
         "model": "corp-strategy.map-link",
         "search": [
-          "from-objective"
+          "from-objective.title",
+          "to-objective.title"
         ],
         "sort": [
           "from-objective"
@@ -4545,7 +4555,8 @@
         ],
         "model": "corp-strategy.objective-goal",
         "search": [
-          "objective"
+          "objective.title",
+          "macro-goal.title"
         ],
         "sort": [
           "objective"
@@ -4652,7 +4663,8 @@
         ],
         "model": "corp-strategy.objective-strategy",
         "search": [
-          "objective"
+          "objective.title",
+          "macro-strategy.title"
         ],
         "sort": [
           "objective"
@@ -4686,7 +4698,7 @@
         ],
         "model": "corp-strategy.objective-target",
         "search": [
-          "objective"
+          "objective.title"
         ],
         "sort": [
           "objective"
@@ -4790,13 +4802,47 @@
         ],
         "model": "corp-strategy.risk-notice",
         "search": [
-          "unit-strategy"
+          "unit-strategy.title"
         ],
         "sort": [
           "unit-strategy"
         ]
       },
       "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/corp-strategy-score-bands": {
+      "key": "corp-strategy-score-bands",
+      "kind": "data-source",
+      "parameters": {
+        "columns": [
+          "from",
+          "tone"
+        ],
+        "model": "corp-strategy.settings",
+        "rows": "bands",
+        "sets": {
+          "bands": {
+            "add": {
+              "from": "if(row.tone == 'success', settings['corp-strategy.settings']['achieved-threshold'], row.tone == 'warning', settings['corp-strategy.settings']['near-threshold'], null)"
+            },
+            "rows": [
+              {
+                "tone": "success"
+              },
+              {
+                "tone": "warning"
+              },
+              {
+                "tone": "danger"
+              }
+            ]
+          }
+        }
+      },
+      "permission": "CorpStrategy.View",
+      "provider": "record-sets",
       "providerGate": true,
       "serves": "grid"
     },
@@ -5037,7 +5083,10 @@
         ],
         "model": "corp-strategy.stakeholder-item",
         "search": [
-          "stakeholder"
+          "stakeholder.title",
+          "item-type.title",
+          "review-period.title",
+          "item-owner"
         ],
         "sort": [
           "stakeholder"
@@ -5085,7 +5134,8 @@
         ],
         "model": "corp-strategy.stakeholder-review",
         "search": [
-          "stakeholder"
+          "stakeholder.title",
+          "trend.title"
         ],
         "sort": [
           "stakeholder"
@@ -5173,7 +5223,9 @@
         ],
         "model": "corp-strategy.survey-response",
         "search": [
-          "factor"
+          "factor.title",
+          "respondent-group.title",
+          "respondent"
         ],
         "sort": [
           "factor"
@@ -37845,6 +37897,7 @@
           },
           "component": "def:entity-matrix",
           "links": {
+            "bandsUrl": "/d/corp-strategy-score-bands",
             "url": "/d/corp-strategy-scorecard-by-period?f.periodYear=opt:{{params.periodYear|url}}&f.quarter=opt:{{params.quarter|url}}"
           }
         },
@@ -59927,6 +59980,7 @@
       "corp-strategy-objective-weights",
       "corp-strategy-objective-workflow",
       "corp-strategy-risk-notice-grid",
+      "corp-strategy-score-bands",
       "corp-strategy-scorecard-by-objective",
       "corp-strategy-scorecard-by-period",
       "corp-strategy-scorecard-by-unit",
@@ -60464,6 +60518,21 @@
         "read": {
           "permission": "CorpStrategy.View"
         },
+        "rules": [
+          {
+            "counts": [],
+            "field": "end-date",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "The end must not be before the start.",
+              "fa": "پایان نباید پیش از شروع باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['end-date'] < values['start-date']"
+          }
+        ],
         "unique": [
           {
             "fields": [
@@ -60562,6 +60631,21 @@
         "read": {
           "permission": "CorpStrategy.View"
         },
+        "rules": [
+          {
+            "counts": [],
+            "field": "end-date",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "The end must not be before the start.",
+              "fa": "پایان نباید پیش از شروع باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['end-date'] < values['start-date']"
+          }
+        ],
         "write": {
           "create": "CorpStrategy.UnitEdit",
           "delete": "CorpStrategy.Edit",
@@ -60911,6 +60995,21 @@
         "read": {
           "permission": "CorpStrategy.View"
         },
+        "rules": [
+          {
+            "counts": [],
+            "field": "end-year",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "The end must not be before the start.",
+              "fa": "پایان نباید پیش از شروع باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['end-year'] < values['start-year']"
+          }
+        ],
         "unique": [
           {
             "fields": [
@@ -61177,6 +61276,19 @@
         },
         "rules": [
           {
+            "counts": [],
+            "field": "matrix-strong-from",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This value must be at least the lower limit ({= values['matrix-average-from']}).",
+              "fa": "این مقدار نباید از حد پایین‌تر ({= values['matrix-average-from']}) کمتر باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['matrix-strong-from'] < values['matrix-average-from']"
+          },
+          {
             "counts": [
               {
                 "name": "active",
@@ -61224,6 +61336,21 @@
         "read": {
           "permission": "CorpStrategy.View"
         },
+        "rules": [
+          {
+            "counts": [],
+            "field": "end-year",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "The end must not be before the start.",
+              "fa": "پایان نباید پیش از شروع باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['end-year'] < values['start-year']"
+          }
+        ],
         "unique": [
           {
             "fields": [
@@ -61833,10 +61960,14 @@
       },
       "corp-strategy.settings": {
         "fields": {
-          "achieved-threshold": {},
+          "achieved-threshold": {
+            "default": 100
+          },
           "mandatory-share": {},
           "mandatory-total": {},
-          "near-threshold": {},
+          "near-threshold": {
+            "default": 90
+          },
           "swot-alpha": {
             "default": 50
           },
@@ -61847,6 +61978,21 @@
         "read": {
           "permission": "CorpStrategy.View"
         },
+        "rules": [
+          {
+            "counts": [],
+            "field": "achieved-threshold",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This value must be at least the lower limit ({= values['near-threshold']}).",
+              "fa": "این مقدار نباید از حد پایین‌تر ({= values['near-threshold']}) کمتر باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['achieved-threshold'] < values['near-threshold']"
+          }
+        ],
         "write": {
           "create": "CorpStrategy.Edit",
           "delete": "CorpStrategy.Edit",
@@ -67476,6 +67622,7 @@
         "/d/corp-strategy-objective-weights": true,
         "/d/corp-strategy-objective-workflow": true,
         "/d/corp-strategy-risk-notice-grid": true,
+        "/d/corp-strategy-score-bands": true,
         "/d/corp-strategy-scorecard-by-objective": true,
         "/d/corp-strategy-scorecard-by-period": true,
         "/d/corp-strategy-scorecard-by-unit": true,
@@ -69319,6 +69466,7 @@
         "/d/corp-strategy-objective-weights": true,
         "/d/corp-strategy-objective-workflow": true,
         "/d/corp-strategy-risk-notice-grid": true,
+        "/d/corp-strategy-score-bands": true,
         "/d/corp-strategy-scorecard-by-objective": true,
         "/d/corp-strategy-scorecard-by-period": true,
         "/d/corp-strategy-scorecard-by-unit": true,
@@ -71091,6 +71239,7 @@
         "/d/corp-strategy-objective-weights": true,
         "/d/corp-strategy-objective-workflow": true,
         "/d/corp-strategy-risk-notice-grid": true,
+        "/d/corp-strategy-score-bands": true,
         "/d/corp-strategy-scorecard-by-objective": true,
         "/d/corp-strategy-scorecard-by-period": true,
         "/d/corp-strategy-scorecard-by-unit": true,
@@ -72955,6 +73104,7 @@
         "/d/corp-strategy-objective-weights": true,
         "/d/corp-strategy-objective-workflow": true,
         "/d/corp-strategy-risk-notice-grid": true,
+        "/d/corp-strategy-score-bands": true,
         "/d/corp-strategy-scorecard-by-objective": true,
         "/d/corp-strategy-scorecard-by-period": true,
         "/d/corp-strategy-scorecard-by-unit": true,
@@ -74598,6 +74748,7 @@
         "/d/corp-strategy-objective-weights": true,
         "/d/corp-strategy-objective-workflow": true,
         "/d/corp-strategy-risk-notice-grid": true,
+        "/d/corp-strategy-score-bands": true,
         "/d/corp-strategy-scorecard-by-objective": true,
         "/d/corp-strategy-scorecard-by-period": true,
         "/d/corp-strategy-scorecard-by-unit": true,
@@ -76213,6 +76364,7 @@
         "/d/corp-strategy-objective-weights": true,
         "/d/corp-strategy-objective-workflow": true,
         "/d/corp-strategy-risk-notice-grid": true,
+        "/d/corp-strategy-score-bands": true,
         "/d/corp-strategy-scorecard-by-objective": true,
         "/d/corp-strategy-scorecard-by-period": true,
         "/d/corp-strategy-scorecard-by-unit": true,
@@ -126484,6 +126636,7 @@
         "/d/corp-strategy-objective-weights": true,
         "/d/corp-strategy-objective-workflow": true,
         "/d/corp-strategy-risk-notice-grid": true,
+        "/d/corp-strategy-score-bands": true,
         "/d/corp-strategy-scorecard-by-objective": true,
         "/d/corp-strategy-scorecard-by-period": true,
         "/d/corp-strategy-scorecard-by-unit": true,

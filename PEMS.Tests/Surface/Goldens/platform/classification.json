@@ -32,6 +32,15 @@
             "handler": "record.update-where",
             "parameters": {
               "model": "assets.equipment",
+              "refuse": [
+                {
+                  "message": {
+                    "en": "This equipment already has a class, so the suggestion was not applied. Reject the suggestion to close it.",
+                    "fa": "این تجهیز از قبل کلاس دارد و پیشنهاد اعمال نشد. برای بستن پیشنهاد آن را رد کنید."
+                  },
+                  "when": "not isEmpty(row['equipment-class'])"
+                }
+              ],
               "set": {
                 "classification-confidence": "values.confidence",
                 "classification-source": "values.source == 'AI' ? 'AI' : 'MANUAL'",

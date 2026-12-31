@@ -1,7 +1,6 @@
 namespace PEMS.Application.DTOs;
 
-/// <summary>عمداً بدون هیچ خاصیت مجوزی/Scope - این DTO فقط «چه چیزی دیده می‌شود» را حمل می‌کند، نه «چه کاری مجاز است» (آن تصمیم همچنان فقط مال
-/// AccessControlService است).</summary>
+/// <summary>Has no permission or scope on purpose: it says only what is seen, never what is allowed (AccessControlService decides that).</summary>
 public class NavigationVisibilityOverrideDto
 {
     public int NavigationVisibilityOverrideId { get; set; }

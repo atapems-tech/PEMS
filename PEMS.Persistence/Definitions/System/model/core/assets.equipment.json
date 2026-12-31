@@ -80,7 +80,14 @@
         "maxRows": 50000,
         "stages": [{ "compute": { "key": "{key}", "group": "'{en}'" } }, { "sort": ["-count"] }, { "select": { "group": "group", "key": "key", "count": "count" } }]
       },
-      "counted": { "title": { "en": "{en} (counts)", "fa": "{fa} (شمارش)" }, "permission": "MaintenanceMasterData.View", "measures": [{ "name": "count", "fn": "count" }] }
+      "counted": { "title": { "en": "{en} (counts)", "fa": "{fa} (شمارش)" }, "permission": "MaintenanceMasterData.View", "measures": [{ "name": "count", "fn": "count" }] },
+      "readiness-words": {
+        "READY": { "en": "Ready", "fa": "آماده" },
+        "NOT_READY": { "en": "Not ready", "fa": "آماده نیست" },
+        "NOT_APPLICABLE": { "en": "Not applicable", "fa": "کاربرد ندارد" },
+        "MISSING_MASTER_DATA": { "en": "Master data missing", "fa": "داده‌ی پایه ندارد" },
+        "BLOCKED_BY_SAFETY": { "en": "Blocked by safety", "fa": "متوقف به دلیل ایمنی" }
+      }
     },
     "menu": {
       "links": [
@@ -191,16 +198,16 @@
         "columns": [
           "tagNumber",
           { "key": "equipmentClassName", "header": { "en": "Class", "fa": "کلاس" }, "width": 220 },
-          { "key": "classification", "width": 160 },
-          { "key": "criticality", "header": { "en": "Criticality", "fa": "بحرانیت" }, "width": 160 },
-          { "key": "strategy" },
-          { "key": "pmPlan", "header": { "en": "PM plan", "fa": "برنامه PM" } },
-          { "key": "jobPlan" },
-          { "key": "safety", "header": { "en": "Safety", "fa": "ایمنی" } },
+          { "key": "classification", "width": 160, "labels": { "use": "readiness-words" } },
+          { "key": "criticality", "header": { "en": "Criticality", "fa": "بحرانیت" }, "width": 160, "labels": { "use": "readiness-words" } },
+          { "key": "strategy", "labels": { "use": "readiness-words" } },
+          { "key": "pmPlan", "header": { "en": "PM plan", "fa": "برنامه PM" }, "labels": { "use": "readiness-words" } },
+          { "key": "jobPlan", "labels": { "use": "readiness-words" } },
+          { "key": "safety", "header": { "en": "Safety", "fa": "ایمنی" }, "labels": { "use": "readiness-words" } },
           { "key": "executionReady", "header": { "en": "Execution ready", "fa": "آماده اجرا" }, "width": 130, "type": "bool" }
         ],
         "width": 150,
-        "args": { "idField": "equipmentId", "viewsKey": null },
+        "args": { "url": "/d/cmms-readiness-equipment-grid", "idField": "equipmentId", "viewsKey": null, "filtered": true },
         "rows": {
           "title": { "en": "Equipment readiness rows", "fa": "ردیف‌های آمادگی تجهیزات" },
           "permission": "MaintenanceMasterData.View",
@@ -209,6 +216,7 @@
             "permission": "MaintenanceMasterData.View",
             "maxRows": 50000,
             "stages": [
+              { "where": "isEmpty(param.classId) or text(row.equipmentClassId) == param.classId" },
               {
                 "compute": {
                   "equipmentId": "row.id",
@@ -239,6 +247,26 @@
               }
             ]
           }
+        },
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "filters": [
+                {
+                  "name": "classId",
+                  "label": { "en": "Class", "fa": "کلاس" },
+                  "kind": "select",
+                  "source": "/d/mmd-equipment-classes-choices",
+                  "labelField": "label",
+                  "searched": true
+                }
+              ],
+              "inputId": "readiness-filters",
+              "resetUrl": "/p/cmms-readiness-equipment"
+            },
+            { "id": "equipment", "list": "def:entity-list" }
+          ]
         }
       },
       "equipments": {
@@ -526,6 +554,7 @@
             "kind": "multiSelect",
             "label": { "en": "Rows to reject", "fa": "ردیف‌های ردشونده" },
             "optionsFrom": "staged-import-row-choices",
+            "optionsArgs": { "id": "id" },
             "searched": true
           },
           { "name": "status", "kind": "text", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60 }
@@ -554,6 +583,7 @@
           ]
         },
         "record": "equipmentId",
+        "load": { "source": "equipment-for-edit", "args": { "id": "param:equipmentId" } },
         "fields": [
           { "field": "functional-location", "optionsFrom": "asset-location-options", "searched": true },
           { "field": "parent-equipment", "optionsFrom": "equipment-options", "searched": true },
@@ -627,7 +657,13 @@
                 "badges": [
                   { "key": "status", "icon": "bi-check-circle", "tone": "success" },
                   { "key": "criticalityClass", "icon": "bi-exclamation-diamond", "prefix": { "en": "Criticality", "fa": "بحرانیت" }, "tone": "warning" },
-                  { "key": "calibrationStatus", "icon": "bi-speedometer2", "prefix": { "en": "Cal:", "fa": "کالیبراسیون:" }, "tone": "info" }
+                  {
+                    "key": "calibrationStatus",
+                    "icon": "bi-speedometer2",
+                    "prefix": { "en": "Cal:", "fa": "کالیبراسیون:" },
+                    "tone": "info",
+                    "labels": { "use": "assets.calibration-words" }
+                  }
                 ],
                 "actions": [
                   {
@@ -640,14 +676,16 @@
                     "label": { "en": "Assign functional location / parent", "fa": "تخصیص مکان عملیاتی / تجهیز والد" },
                     "href": "/f/equipment-assign-foundation?equipmentId={{equipmentId}}",
                     "icon": "bi-diagram-2",
-                    "modal": true
+                    "modal": true,
+                    "permission": "Equipment.Edit"
                   },
+                  { "label": { "en": "Relationships", "fa": "روابط تجهیز" }, "href": "/p/relationship-explorer?equipment={{equipmentId}}", "icon": "bi-diagram-3" },
                   {
-                    "label": { "en": "Relationships", "fa": "روابط تجهیز" },
-                    "href": "/p/relationship-explorer?kind=equipment&id={{equipmentId}}",
-                    "icon": "bi-diagram-3"
-                  },
-                  { "label": { "en": "Edit Equipment", "fa": "ویرایش تجهیز" }, "href": "/f/equipment/{{equipmentId}}", "icon": "bi-pencil" }
+                    "label": { "en": "Edit Equipment", "fa": "ویرایش تجهیز" },
+                    "href": "/f/equipment/{{equipmentId}}",
+                    "icon": "bi-pencil",
+                    "permission": "Equipment.Edit"
+                  }
                 ]
               }
             },
@@ -689,14 +727,17 @@
               "idField": "nodeId",
               "title": { "en": "Suggested links", "fa": "پیوندهای پیشنهادی" },
               "columns": [
-                { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" }, "width": 100 },
+                { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" }, "width": 100, "labels": "reliability.engineering-relationship.source-type" },
                 { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },
                 { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
-                { "key": "relationshipType", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                {
+                  "key": "relationshipType",
+                  "header": { "en": "Relationship", "fa": "رابطه" },
+                  "width": 130,
+                  "labels": "reliability.engineering-relationship.relationship-type"
+                },
                 { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
-                { "field": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "priority", "width": 100 }
+                { "field": "isConfirmed", "width": 100, "type": "bool" }
               ]
             },
             {
@@ -731,11 +772,16 @@
               "idField": "conditionMonitoringPointId",
               "title": { "en": "Condition monitoring points", "fa": "نقاط پایش وضعیت" },
               "columns": [
-                { "key": "variableType", "header": { "en": "Variable", "fa": "متغیر" }, "width": 120 },
+                { "key": "variableType", "header": { "en": "Variable", "fa": "متغیر" }, "width": 120, "labels": "reliability.condition-point.variable-type" },
                 { "field": "tag", "width": 130 },
                 { "key": "lastValue", "header": { "en": "Last value", "fa": "آخرین مقدار" }, "width": 110, "type": "number" },
                 { "key": "lastReadingDate", "header": { "en": "Last reading", "fa": "آخرین قرائت" }, "width": 120, "type": "date" },
-                { "key": "lastReadingEvaluationStatus", "header": { "en": "Evaluation", "fa": "ارزیابی" }, "width": 110 },
+                {
+                  "key": "lastReadingEvaluationStatus",
+                  "header": { "en": "Evaluation", "fa": "ارزیابی" },
+                  "width": 110,
+                  "labels": "reliability.condition-reading.evaluation-status"
+                },
                 { "width": 120, "actions": [{ "key": "trend", "label": { "en": "Trend", "fa": "روند" }, "url": "/p/reliability-trend?pointId={id}" }] }
               ]
             },
@@ -1177,27 +1223,28 @@
             "tiers": [
               {
                 "name": "EXACT",
+                "label": { "en": "EXACT (same type)", "fa": "قطعی (نوع یکسان)" },
                 "do": "fill",
                 "match": { "equipment-type": "equals" },
                 "rules": { "use": "assets.classification-rules", "with": { "tier": "type" }, "when": ["equipment-type"] }
               },
               {
                 "name": "HIGH",
-                "label": "HIGH (exact Type+Name)",
+                "label": { "en": "HIGH (exact Type+Name)", "fa": "زیاد (نوع و نام یکسان)" },
                 "do": "fill",
                 "match": { "equipment-type": "equals", "name": "equals" },
                 "rules": { "use": "assets.classification-rules", "with": { "tier": "type-and-name" }, "when": ["equipment-type", "name-text"] }
               },
               {
                 "name": "HIGH",
-                "label": "HIGH (Type+Name prefix)",
+                "label": { "en": "HIGH (Type+Name prefix)", "fa": "زیاد (نوع یکسان و آغاز نام)" },
                 "do": "fill",
                 "match": { "equipment-type": "equals", "name": "starts" },
                 "rules": { "use": "assets.classification-rules", "with": { "tier": "name-start" }, "when": ["equipment-type", "name-text"] }
               },
               {
                 "name": "MEDIUM",
-                "label": "MEDIUM (review queue only)",
+                "label": { "en": "MEDIUM (review queue only)", "fa": "متوسط (فقط برای بازبینی)" },
                 "do": "suggest",
                 "match": { "equipment-type": "equals", "name": "equals" },
                 "rules": { "use": "assets.classification-rules", "with": { "tier": "review" }, "when": ["equipment-type", "name-text"] }
@@ -1664,6 +1711,21 @@
         "byGrant": true,
         "label": "tag-number",
         "activeOnly": false
+      },
+      "rcm-class-equipment": {
+        "title": { "en": "Active equipment per class", "fa": "شمار تجهیزهای فعال هر کلاس" },
+        "permission": "MaintenanceMasterData.View",
+        "groupBy": "equipment-class",
+        "as": { "equipmentClassId": "equipment-class" },
+        "where": { "is-active": true },
+        "measures": [{ "name": "count", "fn": "count" }]
+      },
+      "equipment-one": {
+        "title": { "en": "One equipment", "fa": "یک تجهیز" },
+        "permission": "Reliability.View",
+        "fields": ["tagNumber", "name", "equipmentType", "equipment-class", "parent-equipment", "discipline", "classificationConfidence", "classificationSource"],
+        "as": { "equipmentClassId": "equipment-class", "parentEquipmentId": "parent-equipment", "disciplineId": "discipline", "equipmentId": "id" },
+        "where": { "id": "param:id" }
       }
     }
   }

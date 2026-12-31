@@ -85,9 +85,11 @@ public sealed class ModelFieldLines
     public JsonObject FormLine(JsonNode? written, JsonObject? requiredText, bool ofModel = false)
     {
         if (Word(written) == Record && !_fields.ContainsKey(Record)) return RecordLine(Record);
+        ofModel &= (written as JsonObject)?["optionsFrom"] is null;   // a line that names its choices is chosen, also a user
         var line = written is JsonObject o && Word(o[Fills]) is { } slug
             ? OwnChoices(Over(FormField(slug, ofModel), o.Where(p => p.Key != Fills).Prepend(KeyValuePair.Create("name", (JsonNode?)Filled(slug)))), o)
             : Line(written, name => FormField(name, ofModel), "name");
+        if (On(line["hidden"]) && line["label"] is null) line["label"] = new JsonObject { ["fa"] = Word(line["name"]), ["en"] = Word(line["name"]) };   // nobody sees it
         if (requiredText is not null && On(line["required"]) && line["messages"] is null && line["label"] is JsonObject label)
             line["messages"] = new JsonObject
             {
@@ -133,13 +135,6 @@ public sealed class ModelFieldLines
         if (write?["map"] is JsonArray names && names.All(n => Word(n) != AskedField.All)
             && NameList(names, n => SlugOf(n, Word(write["model"]) ?? _record)) is { } map)
             write["map"] = map;
-    }
-
-    /// <summary>The same for every write of an entry as it is stored, for the designer that adds a field to it or takes one away.</summary>
-    public void WriteMaps(JsonNode? entry)
-    {
-        WriteMap(entry as JsonObject);
-        foreach (var part in entry is JsonObject parts ? parts.Select(p => p.Value) : entry as JsonArray ?? []) WriteMaps(part);
     }
 
     /// <summary>Writes out what a source reads: a name in camel case in <c>fields</c> reads its field under that name (<c>as</c>), <c>as</c> itself
@@ -216,11 +211,10 @@ public sealed class ModelFieldLines
     private (JsonNode? Title, string? Type, bool Long) Shown(string? name, IReadOnlyDictionary<string, string> names)
     {
         if (name is null) return default;
-        var second = names.GetValueOrDefault(name);
-        var slug = second is null || _fields.ContainsKey(name) ? name : second;
+        var slug = SlugIn(name, names)!;
         if (_fields.GetValueOrDefault(slug) is { } field)
             return (TitleOf(slug, field), ShownType(Word(field["type"])), On(field["multiline"]));
-        return SystemColumns.TryGetValue(second ?? name, out var s) ? (Text(s.Fa, s.En), s.Type, false) : default;
+        return SystemColumns.TryGetValue(slug, out var s) ? (Text(s.Fa, s.En), s.Type, false) : default;
     }
 
     // the text of a name nothing nearer names: the standard one, else the title of the field of the model it is the camel case of
@@ -262,19 +256,38 @@ public sealed class ModelFieldLines
         var (title, type, _) = Shown(name, names);
         return new() { ["key"] = name, ["header"] = name is not null && SystemColumns.ContainsKey(name) ? null
             : title ?? (StandardTexts.Of(name) is null ? TextOf(name) : null), ["type"] = type, ["width"] = width?.DeepClone(),
-            ["labels"] = ChoicesOf(name) };
+            ["labels"] = ChoicesOf(name, names) };
     }
 
-    /// <summary>The titles a page shows for the values of a choice or a status, by the name of the field; null for any other name.</summary>
-    public string? ChoicesOf(string? name)
-        => name is not null && _record.Length > 0 && (_fields.ContainsKey(name) ? name : SlugOf(name, _record)) is var slug
-            && _fields.GetValueOrDefault(slug) is { } field && (field["choices"] is JsonArray || Word(field["type"]) == "status") ? $"{_record}.{slug}" : null;
+    /// <summary>The titles a page shows for the values of a choice, a value list or a status, by the name of the field or the second name the rows give it
+    /// (<paramref name="names"/>); null for any other name, and for the words already in use, which have no title.</summary>
+    public string? ChoicesOf(string? name, IReadOnlyDictionary<string, string> names)
+        => OwnSlug(SlugIn(name, names)) is { } slug && _fields[slug] is var field && (field["choices"] is JsonArray || Word(field["type"]) == "status"
+            || (Word(field["choices"]) ?? Word(field["list"])) is not (null or "used")) ? $"{_record}.{slug}" : null;
+
+    // the field a page names: by itself, else by the second name the rows give it
+    private string? SlugIn(string? name, IReadOnlyDictionary<string, string> names)
+        => name is null || _fields.ContainsKey(name) ? name : names.GetValueOrDefault(name) ?? name;
+
+    // the field of the model a page names by its slug, or by the camel case of it
+    private string? OwnSlug(string? name)
+        => name is not null && _record.Length > 0 && (_fields.ContainsKey(name) ? name : SlugOf(name, _record)) is var slug && _fields.ContainsKey(slug)
+            ? slug : null;
+
+    /// <summary>A page shows a file field of a record as a link to its file, which the engine's own action <c>m.x.file</c> opens.</summary>
+    public static void WriteFile(JsonObject shown, string record, string slug)
+    {
+        shown["type"] = "file";
+        shown["hrefTemplate"] = $"/a/{record}.file?id={{{{id}}}}&field={slug}";
+    }
 
     public JsonObject DetailField(string? name, IReadOnlyDictionary<string, string> names)
     {
         var (title, type, wide) = Shown(name, names);
-        return new() { ["key"] = name, ["label"] = title ?? TextOf(name), ["type"] = type, ["wide"] = wide ? true : null,
-            ["labels"] = ChoicesOf(name) };
+        var shown = new JsonObject { ["key"] = name, ["label"] = title ?? TextOf(name), ["type"] = type, ["wide"] = wide ? true : null,
+            ["labels"] = ChoicesOf(name, names) };
+        if (OwnSlug(name) is { } slug && Word(_fields[slug]["type"]) == "file") WriteFile(shown, _record, slug);
+        return shown;
     }
 
     public JsonObject ExportColumn(string? name, IReadOnlyDictionary<string, string> names)

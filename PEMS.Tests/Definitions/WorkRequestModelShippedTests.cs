@@ -38,7 +38,8 @@ public sealed class WorkRequestModelShippedTests
     [InlineData(1, 1, true, false, "Low", "High")]
     [InlineData(1, 1, false, true, "Low", "Critical")]
     [InlineData(1, 1, false, false, "Critical", "Critical")]
-    [InlineData(null, null, false, false, "Urgent", "Medium")]
+    [InlineData(null, null, false, false, "Urgent", "Critical")]   // the highest word of the form
+    [InlineData(null, null, false, false, "Soon", "Medium")]
     [InlineData(null, null, false, false, null, "Medium")]
     [InlineData(null, null, false, false, " high ", "High")]
     public void The_priority_is_derived_from_the_risk_matrix_hse_and_emergency_and_never_lowered(int? l, int? s, bool hse, bool emergency, string? requested, string expected)
@@ -75,7 +76,7 @@ public sealed class WorkRequestModelShippedTests
     public void The_rationale_tells_how_the_priority_was_derived()
     {
         Assert.Equal("requested=Low; risk 4x5=20 \u2192 Critical; HSE \u2192 min High; Emergency \u2192 Critical; final=Critical", Worked(4, 5, true, true, "Low")["priority-rationale"]);
-        Assert.Equal("requested=Medium; final=Medium", Worked(null, null, false, false, "Urgent")["priority-rationale"]);
+        Assert.Equal("requested=Urgent; final=Critical", Worked(null, null, false, false, "Urgent")["priority-rationale"]);
     }
 
     [Fact]
@@ -85,7 +86,7 @@ public sealed class WorkRequestModelShippedTests
         try
         {
             System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("fa-IR");
-            Assert.Equal("درخواستی=کم؛ ریسک 4x5=20 \u2192 بحرانی؛ مرتبط با HSE \u2192 دست‌کم زیاد؛ نهایی=بحرانی", Worked(4, 5, true, false, "Low")["priority-rationale"]);
+            Assert.Equal("درخواستی=کم؛ ریسک 4x5=20 \u2190 بحرانی؛ مرتبط با HSE \u2190 دست‌کم زیاد؛ نهایی=بحرانی", Worked(4, 5, true, false, "Low")["priority-rationale"]);
         }
         finally { System.Globalization.CultureInfo.CurrentUICulture = before; }
     }

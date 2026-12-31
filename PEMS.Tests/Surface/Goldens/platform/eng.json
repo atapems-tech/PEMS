@@ -497,9 +497,19 @@
             "as": "c",
             "handler": "record.read",
             "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Write a reply or attach the file of the reply.",
+                    "fa": "متن پاسخ را بنویسید یا فایل پاسخ را پیوست کنید."
+                  },
+                  "when": "isEmpty(values.responseText) and isEmpty(values.attached)"
+                }
+              ],
               "model": "vdr.comment"
             },
             "values": {
+              "attached": "step:rup.key",
               "id": "field:commentId"
             }
           },
@@ -1824,7 +1834,7 @@
             "parameters": {
               "field": "file",
               "folder": "documents",
-              "maxFileMb": 50,
+              "maxFileMb": 25,
               "profile": "attachment",
               "required": true
             }
@@ -2171,6 +2181,22 @@
             "as": "v",
             "handler": "values.compute",
             "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "There is no discipline \"{values.disciplineCode}\", so nothing was applied. Take the tick off the discipline to apply the rest.",
+                    "fa": "دیسیپلینی با نام یا کد «{values.disciplineCode}» وجود ندارد و چیزی اعمال نشد. برای اعمال بقیه، تیک دیسیپلین را بردارید."
+                  },
+                  "when": "values.applyDiscipline == 'true' and not isEmpty(values.disciplineCode) and isEmpty(values.byCode) and isEmpty(values.byName)"
+                },
+                {
+                  "message": {
+                    "en": "There is no material requisition \"{values.mrNumber}\", so nothing was applied. Take the tick off the MR to apply the rest.",
+                    "fa": "درخواست خریدی با شماره‌ی «{values.mrNumber}» وجود ندارد و چیزی اعمال نشد. برای اعمال بقیه، تیک MR را بردارید."
+                  },
+                  "when": "values.applyMR == 'true' and not isEmpty(values.mrNumber) and isEmpty(values.foundMr)"
+                }
+              ],
               "values": {
                 "discipline": "given(values.byCode, values.byName, values.oldDiscipline)",
                 "mr": "given(values.foundMr, values.oldMr)",
@@ -2183,7 +2209,9 @@
             "values": {
               "byCode": "step:byCode.id",
               "byName": "step:byName.id",
+              "disciplineCode": "step:c.discipline-code",
               "foundMr": "step:m.id",
+              "mrNumber": "step:c.mr-number",
               "newPurpose": "step:c.issue-purpose",
               "newRevision": "step:c.revision-no",
               "newType": "step:c.document-type",
@@ -2500,6 +2528,23 @@
                     "fa": "بازنگری‌های پیاپی"
                   }
                 }
+              },
+              "severity": {
+                "of": "severity",
+                "texts": {
+                  "Critical": {
+                    "en": "Critical",
+                    "fa": "بحرانی"
+                  },
+                  "High": {
+                    "en": "High",
+                    "fa": "زیاد"
+                  },
+                  "Medium": {
+                    "en": "Medium",
+                    "fa": "متوسط"
+                  }
+                }
               }
             }
           },
@@ -2567,7 +2612,7 @@
             "fn": "count",
             "name": "overdue",
             "where": {
-              "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < now()))"
+              "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < today()))"
             }
           }
         ],
@@ -2820,6 +2865,27 @@
             "limit": 10
           },
           {
+            "texts": {
+              "firstPass": {
+                "of": "firstPass",
+                "texts": {
+                  "No": {
+                    "en": "No",
+                    "fa": "خیر"
+                  },
+                  "Yes": {
+                    "en": "Yes",
+                    "fa": "بله"
+                  }
+                }
+              },
+              "status": {
+                "of": "status",
+                "texts": "documents.item.state"
+              }
+            }
+          },
+          {
             "select": {
               "discipline": "discipline",
               "documentId": "id",
@@ -2947,6 +3013,27 @@
             "limit": 10
           },
           {
+            "texts": {
+              "firstPass": {
+                "of": "firstPass",
+                "texts": {
+                  "No": {
+                    "en": "No",
+                    "fa": "خیر"
+                  },
+                  "Yes": {
+                    "en": "Yes",
+                    "fa": "بله"
+                  }
+                }
+              },
+              "status": {
+                "of": "status",
+                "texts": "documents.item.state"
+              }
+            }
+          },
+          {
             "select": {
               "discipline": "discipline",
               "documentId": "id",
@@ -2994,6 +3081,19 @@
               "approvedShare": "row.approved / max(row.total, 1)",
               "firstPassRate": "if(row.known == 0, 'N/A', text(round(row.passed * 100 / max(row.known, 1))) + ' %')",
               "healthScore": "min(100, max(0, roundEven((row.approvedShare * settings['documents.settings']['health-approved-weight']) + ((1 - row.pending / max(row.total, 1)) * settings['documents.settings']['health-pending-weight']) + ((1 - row.overdue / max(row.total, 1)) * settings['documents.settings']['health-overdue-weight']) + ((1 - row.atRisk / max(row.documents, 1)) * settings['documents.settings']['health-at-risk-weight']))))"
+            }
+          },
+          {
+            "texts": {
+              "firstPassRate": {
+                "of": "firstPassRate",
+                "texts": {
+                  "N/A": {
+                    "en": "N/A",
+                    "fa": "نامشخص"
+                  }
+                }
+              }
             }
           },
           {
@@ -3389,6 +3489,10 @@
             "texts": "documents.item.state"
           },
           {
+            "expression": "coalesce(row.status, 'Draft')",
+            "name": "statusKey"
+          },
+          {
             "expression": "if(row.status == 'Issued' and not isEmpty(row['client-status']) or row.status in ['Client Approved', 'Archived', 'Superseded'], null, coalesce(row.status, 'Draft'))",
             "name": "nextStep",
             "texts": {
@@ -3459,6 +3563,10 @@
           {
             "expression": "if(row.frozen == true, coalesce(row['revision-no'], '00') + (if(isEmpty(row.frozenByName), '', ' — ' + row.frozenByName)) + (if(row['frozen-date'] == null, '', ' — ' + dateOf(row['frozen-date']))) + (if(isEmpty(row['freeze-reason']), '', ' — ' + row['freeze-reason'])), null)",
             "name": "frozenNote"
+          },
+          {
+            "expression": "if(row.frozen == true or isEmpty(row['unfreeze-reason']), null, row['unfreeze-reason'])",
+            "name": "unfrozenNote"
           },
           {
             "gate": "freeze",
@@ -3587,6 +3695,10 @@
           {
             "hidden": true,
             "name": "freeze-reason"
+          },
+          {
+            "hidden": true,
+            "name": "unfreeze-reason"
           }
         ],
         "lookups": [
@@ -4609,6 +4721,27 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/eng-doc-reviewers": {
+      "key": "eng-doc-reviewers",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "idcDisciplineIds": "review-disciplines"
+        },
+        "fields": [
+          "review-disciplines"
+        ],
+        "limit": 1,
+        "model": "documents.item",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "EngineeringDocuments.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/eng-doc-revisions": {
       "key": "eng-doc-revisions",
       "kind": "data-source",
@@ -4985,7 +5118,7 @@
             "fn": "count",
             "name": "overdue",
             "where": {
-              "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < now()))"
+              "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < today()))"
             }
           },
           {
@@ -5081,7 +5214,13 @@
           },
           {
             "expression": "if(row.frozen, 'Yes', '')",
-            "name": "frozenText"
+            "name": "frozenText",
+            "texts": {
+              "Yes": {
+                "en": "Yes",
+                "fa": "بله"
+              }
+            }
           },
           {
             "expression": "row['document-type']",
@@ -5201,7 +5340,7 @@
               "equals": "Overdue",
               "param": "status",
               "where": {
-                "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < now()))"
+                "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < today()))"
               }
             }
           ],
@@ -13954,6 +14093,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "role",
+              "labels": "ai.file.file-role",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -14201,6 +14341,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "role",
+              "labels": "ai.file.file-role",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16603,6 +16744,7 @@
                     "fa": "ویرایش"
                   },
                   "method": "get",
+                  "showWhen": "row.frozen != true",
                   "tone": "secondary",
                   "url": "/f/eng-doc-edit?id={id}",
                   "values": {}
@@ -16746,7 +16888,6 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "documentType",
-              "labels": "documents.item.document-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16885,6 +17026,7 @@
                     "fa": "ویرایش"
                   },
                   "method": "get",
+                  "showWhen": "row.frozen != true",
                   "tone": "secondary",
                   "url": "/f/eng-doc-edit?id={id}",
                   "values": {}
@@ -17028,7 +17170,6 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "documentType",
-              "labels": "documents.item.document-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -17784,7 +17925,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Mr",
+                "en": "MR",
                 "fa": "MR"
               },
               "hidden": false,
@@ -17859,6 +18000,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "type",
+              "labels": "ai.classification.document-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -17983,7 +18125,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Mr",
+                "en": "MR",
                 "fa": "MR"
               },
               "hidden": false,
@@ -18058,6 +18200,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "type",
+              "labels": "ai.classification.document-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18222,6 +18365,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "vdr.comment.action-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18366,6 +18510,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "vdr.comment.action-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18426,7 +18571,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "documents.item.status"
             },
             "title": {
               "key": "title",
@@ -18700,6 +18846,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "documents.tag-link.review-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18827,6 +18974,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "documents.tag-link.review-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -18952,6 +19100,7 @@
       "eng-doc-outcomes-steps",
       "eng-doc-pins",
       "eng-doc-preview",
+      "eng-doc-reviewers",
       "eng-doc-revisions",
       "eng-doc-stages",
       "eng-doc-status",
@@ -20029,6 +20178,7 @@
         "/d/eng-doc-outcomes": true,
         "/d/eng-doc-outcomes-steps": true,
         "/d/eng-doc-preview": true,
+        "/d/eng-doc-reviewers": true,
         "/d/eng-doc-revisions": true,
         "/d/eng-doc-stages": true,
         "/d/eng-doc-status": true,
@@ -20337,6 +20487,7 @@
         "/d/eng-doc-outcomes": true,
         "/d/eng-doc-outcomes-steps": true,
         "/d/eng-doc-preview": true,
+        "/d/eng-doc-reviewers": true,
         "/d/eng-doc-revisions": true,
         "/d/eng-doc-stages": true,
         "/d/eng-doc-status": true,
@@ -20649,6 +20800,7 @@
         "/d/eng-doc-outcomes": true,
         "/d/eng-doc-outcomes-steps": true,
         "/d/eng-doc-preview": true,
+        "/d/eng-doc-reviewers": true,
         "/d/eng-doc-revisions": true,
         "/d/eng-doc-stages": true,
         "/d/eng-doc-status": true,
@@ -20958,6 +21110,7 @@
         "/d/eng-doc-outcomes": true,
         "/d/eng-doc-outcomes-steps": true,
         "/d/eng-doc-preview": true,
+        "/d/eng-doc-reviewers": true,
         "/d/eng-doc-revisions": true,
         "/d/eng-doc-stages": true,
         "/d/eng-doc-status": true,
@@ -25743,6 +25896,7 @@
         "/d/eng-doc-outcomes-steps": true,
         "/d/eng-doc-pins": true,
         "/d/eng-doc-preview": true,
+        "/d/eng-doc-reviewers": true,
         "/d/eng-doc-revisions": true,
         "/d/eng-doc-stages": true,
         "/d/eng-doc-status": true,
@@ -26037,6 +26191,7 @@
         "/d/eng-doc-outcomes": true,
         "/d/eng-doc-outcomes-steps": true,
         "/d/eng-doc-preview": true,
+        "/d/eng-doc-reviewers": true,
         "/d/eng-doc-revisions": true,
         "/d/eng-doc-stages": true,
         "/d/eng-doc-status": true,

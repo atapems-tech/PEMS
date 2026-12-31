@@ -6,10 +6,7 @@
 @{
     // SCRUM-477: the sign-in pages follow the current language like the main layout (Persian = right to left).
     var isRtl = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
-    // طبق «PEMS Global Three-Theme Design System» (بند ۲۹): صفحه‌ی Login هم باید در هر سه تم
-    // بررسی شود. قبلاً این Layout اصلاً data-theme تنظیم نمی‌کرد - auth.css فقط یک قاب برند
-    // ثابت (گرادیان navy) داشت. همان Cookie/منطق ThemeController موجود این‌جا هم خوانده می‌شود -
-    // بدون مکانیزم موازی تازه.
+    // the sign-in page follows the theme too: the same cookie and rule as ThemeController
     var currentTheme = PEMS.Web.Controllers.ThemeController.Normalize(Context.Request.Cookies[PEMS.Web.Controllers.ThemeController.CookieName]);
     var frame = ViewData["Frame"] as string ?? "card";   // the frame a page definition asks for; AcceptedPages/auth-frames.json
 }
@@ -46,6 +43,7 @@
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/_content/PEMS.UI/pems-dom.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-form.js" asp-append-version="true"></script>
     <script src="~/js/pems-actions.js" asp-append-version="true"></script>
     <script src="~/js/pems-secret-reveal.js" asp-append-version="true"></script>

@@ -62,6 +62,15 @@ public sealed class KpiPagesShippedTests
     }
 
     [Fact]
+    public void A_unit_is_said_in_the_language_of_the_reader()
+    {
+        var none = new Dictionary<string, object?>();
+        var rows = FiguresProvider.Rows(Kpis, none, FiguresProvider.Context(none, none, none, none, []), "fa").ToDictionary(r => (string)r["key"]!);
+        Assert.Equal(("ساعت", " ساعت"), ((string)rows["backlog_hours"]["unit"]!, (string)rows["backlog_hours"]["suffix"]!));
+        Assert.All(rows.Values, r => Assert.DoesNotMatch("[A-Za-z]", (string)r["unit"]! + r["suffix"]));
+    }
+
+    [Fact]
     public void Without_records_every_kpi_is_listed_once_and_no_number_is_invented()
     {
         var tiles = Over().Read("kpi-tiles-grid");
@@ -101,6 +110,12 @@ public sealed class KpiPagesShippedTests
         Assert.Equal("Met", Tile(Over(fleet, ("kpi-target-rows", [Saved(true)])), "fleet_mttr")["statusKey"]);
         var off = Over(fleet, ("kpi-target-rows", [Saved(false)]));
         Assert.Equal(("NoTarget", ""), ((string)Tile(off, "fleet_mttr")["statusKey"]!, (string)Tile(off, "fleet_mttr")["target"]!));
+
+        // the form of a target opens with what is in force for the chosen KPI, and empty before one is chosen
+        Dictionary<string, object?> Opens(ShippedRows rows) => Assert.Single(rows.Read("kpi-target-now", ("key", "fleet_mttr")), t => (string)t["key"]! == "fleet_mttr");
+        Assert.Equal(6d, Number(Opens(Over(fleet, ("kpi-target-rows", [Saved(true)])))["target"]));
+        Assert.Null(Opens(off)["target"]);
+        Assert.Empty(off.Read("kpi-target-now"));
 
         var listed = off.Read("kpi-targets-grid");
         Assert.Equal(Kpis.Count, listed.Count);

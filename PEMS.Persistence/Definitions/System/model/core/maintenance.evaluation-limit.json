@@ -3,7 +3,7 @@
   "key": "maintenance.evaluation-limit",
   "appKey": "core",
   "version": 1,
-  "title": { "en": "Evaluation limit", "fa": "حد ارزیابی" },
+  "title": { "en": "Evaluation limit", "fa": "آستانه‌ی ارزیابی" },
   "description": {
     "en": "The range of values that gives a status in an evaluation profile, on the EvaluationLimits table.",
     "fa": "بازه‌ی مقداری که در یک پروفایل ارزیابی یک وضعیت را می‌دهد، روی جدول EvaluationLimits."
@@ -20,17 +20,18 @@
         "required": true,
         "requireActive": true
       },
-      { "slug": "status", "multiline": true, "required": true, "choices": "used" },
+      { "slug": "status", "multiline": true, "required": true, "choices": "reliability.condition-reading.evaluation-status", "newValues": false },
       { "slug": "low-value", "type": "decimal", "title": { "en": "Low value", "fa": "مقدار پایین" } },
       { "slug": "high-value", "type": "decimal", "title": { "en": "High value", "fa": "مقدار بالا" } },
       { "slug": "low-inclusive", "type": "bool", "title": { "en": "Low value included", "fa": "شامل مقدار پایین" }, "default": false },
       { "slug": "high-inclusive", "type": "bool", "title": { "en": "High value included", "fa": "شامل مقدار بالا" }, "default": false }
     ],
+    "rules": { "validation": [{ "use": "core.in-order", "with": { "low": "low-value", "high": "high-value" }, "on": "create" }] },
     "list": {
       "mmd-evaluation-limits": {
         "use": "maintenance.tab-list",
         "with": { "toggle": "evaluation-limit", "tab": "evaluation-limits", "id": "evaluationLimitId" },
-        "title": { "en": "Evaluation limits", "fa": "حدود ارزیابی" },
+        "title": { "en": "Evaluation limits", "fa": "آستانه‌های ارزیابی" },
         "columns": [
           "evaluationProfile",
           { "key": "status" },
@@ -60,7 +61,6 @@
           "handler": "record.create",
           "gate": "create",
           "deny": [
-            { "when": "isEmpty(trim(values.status))", "message": { "en": "The status is required.", "fa": "وضعیت الزامی است." } },
             {
               "when": "isEmpty(values.lowValue) and isEmpty(values.highValue)",
               "message": {
@@ -73,7 +73,7 @@
         "columns": 1,
         "fields": [
           { "field": "evaluation-profile", "optionsFrom": "mmd-profiles-choices" },
-          { "field": "status", "maxLength": 500 },
+          { "field": "status", "options": { "of": "maintenance.evaluation-limit.status", "only": ["normal", "warning", "alarm", "critical"] } },
           { "field": "low-value" },
           { "field": "high-value" },
           { "field": "low-inclusive" },

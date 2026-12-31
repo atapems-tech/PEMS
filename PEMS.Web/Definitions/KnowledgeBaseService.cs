@@ -10,10 +10,13 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>The semantic search: the local model turns a text into numbers (an embedding), which are kept with the text in the database, and a search compares
-/// them in memory (cosine similarity), so no vector database is needed. Without the model nothing is kept and nothing is found.</summary>
+/// them in memory (cosine similarity), so no vector database is needed. Without the model nothing is kept and nothing is searched.</summary>
 public sealed class KnowledgeBaseService(IServiceProvider services, PEMSDbContext context, IOllamaService model,
     ILogger<KnowledgeBaseService> log) : IKnowledgeBaseService
 {
+    /// <summary>How many entries are read at a time; of each part only the nearest are kept.</summary>
+    public int Part { get; init; } = 500;
+
     public async Task IndexAsync(string sourceType, int sourceId, string content)
     {
         if (await EmbeddingAsync(content) is not { } embedding) return;
@@ -26,18 +29,16 @@ public sealed class KnowledgeBaseService(IServiceProvider services, PEMSDbContex
         await context.SaveChangesAsync();
     }
 
-    public async Task<List<KnowledgeBaseSearchResultDto>> SearchAsync(KnowledgeBaseQuestion question, CancellationToken ct = default)
+    public async Task<List<KnowledgeBaseSearchResultDto>?> SearchAsync(KnowledgeBaseQuestion question, CancellationToken ct = default)
     {
-        if (await EmbeddingAsync(question.Text) is not { } asked) return [];
+        if (await EmbeddingAsync(question.Text) is not { } asked) return null;
         var registry = services.GetRequiredService<RecordModelRegistry>();
         var near = new List<(int Entry, double Score)>();
         foreach (var kept in Keepers(await registry.ModelsAsync(ct))
             .Where(k => question.Types.Count == 0 || question.Types.Contains(k.Key)))
-            foreach (var row in await FoundAsync(kept.Key, kept.ToList(), new RecordFinder(question.Roles, question.UserName), ct))
-                if (Read((string)row["embedding"]!) is { } embedding && embedding.Length == asked.Length && Similarity(asked, embedding) is var score
-                    && score >= question.Least) near.Add(((int)row["entry"]!, score));
+            near.AddRange(await NearestAsync(kept.Key, kept.ToList(), asked, question, ct));
 
-        var best = near.OrderByDescending(n => n.Score).Take(question.Top).ToList();
+        var best = Best(near, question.Top);
         var ids = best.Select(n => n.Entry).ToList();
         var entries = await context.KnowledgeBaseEntries.AsNoTracking().Where(e => ids.Contains(e.KnowledgeBaseEntryId))
             .ToDictionaryAsync(e => e.KnowledgeBaseEntryId, ct);
@@ -52,15 +53,32 @@ public sealed class KnowledgeBaseService(IServiceProvider services, PEMSDbContex
         => types.SelectMany(t => new[] { t.Index?.Type, t.Search?.Typed?.Meaning }.OfType<string>().Distinct(StringComparer.Ordinal).Select(name => (name, t)))
             .ToLookup(k => k.name, k => k.t, StringComparer.Ordinal);
 
-    private async Task<List<Dictionary<string, object?>>> FoundAsync(string entryType, IReadOnlyList<RecordModel> keepers, RecordFinder finder,
-        CancellationToken ct)
+    private static List<(int Entry, double Score)> Best(IEnumerable<(int Entry, double Score)> near, int top)
+        => near.OrderByDescending(n => n.Score).Take(top).ToList();
+
+    private async Task<List<(int Entry, double Score)>> NearestAsync(string entryType, IReadOnlyList<RecordModel> keepers, float[] asked,
+        KnowledgeBaseQuestion question, CancellationToken ct)
     {
+        var (near, finder) = (new List<(int Entry, double Score)>(), new RecordFinder(question.Roles, question.UserName));
         try
         {
             var parameters = new List<object?> { entryType };
-            var sql = "SELECT [KnowledgeBaseEntryId], [EmbeddingJson] FROM [KnowledgeBaseEntries] WHERE [SourceType] = @p0";
+            var sql = $"SELECT TOP ({Part}) [KnowledgeBaseEntryId], [EmbeddingJson] FROM [KnowledgeBaseEntries] WHERE [SourceType] = @p0";
             foreach (var keeper in keepers) sql += $" AND [SourceId] IN ({await RecordFindable.IdsAsync(services, keeper, finder, parameters, ct)})";
-            return await RecordDb.RowsAsync(context, sql + ";", parameters, ["entry", "embedding"], ct);
+            sql += $" AND [KnowledgeBaseEntryId] > @p{parameters.Count} ORDER BY [KnowledgeBaseEntryId];";
+            parameters.Add(0);
+            List<Dictionary<string, object?>> rows;
+            do
+            {
+                rows = await RecordDb.RowsAsync(context, sql, parameters, ["entry", "embedding"], ct);
+                foreach (var row in rows)
+                    if (Read((string)row["embedding"]!) is { } embedding && embedding.Length == asked.Length && Similarity(asked, embedding) is var score
+                        && score >= question.Least) near.Add(((int)row["entry"]!, score));
+                near = Best(near, question.Top);
+                if (rows.Count > 0) parameters[^1] = rows[^1]["entry"];
+            }
+            while (rows.Count == Part);
+            return near;
         }
         catch (Exception ex) when (ex is GridQueryException or System.Data.Common.DbException)
         {

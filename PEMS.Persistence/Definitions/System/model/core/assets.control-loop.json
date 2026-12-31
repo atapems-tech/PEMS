@@ -25,7 +25,10 @@
           "on": "create",
           "when": "counts.active > 0",
           "field": "instrument",
-          "message": { "fa": "این ابزار از قبل به یک حلقه کنترل وصل است.", "en": "This instrument is already connected to a control loop." },
+          "message": {
+            "fa": "این ابزار از قبل به یک حلقه کنترل وصل است. اول آن حلقه را در بخش «حلقه کنترل» جدا کنید.",
+            "en": "This instrument is already connected to a control loop. Take that loop off first, under Control loop."
+          },
           "counts": { "active": { "model": "assets.control-loop", "match": { "instrument": "instrument" }, "where": { "is-active": true } } }
         }
       ]
@@ -42,6 +45,17 @@
           "controllerType",
           "controllerSystem"
         ],
+        "buttons": [
+          {
+            "key": "remove",
+            "label": { "en": "Take off", "fa": "جدا کردن" },
+            "url": "/a/instrument-remove-control-loop",
+            "method": "post",
+            "tone": "danger",
+            "confirm": { "en": "Take this control loop off the instrument?", "fa": "این حلقه کنترل از ابزار جدا شود؟" }
+          }
+        ],
+        "buttonsWidth": 120,
         "width": 150,
         "args": { "id": "control-loop", "idField": "loopId" },
         "rows": {
@@ -50,6 +64,16 @@
           "search": ["loop-number", "description", "process-area"],
           "where": { "is-active": true },
           "as": { "loopId": "id" }
+        },
+        "actions": {
+          "instrument-remove-control-loop": {
+            "title": { "en": "Take the control loop off the instrument", "fa": "جدا کردن حلقه کنترل از ابزار" },
+            "success": { "en": "The control loop was taken off.", "fa": "حلقه کنترل جدا شد." },
+            "permission": "Equipment.Create",
+            "redirect": "/p/instruments",
+            "redirectBack": true,
+            "handler": "record.toggle"
+          }
         }
       }
     },

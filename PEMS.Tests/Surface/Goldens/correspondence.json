@@ -8144,7 +8144,8 @@
             "choices": [
               "approved",
               "pending",
-              "rejected"
+              "rejected",
+              "returned"
             ]
           },
           "step-order": {}
@@ -8389,7 +8390,7 @@
             "when": "true",
             "where": {
               "due-date": {
-                "lt": "$now"
+                "lt": "$today"
               },
               "exists": {
                 "match": {

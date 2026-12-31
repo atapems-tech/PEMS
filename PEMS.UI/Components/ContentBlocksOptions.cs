@@ -35,6 +35,12 @@ public sealed record ContentBlock
     public string? Permission { get; init; }
     /// <summary>An expression over the page and the bound <c>record</c>: the page engine leaves the block out while it does not hold.</summary>
     public string? ShowWhen { get; init; }
+    /// <summary>The step of the workflow the link takes, or several with commas: the page engine leaves the block out while the user may take none of them on
+    /// the record (the part reads the open ones by its binding <c>openSteps</c>).</summary>
+    public string? Step { get; init; }
+    /// <summary>Why the link cannot be used now: it is shown disabled, with this text beside it. The page engine gives it for a <see cref="Step"/> that only a
+    /// rule of the workflow closes.</summary>
+    public string? DeniedReason { get; init; }
     /// <summary>What the block is. Left out, a block with an <see cref="Href"/> is a link, one with a <see cref="Level"/> a heading, any other a
     /// text.</summary>
     public string Type { get => _type ?? (Href is not null ? "link" : _level is not null ? "heading" : "text"); init => _type = value; }
@@ -43,6 +49,7 @@ public sealed record ContentBlock
     public TranslatableText? Title { get; init; }
     public int Level { get => _level ?? 3; init => _level = value; }
     private readonly int? _level;
+    [KnownWords("info success warning danger")]
     public string Tone { get; init; } = "info";
     public bool Ordered { get; init; }
     public IReadOnlyList<TranslatableText> Items { get; init; } = [];

@@ -48,12 +48,11 @@
 .pems-file-preview__trigger:hover, .pems-file-preview__trigger:focus-visible { border-color: var(--pems-primary); color: var(--pems-primary);
     outline: none; }
 .pems-file-preview__trigger i { font-size: 1rem; line-height: 1; }
-.pems-file-preview__modal { position: fixed; inset: 0; z-index: 1080; display: flex; align-items: center; justify-content: center; padding: 1rem; }
-.pems-file-preview__modal[hidden] { display: none; }
-.pems-file-preview__modal-backdrop { position: absolute; inset: 0; background: var(--pems-file-preview-scrim); }
-.pems-file-preview__modal-card { position: relative; z-index: 1; inline-size: min(94vw, 1280px); block-size: min(90vh, 920px); display: flex;
+.pems-file-preview__modal { inline-size: min(94vw, 1280px); block-size: min(90vh, 920px); max-inline-size: none; max-block-size: none; padding: 0;
     flex-direction: column; border: 1px solid var(--pems-surface-border); border-radius: 12px; background: var(--pems-surface);
     color: var(--pems-text); overflow: hidden; box-shadow: 0 20px 48px var(--pems-file-preview-shadow-dialog); }
+.pems-file-preview__modal[open] { display: flex; }
+.pems-file-preview__modal::backdrop { background: var(--pems-file-preview-scrim); }
 .pems-file-preview__modal-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-block: 0.6rem;
     padding-inline: 1rem; border-block-end: 1px solid var(--pems-surface-border); background: var(--bs-tertiary-bg, var(--pems-surface)); }
 .pems-file-preview__modal-title { font-weight: 600; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -46,6 +46,7 @@
           "parent": "inspection",
           "fa": "بازرسی اسکان",
           "en": "Accommodation inspection",
+          "head": ["inspection-date", "block", "inspector", "note"],
           "totals": "results",
           "total-of": "result",
           "total-columns": [

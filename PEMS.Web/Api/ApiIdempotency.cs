@@ -7,8 +7,12 @@ namespace PEMS.Web.Api;
 /// <summary>A stored first response of a create that carried an <c>Idempotency-Key</c>.</summary>
 public sealed record IdempotentResponse(string Fingerprint, int Status, string Location, string ETag, object Body);
 
-/// <summary>Idempotency-Key store (chapter 08, rule 7). In memory for this walking skeleton: a replay within 24 hours on the same server returns the first
-/// response; the durable store comes with the definition store API (#434).</summary>
+/// <summary>An action that keeps its first response in the <see cref="ApiIdempotencyStore"/>; only for these the API document names the header.</summary>
+[AttributeUsage(AttributeTargets.Method)]
+public sealed class ReplaysFirstResponseAttribute : Attribute;
+
+/// <summary>Idempotency-Key store (chapter 08, rule 7), in the memory of this server: a replay within 24 hours returns the first response, a restart forgets
+/// the keys.</summary>
 public sealed class ApiIdempotencyStore
 {
     private static readonly TimeSpan Lifetime = TimeSpan.FromHours(24);

@@ -59,7 +59,7 @@
     "access": {
       "permissions": { "read": "Erm.View", "create": "Erm.Identify", "edit": "Erm.Identify", "delete": "Erm.Manage" },
       "rowAccess": [{ "roles": ["SystemAdmin", "Erm.RiskManager", "Erm.RiskExpert", "Erm.Committee", "Erm.Auditor"] }, { "roles": ["Erm.RiskOwner"], "where": { "owner": "$user" } }],
-      "derived": "read"
+      "derived": ["read", "transition"]
     },
     "list": {
       "erm-entry": {
@@ -170,6 +170,11 @@
               ]
             },
             {
+              "id": "workflow",
+              "component": "def:entity-workflow",
+              "inputs": { "id": "erm.entry-workflow", "url": "/d/erm.entry.workflow?f.id={{params.id|url}}", "action": "/a/erm.entry.transition" }
+            },
+            {
               "id": "actions",
               "blocks": [
                 { "href": "/f/erm-entry/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
@@ -233,10 +238,10 @@
         "payload": {
           "flow": { "slug": "approval" },
           "statuses": [
-            { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" }, "initial": true },
-            { "slug": "active", "title": { "fa": "فعال", "en": "Active" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+            { "slug": "submitted", "initial": true },
+            { "slug": "active" },
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "rejected", "final": true, "aside": true }
           ],
           "transitions": [
             {
@@ -248,15 +253,7 @@
               "roles": ["Erm.RiskExpert"],
               "permission": "Erm.Manage"
             },
-            {
-              "slug": "reject",
-              "title": { "fa": "بازگرداندن", "en": "Return" },
-              "from": ["submitted"],
-              "to": "rejected",
-              "action": "Reject",
-              "roles": ["Erm.RiskExpert"],
-              "permission": "Erm.Manage"
-            },
+            { "slug": "reject", "from": ["submitted"], "to": "rejected", "action": "Reject", "roles": ["Erm.RiskExpert"], "permission": "Erm.Manage" },
             {
               "slug": "approve-active",
               "title": { "fa": "بستن", "en": "Close" },

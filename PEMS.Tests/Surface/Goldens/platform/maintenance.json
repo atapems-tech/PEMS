@@ -62,6 +62,32 @@
         "fa": "وضعیت به‌روز شد."
       }
     },
+    "/a/maintenance-plan-activate": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "maintenance-plan-activate",
+      "kind": "action",
+      "parameters": {
+        "deny": [
+          {
+            "message": {
+              "en": "This plan is already active.",
+              "fa": "این برنامه از قبل فعال است."
+            },
+            "when": "row['is-active'] == true"
+          }
+        ],
+        "gate": "edit",
+        "model": "work.pm-plan",
+        "rules": "form"
+      },
+      "permission": "MaintenancePlan.Edit",
+      "redirect": "/p/maintenance-plans",
+      "success": {
+        "en": "The plan is active again.",
+        "fa": "برنامه دوباره فعال شد."
+      }
+    },
     "/a/maintenance-plan-create": {
       "handler": "action.steps",
       "handlerGate": true,
@@ -196,7 +222,7 @@
                     "en": "The meter type is required for a meter-based trigger.",
                     "fa": "برای تریگر مبتنی بر شمارنده، نوع شمارنده الزامی است."
                   },
-                  "when": "values.trigger in ['Meter', 'Both'] and not (values.metertype in ['RunningHours', 'Cycles', 'ProductionUnits'])"
+                  "when": "values.trigger in ['Meter', 'Both'] and isEmpty(values.metertype)"
                 },
                 {
                   "message": {
@@ -555,8 +581,8 @@
                 "column": "plan-number"
               },
               "partial": {
-                "en": "{done} due work orders were generated; {failed} plans got none: {failedLabels}",
-                "fa": "{done} دستور کار سررسید ساخته شد؛ برای {failed} برنامه ساخته نشد: {failedLabels}"
+                "en": "{done} due work orders were generated; {failed} plans got none: {reasons}",
+                "fa": "{done} دستور کار سررسید ساخته شد؛ برای {failed} برنامه ساخته نشد: {reasons}"
               },
               "result": {
                 "en": "The due work orders were generated.",
@@ -1027,6 +1053,63 @@
         "fa": "قرائت کنتور ثبت شد."
       }
     },
+    "/a/maintenance-roles-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "maintenance-roles-create",
+      "kind": "action",
+      "parameters": {
+        "gate": "create",
+        "map": {
+          "disciplineId": "discipline",
+          "isCrewLeadRole": "is-crew-lead-role",
+          "level": "level",
+          "name": "name"
+        },
+        "model": "maintenance.role"
+      },
+      "redirect": "/p/maintenance-roles",
+      "success": {
+        "en": "Role created.",
+        "fa": "نقش ایجاد شد."
+      }
+    },
+    "/a/maintenance-roles-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "maintenance-roles-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "disciplineId": "discipline",
+          "isCrewLeadRole": "is-crew-lead-role",
+          "level": "level",
+          "name": "name"
+        },
+        "model": "maintenance.role",
+        "permission": "MaintenanceMasterData.Edit"
+      },
+      "redirect": "/p/maintenance-roles",
+      "success": {
+        "en": "Role saved.",
+        "fa": "نقش ذخیره شد."
+      }
+    },
+    "/a/maintenance-roles-toggle": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "maintenance-roles-toggle",
+      "kind": "action",
+      "parameters": {
+        "model": "maintenance.role",
+        "permission": "MaintenanceMasterData.Edit"
+      },
+      "redirect": "/p/maintenance-roles",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
     "/a/maintenance.settings.delete": {
       "handler": "record.delete",
       "handlerGate": true,
@@ -1114,36 +1197,36 @@
           {
             "field": "preventive-type",
             "header": {
-              "en": "Maintenance type code of a preventive strategy",
-              "fa": "کد نوع نگهداری راهبرد پیشگیرانه"
+              "en": "Strategy type code of a preventive strategy",
+              "fa": "کد نوع استراتژی پیشگیرانه"
             }
           },
           {
             "field": "predictive-type",
             "header": {
-              "en": "Maintenance type code of a predictive strategy",
-              "fa": "کد نوع نگهداری راهبرد پیش‌بینانه"
+              "en": "Strategy type code of a predictive strategy",
+              "fa": "کد نوع استراتژی پیش‌بینانه"
             }
           },
           {
             "field": "cbm-type",
             "header": {
-              "en": "Maintenance type code of a condition-based strategy",
-              "fa": "کد نوع نگهداری راهبرد مبتنی بر وضعیت"
+              "en": "Strategy type code of a condition-based strategy",
+              "fa": "کد نوع استراتژی مبتنی بر وضعیت"
             }
           },
           {
             "field": "corrective-type",
             "header": {
-              "en": "Maintenance type code of a corrective strategy",
-              "fa": "کد نوع نگهداری راهبرد اصلاحی"
+              "en": "Strategy type code of a corrective strategy",
+              "fa": "کد نوع استراتژی اصلاحی"
             }
           },
           {
             "field": "run-to-failure-type",
             "header": {
-              "en": "Maintenance type code of a run-to-failure strategy",
-              "fa": "کد نوع نگهداری راهبرد اجرا تا خرابی"
+              "en": "Strategy type code of a run-to-failure strategy",
+              "fa": "کد نوع استراتژی اجرا تا خرابی"
             }
           }
         ],
@@ -1861,7 +1944,7 @@
             "parameters": {
               "values": {
                 "failureMode": "coalesce(values.fmname, values.fmfa, '')",
-                "strategy": "'#' + text(values.sid) + ' v' + text(values.ver) + ' ' + text(values.type)",
+                "strategy": "text(values.type) + ' v' + text(values.ver)",
                 "suggestedInterval": "if(isEmpty(values.days), '', values.days + ' (' + values.cls + ')')",
                 "title": "text(values.tag) + if(isEmpty(values.fmname), '', ' - ' + values.fmname) + ' - ' + text(values.type)",
                 "triggerType": "if(values.type in ['CBM', 'Predictive'], 'Calendar', text(values.recommended))"
@@ -1905,6 +1988,7 @@
         "as": {
           "equipmentId": "equipment",
           "intervalDays": "interval-days",
+          "isActive": "is-active",
           "lastExecutionDate": "last-execution-date",
           "lastExecutionMeterReading": "last-execution-meter-reading",
           "maintenancePlanId": "id",
@@ -1919,7 +2003,7 @@
         },
         "computed": [
           {
-            "expression": "(row['next-due-date'] != null && row['next-due-date'] < now()) || (row['next-due-meter-reading'] != null && row['last-execution-meter-reading'] != null && row['last-execution-meter-reading'] >= row['next-due-meter-reading'])",
+            "expression": "row['is-active'] != false && ((row['next-due-date'] != null && row['next-due-date'] < now()) || (row['next-due-meter-reading'] != null && row['last-execution-meter-reading'] != null && row['last-execution-meter-reading'] >= row['next-due-meter-reading']))",
             "name": "isOverdue"
           },
           {
@@ -1955,6 +2039,7 @@
           "schedule-mode",
           "last-execution-date",
           "next-due-date",
+          "is-active",
           {
             "hidden": true,
             "name": "strategy-assignment"
@@ -1978,13 +2063,49 @@
         ],
         "model": "work.pm-plan",
         "sort": [
+          "-is-active",
           "next-due-date"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "permission": "MaintenancePlan.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/maintenance-roles-grid": {
+      "key": "maintenance-roles-grid",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "isActive": "is-active",
+          "isCrewLeadRole": "is-crew-lead-role"
+        },
+        "fields": [
+          "name",
+          "level",
+          "is-crew-lead-role",
+          "is-active",
+          {
+            "hidden": true,
+            "name": "discipline"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "discipline",
+            "label": "name",
+            "name": "disciplineName"
+          }
+        ],
+        "model": "maintenance.role",
+        "search": [
+          "name"
+        ],
+        "sort": [
+          "name"
+        ]
+      },
+      "permission": "Crew.View",
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
@@ -2231,6 +2352,34 @@
       "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/d/maintenance.role.level.options": {
+      "items": [
+        {
+          "label": {
+            "en": "Junior",
+            "fa": "کارشناس"
+          },
+          "value": "Junior"
+        },
+        {
+          "label": {
+            "en": "Senior",
+            "fa": "کارشناس ارشد"
+          },
+          "value": "Senior"
+        },
+        {
+          "label": {
+            "en": "Lead",
+            "fa": "سرپرست"
+          },
+          "value": "Lead"
+        }
+      ],
+      "key": "maintenance.role.level.options",
+      "kind": "data-source",
+      "serves": "static"
     },
     "/d/maintenance.settings": {
       "key": "maintenance.settings",
@@ -3959,6 +4108,242 @@
         "fa": "ثبت قرائت کنتور"
       }
     },
+    "/f/maintenance-roles": {
+      "fieldOrder": [
+        "name",
+        "disciplineId",
+        "level",
+        "isCrewLeadRole"
+      ],
+      "fields": {
+        "disciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "disciplineId",
+          "optionsFrom": "mmd-disciplines-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "isCrewLeadRole": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Leads a crew",
+            "fa": "سرپرست گروه کاری"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "isCrewLeadRole",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "level": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Level",
+            "fa": "سطح"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "level",
+          "optionsFrom": "maintenance.role.level.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 150,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "maintenance-roles",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/maintenance-roles-create",
+      "title": {
+        "en": "New role",
+        "fa": "نقش جدید"
+      }
+    },
+    "/f/maintenance-roles/{id}": {
+      "fieldOrder": [
+        "name",
+        "disciplineId",
+        "level",
+        "isCrewLeadRole"
+      ],
+      "fields": {
+        "disciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "disciplineId",
+          "optionsFrom": "mmd-disciplines-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "isCrewLeadRole": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Leads a crew",
+            "fa": "سرپرست گروه کاری"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "isCrewLeadRole",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "level": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Level",
+            "fa": "سطح"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "level",
+          "optionsFrom": "maintenance.role.level.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 150,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "maintenance-roles",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/maintenance-roles-edit",
+      "title": {
+        "en": "Edit role",
+        "fa": "ویرایش نقش"
+      }
+    },
     "/f/maintenance.activity": {
       "found": false,
       "kind": "form"
@@ -4023,6 +4408,14 @@
       "found": false,
       "kind": "form"
     },
+    "/f/maintenance.failure-mechanism": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.failure-mechanism/{id}": {
+      "found": false,
+      "kind": "form"
+    },
     "/f/maintenance.failure-mode": {
       "found": false,
       "kind": "form"
@@ -4080,8 +4473,8 @@
           "hidden": false,
           "kind": "text",
           "label": {
-            "en": "Maintenance type code of a condition-based strategy",
-            "fa": "کد نوع نگهداری راهبرد مبتنی بر وضعیت"
+            "en": "Strategy type code of a condition-based strategy",
+            "fa": "کد نوع استراتژی مبتنی بر وضعیت"
           },
           "labelHidden": false,
           "maxLength": 50,
@@ -4162,8 +4555,8 @@
           "hidden": false,
           "kind": "text",
           "label": {
-            "en": "Maintenance type code of a corrective strategy",
-            "fa": "کد نوع نگهداری راهبرد اصلاحی"
+            "en": "Strategy type code of a corrective strategy",
+            "fa": "کد نوع استراتژی اصلاحی"
           },
           "labelHidden": false,
           "maxLength": 50,
@@ -4242,8 +4635,8 @@
           "hidden": false,
           "kind": "text",
           "label": {
-            "en": "Maintenance type code of a predictive strategy",
-            "fa": "کد نوع نگهداری راهبرد پیش‌بینانه"
+            "en": "Strategy type code of a predictive strategy",
+            "fa": "کد نوع استراتژی پیش‌بینانه"
           },
           "labelHidden": false,
           "maxLength": 50,
@@ -4268,8 +4661,8 @@
           "hidden": false,
           "kind": "text",
           "label": {
-            "en": "Maintenance type code of a preventive strategy",
-            "fa": "کد نوع نگهداری راهبرد پیشگیرانه"
+            "en": "Strategy type code of a preventive strategy",
+            "fa": "کد نوع استراتژی پیشگیرانه"
           },
           "labelHidden": false,
           "maxLength": 50,
@@ -4347,8 +4740,8 @@
           "hidden": false,
           "kind": "text",
           "label": {
-            "en": "Maintenance type code of a run-to-failure strategy",
-            "fa": "کد نوع نگهداری راهبرد اجرا تا خرابی"
+            "en": "Strategy type code of a run-to-failure strategy",
+            "fa": "کد نوع استراتژی اجرا تا خرابی"
           },
           "labelHidden": false,
           "maxLength": 50,
@@ -4483,8 +4876,8 @@
           "hidden": false,
           "kind": "text",
           "label": {
-            "en": "Maintenance type code of a condition-based strategy",
-            "fa": "کد نوع نگهداری راهبرد مبتنی بر وضعیت"
+            "en": "Strategy type code of a condition-based strategy",
+            "fa": "کد نوع استراتژی مبتنی بر وضعیت"
           },
           "labelHidden": false,
           "maxLength": 50,
@@ -4565,8 +4958,8 @@
           "hidden": false,
           "kind": "text",
           "label": {
-            "en": "Maintenance type code of a corrective strategy",
-            "fa": "کد نوع نگهداری راهبرد اصلاحی"
+            "en": "Strategy type code of a corrective strategy",
+            "fa": "کد نوع استراتژی اصلاحی"
           },
           "labelHidden": false,
           "maxLength": 50,
@@ -4645,8 +5038,8 @@
           "hidden": false,
           "kind": "text",
           "label": {
-            "en": "Maintenance type code of a predictive strategy",
-            "fa": "کد نوع نگهداری راهبرد پیش‌بینانه"
+            "en": "Strategy type code of a predictive strategy",
+            "fa": "کد نوع استراتژی پیش‌بینانه"
           },
           "labelHidden": false,
           "maxLength": 50,
@@ -4671,8 +5064,8 @@
           "hidden": false,
           "kind": "text",
           "label": {
-            "en": "Maintenance type code of a preventive strategy",
-            "fa": "کد نوع نگهداری راهبرد پیشگیرانه"
+            "en": "Strategy type code of a preventive strategy",
+            "fa": "کد نوع استراتژی پیشگیرانه"
           },
           "labelHidden": false,
           "maxLength": 50,
@@ -4750,8 +5143,8 @@
           "hidden": false,
           "kind": "text",
           "label": {
-            "en": "Maintenance type code of a run-to-failure strategy",
-            "fa": "کد نوع نگهداری راهبرد اجرا تا خرابی"
+            "en": "Strategy type code of a run-to-failure strategy",
+            "fa": "کد نوع استراتژی اجرا تا خرابی"
           },
           "labelHidden": false,
           "maxLength": 50,
@@ -5044,6 +5437,22 @@
     "/maintenance/failure-effect/{id}/edit": {
       "kind": "slug",
       "target": "/f/maintenance.failure-effect/{id}"
+    },
+    "/maintenance/failure-mechanism": {
+      "kind": "slug",
+      "target": "/p/maintenance.failure-mechanism"
+    },
+    "/maintenance/failure-mechanism/new": {
+      "kind": "slug",
+      "target": "/f/maintenance.failure-mechanism"
+    },
+    "/maintenance/failure-mechanism/{id}": {
+      "kind": "slug",
+      "target": "/p/maintenance.failure-mechanism._detail?id={id}"
+    },
+    "/maintenance/failure-mechanism/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/maintenance.failure-mechanism/{id}"
     },
     "/maintenance/failure-mode": {
       "kind": "slug",
@@ -5966,9 +6375,11 @@
         "g-activities",
         "g-activities.table",
         "h-failure-modes",
+        "failure-lists",
         "g-failure-modes",
         "g-failure-modes.table",
         "h-pm-templates",
+        "new-pm-templates",
         "g-pm-templates",
         "g-pm-templates.table",
         "h-evaluation-profiles",
@@ -5984,6 +6395,15 @@
         "g-condition-priorities.table"
       ],
       "parts": {
+        "failure-lists": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/failure-causes",
+            "blocks[1].href": "/p/failure-mechanisms",
+            "blocks[2].href": "/p/failure-effects",
+            "blocks[3].href": "/p/failure-consequences"
+          }
+        },
         "g-activities": {
           "component": "def:mmd-activities"
         },
@@ -6083,7 +6503,7 @@
               "filterable": true,
               "header": {
                 "en": "Maintenance type",
-                "fa": "نوع تعمیرات"
+                "fa": "نوع نگهداری"
               },
               "hidden": false,
               "hideZero": false,
@@ -6268,6 +6688,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "condition",
+              "labels": "maintenance.condition-priority.condition",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -6589,6 +7010,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "maintenance.evaluation-limit.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -6611,6 +7033,7 @@
             "variableType",
             "standardReference",
             "equipmentClass",
+            "operatingCondition",
             "limitCount",
             "isActive",
             "_actions"
@@ -6730,6 +7153,23 @@
               "sortable": true,
               "type": "text",
               "width": 260
+            },
+            "operatingCondition": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Operating condition",
+                "fa": "شرایط بهره‌برداری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "operatingCondition",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
             },
             "standardReference": {
               "actions": [],
@@ -7172,6 +7612,18 @@
               "actions": [
                 {
                   "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/pm-template/{pMTemplateId}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -7196,7 +7648,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 160
+              "width": 240
             },
             "code": {
               "actions": [],
@@ -7823,6 +8275,12 @@
             "blocks[0].href": "/f/mmd-create-maintenance-type"
           }
         },
+        "new-pm-templates": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/pm-template"
+          }
+        },
         "new-qualifications": {
           "component": "content-blocks",
           "links": {
@@ -7832,7 +8290,8 @@
         "new-skills": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/mmd-create-skill"
+            "blocks[0].href": "/f/mmd-create-skill",
+            "blocks[1].href": "/p/maintenance-roles"
           }
         },
         "new-standards": {
@@ -8030,6 +8489,7 @@
             "lastExecutionDate",
             "isOverdue",
             "nextDueMeterReading",
+            "isActive",
             "_actions"
           ],
           "columns": {
@@ -8043,6 +8503,8 @@
                     "fa": "ساخت دستور کار"
                   },
                   "method": "get",
+                  "permission": "MaintenancePlan.Edit",
+                  "showWhen": "row.isActive == true",
                   "tone": "secondary",
                   "url": "/f/maintenance-plan-generate-wo?planId={id}",
                   "values": {}
@@ -8055,6 +8517,7 @@
                     "fa": "ثبت قرائت کنتور"
                   },
                   "method": "get",
+                  "permission": "MaintenancePlan.Edit",
                   "tone": "secondary",
                   "url": "/f/maintenance-plan-record-meter?planId={id}",
                   "values": {}
@@ -8071,8 +8534,28 @@
                     "fa": "غیرفعال"
                   },
                   "method": "post",
+                  "permission": "MaintenancePlan.Edit",
+                  "showWhen": "row.isActive == true",
                   "tone": "danger",
                   "url": "/a/maintenance-plan-deactivate",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Activate this plan again?",
+                    "fa": "این برنامه دوباره فعال شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "on",
+                  "label": {
+                    "en": "Activate",
+                    "fa": "فعال"
+                  },
+                  "method": "post",
+                  "permission": "MaintenancePlan.Edit",
+                  "showWhen": "row.isActive == false",
+                  "tone": "secondary",
+                  "url": "/a/maintenance-plan-activate",
                   "values": {}
                 }
               ],
@@ -8158,6 +8641,23 @@
               "sortable": true,
               "type": "number",
               "width": 70
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 80
             },
             "isOverdue": {
               "actions": [],
@@ -8309,6 +8809,181 @@
         "fa": "برنامه‌های نگهداری"
       }
     },
+    "/p/maintenance-roles": {
+      "key": "maintenance-roles",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "name",
+            "disciplineName",
+            "level",
+            "isCrewLeadRole",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/maintenance-roles/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "inDialog": false,
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/maintenance-roles-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "disciplineName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "disciplineName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "isCrewLeadRole": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Leads a crew",
+                "fa": "سرپرست گروه کاری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isCrewLeadRole",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 140
+            },
+            "level": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Level",
+                "fa": "سطح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "level",
+              "labels": "maintenance.role.level",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/maintenance-roles-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New role",
+            "fa": "نقش جدید"
+          },
+          "links": {
+            "href": "/f/maintenance-roles"
+          }
+        }
+      },
+      "permission": "Crew.View",
+      "template": "entity-list",
+      "title": {
+        "en": "Roles in a crew",
+        "fa": "نقش‌های گروه کاری"
+      }
+    },
     "/p/maintenance.activity": {
       "key": "maintenance.activity",
       "kind": "page",
@@ -8452,7 +9127,7 @@
               "filterable": false,
               "header": {
                 "en": "Maintenance type",
-                "fa": "نوع تعمیرات"
+                "fa": "نوع نگهداری"
               },
               "hidden": false,
               "hideZero": false,
@@ -8633,7 +9308,7 @@
               "key": "maintenance-type_label",
               "label": {
                 "en": "Maintenance type",
-                "fa": "نوع تعمیرات"
+                "fa": "نوع نگهداری"
               },
               "type": "text"
             },
@@ -9448,6 +10123,14 @@
         "fa": "اثر خرابی"
       }
     },
+    "/p/maintenance.failure-mechanism": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/maintenance.failure-mechanism._detail": {
+      "found": false,
+      "kind": "page"
+    },
     "/p/maintenance.failure-mode": {
       "key": "maintenance.failure-mode",
       "kind": "page",
@@ -9910,8 +10593,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Maintenance type code of a condition-based strategy",
-                "fa": "کد نوع نگهداری راهبرد مبتنی بر وضعیت"
+                "en": "Strategy type code of a condition-based strategy",
+                "fa": "کد نوع استراتژی مبتنی بر وضعیت"
               },
               "hidden": false,
               "hideZero": false,
@@ -9961,8 +10644,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Maintenance type code of a corrective strategy",
-                "fa": "کد نوع نگهداری راهبرد اصلاحی"
+                "en": "Strategy type code of a corrective strategy",
+                "fa": "کد نوع استراتژی اصلاحی"
               },
               "hidden": false,
               "hideZero": false,
@@ -10012,8 +10695,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Maintenance type code of a predictive strategy",
-                "fa": "کد نوع نگهداری راهبرد پیش‌بینانه"
+                "en": "Strategy type code of a predictive strategy",
+                "fa": "کد نوع استراتژی پیش‌بینانه"
               },
               "hidden": false,
               "hideZero": false,
@@ -10029,8 +10712,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Maintenance type code of a preventive strategy",
-                "fa": "کد نوع نگهداری راهبرد پیشگیرانه"
+                "en": "Strategy type code of a preventive strategy",
+                "fa": "کد نوع استراتژی پیشگیرانه"
               },
               "hidden": false,
               "hideZero": false,
@@ -10080,8 +10763,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Maintenance type code of a run-to-failure strategy",
-                "fa": "کد نوع نگهداری راهبرد اجرا تا خرابی"
+                "en": "Strategy type code of a run-to-failure strategy",
+                "fa": "کد نوع استراتژی اجرا تا خرابی"
               },
               "hidden": false,
               "hideZero": false,
@@ -10223,8 +10906,8 @@
             "cbm-type": {
               "key": "cbm-type",
               "label": {
-                "en": "Maintenance type code of a condition-based strategy",
-                "fa": "کد نوع نگهداری راهبرد مبتنی بر وضعیت"
+                "en": "Strategy type code of a condition-based strategy",
+                "fa": "کد نوع استراتژی مبتنی بر وضعیت"
               },
               "type": "text"
             },
@@ -10247,8 +10930,8 @@
             "corrective-type": {
               "key": "corrective-type",
               "label": {
-                "en": "Maintenance type code of a corrective strategy",
-                "fa": "کد نوع نگهداری راهبرد اصلاحی"
+                "en": "Strategy type code of a corrective strategy",
+                "fa": "کد نوع استراتژی اصلاحی"
               },
               "type": "text"
             },
@@ -10271,16 +10954,16 @@
             "predictive-type": {
               "key": "predictive-type",
               "label": {
-                "en": "Maintenance type code of a predictive strategy",
-                "fa": "کد نوع نگهداری راهبرد پیش‌بینانه"
+                "en": "Strategy type code of a predictive strategy",
+                "fa": "کد نوع استراتژی پیش‌بینانه"
               },
               "type": "text"
             },
             "preventive-type": {
               "key": "preventive-type",
               "label": {
-                "en": "Maintenance type code of a preventive strategy",
-                "fa": "کد نوع نگهداری راهبرد پیشگیرانه"
+                "en": "Strategy type code of a preventive strategy",
+                "fa": "کد نوع استراتژی پیشگیرانه"
               },
               "type": "text"
             },
@@ -10303,8 +10986,8 @@
             "run-to-failure-type": {
               "key": "run-to-failure-type",
               "label": {
-                "en": "Maintenance type code of a run-to-failure strategy",
-                "fa": "کد نوع نگهداری راهبرد اجرا تا خرابی"
+                "en": "Strategy type code of a run-to-failure strategy",
+                "fa": "کد نوع استراتژی اجرا تا خرابی"
               },
               "type": "text"
             },
@@ -12672,12 +13355,16 @@
       "maintenance-groups-create",
       "maintenance-groups-edit",
       "maintenance-groups-toggle",
+      "maintenance-plan-activate",
       "maintenance-plan-create",
       "maintenance-plan-deactivate",
       "maintenance-plan-follow-completion",
       "maintenance-plan-generate-due",
       "maintenance-plan-generate-wo",
-      "maintenance-plan-record-meter"
+      "maintenance-plan-record-meter",
+      "maintenance-roles-create",
+      "maintenance-roles-edit",
+      "maintenance-roles-toggle"
     ],
     "data-source": [
       "maintenance-backlog-grid",
@@ -12689,7 +13376,8 @@
       "maintenance-plan-floating",
       "maintenance-plan-form",
       "maintenance-plan-job-plans",
-      "maintenance-plan-list"
+      "maintenance-plan-list",
+      "maintenance-roles-grid"
     ],
     "flow": [
       "maintenance.strategy-approval"
@@ -12699,7 +13387,8 @@
       "maintenance-plan-create",
       "maintenance-plan-generate-due",
       "maintenance-plan-generate-wo",
-      "maintenance-plan-record-meter"
+      "maintenance-plan-record-meter",
+      "maintenance-roles"
     ],
     "menu": [
       "maintenance.master-data-screen-menu",
@@ -12715,6 +13404,7 @@
       "maintenance.failure-cause",
       "maintenance.failure-consequence",
       "maintenance.failure-effect",
+      "maintenance.failure-mechanism",
       "maintenance.failure-mode",
       "maintenance.pm-template",
       "maintenance.qualification",
@@ -12734,7 +13424,8 @@
       "maintenance-groups",
       "maintenance-master-data",
       "maintenance-plan-assignments",
-      "maintenance-plans"
+      "maintenance-plans",
+      "maintenance-roles"
     ],
     "permission-set": [
       "maintenance-defaults",
@@ -12872,7 +13563,16 @@
       },
       "maintenance.condition-priority": {
         "fields": {
-          "condition": {},
+          "condition": {
+            "choices": [
+              "alarm",
+              "critical",
+              "normal",
+              "not-evaluated",
+              "requires-engineering-review",
+              "warning"
+            ]
+          },
           "is-system-default": {
             "default": false
           },
@@ -12920,13 +13620,38 @@
             "default": false
           },
           "low-value": {},
-          "status": {}
+          "status": {
+            "choices": [
+              "alarm",
+              "critical",
+              "normal",
+              "not-evaluated",
+              "requires-engineering-review",
+              "warning"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
           {
             "permission": "MaintenanceMasterData.View",
             "roles": []
+          }
+        ],
+        "rules": [
+          {
+            "counts": [],
+            "field": "high-value",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This value must be at least the lower limit ({= values['low-value']}).",
+              "fa": "این مقدار نباید از حد پایین‌تر ({= values['low-value']}) کمتر باشد."
+            },
+            "missing": false,
+            "on": "create",
+            "show": {},
+            "when": "values['high-value'] < values['low-value']"
           }
         ],
         "write": {
@@ -12975,7 +13700,9 @@
       "maintenance.failure-cause": {
         "fields": {
           "code": {},
-          "display-order": {},
+          "display-order": {
+            "default": 0
+          },
           "mechanisms": {},
           "name": {},
           "name-fa": {},
@@ -12990,10 +13717,19 @@
             "roles": []
           }
         ],
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code is already used.",
+              "fa": "این کد قبلاً استفاده شده است."
+            }
+          }
+        ],
         "write": {
-          "create": "maintenance.failure-cause.write",
-          "delete": "maintenance.failure-cause.delete",
-          "edit": "maintenance.failure-cause.write"
+          "delete": "maintenance.failure-cause.delete"
         }
       },
       "maintenance.failure-consequence": {
@@ -13009,7 +13745,9 @@
             ]
           },
           "code": {},
-          "display-order": {},
+          "display-order": {
+            "default": 0
+          },
           "name": {},
           "name-fa": {},
           "system-default": {
@@ -13023,16 +13761,27 @@
             "roles": []
           }
         ],
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code is already used.",
+              "fa": "این کد قبلاً استفاده شده است."
+            }
+          }
+        ],
         "write": {
-          "create": "maintenance.failure-consequence.write",
-          "delete": "maintenance.failure-consequence.delete",
-          "edit": "maintenance.failure-consequence.write"
+          "delete": "maintenance.failure-consequence.delete"
         }
       },
       "maintenance.failure-effect": {
         "fields": {
           "code": {},
-          "display-order": {},
+          "display-order": {
+            "default": 0
+          },
           "name": {},
           "name-fa": {},
           "system-default": {
@@ -13046,10 +13795,53 @@
             "roles": []
           }
         ],
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code is already used.",
+              "fa": "این کد قبلاً استفاده شده است."
+            }
+          }
+        ],
         "write": {
-          "create": "maintenance.failure-effect.write",
-          "delete": "maintenance.failure-effect.delete",
-          "edit": "maintenance.failure-effect.write"
+          "delete": "maintenance.failure-effect.delete"
+        }
+      },
+      "maintenance.failure-mechanism": {
+        "fields": {
+          "code": {},
+          "display-order": {
+            "default": 0
+          },
+          "name": {},
+          "name-fa": {},
+          "system-default": {
+            "default": false
+          }
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "MaintenanceMasterData.View",
+            "roles": []
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code is already used.",
+              "fa": "این کد قبلاً استفاده شده است."
+            }
+          }
+        ],
+        "write": {
+          "delete": "maintenance.failure-mechanism.delete"
         }
       },
       "maintenance.failure-mode": {
@@ -13162,8 +13954,18 @@
             "roles": []
           }
         ],
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code is already used.",
+              "fa": "این کد قبلاً استفاده شده است."
+            }
+          }
+        ],
         "write": {
-          "create": "maintenance.pm-template.write",
           "delete": "maintenance.pm-template.delete"
         }
       },
@@ -13198,7 +14000,9 @@
       "maintenance.role": {
         "fields": {
           "discipline": {},
-          "is-crew-lead-role": {},
+          "is-crew-lead-role": {
+            "default": false
+          },
           "level": {
             "choices": [
               "junior",
@@ -13216,9 +14020,7 @@
           }
         ],
         "write": {
-          "create": "maintenance.role.write",
-          "delete": "maintenance.role.delete",
-          "edit": "maintenance.role.write"
+          "delete": "maintenance.role.delete"
         }
       },
       "maintenance.settings": {
@@ -13271,6 +14073,126 @@
           "permission": "maintenance.settings.read"
         },
         "rules": [
+          {
+            "counts": [
+              {
+                "match": {
+                  "code": "preventive-type"
+                },
+                "name": "known",
+                "recordModel": "maintenance.strategy-type",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "field": "preventive-type",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "No active strategy type has this code. The codes stand in Maintenance master data, under Strategy types.",
+              "fa": "هیچ نوع استراتژی فعالی این کد را ندارد. کدها در «داده‌های پایه‌ی نگهداری»، بخش «انواع استراتژی» هستند."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.known == 0 and text(values['preventive-type']) != text(row['preventive-type'])"
+          },
+          {
+            "counts": [
+              {
+                "match": {
+                  "code": "predictive-type"
+                },
+                "name": "known",
+                "recordModel": "maintenance.strategy-type",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "field": "predictive-type",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "No active strategy type has this code. The codes stand in Maintenance master data, under Strategy types.",
+              "fa": "هیچ نوع استراتژی فعالی این کد را ندارد. کدها در «داده‌های پایه‌ی نگهداری»، بخش «انواع استراتژی» هستند."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.known == 0 and text(values['predictive-type']) != text(row['predictive-type'])"
+          },
+          {
+            "counts": [
+              {
+                "match": {
+                  "code": "cbm-type"
+                },
+                "name": "known",
+                "recordModel": "maintenance.strategy-type",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "field": "cbm-type",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "No active strategy type has this code. The codes stand in Maintenance master data, under Strategy types.",
+              "fa": "هیچ نوع استراتژی فعالی این کد را ندارد. کدها در «داده‌های پایه‌ی نگهداری»، بخش «انواع استراتژی» هستند."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.known == 0 and text(values['cbm-type']) != text(row['cbm-type'])"
+          },
+          {
+            "counts": [
+              {
+                "match": {
+                  "code": "corrective-type"
+                },
+                "name": "known",
+                "recordModel": "maintenance.strategy-type",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "field": "corrective-type",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "No active strategy type has this code. The codes stand in Maintenance master data, under Strategy types.",
+              "fa": "هیچ نوع استراتژی فعالی این کد را ندارد. کدها در «داده‌های پایه‌ی نگهداری»، بخش «انواع استراتژی» هستند."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.known == 0 and text(values['corrective-type']) != text(row['corrective-type'])"
+          },
+          {
+            "counts": [
+              {
+                "match": {
+                  "code": "run-to-failure-type"
+                },
+                "name": "known",
+                "recordModel": "maintenance.strategy-type",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "field": "run-to-failure-type",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "No active strategy type has this code. The codes stand in Maintenance master data, under Strategy types.",
+              "fa": "هیچ نوع استراتژی فعالی این کد را ندارد. کدها در «داده‌های پایه‌ی نگهداری»، بخش «انواع استراتژی» هستند."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.known == 0 and text(values['run-to-failure-type']) != text(row['run-to-failure-type'])"
+          },
           {
             "counts": [
               {
@@ -14250,6 +15172,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -14266,6 +15189,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -14436,6 +15361,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -14452,6 +15378,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -14622,6 +15550,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -14638,6 +15567,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -14808,6 +15739,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -14824,6 +15756,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -14994,6 +15928,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -15010,6 +15945,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -15180,6 +16117,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -15196,6 +16134,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -15366,6 +16306,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -15382,6 +16323,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -15552,6 +16495,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -15568,6 +16512,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -15738,6 +16684,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -15754,6 +16701,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -15924,6 +16873,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -15940,6 +16890,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -16110,6 +17062,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -16126,6 +17079,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -16296,6 +17251,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -16312,6 +17268,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -16482,6 +17440,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -16498,6 +17457,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -16668,6 +17629,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -16684,6 +17646,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -16873,6 +17837,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -16889,6 +17854,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -17048,12 +18015,16 @@
         "/a/maintenance-groups-create": true,
         "/a/maintenance-groups-edit": true,
         "/a/maintenance-groups-toggle": true,
+        "/a/maintenance-plan-activate": true,
         "/a/maintenance-plan-create": true,
         "/a/maintenance-plan-deactivate": true,
         "/a/maintenance-plan-follow-completion": true,
         "/a/maintenance-plan-generate-due": true,
         "/a/maintenance-plan-generate-wo": true,
         "/a/maintenance-plan-record-meter": true,
+        "/a/maintenance-roles-create": true,
+        "/a/maintenance-roles-edit": true,
+        "/a/maintenance-roles-toggle": true,
         "/d/maintenance-backlog-grid": true,
         "/d/maintenance-calendar-items": true,
         "/d/maintenance-calendar-unscheduled": true,
@@ -17064,6 +18035,7 @@
         "/d/maintenance-plan-form": true,
         "/d/maintenance-plan-job-plans": true,
         "/d/maintenance-plan-list": true,
+        "/d/maintenance-roles-grid": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -17074,6 +18046,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -17092,6 +18065,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -17116,6 +18091,7 @@
         "/p/maintenance-master-data": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance-plans": true,
+        "/p/maintenance-roles": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
         "/p/maintenance.failure-cause": true,
@@ -17182,6 +18158,7 @@
           "new": true
         },
         "/p/maintenance-master-data": {
+          "failure-lists": true,
           "g-activities": true,
           "g-activities.table": {
             "toggle": true
@@ -17220,6 +18197,7 @@
           },
           "g-pm-templates": true,
           "g-pm-templates.table": {
+            "edit": true,
             "toggle": true
           },
           "g-qualifications": true,
@@ -17259,6 +18237,7 @@
           "new-evaluation-profiles": true,
           "new-groups": true,
           "new-maintenance-types": true,
+          "new-pm-templates": true,
           "new-qualifications": true,
           "new-skills": true,
           "new-standards": true,
@@ -17274,8 +18253,16 @@
           "plans": {
             "meter": true,
             "off": true,
+            "on": true,
             "wo": true
           }
+        },
+        "/p/maintenance-roles": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
         },
         "/p/maintenance.activity": {
           "grid": {
@@ -17365,12 +18352,16 @@
         "/a/maintenance-groups-create": true,
         "/a/maintenance-groups-edit": true,
         "/a/maintenance-groups-toggle": true,
+        "/a/maintenance-plan-activate": true,
         "/a/maintenance-plan-create": true,
         "/a/maintenance-plan-deactivate": true,
         "/a/maintenance-plan-follow-completion": true,
         "/a/maintenance-plan-generate-due": true,
         "/a/maintenance-plan-generate-wo": true,
         "/a/maintenance-plan-record-meter": true,
+        "/a/maintenance-roles-create": true,
+        "/a/maintenance-roles-edit": true,
+        "/a/maintenance-roles-toggle": true,
         "/d/maintenance-backlog-grid": true,
         "/d/maintenance-calendar-items": true,
         "/d/maintenance-calendar-unscheduled": true,
@@ -17381,6 +18372,7 @@
         "/d/maintenance-plan-form": true,
         "/d/maintenance-plan-job-plans": true,
         "/d/maintenance-plan-list": true,
+        "/d/maintenance-roles-grid": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -17391,6 +18383,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -17409,6 +18402,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -17433,6 +18428,7 @@
         "/p/maintenance-master-data": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance-plans": true,
+        "/p/maintenance-roles": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
         "/p/maintenance.failure-cause": true,
@@ -17499,6 +18495,7 @@
           "new": true
         },
         "/p/maintenance-master-data": {
+          "failure-lists": true,
           "g-activities": true,
           "g-activities.table": {
             "toggle": true
@@ -17537,6 +18534,7 @@
           },
           "g-pm-templates": true,
           "g-pm-templates.table": {
+            "edit": true,
             "toggle": true
           },
           "g-qualifications": true,
@@ -17576,6 +18574,7 @@
           "new-evaluation-profiles": true,
           "new-groups": true,
           "new-maintenance-types": true,
+          "new-pm-templates": true,
           "new-qualifications": true,
           "new-skills": true,
           "new-standards": true,
@@ -17591,8 +18590,16 @@
           "plans": {
             "meter": true,
             "off": true,
+            "on": true,
             "wo": true
           }
+        },
+        "/p/maintenance-roles": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
         },
         "/p/maintenance.activity": {
           "grid": {
@@ -17693,6 +18700,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -17709,6 +18717,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -17879,6 +18889,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -17895,6 +18906,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -18065,6 +19078,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -18081,6 +19095,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -18251,6 +19267,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -18267,6 +19284,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -18437,6 +19456,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -18453,6 +19473,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -18623,6 +19645,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -18639,6 +19662,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -18809,6 +19834,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -18825,6 +19851,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -18995,6 +20023,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -19011,6 +20040,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -19181,6 +20212,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -19197,6 +20229,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -19367,6 +20401,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -19383,6 +20418,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -19553,6 +20590,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -19569,6 +20607,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -19739,6 +20779,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -19755,6 +20796,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -19925,6 +20968,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -19941,6 +20985,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -20111,6 +21157,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -20127,6 +21174,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -20297,6 +21346,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -20313,6 +21363,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -20483,6 +21535,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -20499,6 +21552,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -20669,6 +21724,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -20685,6 +21741,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -20855,6 +21913,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -20871,6 +21930,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -21041,6 +22102,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -21057,6 +22119,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -21227,6 +22291,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -21243,6 +22308,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -21432,6 +22499,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -21448,6 +22516,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -21637,6 +22707,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -21653,6 +22724,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -21842,6 +22915,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -21858,6 +22932,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -22047,6 +23123,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -22063,6 +23140,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -22252,6 +23331,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -22268,6 +23348,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -22446,12 +23528,16 @@
         "/a/maintenance-groups-create": true,
         "/a/maintenance-groups-edit": true,
         "/a/maintenance-groups-toggle": true,
+        "/a/maintenance-plan-activate": true,
         "/a/maintenance-plan-create": true,
         "/a/maintenance-plan-deactivate": true,
         "/a/maintenance-plan-follow-completion": true,
         "/a/maintenance-plan-generate-due": true,
         "/a/maintenance-plan-generate-wo": true,
         "/a/maintenance-plan-record-meter": true,
+        "/a/maintenance-roles-create": true,
+        "/a/maintenance-roles-edit": true,
+        "/a/maintenance-roles-toggle": true,
         "/d/maintenance-backlog-grid": true,
         "/d/maintenance-calendar-items": true,
         "/d/maintenance-calendar-unscheduled": true,
@@ -22462,6 +23548,7 @@
         "/d/maintenance-plan-form": true,
         "/d/maintenance-plan-job-plans": true,
         "/d/maintenance-plan-list": true,
+        "/d/maintenance-roles-grid": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -22472,6 +23559,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -22490,6 +23578,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -22514,6 +23604,7 @@
         "/p/maintenance-master-data": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance-plans": true,
+        "/p/maintenance-roles": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
         "/p/maintenance.failure-cause": true,
@@ -22580,6 +23671,7 @@
           "new": true
         },
         "/p/maintenance-master-data": {
+          "failure-lists": true,
           "g-activities": true,
           "g-activities.table": {
             "toggle": true
@@ -22618,6 +23710,7 @@
           },
           "g-pm-templates": true,
           "g-pm-templates.table": {
+            "edit": true,
             "toggle": true
           },
           "g-qualifications": true,
@@ -22657,6 +23750,7 @@
           "new-evaluation-profiles": true,
           "new-groups": true,
           "new-maintenance-types": true,
+          "new-pm-templates": true,
           "new-qualifications": true,
           "new-skills": true,
           "new-standards": true,
@@ -22672,8 +23766,16 @@
           "plans": {
             "meter": true,
             "off": true,
+            "on": true,
             "wo": true
           }
+        },
+        "/p/maintenance-roles": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
         },
         "/p/maintenance.activity": {
           "grid": {
@@ -22774,6 +23876,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -22790,6 +23893,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -22960,6 +24065,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -22976,6 +24082,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -23146,6 +24254,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -23162,6 +24271,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -23351,6 +24462,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -23367,6 +24479,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -23537,6 +24651,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -23553,6 +24668,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -23723,6 +24840,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -23739,6 +24857,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -23909,6 +25029,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -23925,6 +25046,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -24095,6 +25218,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -24111,6 +25235,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -24281,6 +25407,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -24297,6 +25424,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -24467,6 +25596,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -24483,6 +25613,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -24653,6 +25785,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -24669,6 +25802,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -24839,6 +25974,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -24855,6 +25991,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -25025,6 +26163,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -25041,6 +26180,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -25211,6 +26352,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -25227,6 +26369,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -25397,6 +26541,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -25413,6 +26558,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -25583,6 +26730,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -25599,6 +26747,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -25769,6 +26919,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -25785,6 +26936,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -25955,6 +27108,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -25971,6 +27125,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -26141,6 +27297,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -26157,6 +27314,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -26327,6 +27486,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -26343,6 +27503,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -26513,6 +27675,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -26529,6 +27692,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -26699,6 +27864,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -26715,6 +27881,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -26885,6 +28053,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -26901,6 +28070,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -27071,6 +28242,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -27087,6 +28259,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -27257,6 +28431,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -27273,6 +28448,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -27443,6 +28620,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -27459,6 +28637,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -27629,6 +28809,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -27645,6 +28826,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -27815,6 +28998,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -27831,6 +29015,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -28001,6 +29187,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -28017,6 +29204,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -28187,6 +29376,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -28203,6 +29393,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -28373,6 +29565,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -28389,6 +29582,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -28559,6 +29754,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -28575,6 +29771,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -28745,6 +29943,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -28761,6 +29960,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -28931,6 +30132,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -28947,6 +30149,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -29117,6 +30321,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -29133,6 +30338,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -29303,6 +30510,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -29319,6 +30527,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -29478,12 +30688,16 @@
         "/a/maintenance-groups-create": true,
         "/a/maintenance-groups-edit": true,
         "/a/maintenance-groups-toggle": true,
+        "/a/maintenance-plan-activate": true,
         "/a/maintenance-plan-create": true,
         "/a/maintenance-plan-deactivate": true,
         "/a/maintenance-plan-follow-completion": true,
         "/a/maintenance-plan-generate-due": true,
         "/a/maintenance-plan-generate-wo": true,
         "/a/maintenance-plan-record-meter": true,
+        "/a/maintenance-roles-create": true,
+        "/a/maintenance-roles-edit": true,
+        "/a/maintenance-roles-toggle": true,
         "/a/maintenance.settings.delete": true,
         "/a/maintenance.settings.export": true,
         "/a/maintenance.settings.save": true,
@@ -29497,6 +30711,7 @@
         "/d/maintenance-plan-form": true,
         "/d/maintenance-plan-job-plans": true,
         "/d/maintenance-plan-list": true,
+        "/d/maintenance-roles-grid": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -29507,6 +30722,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.settings": true,
         "/d/maintenance.settings.options": true,
         "/d/maintenance.strategy": true,
@@ -29527,6 +30743,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/f/maintenance.settings": true,
         "/f/maintenance.settings/{id}": true,
         "/maintenance/activity": true,
@@ -29557,6 +30775,7 @@
         "/p/maintenance-master-data": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance-plans": true,
+        "/p/maintenance-roles": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
         "/p/maintenance.failure-cause": true,
@@ -29632,6 +30851,7 @@
           "new": true
         },
         "/p/maintenance-master-data": {
+          "failure-lists": true,
           "g-activities": true,
           "g-activities.table": {
             "toggle": true
@@ -29670,6 +30890,7 @@
           },
           "g-pm-templates": true,
           "g-pm-templates.table": {
+            "edit": true,
             "toggle": true
           },
           "g-qualifications": true,
@@ -29709,6 +30930,7 @@
           "new-evaluation-profiles": true,
           "new-groups": true,
           "new-maintenance-types": true,
+          "new-pm-templates": true,
           "new-qualifications": true,
           "new-skills": true,
           "new-standards": true,
@@ -29724,8 +30946,16 @@
           "plans": {
             "meter": true,
             "off": true,
+            "on": true,
             "wo": true
           }
+        },
+        "/p/maintenance-roles": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
         },
         "/p/maintenance.activity": {
           "grid": {
@@ -29831,6 +31061,7 @@
         "/d/maintenance-groups-grid": true,
         "/d/maintenance-plan-job-plans": true,
         "/d/maintenance-plan-list": true,
+        "/d/maintenance-roles-grid": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -29841,6 +31072,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -29857,6 +31089,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -29881,6 +31115,7 @@
         "/p/maintenance-master-data": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance-plans": true,
+        "/p/maintenance-roles": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
         "/p/maintenance.failure-cause": true,
@@ -29947,6 +31182,7 @@
           "new": true
         },
         "/p/maintenance-master-data": {
+          "failure-lists": true,
           "g-activities": true,
           "g-activities.table": {
             "toggle": true
@@ -29985,6 +31221,7 @@
           },
           "g-pm-templates": true,
           "g-pm-templates.table": {
+            "edit": true,
             "toggle": true
           },
           "g-qualifications": true,
@@ -30024,6 +31261,7 @@
           "new-evaluation-profiles": true,
           "new-groups": true,
           "new-maintenance-types": true,
+          "new-pm-templates": true,
           "new-qualifications": true,
           "new-skills": true,
           "new-standards": true,
@@ -30036,11 +31274,14 @@
         },
         "/p/maintenance-plans": {
           "actions": true,
-          "plans": {
-            "meter": true,
-            "off": true,
-            "wo": true
-          }
+          "plans": true
+        },
+        "/p/maintenance-roles": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
         },
         "/p/maintenance.activity": {
           "grid": {
@@ -30141,6 +31382,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -30157,6 +31399,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -30327,6 +31571,7 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.role.level.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -30343,6 +31588,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance-roles": true,
+        "/f/maintenance-roles/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,

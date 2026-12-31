@@ -67,7 +67,9 @@ public static class RecordNearest
             string name = Str(column["name"])!, field = Str(column["field"])!, code = Str(column["code"])!;
             var list = Str(column["list"]);
             foreach (var row in rows) row[name] = null;
-            if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(column["model"]), ct) is not { } type
+            var registry = services.GetRequiredService<RecordModelRegistry>();
+            if (registry.IsOff(Str(column["model"]))) continue;
+            if (await registry.GetAsync(Str(column["model"]), ct) is not { } type
                 || RecordFields.Of(type, code) is null || list is not null && RecordFields.Of(type, list) is null)
                 throw new GridQueryException($"The nearest column '{name}' is not set up.");
             if (type.Field(code)?.CanRead(roles) == false || list is not null && type.Field(list)?.CanRead(roles) == false

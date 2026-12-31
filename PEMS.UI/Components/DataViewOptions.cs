@@ -38,6 +38,7 @@ public sealed record ViewFlag
 {
     public required string Value { get; init; }
     public required TranslatableText Label { get; init; }
+    [KnownWords(KnownWordsAttribute.MarkTones)]
     public string Tone { get; init; } = "warning";
     public TranslatableText? DayCount { get; init; }
 }
@@ -47,6 +48,7 @@ public sealed record ViewGroup
 {
     public required string Value { get; init; }
     public required TranslatableText Label { get; init; }
+    [KnownWords(KnownWordsAttribute.MarkTones)]
     public string Tone { get; init; } = "secondary";
 }
 
@@ -66,6 +68,8 @@ public sealed record ViewTexts
     public TranslatableText InvalidMove { get; init; } = DefaultTexts.Text("ui.view.invalidMove");
     /// <summary>The "and {0} more" line of a crowded calendar day.</summary>
     public required TranslatableText MoreItems { get; init; }
+    /// <summary>Told when there are more rows than a view draws at once: {0} is what it shows, {1} the total.</summary>
+    public TranslatableText Limited { get; init; } = DefaultTexts.Text("ui.view.limited");
     /// <summary>The toggle of a tree node (collapse, expand): the text a screen reader hears.</summary>
     public TranslatableText Collapse { get; init; } = DefaultTexts.Text("ui.view.collapse");
     public TranslatableText Expand { get; init; } = DefaultTexts.Text("ui.view.expand");
@@ -76,6 +80,7 @@ public sealed record DataViewOptions : FrameOptions
 {
     public required string Id { get; init; }
     public required string Url { get; init; }
+    [KnownWords("cards kanban calendar timeline gantt tree")]
     public required string View { get; init; }
     public required ViewFields Fields { get; init; }
     public required ViewTexts Texts { get; init; }

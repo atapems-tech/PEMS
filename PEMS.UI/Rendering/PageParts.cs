@@ -112,16 +112,10 @@ public sealed class PageParts(IPemsComponentRenderer renderer, CultureInfo cultu
             var found = PemsContentBlocks.LinksOf((ContentBlocksOptions)part.Options);
             if (found.Count == 0) continue;
             _taken.Add(part);
-            foreach (var link in found) links.Add(link with { Icon = IconOf(dock.Icons.ElementAtOrDefault(links.Count)) });
+            foreach (var link in found) links.Add(link with { Icon = PemsContentBlocks.SafeIcon(dock.Icons.ElementAtOrDefault(links.Count)) });
         }
         return links;
     }
-
-    /// <summary>A Bootstrap icon; four short names of an earlier version are read too.</summary>
-    private static string? IconOf(string? name) => PemsContentBlocks.SafeIcon(name switch
-    {
-        "plus" => "bi-plus-lg", "excel" => "bi-file-earmark-excel", "upload" => "bi-upload", "link" => "bi-link-45deg", _ => name
-    });
 
     /// <summary>The first free part of the kind that stands before the list, not in the column beside it.</summary>
     private Part? Take(Part list, Func<Part, bool> kind)

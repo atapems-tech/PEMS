@@ -20,7 +20,7 @@ public sealed class ReceivingShippedTests
     private static List<JsonObject> Steps(string model, string action) => ((JsonArray)Action(model, action)["parameters"]!["steps"]!).OfType<JsonObject>().ToList();
     /// <summary>What a values.compute step of a shipped action refuses these values with; null when it does not.</summary>
     private static string? Refusal(string model, string action, string step, Dictionary<string, string?> values)
-        => new ValuesComputeStep().ExecuteAsync(new ActionInvocation(values, "en", [], "buyer", (JsonObject)Steps(model, action).Single(s => (string?)s["as"] == step)["parameters"]!), default)
+        => new ValuesComputeStep().ExecuteAsync(new ActionInvocation(values, "en", [], "buyer", (JsonObject)((JsonArray)ShippedSettings.Filled(Action(model, action))["parameters"]!["steps"]!).Single(s => (string?)s!["as"] == step)!["parameters"]!), default)
             .GetAwaiter().GetResult().FormError?.Texts["en"];
 
     [Theory]
@@ -45,7 +45,7 @@ public sealed class ReceivingShippedTests
 
     [Theory]
     [InlineData("head", "state=draft;order=5;quantity=2", null)]
-    [InlineData("head", "state=submitted;order=5;quantity=2", "Lines can only be added while the receipt is in Draft (current status: submitted).")]
+    [InlineData("head", "state=submitted;order=5;quantity=2", "Lines can only be added while the receipt is in Draft (current status: Submitted).")]
     [InlineData("head", "state=draft;order=;quantity=2", "This receipt is not linked to a purchase order.")]
     [InlineData("head", "state=draft;order=5;quantity=0", "Enter a quantity for at least one line.")]
     [InlineData("head", "state=draft;order=5;quantity=-1", "Quantities cannot be negative.")]
@@ -62,7 +62,7 @@ public sealed class ReceivingShippedTests
     [InlineData("decision=CloseShort;orderLine=4;state=closed;rejected=;held=2", null)]
     [InlineData("decision=Keep;orderLine=4;state=closed;rejected=1;held=", "Unknown decision.")]
     [InlineData("decision=Replace;orderLine=;state=closed;rejected=1;held=", "This receipt line is not linked to a PO line.")]
-    [InlineData("decision=Replace;orderLine=4;state=draft;rejected=1;held=", "The decision is possible after the disposition is approved (current status: draft).")]
+    [InlineData("decision=Replace;orderLine=4;state=draft;rejected=1;held=", "The decision is possible after the disposition is approved (current status: Draft).")]
     [InlineData("decision=Replace;orderLine=4;state=closed;rejected=0;held=", "Nothing was rejected on this line.")]
     public void Only_a_rejected_quantity_of_a_closed_receipt_is_decided(string values, string? refusal)
         => Assert.Equal(refusal, Refusal("warehouse.irn-line", "irn-decide-rejection", "c", Values(values)));

@@ -38,14 +38,14 @@
         "maxLength": 20,
         "choices": [
           { "slug": "direct-manager", "value": "DirectManager", "title": { "fa": "مدیر مستقیم", "en": "Direct manager" } },
-          { "slug": "superior-manager", "value": "SuperiorManager", "title": { "fa": "مدیر بالاتر", "en": "Superior manager" } },
+          { "slug": "superior-manager", "value": "SuperiorManager", "title": { "fa": "مدیر مافوق", "en": "Superior manager" } },
           { "slug": "assigned-pool", "value": "AssignedPool", "title": { "fa": "سمت‌های منتسب", "en": "Assigned positions" } }
         ]
       },
       { "slug": "condition-key", "title": { "fa": "شرط", "en": "Condition" }, "maxLength": 40 },
       { "slug": "needs-confirmation", "type": "bool", "title": { "en": "Needs confirmation", "fa": "نیازمند تأیید" }, "default": false }
     ],
-    "access": { "everyone": ["read", "edit"], "derived": "none" },
+    "access": { "everyone": ["read"], "derived": "none" },
     "list": {
       "pc-admin-steps": {
         "title": { "en": "Part Catalogue admin: Workflow steps", "fa": "مدیریت کاتالوگ قطعه: گام‌های گردش‌کار" },
@@ -57,56 +57,25 @@
           { "key": "nameEn", "width": 200 },
           { "key": "nameFa", "header": { "en": "Name (fa)", "fa": "نام (فارسی)" }, "width": 200 },
           { "key": "kind", "width": 110 },
-          { "key": "approverSource", "header": { "en": "Source", "fa": "منبع" }, "width": 140 },
-          "conditionKey",
-          { "key": "isActive", "width": 90 },
-          { "key": "needsConfirmation", "width": 140 }
+          { "key": "approverSource", "header": { "en": "Source", "fa": "منبع" }, "width": 140 }
         ],
         "width": 160,
         "buttons": [
-          { "key": "edit", "url": "/f/pc-admin-update-step?id={id}&order={raw.stepOrder}&isActive={raw.isActive}&conditionKey={raw.conditionKey}" },
-          { "key": "approver", "label": { "en": "Add approver", "fa": "افزودن تأییدکننده" }, "url": "/f/pc-admin-add-approver?stepKey={raw.stepKey}" }
+          {
+            "key": "approver",
+            "label": { "en": "Add approver", "fa": "افزودن تأییدکننده" },
+            "url": "/f/pc-admin-add-approver?stepKey={raw.stepKey}",
+            "showWhen": "row.approverSource == 'AssignedPool'"
+          }
         ],
-        "buttonsWidth": 220,
+        "buttonsWidth": 160,
         "args": { "id": "steps", "idField": "workflowStepId" },
         "rows": {
           "permission": "PartCatalogue.Admin",
-          "fields": ["stepOrder", "stepKey", "nameEn", "nameFa", "kind", "approverSource", "conditionKey", "isActive", "needsConfirmation"],
+          "fields": ["stepOrder", "stepKey", "nameEn", "nameFa", "kind", "approverSource"],
           "sort": ["step-order"],
           "as": { "workflowStepId": "id" }
         }
-      }
-    },
-    "form": {
-      "pc-admin-update-step": {
-        "title": { "en": "Update a workflow step", "fa": "ویرایش گام مسیر" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "permission": "PartCatalogue.Admin",
-          "success": { "en": "Saved.", "fa": "ذخیره شد." },
-          "redirect": "/p/pc-admin",
-          "steps": [
-            {
-              "handler": "record.update",
-              "writes": ["step-order", "is-active", "condition-key"],
-              "deny": [
-                {
-                  "when": "not (values.conditionKey in ['Always', 'CriticalOrCapital', 'SectionNeedsSpareReview', 'NewManufacturer', 'PlanningMethodNotA'])",
-                  "message": { "en": "Invalid selection.", "fa": "انتخاب نامعتبر است." }
-                },
-                {
-                  "when": "number(values.order) == null or number(values.order) < 1 or number(values.order) > 1000",
-                  "message": { "en": "The order is a whole number from 1 to 1000.", "fa": "ترتیب عددی صحیح از ۱ تا ۱۰۰۰ است." }
-                }
-              ],
-              "map": { "confirm": "needs-confirmation" },
-              "values": { "confirm": "literal:false" }
-            }
-          ]
-        },
-        "columns": 1,
-        "record": "id",
-        "fields": [{ "field": "step-order", "name": "order" }, { "name": "isActive", "kind": "checkbox" }, { "field": "condition-key" }]
       }
     },
     "sources": {

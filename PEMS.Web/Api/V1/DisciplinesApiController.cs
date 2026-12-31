@@ -80,6 +80,7 @@ public sealed class DisciplinesApiController : ApiControllerBase
     }
 
     [HttpPost]
+    [ReplaysFirstResponse]
     [ApiPermission(Module, "Create")]
     [ProducesResponseType<DisciplineResource>(StatusCodes.Status201Created)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status422UnprocessableEntity, ApiProblem.ContentType)]

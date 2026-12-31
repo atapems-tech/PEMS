@@ -17,8 +17,6 @@ public sealed record PayloadDifference(string Pointer, string Change, string? Fr
 /// Pure.</summary>
 public static class PayloadDiff
 {
-    public const int MaxRows = 500;
-
     public static IReadOnlyList<PayloadDifference> Compare(string fromJson, string toJson)
     {
         var rows = new List<PayloadDifference>();
@@ -32,13 +30,12 @@ public static class PayloadDiff
 
     private static void Walk(JsonNode? from, JsonNode? to, string pointer, List<PayloadDifference> rows)
     {
-        if (rows.Count >= MaxRows) return;
         switch (from, to)
         {
             case (JsonObject fo, JsonObject to2):
                 foreach (var key in fo.Select(p => p.Key).Concat(to2.Select(p => p.Key)).Distinct(StringComparer.Ordinal))
                     Walk(fo.TryGetPropertyValue(key, out var a) ? a : null, to2.TryGetPropertyValue(key, out var b) ? b
-                        : null, pointer + "/" + key.Replace("~", "~0").Replace("/", "~1"), rows);
+                        : null, pointer + "/" + JsonPointer.Escape(key), rows);
                 break;
             case (JsonArray fa, JsonArray ta):
                 for (var i = 0; i < Math.Max(fa.Count, ta.Count); i++) Walk(i < fa.Count ? fa[i] : null, i < ta.Count ? ta[i] : null, pointer + "/" + i, rows);
@@ -84,20 +81,22 @@ public sealed class DefinitionVersionsGridProvider(IServiceScopeFactory scopes) 
         if (await ServedDefinitions.FindAsync(definitions, reference, drafts: false, ct) is not { } served) return ([], 0);
         if (await VersionsAsync(definitions, served, ct) is not (var versions, var published)) return ([], 0);
 
-        var rows = new List<object>();
-        foreach (var v in versions.OrderByDescending(v => v.Number))
-        {
-            var report = await ReportAsync(impact, served, v, published, ct);
-            rows.Add(new Dictionary<string, object?>
+        var (page, total) = GridRows.Answer(versions.OrderByDescending(v => v.Number).Select(v => new Dictionary<string, object?>
             {
                 ["versionRef"] = reference + ":" + v.Number, ["ref"] = reference, ["number"] = v.Number, ["status"] = v.Status.ToString(),
                 ["hash"] = v.ContentHash.Length > 12 ? v.ContentHash[..12] : v.ContentHash, ["summary"] = v.ChangeSummary ?? "",
                 ["previewUrl"] = $"{DefinitionEditorLinks.Preview(reference)}&version={v.Number}", ["createdAt"] = Time(v.CreatedAtUtc),
                 ["publishedAt"] = Time(v.PublishedAtUtc), ["publishedBy"] = v.PublishedBy ?? "", ["retiredAt"] = Time(v.RetiredAtUtc),
-                ["verdict"] = report?.Verdict ?? "", ["reason"] = report?.Text() ?? "",
-            });
+            }), request.Grid, "ref");
+        // only the versions of the page are checked
+        var shown = page.Cast<Dictionary<string, object?>>().ToDictionary(row => (int)row["number"]!);
+        var reports = await ReportsAsync(impact, served, versions.Where(v => shown.ContainsKey(v.Number)).ToList(), published, ct);
+        foreach (var (number, row) in shown)
+        {
+            var report = reports.GetValueOrDefault(number);
+            (row["verdict"], row["reason"]) = (report?.Verdict ?? "", (request.Culture == "fa" ? report?.TextFa() : report?.Text()) ?? "");
         }
-        return (rows, rows.Count);
+        return (page, total);
     }
 
     private static string Time(DateTime? at) => at is { } utc ? Clock.Local(utc).ToString("s", System.Globalization.CultureInfo.InvariantCulture) : "";
@@ -115,17 +114,18 @@ public sealed class DefinitionVersionsGridProvider(IServiceScopeFactory scopes) 
         return detail.Success ? (detail.Value!.Versions, detail.Value.Summary.PublishedVersion) : null;
     }
 
-    /// <summary>What would happen if the version were published: a draft for the first time, an earlier one again. Null for the version in use.</summary>
-    private static async Task<ImpactReport?> ReportAsync(IDefinitionImpact impact, ServedDefinition served, DefinitionVersionInfo version, int? published,
-        CancellationToken ct)
-        => version.Status switch
-        {
-            DefinitionStatus.Draft or DefinitionStatus.Validated => await impact.PrecheckPublishAsync(served.Row.Id, ct),
-            DefinitionStatus.Retired or DefinitionStatus.Published when version.Number != published => served.IsMember
-                ? await impact.PrecheckHeldRollbackAsync(served.Held!, version.Number, ct)
-                : await impact.PrecheckRollbackAsync(served.Row.Id, version.Number, ct),
-            _ => null,
-        };
+    /// <summary>What would happen if a version were published, by its number: a draft for the first time, an earlier one again. Nothing for the version in
+    /// use.</summary>
+    private static async Task<Dictionary<int, ImpactReport>> ReportsAsync(IDefinitionImpact impact, ServedDefinition served,
+        IReadOnlyList<DefinitionVersionInfo> versions, int? published, CancellationToken ct)
+    {
+        var earlier = versions.Where(v => v.Status is DefinitionStatus.Retired or DefinitionStatus.Published && v.Number != published).Select(v => v.Number);
+        var reports = new Dictionary<int, ImpactReport>(await impact.PrecheckRollbacksAsync(served.Row.Id, served.IsMember ? served.Held : null,
+            earlier.ToList(), ct));
+        foreach (var draft in versions.Where(v => v.Status is DefinitionStatus.Draft or DefinitionStatus.Validated))
+            reports[draft.Number] = await impact.PrecheckPublishAsync(served.Row.Id, ct);
+        return reports;
+    }
 }
 
 /// <summary>The difference between two versions (filters <c>ref</c>, <c>from</c> and <c>to</c>, the version numbers): <c>pointer</c>, <c>change</c> (added,
@@ -143,11 +143,8 @@ public sealed class DefinitionDiffGridProvider(IServiceScopeFactory scopes) : De
         if (await HistoryRows.DocumentAsync(definitions, served, from, ct) is not { } a
             || await HistoryRows.DocumentAsync(definitions, served, to, ct) is not { } b) return ([], 0);
         var rows = PayloadDiff.Compare(a, b);
-        var page = Math.Max(1, request.Grid.Page);
-        IReadOnlyList<object> items = rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize)
-            .Select(r => (object)new Dictionary<string, object?> { ["pointer"] = r.Pointer, ["change"] = r.Change, ["from"] = r.From ?? "", ["to"] = r.To
-                ?? "" }).ToList();
-        return (items, rows.Count);
+        return GridRows.Answer(rows.Select(r => new Dictionary<string, object?> { ["pointer"] = r.Pointer, ["change"] = r.Change, ["from"] = r.From ?? "",
+            ["to"] = r.To ?? "" }), request.Grid, "ref", "from", "to");
     }
 }
 
@@ -161,16 +158,13 @@ public sealed class MigratorHistoryGridProvider(IServiceScopeFactory scopes) : D
     {
         using var scope = scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMS.Persistence.Context.PEMSDbContext>();
-        var total = await db.AppliedPackages.AsNoTracking().CountAsync(ct);
-        var page = Math.Max(1, request.Grid.Page);
-        var rows = await db.AppliedPackages.AsNoTracking().OrderByDescending(p => p.AppliedAtUtc).Skip((page - 1) * request.Grid.PageSize)
-            .Take(request.Grid.PageSize).ToListAsync(ct);
-        return (rows.Select(p => (object)new Dictionary<string, object?>
+        var rows = await db.AppliedPackages.AsNoTracking().OrderByDescending(p => p.AppliedAtUtc).ToListAsync(ct);   // short rows, one for each package run
+        return GridRows.Answer(rows.Select(p => new Dictionary<string, object?>
         {
             ["id"] = p.AppliedPackageId, ["kind"] = p.Kind, ["version"] = p.Version ?? "", ["result"] = p.Succeeded ? "applied"
                 : "failed", ["summary"] = p.Summary ?? "", ["backup"] = p.BackupPoint ?? "",
             ["by"] = p.AppliedBy ?? "", ["at"] = p.AppliedAtUtc.ToString("s", System.Globalization.CultureInfo.InvariantCulture),
                 ["hash"] = p.PackageHash.Length > 12 ? p.PackageHash[..12] : p.PackageHash,
-        }).ToList(), total);
+        }), request.Grid);
     }
 }

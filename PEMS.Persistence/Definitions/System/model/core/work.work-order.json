@@ -820,7 +820,7 @@
         }
       },
       "cmms-ops-types": {
-        "title": { "en": "Maintenance type breakdown", "fa": "تفکیک نوع تعمیرات" },
+        "title": { "en": "Maintenance type breakdown", "fa": "تفکیک نوع نگهداری" },
         "table": "data-grid",
         "settings": { "pageSize": 20, "height": 280 },
         "columns": [{ "key": "name", "header": { "en": "Type", "fa": "نوع" }, "width": 240 }, { "key": "count", "width": 120, "type": "number" }],
@@ -831,12 +831,7 @@
             { "name": "corrective", "fn": "count", "where": { "work-order-type": "Corrective" }, "label": "Corrective" },
             { "name": "emergency", "fn": "count", "where": { "work-order-type": "Emergency" }, "label": "Emergency" },
             { "name": "predictive", "fn": "count", "where": { "work-order-type": "Predictive" }, "label": "Predictive" },
-            {
-              "name": "other",
-              "fn": "count",
-              "where": { "work-order-type": { "notIn": ["Preventive", "Corrective", "Emergency", "Predictive"] } },
-              "label": "Other"
-            }
+            { "name": "other", "fn": "count", "where": { "work-order-type": { "notIn": ["Preventive", "Corrective", "Emergency", "Predictive"] } }, "label": "Other" }
           ],
           "measureRows": { "label": "name", "value": "count", "skipZero": true, "largestFirst": true },
           "maxRows": 200000
@@ -1395,7 +1390,8 @@
             {
               "as": "text",
               "handler": "values.compute",
-              "compute": { "description": "'Calibration due for instrument ' + coalesce(values.tag, '')" },
+              "texts": { "words": { "en": "Calibration due for instrument {{tag}}", "fa": "سررسید کالیبراسیون ابزار {{tag}}" } },
+              "compute": { "description": "fillTokens(values.words, 'tag', coalesce(values.tag, ''))" },
               "values": { "tag": "step:equipment.tag-number" }
             },
             {
@@ -2021,7 +2017,7 @@
           { "field": "failure-effect", "visible": "values.typeCode == 'Corrective' or values.typeCode == 'Emergency'" },
           { "name": "correctiveAction", "maxLength": 1000, "visible": "values.typeCode == 'Corrective' or values.typeCode == 'Emergency'" },
           { "field": "contractor-name" },
-          { "field": "contractor-cost", "step": "0.01" }
+          { "field": "contractor-cost", "step": "0.01", "min": 0 }
         ],
         "reads": {
           "work-order-failure-cause-options-opts": {
@@ -2592,8 +2588,8 @@
           "flow": { "slug": "warehouse-intake" },
           "statuses": [
             { "slug": "warehouseintake", "title": { "fa": "تأمین از انبار", "en": "Warehouse intake" }, "initial": true },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "cancelled", "final": true, "aside": true }
           ],
           "transitions": [
             { "slug": "complete", "from": ["warehouseintake"], "to": "completed", "action": "Complete", "roles": ["WH.Manager", "WH.Storekeeper"] },
@@ -2622,9 +2618,9 @@
               "initial": true,
               "vote": { "participants": { "given": true }, "strategy": "all", "empty": "approve", "approve": "approve", "reject": "reject" }
             },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "rejected", "final": true, "aside": true },
+            { "slug": "cancelled", "final": true, "aside": true }
           ],
           "transitions": [
             { "slug": "approve", "from": ["discipline-review"], "to": "completed", "action": "Approve" },
@@ -2786,9 +2782,9 @@
             { "slug": "completion", "title": { "en": "Completion", "fa": "تکمیل" } },
             { "slug": "verification", "title": { "en": "Originating-Discipline Verification", "fa": "تأیید دیسیپلین مبدأ" } },
             { "slug": "final-approval", "title": { "en": "Final Approval", "fa": "تصویب نهایی" } },
-            { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" }, "final": true },
-            { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" }, "final": true, "aside": true },
-            { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" }, "final": true, "aside": true }
+            { "slug": "closed", "final": true },
+            { "slug": "cancelled", "final": true, "aside": true },
+            { "slug": "rejected", "final": true, "aside": true }
           ],
           "transitions": [
             {

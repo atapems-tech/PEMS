@@ -22,7 +22,7 @@
       { "slug": "questionnaire", "type": "lookup", "title": { "fa": "پرسشنامه", "en": "Questionnaire" }, "target": "survey.questionnaire" },
       { "slug": "question", "type": "lookup", "target": "survey.campaign-question" },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } },
-      { "slug": "group-name", "maxLength": 100 },
+      { "slug": "group-name", "maxLength": 100, "twin": "group-name-fa" },
       { "slug": "group-name-fa", "title": { "fa": "گروه فارسی", "en": "Persian group" }, "maxLength": 100 },
       { "slug": "kind", "type": "choice", "choices": "survey.question.kind" },
       { "slug": "scale-max", "type": "number", "title": { "fa": "مقیاس (بیشترین امتیاز)", "en": "Scale (highest score)" } },
@@ -102,13 +102,31 @@
         "modes": ["edit"],
         "warnOnLeave": true,
         "actionKey": "survey.answer.save-back",
+        "load": { "source": "survey.answer.to-answer", "args": { "id": "param:id" } },
         "fields": [
+          { "name": "asked", "kind": "textArea", "label": { "fa": "پرسش", "en": "Question" }, "readOnly": true },
+          {
+            "name": "scale",
+            "kind": "number",
+            "label": { "fa": "مقیاس (بیشترین امتیاز؛ برای پرسش متنی خالی)", "en": "Scale (highest score; empty for a text question)" },
+            "readOnly": true
+          },
           {
             "name": "rating",
             "label": { "fa": "امتیاز (۱ تا مقیاس پرسش؛ برای پرسش متنی خالی)", "en": "Score (1 to the scale of the question; empty for a text question)" }
           },
           "comment"
-        ]
+        ],
+        "reads": {
+          "survey.answer.to-answer": {
+            "title": { "fa": "پاسخ همراه پرسش و مقیاس آن", "en": "An answer with its question and scale" },
+            "permission": "survey.answer.read",
+            "fields": ["rating", "comment", { "name": "question", "hidden": true }, { "name": "kind", "hidden": true }, { "name": "scale-max", "hidden": true }],
+            "where": { "id": "param:id" },
+            "lookups": { "asked": "question.text" },
+            "computed": [{ "name": "scale", "expression": "row.kind == 'text' ? null : coalesce(row['scale-max'], 5)" }]
+          }
+        }
       }
     },
     "sources": {

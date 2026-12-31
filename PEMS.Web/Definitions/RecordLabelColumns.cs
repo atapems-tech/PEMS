@@ -10,7 +10,7 @@ public static class RecordLabelColumns
         => (lookups ?? []).OfType<JsonObject>().FirstOrDefault(l => string.Equals(Str(l["name"]), name, StringComparison.OrdinalIgnoreCase)) is { } found
            && Str(found["field"]) is { } field && !RecordLookupPaths.IsPath(found[RecordLookupPaths.Property]) && found[RecordLookupVia.Property] is null
                && found["columns"] is null && found["visibleAs"] is null && found["via"] is null
-           && RecordLookups.LabelFor(found["label"], culture) is { Length: > 0 } label && !EntityLabel.IsTemplate(label) ? (field, label) : null;
+           && TextIn(found["label"], culture) is { Length: > 0 } label && !EntityLabel.IsTemplate(label) ? (field, label) : null;
 
     /// <summary>The SQL value of the column for the rows of <paramref name="type"/>; null when the grid has no such column or the reader may not see every
     /// label of it.</summary>

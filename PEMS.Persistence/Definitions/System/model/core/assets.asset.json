@@ -98,11 +98,12 @@
           { "key": "equipmentTag", "width": 150 },
           { "key": "equipmentName", "header": { "en": "Name", "fa": "نام" }, "width": 200 },
           { "key": "maintenanceClass", "width": 140 },
-          { "key": "status", "width": 110, "type": "badge", "tones": { "Active": "success", "Inactive": "neutral" } },
+          { "key": "status", "width": 110, "type": "badge", "tones": { "Active": "success", "Retired": "neutral" } },
           { "key": "commissioningDate", "header": { "en": "Commissioned", "fa": "راه‌اندازی" }, "width": 120, "type": "date" },
           { "key": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانی‌بودن" }, "width": 110, "type": "badge" },
           { "key": "openWorkOrderCount", "header": { "en": "Open work orders", "fa": "دستور کار باز" }, "width": 120, "type": "number" },
-          { "key": "functionalLocation", "width": 260 }
+          { "key": "functionalLocation", "width": 260 },
+          { "key": "isActive", "width": 80 }
         ],
         "width": 100,
         "buttons": [{ "key": "edit", "url": "/f/asset/{id}", "permission": "Equipment.Edit" }, { "key": "toggle", "url": "/a/asset-toggle-active", "permission": "Equipment.Edit" }],
@@ -111,10 +112,10 @@
         "rows": {
           "use": "row",
           "key": "asset-grid",
-          "where": { "is-active": true },
           "sort": ["asset-number", "id"],
           "search": ["asset-number", "maintenance-class", "status", "equipment.tag-number", "equipment.name"],
           "more": {
+            "fields": ["isActive"],
             "counts": [
               {
                 "name": "openWorkOrderCount",

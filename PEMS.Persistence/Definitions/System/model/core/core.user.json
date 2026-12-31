@@ -44,7 +44,6 @@
         "title": { "en": "Effective permissions of a user", "fa": "مجوزهای مؤثر یک کاربر" },
         "description": { "en": "Effective permissions of a user (page definition)", "fa": "مجوزهای مؤثر یک کاربر (تعریف صفحه)" },
         "columns": [
-          { "key": "userId", "header": { "en": "User", "fa": "کاربر" }, "width": 220, "type": "number" },
           { "key": "resourceName", "header": { "en": "Resource", "fa": "منبع" }, "width": 200 },
           { "key": "actionName", "header": { "en": "Action", "fa": "کنش" }, "width": 160 },
           { "key": "allowed", "width": 100, "type": "bool" },
@@ -98,7 +97,7 @@
               "pageSize": 20,
               "columns": [
                 "roleName",
-                { "key": "scopeType", "header": { "en": "Scope", "fa": "دامنه" } },
+                { "key": "scopeType", "header": { "en": "Scope", "fa": "دامنه" }, "labels": { "Global": { "en": "Global", "fa": "سراسری" } } },
                 { "key": "scopeValue", "header": { "en": "Scope value", "fa": "مقدار دامنه" } }
               ],
               "idField": null
@@ -118,18 +117,40 @@
         "title": { "en": "Permission simulator", "fa": "شبیه‌ساز مجوز" },
         "description": { "en": "Permission simulator (page definition)", "fa": "شبیه‌ساز مجوز (تعریف صفحه)" },
         "columns": [
-          { "key": "userId", "width": 140, "header": { "en": "User id", "fa": "شناسه‌ی کاربر" }, "type": "number" },
-          { "key": "resourceName", "header": { "en": "Resource", "fa": "منبع" } },
-          { "key": "actionName", "width": 160, "header": { "en": "Action", "fa": "کنش" } },
-          { "key": "resourceId", "header": { "en": "Resource id (optional)", "fa": "شناسه‌ی منبع (اختیاری)" } },
+          { "key": "resourceName", "header": { "en": "Resource", "fa": "منبع" }, "filterable": false },
+          { "key": "actionName", "width": 160, "header": { "en": "Action", "fa": "کنش" }, "filterable": false },
+          { "key": "resourceId", "header": { "en": "Resource id (optional)", "fa": "شناسه‌ی منبع (اختیاری)" }, "filterable": false },
           { "key": "allowed", "width": 100, "type": "bool", "filterable": false },
           { "key": "reason", "width": 160, "filterable": false },
           { "key": "detail", "width": 300, "filterable": false },
           { "key": "matchedRoleName", "header": { "en": "Matched role", "fa": "نقش منطبق" }, "filterable": false },
-          { "key": "matchedScopeType", "width": 120, "header": { "en": "Scope", "fa": "دامنه" }, "filterable": false }
+          {
+            "key": "matchedScopeType",
+            "width": 120,
+            "header": { "en": "Scope", "fa": "دامنه" },
+            "filterable": false,
+            "labels": { "Global": { "en": "Global", "fa": "سراسری" } }
+          }
         ],
         "width": 180,
-        "args": { "idField": "userId", "viewsKey": null },
+        "args": { "id": "authorization-simulate", "url": "/d/authorization-simulate-grid", "idField": "resourceName", "viewsKey": null, "filtered": true },
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "filters": [
+                { "name": "userId", "kind": "select", "valueField": "id", "source": "/d/users-grid", "labelField": "userName" },
+                { "name": "resourceName", "kind": "text" },
+                { "name": "actionName", "label": { "en": "Action", "fa": "کنش" }, "kind": "text" },
+                { "name": "resourceId", "label": { "en": "Resource id (optional)", "fa": "شناسه منبع (اختیاری)" }, "kind": "text" }
+              ],
+              "inputId": "simulate-filters",
+              "resetUrl": "/p/authorization-simulate",
+              "submit": { "en": "Run", "fa": "اجرا" }
+            },
+            { "id": "list", "list": "def:entity-list" }
+          ]
+        },
         "rows": {
           "description": { "en": "Permission simulator rows", "fa": "ردیف‌های شبیه‌ساز مجوز" },
           "provider": "operation",
@@ -140,9 +161,8 @@
       },
       "navigation-visibility-user": {
         "title": { "en": "Navigation seen by a user", "fa": "ناوبری قابل مشاهده برای یک کاربر" },
-        "description": { "en": "Type the user id in the filter (page definition)", "fa": "شناسه‌ی کاربر را در فیلتر بنویسید (تعریف صفحه)" },
+        "description": { "en": "What the sidebar of a chosen user shows (page definition)", "fa": "آنچه نوار کناری کاربر انتخاب‌شده نشان می‌دهد (تعریف صفحه)" },
         "columns": [
-          { "key": "userId", "header": { "en": "User", "fa": "کاربر" }, "width": 200, "type": "number" },
           { "key": "node", "header": { "en": "Node", "fa": "گره" }, "width": 280 },
           { "key": "defaultVisible", "header": { "en": "Default", "fa": "پیش‌فرض" }, "type": "bool", "filterable": false },
           { "key": "override", "header": { "en": "Override", "fa": "استثنا" }, "filterable": false, "width": null },
@@ -597,9 +617,18 @@
               "idField": "roleName",
               "columns": [
                 { "field": "roleName", "width": 200 },
-                { "key": "scopeType", "header": { "en": "Scope", "fa": "دامنه" }, "width": 120 },
+                { "key": "scopeType", "header": { "en": "Scope", "fa": "دامنه" }, "width": 120, "labels": { "Global": { "en": "Global", "fa": "سراسری" } } },
                 { "key": "scopeValue", "header": { "en": "Scope value", "fa": "مقدار دامنه" }, "width": 160 },
-                { "key": "assignmentType", "header": { "en": "Type", "fa": "نوع" }, "width": 200 },
+                {
+                  "key": "assignmentType",
+                  "header": { "en": "Type", "fa": "نوع" },
+                  "width": 200,
+                  "labels": {
+                    "Direct": { "en": "Direct", "fa": "مستقیم" },
+                    "Delegated": { "en": "Delegated", "fa": "تفویض‌شده" },
+                    "Emergency": { "en": "Emergency", "fa": "اضطراری" }
+                  }
+                },
                 { "key": "effectiveFrom", "header": { "en": "From", "fa": "از" }, "width": 150, "type": "datetime" },
                 { "key": "effectiveTo", "header": { "en": "To", "fa": "تا" }, "width": 150, "type": "datetime" },
                 {
@@ -688,7 +717,13 @@
                   { "key": "reason", "width": 160, "filterable": false },
                   { "field": "detail", "width": 320, "filterable": false },
                   { "key": "matchedRoleName", "header": { "en": "Matched role", "fa": "نقش منطبق" }, "width": 180, "filterable": false },
-                  { "key": "matchedScopeType", "header": { "en": "Scope", "fa": "دامنه" }, "width": 120, "filterable": false }
+                  {
+                    "key": "matchedScopeType",
+                    "header": { "en": "Scope", "fa": "دامنه" },
+                    "width": 120,
+                    "filterable": false,
+                    "labels": { "Global": { "en": "Global", "fa": "سراسری" } }
+                  }
                 ]
               },
               "filtered": ["resourceName", "actionName", "resourceId"]

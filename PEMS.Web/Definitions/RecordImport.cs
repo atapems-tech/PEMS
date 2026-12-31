@@ -132,7 +132,8 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         // a row that names another one is known by the id of that row
         var key = import.Lists.ContainsKey(import.Key) ? EntityJson.Show(values[import.Key]) : texts[import.Key];
         if (import.Required.Any(r => texts[r].Length == 0) || (key.Length == 0 ? !import.KeyOptional : !import.Seen.Add(key))) return (LineEnd.Skipped, null);
-        if ((problems.FirstOrDefault()?.Field ?? WorkOut(import, texts, values)) is { } wrong) return (LineEnd.Skipped, wrong);
+        if ((problems.FirstOrDefault()?.Text ?? WorkOut(import.Type, import.Worked, texts, values, invocation.UserName)) is { } wrong)
+            return (LineEnd.Skipped, Said(wrong));
         if (key.Length > 0 && import.Held.TryGetValue(key, out var row)) return await WriteHeldAsync(import, row, values, ct);
         var refused = await RecordWrites.CreateAsync(import.Services, import.Db, import.Type, values, invocation.UserName, invocation.Roles, null, ct);
         return refused is null ? (LineEnd.Added, null) : (LineEnd.Skipped, Said(refused.Reason ?? refused.Message));
@@ -163,8 +164,9 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         if (file is null || file.Length == 0) return No(EngineText("record.chooseFileImport"));
         var maxMb = Number(p, "maxFileMb", 0);
         if (maxMb > 0 && file.Length > maxMb * 1024L * 1024L) return No(EngineText("record.fileLargerThanMb", maxMb));
-        if (!(await guard.CheckAsync(UploadProfile.Spreadsheet, file.FileName, file.ContentType, file.Length, file.Open, ct)).Ok)
-            return No(EngineText("record.fileNotAcceptedChooseXlsx"));
+        var check = await guard.CheckAsync(UploadProfile.Spreadsheet, file.FileName, file.ContentType, file.Length, file.Open, ct);
+        if (!check.Ok)
+            return No(check.Error == UploadErrors.TypeNotAllowed ? EngineText("record.fileNotAcceptedChooseXlsx") : FileUploadAction.Reason(check, file.FileName));
         var maxRows = Number(p, "maxRows", DefaultMaxRows);
         try
         {
@@ -185,18 +187,21 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         => problems.FirstOrDefault(m => m.Code != "invalid") is not { Field: { } field, Code: var code } ? null
             : code == "ambiguous" ? EngineText("record.fitsSeveralRows", texts[field]) : EngineText("record.notFoundOrInactive", texts[field]);
 
-    /// <summary>Adds the worked out values of a line; the name of the one that does not fit, else null.</summary>
-    private static string? WorkOut(Import import, IReadOnlyDictionary<string, string> texts, Dictionary<string, object?> values)
+    /// <summary>Adds the <paramref name="worked"/> out values of a line to <paramref name="values"/>; what is wrong with the one that does not fit, else
+    /// null.</summary>
+    public static TranslatableText? WorkOut(RecordModel type, IReadOnlyDictionary<string, CompiledExpression> worked, IReadOnlyDictionary<string, string> texts,
+        Dictionary<string, object?> values, string? userName)
     {
         try
         {
             var row = texts.ToDictionary(x => x.Key, x => (object?)x.Value, StringComparer.Ordinal);
             var context = new ExpressionContext(new Dictionary<string, object?> { ["row"] = row }, Clock.Now);
-            foreach (var (name, expression) in import.Worked)
+            foreach (var (name, expression) in worked)
             {
                 var text = EntityJson.Show(expression.Evaluate(context));
-                var value = RecordValues.Convert(RecordFields.Of(import.Type, name)!, text.Length == 0 ? null : text, import.Invocation.UserName);
-                if (value is EntityJson.NotConvertible) return name;
+                var field = RecordFields.Of(type, name)!;
+                var value = RecordValues.Convert(field, text.Length == 0 ? null : text, userName);
+                if (value is EntityJson.NotConvertible) return EngineText("stagedImport.invalidValue", field.Named(), text);
                 values[name] = value;
             }
             return null;
@@ -204,7 +209,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         catch (ExpressionException broken)
         {
             BrokenConditions.Told(broken);
-            return "values";
+            return BrokenConditions.Text;
         }
     }
 

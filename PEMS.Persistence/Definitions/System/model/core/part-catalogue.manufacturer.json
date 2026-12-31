@@ -24,6 +24,27 @@
       { "slug": "is-local", "type": "bool", "title": { "fa": "داخلی (LOCAL)", "en": "Local" }, "default": false },
       { "slug": "is-wrong", "type": "bool", "title": { "fa": "نادرست", "en": "Wrong" }, "default": false }
     ],
-    "access": { "everyone": ["read", "create"], "derived": "none" }
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
+    "list": {
+      "pc-admin-manufacturers": {
+        "use": "part-catalogue.reference-list",
+        "with": { "page": "pc-admin-manufacturers", "one": "manufacturer", "oneFa": "سازنده", "en": "Manufacturers", "fa": "سازندگان" },
+        "columns": [{ "key": "name", "width": 320 }, { "key": "isLocal" }, { "key": "isWrong", "width": 120 }, { "key": "isActive", "width": 90 }],
+        "rows": { "fields": ["name", "isLocal", "isWrong", "isActive"], "search": ["name"], "sort": ["name"] }
+      }
+    },
+    "form": {
+      "pc-admin-manufacturers": {
+        "use": "part-catalogue.reference-form",
+        "with": { "page": "pc-admin-manufacturers", "one": "manufacturer", "en": "Manufacturer", "fa": "سازنده" },
+        "create": {
+          "save": { "handler": null, "steps": [{ "handler": "record.create", "map": ["*", { "compared": "normalized-name" }], "values": { "compared": "field:name" } }] }
+        },
+        "edit": {
+          "save": { "handler": null, "steps": [{ "handler": "record.update", "map": ["*", { "compared": "normalized-name" }], "values": { "compared": "field:name" } }] }
+        },
+        "fields": ["name", { "field": "is-local", "kind": "switch" }, { "field": "is-wrong", "kind": "switch" }]
+      }
+    }
   }
 }

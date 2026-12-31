@@ -6,11 +6,7 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Engineering;
 
 /// <summary>
-/// طبق سند «PEMS — Global Data Grid Standard» فاز ۲ (P0 - TechnicalQuery/MOC): این دو ماژول
-/// هرگز از یک Service/Repository جدا برای فهرست استفاده نمی‌کردند (TechnicalQueryController/
-/// MOCController مستقیم روی PEMSDbContext Query می‌زدند) - این تست‌ها همون الگو را دنبال
-/// می‌کنند و مستقیم روی Query سمت Repository (که حالا در Controller زندگی می‌کند) اثبات را
-/// از طریق فراخوانی مستقیم DbContext انجام می‌دهند، دقیقاً همون منطقی که Controller اجرا می‌کند.
+/// The paged lists of technical queries and changes, checked with the same query on the DbContext as the list runs.
 /// </summary>
 public class TechnicalQueryAndMOCPagedListTests
 {

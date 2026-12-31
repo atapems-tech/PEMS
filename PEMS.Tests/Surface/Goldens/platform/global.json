@@ -107,7 +107,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/global-search-grid?q={{params.q}}"
+            "url": "/d/global-search-grid?q={{params.q|url}}"
           }
         },
         "tip": {

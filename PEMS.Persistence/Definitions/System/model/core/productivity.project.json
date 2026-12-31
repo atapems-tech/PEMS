@@ -50,7 +50,7 @@
       {
         "slug": "success",
         "type": "bool",
-        "title": { "en": "Target reached (80 % or more)", "fa": "هدف محقق شد (۸۰٪ یا بیشتر)" },
+        "title": { "en": "Target reached", "fa": "هدف محقق شد" },
         "formula": "values.attainment >= settings['success-pct']",
         "settings": "productivity.settings"
       },
@@ -89,7 +89,7 @@
         "fields": [
           "project-title",
           "unit",
-          "leader",
+          { "name": "leader", "optionsFrom": "erm-user-options" },
           "input",
           "approach",
           { "name": "stage", "dependsOn": "approach", "dependsSource": "productivity.stage.options-grid", "dependsArg": "approach" },
@@ -148,7 +148,7 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/productivity/project/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/productivity/project/{{params.id}}/edit", "permission": "productivity.project.write", "text": { "en": "Edit", "fa": "ویرایش" } },
                   { "href": "/productivity/project", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }
@@ -272,9 +272,9 @@
             { "slug": "running", "title": { "en": "In progress", "fa": "در حال اجرا" } },
             { "slug": "closing-review", "title": { "en": "Closing review", "fa": "بررسی پایان" } },
             { "slug": "standardization", "title": { "en": "Standardization", "fa": "استانداردسازی" } },
-            { "slug": "completed", "title": { "en": "Completed", "fa": "تکمیل‌شده" }, "final": true },
-            { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" }, "final": true },
-            { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true },
+            { "slug": "cancelled", "final": true }
           ],
           "transitions": [
             {

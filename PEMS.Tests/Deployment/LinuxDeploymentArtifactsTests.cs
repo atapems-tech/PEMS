@@ -4,9 +4,8 @@ using System.Text.RegularExpressions;
 namespace PEMS.Tests.Deployment;
 
 /// <summary>
-/// ویژگی‌های ایمنی کیت استقرار Docker Compose (deploy/): بدون Secret در مخزن، Compose مخصوص pems-web با Volumeهای پایدار، Dockerfile آفلاین،
-/// قوانین حذف داده‌ی کاربر از بسته، SSH کلیدی با کلید میزبان سخت‌گیر، و اجرای واقعی تست‌های Mock اسکریپت کنترلر.
-/// فقط فایل‌های مخزن را می‌خوانند؛ به شبکه/سرور/دیتابیس وصل نمی‌شوند.
+/// The safety of the Docker Compose kit in deploy/: no secret in the repository, lasting volumes, an offline Dockerfile, no user data in the package,
+/// SSH by key with a strict host key, and the mock tests of the controller script. They read only files of the repository.
 /// </summary>
 public class LinuxDeploymentArtifactsTests
 {

@@ -33,23 +33,81 @@
       ],
       "the-change": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" },
       "step-of-its-permit": { "warnOnLeave": true, "redirect": "/p/permit-details?id={permitId}" },
-      "reason": { "name": "reason", "maxLength": 1000 }
+      "reason": { "name": "reason", "maxLength": 1000 },
+      "already-said": {
+        "fa": "برای این مورد ردیفی هست؛ همان را ویرایش یا فعال کنید.",
+        "en": "There is already a row for this; edit it or activate it."
+      },
+      "every-type": { "field": "permit-type", "helpText": { "fa": "خالی: برای همه‌ی نوع‌ها", "en": "Empty: for all types" } },
+      "proof-choices": {
+        "title": { "en": "{en}", "fa": "{fa}" },
+        "permission": "Permit.Configure",
+        "kind": "provider",
+        "provider": "record-options",
+        "model": "maintenance.{of}",
+        "label": "name",
+        "fieldOf": "permits.competency-requirement",
+        "field": "{of}"
+      },
+      "limit-list": {
+        "title": { "en": "{en}", "fa": "{fa}" },
+        "permission": "Permit.Configure",
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 420 },
+        "buttons": [
+          { "key": "edit", "url": "/f/{page}/{id}" },
+          { "key": "toggle", "url": "/a/{page}-toggle" }
+        ],
+        "buttonsWidth": 280,
+        "args": { "id": "{page}" },
+        "rows": { "title": { "en": "{en}, all rows", "fa": "{fa}، همه‌ی ردیف‌ها" }, "permission": "Permit.Configure" },
+        "actions": {
+          "{page}-toggle": {
+            "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+            "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+            "redirect": "/p/permit-limits",
+            "permission": "Permit.Configure",
+            "handler": "record.toggle"
+          }
+        }
+      },
+      "limit-form": {
+        "name": { "en": "New {one}", "fa": "{fa} جدید" },
+        "warnOnLeave": true,
+        "create": {
+          "title": { "en": "New {one}", "fa": "{fa} جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "save": { "success": { "en": "{en} created.", "fa": "{fa} ایجاد شد." }, "redirect": "/p/permit-limits", "permission": "Permit.Configure", "handler": "record.create" }
+        },
+        "edit": {
+          "title": { "en": "Edit {one}", "fa": "ویرایش {fa}" },
+          "save": {
+            "title": { "en": "Edit {one}", "fa": "ویرایش {fa}" },
+            "success": { "en": "{en} saved.", "fa": "{fa} ذخیره شد." },
+            "redirect": "/p/permit-limits",
+            "permission": "Permit.Configure",
+            "handler": "record.update"
+          }
+        }
+      }
     },
     "access": {
       "permit-readers": {
         "models": [
-          "permits.competency-requirement",
-          "permits.execution-requirement",
-          "permits.gas-limit",
           "permits.gas-test-history",
-          "permits.gas-validity",
           "permits.isolation-history",
-          "permits.permit-history",
-          "permits.simops-rule"
+          "permits.permit-history"
         ],
         "everyone": ["read"],
         "derived": "read",
         "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] }
+      },
+      "permit-limits": {
+        "models": ["permits.competency-requirement", "permits.execution-requirement", "permits.gas-limit", "permits.gas-validity", "permits.simops-rule"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }, { "permission": "Permit.Configure" }] },
+        "gates": { "edit": { "permission": "Permit.Configure" } }
       }
     },
     "permissions": {
@@ -89,8 +147,10 @@
           "module": "Permit",
           "permissions": [
             { "name": "Permit.Create", "title": { "fa": "ایجاد مجوز کار", "en": "Create permits to work" }, "destructive": false },
-            { "name": "Permit.Issue", "title": { "fa": "صدور مجوز کار", "en": "Issue permits to work" }, "destructive": true }
+            { "name": "Permit.Issue", "title": { "fa": "صدور مجوز کار", "en": "Issue permits to work" }, "destructive": true },
+            { "name": "Permit.Configure", "title": { "fa": "تنظیم حدها و قواعد مجوز کار", "en": "Set the limits and rules of permits to work" } }
           ],
+          "grants": [{ "permission": "Permit.Configure", "roles": ["HSE"] }],
           "separationOfDuties": [
             {
               "first": "Permit.Create",
@@ -162,6 +222,59 @@
         }
       }
     },
-    "settings": { "linkTargets": { "permits.permit-approval": "/p/permit-details?id={id}" } }
+    "settings": { "linkTargets": { "permits.permit-approval": "/p/permit-details?id={id}" } },
+    "screens": {
+      "permits.limits": {
+        "title": { "en": "Limits and rules of permits", "fa": "حدها و قواعد مجوزها" },
+        "description": {
+          "en": "What the checks of a permit ask: gas limits, how long a gas test is valid, what the work needs, conflicts and competencies.",
+          "fa": "آنچه بررسی‌های مجوز می‌پرسند: حدهای گاز، مدت اعتبار تست گاز، نیازهای شروع کار، تعارض‌ها و صلاحیت‌ها."
+        },
+        "payload": {
+          "screen": { "module": "permits", "slug": "limits" },
+          "menu": { "in": "sec.cmms", "order": 221, "key": "cmms.permit.limits", "icon": "bi-sliders" },
+          "pages": {
+            "permit-limits": {
+              "parts": {
+                "content": [
+                  {
+                    "id": "new-gas-limits",
+                    "tab": { "key": "gas-limits", "label": { "en": "Gas limits", "fa": "حدهای مجاز گاز" }, "icon": "bi-speedometer2", "default": true },
+                    "blocks": [{ "href": "/f/permit-gas-limits", "text": { "en": "New gas limit", "fa": "حد مجاز گاز جدید" } }]
+                  },
+                  { "id": "list-gas-limits", "component": "def:permit-gas-limits", "tab": { "key": "gas-limits" } },
+                  {
+                    "id": "new-gas-validity",
+                    "tab": { "key": "gas-validity", "label": { "en": "Gas test validity", "fa": "اعتبار تست گاز" }, "icon": "bi-hourglass-split" },
+                    "blocks": [{ "href": "/f/permit-gas-validities", "text": { "en": "New validity", "fa": "دوره‌ی اعتبار جدید" } }]
+                  },
+                  { "id": "list-gas-validity", "component": "def:permit-gas-validities", "tab": { "key": "gas-validity" } },
+                  {
+                    "id": "new-requirements",
+                    "tab": { "key": "requirements", "label": { "en": "Execution requirements", "fa": "الزام‌های شروع کار" }, "icon": "bi-list-check" },
+                    "blocks": [{ "href": "/f/permit-execution-requirements", "text": { "en": "New requirement", "fa": "الزام جدید" } }]
+                  },
+                  { "id": "list-requirements", "component": "def:permit-execution-requirements", "tab": { "key": "requirements" } },
+                  {
+                    "id": "new-simops",
+                    "tab": { "key": "simops", "label": { "en": "SIMOPS rules", "fa": "قواعد تعارض" }, "icon": "bi-intersect" },
+                    "blocks": [{ "href": "/f/permit-simops-rules", "text": { "en": "New rule", "fa": "قاعده‌ی جدید" } }]
+                  },
+                  { "id": "list-simops", "component": "def:permit-simops-rules", "tab": { "key": "simops" } },
+                  {
+                    "id": "new-competency",
+                    "tab": { "key": "competency", "label": { "en": "Competency requirements", "fa": "صلاحیت‌های لازم" }, "icon": "bi-patch-check" },
+                    "blocks": [{ "href": "/f/permit-competency-requirements", "text": { "en": "New requirement", "fa": "صلاحیت لازم جدید" } }]
+                  },
+                  { "id": "list-competency", "component": "def:permit-competency-requirements", "tab": { "key": "competency" } }
+                ]
+              },
+              "layout": "detail-page",
+              "permission": "Permit.Configure"
+            }
+          }
+        }
+      }
+    }
   }
 }

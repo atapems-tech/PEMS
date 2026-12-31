@@ -6,11 +6,8 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Authorization;
 
 /// <summary>
-/// طبق «PEMS Phase 6B — P1: Admin/Users Grid». قبلاً pageSize=25 با const محلی Hardcode شده
-/// بود، بدون GridKey. UsersController.Index از `_userManager.Users` می‌خواند که در پیاده‌سازی
-/// پیش‌فرض ASP.NET Identity EF Store دقیقاً همون DbSet&lt;ApplicationUser&gt; Context.Users
-/// است - این تست‌ها مستقیم روی همون DbSet با همون شکل Query (OrderBy+ThenBy+Skip+Take) اجرا
-/// می‌شوند تا بدون برپاکردن کل UserManager/UserStore، صحت صفحه‌بندی را اثبات کنند.
+/// The paging of the user list, run on the DbSet that UserManager.Users reads, with the same query (OrderBy, ThenBy, Skip, Take), so no UserManager is
+/// needed.
 /// </summary>
 public class AdminUsersGridPaginationTests
 {
@@ -82,7 +79,7 @@ public class AdminUsersGridPaginationTests
     [Fact]
     public async Task Index_InvalidPageSize_FallsBackTo50()
     {
-        // دقیقاً مقدار ۲۵ که قبلاً با const Hardcode شده بود
+        // 25 was the fixed page size once
         var ctx = CreateContext(nameof(Index_InvalidPageSize_FallsBackTo50));
         ctx.Users.Add(NewUser("user1"));
         await ctx.SaveChangesAsync();
@@ -112,7 +109,7 @@ public class AdminUsersGridPaginationTests
     [Fact]
     public async Task Index_DeterministicOrdering_SameQueryReturnsSameOrderTwice()
     {
-        // چند کاربر با UserName یکسان (مجاز در سطح InMemory) - بدون ThenBy(Id) پایدار نیست
+        // several users with one name: without ThenBy(Id) the order is not stable
         var ctx = CreateContext(nameof(Index_DeterministicOrdering_SameQueryReturnsSameOrderTwice));
         for (var i = 0; i < 10; i++)
             ctx.Users.Add(NewUser("sameuser"));

@@ -93,7 +93,7 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/productivity/change-need/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/productivity/change-need/{{params.id}}/edit", "permission": "productivity.change-need.write", "text": { "en": "Edit", "fa": "ویرایش" } },
                   { "href": "/productivity/change-need", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }
@@ -137,9 +137,9 @@
           "statuses": [
             { "slug": "referral", "title": { "en": "Referral", "fa": "ارجاع" }, "initial": true },
             { "slug": "awaiting-result", "title": { "en": "Awaiting result", "fa": "در انتظار نتیجه" } },
-            { "slug": "completed", "title": { "en": "Completed", "fa": "تکمیل‌شده" }, "final": true },
-            { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" }, "final": true },
-            { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true },
+            { "slug": "cancelled", "final": true }
           ],
           "transitions": [
             { "slug": "referred", "title": { "en": "Referred", "fa": "ارجاع شد" }, "from": ["referral"], "to": "awaiting-result", "roles": ["Productivity.Specialist"] },

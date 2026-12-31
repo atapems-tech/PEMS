@@ -8,6 +8,9 @@ Inputs: `python tools/definitions/inputs.py import.profile`, `action:record.impo
 - Many files at one record: `storage.attachments` of the model.
 - `file.upload` as a step returns `storageKey`, `fileName`, `extension` and `hash`; the next step writes them into the record.
 - `file.download` opens a stored file under the rights of its record. A file never has a public address.
+- A model with a file field has the action `m.x.file` by itself: `/a/m.x.file?id={id}` opens the file for who reads the record. A detail page that names the
+  field shows the link; in a list write the button `{ "key": "file", "url": "/a/m.x.file?id={id}", "showWhen": "!isEmpty(row.evidence)" }`.
+- `record.create` and `record.update` store the file of a file field themselves: name the field in `map`, with no `file.upload` before it.
 - `image.save` is for the user's own photo or drawn signature.
 
 ## 2. Out: exports, workbooks, PDF
@@ -41,7 +44,7 @@ Three steps: **stage** reads the file into lines and says of each line what will
 2. **The values:** `normalizers` clean a text, `values` map the words of the file to choices, `derive` works a field out, `defaults` and `onCreate` fill what the file leaves empty, `transient` keeps a text only for the rules.
 3. **Rows it points to:** `lookups` by code, name, aliases, inside a `scope`. `missing` says what happens when there is none: an error, `create`, `ignore`, or `file` (another line of the same file). Two rows that fit are an error in the review, never a guess. `find` looks for a row by several cells in a source.
 4. **Which record is it:** `identityKey`. `existing`: `skip`, `update`, `fill-blanks`, `confirm` (a person decides), `use` (the record stays as it is and the line only posts). `inFileDuplicate`: the same key twice in the file.
-5. **Child rows:** `groups` for blocks of columns that repeat or for a child in the line's own cells, `split` for a cell with several values.
+5. **Child rows:** `groups` for blocks of columns that repeat or for a child in the line's own cells, `split` for a cell with several values. With `unique.field` a record that is imported again keeps its child rows: the one with the same key is updated by the filled cells, a new key makes a new row, none is removed.
 6. **What refuses:** `refuse` over the line, `rules` (a rule set of the model), `check` (what a source says of the line). The review already shows what the commit would refuse.
 7. **The commit:** `mode` is `rows`, `group` or `all-or-nothing`. `action` posts each line to an action of the module: a file that does what a page does shares the action of the page, with its rights and history. `post` changes balances for each line. `fill` takes values from the rows the record points to.
 8. **The template to download:** `template`, with `references` for sheets that list the allowed values.

@@ -45,6 +45,8 @@ public sealed class FormFieldWatchTests
         Assert.Contains("/fields/0/suggest", PointersOf(Form(F("partName", FieldKind.Select) with { Suggest = ClassSuggest }, F("classCode"))));
         Assert.Contains("/fields/0/suggest/fill", PointersOf(Form(F("partName") with { Suggest = ClassSuggest }, F("other"))));
         Assert.Contains("/fields/0/suggest/fill", PointersOf(Form(F("partName") with { Suggest = ClassSuggest with { Fill = new Dictionary<string, string> { ["partName"] = "code" } } })));
+        Assert.Empty(PointersOf(Form(F("partName") with { Suggest = ClassSuggest with { Fill = new Dictionary<string, string> { ["partName"] = "name", ["classCode"] = "code" } } }, F("classCode")))
+            .Where(p => p.Contains("/suggest/fill")));   // a picked row writes the field itself too
         Assert.Contains("/fields/0/suggest/fill", PointersOf(Form(F("partName") with { Suggest = ClassSuggest with { Fill = new Dictionary<string, string>() } }, F("classCode"))));
         Assert.Contains("/fields/0/suggest/ambiguous", PointersOf(Form(F("partName") with { Suggest = ClassSuggest with { Ambiguous = TranslatableText.Of(("en", "{0} matches")) } }, F("classCode"))));
     }

@@ -10,10 +10,7 @@ using PEMS.Web.Security;
 namespace PEMS.Tests.Authorization;
 
 /// <summary>
-/// طبق «PEMS — Quick Setup &amp; Domain Import Architecture Refactoring» بند ۱۰/۲۳/۲۴: Quick
-/// Setup خودش یک لایه‌ی مجوز مستقل دارد (Setup/View) - داشتن این مجوز هرگز به معنای مجوز انجام
-/// Import های دامنه‌ای (MDR/VDR/Equipment/MRS) نیست. این تست‌ها هم گیت خودِ QuickSetupController
-/// و هم عدم‌دورزدن مجوزهای Import قبلاً سخت‌شده (Regression) را می‌سنجند.
+/// The right to the quick setup (Setup/View) is a layer of its own and never gives the right to an import (MDR, VDR, equipment, MRS).
 /// </summary>
 public class QuickSetupAuthorizationTests
 {
@@ -38,10 +35,9 @@ public class QuickSetupAuthorizationTests
     [Fact]
     public async Task SetupPermission_DoesNotGrantEquipmentImportController_DirectAccessStillForbidden()
     {
-        // اثبات صریح بند ۱۰: کاربری که Setup/View دارد ولی EquipmentImport ندارد، اگر مستقیماً
-        // URL کنترلر Import را هم صدا بزند، باز رد می‌شود - Setup هیچ Bypass ای ایجاد نمی‌کند.
-        var (ctx, perms, user) = await CreateInfra(nameof(SetupPermission_DoesNotGrantEquipmentImportController_DirectAccessStillForbidden), role: SystemRoles.QAManager);
-        await StoredRights.SetAsync(ctx, SystemRoles.QAManager, held: true, "Setup.View");
+        // who has Setup/View but not EquipmentImport is refused, also when the address of the import is called directly
+        var (ctx, perms, user) = await CreateInfra(nameof(SetupPermission_DoesNotGrantEquipmentImportController_DirectAccessStillForbidden), role: BaseRoles.QAManager);
+        await StoredRights.SetAsync(ctx, BaseRoles.QAManager, held: true, "Setup.View");
 
         // SCRUM-1250 (ERP round 1): the batches page and its rows are read under the read permission of the import profile of the model assets.equipment (EquipmentImport.View)
         Assert.False(await perms.HasPermissionAsync(user.Roles, "EquipmentImport", "View"));

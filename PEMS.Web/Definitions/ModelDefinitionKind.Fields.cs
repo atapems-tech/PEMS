@@ -68,6 +68,7 @@ public sealed partial class ModelDefinitionKind
         errors.Expect(f["twin"], twin => type == "text" && Str(twin) != slug && IsSlug(twin)
             && Named(fields, Str(twin), IsTextWithoutTwin) is not null, at + "/twin",
             EngineBoth("model.twinSlugAnotherTextField"));
+        errors.Expect(f["changesOf"], model => type == "text" && IsModelName(model), at + "/changesOf", EngineBoth("model.changesofModelOnTextField"));
     }
 
     private static JsonObject? Named(JsonArray fields, string? slug, Func<JsonObject, bool>? fits = null)

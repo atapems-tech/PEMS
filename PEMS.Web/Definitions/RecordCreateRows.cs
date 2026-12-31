@@ -76,7 +76,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
                     var value = RecordValues.Convert(field, ExpressionCompiler.Compile(Str(node)!, Roots).Evaluate(context) is { } result
                         ? EntityJson.Show(result) : null, userName);
                     if (value is EntityJson.NotConvertible)
-                        return (null, EngineText("engine.valueDoesNotFitIts", name));
+                        return (null, EngineText("engine.valueDoesNotFitIts", field.Named()));
                     record[name] = value;
                 }
                 records.Add(record);

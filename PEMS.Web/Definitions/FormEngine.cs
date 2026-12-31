@@ -243,9 +243,9 @@ public static partial class FormEngine
     {
         var sourced = !string.IsNullOrEmpty(f.OptionsFrom) || f.OptionsSource is not null;
         if (f.Searched && (f.Kind is not (FieldKind.Select or FieldKind.MultiSelect) || !sourced || !string.IsNullOrEmpty(f.SearchSource)
-            || !string.IsNullOrEmpty(f.DependsOn) || f.Ordered || f.Tree is not null))
+            || f.Ordered || f.Tree is not null))
             errors.Misplaced(at + "/searched",
-                "searched belongs to a select or multiSelect field with optionsFrom or optionsSource, without searchSource, dependsOn, ordered and tree.");
+                "searched belongs to a select or multiSelect field with optionsFrom or optionsSource, without searchSource, ordered and tree.");
         if (f.OptionsArgs is not { Count: > 0 } optionsArgs) return;
         if (!sourced) errors.Overlap(at + "/optionsArgs", "optionsArgs needs optionsFrom or optionsSource.");
         foreach (var (argument, requestName) in optionsArgs)

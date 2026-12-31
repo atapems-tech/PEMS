@@ -28,7 +28,7 @@
         "new": { "fa": "پاسخ نظرسنجی SWOT جدید", "en": "New swot survey answer" },
         "rows": {
           "title": { "fa": "ردیف‌های پاسخ نظرسنجی SWOT", "en": "SWOT survey answer rows" },
-          "search": ["factor"],
+          "search": ["factor.title", "respondent-group.title", "respondent"],
           "sort": ["factor"],
           "lookups": { "factorName": "factor.title", "respondentGroupName": "respondent-group.title" },
           "as": ["factorId", "respondentGroup", "isActive"]

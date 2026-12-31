@@ -54,7 +54,8 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         var options = new Dictionary<string, IReadOnlyList<FieldOption>>(loaded.Options, StringComparer.Ordinal);
         foreach (var field in loaded.Form.Fields.Where(f => unlisted.ContainsKey(f.Name)))
         {
-            var held = field.ChosenOf(stored.GetValueOrDefault(field.Name));
+            // what the field itself starts with is held too: the form of a part has its values there
+            var held = field.ChosenOf(stored.GetValueOrDefault(field.Name)).Concat(field.ChosenOf(field.Default));
             options[field.Name] = [.. options.GetValueOrDefault(field.Name) ?? field.Options ?? [],
                 .. unlisted[field.Name].Where(v => held.Contains(v)).Select(v => new FieldOption { Value = v, Label = v })];
         }
@@ -177,7 +178,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
             ?? "__RequestVerificationToken", ["RulesJson"] = RulesOf(key, loaded, shown) }, CultureInfo.CurrentUICulture);
         ViewData["Title"] = loaded.Title ?? key;
         if (stepUp) html += "<div id=\"pems-stepup-marker\" hidden></div>"
-            + "<script src=\"/js/webauthn.js\"></script><script src=\"/js/pems-form-stepup.js\"></script>";
+            + "<script src=\"/js/webauthn.js\" defer></script><script src=\"/js/pems-form-stepup.js\" defer></script>";
         return View("~/Views/PageHost/Index.cshtml", new RenderedPage(html, loaded.Title, []));
     }
 

@@ -9,6 +9,7 @@
         "gate": "create",
         "map": {
           "code": "code",
+          "conversionFactor": "conversion-factor",
           "description": "description",
           "name": "name"
         },
@@ -27,6 +28,7 @@
       "kind": "action",
       "parameters": {
         "map": {
+          "conversionFactor": "conversion-factor",
           "description": "description",
           "name": "name"
         },
@@ -88,6 +90,7 @@
       "fieldOrder": [
         "code",
         "name",
+        "conversionFactor",
         "description"
       ],
       "fields": {
@@ -114,6 +117,31 @@
           "readOnly": false,
           "reload": false,
           "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "conversionFactor": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Conversion factor",
+            "fa": "ضریب تبدیل"
+          },
+          "labelHidden": false,
+          "min": 0,
+          "multiple": false,
+          "name": "conversionFactor",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -193,6 +221,7 @@
       "fieldOrder": [
         "code",
         "name",
+        "conversionFactor",
         "description"
       ],
       "fields": {
@@ -219,6 +248,31 @@
           "readOnly": true,
           "reload": false,
           "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "conversionFactor": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Conversion factor",
+            "fa": "ضریب تبدیل"
+          },
+          "labelHidden": false,
+          "min": 0,
+          "multiple": false,
+          "name": "conversionFactor",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,

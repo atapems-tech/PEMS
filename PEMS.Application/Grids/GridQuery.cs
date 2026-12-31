@@ -53,4 +53,8 @@ public sealed record GridRequest(int Page, int PageSize, IReadOnlyList<GridSort>
         => word is "eq" or "ne" or "contains" or "startsWith" or "endsWith" or "gt" or "gte" or "lt" or "lte" or "in" or "range";
 }
 
-public sealed class GridQueryException(string message) : Exception(message);
+/// <summary>A list that is not read. <c>ForUser</c>: the message is a sentence in the language of the user, which the list shows.</summary>
+public sealed class GridQueryException(string message, bool forUser = false) : Exception(message)
+{
+    public bool ForUser => forUser;
+}

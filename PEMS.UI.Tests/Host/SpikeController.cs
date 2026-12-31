@@ -36,7 +36,6 @@ public sealed class SpikeController(IAntiforgery antiforgery) : Controller
 
     // Option B: static Razor component rendered from an MVC view
     [HttpGet("/b/table")] public IActionResult TableB() => View("TableB");
-    [HttpGet("/b/antiforgery-probe")] public IActionResult AntiforgeryProbe() => View("AntiforgeryProbe");
 
     // Model binding with data annotations and the antiforgery check
     [HttpPost("/b/form")]

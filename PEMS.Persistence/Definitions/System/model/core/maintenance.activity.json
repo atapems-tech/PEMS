@@ -35,7 +35,7 @@
     },
     "fields": [
       { "slug": "code", "maxLength": 50, "required": true },
-      { "slug": "name", "maxLength": 200, "required": true },
+      { "slug": "name", "maxLength": 200, "required": true, "twin": "name-fa" },
       { "slug": "classes", "title": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" }, "maxLength": 2000 },
       { "slug": "standards", "title": { "en": "Standards", "fa": "استانداردها" }, "maxLength": 2000 },
       { "slug": "strategy-types", "title": { "en": "Strategy types", "fa": "نوع‌های استراتژی" }, "maxLength": 2000 },
@@ -54,7 +54,7 @@
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "display-order", "type": "number", "default": 0 },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
-      { "slug": "maintenance-type", "type": "lookup", "title": { "en": "Maintenance type", "fa": "نوع تعمیرات" }, "target": "maintenance.type" },
+      { "slug": "maintenance-type", "type": "lookup", "title": { "en": "Maintenance type", "fa": "نوع نگهداری" }, "target": "maintenance.type" },
       { "slug": "name-fa", "maxLength": 200 }
     ],
     "rules": {
@@ -80,12 +80,10 @@
         ],
         "width": 150,
         "rows": {
-          "fields": ["code", "name", "group", "maintenanceTypeId", "isActive", "displayOrder"],
-          "search": ["code", "name"],
+          "fields": ["code", "name", "group", "maintenanceTypeId", "isActive", "displayOrder", { "name": "name-fa", "hidden": true }],
+          "search": ["code", "name", "name-fa"],
           "sort": ["group", "display-order", "name"],
-          "where": { "is-active": true },
           "lookups": { "maintenanceGroup": "group.name", "maintenanceType": "maintenance-type.name" },
-          "asStored": true,
           "as": { "maintenanceGroupId": "group", "maintenanceActivityId": "id" }
         }
       }
@@ -137,6 +135,15 @@
         "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate maintenance activity", "fa": "فعال یا غیرفعال کردن فعالیت تعمیراتی" },
         "save": { "success": { "en": "Maintenance activity status updated.", "fa": "وضعیت فعالیت تعمیراتی به‌روزرسانی شد." } }
+      }
+    },
+    "sources": {
+      "rcm-activity-rows": {
+        "title": { "en": "Active maintenance activities with their classes", "fa": "فعالیت‌های نگهداری فعال با کلاس‌هایشان" },
+        "fields": [{ "name": "strategy-types", "hidden": true }, { "name": "standards", "hidden": true }, { "name": "classes", "hidden": true }, "id"],
+        "where": { "is-active": true },
+        "sort": ["id"],
+        "as": { "classIds": "classes", "standardIds": "standards", "strategyTypeIds": "strategy-types" }
       }
     }
   }

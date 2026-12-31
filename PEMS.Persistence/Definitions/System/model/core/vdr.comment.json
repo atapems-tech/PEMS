@@ -184,10 +184,17 @@
           { "key": "response", "width": 260 }
         ],
         "buttons": [
-          { "key": "status", "url": "/f/vdr-comment-action?vdrItemId={{params.id}}&commentId={id}", "icon": "bi-sliders", "label": { "en": "Status", "fa": "وضعیت" } },
+          {
+            "key": "status",
+            "url": "/f/vdr-comment-action?vdrItemId={{params.id}}&commentId={id}",
+            "icon": "bi-sliders",
+            "permission": "VDR.Edit",
+            "label": { "en": "Status", "fa": "وضعیت" }
+          },
           {
             "key": "reply",
             "url": "/f/vdr-comment-reply?vdrItemId={{params.id}}&commentId={id}",
+            "permission": "VDR.Edit",
             "icon": "bi-reply",
             "showWhen": "row.canReply == true",
             "label": { "en": "Reply", "fa": "پاسخ" }
@@ -277,6 +284,7 @@
         "submitLabel": { "en": "Change the action status", "fa": "تغییر وضعیت اقدام" },
         "save": {
           "title": { "fa": "وضعیت اقدام نظر", "en": "Set the action status of a comment" },
+          "permission": "VDR.Edit",
           "success": { "fa": "نظر به‌روز شد.", "en": "The comment was updated." },
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [{ "handler": "record.update", "id": "field:commentId", "writes": ["action-status"] }]
@@ -288,6 +296,7 @@
         "openIn": "dialog",
         "submitLabel": { "en": "Add a comment", "fa": "افزودن نظر" },
         "save": {
+          "permission": "VDR.Edit",
           "success": { "fa": "نظر ثبت شد.", "en": "Comment recorded" },
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [
@@ -342,12 +351,13 @@
         "submitLabel": { "en": "Reply to the comment", "fa": "پاسخ به نظر" },
         "save": {
           "title": { "fa": "پاسخ به نظر", "en": "Answer a comment" },
+          "permission": "VDR.Edit",
           "success": { "fa": "پاسخ ثبت شد.", "en": "Response recorded" },
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [
             { "as": "rup", "handler": "file.upload", "field": "replyAttachment", "profile": "attachment", "folder": "vdr/replies", "maxFileMb": 25 },
             { "use": "vdr.file-of-a-comment", "with": { "step": "ratt", "upload": "rup" } },
-            { "as": "c", "handler": "record.read", "id": "field:commentId" },
+            { "use": "vdr.written-or-attached" },
             { "handler": "record.update", "id": "field:commentId", "writes": ["response-text"] },
             {
               "handler": "record.update",

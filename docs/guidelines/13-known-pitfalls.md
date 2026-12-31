@@ -13,7 +13,7 @@ Read it before every push. Each fault happened here. **The numbers stay**; a mis
 - **117.** A search for `Name(` does not prove that a method is dead: `Select(X.Of)` calls it without brackets. Compile before you hand over deletions, or say that you did not.
 - **119.** A required member left out, or a changed signature, breaks its callers. Set every required member, search code and tests for callers, and give a new parameter a default.
 - **120.** A second enum or constant for one meaning splits it. Search before you add one.
-- **121.** A dump or temporary file came into a commit. Stage only your paths after `git status`. A script with quotes or `$` is a file, not an inline text.
+- **121.** A dump or temporary file came into a commit. Stage only your paths after `git status`; in a worktree with other helpers write the names yourself, a list taken from `git status` holds their files too. A script with quotes or `$` is a file, not an inline text.
 
 ## Access and security
 
@@ -63,6 +63,14 @@ Read it before every push. Each fault happened here. **The numbers stay**; a mis
 - **118.** A property a kind no longer takes still stands in what a customer changed, and the next save is refused. Give it a block in `moved-words.json` and check the update rule for its place (`DefinitionMembers.Upgrade`).
 - **115.** A new section of a model is read in five places; change all in one commit: `DefinitionSections` (`Sections`, `Heads`, `Unread`), `ModelDefinitionKind`, `tools/unify/convert.py` (`SECTION_ORDER`, `HEAD_MAP`), `definition-catalog.json` with chapter 14, and a test. A generator takes the model from `model.module` and `model.slug`, never from the key.
 - **37.** The knowledge-base entry (`index`) comes after the write and never fails it. A missing entry is no fault of the write.
+- **123.** A line of a form written short posts the slug (`valid-from`); one with `field` posts `validFrom`. A step that still reads `field:validFrom` then gets nothing, and its check passes in silence. Run `python tools/definitions/faults.py --class 6` after a change of a form line.
+- **124.** `notExists` in a gate refuses everybody under row access. Read the record in a step (`optional`) and refuse on what it found.
+- **125.** `optionsArgs` takes only what the address gives when the form opens. Choices that follow another field use `dependsOn` and `dependsArg`.
+- **126.** A stored word (`{status}`) or an inner number in a message is English for every reader. Say the rule in words, or give the step `texts`.
+- **127.** Choices of roles by `record-options` on the role model are empty for everybody but the system administrator. Use the provider `role-options`.
+- **128.** A lookup from a model to itself takes a loop (a location under itself) unless the field says `"tree": true`. A chain of versions needs none: a step writes it.
+- **129.** An action with written `steps` no longer has what a conventional create or update brings by itself: write `success`, `redirect` and the `map` too, also for a value a step gives.
+- **130.** The rows of a totals source hold only its groups, measures and lookups. A column is named after the measure, not after the field that is added up; else it is empty. `faults.py --class 9` finds it.
 
 ## Imports
 

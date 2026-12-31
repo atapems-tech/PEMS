@@ -1027,12 +1027,21 @@
           ],
           "fields": {
             "pendingMyApproval": {
-              "kind": "text",
+              "kind": "select",
               "label": {
-                "en": "Waiting for my approval (true)",
-                "fa": "منتظر تأیید من (true)"
+                "en": "Waiting for my approval",
+                "fa": "منتظر تأیید من"
               },
               "name": "pendingMyApproval",
+              "options": [
+                {
+                  "label": {
+                    "en": "Yes",
+                    "fa": "بله"
+                  },
+                  "value": "true"
+                }
+              ],
               "value": "{{params.pendingMyApproval}}"
             },
             "status": {
@@ -1158,12 +1167,12 @@
               "sortable": true,
               "toneField": "permitType",
               "tones": {
-                "ConfinedSpace": "warning",
+                "Confined Space": "warning",
                 "Electrical": "warning",
                 "Excavation": "info",
-                "General": "neutral",
-                "HotWork": "danger",
-                "WorkingAtHeight": "warning"
+                "Hot Work": "danger",
+                "Other": "neutral",
+                "Working at Height": "warning"
               },
               "type": "badge",
               "width": 120
@@ -1184,10 +1193,10 @@
               "sortable": true,
               "toneField": "priority",
               "tones": {
-                "Critical": "danger",
                 "High": "warning",
                 "Low": "neutral",
-                "Medium": "info"
+                "Medium": "info",
+                "Urgent": "danger"
               },
               "type": "badge",
               "width": 95
@@ -6077,6 +6086,7 @@
       "permits.simops-conflict"
     ],
     "menu": [
+      "permits.limits-screen-menu",
       "permits.permit-model-menu"
     ],
     "model": [
@@ -6510,7 +6520,19 @@
     "records": {
       "permits.competency-requirement": {
         "fields": {
-          "action": {},
+          "action": {
+            "choices": [
+              "accept-risk",
+              "approve",
+              "close",
+              "confirm",
+              "emergency-override",
+              "reject",
+              "resolve",
+              "start-work",
+              "verify"
+            ]
+          },
           "certification": {},
           "permit-type": {
             "choices": [
@@ -6532,12 +6554,41 @@
           {
             "permission": "Permit.View",
             "roles": []
+          },
+          {
+            "permission": "Permit.Configure",
+            "roles": []
+          }
+        ],
+        "rules": [
+          {
+            "counts": [],
+            "field": "certification",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "Choose a certification or a qualification.",
+              "fa": "یک گواهینامه یا یک صلاحیت انتخاب کنید."
+            },
+            "missing": false,
+            "show": {},
+            "when": "isEmpty(values.certification) and isEmpty(values.qualification)"
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "permit-type",
+              "action"
+            ],
+            "message": {
+              "en": "There is already a row for this; edit it or activate it.",
+              "fa": "برای این مورد ردیفی هست؛ همان را ویرایش یا فعال کنید."
+            }
           }
         ],
         "write": {
-          "create": "permits.competency-requirement.write",
-          "delete": "permits.competency-requirement.delete",
-          "edit": "permits.competency-requirement.write"
+          "delete": "permits.competency-requirement.delete"
         }
       },
       "permits.execution-requirement": {
@@ -6567,12 +6618,25 @@
           {
             "permission": "Permit.View",
             "roles": []
+          },
+          {
+            "permission": "Permit.Configure",
+            "roles": []
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "permit-type"
+            ],
+            "message": {
+              "en": "There is already a row for this; edit it or activate it.",
+              "fa": "برای این مورد ردیفی هست؛ همان را ویرایش یا فعال کنید."
+            }
           }
         ],
         "write": {
-          "create": "permits.execution-requirement.write",
-          "delete": "permits.execution-requirement.delete",
-          "edit": "permits.execution-requirement.write"
+          "delete": "permits.execution-requirement.delete"
         }
       },
       "permits.gas-limit": {
@@ -6600,12 +6664,41 @@
           {
             "permission": "Permit.View",
             "roles": []
+          },
+          {
+            "permission": "Permit.Configure",
+            "roles": []
+          }
+        ],
+        "rules": [
+          {
+            "counts": [],
+            "field": "max-value",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This value must be at least the lower limit ({= values['min-value']}).",
+              "fa": "این مقدار نباید از حد پایین‌تر ({= values['min-value']}) کمتر باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['max-value'] < values['min-value']"
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "parameter",
+              "permit-type"
+            ],
+            "message": {
+              "en": "There is already a row for this; edit it or activate it.",
+              "fa": "برای این مورد ردیفی هست؛ همان را ویرایش یا فعال کنید."
+            }
           }
         ],
         "write": {
-          "create": "permits.gas-limit.write",
-          "delete": "permits.gas-limit.delete",
-          "edit": "permits.gas-limit.write"
+          "delete": "permits.gas-limit.delete"
         }
       },
       "permits.gas-reading": {
@@ -6718,12 +6811,25 @@
           {
             "permission": "Permit.View",
             "roles": []
+          },
+          {
+            "permission": "Permit.Configure",
+            "roles": []
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "permit-type"
+            ],
+            "message": {
+              "en": "There is already a row for this; edit it or activate it.",
+              "fa": "برای این مورد ردیفی هست؛ همان را ویرایش یا فعال کنید."
+            }
           }
         ],
         "write": {
-          "create": "permits.gas-validity.write",
-          "delete": "permits.gas-validity.delete",
-          "edit": "permits.gas-validity.write"
+          "delete": "permits.gas-validity.delete"
         }
       },
       "permits.gate-decision": {
@@ -7097,12 +7203,27 @@
           {
             "permission": "Permit.View",
             "roles": []
+          },
+          {
+            "permission": "Permit.Configure",
+            "roles": []
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "permit-type-a",
+              "permit-type-b"
+            ],
+            "message": {
+              "en": "There is already a row for this; edit it or activate it.",
+              "fa": "برای این مورد ردیفی هست؛ همان را ویرایش یا فعال کنید."
+            },
+            "symmetric": true
           }
         ],
         "write": {
-          "create": "permits.simops-rule.write",
-          "delete": "permits.simops-rule.delete",
-          "edit": "permits.simops-rule.write"
+          "delete": "permits.simops-rule.delete"
         }
       }
     }

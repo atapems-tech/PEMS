@@ -12,7 +12,14 @@
         "fields": ["code", "name", "productCode", "productName", "versionNumber", "manufacturingMode", "baseOutputQuantity", "baseOutputUnit", "isActive"],
         "computed": [{ "name": "status", "expression": "if(row['is-active'] == true, \"Active\", \"Inactive\")" }],
         "as": { "productionRecipeId": "id" }
-      }
+      },
+      "in-use-or-not": { "Active": { "en": "Active", "fa": "فعال" }, "Inactive": { "en": "Inactive", "fa": "غیرفعال" } },
+      "more-than-nothing": [
+        {
+          "when": "number(values.baseOutputQuantity) != null and number(values.baseOutputQuantity) <= 0",
+          "message": { "en": "Base output quantity must be greater than zero.", "fa": "مقدار پایه خروجی باید بیشتر از صفر باشد." }
+        }
+      ]
     },
     "storage": { "adopt": { "table": { "name": "ProductionRecipes", "key": "ProductionRecipeId" }, "write": true, "system": ["created-by", "is-active", "updated-by"] } },
     "fields": [
@@ -66,11 +73,15 @@
           { "key": "baseOutputQuantity", "header": { "en": "Base qty", "fa": "مقدار پایه" } },
           { "key": "baseOutputUnit", "header": { "en": "Unit", "fa": "واحد" }, "width": 70 },
           { "key": "itemCount", "header": { "en": "Items", "fa": "اقلام" }, "width": 80, "type": "number" },
-          "status"
+          { "key": "status", "labels": { "use": "in-use-or-not" } }
         ],
         "width": 100,
-        "buttons": [{ "key": "open", "url": "/p/production-recipe-details?id={id}" }],
-        "buttonsWidth": 120,
+        "buttons": [
+          { "key": "open", "url": "/p/production-recipe-details?id={id}" },
+          { "key": "edit", "url": "/f/production-recipe/{id}", "permission": "Production.Edit" },
+          { "key": "toggle", "url": "/a/production-recipes-toggle", "permission": "Production.Edit" }
+        ],
+        "buttonsWidth": 280,
         "args": { "url": "/d/production-recipes?f.mode={{params.mode|url}}&q={{params.search|url}}", "idField": "productionRecipeId" },
         "parts": {
           "content": [
@@ -86,7 +97,7 @@
             {
               "id": "actions",
               "blocks": [
-                { "href": "/f/production-recipe-create", "text": { "en": "New recipe", "fa": "فرمول جدید" } },
+                { "href": "/f/production-recipe", "text": { "en": "New recipe", "fa": "فرمول جدید" } },
                 { "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
                 { "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
               ]
@@ -103,40 +114,61 @@
           "sort": ["code", "-version-number"],
           "where": { "manufacturing-mode": "param:mode?" },
           "counts": [{ "name": "itemCount", "model": "production.recipe-item", "parent": "production-recipe" }]
-        }
+        },
+        "actions": { "production-recipes-toggle": { "use": "production.toggle" } }
       }
     },
     "form": {
-      "production-recipe-create": {
-        "title": { "en": "New production recipe", "fa": "فرمول تولید جدید" },
-        "description": { "en": "Create a new production recipe or bill of materials", "fa": "ایجاد فرمول تولید یا لیست مواد (BOM) جدید" },
-        "submitLabel": { "en": "Create", "fa": "ایجاد" },
-        "save": {
-          "description": { "en": "Create a new production recipe / BOM", "fa": "ایجاد فرمول تولید / BOM جدید" },
-          "success": { "en": "The production recipe was created.", "fa": "فرمول تولید ایجاد شد." },
-          "redirect": "/p/production-recipes",
-          "handler": "record.create",
-          "gate": "create",
-          "required": ["base-output-quantity"],
-          "deny": [
-            {
-              "when": "number(values.baseOutputQuantity) != null and number(values.baseOutputQuantity) <= 0",
-              "message": { "en": "Base output quantity must be greater than zero.", "fa": "مقدار پایه خروجی باید بیشتر از صفر باشد." }
-            }
-          ]
+      "production-recipe": {
+        "warnOnLeave": true,
+        "create": {
+          "title": { "en": "New production recipe", "fa": "فرمول تولید جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "save": {
+            "description": { "en": "Create a new production recipe / BOM", "fa": "ایجاد فرمول تولید / BOM جدید" },
+            "success": { "en": "The production recipe was created.", "fa": "فرمول تولید ایجاد شد." },
+            "redirect": "/p/production-recipes",
+            "handler": "record.create",
+            "gate": "create",
+            "required": ["base-output-quantity"],
+            "deny": [{ "use": "more-than-nothing" }]
+          }
+        },
+        "edit": {
+          "use": "production.edit-way",
+          "with": { "page": "production-recipes", "en": "recipe", "fa": "فرمول" },
+          "save": { "required": ["base-output-quantity"], "deny": [{ "use": "more-than-nothing" }] }
         },
         "fields": [
           "code",
           "name",
-          { "field": "production-product", "optionsFrom": "production-product-choices" },
-          { "field": "product-code" },
+          { "field": "production-product", "optionsFrom": "production-recipe-products", "optionsArgs": { "id": "id" } },
+          {
+            "field": "product-code",
+            "helpText": {
+              "en": "The code of the material that production orders make: a run finds its recipe, and the planned amounts, by it.",
+              "fa": "کد ماده‌ای که سفارش‌های تولید می‌سازند: هر اجرا فرمول و مقدارهای برنامه‌ای خود را با همین کد پیدا می‌کند."
+            },
+            "suggest": { "use": "production.find-material", "with": { "code": "productCode", "name": "productName" } }
+          },
           { "field": "product-name" },
           { "field": "version-number", "min": null },
           { "field": "manufacturing-mode" },
           { "field": "base-output-quantity", "required": true },
-          { "field": "base-output-unit", "maxLength": 24 },
+          { "field": "base-output-unit", "kind": "select", "optionsFrom": "production-unit-codes" },
           "notes"
-        ]
+        ],
+        "reads": {
+          "production-recipe-products": {
+            "title": { "en": "Products of a recipe", "fa": "محصول‌های یک فرمول" },
+            "kind": "provider",
+            "provider": "record-options",
+            "model": "production.product",
+            "label": "{code} - {name}",
+            "order": "code",
+            "keepCurrent": { "id": "param:id", "model": "production.recipe", "field": "production-product", "suffix": { "en": "inactive", "fa": "غیرفعال" } }
+          }
+        }
       }
     },
     "detail": {
@@ -155,7 +187,7 @@
                 { "key": "code", "label": { "en": "Code", "fa": "کد" } },
                 { "key": "name", "label": { "en": "Name", "fa": "نام" } },
                 "versionNumber",
-                "status",
+                { "key": "status", "labels": { "use": "in-use-or-not" } },
                 { "key": "manufacturingMode", "label": { "en": "Mode", "fa": "حالت تولید" } },
                 { "key": "catalogProduct", "label": { "en": "Product (Operations catalog)", "fa": "محصول تولیدی (بهره‌برداری)" } },
                 "productCode",
@@ -169,6 +201,7 @@
             {
               "id": "actions",
               "blocks": [
+                { "href": "/f/production-recipe/{{params.id}}", "text": { "en": "Edit the recipe", "fa": "ویرایش فرمول" }, "permission": "Production.Edit" },
                 { "href": "/f/production-recipe-add-item?productionRecipeId={{params.id}}", "text": { "en": "Add component", "fa": "افزودن قلم BOM" } },
                 { "href": "/p/production-recipes", "text": { "en": "All recipes", "fa": "همه فرمول‌ها" } }
               ]
@@ -178,12 +211,25 @@
         },
         "reads": {
           "production-recipe-head": {
-            "use": "row",
             "title": { "en": "Production recipe head", "fa": "سرآیند فرمول تولید" },
             "description": { "en": "Header record for one production recipe", "fa": "رکورد سرآیند یک فرمول تولید" },
+            "source": "production-recipe-row",
+            "args": { "id": "param:id" },
+            "stages": [
+              { "compute": { "made": "'Insert'" } },
+              {
+                "join": { "source": "production-recipe-history", "args": { "id": "param:id" }, "match": { "made": "action" }, "columns": { "createdDate": "timestamp" } }
+              }
+            ]
+          },
+          "production-recipe-row": {
+            "use": "row",
+            "title": { "en": "Production recipe row", "fa": "ردیف فرمول تولید" },
+            "description": { "en": "The stored fields of one production recipe", "fa": "فیلدهای ذخیره‌شده‌ی یک فرمول تولید" },
             "lookups": { "catalogProduct": "production-product.{code} - {name}" },
-            "more": { "fields": ["productionProductId", "notes"], "computed": [{ "name": "createdDate", "expression": "today()" }] }
-          }
+            "more": { "fields": ["productionProductId", "notes"] }
+          },
+          "production-recipe-history": { "title": { "en": "Changes of a production recipe", "fa": "تغییرهای یک فرمول تولید" }, "provider": "record-audit", "also": ["ProductionRecipe"], "limit": 500 }
         }
       }
     }

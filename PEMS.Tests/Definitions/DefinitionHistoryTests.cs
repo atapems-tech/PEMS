@@ -24,6 +24,13 @@ public sealed class DefinitionHistoryTests
     }
 
     [Fact]
+    public void Every_difference_is_listed_however_many_there_are()
+    {
+        static string List(int from) => "[" + string.Join(",", Enumerable.Range(from, 700)) + "]";
+        Assert.Equal(700, PayloadDiff.Compare(List(0), List(1)).Count);
+    }
+
+    [Fact]
     public void Equal_payloads_have_no_difference_and_a_pointer_escapes_slash_and_tilde()
     {
         Assert.Empty(PayloadDiff.Compare("""{ "a": [1, 2] }""", """{ "a": [1, 2] }"""));

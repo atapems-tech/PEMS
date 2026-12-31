@@ -305,7 +305,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         {
             ["part"] = "action", ["instanceId"] = id, ["actionType"] = t.Slug, ["label"] = t.Title(culture),
             ["tone"] = t.Action is { } act ? WorkflowComponents.Tone(act) : flow.Status(t.To) is { Final: true } ? "success" : "primary",
-            ["allowed"] = check.Allowed, ["deniedReason"] = check.Allowed ? null : check.Reason?.Resolve(ShownIn(culture)),
+            ["allowed"] = check.Allowed, ["deniedReason"] = check.Allowed ? null : check.Reason?.Resolve(ShownIn(culture)), ["byRule"] = check.ByRule,
             ["target"] = TitleOf(flow, t.To, culture),
             ["requireComment"] = t.CommentRequired || WorkflowActionRules.ActionRequiresReason(t.Action),
             ["confirm"] = WorkflowComponents.Question(t.Action)?.Resolve(ShownIn(culture)),
@@ -330,7 +330,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         {
             ["part"] = "history", ["instanceId"] = id,
             ["title"] = title,
-            ["detail"] = from is null ? to : to is null ? from : from + " → " + to,
+            ["detail"] = from is null ? to : to is null ? from : $"{from} {DefaultTexts.Arrow.Resolve(ShownIn(culture))} {to}",
             ["actor"] = by is not null && actors is not null && actors.TryGetValue(by, out var name) && name.Length > 0 ? name : by,
             ["comment"] = h.GetValueOrDefault("comment") as string,
             ["when"] = Shown(h.GetValueOrDefault("created-at") as DateTime?),

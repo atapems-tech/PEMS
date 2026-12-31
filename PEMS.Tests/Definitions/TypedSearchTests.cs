@@ -156,4 +156,20 @@ public sealed class TypedSearchTests
         Assert.Equal("global-search", source["provider"]!.GetValue<string>());
         Assert.Empty(new GlobalSearchRowsProvider(null!).ValidateParameters(source["parameters"] as JsonObject));
     }
+
+    [Theory]
+    [InlineData(1, "Letters")]
+    [InlineData(300, "Letters: the first 1 of 300")]
+    [InlineData(500, "Letters: the first 1 of 500+")]
+    public void The_search_page_says_how_many_hits_are_not_shown(int total, string title)
+    {
+        var before = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = new("en");
+            var group = new PEMS.Web.Navigation.CommandPaletteGroup("Letter", "Letters", "bi-x", total, [new("L-1", null, "/p/x", "bi-x")]);
+            Assert.Equal(title, Assert.Single(GlobalSearchRowsProvider.Rows([group]))["type"]);
+        }
+        finally { System.Globalization.CultureInfo.CurrentUICulture = before; }
+    }
 }

@@ -2,7 +2,7 @@ using System.Net;
 
 namespace PEMS.Application.Common;
 
-/// <summary>تنظیمات break-glass روی سرور.</summary>
+/// <summary>The break-glass settings of the server.</summary>
 public sealed class BreakGlassOptions
 {
     public string RequestFolder { get; init; } = string.Empty;
@@ -13,13 +13,13 @@ public sealed class BreakGlassOptions
 
     public bool VendorRecoveryEnabled { get; init; }
 
-    /// <summary>کلید عمومی ECDSA P-256 فروشنده (SubjectPublicKeyInfo به Base64).</summary>
+    /// <summary>The vendor's public ECDSA P-256 key (SubjectPublicKeyInfo in Base64).</summary>
     public string? VendorPublicKey { get; init; }
 
     public string? MachineFingerprint { get; init; }
 }
 
-/// <summary>قواعد خالص break-glass: پنجره‌ی زمانی فایل درخواست و محدودیت شبکه.</summary>
+/// <summary>The break-glass rules: the time window of the request file and the limit to a network.</summary>
 public static class BreakGlassRules
 {
     public const string RequestFileName = "pems-recovery.request";
@@ -28,7 +28,7 @@ public static class BreakGlassRules
 
     public const int DefaultWindowMinutes = 15;
 
-    // ساعت سرور و سیستم فایل ممکن است کمی اختلاف داشته باشند
+    // the clocks of the server and of its file system may differ a little
     private static readonly TimeSpan ClockSkew = TimeSpan.FromMinutes(2);
 
     public static DateTime WindowStart(DateTime creationUtc, DateTime lastWriteUtc) => creationUtc > lastWriteUtc ? creationUtc : lastWriteUtc;
@@ -79,8 +79,7 @@ public static class BreakGlassRules
             {
                 var forPair = element.Split(';', StringSplitOptions.TrimEntries)
                     .FirstOrDefault(p => p.StartsWith("for=", StringComparison.OrdinalIgnoreCase));
-                if (forPair == null) continue;
-                value = forPair[4..];
+                value = forPair?[4..] ?? "";   // a hop that does not say who it is has no address, so it is refused
             }
             yield return StripPort(value.Trim('"'));
         }
@@ -93,7 +92,7 @@ public static class BreakGlassRules
             var end = value.IndexOf(']');
             return end > 0 ? value[1..end] : value;
         }
-        // IPv4 با پورت ("1.2.3.4:80"); IPv6 بدون کروشه چند ':' دارد و دست نمی‌خورد
+        // IPv4 with a port ("1.2.3.4:80"); IPv6 without brackets has more than one ':' and stays as it is
         var colon = value.IndexOf(':');
         return colon > 0 && colon == value.LastIndexOf(':') ? value[..colon] : value;
     }

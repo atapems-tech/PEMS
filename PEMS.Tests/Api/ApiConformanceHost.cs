@@ -113,6 +113,7 @@ public sealed class ApiConformanceHost : IAsyncDisposable
             var tokens = af.GetAndStoreTokens(ctx);
             return Results.Json(new { token = tokens.RequestToken });
         });
+        app.MapGet("/test/page", () => "a page of the site").RequireAuthorization();
         await app.StartAsync();
         return new ApiConformanceHost(app, permissions, disciplines);
     }

@@ -17,7 +17,23 @@
     },
     "fields": [
       { "slug": "permit-type", "choices": "permits.permit.permit-type" },
-      { "slug": "validity-minutes", "type": "number", "title": { "fa": "اعتبار (دقیقه)", "en": "Validity (minutes)" }, "required": true }
-    ]
+      { "slug": "validity-minutes", "type": "number", "title": { "fa": "اعتبار (دقیقه)", "en": "Validity (minutes)" }, "required": true, "min": 1 }
+    ],
+    "rules": { "unique": [{ "fields": ["permit-type"], "message": { "use": "permits.already-said" } }] },
+    "list": {
+      "permit-gas-validities": {
+        "use": "permits.limit-list",
+        "with": { "page": "permit-gas-validities", "en": "Gas test validity", "fa": "دوره‌های اعتبار تست گاز" },
+        "columns": [{ "key": "permitType", "width": 240 }, { "key": "validityMinutes", "width": 180 }, "isActive"],
+        "rows": { "fields": ["permitType", "validityMinutes", "isActive"], "sort": ["permit-type"] }
+      }
+    },
+    "form": {
+      "permit-gas-validities": {
+        "use": "permits.limit-form",
+        "with": { "one": "gas test validity", "en": "Gas test validity", "fa": "دوره‌ی اعتبار تست گاز" },
+        "fields": [{ "use": "permits.every-type" }, "validity-minutes"]
+      }
+    }
   }
 }

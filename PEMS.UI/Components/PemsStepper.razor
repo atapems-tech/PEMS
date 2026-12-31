@@ -3,7 +3,7 @@
 @inject IPemsLocale Locale
 @if (Options.HideWhenEmpty && Options.Steps.Count == 0) { return; }
 <nav class="pems-stepper" aria-label="@Locale.Text(Options.Label)" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)">
-    <ol class="pems-stepper__list">
+    <ol class="pems-stepper__list" tabindex="@(Look.Opens ? "0" : null)">
         @foreach (var step in Options.Steps)
         {
             <li class="pems-stepper__step pems-stepper__step--@StateOf(step)" aria-current="@(step.State == StepState.Current ? "step" : null)">
@@ -26,6 +26,10 @@
                     {
                         <span class="pems-stepper__detail">@Locale.Text(step.Detail)</span>
                     }
+                }
+                @if (step.State is StepState.Done or StepState.Rejected)
+                {
+                    <span class="visually-hidden">@Locale.Text(DefaultTexts.Text("ui.stepper." + StateOf(step)))</span>
                 }
             </li>
         }

@@ -491,11 +491,17 @@
               {
                 "link": "replenishment",
                 "model": "warehouse.replenishment-history",
+                "texts": {
+                  "why": {
+                    "en": "worked out again; the shortage did not grow, so it stays dismissed",
+                    "fa": "دوباره محاسبه شد؛ کمبود بیشتر نشده و کنارگذاشته می‌ماند"
+                  }
+                },
                 "values": {
                   "action": "current['is-definitive'] ? 'Updated' : 'DefinitiveAgain'",
                   "from-status": "'Dismissed'",
                   "input-fingerprint": "saved['input-fingerprint']",
-                  "note": "'dismissed recommendation re-evaluated; no material increase, stays dismissed'",
+                  "note": "step.texts.why",
                   "occurred-at": "now()",
                   "revision": "saved.revision",
                   "run": "run.id",
@@ -2047,12 +2053,73 @@
       "key": "replenishment-history",
       "kind": "data-source",
       "parameters": {
+        "args": {
+          "id": "param:id"
+        },
+        "source": "replenishment-history-rows",
+        "stages": [
+          {
+            "compute": {
+              "arrow": "if(isEmpty(row.from), '', 'on')"
+            }
+          },
+          {
+            "texts": {
+              "arrow": {
+                "of": "arrow",
+                "texts": {
+                  "on": {
+                    "en": " → ",
+                    "fa": " ← "
+                  }
+                }
+              },
+              "fromText": {
+                "of": "from",
+                "texts": "warehouse.replenishment.state"
+              },
+              "toText": {
+                "of": "to",
+                "texts": "warehouse.replenishment.state"
+              }
+            }
+          },
+          {
+            "compute": {
+              "status": "if(isEmpty(row.fromText), '', row.fromText + row.arrow) + row.toText"
+            }
+          },
+          {
+            "select": {
+              "action": "action",
+              "by": "by",
+              "date": "date",
+              "index": "index",
+              "note": "note",
+              "revision": "revision",
+              "shortage": "shortage",
+              "status": "status",
+              "usable": "usable"
+            }
+          }
+        ]
+      },
+      "permission": "ReplenishmentRecommendation.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/replenishment-history-rows": {
+      "key": "replenishment-history-rows",
+      "kind": "data-source",
+      "parameters": {
         "columns": [
           "index",
           "date",
           "revision",
           "action",
-          "status",
+          "from",
+          "to",
           "shortage",
           "usable",
           "by",
@@ -2111,8 +2178,7 @@
           "rows": {
             "add": {
               "by": "coalesce(person.first + ' ' + person.last, '')",
-              "note": "coalesce(row.note, '')",
-              "status": "(isEmpty(row.from) ? '' : row.from + ' → ') + row.to"
+              "note": "coalesce(row.note, '')"
             },
             "from": "events",
             "join": {
@@ -2171,6 +2237,27 @@
       },
       "permission": "ReplenishmentRecommendation.View",
       "provider": "record-sets",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/replenishment-last-run-texts": {
+      "key": "replenishment-last-run-texts",
+      "kind": "data-source",
+      "parameters": {
+        "source": "replenishment-last-run",
+        "stages": [
+          {
+            "texts": {
+              "statusText": {
+                "of": "status",
+                "texts": "warehouse.replenishment-run.status"
+              }
+            }
+          }
+        ]
+      },
+      "permission": "ReplenishmentRecommendation.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -3026,6 +3113,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "warehouse.replenishment.state",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3221,6 +3309,44 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "action",
+              "labels": {
+                "AutoReopened": {
+                  "en": "Reopened by the calculation",
+                  "fa": "بازگشایی با محاسبه"
+                },
+                "Closed": {
+                  "en": "Closed",
+                  "fa": "بسته شد"
+                },
+                "Created": {
+                  "en": "Created",
+                  "fa": "ایجاد"
+                },
+                "DefinitiveAgain": {
+                  "en": "Definitive again",
+                  "fa": "دوباره قطعی شد"
+                },
+                "Dismissed": {
+                  "en": "Dismissed",
+                  "fa": "رد شد"
+                },
+                "NotDefinitive": {
+                  "en": "Not definitive any more",
+                  "fa": "دیگر قطعی نیست"
+                },
+                "Reopened": {
+                  "en": "Reopened",
+                  "fa": "بازگشایی"
+                },
+                "SentToProcurement": {
+                  "en": "Sent to procurement",
+                  "fa": "ارسال به خرید"
+                },
+                "Updated": {
+                  "en": "Updated",
+                  "fa": "به‌روزرسانی"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3272,6 +3398,20 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "note",
+              "labels": {
+                "CoveredByProcurement": {
+                  "en": "Covered by procurement",
+                  "fa": "با خرید پوشش داده شد"
+                },
+                "NoRemainingDemand": {
+                  "en": "No remaining demand",
+                  "fa": "تقاضایی نمانده است"
+                },
+                "ShortageResolved": {
+                  "en": "Shortage resolved",
+                  "fa": "کمبود برطرف شد"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3379,6 +3519,44 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "action",
+              "labels": {
+                "AutoReopened": {
+                  "en": "Reopened by the calculation",
+                  "fa": "بازگشایی با محاسبه"
+                },
+                "Closed": {
+                  "en": "Closed",
+                  "fa": "بسته شد"
+                },
+                "Created": {
+                  "en": "Created",
+                  "fa": "ایجاد"
+                },
+                "DefinitiveAgain": {
+                  "en": "Definitive again",
+                  "fa": "دوباره قطعی شد"
+                },
+                "Dismissed": {
+                  "en": "Dismissed",
+                  "fa": "رد شد"
+                },
+                "NotDefinitive": {
+                  "en": "Not definitive any more",
+                  "fa": "دیگر قطعی نیست"
+                },
+                "Reopened": {
+                  "en": "Reopened",
+                  "fa": "بازگشایی"
+                },
+                "SentToProcurement": {
+                  "en": "Sent to procurement",
+                  "fa": "ارسال به خرید"
+                },
+                "Updated": {
+                  "en": "Updated",
+                  "fa": "به‌روزرسانی"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3430,6 +3608,20 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "note",
+              "labels": {
+                "CoveredByProcurement": {
+                  "en": "Covered by procurement",
+                  "fa": "با خرید پوشش داده شد"
+                },
+                "NoRemainingDemand": {
+                  "en": "No remaining demand",
+                  "fa": "تقاضایی نمانده است"
+                },
+                "ShortageResolved": {
+                  "en": "Shortage resolved",
+                  "fa": "کمبود برطرف شد"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3553,6 +3745,20 @@
               "label": {
                 "en": "Closed reason",
                 "fa": "دلیل بسته شدن"
+              },
+              "labels": {
+                "CoveredByProcurement": {
+                  "en": "Covered by procurement",
+                  "fa": "با خرید پوشش داده شد"
+                },
+                "NoRemainingDemand": {
+                  "en": "No remaining demand",
+                  "fa": "تقاضایی نمانده است"
+                },
+                "ShortageResolved": {
+                  "en": "Shortage resolved",
+                  "fa": "کمبود برطرف شد"
+                }
               },
               "wide": true
             },
@@ -3688,7 +3894,8 @@
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "warehouse.replenishment.state"
             },
             "stockUpdated": {
               "key": "stockUpdated",
@@ -3792,7 +3999,7 @@
               "labels": {
                 "Store requisition": {
                   "en": "Store requisition",
-                  "fa": "درخواست انبار"
+                  "fa": "درخواست کالا"
                 },
                 "Work order": {
                   "en": "Work order",
@@ -3906,7 +4113,7 @@
               "labels": {
                 "Store requisition": {
                   "en": "Store requisition",
-                  "fa": "درخواست انبار"
+                  "fa": "درخواست کالا"
                 },
                 "Work order": {
                   "en": "Work order",
@@ -3948,6 +4155,7 @@
       },
       "permission": "ReplenishmentRecommendation.View",
       "problems": {
+        "Instance \"actions\": the record cannot be read here.": true,
         "Instance \"record\": the record cannot be read here.": true
       },
       "title": {
@@ -3974,7 +4182,9 @@
       "replenishment-demand-line",
       "replenishment-detail",
       "replenishment-history",
+      "replenishment-history-rows",
       "replenishment-last-run",
+      "replenishment-last-run-texts",
       "replenishment-list",
       "replenishment-notes-attribution",
       "replenishment-notes-other",
@@ -4810,7 +5020,9 @@
         "/d/replenishment-demand-line": true,
         "/d/replenishment-detail": true,
         "/d/replenishment-history": true,
+        "/d/replenishment-history-rows": true,
         "/d/replenishment-last-run": true,
+        "/d/replenishment-last-run-texts": true,
         "/d/replenishment-list": true,
         "/d/replenishment-notes-attribution": true,
         "/d/replenishment-notes-other": true,
@@ -4881,7 +5093,9 @@
         "/d/replenishment-demand-line": true,
         "/d/replenishment-detail": true,
         "/d/replenishment-history": true,
+        "/d/replenishment-history-rows": true,
         "/d/replenishment-last-run": true,
+        "/d/replenishment-last-run-texts": true,
         "/d/replenishment-list": true,
         "/d/replenishment-notes-attribution": true,
         "/d/replenishment-notes-other": true,

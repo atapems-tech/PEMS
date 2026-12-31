@@ -113,7 +113,16 @@
           { "key": "actualInputQuantity", "header": { "en": "Actual", "fa": "واقعی" }, "width": 120, "type": "number" },
           { "key": "varianceQuantity", "header": { "en": "Variance", "fa": "اختلاف" }, "type": "number" },
           { "key": "variancePercent", "header": { "en": "Var %", "fa": "درصد اختلاف" }, "width": 100, "type": "number" },
-          { "key": "status", "labels": { "UnitMismatch": { "en": "Units differ", "fa": "واحد متفاوت" } } }
+          {
+            "key": "status",
+            "labels": {
+              "UnitMismatch": { "en": "Units differ", "fa": "واحد متفاوت" },
+              "OnTarget": { "en": "As planned", "fa": "مطابق برنامه" },
+              "Over": { "en": "Over plan", "fa": "بیشتر از برنامه" },
+              "Under": { "en": "Under plan", "fa": "کمتر از برنامه" },
+              "Unplanned": { "en": "Unplanned", "fa": "خارج از برنامه" }
+            }
+          }
         ],
         "width": 110,
         "args": { "id": "variance", "idField": "materialCode" },
@@ -226,7 +235,11 @@
           { "key": "performancePercent", "header": { "en": "Performance %", "fa": "عملکرد ٪" }, "type": "number" },
           { "key": "qualityPercent", "header": { "en": "Quality %", "fa": "کیفیت ٪" }, "width": 110, "type": "number" },
           { "key": "oeePercent", "header": { "en": "OEE %", "fa": "OEE ٪" }, "width": 100, "type": "number" },
-          { "key": "oeeBand", "header": { "en": "Band", "fa": "سطح" }, "labels": { "Unavailable": { "en": "Unavailable", "fa": "در دسترس نیست" } } }
+          {
+            "key": "oeeBand",
+            "header": { "en": "Band", "fa": "سطح" },
+            "labels": { "Unavailable": { "en": "Unavailable", "fa": "در دسترس نیست" }, "NoData": { "en": "No data", "fa": "بدون داده" } }
+          }
         ],
         "args": { "id": "work-center-oee", "url": "/d/production-oee", "idField": "productionWorkCenterId" }
       }
@@ -336,21 +349,41 @@
             },
             {
               "id": "actions",
+              "bindings": { "record": { "source": "/d/production-run-head" }, "openSteps": { "source": "/d/production.run.workflow?f.id={{params.id|url}}&f.part=actions" } },
               "blocks": [
-                { "href": "/f/production-run-start?id={{params.id}}", "text": { "en": "Start", "fa": "شروع" } },
-                { "href": "/f/production-run-pause?id={{params.id}}", "text": { "en": "Pause", "fa": "توقف موقت" } },
-                { "href": "/f/production-run-resume?id={{params.id}}", "text": { "en": "Resume", "fa": "ازسرگیری" } },
-                { "href": "/f/production-run-hold?id={{params.id}}", "text": { "en": "Hold", "fa": "تعلیق" } },
-                { "href": "/f/production-run-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "تکمیل" } },
-                { "href": "/f/production-run-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" } },
-                { "href": "/f/production-run-record-input?productionRunId={{params.id}}", "text": { "en": "Record an input", "fa": "ثبت ورودی" } },
-                { "href": "/f/production-run-record-output?productionRunId={{params.id}}", "text": { "en": "Record an output", "fa": "ثبت خروجی" } },
-                { "href": "/f/production-run-record-loss?productionRunId={{params.id}}", "text": { "en": "Record a loss", "fa": "ثبت افت" } }
+                { "href": "/f/production-run-start?id={{params.id}}", "text": { "en": "Start", "fa": "شروع" }, "step": "start" },
+                { "href": "/f/production-run-pause?id={{params.id}}", "text": { "en": "Pause", "fa": "توقف موقت" }, "step": "pause" },
+                { "href": "/f/production-run-resume?id={{params.id}}", "text": { "en": "Resume", "fa": "ازسرگیری" }, "step": "resume" },
+                { "href": "/f/production-run-hold?id={{params.id}}", "text": { "en": "Hold", "fa": "تعلیق" }, "step": "hold" },
+                { "href": "/f/production-run-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "تکمیل" }, "step": "complete" },
+                { "href": "/f/production-run-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" }, "step": "cancel" },
+                {
+                  "href": "/f/production-run-record-input?productionRunId={{params.id}}",
+                  "text": { "en": "Record an input", "fa": "ثبت ورودی" },
+                  "showWhen": "record.state == 'in-progress'"
+                },
+                {
+                  "href": "/f/production-run-record-output?productionRunId={{params.id}}",
+                  "text": { "en": "Record an output", "fa": "ثبت خروجی" },
+                  "showWhen": "record.state == 'in-progress'"
+                },
+                {
+                  "href": "/f/production-run-record-loss?productionRunId={{params.id}}",
+                  "text": { "en": "Record a loss", "fa": "ثبت افت" },
+                  "showWhen": "record.state == 'in-progress'"
+                },
+                {
+                  "href": "/f/production-run-record-stop?productionRunId={{params.id}}",
+                  "text": { "en": "Record a stop", "fa": "ثبت توقف" },
+                  "showWhen": "record.state != 'completed' and record.state != 'cancelled'",
+                  "permission": "Production.Create"
+                }
               ]
             },
             { "id": "inputs", "component": "def:production-run-inputs", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
             { "id": "outputs", "component": "def:production-run-outputs", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
             { "id": "losses", "component": "def:production-run-losses", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
+            { "id": "stops", "component": "def:production-run-downtime", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
             { "id": "events", "component": "def:production-run-events", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
             { "id": "h-variance", "blocks": [{ "text": { "en": "Planned vs. actual variance", "fa": "واریانس مصرف برنامه در برابر واقعی" }, "level": 3 }] },
             { "id": "variance", "component": "def:production-run-variance", "inputs": { "asked": "?f.id={{params.id|url}}" } }
@@ -406,7 +439,14 @@
                 "sortable": false
               }
             ],
-            "as": { "productionOrderId": "order", "workCenter": "workCenterCode", "equipment": "equipmentName", "operator": "operatorName", "shift": "shiftName" },
+            "as": {
+              "state": "status",
+              "productionOrderId": "order",
+              "workCenter": "workCenterCode",
+              "equipment": "equipmentName",
+              "operator": "operatorName",
+              "shift": "shiftName"
+            },
             "more": {
               "fields": ["work-center", "equipment", "operator", "shift", "notes", "holdReason"],
               "lookups": [
@@ -576,12 +616,12 @@
         "payload": {
           "flow": { "slug": "run" },
           "statuses": [
-            { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
-            { "slug": "in-progress", "title": { "fa": "در حال انجام", "en": "In progress" } },
+            { "slug": "planned", "initial": true },
+            { "slug": "in-progress" },
             { "slug": "paused", "title": { "fa": "متوقف", "en": "Paused" } },
             { "slug": "on-hold", "title": { "fa": "معلق", "en": "On hold" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" } }
+            { "slug": "completed" },
+            { "slug": "cancelled" }
           ],
           "transitions": [
             {

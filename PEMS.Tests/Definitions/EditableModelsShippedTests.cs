@@ -34,6 +34,14 @@ public sealed partial class EditableModelsShippedTests
         }
     }
 
+    /// <summary>A Persian reader sees the Persian text of a row only when the English field names it as its twin.</summary>
+    [Fact]
+    public void Every_text_with_a_Persian_field_beside_it_names_it_as_its_twin()
+    {
+        var models = ShippedDefinitions.All("model").Select(d => Type(d.Key)).ToList();
+        Assert.Empty(models.SelectMany(m => m.Fields.Where(f => f.Type == "text" && m.Field(f.Name + "-fa") is { Type: "text" } && m.Twin(f.Name)?.Name != f.Name + "-fa").Select(f => $"{m.Key}: {f.Name}")));
+    }
+
     [Fact]
     public void No_shipped_definition_asks_for_rows_by_anything_but_the_key_of_a_model()
         => Assert.Empty(Users.Where(k => k != "flow").SelectMany(k => ShippedDefinitions.All(k)).SelectMany(d => OtherRecordModel().Matches(d.PayloadJson).Select(m => $"{d.Kind} {d.Key}: {m.Value}")));

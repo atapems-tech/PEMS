@@ -34,4 +34,19 @@ public static class WhereDays
         return op == BeforeDayEnd ? new GridFilter(name, "lt", day.AddDays(1).ToString("o", CultureInfo.InvariantCulture))
             : new GridFilter(name, "gt", day.ToString("o", CultureInfo.InvariantCulture));
     }
+
+    /// <summary>The filter of a column of dates with a day without a time as the whole day: <c>lte</c> and the end of a <c>range</c> reach its last moment, and
+    /// <c>eq</c> is every moment of it. For every filter, in the database and in memory.</summary>
+    public static GridFilter Whole(GridFilter f)
+    {
+        static string? After(string text) => !text.Contains(':') && EntityJson.Convert(typeof(DateTime?), text) is DateTime { TimeOfDay.Ticks: 0 } day
+            ? day.AddDays(1).ToString("s", CultureInfo.InvariantCulture) : null;
+        return f.Op switch
+        {
+            "lte" when After(f.Value) is { } next => f with { Op = "lt", Value = next },
+            "eq" when After(f.Value) is { } next => f with { Op = "range", Value = f.Value.Trim() + ".." + next },
+            "range" when f.Value.Split("..") is [var from, var to] && After(to) is { } next => f with { Value = from + ".." + next },
+            _ => f,
+        };
+    }
 }

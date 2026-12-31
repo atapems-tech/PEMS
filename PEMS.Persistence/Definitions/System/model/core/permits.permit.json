@@ -96,16 +96,13 @@
           "as": "review",
           "handler": "values.compute",
           "refuse": [
-            {
-              "when": "values.state != 'under-review'",
-              "message": { "fa": "این مجوز کار در وضعیت «در حال بازبینی» نیست (وضعیت فعلی: «{status}»).", "en": "This permit is not under review (now: \"{status}\")." }
-            },
+            { "when": "values.state != 'under-review'", "message": { "fa": "این مجوز کار در حال بازبینی نیست.", "en": "This permit is not under review." } },
             {
               "when": "values.chain != 'Running'",
               "message": { "fa": "زنجیره‌ی تأیید فعالی برای این مجوز کار یافت نشد.", "en": "No running approval chain was found for this permit." }
             }
           ],
-          "values": { "state": "step:permit.state", "status": "step:permit.state.stored", "chain": "step:chain.status" }
+          "values": { "state": "step:permit.state", "chain": "step:chain.status" }
         }
       ],
       "answer-of-the-gate": [
@@ -351,7 +348,7 @@
         "table": "data-grid",
         "columns": [
           { "key": "stage", "header": { "en": "Current stage", "fa": "مرحله‌ی جاری" }, "width": 200, "sortable": false, "filterable": false },
-          { "key": "status", "width": 120, "sortable": false, "filterable": false },
+          { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 120, "sortable": false, "filterable": false },
           { "key": "owner", "header": { "en": "Waiting for", "fa": "در انتظار" }, "width": 260, "sortable": false, "filterable": false },
           { "key": "started", "header": { "en": "Started", "fa": "شروع" }, "sortable": false, "filterable": false, "type": "datetime" },
           { "key": "completed", "header": { "en": "Completed", "fa": "پایان" }, "sortable": false, "filterable": false, "type": "datetime" }
@@ -388,7 +385,7 @@
             "width": 120,
             "type": "badge",
             "toneField": "permitType",
-            "tones": { "HotWork": "danger", "ConfinedSpace": "warning", "Electrical": "warning", "Excavation": "info", "WorkingAtHeight": "warning", "General": "neutral" }
+            "tones": { "Hot Work": "danger", "Confined Space": "warning", "Electrical": "warning", "Excavation": "info", "Working at Height": "warning", "Other": "neutral" }
           },
           { "key": "title", "width": 200 },
           {
@@ -419,7 +416,7 @@
             "width": 95,
             "type": "badge",
             "toneField": "priority",
-            "tones": { "Critical": "danger", "High": "warning", "Medium": "info", "Low": "neutral" }
+            "tones": { "Urgent": "danger", "High": "warning", "Medium": "info", "Low": "neutral" }
           },
           { "key": "equipment", "width": 120 },
           { "key": "workOrder", "width": 115 },
@@ -435,7 +432,7 @@
             {
               "id": "btn-new-permit",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "en": "New permit", "fa": "مجوز جدید" }, "icon": "bi-plus-lg", "href": "/f/permit-create" }
             }
           ],
@@ -444,7 +441,12 @@
               "id": "filters",
               "filters": [
                 { "name": "status", "kind": "select", "source": "/d/permits.permit.state.options" },
-                { "name": "pendingMyApproval", "label": { "en": "Waiting for my approval (true)", "fa": "منتظر تأیید من (true)" }, "kind": "text" }
+                {
+                  "name": "pendingMyApproval",
+                  "label": { "en": "Waiting for my approval", "fa": "منتظر تأیید من" },
+                  "kind": "select",
+                  "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
+                }
               ],
               "inputId": "permit-filters",
               "resetUrl": "/p/permits"
@@ -627,20 +629,8 @@
           { "field": "functional-location", "optionsFrom": "permit-locations", "searched": true },
           { "field": "work-order", "optionsFrom": "permit-work-orders", "searched": true },
           { "name": "permitReceiverEmployeeId", "kind": "select", "label": { "en": "Receiver", "fa": "دریافت‌کننده" }, "optionsFrom": "permit-receivers" },
-          {
-            "field": "valid-from",
-            "kind": "text",
-            "placeholder": { "en": "YYYY-MM-DD HH:mm", "fa": "YYYY-MM-DD HH:mm" },
-            "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
-            "messages": { "use": "core.date-and-time" }
-          },
-          {
-            "field": "valid-to",
-            "kind": "text",
-            "placeholder": { "en": "YYYY-MM-DD HH:mm", "fa": "YYYY-MM-DD HH:mm" },
-            "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
-            "messages": { "use": "core.date-and-time" }
-          }
+          { "field": "valid-from" },
+          { "field": "valid-to" }
         ]
       },
       "execution-gate-emergency-override": {
@@ -1343,12 +1333,7 @@
                 ],
                 "values": { "state": "step:permit.state" }
               },
-              {
-                "as": "submit",
-                "handler": "workflow.transition",
-                "when": "steps.permit.state == 'draft'",
-                "values": { "transition": "literal:submit", "reason": "field:reason" }
-              },
+              { "as": "submit", "handler": "workflow.transition", "when": "steps.permit.state == 'draft'", "values": { "transition": "literal:submit" } },
               {
                 "handler": "access.check",
                 "resource": "Permit",
@@ -1358,7 +1343,7 @@
                 "values": { "resourceId": "step:permit.id" }
               }
             ],
-            "step": { "take": "issue", "as": "issue", "when": "steps.permit.state == 'approved'", "values": { "reason": "field:reason" } }
+            "step": { "take": "issue", "as": "issue", "when": "steps.permit.state == 'approved'" }
           },
           "permit-submit-for-approval": {
             "title": { "en": "Submit permit for approval", "fa": "ارسال مجوز برای تأیید" },
@@ -1380,13 +1365,10 @@
                 "refuse": [
                   {
                     "when": "values.state != 'submitted'",
-                    "message": {
-                      "fa": "فقط از وضعیت «ارسال‌شده» می‌توان زنجیره‌ی تأیید را شروع کرد (وضعیت فعلی: «{status}»).",
-                      "en": "The approval chain starts only from \"Submitted\" (now: \"{status}\")."
-                    }
+                    "message": { "fa": "فقط برای مجوز کار ارسال‌شده می‌توان زنجیره‌ی تأیید را آغاز کرد.", "en": "Only a submitted permit can start its approval chain." }
                   }
                 ],
-                "values": { "state": "step:permit.state", "status": "step:permit.state.stored" }
+                "values": { "state": "step:permit.state" }
               },
               { "as": "move", "handler": "workflow.transition", "permission": "Permit.Submit", "values": { "transition": "literal:send-for-approval" } },
               { "as": "chain", "handler": "workflow.start", "flow": "permits.permit-approval", "permission": "Permit.Submit", "values": { "recordId": "field:id" } }
@@ -1601,8 +1583,8 @@
             { "slug": "hse-review", "title": { "fa": "بازبینی HSE", "en": "HSE review" }, "initial": true },
             { "slug": "maintenance-approval", "title": { "fa": "تأیید نگهداری", "en": "Maintenance approval" } },
             { "slug": "operations-approval", "title": { "fa": "تأیید عملیات", "en": "Operations approval" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "rejected", "final": true, "aside": true }
           ],
           "transitions": [
             {
@@ -1692,16 +1674,16 @@
             }
           },
           "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
-            { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
+            { "slug": "draft", "initial": true },
+            { "slug": "submitted" },
             { "slug": "under-review", "title": { "fa": "در حال بررسی", "en": "Under review" } },
-            { "slug": "approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-            { "slug": "issued", "title": { "fa": "صادرشده", "en": "Issued" } },
-            { "slug": "active", "title": { "fa": "فعال", "en": "Active" } },
+            { "slug": "approved" },
+            { "slug": "issued" },
+            { "slug": "active" },
             { "slug": "suspended", "title": { "fa": "معلق", "en": "Suspended" } },
             { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" }, "final": true },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true },
+            { "slug": "cancelled", "final": true },
+            { "slug": "rejected", "final": true },
             { "slug": "revoked", "title": { "fa": "ابطال‌شده", "en": "Revoked" }, "final": true }
           ],
           "transitions": [

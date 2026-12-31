@@ -28,6 +28,7 @@
         "title": { "en": "KPI target", "fa": "هدف شاخص" },
         "name": { "en": "Change a KPI target", "fa": "تغییر هدف شاخص" },
         "description": { "en": "Save the target and the near-target threshold of a KPI (empty = none)", "fa": "ذخیره هدف و آستانه هشدار یک شاخص (خالی = بدون هدف)" },
+        "load": { "source": "kpi-target-now", "args": { "key": "param:key" } },
         "actionKey": "kpi-save-target",
         "save": {
           "title": { "en": "Save KPI target", "fa": "ذخیره هدف شاخص" },
@@ -118,6 +119,13 @@
             "source": "kpi-catalog",
             "value": "key",
             "label": "{name}"
+          },
+          "kpi-target-now": {
+            "title": { "en": "The target in force of the chosen KPI", "fa": "هدف جاری شاخص انتخاب‌شده" },
+            "permission": "Reliability.View",
+            "source": "kpi-targets-effective",
+            "args": { "key": "param:key" },
+            "stages": [{ "select": { "key": "key", "target": "target", "warn": "warn" } }]
           }
         },
         "fields": [
@@ -128,7 +136,8 @@
             "span": 2,
             "messages": { "required": { "en": "KPI key is required.", "fa": "کلید شاخص الزامی است." } },
             "optionsFrom": "kpi-target-options",
-            "maxLength": null
+            "maxLength": null,
+            "reload": true
           },
           { "field": "target-value", "name": "target", "kind": "text", "maxLength": 20 },
           { "field": "warn-value", "name": "warn", "kind": "text", "maxLength": 20 }

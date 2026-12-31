@@ -5,8 +5,8 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>نقاط پایانی JSON برای مراسم ثبت/تأیید WebAuthn. این کنترلر هیچ داده‌ی بیومتریکی نمی‌بیند - فقط Options تولیدشده توسط IWebAuthnService را به
-/// کلاینت می‌دهد و پاسخ رمزنگاری‌شده‌ی مرورگر را برای تأیید عبور می‌دهد.</summary>
+/// <summary>The JSON endpoints to register and check a passkey. No biometric data comes here: it hands the options of IWebAuthnService to the browser and
+/// passes the signed answer on to be checked.</summary>
 [Authorize]
 public class WebAuthnController : Controller
 {
@@ -32,12 +32,12 @@ public class WebAuthnController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CompleteRegistration([FromForm] string attestationResponseJson, [FromForm] string optionsJson, [FromForm] string? nickname)
+    public async Task<IActionResult> CompleteRegistration([FromForm] string attestationResponseJson, [FromForm] string? nickname)
     {
         if (!_currentUser.UserId.HasValue) return Unauthorized();
 
         var (success, error, _) = await _webAuthnService.CompleteRegistrationAsync(
-            _currentUser.UserId.Value, attestationResponseJson, optionsJson, nickname);
+            _currentUser.UserId.Value, attestationResponseJson, nickname);
 
         return Json(new { success, error });
     }

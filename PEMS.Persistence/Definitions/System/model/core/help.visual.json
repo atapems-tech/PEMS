@@ -81,16 +81,17 @@
         "formula": "isEmpty(values['source-module']) ? null : (contains(values['source-module'], '|') ? before(values['source-module'], '|') : values['source-module'])"
       },
       { "slug": "definition", "title": { "fa": "تعریف دستی", "en": "Manual definition" }, "multiline": true, "codec": "node-edge-lines" },
-      { "slug": "caption", "title": { "fa": "عنوان (انگلیسی)", "en": "Caption (English)" }, "maxLength": 500, "normalize": ["trim"] },
+      { "slug": "caption", "title": { "fa": "عنوان (انگلیسی)", "en": "Caption (English)" }, "maxLength": 500, "normalize": ["trim"], "twin": "caption-fa" },
       { "slug": "caption-fa", "title": { "fa": "عنوان (فارسی)", "en": "Caption (Persian)" }, "maxLength": 500, "normalize": ["trim"] },
-      { "slug": "legend", "title": { "fa": "راهنمای نمودار (انگلیسی)", "en": "Legend (English)" }, "maxLength": 1000 },
+      { "slug": "legend", "title": { "fa": "راهنمای نمودار (انگلیسی)", "en": "Legend (English)" }, "maxLength": 1000, "twin": "legend-fa" },
       { "slug": "legend-fa", "title": { "fa": "راهنمای نمودار (فارسی)", "en": "Legend (Persian)" }, "maxLength": 1000 },
       {
         "slug": "accessibility",
         "title": { "fa": "توصیف دسترسی‌پذیری (انگلیسی)", "en": "Accessibility description (English)" },
         "maxLength": 1000,
         "multiline": true,
-        "normalize": ["trim"]
+        "normalize": ["trim"],
+        "twin": "accessibility-fa"
       },
       {
         "slug": "accessibility-fa",

@@ -78,27 +78,37 @@
     }
 
     function drawPins(v) {
+        var had = v.open ? null : Dom.focusIn(v.layer);
         v.layer.querySelectorAll('.pems-file-preview__pin').forEach(function (p) { p.remove(); });
         v.items.filter(function (a) { return (+a.page || 1) === v.page; }).forEach(function (a, i) { v.layer.appendChild(pinFor(v, a, i + 1)); });
+        if (had) Dom.focusAgain(v.layer, had);
     }
 
     function pinFor(v, a, n) {
         var pin = tpl('fp-pin', { pin: String(n) });
+        pin.pemsNote = a;
         placeAt(v, pin, +a.x || 0, +a.y || 0);
         pin.setAttribute('title', String(a.note || ''));
         pin.setAttribute('aria-label', (v.T.pin || '') + ' ' + n + (a.note ? ': ' + a.note : ''));
-        pin.addEventListener('click', function (e) { e.stopPropagation(); edit(v, a, pin); });
+        pin.addEventListener('click', function (e) { e.stopPropagation(); edit(v, a); });
         return pin;
     }
 
     // ---- the note of a pin
 
+    /** Closes the form of a note; the focus goes to its pin, and when it has none to where a pin is put. */
+    function leaveNote(v, a) {
+        closeNote(v);
+        drawPins(v);
+        var pin = Array.prototype.filter.call(v.layer.querySelectorAll('.pems-file-preview__pin'), function (p) { return p.pemsNote === a; })[0];
+        (pin || (v.annotating ? v.layer : v.toggle)).focus();
+    }
+
     function closeNote(v) { if (v.open) v.open.remove(); v.open = null; }
 
-    function edit(v, a, anchor) {
+    function edit(v, a) {
         var T = v.T, canEdit = !!v.cfg.saveUrl, form = tpl('fp-note', { label: T.note, save: T.save, remove: T.remove, cancel: T.cancel });
         var text = slot(form, 'text'), del = slot(form, 'remove'), save = slot(form, 'save');
-        function leaveForm() { closeNote(v); drawPins(v); if (anchor) anchor.focus(); }
         closeNote(v);
         text.value = String(a.note || '');
         text.readOnly = !canEdit;
@@ -108,40 +118,42 @@
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             var note = text.value.trim();
-            if (note) saveNote(v, a, note, save); else text.focus();
+            if (note) saveNote(v, a, note, form); else text.focus();
         });
-        del.addEventListener('click', function () { removeNote(v, a); });
-        slot(form, 'cancel').addEventListener('click', leaveForm);
-        form.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); leaveForm(); } });
+        del.addEventListener('click', function () { removeNote(v, a, form); });
+        slot(form, 'cancel').addEventListener('click', function () { leaveNote(v, a); });
+        form.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); leaveNote(v, a); } });
         v.layer.appendChild(form);
         v.open = form;
         text.focus();
     }
 
-    function saveNote(v, a, note, button) {
-        var body = { id: a.id == null ? null : a.id, fileId: v.cfg.fileId, page: v.page, x: +a.x, y: +a.y, note: note };
+    // the user may go to another page or open another note while an answer is on its way: it touches only its own note and form
+
+    function drawAfter(v, a, form) { if (v.open === form) leaveNote(v, a); else drawPins(v); }
+
+    function saveNote(v, a, note, form) {
+        var button = slot(form, 'save'), body = { id: a.id == null ? null : a.id, fileId: v.cfg.fileId, page: +a.page || 1, x: +a.x, y: +a.y, note: note };
         button.disabled = true;
         postForAnswer(v.cfg.saveUrl, body).then(function (res) {
             a.note = note;
-            a.page = v.page;
             if (a.id == null && res && res.id != null) a.id = res.id;
             if (v.items.indexOf(a) < 0) v.items.push(a);
-            closeNote(v);
-            drawPins(v);
+            drawAfter(v, a, form);
             sayNote(v, '');
             if (a.id == null) reloadNotes(v);   // the action answered without the new id: read the list again
         }).catch(function () { button.disabled = false; sayNote(v, v.T.error); });
     }
 
-    function removeNote(v, a) {
+    function removeNote(v, a, form) {
         postForAnswer(v.cfg.deleteUrl, { id: a.id })
-            .then(function () { v.items = v.items.filter(function (x) { return x !== a; }); closeNote(v); drawPins(v); sayNote(v, ''); })
+            .then(function () { v.items = v.items.filter(function (x) { return x !== a; }); drawAfter(v, a, form); sayNote(v, ''); })
             .catch(function () { sayNote(v, v.T.error); });
     }
 
     function addAt(v, x, y) {
         function tenth(n) { return Math.round(clampPercent(n) * 10) / 10; }
-        edit(v, { id: null, page: v.page, x: tenth(x), y: tenth(y), note: '' }, null);
+        edit(v, { id: null, page: v.page, x: tenth(x), y: tenth(y), note: '' });
     }
 
     // ---- putting pins: with a click, or with the arrows and Enter
@@ -206,25 +218,23 @@
             frame.setAttribute('data-pems-src', source);
             frame.removeAttribute('src');
         }
+        modal.setAttribute('aria-label', title || label);
         button.setAttribute('title', title);
         button.setAttribute('aria-label', label + ' — ' + title);
         while (root.firstChild) slot(modal, 'body').appendChild(root.firstChild);
         root.appendChild(trigger);
         document.body.appendChild(modal);
 
-        function hide() { modal.hidden = true; button.focus(); }
         button.addEventListener('click', function () {
             if (!loaded && source) {
                 loaded = true;
                 frame.setAttribute('src', source);
                 if (root.pemsAnnotate) root.pemsAnnotate.reload();
             }
-            modal.hidden = false;
-            closer.focus();
+            modal.showModal();   // the browser keeps the focus inside, closes with Escape and gives the focus back
         });
-        closer.addEventListener('click', hide);
-        slot(modal, 'backdrop').addEventListener('click', hide);
-        modal.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) { e.stopPropagation(); hide(); } });
+        closer.addEventListener('click', function () { modal.close(); });
+        modal.addEventListener('click', function (e) { if (e.target === modal) modal.close(); });
     }
 
     var scanPages = Dom.mount('[data-pems-annotate]', initPreview);

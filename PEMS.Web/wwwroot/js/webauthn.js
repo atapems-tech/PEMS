@@ -1,6 +1,5 @@
-// طبق سند PEMS-SEC-PERMIT-AUTH-001: مراسم WebAuthn سمت کلاینت - هرگز داده‌ی بیومتریک را
-// نمی‌بیند یا لمس نمی‌کند؛ فقط API استاندارد navigator.credentials مرورگر (که خودِ سیستم‌عامل/
-// Authenticator دستگاه را صدا می‌زند) و Assertion رمزنگاری‌شده‌ی حاصل را به سرور می‌فرستد.
+// The browser side of a passkey: it never sees biometric data, only calls navigator.credentials (which asks the device) and sends the signed answer to the
+// server.
 
 function base64urlToBuffer(base64url) {
     const padding = "=".repeat((4 - (base64url.length % 4)) % 4);
@@ -28,10 +27,9 @@ async function pemsRegisterPasskey(nickname, antiForgeryToken) {
         return { success: false, error: passkeyText("unsupported") };
     }
 
-    const optionsResp = await fetch("/WebAuthn/GetRegistrationOptions");
+    const optionsResp = await PemsFetch.answer("/WebAuthn/GetRegistrationOptions");
     if (!optionsResp.ok) return { success: false, error: passkeyText("options") };
-    const optionsJson = await optionsResp.text();
-    const options = JSON.parse(optionsJson);
+    const options = await optionsResp.json();
 
     const publicKey = {
         ...options,
@@ -59,11 +57,10 @@ async function pemsRegisterPasskey(nickname, antiForgeryToken) {
 
     const form = new FormData();
     form.append("attestationResponseJson", attestationResponseJson);
-    form.append("optionsJson", optionsJson);
     form.append("nickname", nickname || "");
     form.append("__RequestVerificationToken", antiForgeryToken);
 
-    const completeResp = await fetch("/WebAuthn/CompleteRegistration", { method: "POST", body: form });
+    const completeResp = await PemsFetch.answer("/WebAuthn/CompleteRegistration", { method: "POST", body: form });
     return await completeResp.json();
 }
 
@@ -72,14 +69,13 @@ async function pemsPerformStepUp() {
         return { success: false, error: passkeyText("unsupported") };
     }
 
-    const optionsResp = await fetch("/WebAuthn/GetAssertionOptions");
+    const optionsResp = await PemsFetch.answer("/WebAuthn/GetAssertionOptions");
     if (!optionsResp.ok) {
         let error = passkeyText("none");
         try { const body = await optionsResp.json(); if (body.error) error = body.error; } catch { /* ignore */ }
         return { success: false, error };
     }
-    const optionsJson = await optionsResp.text();
-    const options = JSON.parse(optionsJson);
+    const options = await optionsResp.json();
 
     const publicKey = {
         ...options,
@@ -106,5 +102,5 @@ async function pemsPerformStepUp() {
         }
     });
 
-    return { success: true, assertionResponseJson, optionsJson };
+    return { success: true, assertionResponseJson };
 }

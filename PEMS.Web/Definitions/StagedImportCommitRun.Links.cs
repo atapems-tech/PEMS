@@ -1,6 +1,5 @@
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore.Storage;
-using PEMS.Application.Imports;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 
@@ -42,14 +41,15 @@ internal sealed partial class StagedImportCommitRun
     private async Task<TranslatableText?> WriteChildrenAsync(JsonObject group, List<JsonObject> blocks, RecordModel type, string link, int parentId,
         IReadOnlyDictionary<string, object?> parent, bool update)
     {
-        if (update && On(group["replace"]))
-            await RecordDb.ExecuteAsync(_db, $"DELETE FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, link)} = @p0;", [parentId], ct);
         var flow = await ModelFlows.ForAsync(services, type, ct);
         object? Outer(string n) => n == "parent.id" ? parentId : parent.GetValueOrDefault(n);
         // the saved child of the line's record is updated, or refuses another one; the unique rules are asked for every written child
         var rules = group["uniqueRows"] is JsonArray unique ? new JsonObject { ["unique"] = unique.DeepClone() } : null;
         var saved = update && group["existing"] is JsonObject existing
-            ? await StagedImportRelations.SavedChildrenAsync(services, _db, type, link, parentId, existing, _user, ct) : [];
+            ? await StagedImportRelations.SavedChildrenAsync(services, _db, type, link, parentId, existing["where"] as JsonObject, _user, ct) : [];
+        // a group whose blocks have a key changes the saved child with the same key and adds the others; none is removed
+        var key = update && group["existing"] is null ? StagedImportRelations.KeyOf(group) : null;
+        var keyed = key is null ? [] : await StagedImportRelations.SavedChildrenAsync(services, _db, type, link, parentId, null, _user, ct);
         foreach (var block in blocks)
         {
             var values = Converted(block, type);
@@ -61,17 +61,26 @@ internal sealed partial class StagedImportCommitRun
                 if (await UpdateChildAsync((JsonObject)group["existing"]!, saved, type, values, rules) is { } notUpdated) return notUpdated;
                 continue;
             }
-            foreach (var (name, given) in group["onCreate"] as JsonObject ?? [])
-                if (values.GetValueOrDefault(name) is null or "" && type.Field(name) is { } field
-                    && RecordValues.Convert(field, EntityJson.Show(RecordValues.Shown(StagedImportTemplates.Expand(AsText(given) ?? "", Outer))),
-                        _user) is var value and not EntityJson.NotConvertible)
-                    values[field.Name] = value;
-            if (await RecordWrites.CreateRowAsync(services, _db, type, values, _user, invocation.Roles, null, flow, rules, rollups: false, ct) is { } refused)
-                return StagedImportRuns.Reason(refused);
+            var written = StagedImportRelations.KeyedChanges(key, keyed, values) is { } known
+                ? await UpdateChildAsync(type, known.Saved, known.Changes, rules)
+                : await CreateChildAsync(group, type, values, flow, rules, Outer);
+            if (written is not null) return written;
             foreach (var made in Objects(group["links"]))
                 if ((await _others.LinkAsync(made, n => values.TryGetValue(n, out var v) ? v : Outer(n), ct)).Refusal is { } notLinked) return notLinked;
         }
         return null;
+    }
+
+    private async Task<TranslatableText?> CreateChildAsync(JsonObject group, RecordModel type, Dictionary<string, object?> values, ModelFlow? flow,
+        JsonObject? rules, Func<string, object?> outer)
+    {
+        foreach (var (name, given) in group["onCreate"] as JsonObject ?? [])
+            if (values.GetValueOrDefault(name) is null or "" && type.Field(name) is { } field
+                && RecordValues.Convert(field, EntityJson.Show(RecordValues.Shown(StagedImportTemplates.Expand(AsText(given) ?? "", outer))),
+                    _user) is var value and not EntityJson.NotConvertible)
+                values[field.Name] = value;
+        return await RecordWrites.CreateRowAsync(services, _db, type, values, _user, invocation.Roles, null, flow, rules, rollups: false, ct) is { } refused
+            ? StagedImportRuns.Reason(refused, type) : null;
     }
 
     private async Task<TranslatableText?> UpdateChildAsync(JsonObject existing, List<Dictionary<string, object?>> saved, RecordModel type,
@@ -80,9 +89,13 @@ internal sealed partial class StagedImportCommitRun
         if (saved.Count > 1 || StagedImportRelations.ChildChanges(existing, saved[0], values) is not { } changes)
             return StagedImportRelations.Refused(new JsonArray(new JsonObject { ["when"] = "true", ["message"] = existing["message"]?.DeepClone() }),
                 ("values", values)) ?? EngineText("stagedImport.recordAlreadyAnotherRow");
-        return changes.Count > 0 && await RecordWrites.UpdateAsync(services, _db, type, Number(saved[0]["id"]), saved[0], changes,
-            _user, ct, rules) is { } refused ? StagedImportRuns.Reason(refused) : null;
+        return await UpdateChildAsync(type, saved[0], changes, rules);
     }
+
+    private async Task<TranslatableText?> UpdateChildAsync(RecordModel type, Dictionary<string, object?> saved, Dictionary<string, object?> changes,
+        JsonObject? rules)
+        => changes.Count > 0 && await RecordWrites.UpdateAsync(services, _db, type, Number(saved["id"]), saved, changes, _user, ct, rules) is { } refused
+            ? StagedImportRuns.Reason(refused, type) : null;
 
     /// <summary>What the links of one block or row have made so far: the key of each name, whether it made a new row, and the row each link made for the block
     /// before.</summary>

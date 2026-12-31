@@ -953,8 +953,10 @@
               "sortable": true,
               "toneField": "status",
               "tones": {
-                "draft": "info",
-                "open": "info"
+                "open": "info",
+                "published": "success",
+                "ready": "info",
+                "undone": "neutral"
               },
               "type": "badge",
               "width": 140
@@ -1326,8 +1328,10 @@
               "sortable": true,
               "toneField": "status",
               "tones": {
-                "draft": "info",
-                "open": "info"
+                "open": "info",
+                "published": "success",
+                "ready": "info",
+                "undone": "neutral"
               },
               "type": "badge",
               "width": 140

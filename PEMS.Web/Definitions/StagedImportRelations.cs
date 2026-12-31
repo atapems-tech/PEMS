@@ -27,8 +27,6 @@ public static class StagedImportRelations
         return (rest.Count > 0 ? rest : null, lines);
     }
 
-    private static string Key(object? value) => EntityJson.Show(RecordValues.Shown(value)).Trim().ToUpperInvariant();
-
     /// <summary>The lines whose in-file lookup names nothing, or whose chain closes. Pure.</summary>
     public static IReadOnlyList<ImportStepError> LineErrors(JsonObject profile, IReadOnlyList<StagedImportClassifier.ClassifiedRow> rows,
         IEnumerable<StagedImportClassifier.ExistingTarget> existing)
@@ -39,7 +37,7 @@ public static class StagedImportRelations
         {
             var code = CodeOf(lookup);
             var next = Next(field, code, rows, saved);
-            var lines = rows.Where(r => r.Include).Select(r => Key(r.Values.GetValueOrDefault(code))).Where(k => k.Length > 0)
+            var lines = rows.Where(r => r.Include).Select(r => StagedImportChildren.Key(r.Values.GetValueOrDefault(code))).Where(k => k.Length > 0)
                 .ToHashSet(StringComparer.Ordinal);
             for (var i = 0; i < rows.Count; i++)
             {
@@ -50,12 +48,12 @@ public static class StagedImportRelations
                     var (en, fa) = InBoth(key, value);
                     errors.Add(new ImportStepError(i + 1, row.SourceRowNumber, field, en, fa));
                 }
-                if (row.Creates?.GetValueOrDefault(field) is { } named && !lines.Contains(Key(named)))
+                if (row.Creates?.GetValueOrDefault(field) is { } named && !lines.Contains(StagedImportChildren.Key(named)))
                 {
                     Add("stagedImport.neitherSavedNorInFile", named);
                     continue;
                 }
-                var own = Key(row.Values.GetValueOrDefault(code));
+                var own = StagedImportChildren.Key(row.Values.GetValueOrDefault(code));
                 if (own.Length == 0) continue;
                 var seen = new HashSet<string>(StringComparer.Ordinal) { own };
                 for (var at = next.GetValueOrDefault(own); at is not null; at = next.GetValueOrDefault(at))
@@ -73,17 +71,17 @@ public static class StagedImportRelations
     private static Dictionary<string, string?> Next(string field, string code, IReadOnlyList<StagedImportClassifier.ClassifiedRow> rows,
         List<StagedImportClassifier.ExistingTarget> saved)
     {
-        var codeOf = saved.GroupBy(e => e.Id).ToDictionary(g => g.Key, g => Key(g.First().Values.GetValueOrDefault(code)));
-        string? Saved(object? id) => id is null || !int.TryParse(Key(id), NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+        var codeOf = saved.GroupBy(e => e.Id).ToDictionary(g => g.Key, g => StagedImportChildren.Key(g.First().Values.GetValueOrDefault(code)));
+        string? Saved(object? id) => id is null || !int.TryParse(StagedImportChildren.Key(id), NumberStyles.None, CultureInfo.InvariantCulture, out var number)
             || codeOf.GetValueOrDefault(number) is not { Length: > 0 } key ? null : key;
         var next = new Dictionary<string, string?>(StringComparer.Ordinal);
         foreach (var row in saved)
-            if (Key(row.Values.GetValueOrDefault(code)) is { Length: > 0 } own) next[own] = Saved(row.Values.GetValueOrDefault(field));
+            if (StagedImportChildren.Key(row.Values.GetValueOrDefault(code)) is { Length: > 0 } own) next[own] = Saved(row.Values.GetValueOrDefault(field));
         foreach (var row in rows)
         {
-            if (Key(row.Values.GetValueOrDefault(code)) is not { Length: > 0 } own
+            if (StagedImportChildren.Key(row.Values.GetValueOrDefault(code)) is not { Length: > 0 } own
                 || !(row.Values.ContainsKey(field) || row.Creates?.ContainsKey(field) == true)) continue;
-            next[own] = row.Creates?.GetValueOrDefault(field) is { } text ? Key(text) : Saved(row.Values.GetValueOrDefault(field));
+            next[own] = row.Creates?.GetValueOrDefault(field) is { } text ? StagedImportChildren.Key(text) : Saved(row.Values.GetValueOrDefault(field));
         }
         return next;
     }
@@ -126,7 +124,7 @@ public static class StagedImportRelations
 
     private static bool Same(object? before, object? after)
         => before is DateTime b && after is DateTime a && a.TimeOfDay == TimeSpan.Zero ? b.Date == a
-            : string.Equals(Key(before), Key(after), StringComparison.Ordinal);
+            : string.Equals(StagedImportChildren.Key(before), StagedImportChildren.Key(after), StringComparison.Ordinal);
 
     /// <summary>What an existing child takes from the file: null when it is another child (its match fields differ), else its changes; a blank cell clears,
     /// unless the field is kept. Pure.</summary>
@@ -145,15 +143,27 @@ public static class StagedImportRelations
         return changes;
     }
 
-    /// <summary>The saved child rows of the record <paramref name="parentId"/> that hold the group's <c>existing.where</c>.</summary>
+    /// <summary>The field that tells the blocks of a group with a model apart (<c>unique.field</c>), or null.</summary>
+    public static string? KeyOf(JsonObject group) => group["model"] is null ? null : Str((group["unique"] as JsonObject)?["field"]);
+
+    /// <summary>The saved child that holds the same <paramref name="key"/> as the block, with what the block changes on it: an empty cell changes nothing.
+    /// Null when no saved child has the key. Pure.</summary>
+    public static (Dictionary<string, object?> Saved, Dictionary<string, object?> Changes)? KeyedChanges(string? key,
+        IReadOnlyList<Dictionary<string, object?>> saved, IReadOnlyDictionary<string, object?> values)
+    {
+        if (key is null || StagedImportClassifier.Blank(values.GetValueOrDefault(key))
+            || saved.LastOrDefault(s => Same(s.GetValueOrDefault(key), values.GetValueOrDefault(key))) is not { } own) return null;
+        return (own, values.Where(v => !StagedImportClassifier.Blank(v.Value) && !Same(own.GetValueOrDefault(v.Key), v.Value)).ToDictionary(StringComparer.Ordinal));
+    }
+
+    /// <summary>The saved child rows of the record <paramref name="parentId"/> that hold <paramref name="where"/> (the group's <c>existing.where</c>).</summary>
     internal static async Task<List<Dictionary<string, object?>>> SavedChildrenAsync(IServiceProvider services, PEMSDbContext db, RecordModel child,
-        string link,
-        int parentId, JsonObject existing, string? userName, CancellationToken ct)
+        string link, int parentId, JsonObject? where, string? userName, CancellationToken ct)
     {
         var parameters = new List<object?>();
         var filter = new RecordFilter(child, parameters);
         filter.Add($"{RecordSql.Column(child, link)} = {filter.Param(parentId)}");
-        await filter.WhereAsync(services, existing["where"] as JsonObject, null, userName, ct);
+        await filter.WhereAsync(services, where, null, userName, ct);
         var names = RecordFields.All(child);
         return await RecordDb.RowsAsync(db,
             $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(child, n)))} FROM {RecordSql.Quoted(child.Key)}{filter.Sql} ORDER BY "

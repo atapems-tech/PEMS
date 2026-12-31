@@ -160,6 +160,15 @@
         "min": 2,
         "max": 100,
         "default": 3
+      },
+      {
+        "slug": "read-chars",
+        "type": "number",
+        "title": { "fa": "تعداد نویسه‌ای که از یک مدرک خوانده می‌شود (بیشتر، زمان‌برتر است)", "en": "Characters read of a document (more takes longer)" },
+        "required": true,
+        "min": 1000,
+        "max": 200000,
+        "default": 6000
       }
     ]
   }

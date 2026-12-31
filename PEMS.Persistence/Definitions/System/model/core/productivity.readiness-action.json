@@ -36,7 +36,7 @@
         "cancelUrl": "/productivity/readiness-action",
         "create": { "title": { "en": "New readiness action", "fa": "اقدام آمادگی جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
         "edit": { "title": { "en": "Edit readiness action", "fa": "ویرایش اقدام آمادگی" }, "warnOnLeave": true },
-        "fields": ["readiness", "action", "component-choice", "owner", "due-date", "step-status"]
+        "fields": ["readiness", "action", "component-choice", { "name": "owner", "optionsFrom": "erm-user-options" }, "due-date", "step-status"]
       }
     }
   }

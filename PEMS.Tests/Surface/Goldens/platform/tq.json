@@ -132,7 +132,7 @@
             "name": "overdue",
             "where": {
               "required-response-date": {
-                "lt": "$now"
+                "lt": "$today"
               },
               "status": {
                 "in": [
@@ -220,7 +220,7 @@
         },
         "computed": [
           {
-            "expression": "row.status in ['Open', 'Reopened'] and row['required-response-date'] < now()",
+            "expression": "row.status in ['Open', 'Reopened'] and row['required-response-date'] < today()",
             "name": "isOverdue"
           },
           {
@@ -309,7 +309,7 @@
         },
         "computed": [
           {
-            "expression": "row.status in ['Open', 'Reopened'] and row['required-response-date'] < now()",
+            "expression": "row.status in ['Open', 'Reopened'] and row['required-response-date'] < today()",
             "name": "isOverdue"
           },
           {

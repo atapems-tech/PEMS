@@ -149,7 +149,7 @@
         },
         "reads": {
           "qc-package-options": {
-            "title": { "fa": "بسته‌های خرید", "en": "Procurement packages" },
+            "title": { "fa": "بسته‌های تدارکات", "en": "Procurement packages" },
             "kind": "provider",
             "provider": "record-options",
             "model": "supply.procurement-package",
@@ -229,7 +229,7 @@
                 {
                   "href": "/f/qc-itp-approve?id={{params.id}}",
                   "text": { "en": "Approve and activate", "fa": "تأیید و فعال‌سازی" },
-                  "showWhen": "record.canApprove == true"
+                  "showWhen": "record.canApprove == true and record.state == 'draft'"
                 },
                 { "href": "/f/qc-itp-add-line-item?itpId={{params.id}}", "text": { "en": "Add a line item", "fa": "افزودن ردیف" }, "permission": "Inspection.Create" },
                 { "href": "/p/qc-itps", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
@@ -242,7 +242,7 @@
           "qc-itp-head": {
             "title": { "fa": "سرصفحه ITP", "en": "ITP head" },
             "description": {
-              "fa": "یک برنامه با نام دیسیپلین، تجهیز، بسته خرید و قرارداد آن.",
+              "fa": "یک برنامه با نام دیسیپلین، تجهیز، بسته‌ی تدارکات و قرارداد آن.",
               "en": "One plan with the names of its discipline, equipment, procurement package and contract."
             },
             "permission": "Inspection.View",
@@ -261,7 +261,8 @@
               "equipment": "equipmentName",
               "package": "packageName",
               "contract": "contractName",
-              "referenceCodeStandard": "reference-standard"
+              "referenceCodeStandard": "reference-standard",
+              "state": "status"
             }
           }
         }
@@ -276,15 +277,6 @@
         "model": "quality.itp",
         "label": "{itp-number} - {title}",
         "order": "itp-number"
-      },
-      "qc-itp-line-options": {
-        "title": { "en": "ITP line items", "fa": "ردیف‌های ITP" },
-        "permission": "Inspection.Create",
-        "kind": "provider",
-        "provider": "record-options",
-        "model": "quality.itp-line",
-        "label": "{itp.itp-number} - {sequence-no} {activity}",
-        "order": ["itp", "sequence-no"]
       },
       "qc-project-options": {
         "title": { "fa": "پروژه‌ها", "en": "Projects" },
@@ -327,11 +319,7 @@
         },
         "payload": {
           "flow": { "slug": "itp" },
-          "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
-            { "slug": "active", "title": { "fa": "فعال", "en": "Active" } },
-            { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" } }
-          ],
+          "statuses": [{ "slug": "draft", "initial": true }, { "slug": "active" }, { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" } }],
           "transitions": [
             {
               "slug": "approve",

@@ -21,8 +21,6 @@ public interface IDataSourceProvider
     Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct);
     /// <summary>Checks the <c>parameters</c> of a data source definition that names this provider; refused at load.</summary>
     IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters) => [];
-    /// <summary>Seconds the options may be shared by the users of one permission set (the roles); 0 = never cached.</summary>
-    int CacheSeconds => 0;
     /// <summary>Whether the provider answers <see cref="DataSourceRequest.Search"/> for a source with these parameters in the database; else the host searches
     /// the list as read.</summary>
     bool Searches(IReadOnlyDictionary<string, string?> parameters) => false;
@@ -31,7 +29,11 @@ public interface IDataSourceProvider
 /// <summary>The values an action works on and who runs it.</summary>
 public sealed record ActionInvocation(IReadOnlyDictionary<string, string?> Values, string Culture, IReadOnlyCollection<string> Roles, string? UserName,
     JsonObject? Parameters = null, string? IpAddress = null, string? UserAgent = null,
-    IReadOnlyList<UploadedFile>? Files = null);
+    IReadOnlyList<UploadedFile>? Files = null)
+{
+    /// <summary>Only the right is asked, to offer a button: a step the run may skip (<c>when</c>) does not count.</summary>
+    public bool Offered { get; init; }
+}
 
 /// <summary>One value of a secret page: its label and the value (shown once, never stored).</summary>
 public sealed record SecretItem(TranslatableText Label, string Value);
@@ -156,9 +158,10 @@ public enum DataStatus { Ok, NotFound, Forbidden, Invalid }
 /// <summary>What <see cref="FormOptionsHydrator.AccessAsync"/> decided about a data source of options.</summary>
 public enum OptionsAccess { Allowed, Missing, Forbidden, NotOptions, NoProvider, ProviderForbidden, Denied }
 
-/// <summary><paramref name="HasMore"/> is true when rows follow the page (a tree picker asks the next page then).</summary>
+/// <summary><paramref name="HasMore"/> is true when rows follow the page (a tree picker asks the next page then); <paramref name="Told"/> says to the user
+/// why the list was not read.</summary>
 public sealed record DataResult(DataStatus Status, IReadOnlyList<object>? Items = null, int Total = 0, string? Error = null, bool HasMore = false,
-    string? Opened = null);
+    string? Opened = null, string? Told = null);
 
 /// <summary>A provider that asks the <c>permission</c> of its parameters itself (<see cref="RecordAccess.Permission"/>), so a source that reads it may hand its
 /// own on.</summary>

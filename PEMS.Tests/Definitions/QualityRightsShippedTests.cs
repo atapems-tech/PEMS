@@ -80,8 +80,8 @@ public sealed class QualityRightsShippedTests
     public async Task A_viewer_reads_everything_and_writes_nothing()
     {
         Assert.Equal(Rights("pages").Count(), (await OpenAsync("pages", "Viewer")).Length);
-        // the list of the equipment page asks the right of the equipment, the choices of two forms the right of their form
-        Assert.Equal(["equipment-ncrs", "qc-itp-line-options", "qc-itp-options"], Rights("sources").Select(s => s.Key).Except(await OpenAsync("sources", "Viewer")).Order(StringComparer.Ordinal));
+        // the list of the equipment page asks the right of the equipment, the choices and the values of three forms the right of their form
+        Assert.Equal(["equipment-ncrs", "qc-itp-line-options", "qc-itp-options", "qc-ncr-for-disposition"], Rights("sources").Select(s => s.Key).Except(await OpenAsync("sources", "Viewer")).Order(StringComparer.Ordinal));
         foreach (var section in new[] { "forms", "actions" }) Assert.Empty(await OpenAsync(section, "Viewer"));
     }
 

@@ -86,8 +86,8 @@ public sealed class LetterListsShippedTests
     [Fact]
     public void A_referral_is_overdue_until_it_is_completed()
     {
-        Assert.True(Computed("letter-referrals", "overdue").EvaluateCondition(Context(Row(("status", "Pending"), ("due-date", Now.AddHours(-1))))));
-        Assert.False(Computed("letter-referrals", "overdue").EvaluateCondition(Context(Row(("status", "Pending"), ("due-date", Now.AddHours(1))))));
+        Assert.True(Computed("letter-referrals", "overdue").EvaluateCondition(Context(Row(("status", "Pending"), ("due-date", Now.AddDays(-1))))));
+        Assert.False(Computed("letter-referrals", "overdue").EvaluateCondition(Context(Row(("status", "Pending"), ("due-date", Now.Date)))));   // due today is not late yet
         Assert.False(Computed("letter-referrals", "overdue").EvaluateCondition(Context(Row(("status", "Completed"), ("due-date", Now.AddDays(-9))))));
         Assert.False(Computed("letter-referrals", "overdue").EvaluateCondition(Context(Row(("status", "Pending"), ("due-date", null)))));
     }

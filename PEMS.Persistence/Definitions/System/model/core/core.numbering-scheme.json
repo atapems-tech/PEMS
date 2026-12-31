@@ -104,15 +104,44 @@
         "description": { "en": "Numbering preview (page definition)", "fa": "پیش‌نمایش شماره‌گذاری (تعریف صفحه)" },
         "width": 200,
         "columns": [
-          { "key": "documentType", "header": { "en": "Document type (type it)", "fa": "نوع سند" } },
-          { "key": "pattern", "width": 260, "header": { "en": "Pattern (type it)", "fa": "الگو" } },
-          { "key": "padWidth", "width": 150, "header": { "en": "Pad width (type it)", "fa": "ارقام" }, "type": "number" },
-          { "key": "calendar", "width": 220, "header": { "en": "Calendar (Jalali or Gregorian)", "fa": "تقویم" } },
-          { "key": "resetPeriod", "header": { "en": "Reset (Never or Yearly)", "fa": "بازنشانی" } },
+          { "key": "documentType", "header": { "en": "Document type", "fa": "نوع سند" }, "filterable": false },
+          { "key": "pattern", "width": 260, "header": { "en": "Pattern", "fa": "الگو" }, "filterable": false },
+          { "key": "padWidth", "width": 150, "header": { "en": "Pad width", "fa": "تعداد ارقام" }, "type": "number", "filterable": false },
+          { "key": "calendar", "width": 220, "header": { "en": "Calendar", "fa": "تقویم" }, "filterable": false },
+          { "key": "resetPeriod", "header": { "en": "Reset", "fa": "بازنشانی" }, "filterable": false },
           { "key": "number", "width": 220, "header": { "en": "Sample number", "fa": "شماره‌ی نمونه" }, "filterable": false, "sortable": false },
           { "key": "error", "width": 260, "header": { "en": "Error", "fa": "خطا" }, "filterable": false, "sortable": false }
         ],
-        "args": { "url": "/d/numbering-preview-rows", "idField": "documentType", "viewsKey": null },
+        "args": {
+          "url": "/d/numbering-preview-rows?f.documentType={{params.documentType|url}}&f.pattern={{params.pattern|url}}&f.padWidth={{params.padWidth|url}}&f.calendar={{params.calendar|url}}&f.resetPeriod={{params.resetPeriod|url}}",
+          "idField": "documentType",
+          "viewsKey": null
+        },
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "filters": [
+                { "name": "documentType", "kind": "text" },
+                { "name": "pattern", "kind": "text" },
+                { "name": "padWidth", "kind": "text" },
+                {
+                  "name": "calendar",
+                  "kind": "select",
+                  "options": [{ "value": "Jalali", "label": { "en": "Jalali", "fa": "شمسی" } }, { "value": "Gregorian", "label": { "en": "Gregorian", "fa": "میلادی" } }]
+                },
+                {
+                  "name": "resetPeriod",
+                  "kind": "select",
+                  "options": [{ "value": "Never", "label": { "en": "Never", "fa": "هرگز" } }, { "value": "Yearly", "label": { "en": "Yearly", "fa": "سالانه" } }]
+                }
+              ],
+              "inputId": "numbering-preview-filters",
+              "resetUrl": "/p/numbering-preview"
+            },
+            { "id": "list", "list": "def:entity-list" }
+          ]
+        },
         "layout": "list-page"
       }
     },
@@ -140,7 +169,13 @@
           "load": { "operation": { "service": "Numbering", "action": "SchemeOf", "args": { "documentType": "param:id" } } }
         },
         "fields": [
-          "pattern",
+          {
+            "field": "pattern",
+            "helpText": {
+              "en": "Letters, digits, - _ . and these words: {SEQ} (once, the number), {YYYY} or {YY} (the year), {PROJECT}, {DISC}.",
+              "fa": "حرف و رقم لاتین، - _ . و این واژه‌ها: {SEQ} (یک بار، شماره)، {YYYY} یا {YY} (سال)، {PROJECT} (پروژه)، {DISC} (دیسیپلین)."
+            }
+          },
           { "field": "pad-width" },
           "calendar",
           { "field": "reset-period" },

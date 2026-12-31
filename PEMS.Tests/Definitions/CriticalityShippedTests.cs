@@ -17,13 +17,6 @@ public sealed class CriticalityShippedTests
         => new ValuesComputeStep().ExecuteAsync(new ActionInvocation(values.ToDictionary(v => v.Name, v => v.Value, StringComparer.Ordinal), "en", [], "sara", (JsonObject)Step(action, step)["parameters"]!.DeepClone()), CancellationToken.None).GetAwaiter().GetResult();
 
     [Theory]
-    [InlineData("reliability.criticality-assessment", "CriticalityAssessments")]
-    [InlineData("reliability.criticality-evidence", "CriticalityAssessmentEvidences")]
-    [InlineData("assets.equipment-criticality", "EquipmentCriticalities")]
-    public void The_models_stand_on_the_tables_that_hold_the_stored_rows(string model, string table)
-        => Assert.Equal(table, (string?)ShippedDefinitions.Payload("model", model)["adopt"]!["table"]!["name"]);
-
-    [Theory]
     [InlineData("draft", "3", "4", "5", true)]
     [InlineData("draft", null, null, null, true)]
     [InlineData("draft", "0", "4", "5", false)]
@@ -76,8 +69,8 @@ public sealed class CriticalityShippedTests
     {
         var approved = Approve(environment: "1", safety: top).Returned!;
         Assert.Equal(top, approved["top"]);
-        Assert.Equal($"Score {top}/5 (Framework PEMS-CRIT-1.0)", approved["safety"]);
-        Assert.StartsWith("Published from approved Criticality Assessment #7 (approved by sara on ", approved["note"]);
+        Assert.Equal($"Score {top} of 5 (framework PEMS-CRIT-1.0)", approved["safety"]);
+        Assert.StartsWith("From the criticality assessment approved by sara on ", approved["note"]);
 
         var published = Compute("criticality-assessment-approve", "k", ("top", approved["top"])).Returned!;
         Assert.Equal(expected, published["class"]);

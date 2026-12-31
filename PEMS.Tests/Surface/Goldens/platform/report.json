@@ -519,7 +519,7 @@
             "name": "OverdueReferrals",
             "where": {
               "due-date": {
-                "lt": "$now"
+                "lt": "$today"
               },
               "status": {
                 "ne": "Completed"
@@ -1017,7 +1017,7 @@
                 "null": true
               },
               "planned-date": {
-                "lt": "$now"
+                "lt": "$today"
               }
             }
           },
@@ -1989,6 +1989,12 @@
       "kind": "data-source",
       "parameters": {
         "groupBy": "review-category",
+        "lookups": [
+          {
+            "field": "review-category",
+            "name": "categoryName"
+          }
+        ],
         "measures": [
           {
             "fn": "count",
@@ -2020,6 +2026,12 @@
       "kind": "data-source",
       "parameters": {
         "groupBy": "workflow-status",
+        "lookups": [
+          {
+            "field": "workflow-status",
+            "name": "statusName"
+          }
+        ],
         "measures": [
           {
             "fn": "count",
@@ -2172,7 +2184,7 @@
             "fn": "count",
             "name": "OverdueCount",
             "where": {
-              "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < now()",
+              "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < today()",
               "notExists": {
                 "match": {
                   "vdr-item": "id"

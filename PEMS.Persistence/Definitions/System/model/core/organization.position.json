@@ -106,7 +106,7 @@
         "columns": [
           { "key": "positionCode", "header": { "en": "Code", "fa": "کد" } },
           { "key": "positionTitle", "header": { "en": "Position", "fa": "سمت" }, "width": 260 },
-          { "key": "parentId", "header": { "en": "Parent node", "fa": "گره مافوق" }, "width": 160 },
+          { "key": "parentName", "header": { "en": "Parent node", "fa": "گره مافوق" }, "width": 160 },
           { "key": "employeeName", "header": { "en": "Holder", "fa": "دارنده" }, "width": 220 },
           { "key": "departmentName", "width": 180 },
           { "key": "teamName", "width": 140 },
@@ -154,7 +154,7 @@
           "fields": ["id", "positionCode", "title", "department", "team", "parent-position", "sort-order"],
           "where": { "is-active": true },
           "sort": ["sort-order", "title"],
-          "lookups": { "departmentName": "department.name", "teamName": "team.name" },
+          "lookups": { "parentName": "parent-position.title", "departmentName": "department.name", "teamName": "team.name" },
           "counts": [
             {
               "name": "childCount",
@@ -189,7 +189,7 @@
             }
           ],
           "computed": [
-            { "name": "lifecycle", "expression": "row.holderCount == 0 ? 'VACANT' : 'OCCUPIED'" },
+            { "name": "lifecycle", "expression": "row.holderCount == 0 ? 'VACANT' : 'OCCUPIED'", "texts": { "use": "organization.occupancy-words" } },
             { "name": "assignmentFrom", "expression": "dateOf(row.heldFrom)" },
             { "name": "assignmentTo", "expression": "dateOf(row.heldTo)" }
           ],
@@ -487,6 +487,16 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "record": ["positionId", "returnTeamId"],
+        "load": { "source": "team-position-for-edit", "args": { "id": "param:positionId" } },
+        "reads": {
+          "team-position-for-edit": {
+            "title": { "en": "The values of a position for its edit form", "fa": "مقدارهای یک سمت برای فرم ویرایش" },
+            "permission": "Team.Edit",
+            "fields": ["title", "sortOrder", "description"],
+            "where": { "id": "param:id" },
+            "limit": 1
+          }
+        },
         "fields": ["title", { "field": "sort-order", "required": true }, { "field": "description", "span": 2 }]
       }
     },
@@ -664,12 +674,7 @@
           "is-active": true,
           "parent-position.is-active": true,
           "$expr": "row['parent-position'] == null or row['parent-position'] != row.id",
-          "notExists": {
-            "model": "organization.assignment",
-            "match": { "position": "parent-position" },
-            "where": { "is-active": true },
-            "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-          }
+          "notExists": { "use": "organization.held-now-by", "match": { "position": "parent-position" } }
         }
       },
       "organization-issue-no-department": {
@@ -727,7 +732,11 @@
         "sourceCounts": [{ "name": "issueCount", "source": "organization-issues-rows", "column": "positionId", "where": "row.severity != 'P3'" }],
         "computed": [
           { "name": "isVacant", "expression": "row.holderCount == 0" },
-          { "name": "lifecycle", "expression": "row['is-active'] ? (row.holderCount == 0 ? 'VACANT' : 'OCCUPIED') : 'INACTIVE'" }
+          {
+            "name": "lifecycle",
+            "expression": "row['is-active'] ? (row.holderCount == 0 ? 'VACANT' : 'OCCUPIED') : 'INACTIVE'",
+            "texts": { "use": "organization.occupancy-words" }
+          }
         ],
         "as": { "positionId": "id" }
       },
@@ -792,11 +801,7 @@
                 "texts": { "HOLDER_EMPLOYEE_INACTIVE": { "en": "Holder {holder} is inactive.", "fa": "دارنده‌ی سمت، {holder}، غیرفعال است." } }
               }
             ],
-            "where": {
-              "is-active": true,
-              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-              "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": false } }
-            },
+            "where": { "use": "organization.in-force", "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": false } } },
             "as": { "positionId": "position" }
           }
         }
@@ -813,12 +818,7 @@
             "where": {
               "is-active": true,
               "exists": { "model": "core.user", "match": { "employee-id": "id" }, "where": { "is-active": true } },
-              "notExists": {
-                "model": "organization.assignment",
-                "match": { "employee": "id" },
-                "where": { "is-active": true, "is-primary": true },
-                "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-              }
+              "notExists": { "use": "organization.held-now-by", "match": { "position": null, "employee": "id" }, "where": { "is-primary": true } }
             },
             "sort": ["id"],
             "computed": [

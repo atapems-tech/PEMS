@@ -7,15 +7,15 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Tests.TestSupport;
 
-/// <summary>خطای گذرای «تزریق‌شده»؛ فقط <see cref="TestRetryingStrategy"/> آن را Retry می‌کند. این یک شبیه‌سازی است، نه قطع واقعی شبکه.</summary>
+/// <summary>An injected transient error, retried only by <see cref="TestRetryingStrategy"/>. A simulation, not a real loss of the network.</summary>
 public sealed class InjectedTransientException : Exception
 {
     public InjectedTransientException(string message) : base(message) { }
 }
 
 /// <summary>
-/// Execution Strategy آزمایشی: همان SqlServerRetryingExecutionStrategy تولید (با تعداد Retry کم و تأخیر ناچیز) که خطای گذرای تزریق‌شده را هم گذرا می‌داند.
-/// بدنه‌ی عملیات داخل strategy.ExecuteAsync دقیقاً همان کدی است که در تولید اجرا می‌شود.
+/// The SqlServerRetryingExecutionStrategy of production with few retries and almost no delay, which counts the injected error as transient. The code inside
+/// strategy.ExecuteAsync is the one of production.
 /// </summary>
 public sealed class TestRetryingStrategy : SqlServerRetryingExecutionStrategy
 {
@@ -27,20 +27,20 @@ public sealed class TestRetryingStrategy : SqlServerRetryingExecutionStrategy
         => base.GetNextDelay(lastException) is null ? null : TimeSpan.FromMilliseconds(5);
 }
 
-/// <summary>وضعیت مشترک بین Interceptorهای یک سناریو (Commit نامطمئن).</summary>
+/// <summary>What the interceptors of one scenario share (a commit that is not certain).</summary>
 public sealed class CommitProbe
 {
-    /// <summary>تعداد دفعاتی که باید «بعد از Commit واقعی» خطا پرتاب شود (تأیید Commit گم شده).</summary>
+    /// <summary>How many times to throw after the real commit (its confirmation is lost).</summary>
     public int ThrowAfterRealCommit;
-    /// <summary>تعداد دفعاتی که باید «قبل از Commit واقعی» خطا پرتاب شود (Commit هرگز انجام نمی‌شود).</summary>
+    /// <summary>How many times to throw before the real commit (it never happens).</summary>
     public int ThrowBeforeRealCommit;
-    /// <summary>بعد از اولین خطای Commit، این تعداد اجرای دستور خواندن با خطای گذرا شکست می‌خورد (تلاش‌های بعدی Strategy).</summary>
+    /// <summary>After the first failed commit, this many reads fail with a transient error (the next tries of the strategy).</summary>
     public int TransientReadFailuresAfterCommitFailure;
-    /// <summary>بعد از تمام شدن بودجه‌ی خطاهای گذرا، هر خواندنِ بعدی با خطای غیرگذرا شکست می‌خورد (بررسی تأییدی ناممکن).</summary>
+    /// <summary>When the transient errors are used up, every further read fails with a lasting error (the check is impossible).</summary>
     public bool FailReadsNonTransientAfterBudget;
 
-    public int CommitCalls;            // تعداد CommitAsync هایی که EF واقعاً صدا زد (Committing)
-    public int RealCommits;            // تعداد Commit واقعیِ انجام‌شده روی SQL Server (Committed)
+    public int CommitCalls;            // how many times EF called CommitAsync (Committing)
+    public int RealCommits;            // how many commits SQL Server really made (Committed)
     public bool CommitFailureTriggered;
     public int ReadFailuresInjected;
 }
@@ -100,7 +100,7 @@ public sealed class ReadFaultInterceptor : DbCommandInterceptor
     }
 }
 
-/// <summary>شکست در ذخیره‌ی فیزیکی n‌ام (شماره‌گذاری: ۱ = A داده‌ی کسب‌وکار، ۲ = B AuditLog عمومی، ۳ = C رویداد، ۴ = D AuditLog عمومی رویداد).</summary>
+/// <summary>Fails the n-th physical save: 1 = A business data, 2 = B general AuditLog, 3 = C event, 4 = D general AuditLog of the event.</summary>
 public sealed class NthSaveFaultInterceptor : SaveChangesInterceptor
 {
     private Func<Exception>? _factory;
@@ -124,14 +124,14 @@ public sealed class NthSaveFaultInterceptor : SaveChangesInterceptor
     }
 }
 
-/// <summary>Strategy بدون Retry: هر استثنا (از جمله SqlException خامِ قطع اتصال) بدون تغییر به فراخواننده می‌رسد.</summary>
+/// <summary>A strategy without retry: every exception, also a raw SqlException of a lost connection, reaches the caller unchanged.</summary>
 public sealed class NoRetryStrategy : ExecutionStrategy
 {
     public NoRetryStrategy(ExecutionStrategyDependencies dependencies) : base(dependencies, 0, TimeSpan.Zero) { }
     protected override bool ShouldRetryOn(Exception exception) => false;
 }
 
-/// <summary>Strategy آزمایشی که هر SqlException (مثل قطع واقعی اتصال) را گذرا می‌داند - فقط برای تست قطع اتصال واقعی روی دیتابیس یک‌بارمصرف.</summary>
+/// <summary>A test strategy that counts every SqlException as transient; only for a really lost connection on the throw-away database.</summary>
 public sealed class RetryAnySqlExceptionStrategy : SqlServerRetryingExecutionStrategy
 {
     public RetryAnySqlExceptionStrategy(ExecutionStrategyDependencies dependencies, int maxRetryCount = 3) : base(dependencies, maxRetryCount) { }
@@ -141,9 +141,9 @@ public sealed class RetryAnySqlExceptionStrategy : SqlServerRetryingExecutionStr
 }
 
 /// <summary>
-/// قطع «واقعی» اتصال: درست قبل از ارسال Commit، نشست SQL Server همین اتصال را با KILL می‌بندد (نه سرویس SQL؛ فقط یک نشست). حفاظ‌ها: نشست باید متعلق به
-/// دیتابیس یک‌بارمصرفِ مورد انتظار باشد، کاربر-پردازش باشد و نشست خودِ اتصال مدیریتی نباشد؛ در غیر این صورت هیچ KILL‌ای اجرا نمی‌شود.
-/// آنچه این تست واقعاً اجرا می‌کند: SqlException واقعی از SqlClient و Rollback سمت سرور. آنچه اجرا نمی‌کند: «Commit روی سرور انجام شد ولی تأییدش گم شد».
+/// Really cuts the connection: just before the commit is sent, the session of this connection is ended with KILL (one session, not the service). Guards: the
+/// session belongs to the expected throw-away database, is a user process and is not the managing connection itself; otherwise no KILL runs. It shows a
+/// real SqlException and the rollback on the server; it does not show "committed on the server, but the confirmation was lost".
 /// </summary>
 public sealed class KillSessionAtCommitInterceptor : DbTransactionInterceptor
 {
@@ -179,8 +179,8 @@ public sealed class KillSessionAtCommitInterceptor : DbTransactionInterceptor
 }
 
 /// <summary>
-/// P0.5 - بستن یک نشست SQL Server با KILL، فقط وقتی نشست متعلق به دیتابیس یک‌بارمصرفِ مورد انتظار باشد، نشست کاربر باشد و نشست خودِ اتصال مدیریتی نباشد.
-/// فقط یک نشست بسته می‌شود؛ سرویس SQL Server هرگز دست نمی‌خورد.
+/// P0.5: ends one SQL Server session with KILL, only when it belongs to the expected throw-away database, is a user session and is not the managing
+/// connection itself. The SQL Server service is never touched.
 /// </summary>
 public static class SessionKiller
 {
@@ -197,15 +197,15 @@ public static class SessionKiller
                 throw new InvalidOperationException($"Refusing to KILL session {spid}: it does not belong to the expected disposable database.");
         }
         await using var kill = master.CreateCommand();
-        kill.CommandText = $"KILL {spid}";      // spid یک عدد صحیح (SqlConnection.ServerProcessId) است؛ نه ورودی کاربر
+        kill.CommandText = $"KILL {spid}";      // spid is a whole number (SqlConnection.ServerProcessId), not input of a user
         await kill.ExecuteNonQueryAsync(cancellationToken);
     }
 }
 
 /// <summary>
-/// P0.5 - تراکنشِ «در حال انجام» روی یک نشست جدا که قفل کاربردی مشخصی را نگه می‌دارد (و اختیاراً یک قرارداد Commit‌نشده درج می‌کند). نقش «تراکنش اصلی که هنوز
-/// تمام نشده» را بازی می‌کند: Commit می‌شود، با Rollback رها می‌شود، یا نشستش واقعاً با KILL بسته می‌شود. این یک نشست و قفل واقعی SQL Server است؛ اینکه
-/// نماینده‌ی «تراکنش اصلی» است شبیه‌سازی است.
+/// P0.5: a transaction in progress on a session of its own, which holds a given application lock (and may insert a contract without commit). It plays the
+/// original transaction that has not ended: it is committed, rolled back, or its session is ended with KILL. The session and the lock are real; only the
+/// role is simulated.
 /// </summary>
 public sealed class InFlightHolder : IAsyncDisposable
 {
@@ -219,7 +219,7 @@ public sealed class InFlightHolder : IAsyncDisposable
 
     public static async Task<InFlightHolder> StartAsync(DisposableSqlDatabase db, string lockResource, Contract? uncommittedContract = null)
     {
-        // بدون Execution Strategy تلاش‌مجدد (پیش‌فرض SqlServer): تراکنش کاربر مستقیم مجاز است
+        // no strategy with retries (the SqlServer default), so a transaction of our own is allowed
         var options = new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer(db.ConnectionString).Options;
         var ctx = new TestTables(options);
         var master = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(db.ConnectionString) { InitialCatalog = "master" }.ConnectionString;
@@ -233,7 +233,7 @@ public sealed class InFlightHolder : IAsyncDisposable
         if (uncommittedContract != null)
         {
             ctx.Set<Contract>().Add(uncommittedContract);
-            await ctx.SaveChangesAsync();          // درج Commit‌نشده، در تراکنش باز نگه داشته می‌شود
+            await ctx.SaveChangesAsync();          // inserted without commit, kept in the open transaction
         }
         return holder;
     }
@@ -244,14 +244,14 @@ public sealed class InFlightHolder : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        try { if (_tx != null) await _tx.DisposeAsync(); } catch { /* نشست ممکن است کشته شده باشد */ }
+        try { if (_tx != null) await _tx.DisposeAsync(); } catch { /* the session may have been ended */ }
         try { await _ctx.DisposeAsync(); } catch { }
     }
 }
 
 /// <summary>
-/// P0.5 - اولین دستور خواندنی که بعد از «شکست Commit» اجرا می‌شود (در این کد: قفل خواندن تأییدی) را یک‌بار معلق می‌کند و Callback را اجرا می‌کند؛ برای ساخت
-/// وضعیت «تراکنش اصلی هنوز باز است» دقیقاً قبل از خواندن تأییدی.
+/// P0.5: holds the first read after a failed commit once (here the read lock of the check) and runs the callback, to make "the original transaction is still
+/// open" just before the check.
 /// </summary>
 public sealed class FirstReaderAfterCommitFailureHook : DbCommandInterceptor
 {

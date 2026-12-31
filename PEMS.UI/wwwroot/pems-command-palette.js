@@ -188,7 +188,7 @@
             renderPalette(p);
         }
         p.input.focus();
-        p.input.select();
+        if (initial) p.input.setSelectionRange(initial.length, initial.length); else p.input.select();   // who began to type goes on after it
     }
 
     function closePalette(p) {
@@ -242,10 +242,12 @@
             e.preventDefault();
             if (p.backdrop.hidden) openPalette(p, ""); else closePalette(p);
         });
-        // the top-bar search box opens the palette with what was typed; without JavaScript it stays a normal form
+        // the top-bar search box opens the palette with a click, Enter or the first letter, which goes along; reached with Tab it does nothing, so Tab
+        // passes it, and it can take the focus back when the palette closes. Without JavaScript it stays a normal form.
         p.doc.querySelectorAll("[data-pems-command-palette-trigger]").forEach(function (box) {
-            function fromBox() { var v = box.value || ""; box.blur(); openPalette(p, v); }
-            box.addEventListener("focus", fromBox);
+            function fromBox() { var v = box.value; box.value = ""; openPalette(p, v); }
+            box.addEventListener("click", fromBox);
+            box.addEventListener("input", function () { if (box.value) fromBox(); });
             box.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); fromBox(); } });
         });
         p.doc.querySelectorAll("[data-pems-command-palette-open]").forEach(function (btn) {

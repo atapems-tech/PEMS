@@ -227,10 +227,7 @@
           "description",
           "required-date",
           "equipment-tag",
-          {
-            "hidden": true,
-            "name": "state"
-          },
+          "state",
           {
             "hidden": true,
             "name": "is-active"
@@ -329,10 +326,7 @@
           "description",
           "required-date",
           "created-at",
-          {
-            "hidden": true,
-            "name": "state"
-          },
+          "state",
           {
             "hidden": true,
             "name": "project-id"
@@ -822,6 +816,26 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/mr-quotation-for-edit": {
+      "key": "mr-quotation-for-edit",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "technical",
+          "commercial",
+          "approval"
+        ],
+        "limit": 1,
+        "model": "supply.mr-quotation",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "MaterialRequisition.Edit",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/mr-quotations": {
       "key": "mr-quotations",
       "kind": "data-source",
@@ -1013,6 +1027,7 @@
             "fa": "مبلغ"
           },
           "labelHidden": false,
+          "min": 0,
           "multiple": false,
           "name": "quotedAmount",
           "ordered": false,
@@ -1206,6 +1221,7 @@
             "fa": "مبلغ"
           },
           "labelHidden": false,
+          "min": 0,
           "multiple": false,
           "name": "quotedAmount",
           "ordered": false,
@@ -2615,6 +2631,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "correspondence.letter.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2750,6 +2767,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "correspondence.letter.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2971,6 +2989,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.mr-quotation.quotation-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3196,6 +3215,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.mr-quotation.quotation-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3538,6 +3558,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.mr-quotation.quotation-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3781,6 +3802,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.mr-quotation.quotation-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3873,6 +3895,7 @@
       "mr-parts-stock",
       "mr-parts-stock-text",
       "mr-projects",
+      "mr-quotation-for-edit",
       "mr-quotations"
     ],
     "form": [
@@ -4095,6 +4118,7 @@
         "/d/mr-parts-stock": true,
         "/d/mr-parts-stock-text": true,
         "/d/mr-projects": true,
+        "/d/mr-quotation-for-edit": true,
         "/d/mr-quotations": true,
         "/f/mr-add-quotation": true,
         "/f/mr-add-quotation/{id}": true,
@@ -4176,6 +4200,7 @@
         "/d/mr-parts-stock": true,
         "/d/mr-parts-stock-text": true,
         "/d/mr-projects": true,
+        "/d/mr-quotation-for-edit": true,
         "/d/mr-quotations": true,
         "/f/mr-add-quotation": true,
         "/f/mr-add-quotation/{id}": true,
@@ -4663,6 +4688,7 @@
         "/d/mr-parts-stock": true,
         "/d/mr-parts-stock-text": true,
         "/d/mr-projects": true,
+        "/d/mr-quotation-for-edit": true,
         "/d/mr-quotations": true,
         "/f/mr-add-quotation": true,
         "/f/mr-add-quotation/{id}": true,
@@ -4719,6 +4745,7 @@
         "/d/mr-grid": true,
         "/d/mr-items": true,
         "/d/mr-letters": true,
+        "/d/mr-quotation-for-edit": true,
         "/d/mr-quotations": true,
         "/f/mr-add-quotation": true,
         "/f/mr-add-quotation/{id}": true,
@@ -5220,6 +5247,7 @@
         "/d/mr-parts-stock": true,
         "/d/mr-parts-stock-text": true,
         "/d/mr-projects": true,
+        "/d/mr-quotation-for-edit": true,
         "/d/mr-quotations": true,
         "/f/mr-add-quotation": true,
         "/f/mr-add-quotation/{id}": true,

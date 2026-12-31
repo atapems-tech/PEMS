@@ -58,6 +58,79 @@
           }
         }
       ]
+    },
+    "list": {
+      "production-targets": {
+        "title": { "en": "Production targets", "fa": "هدف‌های تولید" },
+        "permission": "Production.View",
+        "columns": [
+          { "key": "targetDate", "width": 120, "type": "date" },
+          { "key": "workCenter", "width": 130 },
+          { "key": "material", "width": 150 },
+          { "key": "shift", "width": 100 },
+          { "key": "order", "width": 150 },
+          { "key": "targetQuantity", "width": 130 },
+          { "key": "uom", "width": 80 },
+          "isActive"
+        ],
+        "buttons": [
+          { "key": "edit", "url": "/f/production-target/{id}", "permission": "Production.Edit" },
+          { "key": "toggle", "url": "/a/production-targets-toggle", "permission": "Production.Edit" }
+        ],
+        "buttonsWidth": 280,
+        "args": { "idField": "productionTargetId", "newUrl": "/f/production-target", "newLabel": { "en": "New target", "fa": "هدف جدید" } },
+        "rows": {
+          "title": { "en": "Production targets, all rows", "fa": "هدف‌های تولید، همه‌ی ردیف‌ها" },
+          "permission": "Production.View",
+          "fields": ["targetDate", "work-center", "material", "shift", "order", "uom", "targetQuantity", "isActive"],
+          "sort": ["-target-date", "-id"],
+          "lookups": [
+            { "name": "workCenterText", "field": "work-center", "label": "code" },
+            { "name": "materialText", "field": "material", "label": "material-code" },
+            { "name": "shiftText", "field": "shift", "label": "code" },
+            { "name": "orderText", "field": "order", "label": "order-number" },
+            { "name": "uomText", "field": "uom", "label": "code" }
+          ],
+          "as": { "workCenter": "workCenterText", "material": "materialText", "shift": "shiftText", "order": "orderText", "uom": "uomText", "productionTargetId": "id" }
+        },
+        "actions": { "production-targets-toggle": { "use": "production.toggle" } }
+      }
+    },
+    "form": {
+      "production-target": {
+        "warnOnLeave": true,
+        "create": {
+          "title": { "en": "New production target", "fa": "هدف تولید جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "save": {
+            "success": { "en": "The target was created.", "fa": "هدف تولید ایجاد شد." },
+            "redirect": "/p/production-targets",
+            "handler": "record.create",
+            "gate": "create"
+          }
+        },
+        "edit": { "use": "production.edit-way", "with": { "page": "production-targets", "en": "production target", "fa": "هدف تولید" } },
+        "fields": [
+          { "field": "target-date", "kind": "date" },
+          { "field": "work-center", "optionsFrom": "production-work-centers" },
+          { "field": "material", "optionsFrom": "production-materials", "searched": true },
+          { "field": "target-quantity" },
+          { "field": "uom", "optionsFrom": "production-uoms" },
+          { "field": "shift", "optionsFrom": "production-shifts" },
+          { "field": "order", "optionsFrom": "production-order-numbers", "searched": true }
+        ],
+        "reads": {
+          "production-order-numbers": {
+            "title": { "en": "Production orders", "fa": "سفارش‌های تولید" },
+            "kind": "provider",
+            "provider": "record-options",
+            "model": "production.order",
+            "label": "order-number",
+            "order": "-id",
+            "activeOnly": false
+          }
+        }
+      }
     }
   }
 }

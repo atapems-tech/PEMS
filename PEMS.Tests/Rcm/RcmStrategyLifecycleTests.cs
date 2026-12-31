@@ -7,8 +7,8 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Rcm;
 
 /// <summary>
-/// چرخه‌عمر استراتژی RCM روی گام‌های تعریف ارسالی (InMemory): قوانین سمت سرور، ورودی نامعتبر بدون استثنا (نه 500)،
-/// تکراری‌ها، ویرایش با کنترل RowVersion، نسخه‌بندی، تفکیک وظایف از طریق موتور گردش‌کار، و تاریخچه‌ی Append-only.
+/// The life of a strategy on the steps of the shipped definition (in memory): the server's rules, wrong input without an exception, doubles, editing with
+/// RowVersion, versions, separation of duties by the workflow engine, and a history that only grows.
 /// </summary>
 public class RcmStrategyLifecycleTests
 {
@@ -195,7 +195,7 @@ public class RcmStrategyLifecycleTests
 
         Assert.True(result.Success);
         Assert.Equal(id, result.Id);
-        Assert.Equal(1, await env.Ctx.Set<MaintenanceStrategy>().CountAsync()); // درجا، نه ردیف جدید
+        Assert.Equal(1, await env.Ctx.Set<MaintenanceStrategy>().CountAsync()); // in place, no new row
         var history = await env.HistoryAsync(id);
         var edited = history.Single(h => h.Action == "Edited");
         Assert.Equal("alice", edited.ActorName);
@@ -213,7 +213,7 @@ public class RcmStrategyLifecycleTests
         var id = (await env.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), actor)).Id!.Value;
 
         var row = env.Ctx.Set<MaintenanceStrategy>().Single();
-        row.RowVersion = new byte[] { 0, 0, 0, 0, 0, 0, 0, 7 }; // نسخه‌ی فعلی ردیف (پس از تغییر کاربر دوم)
+        row.RowVersion = new byte[] { 0, 0, 0, 0, 0, 0, 0, 7 }; // the version of the row after the second user's change
         await env.Ctx.SaveChangesAsync();
 
         var stale = RcmTestFactory.ValidInput(classId, modeId);
@@ -245,7 +245,7 @@ public class RcmStrategyLifecycleTests
         Assert.Equal(old.FamilyId, next.FamilyId);
         Assert.Equal(v1, next.SupersedesStrategyId);
 
-        var again = await env.UpdateAsync(v1, edit, RcmTestFactory.Actor(1)); // دومین پیش‌نویس هم‌خانواده
+        var again = await env.UpdateAsync(v1, edit, RcmTestFactory.Actor(1)); // a second draft of the family
         Assert.True(Has(again, "draft or in-review version of this strategy already exists"));
     }
 
@@ -262,7 +262,7 @@ public class RcmStrategyLifecycleTests
 
         await env.ReviewAsync(id, false, "needs rework", RcmTestFactory.Actor(2));
         Assert.Null(await env.RetireAsync(id, null, actor));
-        Assert.True(Has(await env.UpdateAsync(id, RcmTestFactory.ValidInput(classId, modeId), actor), "A strategy with status Retired cannot be edited."));
+        Assert.True(Has(await env.UpdateAsync(id, RcmTestFactory.ValidInput(classId, modeId), actor), "Only a draft, an approved or an active strategy can be edited."));
     }
 
     [Fact]
@@ -352,8 +352,8 @@ public class RcmStrategyLifecycleTests
         var author = RcmTestFactory.Actor(1);
         var id = (await env.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), author)).Id!.Value;
 
-        Assert.True(Has(await env.ReviewAsync(id, true, null, RcmTestFactory.Actor(2)), "The transition from Draft to Approved is not allowed."));
-        Assert.True(Has(await env.ActivateAsync(id, true, RcmTestFactory.Actor(2)), "The transition from Draft to Active is not allowed."));
+        Assert.True(Has(await env.ReviewAsync(id, true, null, RcmTestFactory.Actor(2)), "Only a strategy in review can be approved."));
+        Assert.True(Has(await env.ActivateAsync(id, true, RcmTestFactory.Actor(2)), "Only an approved strategy can be activated."));
     }
 
     // ---------- C12: versioning ----------

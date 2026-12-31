@@ -28,7 +28,7 @@
     "PEMS.Web.Controllers.PageHostController": 1,
     "PEMS.Web.Controllers.PageOptionsController": 1,
     "PEMS.Web.Controllers.RecoveryCodesController": 2,
-    "PEMS.Web.Controllers.SearchApiController": 4,
+    "PEMS.Web.Controllers.SearchApiController": 3,
     "PEMS.Web.Controllers.ThemeController": 1,
     "PEMS.Web.Controllers.WebAuthnController": 3
   }

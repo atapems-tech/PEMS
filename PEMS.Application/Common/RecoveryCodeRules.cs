@@ -3,7 +3,7 @@ using System.Text;
 
 namespace PEMS.Application.Common;
 
-/// <summary>قواعد خالص کدهای بازیابی یکبارمصرف حساب مدیر: تولید، نرمال‌سازی و هش/بررسی.</summary>
+/// <summary>Rules of the one-time recovery codes of an administrator: making, normalizing, hashing and checking them.</summary>
 public static class RecoveryCodeRules
 {
     public const int CodesPerSet = 10;
@@ -12,11 +12,11 @@ public static class RecoveryCodeRules
     public const int SaltLength = 16;
     public const int HashLength = 32;
 
-    // کد ۸۰ بیتی است، پس تکرار بالا لازم نیست؛ این مقدار فقط حمله‌ی آفلاین به نسخه‌ی پشتیبان دیتابیس را کندتر می‌کند و بررسی ۱۰ کد در هر تلاش را سریع نگه
-    // می‌دارد.
+    // A code has 80 bits, so many iterations are not needed: this only slows an offline attack on a database backup, and checking 10 codes in one try stays
+    // fast.
     public const int Pbkdf2Iterations = 10_000;
 
-    // بدون حروف مبهم (I, O, 0, 1) - دقیقاً ۳۲ نویسه
+    // without letters that look alike (I, O, 0, 1): exactly 32 characters
     private const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
     public static IReadOnlyList<string> GenerateSet()

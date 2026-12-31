@@ -11,6 +11,4 @@ public static class WorkflowActionRules
     public static string? ValidateAction(string? actionType, string? reason)
         => ActionRequiresReason(actionType) && string.IsNullOrWhiteSpace(reason)
             ? EngineWords.Say(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa", "workflowReason." + actionType) : null;
-
-    public static string? Normalize(string? reason) => string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
 }

@@ -307,6 +307,13 @@
               "en": "Status",
               "fa": "وضعیت"
             }
+          },
+          {
+            "field": "isActive",
+            "header": {
+              "en": "Active",
+              "fa": "فعال"
+            }
           }
         ],
         "dataSource": "instrument-grid",
@@ -363,8 +370,14 @@
             "as": "text",
             "handler": "values.compute",
             "parameters": {
+              "texts": {
+                "words": {
+                  "en": "Calibration due for instrument {{tag}}",
+                  "fa": "سررسید کالیبراسیون ابزار {{tag}}"
+                }
+              },
               "values": {
-                "description": "'Calibration due for instrument ' + coalesce(values.tag, '')"
+                "description": "fillTokens(values.words, 'tag', coalesce(values.tag, ''))"
               }
             },
             "values": {
@@ -496,6 +509,21 @@
             }
           },
           {
+            "as": "tag",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "equipment"
+              },
+              "model": "assets.equipment",
+              "optional": true,
+              "permission": "WorkRequest.Create"
+            },
+            "values": {
+              "equipment": "step:inst.equipment"
+            }
+          },
+          {
             "as": "text",
             "handler": "values.compute",
             "parameters": {
@@ -515,21 +543,21 @@
                 },
                 "alarm": {
                   "en": "Alarm {{tag}} ({{type}}): cause «{{cause}}» → effect «{{effect}}»",
-                  "fa": "آلارم {{tag}} ({{type}}): علت «{{cause}}» → نتیجه «{{effect}}»"
+                  "fa": "آلارم {{tag}} ({{type}}): علت «{{cause}}» ← نتیجه «{{effect}}»"
                 },
                 "signal": {
                   "en": " (signal: {{signal}})",
                   "fa": " (سیگنال: {{signal}})"
                 },
                 "title": {
-                  "en": "I&C Alarm/Trip - {{tag}} - Equipment #{{equipment}}",
-                  "fa": "آلارم/تریپ ابزار دقیق - {{tag}} - تجهیز #{{equipment}}"
+                  "en": "I&C Alarm/Trip - {{tag}} - Equipment {{equipment}}",
+                  "fa": "آلارم/تریپ ابزار دقیق - {{tag}} - تجهیز {{equipment}}"
                 }
               },
               "values": {
                 "condition": "fillTokens(step.texts.alarm, 'tag', (coalesce(values.alarmTag, '')), 'type', (coalesce(values.alarmType, '')), 'cause', coalesce(values.cause, ''), 'effect', coalesce(values.effect, '')) + (isEmpty(values.actionType) ? '' : fillTokens(step.texts.action, 'action', values.actionType)) + (isEmpty(values.tripSignal) ? '' : fillTokens(step.texts.signal, 'signal', values.tripSignal)) + '.'",
-                "priority": "(values.alarmPriority == 'Critical' or values.alarmPriority == 'High') ? values.alarmPriority : 'High'",
-                "title": "fillTokens(step.texts.title, 'tag', (coalesce(values.alarmTag, '')), 'equipment', text(values.equipment))"
+                "priority": "values.alarmPriority == 'Critical' ? 'Urgent' : 'High'",
+                "title": "fillTokens(step.texts.title, 'tag', (coalesce(values.alarmTag, '')), 'equipment', coalesce(values.equipmentTag, text(values.equipment)))"
               }
             },
             "values": {
@@ -541,6 +569,7 @@
               "effect": "step:ce.effect",
               "employee": "context:employeeId",
               "equipment": "step:inst.equipment",
+              "equipmentTag": "step:tag.tag-number",
               "tripSignal": "step:ce.trip-signal"
             }
           },
@@ -573,6 +602,21 @@
       "success": {
         "en": "The work request was created.",
         "fa": "درخواست کار ساخته شد."
+      }
+    },
+    "/a/instrument-remove-control-loop": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "instrument-remove-control-loop",
+      "kind": "action",
+      "parameters": {
+        "model": "assets.control-loop"
+      },
+      "permission": "Equipment.Create",
+      "redirect": "/p/instruments",
+      "success": {
+        "en": "The control loop was taken off.",
+        "fa": "حلقه کنترل جدا شد."
       }
     },
     "/a/instrument-toggle-active": {
@@ -753,6 +797,7 @@
         "as": {
           "equipmentId": "equipment",
           "instrumentType": "instrument-type",
+          "isActive": "is-active",
           "lastCalibrationDate": "last-calibration-date",
           "loopNumber": "loop-number",
           "nextCalibrationDue": "next-calibration-due"
@@ -770,7 +815,8 @@
           "loop-number",
           "system",
           "last-calibration-date",
-          "next-calibration-due"
+          "next-calibration-due",
+          "is-active"
         ],
         "lookups": [
           {
@@ -792,10 +838,7 @@
         "model": "assets.instrument",
         "sort": [
           "equipment.tag-number"
-        ],
-        "where": {
-          "is-active": true
-        }
+        ]
       },
       "provider": "record",
       "providerGate": true,
@@ -969,18 +1012,12 @@
           "instrumentId": "instrument",
           "ioType": "io-type",
           "isActive": "is-active",
-          "plcName": "plc-name",
-          "signalType": "signal-type",
           "tagNumber": "tag-number"
         },
         "fields": [
           "instrument",
           "tag-number",
           "io-type",
-          "signal-type",
-          "plc-name",
-          "rack",
-          "slot",
           "channel",
           "address",
           "description",
@@ -989,7 +1026,6 @@
         "model": "assets.io-point",
         "search": [
           "tag-number",
-          "plc-name",
           "address",
           "description"
         ],
@@ -5212,7 +5248,6 @@
         },
         "alarms.table": {
           "columnOrder": [
-            "alarmId",
             "alarmTag",
             "alarmType",
             "priority",
@@ -5270,23 +5305,6 @@
               "sortable": true,
               "type": "text",
               "width": 160
-            },
-            "alarmId": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Alarm id",
-                "fa": "شناسه آلارم"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "alarmId",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 90
             },
             "alarmTag": {
               "actions": [],
@@ -5404,7 +5422,6 @@
         },
         "alarms.table.grid": {
           "columnOrder": [
-            "alarmId",
             "alarmTag",
             "alarmType",
             "priority",
@@ -5462,23 +5479,6 @@
               "sortable": true,
               "type": "text",
               "width": 160
-            },
-            "alarmId": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Alarm id",
-                "fa": "شناسه آلارم"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "alarmId",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 90
             },
             "alarmTag": {
               "actions": [],
@@ -6278,9 +6278,44 @@
             "description",
             "processArea",
             "controllerType",
-            "controllerSystem"
+            "controllerSystem",
+            "_actions"
           ],
           "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "confirm": {
+                    "en": "Take this control loop off the instrument?",
+                    "fa": "این حلقه کنترل از ابزار جدا شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "remove",
+                  "label": {
+                    "en": "Take off",
+                    "fa": "جدا کردن"
+                  },
+                  "method": "post",
+                  "tone": "danger",
+                  "url": "/a/instrument-remove-control-loop",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
             "controllerSystem": {
               "actions": [],
               "filterable": true,
@@ -6382,9 +6417,44 @@
             "description",
             "processArea",
             "controllerType",
-            "controllerSystem"
+            "controllerSystem",
+            "_actions"
           ],
           "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "confirm": {
+                    "en": "Take this control loop off the instrument?",
+                    "fa": "این حلقه کنترل از ابزار جدا شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "remove",
+                  "label": {
+                    "en": "Take off",
+                    "fa": "جدا کردن"
+                  },
+                  "method": "post",
+                  "tone": "danger",
+                  "url": "/a/instrument-remove-control-loop",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
             "controllerSystem": {
               "actions": [],
               "filterable": true,
@@ -6486,10 +6556,6 @@
           "columnOrder": [
             "tagNumber",
             "ioType",
-            "signalType",
-            "plcName",
-            "rack",
-            "slot",
             "channel",
             "address",
             "description"
@@ -6563,75 +6629,6 @@
               "sortable": true,
               "type": "text",
               "width": 100
-            },
-            "plcName": {
-              "actions": [],
-              "filterable": true,
-              "formerKey": "pLCName",
-              "header": {
-                "en": "PLC",
-                "fa": "PLC"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "plcName",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 110
-            },
-            "rack": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Rack",
-                "fa": "رک"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "rack",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 70
-            },
-            "signalType": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Signal",
-                "fa": "سیگنال"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "signalType",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 100
-            },
-            "slot": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Slot",
-                "fa": "اسلات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "slot",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 70
             },
             "tagNumber": {
               "actions": [],
@@ -6664,10 +6661,6 @@
           "columnOrder": [
             "tagNumber",
             "ioType",
-            "signalType",
-            "plcName",
-            "rack",
-            "slot",
             "channel",
             "address",
             "description"
@@ -6741,75 +6734,6 @@
               "sortable": true,
               "type": "text",
               "width": 100
-            },
-            "plcName": {
-              "actions": [],
-              "filterable": true,
-              "formerKey": "pLCName",
-              "header": {
-                "en": "PLC",
-                "fa": "PLC"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "plcName",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 110
-            },
-            "rack": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Rack",
-                "fa": "رک"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "rack",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 70
-            },
-            "signalType": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Signal",
-                "fa": "سیگنال"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "signalType",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 100
-            },
-            "slot": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Slot",
-                "fa": "اسلات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "slot",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 70
             },
             "tagNumber": {
               "actions": [],
@@ -6918,6 +6842,24 @@
               "label": {
                 "en": "Calibration status",
                 "fa": "وضعیت کالیبراسیون"
+              },
+              "labels": {
+                "DueSoon": {
+                  "en": "Due soon",
+                  "fa": "نزدیک سررسید"
+                },
+                "OK": {
+                  "en": "OK",
+                  "fa": "معتبر"
+                },
+                "Overdue": {
+                  "en": "Overdue",
+                  "fa": "معوق"
+                },
+                "Unknown": {
+                  "en": "Unknown",
+                  "fa": "نامعلوم"
+                }
               }
             },
             "communication": {
@@ -7211,6 +7153,7 @@
       "instrument-generate-calibration-work-order",
       "instrument-import",
       "instrument-raise-work-request",
+      "instrument-remove-control-loop",
       "instrument-toggle-active"
     ],
     "component": [
@@ -7255,7 +7198,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -7304,8 +7246,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -7320,7 +7266,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -7369,8 +7314,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -7385,7 +7334,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -7434,8 +7382,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -7450,7 +7402,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -7499,8 +7450,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -7515,7 +7470,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -7564,8 +7518,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -7580,7 +7538,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -7629,8 +7586,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -7645,7 +7606,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -7694,8 +7654,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -7710,7 +7674,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -7759,8 +7722,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -7775,7 +7742,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -7824,8 +7790,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -7840,7 +7810,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -7889,8 +7858,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -7905,7 +7878,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -7954,8 +7926,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -7970,7 +7946,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -8019,8 +7994,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -8035,7 +8014,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -8084,8 +8062,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -8149,8 +8131,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -8165,7 +8151,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -8214,8 +8199,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -8280,8 +8269,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -8346,8 +8339,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -8362,7 +8359,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -8411,8 +8407,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -8427,7 +8427,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -8476,8 +8475,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -8492,7 +8495,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -8541,8 +8543,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -8557,7 +8563,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -8606,8 +8611,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -8622,7 +8631,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -8671,8 +8679,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -8687,7 +8699,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -8736,8 +8747,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -8752,7 +8767,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -8801,8 +8815,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -8817,7 +8835,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -8866,8 +8883,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -8882,7 +8903,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -8931,8 +8951,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -8947,7 +8971,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -8996,8 +9019,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -9012,7 +9039,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -9061,8 +9087,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -9077,7 +9107,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -9126,8 +9155,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -9142,7 +9175,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -9191,8 +9223,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -9207,7 +9243,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -9256,8 +9291,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -9272,7 +9311,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -9321,8 +9359,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -9337,7 +9379,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -9386,8 +9427,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -9402,7 +9447,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -9451,8 +9495,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -9467,7 +9515,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -9516,8 +9563,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -9532,7 +9583,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -9581,8 +9631,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -9597,7 +9651,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -9646,8 +9699,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -9662,7 +9719,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -9711,8 +9767,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -9727,7 +9787,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -9776,8 +9835,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -9792,7 +9855,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -9841,8 +9903,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -9857,7 +9923,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -9906,8 +9971,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -9922,7 +9991,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -9971,8 +10039,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -9994,6 +10066,7 @@
         "/a/instrument-generate-calibration-work-order": true,
         "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
+        "/a/instrument-remove-control-loop": true,
         "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
@@ -10045,8 +10118,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -10061,7 +10138,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -10110,8 +10186,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -10126,7 +10206,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -10175,8 +10254,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -10191,7 +10274,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -10240,8 +10322,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -10256,7 +10342,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -10305,8 +10390,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -10321,7 +10410,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -10370,8 +10458,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -10386,7 +10478,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -10435,8 +10526,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -10451,7 +10546,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -10500,8 +10594,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -10516,7 +10614,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -10565,8 +10662,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -10581,7 +10682,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -10630,8 +10730,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -10646,7 +10750,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -10695,8 +10798,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -10711,7 +10818,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -10760,8 +10866,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -10776,7 +10886,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -10825,8 +10934,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -10841,7 +10954,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -10890,8 +11002,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -10906,7 +11022,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -10955,8 +11070,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -10971,7 +11090,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -11020,8 +11138,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -11036,7 +11158,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -11085,8 +11206,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -11101,7 +11226,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -11150,8 +11274,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -11166,7 +11294,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -11215,8 +11342,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -11231,7 +11362,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -11280,8 +11410,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -11296,7 +11430,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -11345,8 +11478,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -11361,7 +11498,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -11410,8 +11546,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -11426,7 +11566,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -11475,8 +11614,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -11491,7 +11634,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -11540,8 +11682,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -11556,7 +11702,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -11605,8 +11750,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -11621,7 +11770,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -11670,8 +11818,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -11686,7 +11838,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -11735,8 +11886,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -11751,7 +11906,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -11800,8 +11954,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -11816,7 +11974,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -11865,8 +12022,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -11881,7 +12042,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -11930,8 +12090,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -11946,7 +12110,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -11995,8 +12158,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -12011,7 +12178,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -12060,8 +12226,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -12076,7 +12246,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -12125,8 +12294,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -12141,7 +12314,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -12190,8 +12362,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -12206,7 +12382,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -12255,8 +12430,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -12271,7 +12450,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -12320,8 +12498,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -12336,7 +12518,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -12385,8 +12566,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -12408,6 +12593,7 @@
         "/a/instrument-generate-calibration-work-order": true,
         "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
+        "/a/instrument-remove-control-loop": true,
         "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
@@ -12459,8 +12645,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -12475,7 +12665,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -12524,8 +12713,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -12540,7 +12733,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -12589,8 +12781,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,
@@ -12605,7 +12801,6 @@
         "/a/instrument-add-calibration": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-raise-work-request": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
@@ -12654,8 +12849,12 @@
           },
           "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.table": true,
-          "control-loop.table.grid": true,
+          "control-loop.table": {
+            "remove": true
+          },
+          "control-loop.table.grid": {
+            "remove": true
+          },
           "control-loop.table.title": true,
           "io-points": true,
           "io-points.table": true,

@@ -38,7 +38,7 @@ public sealed class AdoptionRatchetTests
         ("table", new Regex(@"<table\b", RegexOptions.Compiled), true, true),
         ("info-grid", new Regex(@"\bvs-info__label\b|<dt\b", RegexOptions.Compiled), true, true),   // SCRUM-337: record-view
         ("kpi-tile", new Regex(@"class=""kpi-card\b", RegexOptions.Compiled), true, true),   // SCRUM-337: kpi-tile
-        // SCRUM-337 Skeleton: "Loading..." text as a placeholder (skeleton / PemsSkeleton.show); the skeleton's own label="..." is not counted
+        // SCRUM-337 Skeleton: "Loading..." text as a placeholder (skeleton); the skeleton's own label="..." is not counted
         ("loading-text", new Regex(@"(?<!label=""[^>]{0,80})(Loading\.\.\.|Loading…|در حال بارگذاری|در حال جستجو)", RegexOptions.Compiled), true, true),
         // SCRUM-337 Chart: a chart drawn by hand (Chart.js, a chart canvas, a hand-written Bklit host) instead of the chart component
         ("chart", new Regex(@"new Chart\(|data-bk-chart=|<canvas[^>]*[Cc]hart", RegexOptions.Compiled), true, true),

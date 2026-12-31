@@ -1,6 +1,6 @@
 namespace PEMS.Application.DTOs;
 
-/// <summary>تعریف پیش‌فرض یک آیتم سیستمی سایدبار (کاتالوگ کد).</summary>
+/// <summary>The default of a system item of the sidebar.</summary>
 public sealed record NavigationMenuItemDefinition(
     string Key,
     string? ParentKey,
@@ -22,7 +22,7 @@ public sealed record NavigationMenuItemDefinition(
     string? TitleFa = null,
     bool HiddenByDefault = false);   // B12: inserted switched off (IsActive false); after that the administrator owns it
 
-/// <summary>یک آیتم ذخیره‌شده (برای ساخت سایدبار و صفحه‌ی مدیریت).</summary>
+/// <summary>A stored item, for the sidebar and its admin page.</summary>
 public sealed class NavigationMenuItemDto
 {
     public int Id { get; set; }
@@ -49,7 +49,7 @@ public sealed class NavigationMenuItemDto
     public string? RowVersion { get; set; }
 }
 
-/// <summary>ویرایش مدیر: فقط فیلدهای «مالکیت مدیر».</summary>
+/// <summary>What an administrator may edit: only the fields that belong to the administrator.</summary>
 public sealed class NavigationMenuItemEditInput
 {
     public string Key { get; set; } = "";
@@ -62,7 +62,7 @@ public sealed class NavigationMenuItemEditInput
     public string? RowVersion { get; set; }
 }
 
-/// <summary>پیوند سفارشی مدیر: فقط به مسیر داخلی موجود و با یک مجوز موجود یا بدون مجوز (Always).</summary>
+/// <summary>A link an administrator adds: only to an existing path of this site, with an existing permission or none (Always).</summary>
 public sealed class NavigationMenuCustomLinkInput
 {
     public string ParentKey { get; set; } = "";
@@ -75,7 +75,7 @@ public sealed class NavigationMenuCustomLinkInput
     public string? RequiredPermission { get; set; }
 }
 
-/// <summary>نتیجه‌ی عملیات مدیریت منو؛ Error کلید بومی‌سازی است.</summary>
+/// <summary>The result of a menu action; Error is a localization key.</summary>
 public sealed record NavigationMenuResult(bool Success, string? Error = null)
 {
     public static NavigationMenuResult Ok() => new(true);

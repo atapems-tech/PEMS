@@ -50,6 +50,13 @@
     ],
     "access": { "everyone": ["read", "create", "delete"], "fixed": { "read": ["SystemAdmin"], "write": ["SystemAdmin"] }, "derived": "none" },
     "sources": {
+      "definition-grant-keys": {
+        "title": { "en": "Definitions of a kind", "fa": "تعریف‌های یک نوع" },
+        "description": { "en": "Every definition of the chosen kind, by title and key", "fa": "همه‌ی تعریف‌های نوع انتخاب‌شده، با عنوان و کلید" },
+        "permission": "Definitions.View",
+        "kind": "provider",
+        "provider": "definition-keys"
+      },
       "definition-sod-grid": {
         "title": { "en": "Who may design and publish", "fa": "چه کسی طراحی و منتشر می‌کند" },
         "description": {
@@ -75,7 +82,7 @@
         ],
         "buttons": [{ "key": "remove", "method": "post", "url": "/a/definition-grant-delete", "confirm": { "en": "Remove this grant?", "fa": "این مجوز حذف شود؟" } }],
         "buttonsWidth": 120,
-        "args": { "idField": "DefinitionGrantId", "newUrl": "/f/definition-grant-create", "newLabel": { "en": "Grant a role", "fa": "مجوز برای نقش" }, "viewsKey": null },
+        "args": { "idField": "definitionGrantId", "newUrl": "/f/definition-grant-create", "newLabel": { "en": "Grant a role", "fa": "مجوز برای نقش" }, "viewsKey": null },
         "rows": {
           "description": { "en": "Which role may or may not open which definition", "fa": "کدام نقش کدام تعریف را باز کند" },
           "permission": "Definitions.View",
@@ -145,7 +152,15 @@
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
           "kind",
-          { "field": "definition-key" },
+          {
+            "field": "definition-key",
+            "kind": "select",
+            "optionsFrom": "definition-grant-keys",
+            "searched": true,
+            "dependsOn": "kind",
+            "dependsArg": "kind",
+            "helpText": { "en": "Choose the kind first.", "fa": "نخست نوع را انتخاب کنید." }
+          },
           { "field": "role-name" },
           { "field": "effect", "label": { "en": "Effect (deny always wins)", "fa": "اثر (ممنوع همیشه برنده است)" }, "required": true },
           { "field": "reason", "span": 2 }

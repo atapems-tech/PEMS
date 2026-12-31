@@ -13,8 +13,8 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Security;
 
 /// <summary>
-/// SCRUM-354 (۳۵۳.۱): محافظ آخرین مدیر فعال (سمت سرور)، ریست حساب مدیر توسط مدیر دیگر (رمز موقت یک‌بارنمایش و ۲۴ ساعته، تغییر اجباری، ریست MFA)،
-/// ممنوعیت ریست خود، و رد رمز موقت منقضی‌شده در ورود.
+/// SCRUM-354: the last active administrator is protected on the server; another administrator may reset an account (a temporary password shown once and
+/// valid for 24 hours, a forced change, MFA set again); nobody resets the own account, and an expired temporary password is refused at sign-in.
 /// </summary>
 public class AdminAccountServiceTests
 {
@@ -72,7 +72,7 @@ public class AdminAccountServiceTests
 
     private static Task<ApplicationUser> Reload(Env e, int id) => e.Ctx.Users.AsNoTracking().SingleAsync(u => u.Id == id);
 
-    // ------------------------------------------------------------------ محافظ آخرین مدیر
+    // ------------------------------------------------------------------ The last administrator
 
     [Fact]
     public async Task LastActiveAdmin_CannotBeDeactivated_OrDemoted_ButCanStayAsIs()
@@ -84,7 +84,7 @@ public class AdminAccountServiceTests
         Assert.True(await e.Admins.WouldLeaveNoActiveAdminAsync(only.Id, willBeActive: false, willBeAdmin: true));
         Assert.True(await e.Admins.WouldLeaveNoActiveAdminAsync(only.Id, willBeActive: true, willBeAdmin: false));
         Assert.True(await e.Admins.WouldLeaveNoActiveAdminAsync(only.Id, willBeActive: false, willBeAdmin: false));
-        Assert.False(await e.Admins.WouldLeaveNoActiveAdminAsync(only.Id, willBeActive: true, willBeAdmin: true));   // تغییر بی‌اثر روی مدیر بودن
+        Assert.False(await e.Admins.WouldLeaveNoActiveAdminAsync(only.Id, willBeActive: true, willBeAdmin: true));   // a change that does not touch the administrator role
     }
 
     [Fact]
@@ -93,11 +93,11 @@ public class AdminAccountServiceTests
         var e = NewEnv();
         var a1 = await AddUser(e, "admin1", true);
         var a2 = await AddUser(e, "admin2", true, active: false);
-        Assert.True(await e.Admins.WouldLeaveNoActiveAdminAsync(a1.Id, false, true));                                // admin2 غیرفعال است
+        Assert.True(await e.Admins.WouldLeaveNoActiveAdminAsync(a1.Id, false, true));                                // admin2 is inactive
 
         a2.IsActive = true;
         await e.Users.UpdateAsync(a2);
-        Assert.False(await e.Admins.WouldLeaveNoActiveAdminAsync(a1.Id, false, true));                               // حالا مدیر فعال دیگری هست
+        Assert.False(await e.Admins.WouldLeaveNoActiveAdminAsync(a1.Id, false, true));                               // now there is another active administrator
         Assert.False(await e.Admins.WouldLeaveNoActiveAdminAsync(a2.Id, true, false));
     }
 
@@ -110,7 +110,7 @@ public class AdminAccountServiceTests
         var dormant = await AddUser(e, "admin0", true, active: false);
 
         Assert.False(await e.Admins.WouldLeaveNoActiveAdminAsync(worker.Id, false, false));
-        Assert.False(await e.Admins.WouldLeaveNoActiveAdminAsync(dormant.Id, false, false));                          // الان مدیر فعال نیست
+        Assert.False(await e.Admins.WouldLeaveNoActiveAdminAsync(dormant.Id, false, false));                          // is not an active administrator now
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public class AdminAccountServiceTests
         Assert.False(await e.Admins.WouldLeaveNoActiveAdminAsync(u.Id, false, false));
     }
 
-    // ------------------------------------------------------------------ ریست مدیر دیگر
+    // ------------------------------------------------------------------ Resetting another administrator
 
     [Fact]
     public async Task ResetOfAnotherAdmin_WorksEndToEnd()
@@ -131,7 +131,7 @@ public class AdminAccountServiceTests
         var target = await AddUser(e, "admin2", true);
         await AddUser(e, "worker", false);
 
-        // وضعیت قبل از ریست: قفل‌شده، دارای authenticator و passkey، با نشست فعال
+        // before the reset: locked, with authenticator and passkey, with a session
         await e.Users.SetLockoutEndDateAsync(target, DateTimeOffset.UtcNow.AddHours(1));
         await e.Users.AccessFailedAsync(target);
         await e.Users.SetTwoFactorEnabledAsync(target, true);
@@ -147,23 +147,23 @@ public class AdminAccountServiceTests
         Assert.Equal(e.Clock.Now.UtcDateTime.AddHours(24), result.ExpiresAtUtc);
 
         var fresh = (await e.Users.FindByIdAsync(target.Id.ToString()))!;
-        Assert.True(await e.Users.CheckPasswordAsync(fresh, result.TemporaryPassword));                              // رمز موقت کار می‌کند
-        Assert.False(await e.Users.CheckPasswordAsync(fresh, OldPassword));                                          // رمز قبلی دیگر نه
-        Assert.True(fresh.MustChangePassword);                                                                       // تغییر اجباری
+        Assert.True(await e.Users.CheckPasswordAsync(fresh, result.TemporaryPassword));                              // the temporary password works
+        Assert.False(await e.Users.CheckPasswordAsync(fresh, OldPassword));                                          // the earlier one does not
+        Assert.True(fresh.MustChangePassword);                                                                       // a change is forced
         Assert.Equal(result.ExpiresAtUtc, fresh.TemporaryPasswordExpiresAt);
-        Assert.True(fresh.MfaEnrollmentRequired);                                                                    // باید MFA را دوباره ثبت کند
+        Assert.True(fresh.MfaEnrollmentRequired);                                                                    // MFA must be set again
         Assert.False(fresh.TwoFactorEnabled);
         Assert.Null(await e.Users.GetAuthenticationTokenAsync(fresh, "[AspNetUserStore]", "AuthenticatorKey"));
-        Assert.Empty(await e.Ctx.WebAuthnCredentials.Where(c => c.UserId == target.Id && c.IsActive).ToListAsync()); // passkey غیرفعال شد
-        Assert.Single(await e.Ctx.WebAuthnCredentials.Where(c => c.UserId == target.Id).ToListAsync());              // ولی حذف نشد
-        Assert.Null(await e.Users.GetLockoutEndDateAsync(fresh));                                                    // قفل باز شد
+        Assert.Empty(await e.Ctx.WebAuthnCredentials.Where(c => c.UserId == target.Id && c.IsActive).ToListAsync()); // the passkey is switched off
+        Assert.Single(await e.Ctx.WebAuthnCredentials.Where(c => c.UserId == target.Id).ToListAsync());              // but not deleted
+        Assert.Null(await e.Users.GetLockoutEndDateAsync(fresh));                                                    // the lock is open
         Assert.Equal(0, await e.Users.GetAccessFailedCountAsync(fresh));
-        Assert.NotEqual(stampBefore, fresh.SecurityStamp);                                                           // نشست‌ها باطل شد
+        Assert.NotEqual(stampBefore, fresh.SecurityStamp);                                                           // the sessions are ended
 
-        // ممیزی و اعلان از سرویس مشترک ۳۵۷
+        // audit and notification come from the shared service (SCRUM-357)
         var ev = await e.Ctx.SecurityEvents.AsNoTracking().SingleAsync();
         Assert.Equal((RecoveryMethods.SecondAdminReset, RecoveryResults.Success, actor.Id, target.Id, "10.0.0.9"), (ev.Method, ev.Result, ev.ActorUserId, ev.TargetUserId, ev.IpAddress));
-        Assert.Equal(2, e.Notes.Sent.Count);                                                                         // هر دو مدیر فعال؛ نه کاربر عادی
+        Assert.Equal(2, e.Notes.Sent.Count);                                                                         // both active administrators, not the ordinary user
     }
 
     [Fact]
@@ -219,11 +219,11 @@ public class AdminAccountServiceTests
 
         var reasons = (await e.Ctx.SecurityEvents.AsNoTracking().OrderBy(x => x.SecurityEventId).Select(x => x.FailureReason).ToListAsync());
         Assert.Equal(new[] { RecoveryFailureReasons.TargetNotAdmin, RecoveryFailureReasons.UnknownTarget, RecoveryFailureReasons.ActorNotAdmin, RecoveryFailureReasons.ActorNotAdmin }, reasons);
-        Assert.True(await e.Users.CheckPasswordAsync((await e.Users.FindByIdAsync(admin.Id.ToString()))!, OldPassword));   // هیچ رمزی عوض نشد
+        Assert.True(await e.Users.CheckPasswordAsync((await e.Users.FindByIdAsync(admin.Id.ToString()))!, OldPassword));   // no password changed
         Assert.Empty(e.Notes.Sent);
     }
 
-    // ------------------------------------------------------------------ رمز موقت: تولید و انقضا
+    // ------------------------------------------------------------------ The temporary password: how it is made and when it ends
 
     [Fact]
     public void GeneratedTemporaryPasswords_AreRandom_AndMeetEveryCommonPolicy()
@@ -237,7 +237,7 @@ public class AdminAccountServiceTests
             Assert.Contains(p, ch => char.IsLower(ch));
             Assert.Contains(p, ch => char.IsDigit(ch));
             Assert.Contains(p, ch => !char.IsLetterOrDigit(ch));
-            Assert.DoesNotContain(p, ch => "Il10O".Contains(ch));                                                    // حروف مبهم نیست
+            Assert.DoesNotContain(p, ch => "Il10O".Contains(ch));                                                    // no letters that look alike
             set.Add(p);
         }
         Assert.Equal(300, set.Count);
@@ -249,9 +249,9 @@ public class AdminAccountServiceTests
         var now = new DateTime(2026, 10, 25, 9, 0, 0, DateTimeKind.Utc);
         Assert.False(AdminAccountRules.IsTemporaryPasswordExpired(true, now.AddMinutes(1), now));
         Assert.True(AdminAccountRules.IsTemporaryPasswordExpired(true, now.AddMinutes(-1), now));
-        Assert.True(AdminAccountRules.IsTemporaryPasswordExpired(true, now, now));                                   // لحظه‌ی انقضا یعنی منقضی
-        Assert.False(AdminAccountRules.IsTemporaryPasswordExpired(true, null, now));                                 // رمز پیش‌فرض کاربران عادی انقضا ندارد
-        Assert.False(AdminAccountRules.IsTemporaryPasswordExpired(false, now.AddDays(-5), now));                     // بعد از تغییر رمز بی‌اثر است
+        Assert.True(AdminAccountRules.IsTemporaryPasswordExpired(true, now, now));                                   // the moment of expiry counts as expired
+        Assert.False(AdminAccountRules.IsTemporaryPasswordExpired(true, null, now));                                 // the default password of ordinary users does not expire
+        Assert.False(AdminAccountRules.IsTemporaryPasswordExpired(false, now.AddDays(-5), now));                     // no effect after the password was changed
         Assert.Equal(now.AddHours(24), AdminAccountRules.ExpiryFrom(now));
     }
 
@@ -297,7 +297,7 @@ public class AdminAccountServiceTests
         var emp = await LinkEmployee(e, only);
 
         var deactivate = await NewUsersController(e).Edit(EditModel(only, emp, active: false, SystemRoles.SystemAdmin));
-        var demote = await NewUsersController(e).Edit(EditModel(only, emp, active: true));   // تیک SystemAdmin برداشته شد
+        var demote = await NewUsersController(e).Edit(EditModel(only, emp, active: true));   // the box SystemAdmin was cleared
 
         UsersFacade.Refused(deactivate);
         UsersFacade.Refused(demote);

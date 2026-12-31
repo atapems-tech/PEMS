@@ -15,17 +15,6 @@ public static partial class DefinitionSections
         return true;
     }
 
-    /// <summary>The (kind, key) that two sources hold, each with both sources (the light test and the converter's self-check read the same rule as the
-    /// loader).</summary>
-    public static IReadOnlyList<(string Kind, string Key, string First, string Second)> Duplicates(IEnumerable<(string Source, string Kind, string Key)> items)
-    {
-        var owners = new Dictionary<(string Kind, string Key), string>();
-        var duplicates = new List<(string, string, string, string)>();
-        foreach (var (source, kind, key) in items)
-            if (!Claim(owners, kind, key, source, out var other)) duplicates.Add((kind, key, other!, source));
-        return duplicates;
-    }
-
     /// <summary>The head of a stored payload as the engines read it, or null.</summary>
     public static string? HeadOf(string kind, string key, string payloadJson)
         => JsonNode.Parse(payloadJson) is JsonObject payload ? Head(kind, key, WrittenOut(payload, []))?.PayloadJson : null;
@@ -167,14 +156,14 @@ public static partial class DefinitionSections
             if (node is not JsonObject o) return;
             foreach (var (prop, inner) in o)
                 if (!(inner is null || (inner is JsonObject && ModelSections.Is(kind, section))) && !allowed.Contains(prop)
-                    && !SameAt(published, [section, .. path, prop], inner)) found.Add(new(place + "/" + Escape(prop), prop, false));
+                    && !SameAt(published, [section, .. path, prop], inner)) found.Add(new(place + "/" + JsonPointer.Escape(prop), prop, false));
         }
         foreach (var (name, value) in payload)
         {
             // an unknown section is told by Expand; a member section by its part
             if (!Sections[kind].Contains(name) || Contained.ContainsKey(name) || !Filled(value)) continue;
             if (kind == Model && name == ModelImportSection.Name) continue;   // read whole by ModelImportSection
-            var at = "/" + Escape(name);
+            var at = "/" + JsonPointer.Escape(name);
             // its entries are read by ModelSections
             if (ModelSections.Is(kind, name))
                 { Unknown(value, name, [], parts.GetValueOrDefault(name) ?? new HashSet<string>(StringComparer.Ordinal), at); continue; }
@@ -214,19 +203,5 @@ public static partial class DefinitionSections
     };
 
     private static bool SameAt(JsonNode? root, IReadOnlyList<string> path, JsonNode? value)
-    {
-        var node = root;
-        foreach (var step in path)
-            node = node switch
-            {
-                JsonObject o => o[step],
-                JsonArray a when int.TryParse(step, out var i) && i >= 0 && i < a.Count => a[i],
-                _ => null,
-            };
-        return node is not null && JsonNode.DeepEquals(node, value);
-    }
-
-    private static string Unescape(string key) => key.Replace("~1", "/", StringComparison.Ordinal).Replace("~0", "~", StringComparison.Ordinal);
-
-    public static string Escape(string key) => key.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal);
+        => JsonPointer.Resolve(root, path) is { } node && JsonNode.DeepEquals(node, value);
 }

@@ -72,12 +72,13 @@ public sealed class ModelFlowEffectsTests
         => Assert.Equal(pointer, SlugWorkflowShape.SetFieldsAgainstModel(WithEffect(effect), Instrument()).SingleOrDefault()?.Pointer);
 
     [Theory]   // SCRUM-1266
-    [InlineData("""{ "kind": "create-record", "model": "work.work-order", "field": "instrument" }""", null)]
-    [InlineData("""{ "kind": "create-record", "model": "work.work-order" }""", null)]
+    [InlineData("""{ "kind": "create-record", "model": "work.work-order", "field": "instrument", "values": { "title": "'Check'" } }""", null)]
+    [InlineData("""{ "kind": "create-record", "model": "work.work-order", "field": "instrument" }""", "/transitions/0/effects/0/values")]   // its title is required
+    [InlineData("""{ "kind": "create-record", "model": "work.work-order", "values": { "title": "'Check'" } }""", null)]
     [InlineData("""{ "kind": "create-record", "model": "work.work-order", "field": "title" }""", "/transitions/0/effects/0/field")]
     [InlineData("""{ "kind": "create-record", "model": "work.work-order", "field": "asset" }""", "/transitions/0/effects/0/field")]
     [InlineData("""{ "kind": "create-record", "model": "work.job", "field": "instrument" }""", "/transitions/0/effects/0/model")]
-    [InlineData("""{ "kind": "create-record", "model": "work.work-order", "each": { "model": "work.job" } }""", "/transitions/0/effects/0/each/model")]
+    [InlineData("""{ "kind": "create-record", "model": "work.work-order", "each": { "model": "work.job" }, "values": { "title": "'Check'" } }""", "/transitions/0/effects/0/each/model")]
     public void Create_record_names_a_model_and_its_lookup_back_to_this_one(string effect, string? pointer)
     {
         var models = new Dictionary<string, RecordModel> { ["work.work-order"] = WorkOrder() };
@@ -97,6 +98,27 @@ public sealed class ModelFlowEffectsTests
     }
 
     [Fact]
+    public void A_moment_of_the_record_keeps_its_time_and_a_day_stays_a_day_in_values_and_conditions()
+    {
+        var type = ModelRecords.Parse("lab", "run", """
+            { "fields": [
+                { "slug": "begun", "type": "datetime", "title": { "fa": "شروع", "en": "Begun" } },
+                { "slug": "due", "type": "date", "title": { "fa": "سررسید", "en": "Due" } },
+                { "slug": "note", "type": "text", "maxLength": 80, "title": { "fa": "یادداشت", "en": "Note" } } ] }
+            """);
+        var (begun, due) = (new DateTime(2027, 1, 15, 9, 30, 0), new DateTime(2027, 1, 20));
+        var record = new Dictionary<string, object?> { ["begun"] = begun, ["due"] = due, ["note"] = DBNull.Value };
+        var into = new Dictionary<string, object?>();
+        Assert.Null(ModelFlows.Worked((JsonObject)JsonNode.Parse("""{ "begun": "coalesce(record.begun, now())", "due": "record.begun", "note": "record.due" }""")!, record, type, into, "lab.tech", []));
+        Assert.Equal<(object?, object?, object?)>((begun, begun.Date, "2027-01-20"), (into["begun"], into["due"], into["note"]));
+
+        bool Holds(string when) => ModelFlows.EffectHolds(when, record, new Dictionary<string, object?>(), FlowUser.Of("lab.tech", []), new Dictionary<string, string?>(), due.AddHours(8));
+        Assert.True(Holds("record.due == today() and record.begun == '2027-01-15T09:30:00' and record.note == null"));
+        var step = ModelFlow.Parse("lab.instrument", Workflow)!.Transitions[0] with { Condition = "record.begun > '2027-01-15T09:00:00' and record.due == '2027-01-20'" };
+        Assert.True(ModelInbox.Holds(step, record, FlowUser.Of("lab.tech", [])));
+    }
+
+    [Fact]
     public void A_value_that_does_not_fit_its_field_refuses_the_step()
     {
         var long_ = Workflow.Replace("'Calibration ' + record.tag", "record.tag + record.tag + record.tag + record.tag", StringComparison.Ordinal)
@@ -104,7 +126,7 @@ public sealed class ModelFlowEffectsTests
         var record = new Dictionary<string, object?> { ["id"] = 31, ["tag"] = "PT-104-ABCDEF", ["next-due"] = null };
         var (row, problem) = ModelFlows.NewRow(Instrument(), 31, record, WorkOrder(), Effect(long_), "lab.tech", []);
         Assert.Null(row);
-        Assert.Equal("The value of 'priority' does not fit its field.", problem!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
+        Assert.Equal("The value of 'Priority' does not fit its field.", problem!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
     }
 
     [Fact]

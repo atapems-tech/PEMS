@@ -29,6 +29,9 @@
         return text === '' || text == null ? null : text;
     }
 
+    /** The control a person fills in: a Jalali date has its value in a hidden input, which the browser never checks. */
+    function seen(el) { return window.PemsDate ? window.PemsDate.shown(el) : el; }
+
     function compileRule(source) {
         if (!source) return null;
         try { return window.PemsExpr.compile(source, ROOTS); } catch (e) { return null; }
@@ -60,8 +63,11 @@
                 var required = !!x.f.required || ruleHolds(x.required, ctx);
                 var readOnly = !!x.f.readOnly || ruleHolds(x.readOnly, ctx);
                 var cell = form.querySelector('[data-field="' + x.f.name + '"]');
-                if (cell) cell.hidden = !visible;
-                Dom.controls(form, x.f.name).forEach(function (el) {
+                if (cell) {
+                    cell.hidden = !visible;
+                    cell.classList.toggle('is-required', required);
+                }
+                Dom.controls(form, x.f.name).map(seen).forEach(function (el) {
                     if (x.required || x.f.required) {
                         if (el.pemsRequire) el.pemsRequire(required && visible); else el.required = required && visible;
                     }

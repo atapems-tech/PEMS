@@ -222,7 +222,8 @@ public class UploadGuardTests
     [Fact]
     public async Task AFileOverTheSizeSetting_IsRefused()
     {
-        Assert.Equal(UploadErrors.TooLarge, (await Check(UploadProfile.Attachment, "a.pdf", PdfBytes, maxMb: 1, length: 1024 * 1024 + 1)).Error);
+        var refused = await Check(UploadProfile.Attachment, "a.pdf", PdfBytes, maxMb: 1, length: 1024 * 1024 + 1);
+        Assert.Equal((UploadErrors.TooLarge, 1), (refused.Error, refused.LimitMb));
         Assert.True((await Check(UploadProfile.Attachment, "a.pdf", PdfBytes, maxMb: 1, length: 1024 * 1024)).Ok);
     }
 

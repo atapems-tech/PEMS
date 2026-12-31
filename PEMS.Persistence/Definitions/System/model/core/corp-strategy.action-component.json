@@ -47,7 +47,7 @@
         "new": { "fa": "جزء اقدام جدید", "en": "New action component" },
         "rows": {
           "title": { "fa": "ردیف‌های جزء اقدام", "en": "Action component rows" },
-          "search": ["action"],
+          "search": ["action.title", "component-type.title"],
           "sort": ["action"],
           "lookups": { "actionName": "action.title", "componentTypeName": "component-type.title" },
           "as": ["actionId", "componentType", "descriptionFa", "detailFa", "isActive"]

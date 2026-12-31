@@ -88,9 +88,10 @@
       "rcm-analysis-rows": {
         "title": { "en": "RCM analyses of a class, as stored", "fa": "تحلیل‌های RCM یک کلاس، چنان‌که ذخیره شده" },
         "permission": "RCMFMEA.View",
-        "fields": ["revision", "state", "preparedBy", "approvedBy", "approvedAt"],
+        "fields": ["revision", "state", "preparedBy", "approvedBy", "approvedAt", { "name": "fmea-analysis", "hidden": true }],
         "where": { "equipment-class": "param:id", "is-active": true },
         "sort": ["-revision"],
+        "lookups": [{ "name": "fmeaTitle", "field": "fmea-analysis", "label": "{title} (Rev. {revision})", "permission": "RCMFMEA.View" }],
         "as": { "rcmAnalysisId": "id" }
       },
       "rcm-class-rcm-counts": {

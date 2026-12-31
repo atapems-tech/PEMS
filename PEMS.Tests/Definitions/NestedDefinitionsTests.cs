@@ -55,6 +55,23 @@ public sealed class NestedDefinitionsTests
     }
 
     [Fact]
+    public void A_new_screen_begins_with_a_right_of_its_own()
+    {
+        var module = (JsonObject)JsonNode.Parse("""{ "screens": { "desk.wall": { "title": { "en": "Wall", "fa": "دیوار" } } } }""")!;
+        NestedDefinitions.Begin("module", module);
+        Assert.Equal("desk.wall.read", (string?)module["screens"]!["desk.wall"]!["payload"]!["screen"]!["page"]!["permission"]);
+    }
+
+    [Fact]
+    public void A_screen_that_shows_nothing_yet_is_told_at_its_entry()
+    {
+        var module = Module();
+        module["screens"]!["desk.new"] = Entry(new JsonObject { ["screen"] = new JsonObject { ["slug"] = "new" } });
+        var problem = Assert.Single(DefinitionSections.Expand("module", "desk", module).Problems);
+        Assert.Equal(("/screens/desk.new", "module-screen-empty"), (problem.Pointer, problem.Code));
+    }
+
+    [Fact]
     public async Task A_change_of_a_held_workflow_is_one_draft_and_one_publish_of_its_model()
     {
         var world = await ShippedAsync(Package());

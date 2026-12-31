@@ -18,7 +18,9 @@ public sealed class RecordPostingTests
     /// <summary>The action of the model's actions section, as the loader reads it (a definition of its own).</summary>
     private static JsonObject Action(string action) => ShippedDefinitions.Payload("action", action);
 
-    private static JsonObject Posting(string action) => (JsonObject)Action(action)["parameters"]!;
+    /// <summary>The posting of an action: the action itself, or its last step when it reads the names of its ledger text first.</summary>
+    private static JsonObject Posting(string action)
+        => Action(action)["parameters"] is JsonObject all && all["steps"] is JsonArray steps ? (JsonObject)steps[^1]!["parameters"]! : (JsonObject)Action(action)["parameters"]!;
 
     /// <summary>The fields of the shipped stock model on a table of its own (no adoption), so the SQL names need no database.</summary>
     private static RecordModel Type()
@@ -44,9 +46,9 @@ public sealed class RecordPostingTests
     public void The_shipped_stock_movements_are_valid_postings_with_the_permission_their_operation_had(string action, string permission)
     {
         var payload = Action(action);
-        Assert.Equal(RecordPostAction.HandlerKey, (string?)payload["handler"]);
+        Assert.Equal(RecordPostAction.HandlerKey, (string?)(payload["parameters"]!["steps"] is JsonArray steps ? steps[^1]! : payload)["handler"]);
         Assert.Equal(permission, (string?)payload["permission"]);
-        Assert.Empty(new RecordPostAction(null!).ValidateParameters((JsonObject)payload["parameters"]!));
+        Assert.Empty(new RecordPostAction(null!).ValidateParameters(Posting(action)));
     }
 
     [Fact]
@@ -128,6 +130,19 @@ public sealed class RecordPostingTests
         Assert.Contains(": 0.", RecordPosting.Refused(source["refuse"], none, Now)!.Texts["fa"]);
 
         Assert.True((bool)Leg("material-stock-transfer", 1)["create"]!);
+    }
+
+    /// <summary>The reason a transfer writes names the other warehouse by its code, not by the number of its row.</summary>
+    [Fact]
+    public void Transfer_names_the_other_warehouse_by_its_code()
+    {
+        var steps = Action("material-stock-transfer")["parameters"]!["steps"]!.AsArray();
+        Assert.Equal(["warehouse.warehouse", "warehouse.warehouse"], steps.SkipLast(1).Select(s => (string?)s!["parameters"]!["model"]));
+        var names = (JsonObject)steps[^1]!["values"]!;
+        Assert.Equal(("step:from.code", "step:to.code"), ((string?)names["fromWarehouse"], (string?)names["toWarehouse"]));
+        string Reason(int leg) => (string)Leg("material-stock-transfer", leg)["ledger"]!["values"]!["reason"]!;
+        Assert.Contains("posted.toWarehouse)", Reason(0));
+        Assert.Contains("posted.fromWarehouse)", Reason(1));
     }
 
     [Fact]

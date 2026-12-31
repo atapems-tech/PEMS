@@ -63,15 +63,19 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         var into = Text(fill, "into");
         if (await RowsAsync(part, fill, "fill", into is null ? 1 : Top(fill)) is not { } rows) return false;
         if (into is not null)
-        {
-            foreach (var row in rows)   // what a row leaves empty is an option that is not given
-                foreach (var name in row.Where(p => p.Value is null).Select(p => p.Key).ToList()) row.Remove(name);
-            options[into] = new JsonArray(rows.Select(r => (JsonNode?)r).ToArray());
-        }
+            options[into] = Given(rows);
         else
             foreach (var (name, value) in rows.FirstOrDefault() ?? [])
                 if (value is not null && !options.ContainsKey(name)) options[name] = value.DeepClone();
         return true;
+    }
+
+    // the rows as entries of a list option; what a row leaves empty is not given
+    private static JsonArray Given(List<JsonObject> rows)
+    {
+        foreach (var row in rows)
+            foreach (var name in row.Where(p => p.Value is null).Select(p => p.Key).ToList()) row.Remove(name);
+        return List(rows);
     }
 
     /// <summary>The record a details part shows: <c>{ "source": "/d/key" }</c> reads the row of the page, <c>"idField": "workOrderId", "id":
@@ -195,7 +199,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
             spec["labels"] = new JsonArray();
             spec["series"] = new JsonArray();
             spec["centerLabel"] = Say("centerLabel") ?? "";
-            spec["unit"] = Str(chart["unit"]) ?? "%";
+            spec["unit"] = Say("unit") ?? "%";
             if (WholeNumber(chart["decimals"]) is { } decimals) spec["decimals"] = Math.Clamp(decimals, 0, 4);
             if (gauge.Count > 0 && double.TryParse(Cell(gauge[0], valueField), NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
                 spec["value"] = value;

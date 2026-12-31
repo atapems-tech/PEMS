@@ -68,7 +68,7 @@ public static partial class SlugWorkflowShape
         {
             foreach (var (status, at) in errors.EachObject(statuses, "/statuses", "A status is an object.")) CheckStatus(status, at, found, errors);
             if (statuses.Count(s => On((s as JsonObject)?["initial"])) > 1)
-                errors.Add(new("/statuses", "initial", "Def_Err_Type", "One status at most is the initial one (none: the first status)."));
+                errors.Add(DefinitionFieldError.Told("/statuses", "initial", "Def_Err_Type", EngineWords.InBoth("workflow.oneInitial")));
         }
         errors.Expect(root["transitions"], t => t is JsonArray, "/transitions", "transitions is a list.");
         foreach (var (transition, at) in errors.EachObject(root["transitions"], "/transitions", "A transition is an object."))
@@ -141,7 +141,7 @@ public static partial class SlugWorkflowShape
         if (s["vote"] is { } vote)
         {
             if (s["responsible"] is not null)
-                errors.Add(new(at + "/vote", "responsible", "Def_Err_Type", "A status has either responsible or vote, not both."));
+                errors.Add(DefinitionFieldError.Told(at + "/vote", "responsible", "Def_Err_Type", EngineWords.InBoth("workflow.responsibleOrVote")));
             Vote(vote, at + "/vote", slug, found.VoteSteps, errors);
         }
     }
@@ -160,12 +160,9 @@ public static partial class SlugWorkflowShape
         // A responsible status has no role gate, and one step serves one kind of status by: "gate" is taken by who passes its gate, whatever the status
         var fromResponsible = ModelFlowRouting.ByGate(t) ? 0 : leaving.Count(found.Responsible.Contains);
         if (fromResponsible > 0 && fromResponsible < leaving.Count)
-            errors.Add(new(at + "/from", "mixed-owners", "Def_Err_Type",
-                "A transition leaves either responsible statuses or role statuses, not both: split it into one transition per kind (the same slug with a "
-                + "suffix)."));
+            errors.Add(DefinitionFieldError.Told(at + "/from", "mixed-owners", "Def_Err_Type", EngineWords.InBoth("workflow.mixedOwners")));
         if (fromResponsible > 0 && t["roles"] is not null)
-            errors.Add(new(at + "/roles", "responsible", "Def_Err_Type",
-                "A transition that leaves a responsible status names no roles: only the status's candidates take it."));
+            errors.Add(DefinitionFieldError.Told(at + "/roles", "responsible", "Def_Err_Type", EngineWords.InBoth("workflow.onlyResponsible")));
         if (Str(t["to"]) is not { } to || !found.Statuses.Contains(to)) UnknownStatus(errors, at + "/to", "to is the slug of a status of the workflow.");
         Roles(t["roles"], at + "/roles", errors);
         if (t["condition"] is { } condition) Condition(condition, at + "/condition", errors);

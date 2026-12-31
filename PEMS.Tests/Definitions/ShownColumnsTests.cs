@@ -51,7 +51,9 @@ public sealed class ShownColumnsTests
     }
 
     /// <summary>What a form asks anew each time: the completion of a work order (its save keeps the old failure texts when they are left empty) and a choice that is no field of the record.</summary>
-    private static readonly string[] AskedAnew = ["work-order-complete", "pc-request-edit: submitAfterSave"];
+    private static readonly string[] AskedAnew = ["work-order-complete", "pc-request-edit: submitAfterSave",
+        "vendor-qualification: newStatus", "vendor-qualification: reason",   // each qualification is a decision of its own, with its reason
+        "eng-doc-submit", "vdr-submit-review"];   // a new round: only the reviewers of the last one are proposed
 
     /// <summary>The fields that hold the record's own id: the address gives them and a step of the save names them (<c>"id": "field:jobPlanId"</c>).</summary>
     private static IEnumerable<string> OwnId(JsonNode? node) => node switch
@@ -60,6 +62,9 @@ public sealed class ShownColumnsTests
         JsonArray a => a.SelectMany(OwnId),
         _ => [],
     };
+
+    /// <summary>A hidden field that must be there comes with the address of the form; one shown only while there is no record is asked for a new one.</summary>
+    private static bool FromTheAddress(JsonNode field) => (bool?)field["hidden"] == true && (bool?)field["required"] == true || JsonText.Str(field["visible"]) == "isEmpty(values.id)";
 
     /// <summary>A field the form shows and does not load is empty on the screen, and the save would write that emptiness over the stored value.</summary>
     [Fact]
@@ -75,7 +80,7 @@ public sealed class ShownColumnsTests
                     let taken = (form.Mode!["fields"] as JsonObject ?? []).Where(f => f.Value is null).Select(f => f.Key).ToHashSet()   // the mode leaves the field out
                     from field in (form.Payload["fields"] as JsonArray ?? []).OfType<JsonObject>()
                     let name = JsonText.Str(field["name"])
-                    where name is not null && !taken.Contains(name) && !own.Contains(name) && !AskedAnew.Contains(form.Key) && !AskedAnew.Contains($"{form.Key}: {name}") && !sources[form.Source!].Contains(name) && field["value"] is null && JsonText.Str(field["kind"]) is not ("file" or "password")
+                    where name is not null && !taken.Contains(name) && !own.Contains(name) && !AskedAnew.Contains(form.Key) && !AskedAnew.Contains($"{form.Key}: {name}") && !sources[form.Source!].Contains(name) && field["value"] is null && !FromTheAddress(field) && JsonText.Str(field["kind"]) is not ("file" or "password")
                     select $"{form.Key}: {name} of {form.Source}";
         Assert.True(!empty.Any(), string.Join("\n", empty.Distinct().Order(StringComparer.Ordinal)));
     }

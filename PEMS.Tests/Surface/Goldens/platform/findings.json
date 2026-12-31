@@ -17,10 +17,10 @@
           ],
           "fields": {
             "equipmentId": {
-              "kind": "text",
+              "kind": "select",
               "label": {
-                "en": "Equipment id",
-                "fa": "شناسه‌ی تجهیز"
+                "en": "Equipment",
+                "fa": "تجهیز"
               },
               "name": "equipmentId",
               "value": "{{params.equipmentId}}"
@@ -50,7 +50,7 @@
             "failureMode",
             "failureCause",
             "source",
-            "workRequestId",
+            "workRequest",
             "_actions"
           ],
           "columns": {
@@ -64,6 +64,8 @@
                     "fa": "ایجاد درخواست کار"
                   },
                   "method": "get",
+                  "permission": "WorkRequest.Create",
+                  "showWhen": "isEmpty(row.workRequestId)",
                   "tone": "secondary",
                   "url": "/f/finding-raise-work-request?findingId={id}&equipmentId={raw.equipmentId}",
                   "values": {}
@@ -76,6 +78,8 @@
                     "fa": "بستن"
                   },
                   "method": "get",
+                  "permission": "CMFinding.Create",
+                  "showWhen": "row.status != 'Closed'",
                   "tone": "secondary",
                   "url": "/f/finding-close?id={id}&equipmentId={raw.equipmentId}",
                   "values": {}
@@ -88,6 +92,7 @@
                     "fa": "درخواست کار"
                   },
                   "method": "get",
+                  "showWhen": "!isEmpty(row.workRequestId)",
                   "tone": "secondary",
                   "url": "/p/work-request-details?id={raw.workRequestId}",
                   "values": {}
@@ -113,12 +118,13 @@
               "filterable": true,
               "header": {
                 "en": "Condition",
-                "fa": "وضعیت"
+                "fa": "وضعیت تجهیز"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
               "key": "condition",
+              "labels": "reliability.finding.condition",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -258,6 +264,7 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "status",
               "tones": {
                 "Closed": "success",
                 "Linked": "info",
@@ -266,7 +273,7 @@
               "type": "badge",
               "width": 115
             },
-            "workRequestId": {
+            "workRequest": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -276,12 +283,12 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "workRequestId",
+              "key": "workRequest",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
-              "width": 110
+              "type": "text",
+              "width": 140
             }
           },
           "component": "data-grid",

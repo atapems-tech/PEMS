@@ -75,7 +75,7 @@ public sealed class RecordFindableSqlTests
         await using var h = await ModelSqlHarness.StartAsync(("letter", Letter), ("file", File), ("open", Open));
         using var scope = h.Scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var search = new KnowledgeBaseService(new Services(scope.ServiceProvider), db, new Model(), NullLogger<KnowledgeBaseService>.Instance);
+        var search = new KnowledgeBaseService(new Services(scope.ServiceProvider), db, new Model(), NullLogger<KnowledgeBaseService>.Instance) { Part = 2 };   // the entries are read in parts
         try
         {
             var plain = (await MakeAsync(h, search, "letter", "L", ("subject", "plain letter"), ("area", "open"), ("owner", "x"), ("confidential", "false"))).ToString();
@@ -91,7 +91,7 @@ public sealed class RecordFindableSqlTests
             await search.IndexAsync(h.Module + "X", 1, "hidden: an entry of no model");
 
             async Task<string[]> Find(string role, string user, int top = 50, double least = -1, params string[] types)
-                => (await search.SearchAsync(new KnowledgeBaseQuestion("hidden", top, [role], user) { Types = types.Select(t => h.Module + t).ToList(), Least = least })).Select(f => f.Content).Order(StringComparer.Ordinal).ToArray();
+                => (await search.SearchAsync(new KnowledgeBaseQuestion("hidden", top, [role], user) { Types = types.Select(t => h.Module + t).ToList(), Least = least }))!.Select(f => f.Content).Order(StringComparer.Ordinal).ToArray();
 
             string[] everyone = ["file of another place", "file of no letter", "file of the plain letter", "plain letter"];
             string[] boss = [.. everyone.Take(3), "hidden file", "hidden file by place", "hidden file of two letters", "hidden letter", "plain letter"];

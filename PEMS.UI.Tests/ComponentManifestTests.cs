@@ -55,12 +55,11 @@ public sealed class ComponentManifestTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("button", """{"label":"Go","opens":"d1"}""", "/opens")]
+    [InlineData("button", """{"label":{"en":"Go","fa":"برو"},"opens":"d1"}""", "/opens")]
     [InlineData("data-grid", """{"id":"g","url":"/d/x","columns":[{"key":"a"}],"dockLinks":{"from":"actions","to":"toolbar"}}""", "/dockLinks/to")]
-    [InlineData("record-view", """{"fields":[{"key":"a","label":"A"},{"key":"b","label":"B","itemLabelKey":"x"}]}""", "/fields/1/itemLabelKey")]
-    public void An_input_a_component_no_longer_has_is_left_out_when_drawn_and_named_when_the_definition_is_checked(string key, string options, string pointer)
+    [InlineData("record-view", """{"fields":[{"key":"a","label":{"en":"A","fa":"آ"}},{"key":"b","label":{"en":"B","fa":"ب"},"itemLabelKey":"x"}]}""", "/fields/1/itemLabelKey")]
+    public void An_input_a_component_no_longer_has_is_named_when_the_definition_is_checked(string key, string options, string pointer)
     {
-        Assert.NotEmpty(_catalog.ToParameters(key, options));
         var error = Assert.Single(_catalog.Validate(key, options).Errors);
         Assert.Equal((pointer, "unknown-property"), (error.Pointer, error.Code));
     }
@@ -101,6 +100,18 @@ public sealed class ComponentManifestTests : IAsyncLifetime
         Assert.Equal("enum", by["/size"]);
         Assert.Contains(result.Errors, e => e.Code == "unknown-property");
         Assert.All(result.Errors, e => Assert.StartsWith("validation.", e.MessageKey, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("action-button", """{"action":"a","label":"A","tone":"critical"}""", "/tone")]
+    [InlineData("chart", """{"spec":{"kind":"pie"}}""", "/spec/kind")]
+    [InlineData("page-filters", """{"fields":[{"name":"a","label":"A","kind":"switch"}]}""", "/fields/0/kind")]
+    public void A_word_the_component_does_not_know_is_refused_when_checked_and_drawn_when_stored(string key, string options, string pointer)
+    {
+        Assert.Contains(_catalog.Validate(key, options).Errors, e => e.Pointer == pointer && e.Code == "enum");
+        Assert.NotEmpty(_catalog.ToParameters(key, options));
+        var filled = System.Text.RegularExpressions.Regex.Replace(options, "critical|pie|switch", "{{params.x}}");
+        Assert.DoesNotContain(_catalog.Validate(key, filled).Errors, e => e.Code == "enum");   // filled at the request
     }
 
     [Fact]

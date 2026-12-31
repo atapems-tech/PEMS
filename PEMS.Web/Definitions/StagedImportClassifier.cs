@@ -43,11 +43,14 @@ public static partial class StagedImportClassifier
             bool IsSplitParent, string? ParentKey,
         IReadOnlyDictionary<string, IReadOnlyList<ChildRow>>? Groups = null, IReadOnlyDictionary<string, string>? Creates = null, bool Use = false)
     {
-        /// <summary>The error messages in <paramref name="culture"/> joined by "; ", or null when the row has none.</summary>
+        /// <summary>What stands between two messages in <see cref="ErrorText"/>: a message may hold "; " itself, but no line break.</summary>
+        public const string Between = ";\n";
+
+        /// <summary>The error messages in <paramref name="culture"/> joined by <see cref="Between"/>, or null when the row has none.</summary>
         public string? ErrorText(CultureInfo culture)
         {
             var errors = Messages.Where(m => m.Level == Levels.Error).Select(m => m.Text.Resolve(culture)).ToList();
-            return errors.Count == 0 ? null : string.Join("; ", errors);
+            return errors.Count == 0 ? null : string.Join(Between, errors);
         }
     }
 
@@ -104,7 +107,7 @@ public static partial class StagedImportClassifier
 
     /// <summary>A group without a model (<c>Type</c> null) is a bag of texts: its blocks are worked out by its own <c>derive</c> rules and written by the
     /// profile's <c>links</c>.</summary>
-    private sealed record GroupSpec(string Name, RecordModel? Type, string? Link, bool Replace, IReadOnlyList<LookupSpec> Lookups, IReadOnlySet<string> Lenient,
+    private sealed record GroupSpec(string Name, RecordModel? Type, string? Link, IReadOnlyList<LookupSpec> Lookups, IReadOnlySet<string> Lenient,
         IReadOnlyList<JsonObject> Derive, bool Keyed, bool FromRepeat, JsonObject Spec);
 
     private static void Say(this List<Message> messages, string? field, string code, string level, TranslatableText text)
@@ -269,9 +272,9 @@ public static partial class StagedImportClassifier
             let type = types?.GetValueOrDefault(entry.Key)
             where entry.Value is JsonObject spec && (spec["model"] is null || type is not null)
             let g = (JsonObject)entry.Value!
-            select new GroupSpec(entry.Key, type, Str(g["link"]), On(g["replace"]), Lookups(g["lookups"]),
+            select new GroupSpec(entry.Key, type, Str(g["link"]), Lookups(g["lookups"]),
                 EntityJson.Names(g["lenient"]).ToHashSet(StringComparer.Ordinal),
-                Objects(g["derive"]).ToList(), g["model"] is null || g["key"] is not null || g["existing"] is not null, On(g["fromRepeat"]), g)).ToList();
+                Objects(g["derive"]).ToList(), g["model"] is null || (g["key"] ?? g["existing"] ?? g["unique"]) is not null, On(g["fromRepeat"]), g)).ToList();
 
     private static List<KeyPart> KeyParts(JsonNode? node)
         => node is not JsonArray a ? [] : a.Select(x => x switch

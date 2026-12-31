@@ -94,7 +94,7 @@
       { "slug": "action", "required": true, "maxLength": 30 },
       { "slug": "from-status", "choices": "maintenance.strategy.status" },
       { "slug": "to-status", "choices": "maintenance.strategy.status", "maxLength": 20 },
-      { "slug": "changes-summary", "title": { "fa": "خلاصه", "en": "Summary" }, "multiline": true },
+      { "slug": "changes-summary", "title": { "fa": "خلاصه", "en": "Summary" }, "multiline": true, "changesOf": "maintenance.strategy" },
       { "slug": "comment", "maxLength": 1000, "multiline": true },
       { "slug": "actor-name", "title": { "fa": "چه کسی", "en": "Who" }, "default": "$user", "maxLength": 200 },
       { "slug": "timestamp", "type": "datetime", "title": { "fa": "زمان", "en": "When" }, "default": "$now" },
@@ -121,7 +121,26 @@
         "columns": [
           "when",
           "who",
-          { "key": "action", "width": 140 },
+          {
+            "key": "action",
+            "width": 140,
+            "labels": {
+              "Created": { "en": "Created", "fa": "ایجاد" },
+              "Edited": { "en": "Edited", "fa": "ویرایش" },
+              "NewVersion": { "en": "New version", "fa": "نسخه‌ی جدید" },
+              "Submitted": { "en": "Submitted", "fa": "ارسال" },
+              "Approved": { "en": "Approved", "fa": "تأیید" },
+              "Rejected": { "en": "Rejected", "fa": "رد" },
+              "Activated": { "en": "Activated", "fa": "فعال‌سازی" },
+              "Superseded": { "en": "Superseded", "fa": "جایگزین شد" },
+              "Retired": { "en": "Retired", "fa": "کنار گذاشته شد" },
+              "Assigned": { "en": "Assigned", "fa": "تخصیص" },
+              "Unassigned": { "en": "Unassigned", "fa": "لغو تخصیص" },
+              "OverrideRequested": { "en": "Override requested", "fa": "درخواست استثنا" },
+              "OverrideApproved": { "en": "Override approved", "fa": "تأیید استثنا" },
+              "OverrideRejected": { "en": "Override rejected", "fa": "رد استثنا" }
+            }
+          },
           { "key": "fromStatus", "width": 120, "header": { "en": "From Status", "fa": "از وضعیت" } },
           { "key": "toStatus", "width": 120, "header": { "en": "To Status", "fa": "به وضعیت" } },
           { "key": "summary", "width": 280 },

@@ -4,7 +4,7 @@ using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Cmms;
 
-/// <summary>چهار فیلد افزایشی پروفایل کارمند به‌درستی ذخیره و بازیابی می‌شوند و برای کارمند قبلی NULL می‌مانند.</summary>
+/// <summary>The four later fields of an employee's profile are stored and read, and stay NULL for an employee without them.</summary>
 public class EmployeeProfileTests
 {
     private static PEMS.Persistence.Context.PEMSDbContext CreateContext(string dbName) =>
@@ -52,8 +52,7 @@ public class EmployeeProfileTests
     [Fact]
     public async Task NewProfileFields_DefaultToNull_ForExistingEmployeeShape()
     {
-        // طبق رول ۸.۳ سند: فیلدهای افزایشی باید داده‌ی قبلی را نشکنند - کارمندی که با این
-        // فیلدها ساخته نشده باید NULL برگرداند، نه یک مقدار جعلی
+        // an employee made without these fields gives NULL, not an invented value
         var ctx = CreateContext(nameof(NewProfileFields_DefaultToNull_ForExistingEmployeeShape));
         var (dept, disc) = await SeedOrgAsync(ctx);
 

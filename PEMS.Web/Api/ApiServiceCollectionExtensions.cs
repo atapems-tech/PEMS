@@ -64,7 +64,8 @@ public static class ApiServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>Cookie sign-in answers API calls with 401/403 problem+json instead of redirecting to the login page.</summary>
+    /// <summary>Cookie sign-in answers API calls with 401/403 problem+json instead of redirecting to the login page.
+    /// Any other call of a script gets the bare 401 or 403 from the cookie handler itself, by the X-Requested-With header PemsFetch (pems-errors.js) sends.</summary>
     public static IServiceCollection ConfigureApiAuthenticationResponses(this IServiceCollection services)
     {
         services.PostConfigure<CookieAuthenticationOptions>(Microsoft.AspNetCore.Identity.IdentityConstants.ApplicationScheme, o =>

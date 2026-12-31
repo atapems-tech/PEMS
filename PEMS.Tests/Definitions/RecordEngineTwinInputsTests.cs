@@ -62,7 +62,7 @@ public class RecordEngineTwinInputsTests
     public void An_entry_of_a_list_is_taken_by_the_value_or_the_list_of_another_row()
     {
         var other = new Dictionary<string, object?> { ["code"] = "PI", ["aliases"] = "Piping, Pipe work" };
-        bool Taken(string name, params string[] entries) => RecordListUnique.Holds(other, name, "aliases", entries, ",");
+        bool Taken(string name, params string[] entries) => RecordListUnique.Holds(other, name, new HashSet<string> { "aliases" }, entries, ",");
         Assert.True(Taken("code", "x", "pi"));
         Assert.True(Taken("aliases", "pipe work"));
         Assert.False(Taken("aliases", "pipe"));   // a part of an entry is not the entry

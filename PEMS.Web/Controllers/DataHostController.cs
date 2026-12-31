@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
+using PEMS.Application.Definitions;
 using PEMS.Web.Definitions;
 using PEMS.Web.Security;
 
@@ -11,12 +12,12 @@ namespace PEMS.Web.Controllers;
 /// rules; a user without the right gets 403 and no row.</summary>
 [Route("d/{key}")]
 public sealed class DataHostController(DataSourceExecutor executor, ICurrentUserService currentUser, ActionExecutor? actions = null,
-    ILogger<DataHostController>? log = null) : Controller
+    ILogger<DataHostController>? log = null, IDefinitionStore? store = null) : Controller
 {
     [HttpGet("")]
     public async Task<IActionResult> Rows([FromRoute] string key, CancellationToken ct)
     {
-        if (!HostRequests.IsKey(key)) return NotFound();
+        if (!HostRequests.IsKey(key) || store?.IsOff("/d/" + key) == true) return NotFound();
         var roles = User.Roles();
         var query = Request.Query.Select(q => new KeyValuePair<string, string?>(q.Key, q.Value.ToString()));
         var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
@@ -26,7 +27,7 @@ public sealed class DataHostController(DataSourceExecutor executor, ICurrentUser
         {
             DataStatus.Ok => Json(new { items = result.Items, total = result.Total, hasMore = result.HasMore }),
             DataStatus.Forbidden => Forbid(),
-            DataStatus.Invalid => BadRequest(new { error = result.Error }),
+            DataStatus.Invalid => BadRequest(new { error = result.Error, told = result.Told }),
             _ => NotFound()
         };
     }

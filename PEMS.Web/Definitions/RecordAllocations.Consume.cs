@@ -16,7 +16,7 @@ public static partial class RecordAllocations
         var lineIds = every.Rows.Select(l => Whole(l["id"]) ?? 0).ToList();
         var live = await AllocationsAsync(run, spec, lineIds, true, [spec.Statuses["active"], spec.Statuses["partial"]], false);
         if (run.Effect["orphans"] is JsonObject orphans && await LinkOrphansAsync(run, spec, orphans, live, lines.Rows) is { } notLinked) return notLinked;
-        var (only, amount, notPosted) = PostedLine(run, every.Rows);
+        var (only, amount, notPosted) = await PostedLineAsync(run, every.Rows);
         if (notPosted is not null) return notPosted;
 
         var any = false;
@@ -30,7 +30,8 @@ public static partial class RecordAllocations
             var issued = Number(line.GetValueOrDefault(issuedName));
             var asked = only is null ? held.Sum(h => h.Left) : amount;
             var (takes, problem) = Plan(asked, cap, issued, held);
-            if (problem is not null) return run.Refuse(problem, ("line", lineId), ("quantity", asked), ("held", held.Sum(h => h.Left)), ("cap", cap));
+            if (problem is not null)
+                return await run.RefuseAsync(problem, ("line", lineId), ("quantity", asked), ("held", held.Sum(h => h.Left)), ("cap", cap));
             if (takes.Count == 0) continue;
             foreach (var (taken, take) in takes)
                 if (await TakeAsync(run, spec, line, rows.First(a => Whole(a["id"]) == taken.Id), taken, take) is { } notTaken) return notTaken;
@@ -38,7 +39,7 @@ public static partial class RecordAllocations
             if (await ChangeAsync(run, lines.Model, line, lineChanges) is { } notIssued) return notIssued;
             any = true;
         }
-        return any ? null : run.Refuse("nothing");
+        return any ? null : await run.RefuseAsync("nothing");
     }
 
     /// <summary>An allocation from before the lines were tracked goes to the one line with the same values; none or several: refused, never guessed.</summary>
@@ -50,7 +51,8 @@ public static partial class RecordAllocations
             bool Fits(Dictionary<string, object?> line)
                 => orphans.All(o => Shown(orphan.GetValueOrDefault(o.Key)) == Shown(line.GetValueOrDefault(Str(o.Value) ?? "")));
             var fits = lines.Where(Fits).ToList();
-            if (fits.Count != 1) return run.Refuse("orphan", ("item", orphan.GetValueOrDefault(orphans.First().Key)));
+            var (item, value) = (orphans.First().Key, orphan.GetValueOrDefault(orphans.First().Key));
+            if (fits.Count != 1) return await run.RefuseAsync("orphan", ("item", await run.WordAsync(spec.Model, item, value) ?? value));
             var changes = new Dictionary<string, object?>(StringComparer.Ordinal) { [spec.Line] = Whole(fits[0]["id"]) };
             if (await ChangeAsync(run, spec.Model, orphan, changes) is { } notLinked) return notLinked;
             orphan[spec.Line] = changes[spec.Line];
@@ -58,13 +60,13 @@ public static partial class RecordAllocations
         return null;
     }
 
-    private static (int? Line, decimal Amount, ActionOutcome? Refused) PostedLine(Run run, List<Dictionary<string, object?>> lines)
+    private static async Task<(int? Line, decimal Amount, ActionOutcome? Refused)> PostedLineAsync(Run run, List<Dictionary<string, object?>> lines)
     {
         if (Posted(run, "only") is not { } only) return (null, 0m, null);
         if (!int.TryParse(only, NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) || lines.All(l => Whole(l["id"]) != id))
-            return (null, 0m, run.Refuse("notLine", ("line", only)));
+            return (null, 0m, await run.RefuseAsync("notLine", ("line", only)));
         if (!decimal.TryParse(Posted(run, "amount") ?? "", NumberStyles.Number, CultureInfo.InvariantCulture, out var amount))
-            return (null, 0m, run.Refuse("negative", ("line", only)));
+            return (null, 0m, await run.RefuseAsync("negative", ("line", id)));
         return (id, amount, null);
     }
 
@@ -81,8 +83,9 @@ public static partial class RecordAllocations
         var lineId = Whole(line["id"]) ?? 0;
         var (balanceModel, balance, refused) = await BalanceAsync(run, run.Context(line, allocation, null, take), lineId);
         if (refused is not null) return refused;
-        if (balance is null) return run.Refuse("noBalance", ("line", lineId));
-        if (!await MoveAsync(run, balanceModel!, balance, -take, -take, false)) return run.Refuse("insufficient", ("line", lineId), ("quantity", take));
+        if (balance is null) return await run.RefuseAsync("noBalance", ("line", lineId));
+        if (!await MoveAsync(run, balanceModel!, balance, -take, -take, false))
+            return await run.RefuseAsync("insufficient", ("line", lineId), ("quantity", take));
         var consumed = taken.Consumed + take;
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal)
         {

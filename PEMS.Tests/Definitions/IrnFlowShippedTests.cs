@@ -34,7 +34,7 @@ public sealed class IrnFlowShippedTests
         var gates = ShippedDefinitions.Payload("model", "warehouse.irn")["gates"]!.AsObject();
         var asked = new Dictionary<string, (string Gate, string Permission)>
         {
-            ["submit"] = ("submit", "IRN.Create"), ["cancel"] = ("cancel", "IRN.Create"), ["disposition-line"] = ("disposition", "IRN.Edit"), ["disposition-given"] = ("disposition", "IRN.Edit"), ["disposition"] = ("disposition", "IRN.Edit"),
+            ["submit"] = ("submit", "IRN.Create"), ["cancel"] = ("cancel", "IRN.Create"), ["disposition-line"] = ("disposition", "IRN.Edit"), ["disposition"] = ("disposition", "IRN.Edit"),
             ["disposition-recorded"] = ("disposition", "IRN.Edit"), ["approve"] = ("approve", "IRN.Approve"), ["reject"] = ("approve", "IRN.Approve"), ["resolve-hold"] = ("resolve-hold", "IRN.Edit"),
         };
         foreach (var (slug, step) in Transitions)
@@ -69,23 +69,6 @@ public sealed class IrnFlowShippedTests
         Assert.Equal("posted.mode == 'HoldAll' ? row['received-quantity'] : 0", set["hold-quantity"]!.GetValue<string>());
         Assert.Equal("warehouse.irn-disposition", d["effects"]![1]!["model"]!.GetValue<string>());
         Assert.Equal("'Pending'", d["effects"]![1]!["values"]!["workflow-outcome"]!.GetValue<string>());
-    }
-
-    /// <summary>SCRUM-1385: the quantities of every line may come in the form that sends the disposition; a line that is not named gets zeros, which the rule of the line refuses.</summary>
-    [Theory]
-    [InlineData(4, 10d, 0d, 0d)]
-    [InlineData(14, 1.5, 2d, 3d)]
-    [InlineData(5, 0d, 0d, 0d)]
-    public void The_quantities_of_the_lines_are_read_from_one_text(int line, double accepted, double rejected, double hold)
-    {
-        var roots = new Dictionary<string, object?> { ["posted"] = new Dictionary<string, object?> { ["lines"] = "14:1.5:2:3; 4:10:0:0;" }, ["row"] = new Dictionary<string, object?> { ["id"] = line } };
-        var set = Transitions["disposition-given"]["effects"]![0]!["set"]!.AsObject();
-        double Of(string field) => Convert.ToDouble(ExpressionCompiler.Compile((string)set[field]!, ["posted", "row"]).Evaluate(new ExpressionContext(roots, DateTime.Today)));
-        Assert.Equal((accepted, rejected, hold), (Of("accepted-quantity"), Of("rejected-quantity"), Of("hold-quantity")));
-        var refuse = (string)ShippedDefinitions.Payload("action", "irn-disposition-lines")["parameters"]!["steps"]![0]!["parameters"]!["refuse"]![0]!["when"]!;
-        bool Refused(string text) => ExpressionCompiler.Compile(refuse, ["values"]).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["values"] = new Dictionary<string, object?> { ["lines"] = text } }, DateTime.Today));
-        Assert.False(Refused("14:1.5:2:3; 4:10:0:0;"));
-        Assert.True(Refused("14:1.5:2"));
     }
 
     [Fact]
@@ -154,7 +137,7 @@ public sealed class IrnFlowShippedTests
     [Fact]
     public void Every_step_that_moves_or_resolves_writes_its_history_row()
     {
-        foreach (var (slug, step) in Transitions.Where(t => t.Key is not ("disposition-line" or "disposition-given")))
+        foreach (var (slug, step) in Transitions.Where(t => t.Key != "disposition-line"))
         {
             var history = step["effects"]!.AsArray().Last()!;
             Assert.True(history["model"]!.GetValue<string>() == "warehouse.irn-history", slug);

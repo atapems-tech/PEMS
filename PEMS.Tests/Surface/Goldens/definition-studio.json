@@ -14,22 +14,31 @@
         "modules",
         "settings",
         "settings-edit",
+        "module-sections-settings",
         "menu-title",
         "menu-head",
+        "menu-heading-edit",
         "menu-items",
         "menu-items-add",
+        "module-sections-menu",
         "screens-title",
         "screens",
+        "module-sections-screens",
         "rights-title",
         "module-rights",
-        "module-fixed",
-        "module-parts-title",
-        "module-parts",
+        "module-sections-access",
         "module-problems-title",
         "module-problems",
+        "module-product",
+        "module-fixed",
+        "module-sections-advanced",
+        "module-way",
+        "module-held",
+        "module-more",
         "add-field",
         "fields",
         "basic-fields",
+        "model-sections-fields",
         "list-title",
         "list-views",
         "list-page",
@@ -39,6 +48,7 @@
         "form-views",
         "form-lines",
         "form-rest",
+        "model-sections-views",
         "flows",
         "effects-title",
         "steps",
@@ -46,6 +56,8 @@
         "add-effect",
         "effects-close",
         "flow",
+        "statuses",
+        "model-sections-workflow",
         "rules-title",
         "rules",
         "rules-add",
@@ -54,19 +66,24 @@
         "access-title",
         "access-of",
         "access-fixed",
+        "rights-undo",
         "model-rights",
+        "model-sections-rules",
         "name",
         "name-edit",
         "places",
         "place-edit",
-        "usages-title",
-        "usages",
-        "model-fixed",
-        "parts-title",
-        "model-parts",
-        "flow-parts",
+        "model-sections-texts",
         "problems-title",
         "model-problems",
+        "usages-title",
+        "usages",
+        "model-product",
+        "model-fixed",
+        "model-sections-advanced",
+        "model-way",
+        "model-held",
+        "model-more",
         "panel"
       ],
       "parts": {
@@ -168,17 +185,6 @@
           },
           "visible": "!isEmpty(params.key) && params.part == 'workflow'"
         },
-        "flow-parts": {
-          "component": "button",
-          "label": {
-            "en": "Workflow",
-            "fa": "گردش‌کار"
-          },
-          "links": {
-            "href": "/p/definition-editor"
-          },
-          "visible": "!isEmpty(params.key) && params.part == 'advanced'"
-        },
         "flows": {
           "component": "side-panel-nav",
           "label": {
@@ -269,6 +275,17 @@
           },
           "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'menu'"
         },
+        "menu-heading-edit": {
+          "component": "button",
+          "label": {
+            "en": "Set the heading of the module",
+            "fa": "تعیین سرتیتر ماژول"
+          },
+          "links": {
+            "href": "/f/designer-part?ref=core:module:{{params.module|url}}@stored&pointer=/menu&back=%2F"
+          },
+          "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'menu'"
+        },
         "menu-items": {
           "component": "card-list",
           "label": {
@@ -302,6 +319,7 @@
             "links[1].url": "/f/designer-publish?ref=core:model:{{params.key|url}}",
             "more[0].href": "/p/definition-history?ref=core:model:{{params.key|url}}",
             "more[1].href": "/p/definition-editor?ref=core:model:{{params.key|url}}&pointer=%2F",
+            "more[2].href": "/f/designer-reset?ref=core:model:{{params.key|url}}@stored",
             "tabs[advanced].url": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=advanced",
             "tabs[fields].url": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=fields",
             "tabs[rules].url": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=rules",
@@ -319,120 +337,25 @@
           },
           "visible": "!isEmpty(params.key) && params.part == 'advanced'"
         },
-        "model-parts": {
-          "columnOrder": [
-            "title",
-            "description",
-            "present",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "icon": "bi-box-arrow-in-down-right",
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "showWhen": "row.openUrl != ''",
-                  "tone": "secondary",
-                  "url": "{raw.openUrl}",
-                  "values": {}
-                },
-                {
-                  "inDialog": false,
-                  "key": "edit",
-                  "label": {
-                    "en": "Edit",
-                    "fa": "ویرایش"
-                  },
-                  "method": "get",
-                  "showWhen": "row.editUrl != ''",
-                  "tone": "secondary",
-                  "url": "{raw.editUrl}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 160
-            },
-            "description": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "What it says",
-                "fa": "چه می‌گوید"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "description",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 420
-            },
-            "present": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Written",
-                "fa": "نوشته‌شده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "present",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "bool",
-              "width": 100
-            },
-            "title": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Part",
-                "fa": "بخش"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "title",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 140
-            }
+        "model-held": {
+          "component": "card-list",
+          "label": {
+            "en": "What it says",
+            "fa": "آنچه می‌گوید"
           },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/definition-schema-grid?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/"
+          "visible": "!isEmpty(params.key) && params.part == 'inside'"
+        },
+        "model-more": {
+          "component": "card-list",
+          "label": {
+            "en": "What can be added",
+            "fa": "آنچه می‌توان افزود"
           },
-          "visible": "!isEmpty(params.key) && params.part == 'advanced'"
+          "visible": "!isEmpty(params.key) && params.part == 'inside'"
         },
         "model-problems": {
           "columnOrder": [
-            "pointer",
+            "where",
             "message",
             "_actions"
           ],
@@ -448,9 +371,8 @@
                     "fa": "باز کردن"
                   },
                   "method": "get",
-                  "showWhen": "row.openUrl != ''",
                   "tone": "secondary",
-                  "url": "{raw.openUrl}",
+                  "url": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=inside&at={raw.place}",
                   "values": {}
                 }
               ],
@@ -486,7 +408,7 @@
               "type": "text",
               "width": 420
             },
-            "pointer": {
+            "where": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -496,17 +418,25 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "pointer",
+              "key": "where",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
               "type": "text",
-              "width": 200
+              "width": 260
             }
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/definition-problems-grid?f.ref=eq:core:model:{{params.key|url}}"
+            "url": "/d/definition-problems-grid?f.ref=eq:core:model:{{params.key|url}}@stored"
+          },
+          "visible": "!isEmpty(params.key) && params.part == 'advanced'"
+        },
+        "model-product": {
+          "component": "card-list",
+          "label": {
+            "en": "What differs from the product",
+            "fa": "آنچه با محصول فرق دارد"
           },
           "visible": "!isEmpty(params.key) && params.part == 'advanced'"
         },
@@ -606,6 +536,62 @@
           },
           "visible": "!isEmpty(params.key) && params.part == 'rules'"
         },
+        "model-sections-advanced": {
+          "component": "card-list",
+          "label": {
+            "en": "Everything this tab can say",
+            "fa": "همه‌ی آنچه این زبانه می‌تواند بگوید"
+          },
+          "visible": "!isEmpty(params.key) && params.part == 'advanced'"
+        },
+        "model-sections-fields": {
+          "component": "card-list",
+          "label": {
+            "en": "Everything this tab can say",
+            "fa": "همه‌ی آنچه این زبانه می‌تواند بگوید"
+          },
+          "visible": "!isEmpty(params.key) && (isEmpty(params.part) || params.part == 'fields')"
+        },
+        "model-sections-rules": {
+          "component": "card-list",
+          "label": {
+            "en": "Everything this tab can say",
+            "fa": "همه‌ی آنچه این زبانه می‌تواند بگوید"
+          },
+          "visible": "!isEmpty(params.key) && params.part == 'rules'"
+        },
+        "model-sections-texts": {
+          "component": "card-list",
+          "label": {
+            "en": "Everything this tab can say",
+            "fa": "همه‌ی آنچه این زبانه می‌تواند بگوید"
+          },
+          "visible": "!isEmpty(params.key) && params.part == 'texts'"
+        },
+        "model-sections-views": {
+          "component": "card-list",
+          "label": {
+            "en": "Everything this tab can say",
+            "fa": "همه‌ی آنچه این زبانه می‌تواند بگوید"
+          },
+          "visible": "!isEmpty(params.key) && params.part == 'views'"
+        },
+        "model-sections-workflow": {
+          "component": "card-list",
+          "label": {
+            "en": "Everything this tab can say",
+            "fa": "همه‌ی آنچه این زبانه می‌تواند بگوید"
+          },
+          "visible": "!isEmpty(params.key) && params.part == 'workflow'"
+        },
+        "model-way": {
+          "component": "card-list",
+          "label": {
+            "en": "Where you are",
+            "fa": "جایی که هستید"
+          },
+          "visible": "!isEmpty(params.key) && params.part == 'inside'"
+        },
         "module-bar": {
           "component": "state-bar",
           "links": {
@@ -613,6 +599,7 @@
             "links[1].url": "/f/designer-publish?ref=core:module:{{params.module|url}}",
             "more[0].href": "/p/definition-history?ref=core:module:{{params.module|url}}",
             "more[1].href": "/p/definition-editor?ref=core:module:{{params.module|url}}&pointer=%2F",
+            "more[2].href": "/f/designer-reset?ref=core:module:{{params.module|url}}@stored",
             "tabs[access].url": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=access",
             "tabs[advanced].url": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=advanced",
             "tabs[menu].url": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=menu",
@@ -629,124 +616,25 @@
           },
           "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'"
         },
-        "module-parts": {
-          "columnOrder": [
-            "title",
-            "description",
-            "present",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "icon": "bi-box-arrow-in-down-right",
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "showWhen": "row.openUrl != ''",
-                  "tone": "secondary",
-                  "url": "{raw.openUrl}",
-                  "values": {}
-                },
-                {
-                  "inDialog": false,
-                  "key": "edit",
-                  "label": {
-                    "en": "Edit",
-                    "fa": "ویرایش"
-                  },
-                  "method": "get",
-                  "showWhen": "row.editUrl != ''",
-                  "tone": "secondary",
-                  "url": "{raw.editUrl}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 160
-            },
-            "description": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "What it says",
-                "fa": "چه می‌گوید"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "description",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 420
-            },
-            "present": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Written",
-                "fa": "نوشته‌شده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "present",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "bool",
-              "width": 100
-            },
-            "title": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Part",
-                "fa": "بخش"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "title",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 140
-            }
+        "module-held": {
+          "component": "card-list",
+          "label": {
+            "en": "What it says",
+            "fa": "آنچه می‌گوید"
           },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/definition-schema-grid?f.ref=eq:core:module:{{params.module|url}}@stored&f.pointer=eq:/"
-          },
-          "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'"
+          "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'inside'"
         },
-        "module-parts-title": {
-          "component": "content-blocks",
-          "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'"
+        "module-more": {
+          "component": "card-list",
+          "label": {
+            "en": "What can be added",
+            "fa": "آنچه می‌توان افزود"
+          },
+          "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'inside'"
         },
         "module-problems": {
           "columnOrder": [
-            "pointer",
+            "where",
             "message",
             "_actions"
           ],
@@ -762,9 +650,8 @@
                     "fa": "باز کردن"
                   },
                   "method": "get",
-                  "showWhen": "row.openUrl != ''",
                   "tone": "secondary",
-                  "url": "{raw.openUrl}",
+                  "url": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=inside&at={raw.place}",
                   "values": {}
                 }
               ],
@@ -800,7 +687,7 @@
               "type": "text",
               "width": 420
             },
-            "pointer": {
+            "where": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -810,22 +697,30 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "pointer",
+              "key": "where",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
               "type": "text",
-              "width": 200
+              "width": 260
             }
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/definition-problems-grid?f.ref=eq:core:module:{{params.module|url}}"
+            "url": "/d/definition-problems-grid?f.ref=eq:core:module:{{params.module|url}}@stored"
           },
           "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'"
         },
         "module-problems-title": {
           "component": "content-blocks",
+          "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'"
+        },
+        "module-product": {
+          "component": "card-list",
+          "label": {
+            "en": "What differs from the product",
+            "fa": "آنچه با محصول فرق دارد"
+          },
           "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'"
         },
         "module-rights": {
@@ -923,6 +818,54 @@
             "url": "/d/designer-module-rights?f.module=eq:{{params.module|url}}&f.model=eq:{{params.key|url}}"
           },
           "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'access'"
+        },
+        "module-sections-access": {
+          "component": "card-list",
+          "label": {
+            "en": "Everything this tab can say",
+            "fa": "همه‌ی آنچه این زبانه می‌تواند بگوید"
+          },
+          "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'access'"
+        },
+        "module-sections-advanced": {
+          "component": "card-list",
+          "label": {
+            "en": "Everything this tab can say",
+            "fa": "همه‌ی آنچه این زبانه می‌تواند بگوید"
+          },
+          "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'"
+        },
+        "module-sections-menu": {
+          "component": "card-list",
+          "label": {
+            "en": "Everything this tab can say",
+            "fa": "همه‌ی آنچه این زبانه می‌تواند بگوید"
+          },
+          "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'menu'"
+        },
+        "module-sections-screens": {
+          "component": "card-list",
+          "label": {
+            "en": "Everything this tab can say",
+            "fa": "همه‌ی آنچه این زبانه می‌تواند بگوید"
+          },
+          "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'screens'"
+        },
+        "module-sections-settings": {
+          "component": "card-list",
+          "label": {
+            "en": "Everything this tab can say",
+            "fa": "همه‌ی آنچه این زبانه می‌تواند بگوید"
+          },
+          "visible": "isEmpty(params.key) && !isEmpty(params.module) && (isEmpty(params.part) || params.part == 'settings')"
+        },
+        "module-way": {
+          "component": "card-list",
+          "label": {
+            "en": "Where you are",
+            "fa": "جایی که هستید"
+          },
+          "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'inside'"
         },
         "modules": {
           "columnOrder": [
@@ -1239,10 +1182,6 @@
           },
           "visible": "!isEmpty(params.module) || !isEmpty(params.key)"
         },
-        "parts-title": {
-          "component": "content-blocks",
-          "visible": "!isEmpty(params.key) && params.part == 'advanced'"
-        },
         "place-edit": {
           "component": "button",
           "label": {
@@ -1270,11 +1209,22 @@
           "component": "content-blocks",
           "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'access'"
         },
+        "rights-undo": {
+          "component": "action-button",
+          "label": {
+            "en": "Undo the last change of the module",
+            "fa": "واگرد آخرین تغییر ماژول"
+          },
+          "visible": "!isEmpty(params.key) && params.part == 'rules'"
+        },
         "rules": {
           "component": "card-list",
           "label": {
             "en": "Rules",
             "fa": "قاعده‌ها"
+          },
+          "links": {
+            "moveUrl": "/a/designer-move-to"
           },
           "visible": "!isEmpty(params.key) && params.part == 'rules'"
         },
@@ -1312,12 +1262,12 @@
                   "inDialog": false,
                   "key": "open",
                   "label": {
-                    "en": "Open in the definition editor",
-                    "fa": "باز کردن در ویرایشگر تعریف"
+                    "en": "Open",
+                    "fa": "باز کردن"
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/p/definition-editor?ref=core:screen:{raw.key}&pointer=%2F",
+                  "url": "/p/definition-studio?module={{params.module|url}}&part=inside&at=%2Fscreens%2F{raw.key}",
                   "values": {}
                 }
               ],
@@ -1563,6 +1513,17 @@
           },
           "visible": "isEmpty(params.key) && !isEmpty(params.module) && (isEmpty(params.part) || params.part == 'settings')"
         },
+        "statuses": {
+          "component": "card-list",
+          "label": {
+            "en": "Order of the statuses",
+            "fa": "ترتیب وضعیت‌ها"
+          },
+          "links": {
+            "moveUrl": "/a/designer-move-to"
+          },
+          "visible": "!isEmpty(params.key) && params.part == 'workflow' && isEmpty(params.step)"
+        },
         "steps": {
           "component": "side-panel-nav",
           "label": {
@@ -1583,6 +1544,9 @@
           "label": {
             "en": "What may not repeat",
             "fa": "آنچه نباید تکرار شود"
+          },
+          "links": {
+            "moveUrl": "/a/designer-move-to"
           },
           "visible": "!isEmpty(params.key) && params.part == 'rules'"
         },

@@ -67,6 +67,19 @@ public sealed class DocumentIntelligenceShippedTests
             Assert.True(outcome.Ok);
             return outcome.Returned!;
         }
+        async Task<bool> Refused(params (string Name, string? Value)[] given)
+        {
+            var step = Steps("eng-intel-approve-classification").Single(s => (string?)s["as"] == "v");
+            var values = step["values"]!.AsObject().ToDictionary(v => v.Key, v => given.FirstOrDefault(g => g.Name == v.Key).Value);
+            foreach (var (name, value) in given) values[name] = value;
+            return !(await new ValuesComputeStep(null).ExecuteAsync(new ActionInvocation(values, "en", [], "tester", (JsonObject)step["parameters"]!.DeepClone()), default)).Ok;
+        }
+        // a ticked proposal that no record has is not said to be applied
+        Assert.True(await Refused(("applyDiscipline", "true"), ("disciplineCode", "XX")));
+        Assert.True(await Refused(("applyMR", "true"), ("mrNumber", "MR-1")));
+        Assert.False(await Refused(("disciplineCode", "XX"), ("mrNumber", "MR-1")));   // not ticked
+        Assert.False(await Refused(("applyDiscipline", "true"), ("disciplineCode", "XX"), ("byName", "5"), ("applyMR", "true"), ("mrNumber", "MR-1"), ("foundMr", "8")));
+
         static string Line(IReadOnlyDictionary<string, string?> r) => string.Join("|", new[] { "discipline", "mr", "revision", "purpose", "type" }.Select(k => r[k]));
 
         Assert.Equal("3|9|01|IFR|GEN", Line(await Taken()));

@@ -99,10 +99,7 @@ public sealed class EntityFlowCheck : IDefinitionKeyedCheck
 
     private static IReadOnlyList<DefinitionFieldError> ProblemsOf(string payloadJson)
     {
-        JsonObject? root;
-        try { root = JsonNode.Parse(payloadJson) as JsonObject; }
-        catch (System.Text.Json.JsonException) { return []; }
-        if (root?["legacy"] is not JsonObject legacy || !SlugWorkflowShape.IsSlugShape(root)) return [];
+        if (ServedDefinitions.Parse(payloadJson) is not { } root || root["legacy"] is not JsonObject legacy || !SlugWorkflowShape.IsSlugShape(root)) return [];
         return EntityFlowCutover.Check(legacy,
             Objects(root["statuses"]).Select(s => Str(s["slug"])).OfType<string>().Distinct(StringComparer.Ordinal).ToList());
     }

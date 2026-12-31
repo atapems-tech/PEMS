@@ -118,93 +118,23 @@ html[dir="rtl"] .pems-rte-box .ql-toolbar.ql-snow .ql-picker:not(.ql-color-picke
 .pems-rte-box--invalid .ql-container.ql-snow,
 .pems-rte-box--invalid .ql-toolbar.ql-snow,
 .pems-rte-box--invalid .pems-rte-box__footer { border-color: var(--pems-chart-negative-text, var(--pems-surface-border)); }
+.pems-rte-box__needed { margin-block-start: .25rem; color: var(--field-error, var(--pems-chart-negative-text, var(--pems-text)));
+    font-size: var(--field-error-size, .85rem); }
+.pems-rte-box__needed:empty { display: none; }
+.pems-rte-box .ql-editor td, .pems-rte-box .ql-editor th { padding: .25rem .5rem; border: 1px solid var(--pems-surface-border); }
+.pems-rte-box .ql-editor > table[contenteditable="false"] { inline-size: 100%; margin-block: .5rem; border-collapse: collapse; }
 
-/* Localized RTL labels for built-in Quill pickers */
-[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-header .ql-picker-label::before,
-[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-header .ql-picker-item::before { content: 'متن عادی'; }
-[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="1"]::before,
-[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="1"]::before { content: 'تیتر ۱'; }
-[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="2"]::before,
-[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"]::before { content: 'تیتر ۲'; }
-[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="3"]::before,
-[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before { content: 'تیتر ۳'; }
-[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-font .ql-picker-label::before,
-[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-font .ql-picker-item::before { content: 'فونت پیش‌فرض'; }
-[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-size .ql-picker-label::before,
-[dir="rtl"] .pems-rte-box .ql-snow .ql-picker.ql-size .ql-picker-item::before { content: 'اندازه'; }
-
-/* Font names in the picker (LTR + Persian RTL) and the fonts themselves, in the editor and wherever the stored HTML is shown */
-.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="vazirmatn"]::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="vazirmatn"]::before { content: 'Vazirmatn'; font-family: 'Vazirmatn', 'Vazir', Tahoma, sans-serif; }
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="vazirmatn"]::before,
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="vazirmatn"]::before { content: 'وزیرمتن'; }
-
-.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="iransans"]::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="iransans"]::before { content: 'IRANSans'; font-family: 'IRANSansX', 'IRANSans', Tahoma, sans-serif; }
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="iransans"]::before,
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="iransans"]::before { content: 'ایران‌سنس'; }
-
-.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="iran-yekan"]::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="iran-yekan"]::before { content: 'IRANYekan';
-    font-family: 'IRANYekanX', 'IRANYekan', Tahoma, sans-serif; }
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="iran-yekan"]::before,
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="iran-yekan"]::before { content: 'ایران‌یکان'; }
-
-.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-nazanin"]::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-nazanin"]::before { content: 'B Nazanin'; font-family: 'B Nazanin', 'BNazanin', Tahoma, sans-serif; }
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-nazanin"]::before,
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-nazanin"]::before { content: 'بی نازنین'; }
-
-.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-mitra"]::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-mitra"]::before { content: 'B Mitra'; font-family: 'B Mitra', 'BMitra', Tahoma, sans-serif; }
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-mitra"]::before,
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-mitra"]::before { content: 'بی میترا'; }
-
-.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-titr"]::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-titr"]::before { content: 'B Titr'; font-family: 'B Titr', 'BTitr', Tahoma, sans-serif; }
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-titr"]::before,
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-titr"]::before { content: 'بی تیتر'; }
-
-.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-zar"]::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-zar"]::before { content: 'B Zar'; font-family: 'B Zar', 'BZar', Tahoma, sans-serif; }
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-zar"]::before,
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-zar"]::before { content: 'بی زر'; }
-
-.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-roya"]::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-roya"]::before { content: 'B Roya'; font-family: 'B Roya', 'BRoya', Tahoma, sans-serif; }
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-roya"]::before,
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-roya"]::before { content: 'بی رویا'; }
-
-.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-yekan"]::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-yekan"]::before { content: 'B Yekan'; font-family: 'B Yekan', 'BYekan', Tahoma, sans-serif; }
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="b-yekan"]::before,
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="b-yekan"]::before { content: 'بی یکان'; }
-
-.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="sahel"]::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="sahel"]::before { content: 'Sahel'; font-family: 'Sahel', Tahoma, sans-serif; }
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="sahel"]::before,
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="sahel"]::before { content: 'ساحل'; }
-
-.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="tahoma"]::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="tahoma"]::before { content: 'Tahoma'; font-family: Tahoma, sans-serif; }
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="tahoma"]::before,
-[dir="rtl"] .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="tahoma"]::before { content: 'تاهوما'; }
-
-.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="arial"]::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="arial"]::before { content: 'Arial'; font-family: Arial, sans-serif; }
-.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="times-new-roman"]::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="times-new-roman"]::before { content: 'Times New Roman'; font-family: 'Times New Roman', serif; }
-
-.ql-font-vazirmatn { font-family: 'Vazirmatn', 'Vazir', Tahoma, sans-serif; }
-.ql-font-iransans { font-family: 'IRANSansX', 'IRANSans', Tahoma, sans-serif; }
-.ql-font-iran-yekan { font-family: 'IRANYekanX', 'IRANYekan', Tahoma, sans-serif; }
-.ql-font-b-nazanin { font-family: 'B Nazanin', 'BNazanin', Tahoma, sans-serif; }
-.ql-font-b-mitra { font-family: 'B Mitra', 'BMitra', Tahoma, sans-serif; }
-.ql-font-b-titr { font-family: 'B Titr', 'BTitr', Tahoma, sans-serif; }
-.ql-font-b-zar { font-family: 'B Zar', 'BZar', Tahoma, sans-serif; }
-.ql-font-b-roya { font-family: 'B Roya', 'BRoya', Tahoma, sans-serif; }
-.ql-font-b-yekan { font-family: 'B Yekan', 'BYekan', Tahoma, sans-serif; }
-.ql-font-sahel { font-family: 'Sahel', Tahoma, sans-serif; }
-.ql-font-tahoma { font-family: Tahoma, sans-serif; }
-.ql-font-arial { font-family: Arial, sans-serif; }
-.ql-font-times-new-roman { font-family: 'Times New Roman', serif; }
+/* The fonts, in the editor, in its list and wherever the stored HTML is shown; the names in the lists come from the texts (pems-rte.js) */
+.ql-font-vazirmatn, .ql-font [data-value="vazirmatn"]::before { font-family: 'Vazirmatn', 'Vazir', Tahoma, sans-serif; }
+.ql-font-iransans, .ql-font [data-value="iransans"]::before { font-family: 'IRANSansX', 'IRANSans', Tahoma, sans-serif; }
+.ql-font-iran-yekan, .ql-font [data-value="iran-yekan"]::before { font-family: 'IRANYekanX', 'IRANYekan', Tahoma, sans-serif; }
+.ql-font-b-nazanin, .ql-font [data-value="b-nazanin"]::before { font-family: 'B Nazanin', 'BNazanin', Tahoma, sans-serif; }
+.ql-font-b-mitra, .ql-font [data-value="b-mitra"]::before { font-family: 'B Mitra', 'BMitra', Tahoma, sans-serif; }
+.ql-font-b-titr, .ql-font [data-value="b-titr"]::before { font-family: 'B Titr', 'BTitr', Tahoma, sans-serif; }
+.ql-font-b-zar, .ql-font [data-value="b-zar"]::before { font-family: 'B Zar', 'BZar', Tahoma, sans-serif; }
+.ql-font-b-roya, .ql-font [data-value="b-roya"]::before { font-family: 'B Roya', 'BRoya', Tahoma, sans-serif; }
+.ql-font-b-yekan, .ql-font [data-value="b-yekan"]::before { font-family: 'B Yekan', 'BYekan', Tahoma, sans-serif; }
+.ql-font-sahel, .ql-font [data-value="sahel"]::before { font-family: 'Sahel', Tahoma, sans-serif; }
+.ql-font-tahoma, .ql-font [data-value="tahoma"]::before { font-family: Tahoma, sans-serif; }
+.ql-font-arial, .ql-font [data-value="arial"]::before { font-family: Arial, sans-serif; }
+.ql-font-times-new-roman, .ql-font [data-value="times-new-roman"]::before { font-family: 'Times New Roman', serif; }

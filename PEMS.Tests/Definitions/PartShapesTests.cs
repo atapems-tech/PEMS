@@ -74,6 +74,34 @@ public class PartShapesTests
     }
 
     [Fact]
+    public void The_figures_of_a_part_are_written_out_in_a_screen_too()
+    {
+        var written = O("""{ "screen": { "page": { "regions": { "main": [ { "source": "/d/shop.order.totals", "tiles": [ { "id": "all", "label": "All", "value": "all" } ] } ] } } } }""");
+        Same("""
+            { "main": [ { "id": "all", "component": "kpi-tile", "inputs": { "label": "All" },
+              "bindings": { "record": { "source": "/d/shop.order.totals", "first": true, "map": { "value": "all" } } } } ] }
+            """, PartShapes.WholeSections(written)["screen"]!["page"]!["regions"]);
+    }
+
+    [Fact]
+    public void A_screen_names_its_columns_and_its_figures_get_names_and_keep_their_place()
+    {
+        var written = O("""
+            { "screen": { "page": { "regions": { "main": [
+              { "id": "sums", "source": "/d/shop.order.totals", "tiles": [ { "value": "all" }, { "value": "late" } ] },
+              { "id": "same", "table": "/d/orders", "columns": [ "colour", { "key": "code" } ] } ] } } } }
+            """);
+        var parts = PartShapes.WholeSections(written)["screen"]!["page"]!["regions"]!["main"]!.AsArray();
+        Assert.Equal(["sums", "sums-2", "same"], parts.Select(p => (string?)p!["id"]));
+        Assert.Equal(["colour", "code"], parts[2]!["inputs"]!["columns"]!.AsArray().Select(c => (string?)c!["key"]));
+
+        const string main = "/screen/page/regions/main/";
+        Assert.Equal(main + "0/tiles/1", PartShapes.StoredPlace(written, main + "1/inputs/label"));
+        Assert.Equal(main + "1/inputs/url", PartShapes.StoredPlace(written, main + "2/inputs/url"));
+        Assert.Equal("/screen/page/permission", PartShapes.StoredPlace(written, "/screen/page/permission"));
+    }
+
+    [Fact]
     public void A_page_gives_the_whole_part_with_the_columns_of_the_model()
     {
         var page = DefinitionSections.Expand("model", "shop.order", O("""

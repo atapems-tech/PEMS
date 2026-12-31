@@ -32,6 +32,9 @@ public static class NestedDefinitions
 
     public static bool IsSection(string kind, string name) => Sections.TryGetValue(kind, out var own) && own.Section == name;
 
+    /// <summary>The kind of the definitions one of this kind holds; null when it holds none.</summary>
+    public static string? KindIn(string kind) => Sections.TryGetValue(kind, out var own) ? own.Kind : null;
+
     /// <summary>The payload without the definitions it holds; itself when it holds none.</summary>
     public static JsonObject Without(string kind, JsonObject payload) => Sections.TryGetValue(kind, out var own) && payload.ContainsKey(own.Section)
         ? new JsonObject(payload.Where(p => p.Key != own.Section).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))) : payload;
@@ -78,6 +81,38 @@ public static class NestedDefinitions
     }
 
     public static JsonObject? PayloadIn(JsonObject payload, Nest nest) => EntryIn(payload, nest)?["payload"] as JsonObject;
+
+    /// <summary>The payload a new definition of a kind inside another one begins with.</summary>
+    public static JsonObject New(string kind, string slug)
+    {
+        var head = new JsonObject { ["slug"] = slug };
+        var payload = new JsonObject { [kind] = head };
+        if (kind == DefinitionSections.Screen) head["page"] = new JsonObject { ["layout"] = "dashboard-page" };   // the usual one; another can be chosen
+        if (kind == DefinitionSections.Flow) (payload["statuses"], payload["transitions"]) = (new JsonArray(), new JsonArray());
+        return payload;
+    }
+
+    /// <summary>The key a new entry gets by the name typed for it, or by its English title when the name has no Latin letter: under the module of
+    /// <paramref name="holderKey"/> when it says none; null when neither gives one.</summary>
+    public static string? KeyOf(string holderKey, string name, string? title)
+    {
+        if (name.Contains('.')) return name;
+        var slug = Slug.FromName(name) is { Length: > 0 } own ? own : Slug.FromName(title);
+        return slug.Length == 0 ? null : $"{holderKey.Split('.')[0]}.{slug}";
+    }
+
+    /// <summary>Gives each entry without a payload the one it begins with, so it can be opened at once.</summary>
+    public static void Begin(string kind, JsonObject payload)
+    {
+        if (!Sections.TryGetValue(kind, out var own) || payload[own.Section] is not JsonObject entries) return;
+        foreach (var (key, value) in entries)
+        {
+            if (value is not JsonObject entry || entry["payload"] is not null) continue;
+            var begun = New(own.Kind, key[(key.IndexOf('.') + 1)..]);
+            if (begun[DefinitionSections.Screen]?["page"] is JsonObject page) page["permission"] = key + ".read";   // its own right, which the module gives to roles
+            entry["payload"] = begun;
+        }
+    }
 
     /// <summary>Takes the entry out, and the section with its last one.</summary>
     public static void Remove(JsonObject payload, Nest nest)

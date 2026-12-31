@@ -48,13 +48,6 @@ public static class ComponentSamples
             "text":{"en":"The page does not exist.","fa":"این صفحه وجود ندارد."}}],"fallback":{"icon":"bi-exclamation-triangle",
             "title":{"en":"Something went wrong","fa":"خطایی رخ داد"},"text":{"en":"Try again.","fa":"دوباره تلاش کنید."}}}
             """,
-        ["checklist-card"] = """
-            {"id":"closure-checklist","variant":"minimal","title":{"en":"Closure checklist","fa":"چک‌لیست بستن"},
-            "items":[{"label":{"en":"Documents updated","fa":"مدارک به‌روز شد"},"done":true,"statusText":{"en":"Done","fa":"انجام شد"}},
-            {"label":{"en":"Training completed","fa":"آموزش تکمیل شد"},"done":false,"statusText":{"en":"Pending","fa":"در انتظار"},
-            "actionHref":"/f/example-done","actionLabel":{"en":"Mark done","fa":"ثبت انجام"}}]}
-            """,
-        ["calendar"] = """{"id":"maint-cal","variant":"minimal","title":{"en":"Maintenance calendar","fa":"تقویم نگهداری و تعمیرات"},"year":2026,"month":12,"events":[{"date":"2026-12-15","title":{"en":"PM-101 Pump A","fa":"PM-101 پمپ A"},"href":"/p/example?id=1","tone":"warning"}]}""",
         ["notification-list"] = """{"source":"/x/notification-dropdown","viewAllUrl":"/p/notifications"}""",
         ["sidebar"] = """
             {"items":[{"key":"home","kind":"link","title":"Dashboard","icon":"bi-speedometer2","href":"/p/home","active":true},

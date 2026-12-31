@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Common;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Application.Definitions;
 
@@ -15,14 +16,20 @@ public static partial class DefinitionParts
     /// <summary>The input type besides the value types: a list of plain texts, one in each line.</summary>
     public const string Lines = "lines";
 
-    /// <summary>What the form writes: an object at the pointer, a new item of the list there, a new named entry of the object there, or the whole list of plain
-    /// texts there.</summary>
-    public const string Whole = "whole", Item = "item", Entry = "entry", Values = "values";
+    /// <summary>A list of plain texts that name something (<see cref="SchemaProperty.Of"/>): chosen from those names, posted with commas between them.</summary>
+    public const string Names = "names";
+
+    /// <summary>What the form writes: an object at the pointer, a new item of the list there, a new named entry of the object there (one that
+    /// is a list begins empty), or the whole list of plain texts there.</summary>
+    public const string Whole = "whole", Item = "item", Entry = "entry", ListEntry = "list-entry", Values = "values";
 
     /// <summary>The names of the fields of the form: the shape, the name of a new entry, and <c>part-{type}-{property}</c> for an input.</summary>
     public const string Prefix = "part-", ShapeField = Prefix + "shape", NameField = Prefix + "name";
 
     public static string FieldName(string type, string property) => $"{Prefix}{type}-{property}";
+
+    /// <summary>The property a field of the form writes; null for a field that is no input.</summary>
+    public static string? PropertyOf(string field) => InputField().Match(field) is { Success: true } input ? input.Groups[2].Value : null;
 
     /// <summary>A list of plain texts only (an empty one too): it is written as lines, not opened as parts.</summary>
     public static bool IsPlain(JsonNode? node) => node is JsonArray list && list.All(i => Str(i) is not null);
@@ -58,7 +65,9 @@ public static partial class DefinitionParts
     {
         var type = present && value is not null ? DefinitionValueTypes.Of(value) : property.Type;
         if (type == DefinitionValueTypes.List)
-            return property.Short is null && (present ? IsPlain(value) : property.ItemType == DefinitionValueTypes.Text) ? Lines : null;
+            return property.Short is null && (value is JsonArray { Count: > 0 } ? IsPlain(value) : property.ItemType == DefinitionValueTypes.Text
+                || present && property.ItemType == DefinitionValueTypes.Empty)   // an empty list is what it is declared to be
+                    ? property.Of is null || (value as JsonArray)?.Any(i => Str(i)?.Contains(',') == true) == true ? Lines : Names : null;
         if (type == DefinitionValueTypes.Empty) return property.Of is null && property.Choices.Count == 0 ? null : DefinitionValueTypes.Text;
         return type == DefinitionValueTypes.Object ? null : type;
     }
@@ -68,9 +77,11 @@ public static partial class DefinitionParts
     {
         DefinitionValueTypes.Texts => [(FieldName("en", property), TextOf((value as JsonObject)?["en"])),
             (FieldName("fa", property), TextOf((value as JsonObject)?["fa"]))],
-        Lines => [(FieldName(type, property), string.Join('\n', (value as JsonArray ?? []).Select(TextOf)))],
+        Lines or Names => [(FieldName(type, property), string.Join(Between(type), (value as JsonArray ?? []).Select(TextOf)))],
         _ => [(FieldName(type, property), TextOf(value))],
     };
+
+    private static char Between(string type) => type == Names ? ',' : '\n';
 
     private static string TextOf(JsonNode? node) => node is not JsonValue v ? "" : v.GetValueKind() switch
     {
@@ -84,7 +95,7 @@ public static partial class DefinitionParts
     public static OperationAnswer? Write(JsonObject root, string pointer, IReadOnlyDictionary<string, string?> posted, string? shortName)
     {
         var shape = posted.GetValueOrDefault(ShapeField);
-        if (shape is not (Whole or Item or Entry or Values)) return Refuse("part.formOutOfDate");
+        if (shape is not (Whole or Item or Entry or ListEntry or Values)) return Refuse("part.formOutOfDate");
         var current = shape is Whole or Values ? JsonPointer.Resolve(root, pointer) : null;
         var part = current as JsonObject ?? new JsonObject();
         if (current is JsonValue && shortName is not null) part[shortName] = current.DeepClone();
@@ -93,17 +104,18 @@ public static partial class DefinitionParts
 
         JsonNode? written = part;
         if (part.ContainsKey("") || shape == Values) written = part[""]?.DeepClone();   // the value itself, not an object
+        else if (shape == ListEntry) written = new JsonArray();
         else if (shape != Entry && shortName is not null && part.Count == 1 && part[shortName] is JsonValue only) written = only.DeepClone();
         if (ReferenceEquals(written, current)) return null;
         return shape switch
         {
             Item => Append(root, pointer, written),
-            Entry => AddEntry(root, pointer, posted.GetValueOrDefault(NameField)?.Trim() ?? "", written),
+            Entry or ListEntry => AddEntry(root, pointer, posted.GetValueOrDefault(NameField)?.Trim() ?? "", written),
             _ => Put(root, pointer, written),
         };
     }
 
-    [GeneratedRegex("^part-(text|number|yes-no|en|fa|lines)-(.*)$", RegexOptions.Singleline)]
+    [GeneratedRegex("^part-(text|number|yes-no|en|fa|lines|names)-(.*)$", RegexOptions.Singleline)]
     private static partial Regex InputField();
 
     private static OperationAnswer? WriteInputs(JsonObject part, IReadOnlyDictionary<string, string?> posted)
@@ -122,6 +134,9 @@ public static partial class DefinitionParts
 
     private static OperationAnswer Refuse(string key, params object?[] values) => InBoth(key, values) is var (en, fa) ? new(false, en, fa) : new(false);
 
+    // the value itself has no name of its own
+    private static TranslatableText TitleOf(string property) => property.Length == 0 ? DefaultTexts.Text("definition.value") : InputName(property);
+
     private static string Normal(string? text) => (text ?? "").Replace("\r\n", "\n");
 
     private static OperationAnswer? WriteValue(JsonObject part, string property, string type, string given)
@@ -139,7 +154,7 @@ public static partial class DefinitionParts
         part[property] = type switch
         {
             DefinitionValueTypes.YesNo => JsonValue.Create(given.Trim() == "true"),
-            Lines => new JsonArray(given.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            Lines or Names => new JsonArray(given.Split(Between(type), StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Select(i => (JsonNode?)JsonValue.Create(i)).ToArray()),
             _ => JsonValue.Create(given.Trim()),
         };
@@ -152,7 +167,7 @@ public static partial class DefinitionParts
         if (Shown(DefinitionValueTypes.Texts, property, part[property]).Select(s => Normal(s.Text).Trim()).SequenceEqual([english, persian])) return null;
         if (english.Length == 0 && persian.Length == 0) { part.Remove(property); return null; }
         if (english.Length == 0 || persian.Length == 0)
-            return Refuse("part.textNeedsBoth", property);
+            return Refuse("part.textNeedsBoth", TitleOf(property));
         if (part[property] is not JsonObject texts) part[property] = texts = new JsonObject();
         if (TextOf(texts["en"]) != english) texts["en"] = english;
         if (TextOf(texts["fa"]) != persian) texts["fa"] = persian;
@@ -165,6 +180,14 @@ public static partial class DefinitionParts
         if (JsonPointer.Resolve(root, pointer) is JsonArray list) { list.Add(item); return null; }
         return Put(root, pointer, new JsonArray(item));
     }
+
+    /// <summary>The address of a new entry by the name typed for it, or by its English title when the name has no Latin letter; null when neither gives
+    /// one.</summary>
+    public static string? AddressOf(string name, string? title)
+        => Address().IsMatch(name) ? name : new[] { Slug.FromName(name), Slug.FromName(title) }.FirstOrDefault(s => s.Length > 0);
+
+    [GeneratedRegex("^[a-z0-9][a-z0-9._-]{0,80}$")]
+    private static partial Regex Address();
 
     private static OperationAnswer? AddEntry(JsonObject root, string pointer, string name, JsonNode? entry)
     {

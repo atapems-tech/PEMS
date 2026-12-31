@@ -198,8 +198,8 @@
                 },
                 {
                   "message": {
-                    "en": "The decision is possible after the disposition is approved (current status: {state}).",
-                    "fa": "تصمیم پس از تأیید نتیجه‌ی بازرسی ممکن است (وضعیت فعلی: {state})."
+                    "en": "The decision is possible after the disposition is approved (current status: {= values[values.state]}).",
+                    "fa": "تصمیم پس از تأیید نتیجه‌ی بازرسی ممکن است (وضعیت فعلی: {= values[values.state]})."
                   },
                   "when": "values.state != 'closed'"
                 },
@@ -211,6 +211,7 @@
                   "when": "coalesce(number(values.rejected), 0) + coalesce(number(values.held), 0) <= 0"
                 }
               ],
+              "texts": "warehouse.irn.state",
               "values": {
                 "by": "user.name"
               }
@@ -321,32 +322,6 @@
       "parameters": {
         "steps": [
           {
-            "handler": "values.compute",
-            "parameters": {
-              "refuse": [
-                {
-                  "message": {
-                    "en": "Write each line as line:accepted:rejected:hold, separated by semicolons.",
-                    "fa": "هر قلم را به شکل شناسه:پذیرفته:ردشده:معلق و با نقطه‌ویرگول بنویسید."
-                  },
-                  "when": "!matches(replace(values.lines, ' ', ''), '(\\\\d+(:\\\\d+(\\\\.\\\\d+)?){3}(;|$))+')"
-                }
-              ]
-            },
-            "when": "!isEmpty(values.lines)"
-          },
-          {
-            "handler": "workflow.transition",
-            "parameters": {
-              "model": "warehouse.irn"
-            },
-            "values": {
-              "id": "field:id",
-              "transition": "literal:disposition-given"
-            },
-            "when": "!isEmpty(values.lines)"
-          },
-          {
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
@@ -355,7 +330,6 @@
             "values": {
               "comment": "field:notes",
               "id": "field:id",
-              "lines": "field:lines",
               "notes": "field:notes",
               "transition": "literal:disposition-recorded"
             }
@@ -400,8 +374,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "Lines can only be added while the receipt is in Draft (current status: {state}).",
-                    "fa": "ردیف فقط در وضعیت پیش‌نویس رسید اضافه می‌شود (وضعیت فعلی: {state})."
+                    "en": "Lines can only be added while the receipt is in Draft (current status: {= values[values.state]}).",
+                    "fa": "ردیف فقط در وضعیت پیش‌نویس رسید اضافه می‌شود (وضعیت فعلی: {= values[values.state]})."
                   },
                   "when": "values.state != 'draft'"
                 },
@@ -427,6 +401,7 @@
                   "when": "number(values.quantity) < 0"
                 }
               ],
+              "texts": "warehouse.irn.state",
               "values": {
                 "ok": "'yes'"
               }
@@ -461,8 +436,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "The purchase order is not issued (current status: {status}).",
-                    "fa": "سفارش خرید صادر نشده است (وضعیت فعلی: {status})."
+                    "en": "The purchase order is not issued (current status: {= values[values.status]}).",
+                    "fa": "سفارش خرید صادر نشده است (وضعیت فعلی: {= values[values.status]})."
                   },
                   "when": "values.status != 'Issued'"
                 },
@@ -474,6 +449,7 @@
                   "when": "text(values.orderVendor) != text(values.vendor)"
                 }
               ],
+              "texts": "supply.purchase-order.state",
               "values": {
                 "ok": "'yes'"
               }
@@ -689,15 +665,16 @@
             "expression": "row.state",
             "name": "status",
             "texts": "warehouse.irn.state"
+          },
+          {
+            "expression": "row.state == 'draft'",
+            "name": "isDraft"
           }
         ],
         "fields": [
           "id",
           "irn-number",
-          {
-            "hidden": true,
-            "name": "state"
-          },
+          "state",
           "receiving-date",
           {
             "hidden": true,
@@ -815,10 +792,7 @@
         "fields": [
           "id",
           "irn-number",
-          {
-            "hidden": true,
-            "name": "state"
-          },
+          "state",
           "receiving-date",
           {
             "hidden": true,
@@ -921,6 +895,14 @@
           {
             "expression": "row['hold-resolved-at'] == null ? '' : text(round(coalesce(row['hold-accepted-quantity'], 0), 3)) + ' / ' + text(round(coalesce(row['hold-rejected-quantity'], 0), 3))",
             "name": "holdResolution"
+          },
+          {
+            "expression": "row.irnState == 'closed' and row['order-line'] != null and coalesce(row['rejected-quantity'], 0) + coalesce(row['hold-rejected-quantity'], 0) > 0",
+            "name": "canDecideRejection"
+          },
+          {
+            "expression": "row.irnState == 'closed' and coalesce(row['hold-quantity'], 0) > 0 and row['hold-resolved-at'] == null",
+            "name": "canResolveHold"
           }
         ],
         "fields": [
@@ -950,6 +932,14 @@
           {
             "hidden": true,
             "name": "hold-resolved-at"
+          },
+          {
+            "hidden": true,
+            "name": "irn"
+          },
+          {
+            "hidden": true,
+            "name": "order-line"
           }
         ],
         "lookups": [
@@ -962,6 +952,11 @@
             "field": "uom",
             "label": "code",
             "name": "unit"
+          },
+          {
+            "field": "irn",
+            "label": "state",
+            "name": "irnState"
           }
         ],
         "model": "warehouse.irn-line",
@@ -2796,7 +2791,6 @@
     "/f/irn-disposition-lines": {
       "fieldOrder": [
         "id",
-        "lines",
         "notes"
       ],
       "fields": {
@@ -2816,31 +2810,6 @@
           "readOnly": false,
           "reload": false,
           "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "lines": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "textArea",
-          "label": {
-            "en": "Lines: lineId:accepted:rejected:hold, separated by semicolons (every line of the receipt; empty: as recorded per line)",
-            "fa": "اقلام: شناسه:پذیرفته:ردشده:معلق، با نقطه‌ویرگول (همه‌ی اقلام رسید؛ خالی: همان ثبت‌شده‌ی هر قلم)"
-          },
-          "labelHidden": false,
-          "maxLength": 2000,
-          "multiple": false,
-          "name": "lines",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -2887,7 +2856,6 @@
     "/f/irn-disposition-lines/{id}": {
       "fieldOrder": [
         "id",
-        "lines",
         "notes"
       ],
       "fields": {
@@ -2907,31 +2875,6 @@
           "readOnly": false,
           "reload": false,
           "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "lines": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "textArea",
-          "label": {
-            "en": "Lines: lineId:accepted:rejected:hold, separated by semicolons (every line of the receipt; empty: as recorded per line)",
-            "fa": "اقلام: شناسه:پذیرفته:ردشده:معلق، با نقطه‌ویرگول (همه‌ی اقلام رسید؛ خالی: همان ثبت‌شده‌ی هر قلم)"
-          },
-          "labelHidden": false,
-          "maxLength": 2000,
-          "multiple": false,
-          "name": "lines",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -3807,6 +3750,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "result",
+              "labels": "warehouse.irn-disposition.overall-result",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3824,6 +3768,20 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "workflowOutcome",
+              "labels": {
+                "Approved": {
+                  "en": "Approved",
+                  "fa": "تأییدشده"
+                },
+                "Pending": {
+                  "en": "Pending",
+                  "fa": "در انتظار"
+                },
+                "Rejected": {
+                  "en": "Rejected",
+                  "fa": "ردشده"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3911,6 +3869,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "result",
+              "labels": "warehouse.irn-disposition.overall-result",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3928,6 +3887,20 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "workflowOutcome",
+              "labels": {
+                "Approved": {
+                  "en": "Approved",
+                  "fa": "تأییدشده"
+                },
+                "Pending": {
+                  "en": "Pending",
+                  "fa": "در انتظار"
+                },
+                "Rejected": {
+                  "en": "Rejected",
+                  "fa": "ردشده"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4000,6 +3973,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "from",
+              "labels": "warehouse.irn-history.from-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4034,6 +4008,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "to",
+              "labels": "warehouse.irn-history.to-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4104,6 +4079,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "from",
+              "labels": "warehouse.irn-history.from-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4138,6 +4114,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "to",
+              "labels": "warehouse.irn-history.to-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4179,6 +4156,8 @@
                     "fa": "ثبت تعیین تکلیف"
                   },
                   "method": "get",
+                  "permission": "IRN.Edit",
+                  "showWhen": "row.irnState == 'submitted'",
                   "tone": "secondary",
                   "url": "/f/irn-disposition-line?id={{params.id}}&lineId={id}",
                   "values": {}
@@ -4191,6 +4170,8 @@
                     "fa": "تصمیم درباره‌ی رد"
                   },
                   "method": "get",
+                  "permission": "PurchaseOrder.Edit",
+                  "showWhen": "row.canDecideRejection == true",
                   "tone": "secondary",
                   "url": "/f/irn-decide-rejection?id={{params.id}}&lineId={id}",
                   "values": {}
@@ -4203,6 +4184,8 @@
                     "fa": "رفع تعلیق"
                   },
                   "method": "get",
+                  "permission": "IRN.Edit",
+                  "showWhen": "row.canResolveHold == true",
                   "tone": "secondary",
                   "url": "/f/irn-resolve-hold?id={{params.id}}&lineId={id}",
                   "values": {}
@@ -4393,6 +4376,8 @@
                     "fa": "ثبت تعیین تکلیف"
                   },
                   "method": "get",
+                  "permission": "IRN.Edit",
+                  "showWhen": "row.irnState == 'submitted'",
                   "tone": "secondary",
                   "url": "/f/irn-disposition-line?id={{params.id}}&lineId={id}",
                   "values": {}
@@ -4405,6 +4390,8 @@
                     "fa": "تصمیم درباره‌ی رد"
                   },
                   "method": "get",
+                  "permission": "PurchaseOrder.Edit",
+                  "showWhen": "row.canDecideRejection == true",
                   "tone": "secondary",
                   "url": "/f/irn-decide-rejection?id={{params.id}}&lineId={id}",
                   "values": {}
@@ -4417,6 +4404,8 @@
                     "fa": "رفع تعلیق"
                   },
                   "method": "get",
+                  "permission": "IRN.Edit",
+                  "showWhen": "row.canResolveHold == true",
                   "tone": "secondary",
                   "url": "/f/irn-resolve-hold?id={{params.id}}&lineId={id}",
                   "values": {}
@@ -5228,6 +5217,7 @@
       },
       "permission": "IRN.View",
       "problems": {
+        "Instance \"actions\": the record cannot be read here.": true,
         "Instance \"record\": the record cannot be read here.": true
       },
       "title": {
@@ -5299,6 +5289,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "action",
+              "labels": "warehouse.irn-line.rejection-action",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5730,12 +5721,13 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "state",
               "tones": {
-                "Cancelled": "danger",
-                "Closed": "success",
-                "Draft": "neutral",
-                "PendingApproval": "info",
-                "Submitted": "warning"
+                "cancelled": "danger",
+                "closed": "success",
+                "draft": "neutral",
+                "pending-approval": "info",
+                "submitted": "warning"
               },
               "type": "badge",
               "width": 150
@@ -6356,11 +6348,7 @@
             "hold": true,
             "reject": true
           },
-          "irnLines.table.grid": {
-            "disposition": true,
-            "hold": true,
-            "reject": true
-          },
+          "irnLines.table.grid": true,
           "irnLines.table.title": true,
           "irnPoLines": true,
           "irnPoLines.table": {
@@ -7184,11 +7172,7 @@
             "hold": true,
             "reject": true
           },
-          "irnLines.table.grid": {
-            "disposition": true,
-            "hold": true,
-            "reject": true
-          },
+          "irnLines.table.grid": true,
           "irnLines.table.title": true,
           "irnPoLines": true,
           "irnPoLines.table": {
@@ -7362,8 +7346,6 @@
             "reject": true
           },
           "irnLines.table.grid": {
-            "disposition": true,
-            "hold": true,
             "reject": true
           },
           "irnLines.table.title": true,
@@ -7679,8 +7661,7 @@
           },
           "irnLines.table.grid": {
             "disposition": true,
-            "hold": true,
-            "reject": true
+            "hold": true
           },
           "irnLines.table.title": true,
           "irnPoLines": true,
@@ -8514,11 +8495,7 @@
             "hold": true,
             "reject": true
           },
-          "irnLines.table.grid": {
-            "disposition": true,
-            "hold": true,
-            "reject": true
-          },
+          "irnLines.table.grid": true,
           "irnLines.table.title": true,
           "irnPoLines": true,
           "irnPoLines.table": {
@@ -8609,8 +8586,7 @@
           },
           "irnLines.table.grid": {
             "disposition": true,
-            "hold": true,
-            "reject": true
+            "hold": true
           },
           "irnLines.table.title": true,
           "irnPoLines": true,
@@ -8709,8 +8685,7 @@
           },
           "irnLines.table.grid": {
             "disposition": true,
-            "hold": true,
-            "reject": true
+            "hold": true
           },
           "irnLines.table.title": true,
           "irnPoLines": true,

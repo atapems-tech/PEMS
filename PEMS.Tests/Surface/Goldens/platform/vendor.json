@@ -399,6 +399,33 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/vendor-qualification-for-edit": {
+      "key": "vendor-qualification-for-edit",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "category": "qualification-category",
+          "effectiveDate": "qualification-effective-date",
+          "evidenceReference": "qualification-evidence-reference",
+          "expiryDate": "qualification-expiry-date"
+        },
+        "fields": [
+          "qualification-category",
+          "qualification-effective-date",
+          "qualification-expiry-date",
+          "qualification-evidence-reference"
+        ],
+        "limit": 1,
+        "model": "supply.vendor",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "Vendors.Edit",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/vendor-qualification-history": {
       "key": "vendor-qualification-history",
       "kind": "data-source",
@@ -1403,6 +1430,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "from",
+              "labels": "supply.vendor-qualification.previous-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1437,6 +1465,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "to",
+              "labels": "supply.vendor-qualification.new-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1579,6 +1608,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "from",
+              "labels": "supply.vendor-qualification.previous-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1613,6 +1643,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "to",
+              "labels": "supply.vendor-qualification.new-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1748,6 +1779,7 @@
                 "en": "Qualification",
                 "fa": "صلاحیت"
               },
+              "labels": "supply.vendor.qualification-status",
               "section": {
                 "en": "Qualification",
                 "fa": "صلاحیت"
@@ -1803,7 +1835,7 @@
           },
           "links": {
             "hero.actions[0].href": "/p/vdr?vendorId={{vendorId}}",
-            "hero.actions[1].href": "/p/relationship-explorer?kind=vendor&id={{vendorId}}",
+            "hero.actions[1].href": "/p/relationship-explorer?vendor={{vendorId}}",
             "hero.actions[2].href": "/f/vendor-recalculate-risk?id={{vendorId}}",
             "hero.actions[3].href": "/f/vendor-qualification?id={{vendorId}}",
             "hero.actions[4].href": "/f/vendor/{{vendorId}}"
@@ -1834,6 +1866,7 @@
     ],
     "data-source": [
       "vendor-detail",
+      "vendor-qualification-for-edit",
       "vendor-qualification-history"
     ],
     "form": [
@@ -1920,6 +1953,7 @@
         "/a/vendor-recalculate-risk": true,
         "/a/vendor-toggle": true,
         "/d/vendor-detail": true,
+        "/d/vendor-qualification-for-edit": true,
         "/d/vendor-qualification-history": true,
         "/f/vendor": true,
         "/f/vendor-qualification": true,
@@ -2824,6 +2858,7 @@
         "/a/vendor-recalculate-risk": true,
         "/a/vendor-toggle": true,
         "/d/vendor-detail": true,
+        "/d/vendor-qualification-for-edit": true,
         "/d/vendor-qualification-history": true,
         "/f/vendor": true,
         "/f/vendor-qualification": true,

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.Logging;
+using PEMS.Application.Definitions;
 using PEMS.Domain.Entities;
 using PEMS.Domain.Entities.Definitions;
 using PEMS.Persistence.Context;
@@ -95,7 +96,7 @@ public abstract class ConversionStep(string name)
         var text = DefinitionService.Canonical(payload);
         if (text == version.PayloadJson) return false;
         version.PayloadJson = text;
-        version.ContentHash = DefinitionService.Hash(text);
+        version.ContentHash = DefinitionSectionIndex.Hash(text);
         version.Revision++;
         return true;
     }

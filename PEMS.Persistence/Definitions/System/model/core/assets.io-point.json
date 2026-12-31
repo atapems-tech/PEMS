@@ -35,10 +35,6 @@
         "columns": [
           { "key": "tagNumber", "width": 130 },
           { "key": "ioType", "formerKey": "iOType" },
-          { "key": "signalType", "header": { "en": "Signal", "fa": "سیگنال" } },
-          { "key": "plcName", "formerKey": "pLCName", "width": 110 },
-          { "key": "rack", "width": 70 },
-          { "key": "slot", "width": 70 },
           { "key": "channel", "width": 80 },
           { "key": "address", "width": 110 },
           { "key": "description", "width": 220, "header": null }
@@ -47,8 +43,8 @@
         "args": { "id": "io-points", "idField": "iOPointId" },
         "rows": {
           "title": { "en": "Instrument IO points", "fa": "نقاط IO ابزار" },
-          "fields": ["instrumentId", "tagNumber", "ioType", "signalType", "plcName", "rack", "slot", "channel", "address", "description", "isActive"],
-          "search": ["tag-number", "plc-name", "address", "description"],
+          "fields": ["instrumentId", "tagNumber", "ioType", "channel", "address", "description", "isActive"],
+          "search": ["tag-number", "address", "description"],
           "where": { "is-active": true },
           "as": { "iOPointId": "id" }
         }

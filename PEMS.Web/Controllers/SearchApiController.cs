@@ -44,7 +44,4 @@ public class SearchApiController : Controller
             return BadRequest(new { error = ex.Message });
         }
     }
-
-    [HttpGet]
-    public async Task<IActionResult> Entities(CancellationToken ct) => Json(await _searchService.TypesAsync(ct));
 }

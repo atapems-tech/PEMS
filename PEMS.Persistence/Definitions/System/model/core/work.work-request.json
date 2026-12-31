@@ -19,7 +19,7 @@
           { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
           { "name": "statusName", "field": "status" }
         ],
-        "as": { "status": "statusName" }
+        "as": { "state": "status", "status": "statusName" }
       },
       "request-notice": {
         "kind": "notify",
@@ -158,7 +158,7 @@
       {
         "let": {
           "asked": "lower(trim(coalesce(values['requested-priority'], '')))",
-          "by-request": "let.asked == 'critical' ? 3 : (let.asked == 'high' ? 2 : (let.asked == 'low' ? 0 : 1))",
+          "by-request": "let.asked in ['urgent','critical'] ? 3 : (let.asked == 'high' ? 2 : (let.asked == 'low' ? 0 : 1))",
           "by-risk": "values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))",
           "by-hse": "values['is-hse-related'] == true ? 2 : 0",
           "rank": "max(let.by-request, let.by-risk, let.by-hse)"
@@ -170,18 +170,20 @@
       },
       {
         "let": {
-          "asked": "step.texts[pick(lower(trim(coalesce(values['requested-priority'], ''))), 'critical', 'Critical', 'high', 'High', 'low', 'Low', 'Medium')]",
+          "asked": "step.texts[pick(lower(trim(coalesce(values['requested-priority'], ''))), 'urgent', 'Urgent', 'critical', 'Critical', 'high', 'High', 'low', 'Low', 'Medium')]",
           "score": "text(values['risk-likelihood']) + 'x' + text(values['risk-severity']) + '=' + text(values['risk-score'])",
-          "risk": "isEmpty(values['risk-score']) ? '' : step.texts.risk + let.score + ' → ' + coalesce(step.texts[values['risk-level']], values['risk-level'])",
+          "risk": "isEmpty(values['risk-score']) ? '' : step.texts.risk + let.score + step.texts.arrow + coalesce(step.texts[values['risk-level']], values['risk-level'])",
           "hse": "values['is-hse-related'] == true ? step.texts.hse : ''",
           "emergency": "values['is-emergency'] == true ? step.texts.emergency : ''"
         },
         "texts": {
           "asked": { "en": "requested=", "fa": "درخواستی=" },
           "risk": { "en": "; risk ", "fa": "؛ ریسک " },
-          "hse": { "en": "; HSE → min High", "fa": "؛ مرتبط با HSE → دست‌کم زیاد" },
-          "emergency": { "en": "; Emergency → Critical", "fa": "؛ اضطراری → بحرانی" },
+          "arrow": { "en": " → ", "fa": " ← " },
+          "hse": { "en": "; HSE → min High", "fa": "؛ مرتبط با HSE ← دست‌کم زیاد" },
+          "emergency": { "en": "; Emergency → Critical", "fa": "؛ اضطراری ← بحرانی" },
           "final": { "en": "; final=", "fa": "؛ نهایی=" },
+          "Urgent": { "en": "Urgent", "fa": "فوری" },
           "Critical": { "en": "Critical", "fa": "بحرانی" },
           "High": { "en": "High", "fa": "زیاد" },
           "Medium": { "en": "Medium", "fa": "متوسط" },
@@ -275,13 +277,14 @@
         "columns": [
           { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 155, "href": "/p/work-request-details?id={id}" },
           { "key": "title", "width": 340 },
-          { "key": "status", "width": 125, "type": "badge", "tones": { "Submitted": "info", "Approved": "success", "Rejected": "danger", "Converted": "primary" } },
           {
-            "key": "priority",
-            "width": 105,
+            "key": "status",
+            "width": 125,
             "type": "badge",
-            "tones": { "Low": "neutral", "Normal": "info", "High": "warning", "Urgent": "danger", "Critical": "danger" }
+            "toneField": "state",
+            "tones": { "submitted": "info", "approved": "success", "rejected": "danger", "converted": "primary" }
           },
+          { "key": "priority", "width": 105, "type": "badge", "tones": { "Low": "neutral", "Medium": "info", "High": "warning", "Critical": "danger" } },
           { "key": "requestedBy", "header": { "en": "Requested by", "fa": "درخواست‌دهنده" }, "width": 180 },
           { "key": "requestedDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 130, "type": "date" },
           { "key": "equipmentTag", "width": 145 }
@@ -348,7 +351,7 @@
           { "key": "title", "width": 260 },
           { "key": "status", "width": 110 },
           { "key": "priority", "width": 100 },
-          { "key": "requestedDate", "header": { "en": "Requested", "fa": "درخواست" }, "width": 120, "type": "date" },
+          { "key": "requestedDate", "header": { "en": "Requested", "fa": "تاریخ درخواست" }, "width": 120, "type": "date" },
           { "key": "linkedWorkOrderNo", "header": { "en": "Work order", "fa": "دستور کار" } }
         ],
         "args": { "id": "work-requests", "idField": "workRequestId" },
@@ -488,6 +491,7 @@
             {
               "as": "asked",
               "handler": "values.compute",
+              "texts": { "words": { "en": "Created from {{number}}", "fa": "ساخته‌شده از {{number}}" } },
               "refuse": [
                 {
                   "when": "values.status != 'planned'",
@@ -508,7 +512,7 @@
               "compute": {
                 "equipment": "isEmpty(values.own) ? values.equipmentId : values.own",
                 "description": "values.title + (isEmpty(values.text) ? '' : ' - ' + values.text)",
-                "reason": "'Created from ' + values.number"
+                "reason": "fillTokens(values.words, 'number', values.number)"
               },
               "values": {
                 "step:request": ["status", "title"],
@@ -678,6 +682,7 @@
                 "isEmergency",
                 "isHseRelated",
                 { "key": "risk", "label": { "en": "Risk", "fa": "ریسک" } },
+                "requestedPriority",
                 { "key": "priorityRationale", "wide": true },
                 { "key": "rejectionReason" },
                 { "key": "convertedTo", "label": { "en": "Converted to work order", "fa": "تبدیل‌شده به دستور کار" } },
@@ -780,6 +785,7 @@
                 "description",
                 "isEmergency",
                 "isHseRelated",
+                "requestedPriority",
                 "priorityRationale",
                 "rejectionReason",
                 { "name": "asset", "hidden": true },
@@ -846,14 +852,14 @@
             "requester": { "use": "organization.not-own-request", "override": ["SystemAdmin"] }
           },
           "statuses": [
-            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
+            { "slug": "draft", "initial": true },
             { "slug": "submitted", "title": { "fa": "ثبت‌شده", "en": "Submitted" } },
             { "slug": "under-review", "title": { "fa": "در حال بررسی", "en": "Under review" } },
-            { "slug": "approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-            { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" } },
+            { "slug": "approved" },
+            { "slug": "planned" },
             { "slug": "converted", "title": { "fa": "تبدیل‌شده به دستور کار", "en": "Converted" }, "final": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true }
+            { "slug": "rejected", "final": true },
+            { "slug": "cancelled", "final": true }
           ],
           "transitions": [
             {

@@ -55,17 +55,13 @@
         "recommendation",
         "description"
       ],
-      "raise-work-request": {
-        "key": "raise",
-        "url": "/a/inspection-raise-work-request",
-        "method": "post",
-        "showWhen": "row.conditionStatus == 'Alert'",
-        "values": {
-          "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}",
-          "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-          "reportedCondition": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-          "equipmentId": "{raw.equipmentId}"
-        }
+      "raise-work-request": { "key": "raise", "url": "/a/inspection-raise-work-request", "method": "post", "showWhen": "row.conditionStatus == 'Alert'", "permission": "WorkRequest.Create" },
+      "condition-words": { "Unknown": { "en": "Unknown", "fa": "نامعلوم" }, "Alert": { "en": "Out of limits", "fa": "خارج از حد" }, "Normal": { "en": "Normal", "fa": "عادی" } },
+      "due-words": {
+        "Unknown": { "en": "Unknown", "fa": "نامعلوم" },
+        "Overdue": { "en": "Overdue", "fa": "معوق" },
+        "DueSoon": { "en": "Due soon", "fa": "نزدیک سررسید" },
+        "OK": { "en": "OK", "fa": "به‌موقع" }
       }
     },
     "menu": { "in": "sec.cmms", "order": 200, "key": "cmms.inspection", "icon": "bi-clipboard-pulse" },
@@ -104,6 +100,7 @@
       { "slug": "next-inspection-date", "type": "datetime", "title": { "fa": "بازرسی بعدی", "en": "Next inspection" } },
       { "slug": "description", "maxLength": 2000, "multiline": true }
     ],
+    "rules": { "validation": [{ "use": "core.in-order", "with": { "low": "lower-limit", "high": "upper-limit" }, "on": "create" }] },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "none",
@@ -129,7 +126,8 @@
             "header": { "en": "Condition", "fa": "وضعیت" },
             "width": 110,
             "type": "badge",
-            "tones": { "Alert": "danger", "Normal": "success", "N/A": "neutral" }
+            "tones": { "Alert": "danger", "Normal": "success", "Unknown": "neutral" },
+            "labels": { "use": "condition-words" }
           },
           { "key": "nextInspectionDate", "header": { "en": "Next due", "fa": "سررسید بعدی" }, "width": 120, "type": "date" },
           {
@@ -137,7 +135,8 @@
             "header": { "en": "Due status", "fa": "وضعیت سررسید" },
             "width": 100,
             "type": "badge",
-            "tones": { "Overdue": "danger", "DueSoon": "warning", "OK": "success", "N/A": "neutral" }
+            "tones": { "Overdue": "danger", "DueSoon": "warning", "OK": "success", "Unknown": "neutral" },
+            "labels": { "use": "due-words" }
           }
         ],
         "width": 90,
@@ -173,11 +172,57 @@
             "permission": "WorkRequest.Create",
             "success": { "en": "The work request was created.", "fa": "درخواست کار ساخته شد." },
             "redirect": "/p/equipments",
-            "handler": "record.create",
-            "model": "work.work-request",
-            "map": ["title", "description", "reportedCondition", { "equipmentId": "equipment" }],
-            "required": ["title"],
-            "defaults": { "requested-priority": "High" }
+            "steps": [
+              { "as": "inspection", "handler": "record.read", "permission": "WorkRequest.Create" },
+              {
+                "as": "tag",
+                "handler": "record.read",
+                "model": "assets.equipment",
+                "permission": "WorkRequest.Create",
+                "optional": true,
+                "match": { "id": "equipment" },
+                "values": { "equipment": "step:inspection.equipment" }
+              },
+              {
+                "as": "text",
+                "handler": "values.compute",
+                "texts": {
+                  "title": { "en": "Inspection Alert - {{type}} - Equipment {{equipment}}", "fa": "هشدار بازرسی - {{type}} - تجهیز {{equipment}}" },
+                  "finding": {
+                    "en": "Inspection {{type}} on {{date}}: measured {{value}} {{unit}}, outside the limits {{lower}} to {{upper}} {{unit}}.",
+                    "fa": "بازرسی {{type}} در تاریخ {{date}}: مقدار {{value}} {{unit}}، بیرون از حدود {{lower}} تا {{upper}} {{unit}}."
+                  }
+                },
+                "compute": {
+                  "let": {
+                    "value": "isEmpty(values.value) ? '' : text(round(number(values.value), 4))",
+                    "lower": "isEmpty(values.lower) ? '' : text(round(number(values.lower), 4))",
+                    "upper": "isEmpty(values.upper) ? '' : text(round(number(values.upper), 4))",
+                    "type": "coalesce(values.type, '')",
+                    "unit": "coalesce(values.unit, '')"
+                  },
+                  "title": "fillTokens(step.texts.title, 'type', let.type, 'equipment', coalesce(values.equipmentTag, text(values.equipment)))",
+                  "finding": "fillTokens(step.texts.finding, 'type', let.type, 'date', dateOf(values.date), 'value', let.value, 'unit', let.unit, 'lower', let.lower, 'upper', let.upper)"
+                },
+                "values": {
+                  "type": "step:inspection.inspection-type",
+                  "date": "step:inspection.inspection-date",
+                  "value": "step:inspection.measurement-value",
+                  "unit": "step:inspection.measurement-unit",
+                  "lower": "step:inspection.lower-limit",
+                  "upper": "step:inspection.upper-limit",
+                  "equipment": "step:inspection.equipment",
+                  "equipmentTag": "step:tag.tag-number"
+                }
+              },
+              {
+                "handler": "record.create",
+                "model": "work.work-request",
+                "map": ["title", "description", "reportedCondition", { "equipmentId": "equipment" }],
+                "values": { "title": "step:text.title", "description": "step:text.finding", "reportedCondition": "step:text.finding", "equipmentId": "step:inspection.equipment" },
+                "defaults": { "requested-priority": "High" }
+              }
+            ]
           }
         }
       },
@@ -201,9 +246,9 @@
           { "key": "inspector", "width": 130 },
           { "key": "measurementValue", "header": { "en": "Value", "fa": "مقدار" }, "width": 90 },
           { "key": "measurementUnit", "width": 70 },
-          { "key": "conditionStatus", "header": { "en": "Condition", "fa": "وضعیت" }, "width": 110 },
+          { "key": "conditionStatus", "header": { "en": "Condition", "fa": "وضعیت" }, "width": 110, "labels": { "use": "condition-words" } },
           { "key": "nextInspectionDate", "header": { "en": "Next", "fa": "بعدی" }, "type": "date" },
-          { "key": "dueStatus", "header": { "en": "Due", "fa": "سررسید" }, "width": 100 },
+          { "key": "dueStatus", "header": { "en": "Due", "fa": "سررسید" }, "width": 100, "labels": { "use": "due-words" } },
           { "key": "recommendation", "width": 220 }
         ],
         "width": 120,

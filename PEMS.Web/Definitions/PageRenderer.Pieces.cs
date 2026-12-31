@@ -21,28 +21,26 @@ public sealed partial class PageRenderer
         Observe(render.Id, instance, null, null);   // the container of a component definition; its parts follow
         var definition = await store.GetPublishedAsync("component", key, render.AppKey, render.Ct);
         if (definition is null) { render.Problem($"the component definition \"{key}\" does not exist."); return; }
-        var children = ComponentTemplate.ExpandInstances(await PieceAsync(definition, render.Ct), ComponentSettings.Options(instance), render.Id);
-        foreach (var child in children.OfType<JsonObject>()) await WriteInstanceAsync(child, render, html, depth + 1);
+        var children = ComponentTemplate.ExpandInstances(await PieceAsync(definition, render.Request.Roles, render.Ct), ComponentSettings.Options(instance), render.Id);
+        foreach (var child in await LiveAsync(children, render.Ct)) await WriteInstanceAsync(child, render, html, depth + 1);
     }
 
     /// <summary>A template or a shared list a page draws, with the choices it names by a field read (<see cref="ChoicesHydrator"/> reads those of the page
     /// itself).</summary>
-    private async Task<JsonObject> PieceAsync(PublishedDefinition piece, CancellationToken ct)
+    private async Task<JsonObject> PieceAsync(PublishedDefinition piece, IReadOnlyCollection<string>? roles, CancellationToken ct)
     {
         var payload = (JsonObject)JsonNode.Parse(piece.PayloadJson)!;
-        return choices is null ? payload : (JsonObject)(await choices.WithTextsAsync(payload, ct))!;
+        return choices is null ? payload : (JsonObject)(await choices.WithTextsAsync(payload, ct, roles))!;
     }
 
     private async IAsyncEnumerable<string> PiecesAsync(JsonObject instance, string component, PageRender render, int depth)
     {
         var options = RuntimeValues.Substitute(ComponentSettings.Options(instance), render.Request) as JsonObject ?? [];   // settings, then inputs
-        await KeepPermittedActionsAsync(options, render);
-        await KeepRunnableActionAddressesAsync(options, render);   // no post the run would refuse
+        var filled = await KeepPermittedAsync(options, render);
+        await KeepUsableAddressesAsync(options, render);   // no post the run would refuse
         Observe(render.Id, instance, options, null);
+        if (!filled) yield break;
         var manifest = catalog.Get(component);
-        // a legacy type is the variant
-        if (options.ContainsKey(ComponentLook.LegacyVariant))
-            ComponentLook.ReadLegacy(options, ComponentManifestCatalog.Declares(manifest, ComponentLook.LegacyVariant));
         if (options["antiforgery"] is null && ComponentManifestCatalog.Declares(manifest, "antiforgery") && AntiforgeryField() is { } token)
             options["antiforgery"] = token;
         var bindings = instance["bindings"] as JsonObject ?? [];
@@ -57,11 +55,13 @@ public sealed partial class PageRenderer
                 && !ExpressionCompiler.Compile(showWhen, RecordExpressionRoots).EvaluateCondition(seen)) yield break;
             ApplyRecord(options, record, row, manifest, render.Culture);
         }
-        if (!await PageBlocks.KeepShownAsync(options, seen, (permission, address) => GrantedAsync(permission, address, render))) yield break;
+        var openSteps = bindings["openSteps"] is JsonObject flow ? await _bindings.OpenStepsAsync(render, flow) : null;
+        await TellUnknownStepsAsync(bindings, options, render);
+        if (!await PageBlocks.KeepShownAsync(options, seen, (permission, address) => GrantedAsync(permission, address, render), openSteps)) yield break;
         if (!await _bindings.ApplyAsync(render, bindings, options, searches: depth == 0)) yield break;
         if (bindings["each"] is not JsonObject each)
         {
-            yield return await MarkupAsync(component, manifest, options, render);
+            if (KeepLive(options)) yield return await MarkupAsync(component, manifest, options, render);
             yield break;
         }
         if (await _bindings.EachAsync(render, each) is not { } rows) yield break;
@@ -70,8 +70,16 @@ public sealed partial class PageRenderer
         {
             var own = (JsonObject)options.DeepClone();
             PageBindings.ApplyMap(own, map, PageBindings.AsText(row));   // as a record: every value is text, so it fits a text option
-            yield return await MarkupAsync(component, manifest, own, render);
+            if (KeepLive(own)) yield return await MarkupAsync(component, manifest, own, render);
         }
+    }
+
+    /// <summary>A step the workflow does not have is told in the log: the check of a definition knows only the workflows that stand beside the
+    /// page.</summary>
+    private async Task TellUnknownStepsAsync(JsonObject bindings, JsonObject options, PageRender render)
+    {
+        if (StepNames.FlowOf(bindings) is not { } key || await store.GetPublishedAsync(SlugKinds.Flow, key, render.AppKey, render.Ct) is not { } flow) return;
+        foreach (var (_, step) in StepNames.Unknown(options["blocks"], flow.PayloadJson)) render.Problem($"the workflow of \"{key}\" has no step \"{step}\".");
     }
 
     /// <summary>Gives a part the values of its record: what <c>map</c> says, else the whole row to a part that shows <c>values</c>, the row's <c>value</c> to

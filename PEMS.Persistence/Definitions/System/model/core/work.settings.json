@@ -111,6 +111,14 @@
         "max": 8760,
         "default": 336
       }
-    ]
+    ],
+    "rules": {
+      "validation": [
+        {
+          "each": [{ "low": "risk-medium-from", "high": "risk-high-from" }, { "low": "risk-high-from", "high": "risk-critical-from" }],
+          "part": { "use": "core.in-order", "with": { "low": "{low}", "high": "{high}" } }
+        }
+      ]
+    }
   }
 }

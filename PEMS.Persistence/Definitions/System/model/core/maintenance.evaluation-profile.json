@@ -15,7 +15,7 @@
     },
     "fields": [
       { "slug": "code", "multiline": true, "required": true },
-      { "slug": "name", "multiline": true, "required": true },
+      { "slug": "name", "multiline": true, "required": true, "twin": "name-fa" },
       { "slug": "name-fa", "multiline": true },
       { "slug": "standard-reference", "type": "lookup", "title": { "en": "Standard reference", "fa": "استاندارد مرجع" }, "target": "maintenance.standard-reference" },
       { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class" },
@@ -39,17 +39,17 @@
           "variableType",
           "standardReference",
           { "key": "equipmentClass", "width": 140 },
+          { "key": "operatingCondition", "width": 220 },
           { "key": "limitCount", "header": { "en": "Limits", "fa": "تعداد آستانه‌ها" }, "width": 90, "type": "number" },
           { "key": "isActive", "width": 80 }
         ],
         "width": 120,
         "rows": {
-          "fields": ["code", "name", "variableType", "standardReferenceId", "equipmentClassId", "isActive"],
-          "search": ["code", "name", "variable-type"],
+          "fields": ["code", "name", "variableType", "standardReferenceId", "equipmentClassId", "operatingCondition", "isActive", { "name": "name-fa", "hidden": true }],
+          "search": ["code", "name", "name-fa", "variable-type"],
           "sort": ["variable-type", "code"],
           "lookups": { "standardReference": "standard-reference.code", "equipmentClass": "equipment-class.name" },
           "counts": [{ "name": "limitCount", "model": "maintenance.evaluation-limit", "parent": "evaluation-profile" }],
-          "asStored": true,
           "as": { "evaluationProfileId": "id" }
         }
       }
@@ -62,7 +62,7 @@
         "save": {
           "success": {
             "en": "Evaluation profile created. Now add its real limits from the Add evaluation limit button.",
-            "fa": "پروفایل ارزیابی ساخته شد. حالا آستانه‌های واقعی را از دکمه‌ی «افزودن آستانه» وارد کنید."
+            "fa": "پروفایل ارزیابی ساخته شد. حالا آستانه‌های واقعی را از دکمه‌ی «افزودن آستانه‌ی ارزیابی» وارد کنید."
           },
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
@@ -83,7 +83,7 @@
           { "field": "standard-reference", "optionsFrom": "mmd-standards-choices" },
           { "field": "equipment-class", "optionsFrom": "mmd-equipment-classes-choices" },
           { "field": "operating-condition", "kind": "text", "maxLength": 500 },
-          { "field": "effective-from", "kind": "text", "maxLength": 500 }
+          { "field": "effective-from" }
         ],
         "reads": {
           "mmd-equipment-classes-choices": {

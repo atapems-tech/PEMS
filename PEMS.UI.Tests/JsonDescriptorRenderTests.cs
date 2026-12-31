@@ -124,6 +124,16 @@ public sealed class JsonDescriptorRenderTests : IAsyncLifetime
         HasNot("pems-table__empty", html);
     }
 
+    /// <summary>SCRUM-1469: the width of a column is an attribute of the column, not a style in the page.</summary>
+    [Fact]
+    public async Task The_width_of_a_column_stands_on_the_column()
+    {
+        var view = new ViewDescriptor { Id = "v", Title = "T", Columns = [new ColumnDescriptor { Key = "a", Header = "A", Width = 120 }, new ColumnDescriptor { Key = "b", Header = "B" }] };
+        var html = await _renderer.RenderAsync("table", new Dictionary<string, object?> { ["View"] = view });
+        Assert.Matches("<colgroup>\\s*<col width=\"120\"\\s*/?>\\s*<col\\s*/?>\\s*</colgroup>", html);
+        HasNot("style=", html);
+    }
+
     [Fact]
     public void Definitions_round_trip_through_json_unchanged()
     {

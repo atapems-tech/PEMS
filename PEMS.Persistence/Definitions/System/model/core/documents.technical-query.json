@@ -12,7 +12,7 @@
     "model": { "module": "documents", "slug": "technical-query", "titleField": "query-number" },
     "shared": {
       "query-texts": [
-        { "name": "isOverdue", "expression": "row.status in ['Open', 'Reopened'] and row['required-response-date'] < now()" },
+        { "name": "isOverdue", "expression": "row.status in ['Open', 'Reopened'] and row['required-response-date'] < today()" },
         { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
         { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
       ]
@@ -95,6 +95,7 @@
             "header": { "en": "Priority", "fa": "اولویت" },
             "width": 110,
             "type": "badge",
+            "toneField": "priority",
             "tones": { "Low": "neutral", "Normal": "info", "High": "warning", "Urgent": "danger" }
           },
           { "key": "requiredResponseDate", "header": { "en": "Required by", "fa": "مهلت" }, "width": 125, "type": "date" },
@@ -103,6 +104,7 @@
             "header": { "en": "Status", "fa": "وضعیت" },
             "width": 150,
             "type": "badge",
+            "toneField": "status",
             "tones": { "Open": "warning", "PendingConfirmation": "info", "Reopened": "warning", "Closed": "success" }
           },
           { "key": "isOverdue", "header": { "en": "Overdue", "fa": "معوق" }, "width": 90, "type": "bool" }
@@ -166,7 +168,7 @@
             "measures": [
               { "name": "total", "fn": "count" },
               { "name": "open", "fn": "count", "where": { "status": { "in": ["Open", "Reopened", "PendingConfirmation"] } } },
-              { "name": "overdue", "fn": "count", "where": { "status": { "in": ["Open", "Reopened"] }, "required-response-date": { "lt": "$now" } } }
+              { "name": "overdue", "fn": "count", "where": { "status": { "in": ["Open", "Reopened"] }, "required-response-date": { "lt": "$today" } } }
             ]
           }
         }
@@ -174,7 +176,7 @@
       "equipment-tqs": {
         "title": { "en": "Technical queries", "fa": "پرسش‌های فنی" },
         "table": "def:related-table",
-        "columns": [{ "use": "ai.columns-of-a-relationship" }],
+        "columns": [{ "use": "ai.columns-of-a-relationship", "with": { "dated": { "en": "Due", "fa": "سررسید" } } }],
         "width": 100,
         "args": { "idField": "nodeId", "id": "tqs" },
         "rows": {
@@ -190,7 +192,7 @@
             { "name": "nodeType", "expression": "'TechnicalQuery'" },
             { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
             { "name": "subLabel", "expression": "text(row['query-type']) + ' — ' + text(row.statusText)" },
-            { "name": "priority", "expression": "if(row.status in ['Open', 'Reopened'] and row['required-response-date'] < now(), 'Urgent', null)" },
+            { "name": "priority", "expression": "if(row.status in ['Open', 'Reopened'] and row['required-response-date'] < today(), 'Urgent', null)" },
             { "name": "isAIProposed", "expression": "false" },
             { "name": "isConfirmed", "expression": "false" }
           ],
@@ -556,7 +558,7 @@
               "title": { "fa": "در انتظار تأیید ثبت‌کننده", "en": "Pending confirmation" },
               "vote": { "participants": { "given": true }, "strategy": "last", "empty": "approve", "approve": "confirm", "reject": "reopen" }
             },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true }
           ],
           "transitions": [
             { "slug": "respond", "title": { "fa": "پاسخ", "en": "Respond" }, "from": ["pending-response"], "to": "pending-confirmation", "action": "Respond" },

@@ -1,29 +1,20 @@
-using System.Collections.Concurrent;
 using PEMS.Application.Expressions;
 
 namespace PEMS.Web.Definitions;
 
 /// <summary>Writes to the log each expression of a definition that broke while it ran, also where the engine goes on without its result (a condition that does
-/// not hold, a value that stays empty).</summary>
-public sealed class BrokenExpressionLog(ILogger<BrokenExpressionLog> log) : IHostedService
+/// not hold, a value that stays empty), by <see cref="BrokenConditions.Told"/>: once a start.</summary>
+public sealed class BrokenExpressionLog : IHostedService
 {
-    private readonly ConcurrentDictionary<(string? Expression, string Code), bool> _told = new();
-
     public Task StartAsync(CancellationToken ct)
     {
-        CompiledExpression.Broke += Tell;
+        CompiledExpression.Broke += BrokenConditions.Told;
         return Task.CompletedTask;
     }
 
     public Task StopAsync(CancellationToken ct)
     {
-        CompiledExpression.Broke -= Tell;
+        CompiledExpression.Broke -= BrokenConditions.Told;
         return Task.CompletedTask;
-    }
-
-    private void Tell(ExpressionException fault)
-    {
-        if (_told.TryAdd((fault.Expression, fault.Code), true))
-            log.LogWarning("The expression {Expression} could not be worked out ({Code}): {Reason}", fault.Expression, fault.Code, fault.Message);
     }
 }

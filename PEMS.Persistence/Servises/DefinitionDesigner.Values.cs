@@ -79,24 +79,51 @@ public sealed partial class DefinitionDesigner
     {
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return (false, ServedDefinitions.Missing(reference));
         var posted = JsonSerializer.Deserialize<Dictionary<string, string?>>(valuesJson) ?? [];
+        // a workflow or a screen that is added stands under the module of its home
+        var nested = served.Held is null && JsonPointer.Segments(pointer) is [var section] && NestedDefinitions.IsSection(served.Row.Kind, section);
+        if (posted.GetValueOrDefault(DefinitionParts.NameField)?.Trim() is { Length: > 0 } name && (nested || IsAddress(served, pointer)))
+        {
+            var title = posted.GetValueOrDefault(DefinitionParts.FieldName("en", "title"));
+            if ((nested ? NestedDefinitions.KeyOf(served.Row.Key, name, title) : DefinitionParts.AddressOf(name, title)) is not { } key)
+                return (false, Say("designer.slugEmpty"));
+            if (nested && (!Slug.TryParseKey(NestedDefinitions.KindIn(served.Row.Kind)!, key, out var module, out _, out _)
+                || module != served.Row.Key.Split('.')[0]))
+                return (false, Say("designer.slugRefused", key));
+            posted[DefinitionParts.NameField] = key;
+        }
         OperationAnswer? refused = null;
         OperationAnswer saved = await EditAsync(reference, actor, "Designer: part " + pointer, root =>
         {
             var (kind, stored) = (served.Summary.Kind, served.Held is null);
             DefinitionParts.Grow(kind, root, pointer, stored);
             refused = DefinitionParts.Write(root, pointer, posted, DefinitionParts.ShortOf(kind, root, pointer, stored));
-            return refused?.Error;
+            if (nested && refused is null) NestedDefinitions.Begin(kind, root);
+            if (refused is not null) return refused.Error;
+            BeginRows(root, pointer);
+            MenuSection.Join(root, pointer);
+            return null;
         });
         return refused ?? saved;
     }
 
-    /// <summary>Takes a property or an item of a list out of the draft.</summary>
+    // whether the entries at this place are named by an address (the names of its catalog line)
+    private static bool IsAddress(ServedDefinition served, string pointer)
+    {
+        var (kind, stored) = (served.Summary.Kind, served.Held is null);
+        return Str((DefinitionSchemas.SchemaAt(DefinitionCatalog.Root, DefinitionCatalog.SchemaFor(kind, null, stored), JsonPointer.Segments(pointer))
+            as JsonObject)?["names"]) == "address";
+    }
+
+    /// <summary>Takes a property or an item of a list out of the draft; the last item takes its list along, as an empty one says nothing.</summary>
     private Task<(bool Success, string? Error)> RemoveAsync(string reference, string pointer, string actor)
         => EditAsync(reference, actor, "Designer: remove " + pointer, root =>
         {
-            var name = JsonPointer.Segments(pointer).LastOrDefault() ?? "";
-            switch (JsonPointer.Resolve(root, JsonPointer.Parent(pointer)))
+            var (name, parent) = (JsonPointer.Segments(pointer).LastOrDefault() ?? "", JsonPointer.Parent(pointer));
+            switch (JsonPointer.Resolve(root, parent))
             {
+                case JsonArray { Count: 1 } when name == "0" && JsonPointer.Resolve(root, JsonPointer.Parent(parent)) is JsonObject holder:
+                    holder.Remove(JsonPointer.Segments(parent)[^1]);
+                    return null;
                 case JsonObject o when o.Remove(name): return null;
                 case JsonArray list when int.TryParse(name, out var at) && at >= 0 && at < list.Count: list.RemoveAt(at); return null;
                 default: return Say("designer.nothingRemove", pointer);

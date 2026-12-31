@@ -29,6 +29,7 @@
             "lastCalibrationDate",
             "nextCalibrationDue",
             "calibrationStatus",
+            "isActive",
             "_actions"
           ],
           "columns": {
@@ -91,6 +92,24 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "calibrationStatus",
+              "labels": {
+                "DueSoon": {
+                  "en": "Due soon",
+                  "fa": "نزدیک سررسید"
+                },
+                "OK": {
+                  "en": "OK",
+                  "fa": "معتبر"
+                },
+                "Overdue": {
+                  "en": "Overdue",
+                  "fa": "معوق"
+                },
+                "Unknown": {
+                  "en": "Unknown",
+                  "fa": "نامعلوم"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -136,6 +155,23 @@
               "sortable": true,
               "type": "text",
               "width": 150
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 80
             },
             "lastCalibrationDate": {
               "actions": [],
@@ -257,6 +293,7 @@
             "lastCalibrationDate",
             "nextCalibrationDue",
             "calibrationStatus",
+            "isActive",
             "_actions"
           ],
           "columns": {
@@ -319,6 +356,24 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "calibrationStatus",
+              "labels": {
+                "DueSoon": {
+                  "en": "Due soon",
+                  "fa": "نزدیک سررسید"
+                },
+                "OK": {
+                  "en": "OK",
+                  "fa": "معتبر"
+                },
+                "Overdue": {
+                  "en": "Overdue",
+                  "fa": "معوق"
+                },
+                "Unknown": {
+                  "en": "Unknown",
+                  "fa": "نامعلوم"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -364,6 +419,23 @@
               "sortable": true,
               "type": "text",
               "width": 150
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 80
             },
             "lastCalibrationDate": {
               "actions": [],

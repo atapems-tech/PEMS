@@ -22,7 +22,7 @@
         "new": { "fa": "هزینه‌ی اقدام جدید", "en": "New action cost line" },
         "rows": {
           "title": { "fa": "ردیف‌های هزینه‌ی اقدام", "en": "Action cost line rows" },
-          "search": ["action"],
+          "search": ["action.title", "cost-type.title"],
           "sort": ["action"],
           "lookups": { "actionName": "action.title", "costTypeName": "cost-type.title" },
           "as": ["actionId", "costType", "noteFa", "isActive"]

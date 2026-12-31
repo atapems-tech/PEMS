@@ -92,11 +92,12 @@ public sealed class RecordFindableTests
     private sealed class Asked : IKnowledgeBaseService
     {
         public KnowledgeBaseQuestion? Question;
+        public bool Off;
         public Task IndexAsync(string sourceType, int sourceId, string content) => Task.CompletedTask;
-        public Task<List<KnowledgeBaseSearchResultDto>> SearchAsync(KnowledgeBaseQuestion question, CancellationToken ct = default)
+        public Task<List<KnowledgeBaseSearchResultDto>?> SearchAsync(KnowledgeBaseQuestion question, CancellationToken ct = default)
         {
             Question = question;
-            return Task.FromResult<List<KnowledgeBaseSearchResultDto>>([new() { SourceType = "Letter", SourceId = 4, Content = "c", SimilarityScore = 0.9 }]);
+            return Task.FromResult<List<KnowledgeBaseSearchResultDto>?>(Off ? null : [new() { SourceType = "Letter", SourceId = 4, Content = "c", SimilarityScore = 0.9 }]);
         }
     }
 
@@ -110,6 +111,10 @@ public sealed class RecordFindableTests
         var (items, total) = await source.QueryAsync(new GridDataRequest(new GridRequest(1, 10, [], [new GridFilter("q", "eq", "pump")], null), "en", ["Viewer"], "sara", parameters), default);
         Assert.Equal((1, 1), (items.Count, total));
         Assert.Equal(("pump", 3, "Viewer", "sara"), (asked.Question!.Text, asked.Question.Top, Assert.Single(asked.Question.Roles), asked.Question.UserName));
+
+        asked.Off = true;   // without the AI engine nothing is searched, and the user reads so
+        var refused = await Assert.ThrowsAsync<GridQueryException>(() => source.QueryAsync(new GridDataRequest(new GridRequest(1, 10, [], [new GridFilter("q", "eq", "pump")], null), "en", ["Viewer"], "sara", parameters), default));
+        Assert.True(refused.ForUser);
     }
 
     [Theory]

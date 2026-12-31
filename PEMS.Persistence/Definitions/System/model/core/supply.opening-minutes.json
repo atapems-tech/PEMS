@@ -52,7 +52,7 @@
           "tender-reference",
           "route",
           "opening-date",
-          { "name": "secretary", "kind": "text" },
+          { "name": "secretary", "optionsFrom": "erm-user-options" },
           { "name": "members", "kind": "textArea" },
           { "name": "notes", "kind": "textArea" }
         ]
@@ -77,7 +77,7 @@
               "id": "new-offer",
               "component": "button",
               "settings": {},
-              "inputs": { "label": { "fa": "ثبت پیشنهاد", "en": "Record an offer" }, "href": "/f/supply-opening-envelope" }
+              "inputs": { "label": { "fa": "ثبت پیشنهاد", "en": "Record an offer" }, "href": "/f/supply-opening-envelope?minutes={{params.id|url}}" }
             },
             { "id": "offers", "component": "def:supply-opening-envelope-grid", "inputs": { "asked": "?f.minutesId={{params.id|url}}" } },
             { "id": "back", "blocks": [{ "href": "/p/supply-openings", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
@@ -92,8 +92,8 @@
           "flow": { "slug": "approval" },
           "statuses": [
             { "slug": "opened", "title": { "fa": "بازگشایی‌شده، در انتظار امضا", "en": "Opened, waiting for signatures" }, "initial": true },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "rejected", "final": true, "aside": true }
           ],
           "transitions": [
             { "slug": "approve", "from": ["opened"], "to": "completed", "action": "Approve", "roles": ["Supply.Committee"] },

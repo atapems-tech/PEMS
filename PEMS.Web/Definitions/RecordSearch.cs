@@ -51,6 +51,15 @@ public static class RecordSearch
     public const string SubLabelJoin = " — ";
     public const int MaxRowsPerType = 50;
 
+    /// <summary>The order that puts the rows first that are the word in one of the columns, then those that start with it, so the newest
+    /// <see cref="MaxRowsPerType"/> never push out the one that was asked for by its number. Pure.</summary>
+    public static string Closest(IEnumerable<string> columns, string term, Func<object?, string> param)
+    {
+        string whole = param(term), start = param(RecordSql.Like(term, false, true));
+        string Any(string test) => string.Join(" OR ", columns.Select(c => $"{c} {test}"));
+        return $"CASE WHEN {Any("= " + whole)} THEN 0 WHEN {Any($"LIKE {start} ESCAPE '\\'")} THEN 1 ELSE 2 END ASC";
+    }
+
     /// <summary>The search input of a valid payload; null when the model declares none.</summary>
     public static RecordSearchSpec? Parse(JsonNode? node, string? titleField, string? defaultUrl = null)
     {
@@ -151,10 +160,10 @@ public static class RecordSearch
     private static void CheckAddress(JsonObject o, RecordModel type, List<DefinitionFieldError> errors)
     {
         if (!RecordSearchTyped.OwnAddress(o, type) && o["url"] is not null
-            && (Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\')
+            && (!IsAddress(o["url"]) || Str(o["url"]) is not { } url
             || System.Text.RegularExpressions.Regex.IsMatch(url, @"^/\{(?!id\})[^|}]*\}")
             || !(url.Contains("{id}", StringComparison.Ordinal) || UrlFields(url).Any(f => RecordFields.Of(type, f) is not null))
-            || UrlFields(url).Any(f => RecordFields.Of(type, f) is null) || url.Length > 300))
+            || UrlFields(url).Any(f => RecordFields.Of(type, f) is null)))
             errors.Required("/search/url", "search.url is a local address with {id} or {field} of the model ({field|url} escaped; a raw {field} may not "
                 + "be the first part of the address, where a value could turn it into //host), for example /p/x-view?id={id}.");
     }

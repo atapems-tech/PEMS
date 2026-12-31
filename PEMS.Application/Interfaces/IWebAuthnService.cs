@@ -1,19 +1,17 @@
 namespace PEMS.Application.Interfaces;
 
-/// <summary>PEMS هرگز داده‌ی بیومتریک خام را نمی‌بیند - فقط Assertion رمزنگاری‌شده که توسط Authenticator دستگاه کاربر امضا شده است. options به‌صورت JSON از
-/// طریق فرم/درخواست به کلاینت و برگشت داده می‌شود (بدون نیاز به Session سمت سرور) - خود options حاوی Challenge یک‌بارمصرف است که کتابخانه‌ی Fido2 در لحظه‌ی
-/// اعتبارسنجی بررسی می‌کند (محافظت داخلی در برابر Replay).</summary>
+/// <summary>PEMS never sees biometric data, only the assertion signed by the user's device. The options go to the browser as
+/// JSON; the server keeps them for a few minutes and checks the signed answer against them, once.</summary>
 public interface IWebAuthnService
 {
     Task<string> GetRegistrationOptionsJsonAsync(int userId, string username, string displayName);
 
     Task<(bool Success, string? Error, int? CredentialDbId)> CompleteRegistrationAsync(
-        int userId, string attestationResponseJson, string optionsJson, string? nickname);
+        int userId, string attestationResponseJson, string? nickname);
 
     Task<string?> GetAssertionOptionsJsonAsync(int userId);
 
-    Task<(bool Success, string? Error, int? CredentialDbId)> CompleteAssertionAsync(
-        int userId, string assertionResponseJson, string optionsJson);
+    Task<(bool Success, string? Error, int? CredentialDbId)> CompleteAssertionAsync(int userId, string assertionResponseJson);
 
     Task<bool> HasAnyCredentialAsync(int userId);
 

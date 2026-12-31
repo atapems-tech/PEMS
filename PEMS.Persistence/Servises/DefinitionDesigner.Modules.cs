@@ -97,7 +97,9 @@ public sealed partial class DefinitionDesigner
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { IsMember: false, Row: var row }) return (false, ServedDefinitions.Missing(reference));
         if (Texts(ParseOrNull(row.TitleJson)) == (titleEn.Trim(), titleFa.Trim())) return (true, null);
         var title = InBoth(titleEn, titleFa);
-        return ServedDefinitions.Answer(await definitions.UpdateEnvelopeAsync(row.Id, title.ToJsonString(), row.DescriptionJson, row.Revision, actor));
+        var saved = await definitions.UpdateEnvelopeAsync(row.Id, title.ToJsonString(), row.DescriptionJson, row.Revision, actor);
+        if (saved.Success) steps?.Renamed(row);
+        return ServedDefinitions.Answer(saved);
     }
 
     public async Task<(bool Success, string? Error)> CreateModelAsync(string module, string? slug, string titleEn, string titleFa, string actor)

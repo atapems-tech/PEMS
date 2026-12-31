@@ -72,8 +72,26 @@
       "services.staff-evaluation-line.create": {
         "title": { "fa": "افزودن ردیف: امتیاز معیار ارزیابی", "en": "Add a row: Evaluation criterion score" },
         "description": null,
+        "success": { "fa": "امتیاز معیار ارزیابی ثبت شد.", "en": "Evaluation criterion score saved." },
+        "redirect": "/services/staff-evaluation-line",
         "redirectBack": true,
-        "required": ["score"]
+        "steps": [
+          {
+            "as": "criterion",
+            "handler": "record.read",
+            "model": "services.staff-criterion",
+            "id": "field:criterion",
+            "permission": "services.staff-evaluation-line.write",
+            "missing": { "fa": "معیار یافت نشد.", "en": "The criterion was not found." }
+          },
+          {
+            "as": "row",
+            "handler": "record.create",
+            "required": ["score"],
+            "map": ["evaluation", "criterion", "score", "note", "max-score"],
+            "values": { "max-score": "step:criterion.max-score" }
+          }
+        ]
       },
       "services.staff-evaluation-line.edit": {
         "title": { "fa": "ویرایش ردیف: امتیاز معیار ارزیابی", "en": "Edit a row: Evaluation criterion score" },

@@ -9,8 +9,8 @@ using PEMS.Web.Navigation;
 namespace PEMS.Tests.Web;
 
 /// <summary>
-/// سایدبار داده‌محور روی SQL Server واقعی (دیتابیس یک‌بارمصرف PEMS_TEST_P03_*، همه‌ی Migrationها شامل AddNavigationMenuItems، در پایان Drop):
-/// Migration اعمال می‌شود، همگام‌سازی کاتالوگ Idempotent است، کلید تکراری را ایندکس یکتا رد می‌کند و ویرایش هم‌زمان با RowVersion کهنه رد می‌شود.
+/// The sidebar from data on a real SQL Server (the throw-away database PEMS_TEST_P03_* with all migrations): the catalog may be synchronised twice, the
+/// unique index refuses a second key, and an edit with an old RowVersion is refused.
 /// </summary>
 public class DynamicSidebarSqlTests
 {
@@ -28,14 +28,14 @@ public class DynamicSidebarSqlTests
 
         Assert.Equal(ShippedMenu.All.Count, await db.ScalarIntAsync("SELECT COUNT(*) FROM NavigationMenuItems"));
 
-        // ایندکس یکتای Key در خودِ دیتابیس
+        // the unique index of Key in the database itself
         await using (var ctx = db.NewContext())
         {
             ctx.NavigationMenuItems.Add(new NavigationMenuItem { Key = "eng.transmittal", Kind = NavigationMenuItemKinds.Link, TitleKey = "Transmittal", VisibilityRule = "Always" });
             await Assert.ThrowsAsync<DbUpdateException>(() => ctx.SaveChangesAsync());
         }
 
-        // ویرایش با RowVersion کهنه: رد می‌شود و ویرایش اول باقی می‌ماند
+        // an edit with an old RowVersion is refused and the first edit stays
         string stale;
         await using (var ctx = db.NewContext())
             stale = (await new NavigationMenuService(ctx, new MemoryCache(new MemoryCacheOptions())).GetAllForAdminAsync()).Single(i => i.Key == "eng.transmittal").RowVersion!;

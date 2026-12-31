@@ -33,7 +33,7 @@ public sealed record SectionedDefinition(string Kind, string Key, string Payload
 
     /// <summary>True for a definition an entry of a readable section gives (<see cref="ModelSections"/>, <see cref="ModelImportSection"/>): its place is the
     /// whole entry, its document is made.</summary>
-    public bool Made => !Own && !MenuSection.Holds(this) && DefinitionSections.Parts(Pointer).Count == 2;
+    public bool Made => !Own && !MenuSection.Holds(this) && JsonPointer.Segments(Pointer).Count == 2;
 
     /// <summary>The title and the description with those of the container where the definition says none: the head and a page have both texts of the container,
     /// any other definition is described by its title.</summary>
@@ -53,13 +53,18 @@ public sealed record SectionedDefinition(string Kind, string Key, string Payload
 
     /// <summary>The place in the container of a pointer into this definition's document (a menu section is written in another shape, so its pointers are
     /// translated: <see cref="MenuSection"/>).</summary>
-    public string At(string pointer) => Nest?.At + (MenuSection.Holds(this) ? MenuSection.ToSection(this, pointer) : Made ? Pointer : Pointer + pointer);
+    public string At(string pointer)
+        => Nest?.At + (MenuSection.Holds(this) ? MenuSection.ToSection(this, pointer) : Made ? Pointer : Pointer + (pointer.Length > 1 ? Section : "") + pointer);
+
+    // the head of a screen is its own section; any other head is read from several, and a finding in it keeps the pointer into its document
+    private string Section => Own && !Whole && Kind == DefinitionSections.Screen ? "/" + Kind : "";
 
     /// <summary>The reverse of <see cref="At"/>: the pointer into this definition's document of a place in the container at or under
     /// <see cref="Place"/>.</summary>
     public string Inside(string place)
     {
         place = place[(Nest?.At.Length ?? 0)..];
+        if (Section.Length > 0 && place.StartsWith(Section + "/", StringComparison.Ordinal)) place = place[Section.Length..];
         return MenuSection.Holds(this) ? MenuSection.ToItems(this, place) : Made ? "" : place[Pointer.Length..];
     }
 }

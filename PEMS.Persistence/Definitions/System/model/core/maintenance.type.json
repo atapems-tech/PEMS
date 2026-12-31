@@ -13,7 +13,7 @@
     "storage": { "adopt": { "table": { "name": "MaintenanceTypes", "key": "MaintenanceTypeId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] } },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true },
-      { "slug": "name", "maxLength": 150, "required": true },
+      { "slug": "name", "maxLength": 150, "required": true, "twin": "name-fa" },
       { "slug": "name-fa", "maxLength": 150 },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
@@ -30,7 +30,6 @@
           "fields": ["code", "name", "nameFa", "isActive", "displayOrder"],
           "search": ["code", "name", "name-fa"],
           "sort": ["display-order", "name"],
-          "where": { "is-active": true },
           "asStored": true,
           "as": { "maintenanceTypeId": "id" }
         }
@@ -39,12 +38,12 @@
     "form": {
       "mmd-create-maintenance-type": {
         "use": "maintenance.new-code",
-        "title": { "en": "Create maintenance type", "fa": "ایجاد نوع تعمیرات" },
+        "title": { "en": "Create maintenance type", "fa": "ایجاد نوع نگهداری" },
         "save": { "success": { "en": "Maintenance type created.", "fa": "نوع نگهداری ساخته شد." } }
       },
       "mmd-toggle-maintenance-type-active": {
         "use": "maintenance.toggle",
-        "title": { "en": "Activate or deactivate maintenance type", "fa": "فعال یا غیرفعال کردن نوع تعمیرات" },
+        "title": { "en": "Activate or deactivate maintenance type", "fa": "فعال یا غیرفعال کردن نوع نگهداری" },
         "save": { "success": { "en": "Maintenance type status updated.", "fa": "وضعیت نوع نگهداری به‌روزرسانی شد." } }
       }
     }

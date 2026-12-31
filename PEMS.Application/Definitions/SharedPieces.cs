@@ -31,7 +31,7 @@ public static partial class SharedPieces
     // the names of a let that are still there once everything is written out
     private static IEnumerable<(string At, string Name)> Unnamed(JsonNode? node, string at) => node switch
     {
-        JsonObject o => o.SelectMany(p => Unnamed(p.Value, $"{at}/{DefinitionSections.Escape(p.Key)}")),
+        JsonObject o => o.SelectMany(p => Unnamed(p.Value, $"{at}/{JsonPointer.Escape(p.Key)}")),
         JsonArray list => list.SelectMany((n, i) => Unnamed(n, $"{at}/{i}")),
         _ => LetName().Matches(Str(node) ?? "").Select(m => (at, m.Groups[1].Value)),
     };
@@ -121,7 +121,7 @@ public static partial class SharedPieces
         };
 
         private JsonObject ReadObject(JsonObject o, string at)
-            => new(o.Where(p => !IsLet(p)).Select(p => KeyValuePair.Create(p.Key, Read(p.Value, $"{at}/{DefinitionSections.Escape(p.Key)}"))));
+            => new(o.Where(p => !IsLet(p)).Select(p => KeyValuePair.Create(p.Key, Read(p.Value, $"{at}/{JsonPointer.Escape(p.Key)}"))));
 
         private JsonArray ReadList(JsonArray list, string at)
         {
@@ -175,7 +175,7 @@ public static partial class SharedPieces
         {
             foreach (var (name, value) in more)
             {
-                var place = $"{at}/{DefinitionSections.Escape(name)}";
+                var place = $"{at}/{JsonPointer.Escape(name)}";
                 if (made[name] is null) made[name] = value?.DeepClone();
                 else if ((made[name], value) is (JsonArray list, JsonArray entries)) foreach (var entry in entries) list.Add(entry?.DeepClone());
                 else if ((made[name], value) is (JsonObject held, JsonObject inner)) GoOn(held, inner, place);

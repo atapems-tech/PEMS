@@ -41,6 +41,20 @@ public sealed class RecordLookupsTests
     public void A_group_value_is_a_row_id_when_it_is_a_whole_number(object? value, int? id) => Assert.Equal(id, RecordLookups.Id(value));
 
     [Fact]
+    public async Task Every_group_gets_its_label_however_many_there_are()   // SCRUM-1469: the ids after the first 500 had none
+    {
+        var asked = new List<int>();
+        var rows = await RecordLookups.InPartsAsync(Enumerable.Range(1, 1201), part =>
+        {
+            asked.Add(part.Length);
+            return Task.FromResult(part.Select(id => new Dictionary<string, object?> { ["id"] = id }).ToList());
+        });
+        Assert.Equal([500, 500, 201], asked);
+        Assert.Equal(Enumerable.Range(1, 1201), rows.Select(r => (int)r["id"]!));
+        Assert.Empty(await RecordLookups.InPartsAsync(Array.Empty<int>(), _ => throw new InvalidOperationException("nothing to read")));
+    }
+
+    [Fact]
     public void A_link_without_a_readable_name_shows_its_number()
     {
         var rows = new List<Dictionary<string, object?>>

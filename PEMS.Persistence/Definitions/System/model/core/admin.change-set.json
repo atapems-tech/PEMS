@@ -29,7 +29,13 @@
         { "key": "id", "header": { "en": "No.", "fa": "شماره" }, "width": 80, "type": "number" },
         { "key": "name", "width": 240 },
         { "key": "owner", "header": { "en": "Owner", "fa": "صاحب" } },
-        { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "type": "badge", "toneField": "status", "tones": { "open": "info", "draft": "info" } },
+        {
+          "key": "statusText",
+          "header": { "en": "Status", "fa": "وضعیت" },
+          "type": "badge",
+          "toneField": "status",
+          "tones": { "open": "info", "ready": "info", "published": "success", "undone": "neutral" }
+        },
         { "key": "items", "header": { "en": "Definitions", "fa": "تعریف‌ها" }, "width": 100, "type": "number" },
         { "key": "createdAt", "header": { "en": "Created", "fa": "ایجاد" }, "width": 160 },
         { "key": "publishedBy" },

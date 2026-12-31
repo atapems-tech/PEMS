@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Application.Grids;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -44,6 +45,9 @@ internal sealed partial class PageBindings
         if (options["rows"] is not JsonArray { Count: > 0 }) options["rows"] = Heads(rowField, Text(matrix, "rowLabelField"));
         if (options["columns"] is not JsonArray { Count: > 0 }) options["columns"] = Heads(columnField, Text(matrix, "columnLabelField"));
         options["cells"] = cells;
+        if (Text(matrix, "bands") is not { } bands) return true;
+        if (await RowsAsync(part, new JsonObject { ["source"] = bands }, "matrix bands", null) is not { } toned) return false;
+        options["bands"] = Given(toned);
         return true;
     }
 
@@ -74,6 +78,18 @@ internal sealed partial class PageBindings
             return link;
         }));
         return true;
+    }
+
+    /// <summary>The steps the user may take on the record now, read from the workflow of its model (<c>openSteps</c>), each with null, and those only a rule
+    /// of the step closes, each with its reason; a block of the part names its own with <c>step</c>.</summary>
+    public async Task<IReadOnlyDictionary<string, string?>> OpenStepsAsync(PageRender part, JsonObject binding)
+    {
+        static bool Yes(JsonObject row, string name) => Cell(row, name) is "true" or "True";
+        var steps = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var row in await RowsAsync(part, binding, "open steps", null) ?? [])
+            if (Cell(row, "part") == "action" && (Yes(row, "allowed") || Yes(row, "byRule")))
+                steps[Cell(row, "actionType")] = Yes(row, "allowed") ? null : Cell(row, "deniedReason");
+        return steps;
     }
 
     private async Task<bool> WorkflowActionsAsync(PageRender part, JsonObject binding, JsonObject options)
@@ -112,7 +128,8 @@ internal sealed partial class PageBindings
             var entry = new JsonObject { ["title"] = title, ["when"] = at.ToString("o", CultureInfo.InvariantCulture),
                 ["tone"] = Cell(row, "tone") is { Length: > 0 } tone ? tone : ToneOf(title + " " + Cell(row, "decision")) };
             var (from, to) = (Cell(row, "from"), Cell(row, "to"));
-            var move = from.Length + to.Length == 0 ? "" : $"{(from.Length == 0 ? "—" : from)} → {(to.Length == 0 ? "—" : to)}";
+            string Named(string status) => status.Length == 0 ? "—" : status;
+            var move = from.Length + to.Length == 0 ? "" : $"{Named(from)} {DefaultTexts.Arrow.Resolve(part.Culture)} {Named(to)}";
             Set(entry, "detail", Cell(row, "detail") is { Length: > 0 } detail ? detail : move);
             Set(entry, "actor", First("actor", "by"));
             Set(entry, "comment", Cell(row, "comment"));

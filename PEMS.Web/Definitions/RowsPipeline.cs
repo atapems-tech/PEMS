@@ -126,7 +126,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
         var result = await executor.QueryAsync(source, query, culture, roles, userName, "core", ct, under);
         if (result.Status == DataStatus.Forbidden) throw new UnauthorizedAccessException();
         if (result.Status != DataStatus.Ok || result.Items is not { } items)
-            throw new GridQueryException(result.Error ?? $"The data source '{source.Name}' could not be read.");
+            throw new GridQueryException(result.Told ?? result.Error ?? $"The data source '{source.Name}' could not be read.", result.Told is not null);
         return (items.Select(GridRows.Of).ToList(), result.Total);
     }
 

@@ -1309,6 +1309,16 @@
         "fa": "ذخیره شد."
       }
     },
+    "/a/km.bank-item.file": {
+      "handler": "file.download",
+      "key": "km.bank-item.file",
+      "kind": "action",
+      "parameters": {
+        "inline": true,
+        "model": "km.bank-item"
+      },
+      "permission": "Knowledge.View"
+    },
     "/a/km.limits.delete": {
       "handler": "record.delete",
       "handlerGate": true,
@@ -1416,6 +1426,7 @@
           "keywords",
           "next-review-date",
           "item-status",
+          "document",
           "is-active"
         ],
         "lookups": [
@@ -15225,7 +15236,8 @@
             "origin",
             "keywords",
             "next-review-date",
-            "item-status"
+            "item-status",
+            "document"
           ],
           "fields": {
             "access-level": {
@@ -15249,6 +15261,15 @@
                 "en": "Code",
                 "fa": "کد"
               }
+            },
+            "document": {
+              "hrefTemplate": "/a/km.bank-item.file?id={{id}}&field=document",
+              "key": "document",
+              "label": {
+                "en": "Document",
+                "fa": "سند"
+              },
+              "type": "file"
             },
             "item-date": {
               "key": "item-date",
@@ -16837,7 +16858,7 @@
           "component": "content-blocks",
           "links": {
             "blocks[0].href": "/f/km-interview/{{params.id}}",
-            "blocks[1].href": "/f/km-interview-answer",
+            "blocks[1].href": "/f/km-interview-answer?interview={{params.id|url}}",
             "blocks[2].href": "/p/km-interviews"
           }
         },
@@ -17338,8 +17359,8 @@
           "component": "content-blocks",
           "links": {
             "blocks[0].href": "/f/km-key-employee/{{params.id}}",
-            "blocks[1].href": "/f/km-key-knowledge",
-            "blocks[2].href": "/f/km-exit-item",
+            "blocks[1].href": "/f/km-key-knowledge?key-employee={{params.id|url}}",
+            "blocks[2].href": "/f/km-exit-item?key-employee={{params.id|url}}",
             "blocks[3].href": "/p/km-key-employees"
           }
         },
@@ -18086,7 +18107,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/km-lesson-score",
+                  "url": "/f/km-lesson-score?lesson={id}",
                   "values": {}
                 }
               ],
@@ -18242,7 +18263,7 @@
           "component": "content-blocks",
           "links": {
             "blocks[0].href": "/f/km-lesson/{{params.id}}",
-            "blocks[1].href": "/f/km-lesson-score",
+            "blocks[1].href": "/f/km-lesson-score?lesson={{params.id|url}}",
             "blocks[2].href": "/p/km-lessons"
           }
         },
@@ -20272,7 +20293,7 @@
           "component": "content-blocks",
           "links": {
             "blocks[0].href": "/f/km-suggestion/{{params.id}}",
-            "blocks[1].href": "/f/km-suggestion-score",
+            "blocks[1].href": "/f/km-suggestion-score?suggestion={{params.id|url}}",
             "blocks[2].href": "/p/km-suggestions"
           }
         },
@@ -20619,8 +20640,8 @@
             "horizon-saving": {
               "key": "horizon-saving",
               "label": {
-                "en": "Saving over 3 years",
-                "fa": "صرفه‌ی سه‌ساله"
+                "en": "Saving over the horizon (years in settings)",
+                "fa": "صرفه در افق (سال‌های تنظیمات)"
               }
             },
             "hr-answer": {
@@ -21102,8 +21123,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Saving over 3 years",
-                "fa": "صرفه‌ی سه‌ساله"
+                "en": "Saving over the horizon (years in settings)",
+                "fa": "صرفه در افق (سال‌های تنظیمات)"
               },
               "hidden": false,
               "hideZero": false,
@@ -21446,7 +21467,7 @@
           "component": "content-blocks",
           "links": {
             "blocks[0].href": "/f/km-transfer-plan/{{params.id}}",
-            "blocks[1].href": "/f/km-transfer-step",
+            "blocks[1].href": "/f/km-transfer-step?plan={{params.id|url}}",
             "blocks[2].href": "/p/km-transfer-plans"
           }
         },
@@ -21532,13 +21553,13 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Learning check",
-                "fa": "سنجش یادگیری"
+                "*": "learningCheck"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
               "key": "learningCheck",
+              "labels": "km.transfer-step.learning-check",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -21556,6 +21577,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "method",
+              "labels": "km.transfer-step.method",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -21685,13 +21707,13 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Learning check",
-                "fa": "سنجش یادگیری"
+                "*": "learningCheck"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
               "key": "learningCheck",
+              "labels": "km.transfer-step.learning-check",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -21709,6 +21731,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "method",
+              "labels": "km.transfer-step.method",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -22476,12 +22499,13 @@
               "type": "text"
             },
             "document": {
+              "hrefTemplate": "/a/km.bank-item.file?id={{id}}&field=document",
               "key": "document",
               "label": {
                 "en": "Document",
                 "fa": "سند"
               },
-              "type": "text"
+              "type": "file"
             },
             "item-date": {
               "key": "item-date",
@@ -30851,6 +30875,32 @@
           "permission": "Knowledge.View"
         },
         "rules": [
+          {
+            "counts": [],
+            "field": "risk-first-from",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This value must be at least the lower limit ({= values['risk-second-from']}).",
+              "fa": "این مقدار نباید از حد پایین‌تر ({= values['risk-second-from']}) کمتر باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['risk-first-from'] < values['risk-second-from']"
+          },
+          {
+            "counts": [],
+            "field": "years-second-up-to",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This value must be at least the lower limit ({= values['years-first-under']}).",
+              "fa": "این مقدار نباید از حد پایین‌تر ({= values['years-first-under']}) کمتر باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['years-second-up-to'] < values['years-first-under']"
+          },
           {
             "counts": [
               {
@@ -40408,6 +40458,7 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/a/km.bank-item.file": true,
         "/a/km.limits.export": true,
         "/d/km-bank-item-grid": true,
         "/d/km-bank-review-grid": true,
@@ -41084,6 +41135,7 @@
         "/a/km-round-create": true,
         "/a/km-session-create": true,
         "/a/km-suggestion-create": true,
+        "/a/km.bank-item.file": true,
         "/a/km.limits.export": true,
         "/d/km-bank-item-grid": true,
         "/d/km-bank-review-grid": true,
@@ -41825,6 +41877,7 @@
         "/a/km-suggestion-score-edit": true,
         "/a/km-suggestion-toggle": true,
         "/a/km-suggestion-workflow-execute": true,
+        "/a/km.bank-item.file": true,
         "/a/km.limits.export": true,
         "/d/km-bank-item-grid": true,
         "/d/km-bank-review-grid": true,
@@ -42602,6 +42655,7 @@
     "Knowledge.Hr": {
       "may": {
         "/a/km-suggestion-workflow-execute": true,
+        "/a/km.bank-item.file": true,
         "/a/km.limits.export": true,
         "/d/km-bank-item-grid": true,
         "/d/km-bank-review-grid": true,
@@ -43389,6 +43443,7 @@
         "/a/km-transfer-plan-toggle": true,
         "/a/km-transfer-step-create": true,
         "/a/km-transfer-step-edit": true,
+        "/a/km.bank-item.file": true,
         "/a/km.limits.delete": true,
         "/a/km.limits.export": true,
         "/a/km.limits.save": true,
@@ -44175,6 +44230,7 @@
         "/a/km-transfer-plan-toggle": true,
         "/a/km-transfer-step-create": true,
         "/a/km-transfer-step-edit": true,
+        "/a/km.bank-item.file": true,
         "/a/km.limits.export": true,
         "/d/km-bank-item-grid": true,
         "/d/km-bank-review-grid": true,
@@ -44876,6 +44932,7 @@
         "/a/km-suggestion-score-edit": true,
         "/a/km-suggestion-toggle": true,
         "/a/km-suggestion-workflow-execute": true,
+        "/a/km.bank-item.file": true,
         "/a/km.limits.export": true,
         "/d/km-bank-item-grid": true,
         "/d/km-bank-review-grid": true,
@@ -45638,6 +45695,7 @@
         "/a/km-suggestion-score-edit": true,
         "/a/km-suggestion-toggle": true,
         "/a/km-suggestion-workflow-execute": true,
+        "/a/km.bank-item.file": true,
         "/a/km.limits.export": true,
         "/d/km-bank-item-grid": true,
         "/d/km-bank-review-grid": true,
@@ -46426,6 +46484,7 @@
         "/a/km-transfer-plan-toggle": true,
         "/a/km-transfer-step-create": true,
         "/a/km-transfer-step-edit": true,
+        "/a/km.bank-item.file": true,
         "/a/km.limits.export": true,
         "/d/km-bank-item-grid": true,
         "/d/km-bank-review-grid": true,
@@ -62119,6 +62178,7 @@
         "/a/km-transfer-plan-toggle": true,
         "/a/km-transfer-step-create": true,
         "/a/km-transfer-step-edit": true,
+        "/a/km.bank-item.file": true,
         "/a/km.limits.delete": true,
         "/a/km.limits.export": true,
         "/a/km.limits.save": true,

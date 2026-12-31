@@ -13,6 +13,7 @@ public sealed record ActionButtonOptions : FrameOptions
     public required string Action { get; init; }
     public required TranslatableText Label { get; init; }
     /// <summary>primary, success, danger, warning or secondary.</summary>
+    [KnownWords(KnownWordsAttribute.ButtonTones)]
     public string Tone { get; init; } = "primary";
     public string? Icon { get; init; }
     /// <summary>The question asked before the action runs (pems-dialog.js); none = no question.</summary>

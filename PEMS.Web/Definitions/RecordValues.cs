@@ -79,6 +79,12 @@ public static class RecordValues
 
     public static object? Shown(object? v)
         => v switch { DBNull or null => null, DateTime d => d.ToString("s", CultureInfo.InvariantCulture), byte[] => null, _ => v };
+
+    /// <summary>A record as every condition and value of a flow reads it: a day is the day, so it compares with <c>today()</c>, and a moment keeps its time, so
+    /// it compares with <c>now()</c> and is copied whole.</summary>
+    public static Dictionary<string, object?> InFlow(IReadOnlyDictionary<string, object?> row)
+        => row.ToDictionary(r => r.Key, r => r.Value is DateTime { TimeOfDay.Ticks: 0 } day ? day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+            : Shown(r.Value), StringComparer.Ordinal);
 }
 
 /// <summary>Computed fields of a model: expressions over <c>values</c>, the record's fields as the deny rules see them (dates as ISO text, numbers), and

@@ -184,7 +184,4 @@ public static partial class EntityFlowCutover
             && role.EndsWith(after, StringComparison.Ordinal);
         return fits ? role[before.Length..^after.Length] : null;
     }
-
-    private static DateTime Time(DateTime stored)
-        => stored.Kind == DateTimeKind.Utc ? stored : DateTime.SpecifyKind(stored, DateTimeKind.Local).ToUniversalTime();
 }

@@ -83,16 +83,17 @@
         return { data: data, unsentFile: unsentFile };
     }
 
-    /** The form in the answer of a save; null when the server refused it. */
-    function acceptedForm(form, ok, html) {
+    /** What a save gave: the same form again with its address, nothing more when the save leads to another page; null when it was refused. */
+    function accepted(form, r, html) {
         var doc = new DOMParser().parseFromString(html, 'text/html');
-        var answer = (form.id && doc.getElementById(form.id)) || doc.querySelector('form.pems-form');
-        return ok && answer && !answer.querySelector('.pems-form__errors, [aria-invalid="true"]') ? answer : null;
+        var same = form.id ? doc.getElementById(form.id) : doc.querySelector('form.pems-form');
+        if (!r.ok || !(same || r.redirected)) return null;
+        return same ? (same.querySelector('.pems-form__errors, [aria-invalid="true"]') ? null : { form: same, url: r.url }) : {};
     }
 
-    /** The hidden values of the answer (the record id, its version) and its address replace ours. */
+    /** The hidden values of the answer (the record id, its version) and its address replace ours; what a person chose (a date, a node) stays. */
     function adopt(form, answer, url) {
-        answer.querySelectorAll('input[type="hidden"][name]').forEach(function (h) {
+        answer.querySelectorAll('input[type="hidden"][name]:not([data-pems-date-iso]):not([data-pems-tree-select-value])').forEach(function (h) {
             var mine = form.querySelector('input[type="hidden"][name="' + h.name.replace(/"/g, '') + '"]');
             if (mine) mine.value = h.value;
         });
@@ -102,9 +103,7 @@
     }
 
     function sendForm(form, data) {
-        return fetch(form.getAttribute('action') || location.href, {
-            method: 'POST', body: data, credentials: 'same-origin', headers: { 'X-Requested-With': 'PemsAutoSave' }
-        }).then(function (r) { return r.text().then(function (html) { return { answer: acceptedForm(form, r.ok, html), url: r.url }; }); });
+        return window.PemsFetch.answer(form.getAttribute('action') || location.href, { method: 'POST', body: data }).then(function (r) { return r.text().then(function (html) { return accepted(form, r, html); }); });
     }
 
     function autosave(form) {
@@ -123,12 +122,12 @@
             if (state.busy || !dirty(state) || state.changes === state.autoSaved) return;
             var at = state.changes, values = valuesOf(form, key, form.getAttribute('data-pems-autosave-flag'));
             state.busy = true;
-            sendForm(form, values.data).then(function (r) {
-                if (!r.answer) { showSaved('failed'); return; }
-                adopt(form, r.answer, r.url);
+            sendForm(form, values.data).then(function (saved) {
+                if (!saved) { showSaved('failed'); return; }
+                if (saved.form) adopt(form, saved.form, saved.url);
                 state.autoSaved = at;
                 if (!values.unsentFile) state.saved = at;
-                showSaved('saved', new Date().toTimeString().slice(0, 5));
+                showSaved('saved', window.PemsDom.digits(new Date().toTimeString().slice(0, 5)));
             }).catch(function () { showSaved('failed'); }).then(function () {
                 state.busy = false;
                 var submitter = waiting;
@@ -139,6 +138,7 @@
         }
 
         form.addEventListener('submit', function (e) {
+            if (e.defaultPrevented) return;   // a field of the form refused it
             if (!state.busy) { state.saved = state.changes; return; }
             e.preventDefault();
             waiting = { button: e.submitter };
@@ -172,11 +172,12 @@
         }, 0);
     }, true);
 
-    // a field the browser finds invalid in a closed tab of a form opens that tab first, so the browser can show its message there
+    // a field the browser finds invalid in a closed tab or a folded part of a form opens it first, so the browser can show its message there
     document.addEventListener('invalid', function (e) {
         var panel = e.target && e.target.closest ? e.target.closest('[role="tabpanel"][hidden]') : null;
         var tab = panel && document.getElementById(panel.getAttribute('aria-labelledby'));
         if (tab) tab.click();
+        for (var folded; e.target.closest && (folded = e.target.closest('details:not([open])'));) folded.open = true;
     }, true);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initForms(); });
     else initForms();

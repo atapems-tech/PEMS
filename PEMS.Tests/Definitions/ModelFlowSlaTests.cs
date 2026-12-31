@@ -34,13 +34,11 @@ public sealed class ModelFlowSlaTests
         Assert.Equal(new DateTime(2026, 12, 11, 8, 0, 0, DateTimeKind.Utc), ModelFlow.Due(review, [Entered.AddHours(5), Entered, Entered.AddDays(1)]));
     }
 
-    [Fact]
-    public void No_sla_means_no_due()
-        => Assert.Null(ModelFlow.Due(Flow().Status("draft"), [Entered]));
-
-    [Fact]
-    public void A_final_status_has_no_due()
-        => Assert.Null(ModelFlow.Due(Flow().Status("published"), [Entered]));
+    [Theory]
+    [InlineData("draft")]       // no sla
+    [InlineData("published")]   // final
+    public void Without_an_sla_or_at_the_end_there_is_no_due(string status)
+        => Assert.Null(ModelFlow.Due(Flow().Status(status), [Entered]));
 
     [Fact]
     public void A_status_with_no_open_task_has_no_due()

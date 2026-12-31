@@ -16,8 +16,8 @@ using PEMS.Web.Security;
 namespace PEMS.Tests.Security;
 
 /// <summary>
-/// SCRUM-355 (۳۵۳.۲): کدهای بازیابی یکبارمصرف - فقط یک بار نمایش، فقط هش ذخیره، هر کد یک بار، کد مصرف‌شده و کد قدیمی رد،
-/// تولید دوباره مجموعه‌ی قبلی را باطل می‌کند، تلاش‌های brute-force با قفل حساب و محدودیت نرخ IP متوقف می‌شوند.
+/// SCRUM-355: recovery codes work once: shown once, stored only as a hash, a used or old code is refused, a new set ends the earlier one, and
+/// guessing is stopped by the lock of the account and a limit per IP.
 /// </summary>
 public class AdminRecoveryCodeServiceTests
 {
@@ -26,7 +26,7 @@ public class AdminRecoveryCodeServiceTests
     private static RecoveryCodeRedeemRequest Redeem(string user, string code, string password = RecoveryTestWorld.NewPassword) =>
         new(user, code, password, "10.1.2.3");
 
-    // ------------------------------------------------------------------ تولید و نمایش یک‌باره
+    // ------------------------------------------------------------------ Making the codes and showing them once
 
     [Fact]
     public async Task Generate_ReturnsTenUniqueCodes_ButStoresOnlySaltedHashes()
@@ -44,11 +44,11 @@ public class AdminRecoveryCodeServiceTests
         var rows = await w.Ctx.AdminRecoveryCodes.AsNoTracking().ToListAsync();
         Assert.Equal(10, rows.Count);
         Assert.Single(rows.Select(r => r.BatchId).Distinct());
-        Assert.Equal(10, rows.Select(r => Convert.ToBase64String(r.Salt)).Distinct().Count());               // نمک جدا برای هر کد
+        Assert.Equal(10, rows.Select(r => Convert.ToBase64String(r.Salt)).Distinct().Count());               // each code has its own salt
         foreach (var code in set.Codes)
         {
             var raw = System.Text.Encoding.ASCII.GetBytes(RecoveryCodeRules.Normalize(code)!);
-            Assert.DoesNotContain(rows, r => r.CodeHash.SequenceEqual(raw) || r.Salt.SequenceEqual(raw));    // متن خام ذخیره نشده
+            Assert.DoesNotContain(rows, r => r.CodeHash.SequenceEqual(raw) || r.Salt.SequenceEqual(raw));    // the plain text is not stored
             Assert.Single(rows, r => RecoveryCodeRules.Matches(RecoveryCodeRules.Normalize(code)!, r.Salt, r.CodeHash));
             Assert.DoesNotContain(await w.Ctx.AuditLogs.AsNoTracking().Select(a => a.ChangedFieldsSummary ?? "").ToListAsync(), s => s.Contains(code));
         }
@@ -64,7 +64,7 @@ public class AdminRecoveryCodeServiceTests
 
         Assert.Equal(10, await svc.GetRemainingCountAsync(admin.Id));
 
-        // جز GenerateAsync هیچ عضو عمومی سرویس کدها (یا چیزی شبیه آن) برنمی‌گرداند
+        // only GenerateAsync returns codes; no other public member does
         var readers = typeof(PEMS.Application.Interfaces.IAdminRecoveryCodeService).GetMethods()
             .Where(m => m.Name != nameof(AdminRecoveryCodeService.GenerateAsync)).Select(m => m.ReturnType.ToString());
         Assert.DoesNotContain(readers, t => t.Contains(nameof(RecoveryCodeSetResult)) || t.Contains("String]"));
@@ -76,7 +76,7 @@ public class AdminRecoveryCodeServiceTests
     {
         var w = RecoveryTestWorld.Create("rc_page");
         var admin = await w.AddUser("admin1", true);
-        // هر درخواست کنترلر تازه دارد (ModelState مشترک نیست)
+        // each request has a new controller, so no ModelState is shared
         RecoveryCodesController NewController() => new(Service(w), w.Users, new RecoveryTestWorld.PassThroughLocalizer(), CodePagesRig.Pages())
         {
             ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext { HttpContext = RecoveryTestWorld.SignedIn(admin) }
@@ -94,7 +94,7 @@ public class AdminRecoveryCodeServiceTests
         Assert.DoesNotContain(RecoveryTestWorld.OldPassword, ok);
         Assert.Equal("no-store", controller.Response.Headers.CacheControl.ToString());
 
-        // بازدید بعدی صفحه فقط تعداد را دارد
+        // the next visit of the page has only the number
         var index = CodePagesRig.Html(await NewController().Index(default));
         Assert.Contains("<strong dir=\"auto\">10</strong>", index);
         Assert.DoesNotContain(shown.Split('\n')[0], index);
@@ -125,6 +125,10 @@ public class AdminRecoveryCodeServiceTests
         Assert.DoesNotContain(code, done);
         Assert.Equal("no-store", controller.Response.Headers.CacheControl.ToString());
         Assert.True(await w.Users.CheckPasswordAsync((await w.Users.FindByIdAsync(admin.Id.ToString()))!, RecoveryTestWorld.NewPassword));
+
+        for (var i = 0; i < RecoveryTestWorld.MaxFailedAttempts; i++) await NewController().Index(Sent("admin1", RecoveryCodeRules.GenerateCode()), default);
+        Assert.True(await w.Users.IsLockedOutAsync((await w.Users.FindByIdAsync(admin.Id.ToString()))!));
+        Assert.Equal(wrongCode, CodePagesRig.Html(await NewController().Index(Sent("admin1", RecoveryCodeRules.GenerateCode()), default)));   // the same words for a locked account
     }
 
     [Fact]
@@ -139,7 +143,7 @@ public class AdminRecoveryCodeServiceTests
         Assert.Empty(await w.Ctx.AdminRecoveryCodes.ToListAsync());
     }
 
-    // ------------------------------------------------------------------ مصرف یک‌باره
+    // ------------------------------------------------------------------ Used once
 
     [Fact]
     public async Task ACode_WorksOnce_EndToEnd_AndTheSameCodeIsThenRejected()
@@ -153,25 +157,25 @@ public class AdminRecoveryCodeServiceTests
         await w.Users.AccessFailedAsync(admin);
         var stampBefore = (await w.Reload(admin.Id)).SecurityStamp;
 
-        var result = await svc.RedeemAsync(Redeem("admin1", code.ToLowerInvariant().Replace("-", " ")));   // حروف کوچک و فاصله هم پذیرفته می‌شود
+        var result = await svc.RedeemAsync(Redeem("admin1", code.ToLowerInvariant().Replace("-", " ")));   // small letters and spaces are accepted too
 
         Assert.True(result.Succeeded);
         Assert.Equal(9, result.RemainingCodes);
         var fresh = (await w.Users.FindByIdAsync(admin.Id.ToString()))!;
         Assert.True(await w.Users.CheckPasswordAsync(fresh, RecoveryTestWorld.NewPassword));
         Assert.False(await w.Users.CheckPasswordAsync(fresh, RecoveryTestWorld.OldPassword));
-        Assert.False(fresh.MustChangePassword);                                // رمز را خودش انتخاب کرد
-        Assert.True(fresh.MfaEnrollmentRequired);                              // MFA باید دوباره ثبت شود
+        Assert.False(fresh.MustChangePassword);                                // they chose the password themselves
+        Assert.True(fresh.MfaEnrollmentRequired);                              // MFA must be set again
         Assert.False(fresh.TwoFactorEnabled);
         Assert.Equal(0, await w.Users.GetAccessFailedCountAsync(fresh));
-        Assert.NotEqual(stampBefore, fresh.SecurityStamp);                     // نشست‌ها باطل شد
+        Assert.NotEqual(stampBefore, fresh.SecurityStamp);                     // the sessions are ended
 
         var ev = await w.Ctx.SecurityEvents.AsNoTracking().SingleAsync(x => x.Result == RecoveryResults.Success);
         Assert.Equal((RecoveryMethods.RecoveryCode, admin.Id, (int?)null, "10.1.2.3"), (ev.Method, ev.TargetUserId.GetValueOrDefault(), ev.ActorUserId, ev.IpAddress));
-        Assert.Equal(2, w.Notes.Sent.Count);                                   // همه‌ی مدیران فعال مطلع شدند
+        Assert.Equal(2, w.Notes.Sent.Count);                                   // every active administrator was told
         Assert.DoesNotContain(w.Notes.Sent, n => n.Message.Contains(code));
 
-        // همان کد دوباره => رد
+        // the same code again is refused
         var again = await svc.RedeemAsync(Redeem("admin1", code, "Another@pass1"));
         Assert.Equal(RecoveryCodeRedeemStatus.Rejected, again.Status);
         Assert.True(await w.Users.CheckPasswordAsync((await w.Users.FindByIdAsync(admin.Id.ToString()))!, RecoveryTestWorld.NewPassword));
@@ -192,7 +196,7 @@ public class AdminRecoveryCodeServiceTests
         var newSet = await svc.GenerateAsync(admin.Id);
 
         Assert.Equal(10, await svc.GetRemainingCountAsync(admin.Id));
-        Assert.Equal(9, await w.Ctx.AdminRecoveryCodes.CountAsync(c => c.RevokedAtUtc != null));   // ۹ کد مصرف‌نشده‌ی قبلی باطل شد
+        Assert.Equal(9, await w.Ctx.AdminRecoveryCodes.CountAsync(c => c.RevokedAtUtc != null));   // the 9 unused earlier codes are void
         Assert.Equal(1, await w.Ctx.AdminRecoveryCodes.CountAsync(c => c.UsedAtUtc != null));
         Assert.Empty(oldSet.Codes.Intersect(newSet.Codes));
 
@@ -217,7 +221,7 @@ public class AdminRecoveryCodeServiceTests
 
         var reasons = await w.Ctx.SecurityEvents.AsNoTracking().OrderBy(x => x.SecurityEventId).Select(x => x.FailureReason).ToListAsync();
         Assert.Equal(new[] { RecoveryFailureReasons.InvalidCode, RecoveryFailureReasons.TargetNotAdmin, RecoveryFailureReasons.UnknownTarget, RecoveryFailureReasons.InvalidCode }, reasons);
-        Assert.Equal(10, await Service(w).GetRemainingCountAsync(a1.Id));       // کد مالک هنوز سالم است
+        Assert.Equal(10, await Service(w).GetRemainingCountAsync(a1.Id));       // the owner's codes are still good
     }
 
     [Fact]
@@ -247,7 +251,7 @@ public class AdminRecoveryCodeServiceTests
         {
             var theirs = await other.AdminRecoveryCodes.SingleAsync(c => c.AdminRecoveryCodeId == mine.AdminRecoveryCodeId);
             theirs.UsedAtUtc = DateTime.UtcNow;
-            await other.SaveChangesAsync();                                     // درخواست دیگر زودتر مصرف کرد
+            await other.SaveChangesAsync();                                     // another request used it first
         }
 
         mine.UsedAtUtc = DateTime.UtcNow;
@@ -290,7 +294,7 @@ public class AdminRecoveryCodeServiceTests
         Assert.Equal(RecoveryFailureReasons.RateLimited,
             (await w.Ctx.SecurityEvents.AsNoTracking().OrderBy(x => x.SecurityEventId).LastAsync()).FailureReason);
 
-        // بعد از پایان قفل دوباره کار می‌کند
+        // works again when the lock ends
         await w.Users.SetLockoutEndDateAsync((await w.Users.FindByIdAsync(admin.Id.ToString()))!, null);
         Assert.True((await Service(w).RedeemAsync(Redeem("admin1", code))).Succeeded);
     }
@@ -309,12 +313,12 @@ public class AdminRecoveryCodeServiceTests
         }
 
         for (var i = 0; i < 3; i++) Assert.True(limiter.AttemptAcquire(Request("POST", "10.0.0.5")).IsAcquired);
-        Assert.False(limiter.AttemptAcquire(Request("POST", "10.0.0.5")).IsAcquired);              // چهارمین تلاش از همان IP
-        Assert.False(limiter.AttemptAcquire(Request("POST", "::ffff:10.0.0.5")).IsAcquired);       // همان IP به شکل IPv6
-        Assert.True(limiter.AttemptAcquire(Request("POST", "10.0.0.6")).IsAcquired);               // IP دیگر
+        Assert.False(limiter.AttemptAcquire(Request("POST", "10.0.0.5")).IsAcquired);              // the fourth try from one IP
+        Assert.False(limiter.AttemptAcquire(Request("POST", "::ffff:10.0.0.5")).IsAcquired);       // the same IP written as IPv6
+        Assert.True(limiter.AttemptAcquire(Request("POST", "10.0.0.6")).IsAcquired);               // another IP
         for (var i = 0; i < 10; i++) Assert.True(limiter.AttemptAcquire(Request("GET", "10.0.0.5")).IsAcquired);
 
-        // سیاست واقعاً روی صفحه‌های بدون ورود اعمال شده است
+        // the policy is really set on the pages without sign-in
         foreach (var controller in new[] { typeof(AccountRecoveryController), typeof(BreakGlassController) })
         {
             Assert.Equal(RecoveryRateLimiting.PolicyName, controller.GetCustomAttribute<EnableRateLimitingAttribute>()?.PolicyName);
@@ -326,8 +330,8 @@ public class AdminRecoveryCodeServiceTests
     [Theory]
     [InlineData("abcd-efgh-jkmn-pqrs", "ABCDEFGHJKMNPQRS")]
     [InlineData(" ABCD EFGH JKMN PQRS ", "ABCDEFGHJKMNPQRS")]
-    [InlineData("ABCD-EFGH-JKMN-PQR", null)]       // کوتاه
-    [InlineData("ABCD-EFGH-JKMN-PQR0", null)]      // صفر در الفبا نیست
+    [InlineData("ABCD-EFGH-JKMN-PQR", null)]       // too short
+    [InlineData("ABCD-EFGH-JKMN-PQR0", null)]      // zero is not in the alphabet
     [InlineData("", null)]
     public void Normalize_AcceptsCaseAndSeparators_AndRejectsBadInput(string input, string? expected) =>
         Assert.Equal(expected, RecoveryCodeRules.Normalize(input));

@@ -560,6 +560,49 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/survey.answer.to-answer": {
+      "key": "survey.answer.to-answer",
+      "kind": "data-source",
+      "parameters": {
+        "computed": [
+          {
+            "expression": "row.kind == 'text' ? null : coalesce(row['scale-max'], 5)",
+            "name": "scale"
+          }
+        ],
+        "fields": [
+          "rating",
+          "comment",
+          {
+            "hidden": true,
+            "name": "question"
+          },
+          {
+            "hidden": true,
+            "name": "kind"
+          },
+          {
+            "hidden": true,
+            "name": "scale-max"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "question",
+            "label": "text",
+            "name": "asked"
+          }
+        ],
+        "model": "survey.answer",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "survey.answer.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/survey.campaign": {
       "key": "survey.campaign",
       "kind": "data-source",
@@ -845,10 +888,36 @@
     },
     "/f/survey.answer.form/{id}": {
       "fieldOrder": [
+        "asked",
+        "scale",
         "rating",
         "comment"
       ],
       "fields": {
+        "asked": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Question",
+            "fa": "پرسش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "asked",
+          "ordered": false,
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
         "comment": {
           "autoFocus": false,
           "columnToggles": false,
@@ -900,6 +969,30 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false
+        },
+        "scale": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Scale (highest score; empty for a text question)",
+            "fa": "مقیاس (بیشترین امتیاز؛ برای پرسش متنی خالی)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "scale",
+          "ordered": false,
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
         }
       },
       "key": "survey.answer.form",
@@ -914,10 +1007,36 @@
     },
     "/f/survey.answer/{id}": {
       "fieldOrder": [
+        "asked",
+        "scale",
         "rating",
         "comment"
       ],
       "fields": {
+        "asked": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Question",
+            "fa": "پرسش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "asked",
+          "ordered": false,
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
         "comment": {
           "autoFocus": false,
           "columnToggles": false,
@@ -960,6 +1079,30 @@
           "name": "rating",
           "ordered": false,
           "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "scale": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Scale (highest score; empty for a text question)",
+            "fa": "مقیاس (بیشترین امتیاز؛ برای پرسش متنی خالی)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "scale",
+          "ordered": false,
+          "readOnly": true,
           "reload": false,
           "required": false,
           "reveal": false,
@@ -7514,6 +7657,7 @@
                     "fa": "ویرایش"
                   },
                   "method": "get",
+                  "permission": "survey.question.write",
                   "tone": "secondary",
                   "url": "/survey/question/{id}/edit",
                   "values": {}
@@ -7530,6 +7674,7 @@
                     "fa": "حذف"
                   },
                   "method": "post",
+                  "permission": "survey.question.delete",
                   "tone": "secondary",
                   "url": "/a/survey.question.delete",
                   "values": {}
@@ -7701,6 +7846,7 @@
                     "fa": "ویرایش"
                   },
                   "method": "get",
+                  "permission": "survey.question.write",
                   "tone": "secondary",
                   "url": "/survey/question/{id}/edit",
                   "values": {}
@@ -7717,6 +7863,7 @@
                     "fa": "حذف"
                   },
                   "method": "post",
+                  "permission": "survey.question.delete",
                   "tone": "secondary",
                   "url": "/a/survey.question.delete",
                   "values": {}
@@ -8086,6 +8233,7 @@
                     "fa": "ویرایش"
                   },
                   "method": "get",
+                  "permission": "survey.question.write",
                   "tone": "secondary",
                   "url": "/survey/question/{id}/edit",
                   "values": {}
@@ -8102,6 +8250,7 @@
                     "fa": "حذف"
                   },
                   "method": "post",
+                  "permission": "survey.question.delete",
                   "tone": "secondary",
                   "url": "/a/survey.question.delete",
                   "values": {}
@@ -8273,6 +8422,7 @@
                     "fa": "ویرایش"
                   },
                   "method": "get",
+                  "permission": "survey.question.write",
                   "tone": "secondary",
                   "url": "/survey/question/{id}/edit",
                   "values": {}
@@ -8289,6 +8439,7 @@
                     "fa": "حذف"
                   },
                   "method": "post",
+                  "permission": "survey.question.delete",
                   "tone": "secondary",
                   "url": "/a/survey.question.delete",
                   "values": {}
@@ -8899,6 +9050,7 @@
                     "fa": "پاسخ"
                   },
                   "method": "get",
+                  "permission": "survey.answer.write",
                   "tone": "secondary",
                   "url": "/survey/answer/{id}/edit",
                   "values": {}
@@ -9052,6 +9204,7 @@
                     "fa": "پاسخ"
                   },
                   "method": "get",
+                  "permission": "survey.answer.write",
                   "tone": "secondary",
                   "url": "/survey/answer/{id}/edit",
                   "values": {}
@@ -9366,6 +9519,7 @@
                     "fa": "پاسخ"
                   },
                   "method": "get",
+                  "permission": "survey.answer.write",
                   "tone": "secondary",
                   "url": "/survey/answer/{id}/edit",
                   "values": {}
@@ -9519,6 +9673,7 @@
                     "fa": "پاسخ"
                   },
                   "method": "get",
+                  "permission": "survey.answer.write",
                   "tone": "secondary",
                   "url": "/survey/answer/{id}/edit",
                   "values": {}
@@ -10449,6 +10604,7 @@
       "survey.answer.results-by-group",
       "survey.answer.results-by-question",
       "survey.answer.results-overall",
+      "survey.answer.to-answer",
       "survey.response.by-campaign"
     ],
     "menu": [
@@ -10862,6 +11018,7 @@
         "/d/survey.answer.results-by-group": true,
         "/d/survey.answer.results-by-question": true,
         "/d/survey.answer.results-overall": true,
+        "/d/survey.answer.to-answer": true,
         "/d/survey.campaign": true,
         "/d/survey.campaign-question": true,
         "/d/survey.campaign-question.options": true,
@@ -11094,6 +11251,7 @@
         "/d/survey.answer.results-by-group": true,
         "/d/survey.answer.results-by-question": true,
         "/d/survey.answer.results-overall": true,
+        "/d/survey.answer.to-answer": true,
         "/d/survey.campaign": true,
         "/d/survey.campaign-question": true,
         "/d/survey.campaign-question.options": true,
@@ -11402,6 +11560,7 @@
         "/d/survey.answer.results-by-group": true,
         "/d/survey.answer.results-by-question": true,
         "/d/survey.answer.results-overall": true,
+        "/d/survey.answer.to-answer": true,
         "/d/survey.campaign": true,
         "/d/survey.campaign-question": true,
         "/d/survey.campaign-question.options": true,
@@ -11577,6 +11736,7 @@
         "/d/survey.answer.results-by-group": true,
         "/d/survey.answer.results-by-question": true,
         "/d/survey.answer.results-overall": true,
+        "/d/survey.answer.to-answer": true,
         "/d/survey.campaign": true,
         "/d/survey.campaign-question": true,
         "/d/survey.campaign-question.options": true,

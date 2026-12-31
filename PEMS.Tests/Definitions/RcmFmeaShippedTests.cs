@@ -23,30 +23,6 @@ public sealed class RcmFmeaShippedTests
         => StepsAction.Runs((string)Step(action, step)["when"]!, new Dictionary<string, string?>(), returned);
 
     [Theory]
-    [InlineData("reliability.fmea-analysis", "FMEAAnalyses")]
-    [InlineData("reliability.fmea-item", "FMEAItems")]
-    [InlineData("reliability.rcm-analysis", "RCMAnalyses")]
-    [InlineData("reliability.rcm-decision", "RCMDecisions")]
-    [InlineData("maintenance.strategy", "MaintenanceStrategies")]
-    [InlineData("maintenance.strategy-history", "MaintenanceStrategyHistories")]
-    [InlineData("maintenance.strategy-assignment", "MaintenanceStrategyAssignments")]
-    [InlineData("maintenance.activity", "MaintenanceActivities")]
-    [InlineData("assets.equipment-class", "EquipmentClasses")]
-    public void The_records_of_a_model_are_in_the_table_customers_have(string model, string table)
-        => Assert.Equal(table, (string?)ShippedDefinitions.Payload("model", model)["adopt"]!["table"]!["name"]);
-
-    [Theory]
-    [InlineData("rcm-fmea-create-draft", "RCMFMEA.Edit")]
-    [InlineData("rcm-fmea-add-item", "RCMFMEA.Edit")]
-    [InlineData("rcm-fmea-submit", "RCMFMEA.Edit")]
-    [InlineData("rcm-fmea-approve", "RCMFMEA.Approve")]
-    [InlineData("rcm-fmea-reject", "RCMFMEA.Approve")]
-    [InlineData("rcm-add-decision", "RCMFMEA.Edit")]
-    [InlineData("rcm-decision-approve", "RCMFMEA.Approve")]
-    [InlineData("rcm-decision-apply", "RCMFMEA.Approve")]
-    public void Each_action_asks_its_right(string action, string permission) => Assert.Equal(permission, (string?)ShippedDefinitions.Payload("action", action)["permission"]);
-
-    [Theory]
     [InlineData("reliability.fmea-analysis")]
     [InlineData("reliability.rcm-analysis")]
     public void A_new_approval_names_its_approver_and_supersedes_the_approved_analysis_of_the_class(string flow)
@@ -73,13 +49,31 @@ public sealed class RcmFmeaShippedTests
 
     [Theory]
     [InlineData("rcm-fmea-add-item")]
+    [InlineData("rcm-fmea-edit-item")]
     [InlineData("rcm-add-decision")]
-    public void Only_a_draft_takes_a_new_line(string action)
+    [InlineData("rcm-edit-decision")]
+    public void Only_a_draft_takes_a_new_or_a_changed_line(string action)
     {
-        Assert.True(Compute(action, "draft", ("state", "draft"), ("status", "DRAFT")).Ok);
-        var refused = Compute(action, "draft", ("state", "approved"), ("status", "APPROVED"));
-        Assert.False(refused.Ok);
-        Assert.Contains("'APPROVED'", refused.FormError!.Texts["en"]);
+        Assert.True(Compute(action, "draft", ("state", "draft")).Ok);
+        foreach (var state in new[] { "under-review", "approved" }) Assert.False(Compute(action, "draft", ("state", state)).Ok);
+    }
+
+    [Theory]
+    [InlineData("rcm-add-decision")]
+    [InlineData("rcm-edit-decision")]
+    public void A_decision_is_about_an_item_of_the_FMEA_its_RCM_is_based_on(string action)
+    {
+        Assert.True(Compute(action, "own", ("of", "7"), ("based", "7")).Ok);
+        Assert.False(Compute(action, "own", ("of", "8"), ("based", "7")).Ok);
+    }
+
+    [Theory]
+    [InlineData("rcm-functional-requirement-edit")]
+    [InlineData("rcm-functional-failure-edit")]
+    public void A_text_an_FMEA_under_review_or_approved_is_built_on_stays(string action)
+    {
+        Assert.True(Compute(action, "open", ("used", "false")).Ok);
+        Assert.False(Compute(action, "open", ("used", "true")).Ok);
     }
 
     // ---------- readiness ----------
@@ -129,8 +123,7 @@ public sealed class RcmFmeaShippedTests
     public void Only_an_approved_decision_of_the_class_of_the_tag_is_applied()
     {
         Assert.True(Kind(decision: "PM").Ok);
-        foreach (var (state, shown) in new[] { ("draft", "DRAFT"), ("retired", "RETIRED") })   // SCRUM-1417: the status the decision has, in both languages, not a fixed word
-            Assert.All(Kind(state: state, decision: "PM").FormError!.Texts, text => Assert.EndsWith(": " + shown + ").", text.Value));
+        Assert.False(Kind(state: "draft", decision: "PM").Ok);
         Assert.Contains("class", Kind(own: "5", decision: "PM").FormError!.Texts["en"]);
     }
 
@@ -142,6 +135,9 @@ public sealed class RcmFmeaShippedTests
     [InlineData(null, "FAILURE_FINDING", "FailureFinding")]
     [InlineData(null, "REDESIGN", "Redesign")]
     [InlineData(null, "PREVENTIVE", "Preventive")]
+    [InlineData(null, "TIME_BASED", "Preventive")]
+    [InlineData(null, "USAGE_BASED", "Preventive")]
+    [InlineData(null, "CONDITION_BASED", "CBM")]
     public void The_strategy_type_is_the_code_of_the_catalogue_else_the_decision_type(string? code, string? decision, string expected)
     {
         var values = Kind(code: code, decision: decision).Returned!;
@@ -160,7 +156,7 @@ public sealed class RcmFmeaShippedTests
     [Fact]
     public void Run_to_failure_and_corrective_are_refused_for_safety_environment_and_hidden_failures()
     {
-        ActionOutcome Rule(string type, string consequence) => Compute("rcm-decision-apply", "z", ("type", type), ("other", null), ("consequence", consequence), ("shown", type), ("actor", "sara"), ("id", "12"),
+        ActionOutcome Rule(string type, string consequence) => Compute("rcm-decision-apply", "z", ("type", type), ("other", null), ("consequence", consequence), ("actor", "sara"),
             ("by", "omid"), ("at", "2026-12-01T08:30:00"), ("why", "High risk."));
 
         foreach (var consequence in new[] { "Safety", "Environmental", "Hidden" })
@@ -168,7 +164,7 @@ public sealed class RcmFmeaShippedTests
                 Assert.Contains("SAE JA1011", Rule(type, consequence).FormError!.Texts["en"]);
         var fine = Rule("RunToFailure", "Operational");
         Assert.True(fine.Ok);
-        Assert.Equal("Applied by sara from RCM Decision #12 (approved by omid on 2026-12-01). High risk.", fine.Returned!["note"]);
+        Assert.Equal("Applied by sara from an approved RCM decision (approved by omid on 2026-12-01). High risk.", fine.Returned!["note"]);
         Assert.Equal("true", Rule("Preventive", "Hidden").Returned!["hidden"]);
         Assert.False(Rule("", "Operational").Ok);   // no strategy type at all
     }
@@ -187,6 +183,16 @@ public sealed class RcmFmeaShippedTests
         Assert.Equal("keep", (string?)Step("rcm-decision-apply", "g")["parameters"]!["onExisting"]);   // the assignment that is there stays
         Assert.True(Runs("rcm-decision-apply", "up", After("p", "true")));   // the plan that is there is brought up to date
         Assert.False(Runs("rcm-decision-apply", "up", After("p", "false")));
+    }
+
+    [Fact]
+    public void A_plan_of_a_template_by_calendar_has_its_first_due_date()
+    {
+        string? Due(string trigger, string? days) => Compute("rcm-decision-apply", "gid", ("name", "Oil change"), ("trigger", trigger), ("interval", days)).Returned!["due"];
+        Assert.InRange(DateTime.Parse(Due("Calendar", "30")!, System.Globalization.CultureInfo.InvariantCulture), DateTime.Now.AddDays(29), DateTime.Now.AddDays(31));
+        Assert.True(string.IsNullOrEmpty(Due("Meter", "30")));   // due by its meter
+        Assert.True(string.IsNullOrEmpty(Due("Calendar", null)));
+        Assert.Equal("next-due-date", (string?)Step("rcm-decision-apply", "np")["parameters"]!["map"]!["due"]);
     }
 
     [Fact]

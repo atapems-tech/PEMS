@@ -44,6 +44,23 @@ assert.strictEqual(steps.zoomTo('in', 2, 0, 0), 2);
 assert.strictEqual(steps.zoomTo('out', 0.4, 0, 0), 0.4);
 assert.strictEqual(steps.joinUrl('/f/step?ref=r&from={from}&to={to}', 'in-review', 'a&b'), '/f/step?ref=r&from=in-review&to=a%26b');
 
+// a card that is held near an end of what is seen scrolls on; in between nothing moves
+assert.ok(cards.edgeStep(10, 0, 600) < 0 && cards.edgeStep(590, 0, 600) > 0);
+assert.strictEqual(cards.edgeStep(300, 0, 600), 0);
+
+// the keyboard: a card moved by an arrow keeps the focus at its new place, on the other arrow at the end of the list
+{
+    const button = (disabled) => ({ disabled, focused: 0, focus() { this.focused += 1; } });
+    const arrows = [[button(true), button(false)], [button(false), button(false)], [button(false), button(true)]];
+    const list = { querySelectorAll: () => arrows.map((pair) => ({ querySelectorAll: () => pair })) };
+    global.document = { getElementById: (id) => (id === 'list' ? list : null) };
+    cards.focusArrow('list', 1, true);
+    cards.focusArrow('list', 2, true);
+    cards.focusArrow('gone', 0, true);
+    assert.deepStrictEqual(arrows.map((pair) => pair.map((b) => b.focused)), [[0, 0], [0, 1], [1, 0]]);
+    delete global.document;
+}
+
 // a select column reads its source once, with the values of the form in it, and keeps a value nobody offers
 const source = fs.readFileSync(path.join(folder, 'pems-item-rows.js'), 'utf8').replace(/\r\n/g, '\n');
 const helper = source.match(/^ {4}function (optionsOf|choices|fill|follow)\([\s\S]*?\n {4}\}\n/gm);

@@ -3,7 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>The last saves of every open draft, so the last one can be undone. The store keeps one draft row, so the payloads are kept in memory: up to <see
+/// <summary>The last saves of every open draft, and the last names, so the last change can be undone. The store keeps one draft row, so the payloads are kept in memory: up to <see
 /// cref="Most"/> of each draft for a working day; after a restart there is nothing to undo, and the draft itself is as it was. Every save goes through here
 /// (<see cref="IDefinitionDrafted"/>), whichever editor made it.</summary>
 public sealed class DraftSteps(IMemoryCache cache) : IDefinitionDrafted
@@ -42,6 +42,34 @@ public sealed class DraftSteps(IMemoryCache cache) : IDefinitionDrafted
             return steps.Saved[^1].Payload;
         }
     }
+
+    /// <summary>A definition got another name: names count at once and stand in no draft, so the one before is kept beside the saves.</summary>
+    public void Renamed(DefinitionSummary row)
+    {
+        lock (_gate)
+        {
+            var key = NamesOf(row);
+            var names = cache.Get<List<Step>>(key) ?? [];
+            names.Add(new(++_saves, row.TitleJson));
+            if (names.Count > Most) names.RemoveAt(0);
+            cache.Set(key, names, new MemoryCacheEntryOptions { SlidingExpiration = Kept, Size = 1 });
+        }
+    }
+
+    /// <summary>The name before the last change of it, which is forgotten; null when a save of the draft came after it, which is undone first.</summary>
+    public string? NameBefore(DefinitionSummary row)
+    {
+        lock (_gate)
+        {
+            if (cache.Get<List<Step>>(NamesOf(row)) is not { Count: > 0 } names) return null;
+            var last = names[^1];
+            if (cache.Get<Steps>(KeyOf(row.AppKey, row.Kind, row.Key)) is { Saved: { Count: > 1 } saved } && saved[^1].Save > last.Save) return null;
+            names.Remove(last);
+            return last.Payload;
+        }
+    }
+
+    private static string NamesOf(DefinitionSummary row) => KeyOf(row.AppKey, row.Kind, row.Key) + "|names";
 
     private static string KeyOf(string app, string kind, string key) => $"draft-steps|{app}|{kind}|{key}";
 }

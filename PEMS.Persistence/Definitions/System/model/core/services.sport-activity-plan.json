@@ -121,12 +121,36 @@
         "parts": {
           "content": [
             {
+              "id": "record",
+              "record": "/d/services.sport-activity-plan",
+              "inputId": "services-sport-activity-plan-record",
+              "fields": [
+                "number",
+                "activity-date",
+                "activity_label",
+                "discipline_label",
+                "venue_label",
+                "occasion",
+                "planned-participants",
+                "planned-cost",
+                "participants",
+                "cost",
+                "officer",
+                "note",
+                "status_label"
+              ]
+            },
+            {
               "id": "actions",
               "component": "content-blocks",
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/services/sport-registration/new?activity={{params.id}}", "text": { "fa": "ثبت‌نام", "en": "Register" } },
+                  {
+                    "href": "/services/sport-registration/new?activity={{params.id}}",
+                    "permission": "services.sport-registration.create",
+                    "text": { "fa": "ثبت‌نام", "en": "Register" }
+                  },
                   { "href": "/services/sport-activity-plan", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
@@ -157,11 +181,17 @@
               ],
               "buttons": [
                 { "key": "accept", "label": { "fa": "پذیرش", "en": "Accept" }, "url": "/f/services.sport-registration.accept/{id}" },
-                { "key": "edit", "url": "/services/sport-registration/{id}/edit" },
-                { "key": "delete", "url": "/a/services.sport-registration.delete", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" } }
+                { "key": "edit", "url": "/services/sport-registration/{id}/edit", "permission": "services.sport-registration.edit" },
+                {
+                  "key": "delete",
+                  "url": "/a/services.sport-registration.delete",
+                  "permission": "services.sport-registration.delete",
+                  "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }
+                }
               ],
               "buttonsWidth": 180
-            }
+            },
+            { "use": "services.approval", "with": { "model": "sport-activity-plan" } }
           ]
         }
       }
@@ -220,8 +250,8 @@
           "statuses": [
             { "slug": "plan-approval", "title": { "fa": "تأیید برنامه توسط مدیر خدمات", "en": "Plan approval by the services manager" }, "initial": true },
             { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده: ثبت‌نام و اجرا", "en": "Planned: registration and running" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true }
           ],
           "transitions": [
             {

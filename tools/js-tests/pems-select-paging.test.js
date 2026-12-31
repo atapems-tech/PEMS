@@ -8,14 +8,14 @@ const same = (a, b, m) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b
 const captured = [];
 const calls = [];
 function FakeTomSelect(select, settings) { captured.push(settings); this.settings = settings; }
-const body = { getAttribute: () => '' };
+const body = { getAttribute: (name) => name };   // a text is its own name
 const context = {
     window: {}, document: {
         body, readyState: 'complete', querySelectorAll: () => [], addEventListener() {},
     },
     MutationObserver: function () { this.observe = () => {}; }, URL, URLSearchParams, location: { href: 'http://localhost/' }, Event: function () {},
     encodeURIComponent, Promise, Object, Array, Number, String,
-    fetch: (url) => { calls.push(url); return Promise.resolve({ ok: true, json: () => Promise.resolve(context.nextResponse) }); },
+    fetch: (url) => { calls.push(url); return Promise.resolve({ ok: !context.offline, status: 503, json: () => Promise.resolve(context.nextResponse) }); },
 };
 context.window.TomSelect = FakeTomSelect;
 page.run(context, 'pems-select.js');
@@ -60,5 +60,33 @@ function remoteSelect(attrs) {
     nextUrls.length = 0;
     await new Promise((resolve) => urlSettings.load.call({ getUrl: () => '/Part/Lookup?q=bolt', setNextUrl: (q, u) => nextUrls.push(u) }, 'bolt', resolve));
     same(nextUrls, ['/Part/Lookup?q=bolt&page=2']);
+
+    // a select that depends on another field asks with its value, and starts again when that value changes
+    const parent = { value: 'page', on: {}, addEventListener(name, run) { this.on[name] = run; } };
+    const dependent = remoteSelect({ 'data-pems-select-url': '/f/grant/options/key?kind=form&id=3', 'data-pems-depends-on': 'kind', 'data-pems-depends-arg': 'kind' });
+    dependent.form = { querySelector: (q) => (q === '[name="kind"]' ? parent : null) };
+    context.window.PemsSelect.init(dependent);
+    assert.strictEqual(captured[2].firstUrl('home'), '/f/grant/options/key?kind=page&id=3&q=home');
+    const done = [];
+    ['clear', 'clearOptions', 'clearPagination', 'load'].forEach((name) => { dependent.tomselect[name] = () => done.push(name); });
+    parent.value = 'model';
+    parent.on.change();
+    same(done, ['clear', 'clearOptions', 'clearPagination', 'load']);
+    assert.strictEqual(captured[2].firstUrl(''), '/f/grant/options/key?kind=model&id=3&q=');
+
+    // a search that fails says so, and not that nothing matches; a later page is asked again when the list is scrolled on
+    const word = (name, state) => { context.window.PemsTemplate = { clone: () => ({}), fill: (_, values) => values }; return settings.render[name].call(state).text; };
+    const state = { getUrl: () => nextUrlWithPage(1), setNextUrl: (q, u) => nextUrls.push(u) };
+    context.offline = true;
+    nextUrls.length = 0;
+    same(await new Promise((resolve) => settings.load.call(state, 'pump', resolve)), []);
+    assert.strictEqual(word('no_results', state), 'data-pems-select-error');
+    assert.strictEqual(nextUrls.length, 0);
+    state.getUrl = () => nextUrlWithPage(2);
+    same(await new Promise((resolve) => settings.load.call(state, 'pump', resolve)), []);
+    same(nextUrls, [nextUrlWithPage(2)]);
+    context.offline = false;
+    await new Promise((resolve) => settings.load.call(state, 'pump', resolve));
+    assert.strictEqual(word('no_results', state), 'data-pems-select-no-results');
     console.log('select paging ok');
 })().catch((e) => { console.error(e); process.exit(1); });

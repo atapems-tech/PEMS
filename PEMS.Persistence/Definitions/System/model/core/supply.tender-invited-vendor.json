@@ -70,7 +70,7 @@
                   "where": {
                     "id": "param:vendorKey",
                     "qualification-status": "Qualified",
-                    "$or": [{ "qualification-expiry-date": null }, { "qualification-expiry-date": { "gte": "$now" } }]
+                    "$or": [{ "qualification-expiry-date": null }, { "qualification-expiry-date": { "gte": "$today" } }]
                   }
                 }
               ],
@@ -104,6 +104,24 @@
         },
         "record": "tender",
         "fields": [{ "field": "vendor", "optionsFrom": "tender-vendor-options", "searched": true }]
+      }
+    },
+    "sources": {
+      "tender-invited-vendor-options": {
+        "title": { "en": "Invited vendors", "fa": "فروشندگان دعوت‌شده" },
+        "description": { "en": "Invited vendors of the tender", "fa": "فروشندگان دعوت‌شده‌ی مناقصه" },
+        "version": 2,
+        "permission": "Tender.View",
+        "kind": "provider",
+        "provider": "record-options",
+        "parameters": {
+          "model": "supply.tender-invited-vendor",
+          "value": "vendor",
+          "label": "{vendor.name}",
+          "activeOnly": false,
+          "where": { "tender": "param:tenderId", "is-active": true },
+          "permission": "Tender.View"
+        }
       }
     }
   }

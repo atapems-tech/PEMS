@@ -10,7 +10,7 @@
     "menu": { "in": "productivity", "order": 4, "key": "productivity-groups", "title": { "en": "Working groups", "fa": "کارگروه‌ها" } },
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },
-      { "slug": "name", "maxLength": 200, "required": true },
+      { "slug": "name", "maxLength": 200, "required": true, "twin": "name-fa" },
       { "slug": "name-fa", "title": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "maxLength": 200 },
       { "slug": "criterion", "type": "choice", "title": { "en": "EFQM criterion", "fa": "معیار EFQM" }, "required": true, "choices": "productivity.assessment.criterion" },
       { "slug": "secretary", "type": "user", "title": { "en": "Secretary", "fa": "دبیر" } },
@@ -33,7 +33,7 @@
         "cancelUrl": "/productivity/working-group",
         "create": { "title": { "en": "New excellence working group", "fa": "کارگروه تعالی جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
         "edit": { "title": { "en": "Edit excellence working group", "fa": "ویرایش کارگروه تعالی" }, "warnOnLeave": true },
-        "fields": ["code", "name", "name-fa", "criterion", "secretary", "member-units"]
+        "fields": ["code", "name", "name-fa", "criterion", { "name": "secretary", "optionsFrom": "erm-user-options" }, "member-units"]
       }
     }
   }

@@ -10,7 +10,7 @@
     "menu": { "in": "productivity", "order": 5, "key": "productivity-services", "title": { "en": "Assessment services", "fa": "سرویس‌های ارزیابی" } },
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },
-      { "slug": "name", "maxLength": 200, "required": true },
+      { "slug": "name", "maxLength": 200, "required": true, "twin": "name-fa" },
       { "slug": "name-fa", "title": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "maxLength": 200 },
       { "slug": "owner-unit", "title": { "en": "Owner unit", "fa": "واحد مالک" }, "maxLength": 100 },
       {

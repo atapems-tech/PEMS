@@ -91,7 +91,7 @@ public sealed partial class StagedImportFilesTests
         var rows = new[]
         {
             Staged(2, "TK-001 Printer", "Valid", "Include", null),
-            Staged(3, "TK-002", "Invalid", "Exclude", "code: required; priority: invalid value 'high'", "code: الزامی است; priority: مقدار 'high' معتبر نیست"),
+            Staged(3, "TK-002", "Invalid", "Exclude", "code: required;\npriority: invalid value 'high'", "code: الزامی است;\npriority: مقدار 'high' معتبر نیست"),
             Staged(4, "TK-003", "DuplicateInFile", "Exclude", null),
         }.Select(StagedImportFiles.ReportRow.FromStaged);
 
@@ -117,15 +117,31 @@ public sealed partial class StagedImportFilesTests
     [Fact]
     public void The_error_report_keeps_a_translated_message_and_an_unknown_status_as_given()
     {
-        var row = new StagedImportFiles.ReportRow(7, "Sheet A", "SO-7", "AlreadyAssigned", Included: false,
+        var row = new StagedImportFiles.ReportRow(7, "Sheet A", "SO-7", "Held", Included: false,
             [TranslatableText.Of(("en", "The order is already assigned."), ("fa", "این سفارش قبلاً تخصیص یافته است."))]);
 
         using var fa = Open(StagedImportFiles.ErrorReport([row], CultureInfo.GetCultureInfo("fa")));
         var ws = fa.Worksheets.First();
         Assert.Equal("Sheet A", ws.Cell(2, 2).GetString());        // a sheet column is added when any row has a sheet
         Assert.Equal("SO-7", ws.Cell(2, 3).GetString());
-        Assert.Equal("AlreadyAssigned", ws.Cell(2, 4).GetString());
+        Assert.Equal("Held", ws.Cell(2, 4).GetString());
         Assert.Equal("این سفارش قبلاً تخصیص یافته است.", ws.Cell(2, 5).GetString());
+    }
+
+    /// <summary>SCRUM-1469: a message may hold "; "; the status is what the stage found, not the code word of the profile.</summary>
+    [Fact]
+    public void The_error_report_keeps_a_message_whole_and_says_the_outcome_in_words()
+    {
+        var staged = Staged(2, "TK-1", "ConflictPoint", "Exclude", "More than one fits; name one.", "بیش از یکی جور است؛ یکی را نام ببرید.");
+        staged["resolved-json"] = """{ "outcome": "Ambiguous" }""";
+        var old = Staged(3, "TK-2", "Invalid", "Exclude", "code: required; name: required", "code: الزامی است; name: الزامی است");
+
+        using var wb = Open(StagedImportFiles.ErrorReport(new[] { staged, old }.Select(StagedImportFiles.ReportRow.FromStaged), CultureInfo.GetCultureInfo("fa")));
+        var ws = wb.Worksheets.First();
+        Assert.Equal("بیش از یک مورد منطبق", ws.Cell(2, 3).GetString());
+        Assert.Equal("بیش از یکی جور است؛ یکی را نام ببرید.", ws.Cell(2, 4).GetString());
+        Assert.Equal(["code: الزامی است", "name: الزامی است"], new[] { ws.Cell(3, 4).GetString(), ws.Cell(4, 4).GetString() });
+        Assert.Equal(4, ws.LastRowUsed()!.RowNumber());
     }
 
     [Fact]

@@ -226,7 +226,12 @@
         ]
       },
       "layout": {
-        "type": "string"
+        "type": "string",
+        "enum": [
+          "list",
+          "row",
+          "tiles"
+        ]
       },
       "texts": {
         "type": "object",

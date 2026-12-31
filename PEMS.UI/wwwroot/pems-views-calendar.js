@@ -100,7 +100,7 @@
     function dayCell(v, day, number) {
         var cell = tpl('dv-cal-day', { num: number }), key = Views.iso(day);
         cell.setAttribute('data-date', key);
-        cell.classList.toggle('is-today', key === Views.iso(new Date()));
+        cell.classList.toggle('is-today', key === Views.iso(Views.today()));
         if (v.cfg.moveUrl) Views.droppable(v, cell, function (chip) { moveToCell(v, chip, cell); });
         return cell;
     }
@@ -124,7 +124,7 @@
         box.setAttribute('data-span', v.span);
         daysOf(range, Math.min(7, range.days)).forEach(function (d) { slot(box, 'weekdays').appendChild(tpl('dv-cal-wd', { text: name.format(d) })); });
         daysOf(range, range.days).forEach(function (d) {
-            var cell = dayCell(v, d, String(dayNumber(v, d)));
+            var cell = dayCell(v, d, Dom.number(dayNumber(v, d)));
             cell.classList.toggle('is-other', !range.within(d));
             fillDay(v, cell, byDay[Views.iso(d)] || []);
             slot(box, 'grid').appendChild(cell);
@@ -153,7 +153,7 @@
         box.style.setProperty('--pems-lane-days', String(range.days));
         days.forEach(function (d) {
             var key = Views.iso(d), title = tpl('dv-cal-wd', { text: name.format(d) }), counts = dayCounts(v, byDay[key] || []);
-            title.classList.toggle('is-today', key === Views.iso(new Date()));
+            title.classList.toggle('is-today', key === Views.iso(Views.today()));
             if (counts) title.appendChild(counts);
             head.appendChild(title);
         });
@@ -173,10 +173,10 @@
     }
 
     function showCalendar(v) {
-        var range = rangeOf(v), query = { page: '1', pageSize: '500' }, laned = v.cfg.lanes && v.F.group && v.span !== 'month';
-        query['f.' + v.F.date] = 'range:' + Views.iso(range.start) + '..' + Views.iso(Views.addDays(range.start, range.days));
+        var range = rangeOf(v), query = {}, laned = v.cfg.lanes && v.F.group && v.span !== 'month';
+        query['f.' + v.F.date] = 'range:' + Views.iso(range.start) + '..' + Views.iso(Views.addDays(range.start, range.days - 1));   // the last day counts whole
         v.el.title.textContent = range.title;
-        Views.load(v, query, function (items) {
+        Views.loadAll(v, query, function (items) {
             var byDay = {};
             items.forEach(function (item) { var key = Views.dateKey(item[v.F.date]); (byDay[key] = byDay[key] || []).push(item); });
             var box = (laned ? lanesOf : calendarBox)(v, range, items, byDay);

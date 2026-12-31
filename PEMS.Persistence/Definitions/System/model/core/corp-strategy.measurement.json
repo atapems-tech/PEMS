@@ -286,7 +286,7 @@
                 "valueField": "score",
                 "columns": [{ "key": "1", "label": "1" }, { "key": "2", "label": "2" }, { "key": "3", "label": "3" }, { "key": "4", "label": "4" }],
                 "variant": "heatmap",
-                "bands": [{ "from": 100, "tone": "success" }, { "from": 90, "to": 99.99, "tone": "warning" }, { "from": 0, "to": 89.99, "tone": "danger" }]
+                "bandsUrl": "/d/corp-strategy-score-bands"
               }
             },
             {
@@ -306,8 +306,8 @@
               "blocks": [
                 {
                   "text": {
-                    "fa": "محقق: ۱۰۰٪ یا بیشتر؛ نزدیک به هدف: ۹۰٪ تا کمتر از ۱۰۰٪؛ کمتر از آن: اقدام اصلاحی (آستانه‌ها در تنظیمات استراتژی). اقدام اصلاحی از صفحه‌ی جزئیات همان مقدار شاخص ثبت می‌شود.",
-                    "en": "Achieved: 100% or more; near target: 90% to under 100%; under that: a corrective action (thresholds in Strategy settings). Raise the corrective action from the indicator value's detail page."
+                    "fa": "سبز: از آستانه‌ی تحقق به بالا؛ زرد: از آستانه‌ی نزدیک به هدف؛ کمتر از آن: اقدام اصلاحی. هر دو آستانه در تنظیمات استراتژی است. اقدام اصلاحی از صفحه‌ی جزئیات همان مقدار شاخص ثبت می‌شود.",
+                    "en": "Green: from the achieved threshold; yellow: from the near-target threshold; under that: a corrective action. Both thresholds stand in the Strategy settings. Raise the corrective action from the indicator value's detail page."
                   }
                 }
               ]

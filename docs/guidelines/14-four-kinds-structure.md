@@ -215,3 +215,13 @@ The rule stands in [chapter 10](10-module-development-pattern.md) section 0.2a. 
 - **List:** the provider `record-attachments`. **Upload:** the handler `record.attach`; it asks in this order: a file, the limit, the upload guard, the record and its row access, then it stores.
 - **Download:** a file opens for whoever may read its record. **A file no published model opens is closed.** Several models on one column must all allow it. A removed record shows and takes no files.
 - **`access` in `attachments`** decides alone, in the words of `rowAccess`. Where one table is the base of several kinds, each kind declares it, never the model of the base table.
+
+## The editor meets the catalog (SCRUM-1547)
+
+The one screen of the editor draws everything from `definition-catalog.json`, so a new input is in the editor as soon as its line is right:
+
+- a `description` in `en` and `fa`, a name in `default-texts.json` (`inputName.*`) and, for each value of an `enum`, a `choiceName.*`;
+- a section says its `tab`; `of` (`fields`, `models`, `statuses`, `permissions`, `roles`) offers the names there are; `names` does it for the names of a map: `"fields"` offers them, `"address"` makes an address of what is typed, a text in `en` and `fa` explains them;
+- `for` (`{ "kind": ["notify"] }`) keeps an input to the parts it says something in; `asText` gives the reason why a part is only edited as text.
+
+`python tools/definitions/editor_places.py` names an input without a place; `--shipped` names what a shipped definition says and the catalog does not know. Both stay at 0.

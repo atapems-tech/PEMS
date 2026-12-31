@@ -2,7 +2,7 @@ using PEMS.Application.DTOs;
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>بازیابی break-glass روی سرور: وقتی فایل درخواست در پوشه‌ی تعریف‌شده قرار گیرد، صفحه‌ی بازیابی ۱۵ دقیقه باز است.</summary>
+/// <summary>Break-glass recovery on the server: a request file in the configured folder opens the recovery page for 15 minutes.</summary>
 public interface IBreakGlassService
 {
     BreakGlassWindow GetWindow();

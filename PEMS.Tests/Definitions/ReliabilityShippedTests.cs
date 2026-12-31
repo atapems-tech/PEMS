@@ -104,6 +104,36 @@ public sealed class ReliabilityShippedTests
     }
 
     [Fact]
+    public void A_failure_is_repeated_only_when_the_same_mode_came_back_within_the_set_gap()
+    {
+        List<Dictionary<string, object?>> Due(string code, List<Dictionary<string, object?>> pending, params Dictionary<string, object?>[] failures)
+            => Rows(("rcm-strategy-equipment", [Row(("strategyId", 9), ("equipmentId", 1), ("code", code))]), ("rcm-pending-reasons", pending), ("failure-rows", [.. failures])).Read("rcm-evidence-due");
+        Dictionary<string, object?> At(int id, int days, string mode)
+        {
+            var failure = Failure(id, 1, Now.AddDays(-days), mode);
+            failure["modeCode"] = mode;
+            return failure;
+        }
+
+        Assert.Equal(["RepeatFailure"], Due("Leak", [], At(1, 38, "Leak"), At(2, 10, "Leak")).Select(r => r["reason"]));
+        Assert.Empty(Due("", [], At(1, 38, "Leak"), At(2, 10, "Wear")));       // two modes
+        Assert.Empty(Due("", [], At(1, 38, ""), At(2, 10, "")));               // no mode recorded: nobody knows that they are the same
+        Dictionary<string, object?> Waits(int equipment) => Row(("id", 5), ("strategyId", 9), ("equipmentId", equipment), ("reason", "RepeatFailure"));
+        Assert.Single(Due("Leak", [Waits(2)], At(1, 38, "Leak"), At(2, 10, "Leak")));   // the one that waits is about another equipment
+        Assert.Empty(Due("Leak", [Waits(1)], At(1, 38, "Leak"), At(2, 10, "Leak")));
+    }
+
+    [Theory]
+    [InlineData("accept", "ACCEPTED")]
+    [InlineData("reject", "REJECTED")]
+    public void A_review_of_a_recommendation_keeps_its_note(string verdict, string status)
+    {
+        var steps = ShippedDefinitions.Payload("action", "reliability-rcm-recommendation-" + verdict)["parameters"]!["steps"]!.AsArray();
+        Assert.Contains(status, (string)steps.Single(s => (string?)s!["as"] == "c")!["parameters"]!["values"]!["status"]!);
+        Assert.Contains("review-notes", steps.Single(s => (string?)s!["as"] == "save")!["parameters"]!["map"]!.ToJsonString());
+    }
+
+    [Fact]
     public void A_simulation_gives_the_same_numbers_again_and_none_without_a_fit()
     {
         var unit = Unit(Spaced(140, 180, 220, 260, 300, 340, 380));
@@ -197,11 +227,47 @@ public sealed class ReliabilityShippedTests
     [InlineData("7", null, null, 7)]
     [InlineData(null, null, null, 30)]
     [InlineData("custom", "2020-01-01", "2026-01-01", 730)]   // a longer range is cut to two years
+    [InlineData("7", "2026-01-01", "2026-01-20", 20)]         // dates that are given count, whatever the range says
+    [InlineData(null, "2026-01-01", "2026-01-20", 20)]
+    [InlineData("90", null, "2026-06-30", 91)]                // the range before the last date
     public void The_range_of_a_trend_is_bounded(string? range, string? from, string? to, int days)
     {
         var row = Assert.Single(Rows(("condition-point-row", [Row(("id", 1))])).Read("condition-trend-range", ("pointId", "1"), ("range", range), ("from", from), ("to", to)));
         static DateTime At(object? value) => value is DateTime at ? at : DateTime.Parse((string)value!, System.Globalization.CultureInfo.InvariantCulture);
 
         Assert.Equal(days, (At(row["toDate"]) - At(row["fromDate"])).TotalDays, 1);
+    }
+
+    [Fact]
+    public void A_long_trend_shows_its_latest_readings_and_the_file_has_them_all()
+    {
+        var readings = Enumerable.Range(1, 2100).Select(i => Row(("id", i), ("pointId", 1), ("readingDate", Now.AddMinutes(-i)), ("evaluationStatus", "Normal"))).ToList();
+        var trend = Rows(("condition-point-row", [Row(("id", 1))]), ("condition-reading-rows", readings));   // the latest first, as the source sorts them
+        var shown = trend.Read("rel-trend-points", ("pointId", "1"), ("range", "7"));
+
+        Assert.Equal((2000, Now.AddMinutes(-2000), Now.AddMinutes(-1)), (shown.Count, (DateTime)shown[0]["readingDate"]!, (DateTime)shown[^1]["readingDate"]!));
+        Assert.Equal(2100, trend.Read("rel-trend-readings", ("pointId", "1"), ("range", "7")).Count);
+    }
+
+    [Fact]
+    public void A_reading_outside_the_limits_of_its_point_is_an_alarm_also_without_a_profile()
+    {
+        Dictionary<string, object?> Point(int id, bool? alarm, string? status) => Row(("id", id), ("tag", "V-" + id), ("variableType", "Vibration"), ("lastIsAlarm", alarm), ("lastStatus", status), ("lastReadingDate", Now), ("cbmStrategyCount", 0));
+        var rows = Rows(("condition-point-rows", [Point(1, true, "NotEvaluated"), Point(2, false, "NotEvaluated"), Point(3, true, "Critical"), Point(4, null, null)]), ("cbm-finding-totals", []), ("cbm-plan-totals", []));
+
+        var counts = Assert.Single(rows.Read("rel-cbm-dashboard"));
+        Assert.Equal((1d, 1d), (Number(counts["alarmCount"]), Number(counts["criticalCount"])));
+        Assert.Equal(["V-3", "V-1"], rows.Read("rel-cbm-attention").Select(r => r["tag"]));
+    }
+
+    [Fact]
+    public void Condition_monitoring_is_ready_with_a_point_and_live_with_a_reading_taken_online()
+    {
+        Dictionary<string, object?> Of(int points, int readings, int online)
+            => Assert.Single(Rows(("condition-point-total", [Row(("monitoringPointCount", points))]), ("condition-reading-total", [Row(("readingCount", readings), ("onlineCount", online))])).Read("rel-condition-foundation"));
+
+        Assert.Equal(("NOT_READY", "NOT_READY"), (Of(0, 0, 0)["foundationStatus"], Of(0, 0, 0)["liveTelemetryStatus"]));
+        Assert.Equal(("READY", "NOT_READY"), (Of(2, 5, 0)["foundationStatus"], Of(2, 5, 0)["liveTelemetryStatus"]));   // typed by hand
+        Assert.Equal("PARTIAL", Of(2, 5, 1)["liveTelemetryStatus"]);
     }
 }

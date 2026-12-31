@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
@@ -16,6 +17,10 @@ public sealed class FileReadingSetup(List<DefinitionFieldError> errors)
     private static readonly CatalogInputs HeadingInputs = CatalogInputs.Of("file-analysis.heading");
     private static readonly CatalogInputs MoveInputs = CatalogInputs.Of("file-analysis.move");
 
+    /// <summary>How many characters one question holds: a number, or a setting, which arrives as a text; 0 for anything else.</summary>
+    public static int Chars(JsonNode? node)
+        => WholeNumber(node) ?? (int.TryParse(Str(node), NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : 0);
+
     public void Check(JsonObject parameters)
     {
         var answer = FileAnswer.Of(parameters["answer"] as JsonObject);
@@ -23,7 +28,7 @@ public sealed class FileReadingSetup(List<DefinitionFieldError> errors)
         if (parameters["ask"] is { } asked && Known(asked, "/ask", AskInputs) is { } ask)
         {
             if (Str(ask["prompt"])?.Contains("{text}") != true) Wrong("/ask/prompt", "prompt is the text for the AI, with the place {text}.");
-            if (WholeNumber(ask["chars"]) is not > 0) Wrong("/ask/chars", "chars is the number of characters one question holds.");
+            if (Chars(ask["chars"]) <= 0) Wrong("/ask/chars", "chars is the number of characters one question holds.");
         }
         if (parameters["table"] is { } read && Known(read, "/table", TableInputs) is { } table) Table(table, answer);
         if (parameters["head"] is not { } own) return;

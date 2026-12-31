@@ -109,13 +109,13 @@
 
     private string LabelOf(string key) => Options.Boxes.FirstOrDefault(b => b.Key == key)?.Label ?? key;
 
-    private string Towards(StepArrow step) => (Locale.IsRightToLeft ? "← " : "→ ") + LabelOf(step.To)
+    private string Towards(StepArrow step) => $"{Locale.Text(DefaultTexts.Arrow)} {LabelOf(step.To)}"
         + (step.Note is { Length: > 0 } note ? " (" + note + ")" : "");
 
     private static string Spoken(StepBox box) => Sentence(box.Label, box.Note, box.Problem);
 
-    private string Spoken(StepArrow step) => Sentence(step.Label + ": " + string.Join(", ", step.From.Select(LabelOf)) + " → " + LabelOf(step.To), step.Note,
-        step.Problem);
+    private string Spoken(StepArrow step)
+        => Sentence($"{step.Label}: {string.Join(", ", step.From.Select(LabelOf))} {Locale.Text(DefaultTexts.Arrow)} {LabelOf(step.To)}", step.Note, step.Problem);
 
     private static string Sentence(params string?[] parts) => string.Join(". ", parts.Where(p => !string.IsNullOrWhiteSpace(p)));
 

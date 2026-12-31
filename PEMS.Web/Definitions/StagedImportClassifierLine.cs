@@ -85,7 +85,7 @@ public static partial class StagedImportClassifier
             foreach (var spec in _run.LookupSpecs.Where(l => l.Agree is not null))   // cells that must say the same as the row the lookup found
                 if (_values.GetValueOrDefault(spec.Field) is int id
                     && _run.Data.Lookups?.GetValueOrDefault(spec.Field)?.FirstOrDefault(c => c.Id == id) is { } found)
-                    _messages.AddRange(StagedImportConfirm.Disagreements(spec.Field, spec.Agree!, found, _piece.Values));
+                    _messages.AddRange(StagedImportConfirm.Disagreements(_run.Target, spec.Field, spec.Agree!, found, _piece.Values));
             ReadGroups();
             foreach (var rule in _run.WarnWhen) Warn(rule);
             Complete();
@@ -259,8 +259,8 @@ public static partial class StagedImportClassifier
                     // a field whose row the commit creates is set by the commit
                     var updated = _written.Distinct().Where(f => f != _run.IdField && !_cells.Creates.ContainsKey(f) && Updates(f, old.GetValueOrDefault(f)))
                         .ToDictionary(f => f, f => Blank(_values.GetValueOrDefault(f)) ? null : _values.GetValueOrDefault(f), StringComparer.Ordinal);
-                    // a group that replaces its child rows (E1-a), or keeps its own key (MDR), is always written
-                    if (updated.Count == 0 && _cells.Creates.Count == 0 && !_run.Groups.Any(g => g.Replace || g.Keyed)) return Outcomes.NoChange;
+                    // a group that finds its child rows by a key is always written
+                    if (updated.Count == 0 && _cells.Creates.Count == 0 && !_run.Groups.Any(g => g.Keyed)) return Outcomes.NoChange;
                     _changes = updated;
                     return Outcomes.Update;
                 default:

@@ -50,8 +50,6 @@ public sealed record FieldDescriptor
     public FieldKind Kind { get; init; } = FieldKind.Text;
     public bool Required { get; init; }
     public bool ReadOnly { get; init; }
-    /// <summary>Not read any more (nothing is locked in a definition): only a form that a customer changed before 2026-12-26 may still hold it.</summary>
-    public string? Owner { get; init; }
     public TranslatableText? HelpText { get; init; }
     public int? MaxLength { get; init; }
     public IReadOnlyList<FieldOption>? Options { get; init; }
@@ -103,7 +101,8 @@ public sealed record FieldDescriptor
     /// <summary>A Select whose choices follow another field: the name of that field.</summary>
     public string? DependsOn { get; init; }
     /// <summary>The key of a grid data source whose rows (<c>value</c>, <c>label</c>) are the choices for the value of the field named in
-    /// <see cref="DependsOn"/>; the value is passed as <c>f.{DependsArg}</c>.</summary>
+    /// <see cref="DependsOn"/>; the value is passed as <c>f.{DependsArg}</c>. A <see cref="Searched"/> field has none:
+    /// its own source is asked, with the value as <c>{DependsArg}</c>.</summary>
     public string? DependsSource { get; init; }
     /// <summary>The argument name of the data source that takes the value of the other field.</summary>
     public string? DependsArg { get; init; }

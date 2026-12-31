@@ -6,7 +6,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Hubs;
 
-/// <summary>پیاده‌سازی واقعی INotificationBroadcaster با استفاده از IHubContext - این کلاس در PEMS.Web است (نه Persistence) تا وابستگی معماری درست‌جهت بماند.
+/// <summary>INotificationBroadcaster by IHubContext. It is in PEMS.Web, not in Persistence, so the layers depend in the right direction.
 /// A message of a running transaction goes out after its commit and never when it is rolled back.</summary>
 public class SignalRNotificationBroadcaster(IHubContext<NotificationHub> hubContext, PEMSDbContext db) : INotificationBroadcaster
 {

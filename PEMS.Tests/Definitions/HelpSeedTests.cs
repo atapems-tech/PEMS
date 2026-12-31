@@ -127,10 +127,10 @@ public sealed class HelpSeedTests
         Assert.Equal("/x/help-context", (string?)context["contextUrl"]);
         Assert.Contains("{code}", (string?)context["articleUrl"]);
         foreach (var (name, text) in (JsonObject)context["texts"]!)
-            Assert.False(string.IsNullOrWhiteSpace(ModuleSettings.Text(text, "fa")) || string.IsNullOrWhiteSpace(ModuleSettings.Text(text, "en")), name);
+            Assert.False(string.IsNullOrWhiteSpace(JsonText.TextIn(text, "fa")) || string.IsNullOrWhiteSpace(JsonText.TextIn(text, "en")), name);
         var link = Assert.Single(((JsonArray)settings[ModuleSettings.TopbarLinks]!).OfType<JsonObject>());
         Assert.Equal("/p/help", (string?)link["url"]);
-        Assert.Equal("Help Center", ModuleSettings.Text(link["title"], "en"));
+        Assert.Equal("Help Center", JsonText.TextIn(link["title"], "en"));
     }
 
     [Theory]

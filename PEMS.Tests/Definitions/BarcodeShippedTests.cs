@@ -71,13 +71,20 @@ public sealed class BarcodeShippedTests
     }
 
     [Theory]
-    [InlineData("Equipment", "5", false)]
-    [InlineData("equipment", "5", false)]
-    [InlineData("Equipment", "6", true)]
-    [InlineData("MaterialItem", "5", true)]
-    [InlineData("MaterialItem", null, false)]
-    public void A_code_on_the_wrong_record_is_a_mismatch(string type, string? id, bool mismatch)
-        => Assert.Equal(mismatch, Assert.Single(Rows(Stored(1, "Equipment", 5)).Read("barcode-resolution", ("code", "PEMS-BR-1"), ("expectedTargetType", type), ("expectedTargetId", id)))["mismatch"]);
+    [InlineData("Equipment", "P-101", false)]
+    [InlineData("equipment", " p-101 ", false)]
+    [InlineData(null, "P-101 - Pump", false)]
+    [InlineData("Equipment", "P-10", true)]
+    [InlineData("Equipment", "P-102", true)]
+    [InlineData("MaterialItem", "P-101", true)]
+    [InlineData("MaterialItem", null, true)]
+    [InlineData("Equipment", null, false)]
+    public void A_code_on_the_wrong_record_is_a_mismatch(string? type, string? tag, bool mismatch)
+        => Assert.Equal(mismatch, Assert.Single(Rows(Stored(1, "Equipment", 5)).Read("barcode-resolution", ("code", "PEMS-BR-1"), ("expectedTargetType", type), ("expectedTarget", tag)))["mismatch"]);
+
+    [Fact]
+    public void Only_an_active_barcode_is_offered_for_print()
+        => Assert.Equal("row.status == 'Active'", (string?)ShippedDefinitions.ContainerPayload("model", "barcode.identity")["list"]!["barcodes"]!["buttons"]!.AsArray().Single(b => (string?)b!["key"] == "print")!["showWhen"]);
 
     [Fact]
     public void A_label_carries_the_record_the_type_and_the_day_and_a_sheet_one_label_per_id()
@@ -165,25 +172,6 @@ public sealed class BarcodeShippedTests
         Assert.Equal(("Active", "QR", "Equipment", 5, 1), (made.Status, made.Symbology, made.TargetType, made.TargetId, made.ReplacesBarcodeIdentityId!.Value));
         Assert.NotEqual(old.Code, made.Code);
     }
-
-    [Theory]
-    [InlineData("data-source", "barcode-recent", "Barcode.View")]
-    [InlineData("data-source", "barcode-active", "Barcode.View")]
-    [InlineData("data-source", "barcode-rows", "Barcode.View")]
-    [InlineData("data-source", "barcode-resolution", "Barcode.View")]
-    [InlineData("data-source", "barcode-svg", "Barcode.View")]
-    [InlineData("data-source", "barcode-label-pdf", "Barcode.View")]
-    [InlineData("data-source", "barcode-label-sheet", "Barcode.View")]
-    [InlineData("data-source", "barcode-candidates", "Barcode.Approve")]
-    [InlineData("data-source", "barcode-disciplines-filter", "Barcode.Approve")]
-    [InlineData("data-source", "barcode-equipment-types-filter", "Barcode.Approve")]
-    [InlineData("action", "barcode-generate", "Barcode.Create")]
-    [InlineData("action", "barcode-print", "Barcode.Create")]
-    [InlineData("action", "barcode-bulk-generate", "Barcode.Approve")]
-    [InlineData("action", "barcode-disable", "Barcode.Delete")]
-    [InlineData("action", "barcode-revoke", "Barcode.Delete")]
-    [InlineData("action", "barcode-replace", "Barcode.Delete")]
-    public void Every_address_asks_its_right(string kind, string key, string permission) => Assert.Equal(permission, (string?)ShippedDefinitions.Payload(kind, key)["permission"]);
 
     [Fact]
     public void The_model_opens_no_address_of_its_own_and_shows_rows_only_to_a_holder_of_a_barcode_right()

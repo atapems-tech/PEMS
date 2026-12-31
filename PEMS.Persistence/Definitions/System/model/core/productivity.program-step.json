@@ -57,7 +57,7 @@
         "cancelUrl": "/productivity/program-step",
         "create": { "title": { "en": "New program step", "fa": "گام برنامه جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
         "edit": { "title": { "en": "Edit program step", "fa": "ویرایش گام برنامه" }, "warnOnLeave": true },
-        "fields": ["program", "kotter-step", "activity", "owner", "due-date", "output", "step-status"]
+        "fields": ["program", "kotter-step", "activity", { "name": "owner", "optionsFrom": "erm-user-options" }, "due-date", "output", "step-status"]
       }
     }
   }

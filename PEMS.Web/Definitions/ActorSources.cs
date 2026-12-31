@@ -15,9 +15,9 @@ public sealed class ActorFindingsProvider(IServiceScopeFactory scopes) : Definit
     {
         using var scope = ActionScope.Open(scopes);
         var rows = (await scope.ServiceProvider.GetRequiredService<IEnterpriseActorResolver>().GetDataQualityAsync(ct))
-            .Select(f => (object)new Dictionary<string, object?>(StringComparer.Ordinal)
-            { ["severity"] = f.Severity, ["code"] = f.Code, ["responsibilityKey"] = f.ResponsibilityKey, ["message"] = f.Message }).ToList();
-        return (rows, rows.Count);
+            .Select(f => new Dictionary<string, object?>(StringComparer.Ordinal)
+            { ["severity"] = f.Severity, ["code"] = f.Code, ["responsibilityKey"] = f.ResponsibilityKey, ["message"] = f.Message });
+        return GridRows.Answer(rows, request.Grid);
     }
 }
 
@@ -59,8 +59,10 @@ public sealed class ActorResolutionProvider(IServiceScopeFactory scopes) : Defin
         using var scope = ActionScope.Open(scopes);
         var result = await scope.ServiceProvider.GetRequiredService<IEnterpriseActorResolver>().ResolveAsync(
             new ActorResolutionRequest(key, requester, context.ToDictionary(c => c.Key, c => Asked(Str(c.Value)), StringComparer.Ordinal)), ct);
-        var rows = Lines(result).Select(l => (object)new Dictionary<string, object?>(StringComparer.Ordinal) { ["kind"] = l.Kind, ["name"] = l.Name,
-            ["detail"] = l.Detail }).ToList();
-        return (rows, rows.Count);
+        var rows = Lines(result).Select(l => new Dictionary<string, object?>(StringComparer.Ordinal) { ["kind"] = l.Kind, ["name"] = l.Name,
+            ["detail"] = l.Detail });
+        var asked = context.Select(c => Str(c.Value)).Append(request.Parameters.GetValueOrDefault("key"))
+            .Append(request.Parameters.GetValueOrDefault("requester")).OfType<string>();
+        return GridRows.Page(rows, request.Grid, asked.ToHashSet(StringComparer.OrdinalIgnoreCase));
     }
 }

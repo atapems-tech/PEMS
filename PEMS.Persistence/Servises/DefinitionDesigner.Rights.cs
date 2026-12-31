@@ -58,12 +58,20 @@ public sealed partial class DefinitionDesigner
             && (Clean(model) is not { } of || r.Permission.StartsWith(of + ".", StringComparison.Ordinal))).ToList();
     }
 
+    public async Task<List<SlugOption>> RightOptionsAsync(string reference, string? culture = null)
+        => (await ModuleRightsAsync(KeyIn(reference).Split('.')[0], culture: culture)).Select(r => new SlugOption(r.Permission, $"{r.Part}: {r.Right}"))
+            .Concat((menu is null ? [] : await menu.GetViewPermissionNamesAsync()).Select(p => new SlugOption(p, p))).DistinctBy(o => o.Value).ToList();
+
     public async Task<(bool Success, string? Error)> SaveRightAsync(string module, string permission, string? roles, string actor)
     {
         if (Clean(module) is not { } m || Clean(permission) is not { } right || (await ModuleRightsAsync(m, right)).Count == 0)
             return (false, Say("designer.moduleHasNoRight", permission));
         return await EditAsync(Stored(m), actor, "Designer: right " + right, root => SetGrant(m, root, right, roles));
     }
+
+    // whether the module gives the right to a role
+    private async Task<bool> IsGrantedAsync(string permission) => (await ReadAsync(Stored(Address(permission).Module))).Current is { } root
+        && Sets(GrantShapes.Whole(root)).SelectMany(GrantsOf).Any(g => Str(g["permission"]) == permission);
 
     private static string Stored(string module) => $"core:{SlugKinds.Module}:{module}{ServedDefinitions.StoredMark}";
 

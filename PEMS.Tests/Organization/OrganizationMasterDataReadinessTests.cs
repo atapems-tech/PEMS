@@ -7,7 +7,7 @@ using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Organization;
 
-/// <summary>Phase 1.5: ممیزی A–J اعتبارسنجی ساختار + قیود واقعی دیتابیس (SQL Server ایزوله).</summary>
+/// <summary>The check of the structure (A to J) and the real constraints of the database, on an isolated SQL Server.</summary>
 public class OrganizationMasterDataReadinessTests
 {
     private static PEMSDbContext Db() => PemsDbContextFactory.CreateInMemory("mdr_" + Guid.NewGuid().ToString("N"));
@@ -18,16 +18,16 @@ public class OrganizationMasterDataReadinessTests
         var db = Db();
         db.Employees.AddRange(new Employee { EmployeeId = 1, FirstName = "a", LastName = "b", IsActive = true }, new Employee { EmployeeId = 2, FirstName = "c", LastName = "d", IsActive = true });
         await db.SaveChangesAsync();
-        await OrgSeed.ChainAsync(db, 1, 2);                                        // 1 → 2 (ریشه)
+        await OrgSeed.ChainAsync(db, 1, 2);                                        // 1 -> 2 (the root)
         var direct = await OrganizationManagerChain.WalkAsync(db, 1, 1, DateTime.Now);
         Assert.True(direct.Resolved); Assert.Equal(2, Assert.Single(direct.HolderEmployeeIds));
         var superior = await OrganizationManagerChain.WalkAsync(db, 1, 2, DateTime.Now);
-        Assert.True(superior.NoSuperior); Assert.Null(superior.IssueCode);        // معتبر؛ مسدود نیست
+        Assert.True(superior.NoSuperior); Assert.Null(superior.IssueCode);        // valid, not blocked
         var rootRequester = await OrganizationManagerChain.WalkAsync(db, 2, 1, DateTime.Now);
-        Assert.Equal(OrganizationIssueCodes.RootPosition, rootRequester.IssueCode);   // درخواست‌دهنده‌ی ریشه: مدیر مستقیم ندارد، بدون CEO
+        Assert.Equal(OrganizationIssueCodes.RootPosition, rootRequester.IssueCode);   // the requester at the root has no direct manager
     }
 
-    // ------------------------------------------------------------------ قیود واقعی SQL Server (ایزوله)
+    // ------------------------------------------------------------------ The real constraints of SQL Server (isolated)
 
     [Fact]
     public async Task RealSqlServer_EnforcesUniquePrimary_UniqueHolder_UniquePositionCode_AndParentFk()
@@ -47,28 +47,28 @@ public class OrganizationMasterDataReadinessTests
         db.EmployeeAssignments.Add(new EmployeeAssignment { PositionId = pA.PositionId, EmployeeId = e1.EmployeeId, IsActive = true, IsPrimary = true, StartDate = DateTime.Now });
         await db.SaveChangesAsync();
 
-        // دومین سمت اصلیِ فعال برای همان کارمند ⇒ ایندکس یکتا
+        // a second active main position of one employee: the unique index refuses
         db.EmployeeAssignments.Add(new EmployeeAssignment { PositionId = pB.PositionId, EmployeeId = e1.EmployeeId, IsActive = true, IsPrimary = true, StartDate = DateTime.Now });
         await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
         db.ChangeTracker.Clear();
 
-        // دومین دارنده‌ی فعال برای همان سمت ⇒ ایندکس یکتا
+        // a second active holder of one position: the unique index refuses
         db.EmployeeAssignments.Add(new EmployeeAssignment { PositionId = pA.PositionId, EmployeeId = e2.EmployeeId, IsActive = true, IsPrimary = true, StartDate = DateTime.Now });
         await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
         db.ChangeTracker.Clear();
 
-        // کد سمت تکراری ⇒ ایندکس یکتا
+        // a position code twice: the unique index refuses
         db.Positions.Add(new Position { Title = "dup", PositionCode = pA.PositionCode, IsActive = true });
         await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
         db.ChangeTracker.Clear();
 
-        // والد ناموجود ⇒ FK
+        // a parent that does not exist: the foreign key refuses
         var bad = await db.Positions.FirstAsync(p => p.PositionId == pB.PositionId);
         bad.ParentPositionId = int.MaxValue;
         await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
         db.ChangeTracker.Clear();
 
-        // سمت اصلیِ غیرفعال/فرعی همزمان مجاز است (فقط «فعال و اصلی» یکتاست)
+        // an inactive or a side position beside it is allowed; only "active and main" is unique
         db.EmployeeAssignments.Add(new EmployeeAssignment { PositionId = pB.PositionId, EmployeeId = e1.EmployeeId, IsActive = true, IsPrimary = false, AssignmentType = "Secondary", StartDate = DateTime.Now });
         await db.SaveChangesAsync();
     }

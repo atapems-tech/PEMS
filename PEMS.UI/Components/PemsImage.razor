@@ -1,7 +1,7 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("image", Category = "display", Icon = "bi-image")]
 @inject IPemsLocale Locale
-@if (HasSrc)
+@if (LocalAddress.Is(Options.Src))
 {
     <img @attributes="Options.Attributes" src="@Options.Src" alt="@(Options.Alt is null ? "" : Locale.Text(Options.Alt))" class="@Join(Options.Css)"
         width="@Options.Size" height="@Options.Size" />
@@ -12,5 +12,4 @@ else if (Options.Empty is not null)
 }
 @code {
     [Parameter, EditorRequired] public ImageOptions Options { get; set; } = default!;
-    private bool HasSrc => !string.IsNullOrEmpty(Options.Src) && Options.Src.StartsWith('/') && !Options.Src.StartsWith("//");
 }

@@ -745,7 +745,7 @@
             "name": "overdue",
             "where": {
               "planned-date": {
-                "lt": "$now",
+                "lt": "$today",
                 "null": false
               }
             }
@@ -1168,7 +1168,7 @@
         "permission": "Correspondence.View",
         "where": {
           "due-date": {
-            "lt": "$now",
+            "lt": "$today",
             "null": false
           },
           "letter.is-active": true,

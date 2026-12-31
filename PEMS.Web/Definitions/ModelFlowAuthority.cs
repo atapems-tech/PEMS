@@ -74,14 +74,6 @@ public static class ModelFlowAuthority
         _ => null,
     };
 
-    private static string? Text(object? value) => value switch
-    {
-        null => null,
-        string s => s.Length == 0 ? null : s,
-        IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
-        _ => value.ToString(),
-    };
-
     /// <summary>The first rule row (they come in their order) that fits the record: its range holds <paramref name="value"/> and each of its equal fields is
     /// empty or equals the record's. Pure.</summary>
     public static IReadOnlyDictionary<string, object?>? Pick(FlowAuthority authority, IEnumerable<IReadOnlyDictionary<string, object?>> rules, decimal? value,
@@ -89,15 +81,15 @@ public static class ModelFlowAuthority
         => rules.FirstOrDefault(rule =>
             (authority.Min is null || Number(rule.GetValueOrDefault(authority.Min)) is not { } min || value >= min)
             && (authority.Max is null || Number(rule.GetValueOrDefault(authority.Max)) is not { } max || value <= max)
-            && authority.Equal.All(pair => Text(rule.GetValueOrDefault(pair.Key)) is not { } wanted
-                || string.Equals(wanted, Text(record.GetValueOrDefault(pair.Value)), StringComparison.Ordinal)));
+            && authority.Equal.All(pair => RecordPosting.Filled(rule.GetValueOrDefault(pair.Key)) is not { } wanted
+                || string.Equals(wanted, RecordPosting.Filled(record.GetValueOrDefault(pair.Value)), StringComparison.Ordinal)));
 
     /// <summary>The value of the record the ranges are asked for (no range, or a value that is not a number: null, which is inside no bounded range).</summary>
     public static decimal? ValueOf(FlowAuthority authority, IReadOnlyDictionary<string, object?> record)
     {
         if (authority.Value is null) return null;
-        var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal) { ["record"] = record.ToDictionary(r => r.Key, r => r.Value,
-            StringComparer.Ordinal) }, Clock.Now);
+        var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal) { ["record"] = RecordValues.InFlow(record) },
+            Clock.Now);
         return Number(ExpressionCompiler.Compile(authority.Value, ValueRoots).Evaluate(context));
     }
 
@@ -110,7 +102,8 @@ public static class ModelFlowAuthority
         decimal? value;
         try { value = ValueOf(authority, record); }
         catch (ExpressionException broken) { BrokenConditions.Told(broken); return (true, null, true); }
-        if (Pick(authority, rules, value, record) is not { } rule || Text(rule.GetValueOrDefault(authority.Role)) is not { } role) return (true, null, true);
+        if (Pick(authority, rules, value, record) is not { } rule || RecordPosting.Filled(rule.GetValueOrDefault(authority.Role)) is not { } role)
+            return (true, null, true);
         return (!roles.Contains(role, StringComparer.OrdinalIgnoreCase), role, false);
     }
 

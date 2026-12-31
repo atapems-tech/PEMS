@@ -49,7 +49,7 @@
         "cancelUrl": "/productivity/program",
         "create": { "title": { "en": "New transformation program", "fa": "برنامه‌ی تحول جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
         "edit": { "title": { "en": "Edit transformation program", "fa": "ویرایش برنامه‌ی تحول" }, "warnOnLeave": true },
-        "fields": ["program-title", "owner", "members", "program-type", "from-date", "to-date", "need-goal", "risks", "progress"]
+        "fields": ["program-title", { "name": "owner", "optionsFrom": "erm-user-options" }, "members", "program-type", "from-date", "to-date", "need-goal", "risks", "progress"]
       }
     },
     "detail": {
@@ -68,7 +68,7 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "href": "/productivity/program/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/productivity/program/{{params.id}}/edit", "permission": "productivity.program.write", "text": { "en": "Edit", "fa": "ویرایش" } },
                   { "href": "/productivity/program", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }
@@ -153,9 +153,9 @@
             { "slug": "approval", "title": { "en": "Committee approval", "fa": "تصویب کمیته" }, "initial": true },
             { "slug": "running", "title": { "en": "Running", "fa": "در اجرا" } },
             { "slug": "sustaining", "title": { "en": "Sustainability monitoring", "fa": "پایش پایداری" } },
-            { "slug": "completed", "title": { "en": "Completed", "fa": "تکمیل‌شده" }, "final": true },
-            { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" }, "final": true },
-            { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true },
+            { "slug": "cancelled", "final": true }
           ],
           "transitions": [
             {

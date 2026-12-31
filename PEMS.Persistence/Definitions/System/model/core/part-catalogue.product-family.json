@@ -22,6 +22,21 @@
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 200, "required": true }
     ],
-    "access": { "everyone": ["read", "create"], "derived": "none" }
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
+    "list": {
+      "pc-admin-product-families": {
+        "use": "part-catalogue.reference-list",
+        "with": { "page": "pc-admin-product-families", "one": "product family", "oneFa": "خانواده‌ی محصول", "en": "Product families", "fa": "خانواده‌های محصول" },
+        "columns": [{ "key": "code", "width": 160 }, { "key": "description", "width": 360 }, { "key": "isActive", "width": 90 }],
+        "rows": { "fields": ["code", "description", "isActive"], "search": ["code", "description"], "sort": ["code"] }
+      }
+    },
+    "form": {
+      "pc-admin-product-families": {
+        "use": "part-catalogue.reference-form",
+        "with": { "page": "pc-admin-product-families", "one": "product family", "en": "Product family", "fa": "خانواده‌ی محصول" },
+        "fields": ["code", "description"]
+      }
+    }
   }
 }

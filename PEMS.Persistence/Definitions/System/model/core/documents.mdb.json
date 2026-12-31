@@ -14,7 +14,7 @@
       "state-and-index": [
         { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
         { "name": "indexDue", "expression": "addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days'])" },
-        { "name": "indexOverdue", "expression": "row['index-submitted-date'] == null and row.indexDue < now()" }
+        { "name": "indexOverdue", "expression": "row['index-submitted-date'] == null and row.indexDue < today()" }
       ]
     },
     "menu": { "in": "sec.eng", "order": 90, "key": "eng.mdb", "title": { "en": "MDB", "fa": "MDB" }, "icon": "bi-collection" },
@@ -451,7 +451,7 @@
         "payload": {
           "flow": { "slug": "mdb" },
           "statuses": [
-            { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
+            { "slug": "planned", "initial": true },
             { "slug": "index-submitted", "title": { "fa": "فهرست محتوا ارسال شد", "en": "Index submitted" } },
             { "slug": "final-issued", "title": { "fa": "صدور نهایی", "en": "Final issued" } },
             { "slug": "delivered", "title": { "fa": "تحویل‌شده", "en": "Delivered" }, "final": true }

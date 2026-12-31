@@ -1,6 +1,6 @@
 namespace PEMS.Application.DTOs;
 
-/// <summary>یک «کارِ منتظر اقدام من» از کارتابل مشترک گردش‌کارها.</summary>
+/// <summary>One item that waits for my action in the shared inbox of the workflows.</summary>
 public class MyApprovalItemDto
 {
     public int WorkflowInstanceId { get; set; }
@@ -8,11 +8,14 @@ public class MyApprovalItemDto
     public string Module { get; set; } = "";
     public string BusinessObjectType { get; set; } = "";
     public int BusinessObjectId { get; set; }
+
+    /// <summary>The title of the record; null when its model has none or the user may not read it.</summary>
+    public string? RecordTitle { get; set; }
     public string StageName { get; set; } = "";
     public string? StageNameFa { get; set; }
     public DateTime AssignedDate { get; set; }
 
-    /// <summary>سررسید SLA مرحله (AssignedDate + TimeoutHours)؛ null = مرحله SLA ندارد.</summary>
+    /// <summary>When the step is due (AssignedDate + TimeoutHours); null when it has no time limit.</summary>
     public DateTime? DueDate { get; set; }
     public bool IsOverdue { get; set; }
 

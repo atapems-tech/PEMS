@@ -52,7 +52,7 @@ public static class DevAdminPasswordReset
             return;
         }
 
-        // اگر قفل شده باشد (سیاست Lockout)، این‌جا هم باز می‌شود - وگرنه رمز درست هم وارد نمی‌شود
+        // a locked account is unlocked here too, or the right password would not let anybody in
         await userManager.SetLockoutEndDateAsync(admin, null);
         admin.MustChangePassword = true;
         await userManager.UpdateAsync(admin);

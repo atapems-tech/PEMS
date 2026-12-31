@@ -190,7 +190,7 @@
         "computed": [
           { "name": "joinedDate", "expression": "dateOf(row['joined-date'])" },
           { "name": "leftDate", "expression": "dateOf(row['left-date'])" },
-          { "name": "status", "expression": "row['is-active'] ? 'Active' : 'Left'" }
+          { "name": "status", "expression": "row['is-active'] ? 'Active' : 'Left'", "texts": { "use": "organization.employment-words" } }
         ],
         "as": { "team": "teamName", "role": "roleName" }
       }

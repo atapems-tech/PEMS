@@ -54,7 +54,7 @@
           ]
         },
         "record": "id",
-        "fields": [{ "name": "watch", "label": { "en": "Watch (true) or stop (false)", "fa": "پیگیری (true) یا توقف (false)" }, "required": true }]
+        "fields": [{ "name": "watch", "hidden": true, "required": true }]
       }
     }
   }

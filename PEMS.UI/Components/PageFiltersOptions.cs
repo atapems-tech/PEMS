@@ -20,6 +20,7 @@ public sealed record PageFilterField
     public required string Name { get; init; }
     public required TranslatableText Label { get; init; }
     /// <summary>The value type: select, text or date.</summary>
+    [KnownWords("select text date")]
     public string Kind { get; init; } = "select";
     /// <summary>A value kept in the query when the filters are applied (the id of the record of a details page), not shown; the same flag as
     /// <c>FieldDescriptor.Hidden</c>.</summary>

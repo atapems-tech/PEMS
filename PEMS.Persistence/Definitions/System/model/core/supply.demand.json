@@ -79,7 +79,8 @@
             }
           }
         ],
-        "compute": { "now": "now()", "user": "user.name", "remarks": "'From pre-procurement #' + text(values.id) + ' (' + values.source + ')'" },
+        "texts": { "remarksText": { "en": "From pre-procurement", "fa": "از پیش‌تدارکات" } },
+        "compute": { "now": "now()", "user": "user.name", "remarks": "values.remarksText" },
         "values": { "status": "step:d.status", "source": "step:d.source-type" }
       },
       "converted": {
@@ -219,7 +220,7 @@
             "computed": [
               {
                 "name": "sourceNumber",
-                "expression": "if(row['source-type'] == 'WorkOrderDirectPurchase', row.workOrderNumber, if(row['source-type'] == 'MaterialRequisition', row.requisitionNumber, '#' + text(row['source-requisition'])))"
+                "expression": "if(row['source-type'] == 'WorkOrderDirectPurchase', row.workOrderNumber, if(row['source-type'] == 'MaterialRequisition', row.requisitionNumber, coalesce(row.materialCode, row.description)))"
               }
             ]
           }
@@ -397,7 +398,12 @@
         },
         "record": "id",
         "fields": [
-          { "name": "mrNumber", "label": { "en": "MR number (blank = automatic)", "fa": "شماره MR (خالی = خودکار)" }, "maxLength": 50, "numberedBy": "MaterialRequisition" },
+          {
+            "name": "mrNumber",
+            "label": { "en": "MR number (blank = automatic)", "fa": "شماره MR (خالی = خودکار)" },
+            "maxLength": 50,
+            "numberedBy": "MaterialRequisition"
+          },
           { "name": "projectId", "kind": "select", "required": true, "optionsFrom": "pre-procurement-projects" },
           { "name": "disciplineId", "kind": "select", "required": true, "optionsFrom": "pre-procurement-disciplines" },
           { "name": "requiredDate", "kind": "date", "label": { "en": "Required date", "fa": "تاریخ نیاز" } },
@@ -486,7 +492,7 @@
               "hero": {
                 "titleKey": "item",
                 "subtitleKey": "source",
-                "metaTemplate": "#{{procurementDemandId}} · {{sourceNumber}} · {{raisedBy}}",
+                "metaTemplate": "{{sourceNumber}} · {{raisedBy}}",
                 "badges": [{ "key": "status", "tone": "success", "tones": { "Open": "warning", "Dismissed": "neutral" } }],
                 "actions": [
                   {
@@ -535,7 +541,7 @@
               "computed": [
                 {
                   "name": "sourceNumber",
-                  "expression": "pick(row['source-type'], 'WorkOrderDirectPurchase', row.workOrderNumber, 'MaterialRequisition', row.requisitionNumber, '#' + text(row['source-requisition']))"
+                  "expression": "pick(row['source-type'], 'WorkOrderDirectPurchase', row.workOrderNumber, 'MaterialRequisition', row.requisitionNumber, coalesce(row.materialCode, row.description))"
                 },
                 {
                   "let": {
@@ -565,8 +571,8 @@
           "flow": { "slug": "pre-procurement" },
           "statuses": [
             { "slug": "buyerreview", "title": { "fa": "بررسی کارشناس خرید", "en": "Buyer review" }, "initial": true },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "cancelled", "final": true, "aside": true }
           ],
           "transitions": [
             { "slug": "complete", "from": ["buyerreview"], "to": "completed", "action": "Complete", "roles": ["PRC.Buyer", "PRC.Manager"] },

@@ -9,16 +9,16 @@ using PEMS.Persistence.Context;
 namespace PEMS.Tests.TestSupport;
 
 /// <summary>
-/// P0.3 - یک دیتابیس SQL Server یک‌بارمصرف با نام <c>PEMS_TEST_P03_&lt;12 hex&gt;</c> روی SQL Server Express «محلی» (همین ماشین). تمام Migrationهای واقعی
-/// روی آن اعمال می‌شود (همان که روی PEMSDB اجرا می‌شود) و فقط همین دیتابیس دقیقاً با همین نام Drop می‌شود.
+/// P0.3: a throw-away database <c>PEMS_TEST_P03_&lt;12 hex&gt;</c> on the SQL Server Express of this machine. It gets all real migrations, and only the
+/// database with exactly this name is dropped.
 ///
-/// حفاظ‌ها (هرکدام شکست بخورد، پیش از هر دستور CREATE/DROP استثنا پرتاب می‌شود):
-///  ۱) نام باید دقیقاً با ^PEMS_TEST_P03_[0-9A-F]{12}$ بخواند - هرگز PEMSDB یا هر دیتابیس غیرتستی.
-///  ۲) Data Source رشته‌ی اتصال باید نمونه‌ی محلی SQLEXPRESS باشد (localhost / . / (local) / نام همین ماشین) و Integrated Security (بدون رمز در رشته).
-///  ۳) نمونه‌ی متصل‌شده باید MachineName برابر نام همین ماشین و Edition = Express باشد (SERVERPROPERTY).
-///  ۴) دیتابیسی با این نام نباید از قبل وجود داشته باشد (چیزی را که خودمان نساخته‌ایم Drop نمی‌کنیم).
-/// P0.5: بعد از Migrate، READ_COMMITTED_SNAPSHOT=ON روی همین دیتابیس تنظیم و خوانده‌شده تأیید می‌شود (پیش‌فرض model سرور OFF است؛ PEMSDB ON است).
-/// اگر نمونه‌ی امن قابل شناسایی نباشد، تست متوقف می‌شود (Skip نمی‌شود).
+/// The guards; each throws before any CREATE or DROP:
+///  1) the name matches ^PEMS_TEST_P03_[0-9A-F]{12}$ exactly, so never PEMSDB or another database;
+///  2) the Data Source is the local SQLEXPRESS (localhost, ., (local) or the name of this machine) with Integrated Security, no password in the string;
+///  3) the connected server has the MachineName of this machine and Edition = Express (SERVERPROPERTY);
+///  4) no database of this name exists yet (what we did not make is not dropped).
+/// P0.5: after the migration READ_COMMITTED_SNAPSHOT is set ON and read back (the server's default is OFF, PEMSDB has ON).
+/// Without a safe server the test stops; it is not skipped.
 /// </summary>
 public sealed class DisposableSqlDatabase : IAsyncDisposable
 {
@@ -29,14 +29,14 @@ public sealed class DisposableSqlDatabase : IAsyncDisposable
 
     private static readonly object AuditGate = new();
 
-    /// <summary>P0.5: اگر متغیر محیطی PEMS_TEST_DB_AUDIT_LOG تنظیم باشد، ساخت و حذف هر دیتابیس یک‌بارمصرف با نام دقیقش در آن فایل ثبت می‌شود (ردپای قابل‌ممیزی).</summary>
+    /// <summary>P0.5: with the environment variable PEMS_TEST_DB_AUDIT_LOG set, each database made or dropped is written to that file by its exact name.</summary>
     private static void Audit(string action, string name, string? detail = null)
     {
         var path = Environment.GetEnvironmentVariable("PEMS_TEST_DB_AUDIT_LOG");
         if (string.IsNullOrWhiteSpace(path)) return;
         var tab = (char)9;
         try { lock (AuditGate) File.AppendAllText(path, $"{DateTime.Now:O}{tab}{action}{tab}{name}{tab}{detail}{Environment.NewLine}"); }
-        catch { /* ممیزی هرگز تست را نمی‌شکند */ }
+        catch { /* the audit never fails a test */ }
     }
 
     public string Name { get; }
@@ -95,13 +95,13 @@ public sealed class DisposableSqlDatabase : IAsyncDisposable
             await MigratedDatabaseCopy.RestoreAsync(master, name, () => db.NewContext());
             await using (var ctx = db.NewContext())
             {
-                await ctx.Database.MigrateAsync();      // تاریخچه‌ی Migration واقعی؛ نه EnsureCreated
+                await ctx.Database.MigrateAsync();      // the real history of migrations, not EnsureCreated
                 if (!string.Equals(ctx.Database.GetDbConnection().Database, name, StringComparison.Ordinal))
                     throw new InvalidOperationException("Unexpected database after migration.");
             }
 
-            // P0.5: دیتابیس یک‌بارمصرف باید «صریحاً» READ_COMMITTED_SNAPSHOT=ON داشته باشد (مثل PEMSDB)، مستقل از تنظیم دیتابیس model سرور. فقط همین دیتابیسی که
-            // خودمان ساخته‌ایم (نام با الگو اعتبارسنجی شده) تغییر می‌کند؛ اتصال‌های Pool این دیتابیس بسته می‌شوند و ROLLBACK IMMEDIATE فقط نشست‌های همین دیتابیس را می‌بندد.
+            // P0.5: READ_COMMITTED_SNAPSHOT is set ON here (as in PEMSDB), whatever the server's default is. Only the database made here changes (its name is
+            // checked), and ROLLBACK IMMEDIATE ends only sessions of this database.
             SqlConnection.ClearPool(new SqlConnection(dbConnection));
             await using (var conn = new SqlConnection(master))
             {
@@ -122,7 +122,7 @@ public sealed class DisposableSqlDatabase : IAsyncDisposable
         return db;
     }
 
-    /// <summary>Context با همان تنظیمات تولید (EnableRetryOnFailure) یا با Strategy آزمایشی؛ Interceptorها اختیاری.</summary>
+    /// <summary>A context with the settings of production (EnableRetryOnFailure) or a test strategy; interceptors are optional.</summary>
     public PEMSDbContext NewContext(IEnumerable<IInterceptor>? interceptors = null, Func<ExecutionStrategyDependencies, IExecutionStrategy>? strategy = null)
     {
         var builder = new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer(ConnectionString, o =>
@@ -151,7 +151,7 @@ public sealed class DisposableSqlDatabase : IAsyncDisposable
         return rows;
     }
 
-    /// <summary>مقدار واقعی READ_COMMITTED_SNAPSHOT این دیتابیس (از sys.databases).</summary>
+    /// <summary>The real READ_COMMITTED_SNAPSHOT of this database (sys.databases).</summary>
     public async Task<bool> IsRcsiOnAsync()
         => (await QueryAsync("SELECT is_read_committed_snapshot_on FROM sys.databases WHERE name = DB_NAME()", r => r.GetBoolean(0))).Single();
 
@@ -161,7 +161,7 @@ public sealed class DisposableSqlDatabase : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         if (!_created) return;
-        if (!NameRule.IsMatch(Name)) return;      // دفاع مضاعف: هرگز نامی غیر از الگو Drop نمی‌شود
+        if (!NameRule.IsMatch(Name)) return;      // a second guard: no name outside the pattern is ever dropped
 
         SqlConnection.ClearAllPools();
         var master = new SqlConnectionStringBuilder(ConnectionString) { InitialCatalog = "master" }.ConnectionString;

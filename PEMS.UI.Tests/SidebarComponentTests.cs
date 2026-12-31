@@ -23,7 +23,8 @@ public sealed class SidebarComponentTests
         var html = Render();
         Assert.Contains("<nav class=\"pems-sidebar\" id=\"pemsSidebar\" data-dynamic-sidebar=\"true\"", html);
         Assert.Contains("data-nav-key=\"home\"", html);
-        Assert.Contains("class=\"nav-link active\"", html);   // the current page
+        Assert.Matches("class=\"nav-link active\"[^>]* aria-current=\"page\"", html);
+        Assert.Contains("aria-label=\"Main menu\"", html);
         Assert.Contains("href=\"/p/home\"", html);
         Assert.Contains("<span class=\"nav-label\">Dashboard</span>", html);
     }

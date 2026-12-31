@@ -186,8 +186,8 @@
             { "slug": "unit-manager-approval", "title": { "fa": "تأیید مدیر واحد", "en": "Unit manager approval" }, "initial": true },
             { "slug": "alignment-check", "title": { "fa": "بررسی هم‌راستایی", "en": "Alignment check" } },
             { "slug": "council-approval", "title": { "fa": "تصویب شورا", "en": "Council approval" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "rejected", "final": true, "aside": true }
           ],
           "transitions": [
             {

@@ -319,7 +319,8 @@
             "name": "vendorIds",
             "kind": "select",
             "label": { "en": "Vendor (blank = every vendor not yet invited)", "fa": "فروشنده (خالی = همه‌ی دعوت‌نشده‌ها)" },
-            "optionsFrom": "tender-invited-vendor-options"
+            "optionsFrom": "tender-invited-vendor-options",
+            "optionsArgs": { "tenderId": "tenderId" }
           }
         ]
       }

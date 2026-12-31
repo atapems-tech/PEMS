@@ -18,7 +18,13 @@
       { "slug": "observed-at", "type": "datetime", "title": { "en": "Observed on", "fa": "تاریخ مشاهده" }, "default": "$now" },
       { "slug": "description", "title": { "en": "Description", "fa": "توضیح" }, "multiline": true, "required": true },
       { "slug": "recommended-action", "title": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "multiline": true },
-      { "slug": "condition", "title": { "en": "Condition", "fa": "وضعیت" }, "multiline": true, "required": true },
+      {
+        "slug": "condition",
+        "title": { "en": "Condition", "fa": "وضعیت" },
+        "multiline": true,
+        "required": true,
+        "choices": "reliability.condition-reading.evaluation-status"
+      },
       { "slug": "failure-mode", "type": "lookup", "target": "maintenance.failure-mode" },
       { "slug": "failure-cause", "type": "lookup", "target": "maintenance.failure-cause" },
       { "slug": "work-request", "type": "lookup", "title": { "en": "Work request", "fa": "درخواست کار" }, "target": "work.work-request" },
@@ -49,14 +55,21 @@
         "columns": [
           { "key": "equipment", "width": 160 },
           { "key": "observedAt", "header": { "en": "Observed", "fa": "مشاهده" }, "width": 125, "type": "date" },
-          { "key": "condition", "width": 115, "type": "badge" },
+          { "key": "condition", "header": { "en": "Condition", "fa": "وضعیت تجهیز" }, "width": 115, "type": "badge" },
           { "key": "description", "width": 300 },
           { "key": "recommendedAction", "width": 240 },
-          { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 115, "type": "badge", "tones": { "Open": "warning", "Linked": "info", "Closed": "success" } },
+          {
+            "key": "statusText",
+            "header": { "en": "Status", "fa": "وضعیت" },
+            "width": 115,
+            "type": "badge",
+            "toneField": "status",
+            "tones": { "Open": "warning", "Linked": "info", "Closed": "success" }
+          },
           { "key": "failureMode", "width": 150 },
           { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
           { "key": "source", "width": 115 },
-          { "key": "workRequestId", "width": 110, "type": "number" }
+          { "key": "workRequest", "width": 140 }
         ],
         "width": 130,
         "buttons": [
@@ -64,10 +77,25 @@
             "key": "wr",
             "label": { "en": "Raise work request", "fa": "ایجاد درخواست کار" },
             "url": "/f/finding-raise-work-request?findingId={id}&equipmentId={raw.equipmentId}",
-            "method": null
+            "method": null,
+            "showWhen": "isEmpty(row.workRequestId)",
+            "permission": "WorkRequest.Create"
           },
-          { "key": "close", "label": { "en": "Close", "fa": "بستن" }, "url": "/f/finding-close?id={id}&equipmentId={raw.equipmentId}", "method": null },
-          { "key": "open", "label": { "en": "Work request", "fa": "درخواست کار" }, "url": "/p/work-request-details?id={raw.workRequestId}", "method": null }
+          {
+            "key": "close",
+            "label": { "en": "Close", "fa": "بستن" },
+            "url": "/f/finding-close?id={id}&equipmentId={raw.equipmentId}",
+            "method": null,
+            "showWhen": "row.status != 'Closed'",
+            "permission": "CMFinding.Create"
+          },
+          {
+            "key": "open",
+            "label": { "en": "Work request", "fa": "درخواست کار" },
+            "url": "/p/work-request-details?id={raw.workRequestId}",
+            "method": null,
+            "showWhen": "!isEmpty(row.workRequestId)"
+          }
         ],
         "buttonsWidth": 320,
         "args": { "url": "/d/finding-list?f.equipmentId=opt:{{params.equipmentId|url}}&f.status=opt:{{params.status|url}}", "idField": "findingId" },
@@ -76,7 +104,14 @@
             {
               "id": "filters",
               "filters": [
-                { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "text" },
+                {
+                  "name": "equipmentId",
+                  "label": { "en": "Equipment", "fa": "تجهیز" },
+                  "kind": "select",
+                  "source": "/d/equipment-options",
+                  "labelField": "label",
+                  "searched": true
+                },
                 { "name": "status", "kind": "select", "source": "/d/reliability.finding.status.options" }
               ],
               "inputId": "finding-filters",
@@ -105,16 +140,18 @@
           "lookups": [
             { "name": "equipmentText", "field": "equipment", "label": "tag-number", "byGrant": true },
             { "name": "failureMode", "field": "failure-mode", "label": "name" },
-            { "name": "failureCause", "field": "failure-cause", "label": "name" }
+            { "name": "failureCause", "field": "failure-cause", "label": "name" },
+            { "name": "workRequestNumber", "field": "work-request", "label": "request-number", "labelAccess": "grid" }
           ],
           "computed": [
             {
               "name": "source",
-              "expression": "if(isEmpty(row['condition-reading']), if(isEmpty(row['inspection-record']), \"\", \"Inspection #\" + text(row['inspection-record'])), \"Reading #\" + text(row['condition-reading']))"
+              "expression": "isEmpty(row['condition-reading']) ? (isEmpty(row['inspection-record']) ? '' : 'inspection') : 'reading'",
+              "texts": { "inspection": { "en": "Inspection", "fa": "بازرسی" }, "reading": { "en": "Condition reading", "fa": "قرائت پایش وضعیت" } }
             },
             { "name": "statusText", "expression": "row.status", "texts": "reliability.finding.status" }
           ],
-          "as": { "equipment": "equipmentText", "findingId": "id" }
+          "as": { "equipment": "equipmentText", "findingId": "id", "workRequest": "workRequestNumber" }
         }
       }
     },
@@ -147,6 +184,7 @@
           "redirect": "/p/findings?f.equipmentId={equipmentId}",
           "steps": [
             { "as": "f", "handler": "record.read", "id": "field:findingId", "permission": "WorkRequest.Create" },
+            { "as": "e", "handler": "record.read", "model": "assets.equipment", "match": { "id": "equipment" }, "permission": "WorkRequest.Create", "optional": true, "values": { "equipment": "step:f.equipment" } },
             {
               "as": "fTexts",
               "handler": "values.compute",
@@ -159,7 +197,7 @@
                 { "when": "isEmpty(values.employeeId)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee is linked to this user." } }
               ],
               "texts": {
-                "titleText": { "en": "Finding - {{condition}} - Equipment #{{equipment}}", "fa": "یافته - {{condition}} - تجهیز شماره {{equipment}}" },
+                "titleText": { "en": "Finding - {{condition}} - {{equipment}}", "fa": "یافته - {{condition}} - {{equipment}}" },
                 "reportedText": { "en": "Finding ({{condition}}) on {{date}}: {{description}}", "fa": "یافته ({{condition}}) در تاریخ {{date}}: {{description}}" }
               },
               "compute": {
@@ -170,7 +208,7 @@
               "values": {
                 "condition": "step:f.condition",
                 "description": "step:f.description",
-                "equipment": "step:f.equipment",
+                "equipment": "step:e.tag-number",
                 "observedAt": "step:f.observed-at",
                 "workRequest": "step:f.work-request",
                 "employeeId": "context:employeeId"
@@ -186,7 +224,12 @@
               "optional": true,
               "values": { "condition": "step:f.condition" }
             },
-            { "as": "mOr", "handler": "values.compute", "compute": { "priority": "given(values.priority, 'Medium')" }, "values": { "priority": "step:m.priority" } },
+            {
+              "as": "mOr",
+              "handler": "values.compute",
+              "compute": { "priority": "values.priority == 'Critical' ? 'Urgent' : given(values.priority, 'Medium')" },
+              "values": { "priority": "step:m.priority" }
+            },
             {
               "as": "wr",
               "handler": "record.create",

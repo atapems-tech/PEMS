@@ -163,7 +163,7 @@ form, then a second world with:
 
 1. `CorpStrategy.UnitRep` removed from the `CorpStrategy.UnitEdit` grant;
 2. the part's permission removed (the part is then shown to roles without `CorpStrategy.Edit`);
-3. the row action's permission removed (the renderer's `KeepPermittedActionsAsync` then keeps it for every role);
+3. the row action's permission removed (the renderer's `KeepPermittedAsync` then keeps it for every role);
 4. the `min` rule removed from the `amount` field;
 5. a column removed from the repeating rows of `costLines`;
 6. a widening: `CorpStrategy.Viewer` added to the `CorpStrategy.Edit` grant.

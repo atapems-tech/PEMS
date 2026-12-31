@@ -5,7 +5,7 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Web.Navigation;
 
-/// <summary>یک گره رندرشدنی سایدبار برای کاربر جاری (فقط آیتم‌های نمایان؛ بخش/زیرتیتر خالی حذف شده‌اند).</summary>
+/// <summary>A node of the sidebar to draw for the current user: only visible items, without empty sections and subheadings.</summary>
 public sealed class SidebarNode
 {
     public string Key { get; init; } = "";
@@ -31,12 +31,12 @@ public sealed class SidebarNode
     };
 }
 
-/// <summary>درخواست جاری برای تعیین آیتم فعال.</summary>
+/// <summary>The current request, to find the active item.</summary>
 public sealed record SidebarRouteContext(string? Area, string Controller, string Action, string? RequestPath = null);
 
-/// <summary>ساخت سایدبار داده‌محور برای کاربر جاری: ساختار، عنوان، پیوند و آیتم فعال از ردیف‌های منو، و اینکه چه چیزی دیده می‌شود از <see
-/// cref="MenuVisibility"/>. Hidden ≠ Unauthorized: این کلاس هیچ درخواستی را رد نمی‌کند.</summary>
-public class DynamicSidebarBuilder(INavigationMenuService menu, MenuVisibility visibility, PEMS.Application.Definitions.HydrationCache? cache = null,
+/// <summary>Builds the sidebar of the current user: structure, title, link and active item come from the menu rows, what is seen from <see
+/// cref="MenuVisibility"/>. Hidden is not forbidden: this class refuses no request.</summary>
+public class DynamicSidebarBuilder(INavigationMenuService menu, MenuVisibility visibility, PEMS.Application.Definitions.PermissionSetCache? cache = null,
     PEMS.Application.Definitions.ModuleSwitch? modules = null)
 {
     /// <summary>How long the visible items of a permission set are shared; a change of the menu clears them at once, a change of a role or an administrator
@@ -51,7 +51,7 @@ public class DynamicSidebarBuilder(INavigationMenuService menu, MenuVisibility v
         // for this request
         var visible = cache is null
             ? await visibility.KeysAsync(items, roles)
-            : await cache.GetOrAddAsync(PEMS.Application.Definitions.HydrationCache.Key("menu", roles, "-", "sidebar:" + items.Count),
+            : await cache.GetOrAddAsync(PEMS.Application.Definitions.PermissionSetCache.Key(roles, "sidebar:" + items.Count),
                 TimeSpan.FromSeconds(MenuCacheSeconds), () => visibility.KeysAsync(items, roles));
         var byParent = items.ToLookup(i => i.ParentKey ?? "");
         var isFa = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
@@ -59,7 +59,7 @@ public class DynamicSidebarBuilder(INavigationMenuService menu, MenuVisibility v
         List<SidebarNode> BuildLevel(string parentKey, int depth)
         {
             var nodes = new List<SidebarNode>();
-            if (depth > MenuVisibility.MaxDepth) return nodes;   // دفاع در برابر داده‌ی نادرست (چرخه)
+            if (depth > MenuVisibility.MaxDepth) return nodes;   // guards against wrong data (a cycle)
             foreach (var item in byParent[parentKey])
             {
                 if (!visible.Contains(item.Key)) continue;
@@ -84,7 +84,7 @@ public class DynamicSidebarBuilder(INavigationMenuService menu, MenuVisibility v
                 if (item.Kind != NavigationMenuItemKinds.Link)
                 {
                     node.Children.AddRange(BuildLevel(item.Key, depth + 1));
-                    // بخش/زیرتیتر بدون هیچ پیوند نمایان رندر نمی‌شود (تیتر بدون آیتم گمراه‌کننده است)
+                    // a section or subheading without a visible link is not drawn: a title without items misleads
                     if (!node.Descendants().Any(d => d.Kind == NavigationMenuItemKinds.Link)) continue;
                 }
                 nodes.Add(node);
@@ -97,7 +97,7 @@ public class DynamicSidebarBuilder(INavigationMenuService menu, MenuVisibility v
         return roots;
     }
 
-    /// <summary>عنوان: جایگزین مدیر به زبان جاری، وگرنه کلید بومی‌سازی پیش‌فرض.</summary>
+    /// <summary>The title: the administrator's own in the current language, else the default localization key.</summary>
     public static string Title(NavigationMenuItemDto item, bool isFa, Func<string, string> localize)
     {
         var custom = isFa ? item.TitleFa : item.TitleEn;

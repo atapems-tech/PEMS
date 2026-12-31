@@ -20,21 +20,13 @@
       { "slug": "kind", "type": "lookup", "title": { "fa": "نوع ارزیابی", "en": "Evaluation kind" }, "target": "supply.code", "required": true },
       { "slug": "evaluation-date", "type": "date", "title": { "fa": "تاریخ ارزیابی", "en": "Evaluation date" }, "required": true },
       { "slug": "evaluator", "type": "user", "title": { "fa": "ارزیاب", "en": "Evaluator" }, "default": "$user" },
-      { "precision": 5, "slug": "quality-score", "type": "decimal", "title": { "fa": "کیفیت (۳۰٪)", "en": "Quality (30%)" }, "min": 0, "max": 100, "required": true },
-      {
-        "precision": 5,
-        "slug": "delivery-score",
-        "type": "decimal",
-        "title": { "fa": "زمان تحویل (۲۵٪)", "en": "Delivery time (25%)" },
-        "min": 0,
-        "max": 100,
-        "required": true
-      },
+      { "precision": 5, "slug": "quality-score", "type": "decimal", "title": { "fa": "کیفیت", "en": "Quality" }, "min": 0, "max": 100, "required": true },
+      { "precision": 5, "slug": "delivery-score", "type": "decimal", "title": { "fa": "زمان تحویل", "en": "Delivery time" }, "min": 0, "max": 100, "required": true },
       {
         "precision": 5,
         "slug": "commercial-score",
         "type": "decimal",
-        "title": { "fa": "شرایط تجاری (۱۵٪)", "en": "Commercial terms (15%)" },
+        "title": { "fa": "شرایط تجاری", "en": "Commercial terms" },
         "min": 0,
         "max": 100,
         "required": true
@@ -43,25 +35,17 @@
         "precision": 5,
         "slug": "service-score",
         "type": "decimal",
-        "title": { "fa": "خدمات و پاسخ‌گویی (۱۵٪)", "en": "Service and response (15%)" },
+        "title": { "fa": "خدمات و پاسخ‌گویی", "en": "Service and response" },
         "min": 0,
         "max": 100,
         "required": true
       },
-      {
-        "precision": 5,
-        "slug": "documentation-score",
-        "type": "decimal",
-        "title": { "fa": "مدارک (۱۰٪)", "en": "Documents (10%)" },
-        "min": 0,
-        "max": 100,
-        "required": true
-      },
+      { "precision": 5, "slug": "documentation-score", "type": "decimal", "title": { "fa": "مدارک", "en": "Documents" }, "min": 0, "max": 100, "required": true },
       {
         "precision": 5,
         "slug": "hse-score",
         "type": "decimal",
-        "title": { "fa": "ایمنی و محیط‌زیست (۵٪)", "en": "Safety and environment (5%)" },
+        "title": { "fa": "ایمنی و محیط‌زیست", "en": "Safety and environment" },
         "min": 0,
         "max": 100,
         "required": true
@@ -96,7 +80,7 @@
       { "slug": "improvements", "title": { "fa": "نیازهای بهبود", "en": "Improvement needs" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Evaluate", "edit": "Supply.Evaluate", "delete": "Supply.Approve" }, "derived": "read" },
+    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Evaluate", "edit": "Supply.Evaluate", "delete": "Supply.Approve" }, "derived": ["read", "transition"] },
     "list": {
       "page": "/p/supply-evaluations",
       "supply-evaluations": {
@@ -105,8 +89,8 @@
         "permission": "Supply.View",
         "columns": [
           { "key": "code", "width": 200 },
-          "vendorId",
-          "purchaseOrderId",
+          "vendorIdName",
+          "purchaseOrderIdName",
           { "key": "kindIdName", "width": 200 },
           "evaluationDate",
           { "key": "evaluator", "width": 200 },
@@ -151,7 +135,11 @@
           ],
           "search": ["code", "band"],
           "sort": ["-code"],
-          "lookups": { "kindIdName": "kind.title" }
+          "lookups": {
+            "kindIdName": "kind.title",
+            "vendorIdName": { "field": "vendor-id", "label": "name", "orId": true },
+            "purchaseOrderIdName": { "field": "purchase-order-id", "label": "po-number", "orId": true }
+          }
         }
       },
       "supply-stats-evaluations-by-level": {
@@ -174,7 +162,7 @@
           { "name": "purchase-order-id", "optionsFrom": "irn-purchase-orders", "searched": true },
           { "name": "kind", "optionsFrom": "supply-code-evaluation-kind-options" },
           "evaluation-date",
-          { "name": "evaluator", "kind": "text" },
+          { "name": "evaluator", "optionsFrom": "erm-user-options" },
           "quality-score",
           "delivery-score",
           "commercial-score",
@@ -201,8 +189,8 @@
           "flow": { "slug": "approval" },
           "statuses": [
             { "slug": "submitted", "title": { "fa": "ارسال برای تأیید", "en": "Submitted for approval" }, "initial": true },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+            { "slug": "completed", "final": true, "aside": true },
+            { "slug": "rejected", "final": true, "aside": true }
           ],
           "transitions": [
             { "slug": "approve", "from": ["submitted"], "to": "completed", "action": "Approve", "roles": ["Supply.Manager"] },

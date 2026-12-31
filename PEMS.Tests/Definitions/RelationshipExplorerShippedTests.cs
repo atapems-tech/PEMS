@@ -17,8 +17,8 @@ public sealed class RelationshipExplorerShippedTests
 
     private static readonly Dictionary<string, object?>[] Vendors =
     [
-        Row(("id", 50), ("name", "Acme Pumps"), ("risk-level", "Low"), ("vdr.item.equipment", 1), ("vdr.item.is-active", true)),
-        Row(("id", 51), ("name", "Beta"), ("risk-level", "High")), Row(("id", 52), ("name", "Gamma"), ("risk-level", null)),
+        Row(("id", 50), ("name", "Acme Pumps"), ("risk-level", "Low"), ("statusText", "Low"), ("vdr.item.equipment", 1), ("vdr.item.is-active", true)),
+        Row(("id", 51), ("name", "Beta"), ("risk-level", "High"), ("statusText", "High")), Row(("id", 52), ("name", "Gamma"), ("risk-level", null), ("statusText", null)),
     ];
 
     // the rows of a model carry what an exists condition finds as model.field beside their own columns, so By answers as the where of the read would
@@ -34,14 +34,14 @@ public sealed class RelationshipExplorerShippedTests
             ["assets.equipment-tag"] = By(Row(("id", 5), ("equipment", 3), ("documents.tag-link.document", 10), ("documents.tag-link.review-status", "Approved")),
                 Row(("id", 6), ("equipment", 2), ("documents.tag-link.document", 10), ("documents.tag-link.review-status", "Rejected"))),
             ["documents.item"] = By(
-                Row(("id", 10), ("document-no", "D-10"), ("title", "Data sheet"), ("status", "IFA"), ("vendor", 51), ("contract", 61), ("related-mr", 71), ("equipment", 1), ("is-active", true),
+                Row(("id", 10), ("document-no", "D-10"), ("title", "Data sheet"), ("status", "IFA"), ("statusText", "IFA"), ("vendor", 51), ("contract", 61), ("related-mr", 71), ("equipment", 1), ("is-active", true),
                     ("planned-date", new DateTime(2026, 12, 20)), ("actual-date", null)),
-                Row(("id", 11), ("document-no", "D-11"), ("title", "Old"), ("status", "IFC"), ("equipment", 1), ("is-active", true), ("planned-date", new DateTime(2026, 12, 20)), ("actual-date", new DateTime(2026, 12, 18, 12, 0, 0))),
-                Row(("id", 13), ("document-no", "D-13"), ("title", "Later"), ("status", "IFC"), ("equipment", 1), ("is-active", true), ("planned-date", new DateTime(2027, 1, 20)), ("actual-date", null)),
-                Row(("id", 12), ("document-no", "D-2"), ("title", "Free"), ("status", "IFR"), ("vendor", 52), ("contract", null), ("related-mr", null), ("equipment", null), ("is-active", true))),
+                Row(("id", 11), ("document-no", "D-11"), ("title", "Old"), ("status", "IFC"), ("statusText", "IFC"), ("equipment", 1), ("is-active", true), ("planned-date", new DateTime(2026, 12, 20)), ("actual-date", new DateTime(2026, 12, 18, 12, 0, 0))),
+                Row(("id", 13), ("document-no", "D-13"), ("title", "Later"), ("status", "IFC"), ("statusText", "IFC"), ("equipment", 1), ("is-active", true), ("planned-date", new DateTime(2027, 1, 20)), ("actual-date", null)),
+                Row(("id", 12), ("document-no", "D-2"), ("title", "Free"), ("status", "IFR"), ("statusText", "IFR"), ("vendor", 52), ("contract", null), ("related-mr", null), ("equipment", null), ("is-active", true))),
             ["vdr.item"] = By(
-                Row(("id", 20), ("document-number", "VD-1"), ("document-description", "GA"), ("workflow-status", "Submitted"), ("vendor", 50), ("equipment", 1), ("po", 30), ("is-active", true), ("planned-date", new DateTime(2026, 11, 1))),
-                Row(("id", 22), ("document-number", "VD-3"), ("document-description", null), ("workflow-status", "Closed"), ("vendor", 51), ("equipment", null), ("po", 30), ("is-active", false))),
+                Row(("id", 20), ("document-number", "VD-1"), ("document-description", "GA"), ("workflow-status", "Submitted"), ("statusText", "Submitted"), ("vendor", 50), ("equipment", 1), ("po", 30), ("is-active", true), ("planned-date", new DateTime(2026, 11, 1))),
+                Row(("id", 22), ("document-number", "VD-3"), ("document-description", null), ("workflow-status", "Closed"), ("statusText", "Closed"), ("vendor", 51), ("equipment", null), ("po", 30), ("is-active", false))),
             ["supply.vendor"] = asked => asked.ContainsKey("word") ? Vendors.Where(v => ((string)v["name"]!).Contains(asked["word"]!, StringComparison.OrdinalIgnoreCase)) : By(Vendors)(asked),
             ["supply.contract"] = By(Row(("id", 60), ("vendor", 50), ("contract-no", "C-60"), ("statusText", "Signed")), Row(("id", 61), ("vendor", 51), ("contract-no", "C-61"), ("statusText", "Active"))),
             ["supply.purchase-order"] = By(Row(("id", 30), ("vendor-id", 50), ("contract-id", 60), ("po-number", "PO-30"), ("statusText", "Issued"), ("vdr.item.equipment", 1), ("vdr.item.is-active", true)),
@@ -49,17 +49,17 @@ public sealed class RelationshipExplorerShippedTests
             ["supply.material-requisition"] = By(
                 Row(("id", 70), ("equipment-tag", "P-101"), ("project-id", 9), ("package", null), ("mr-number", "MR-70"), ("statusText", "Approved"), ("required-date", new DateTime(2027, 1, 1))),
                 Row(("id", 71), ("equipment-tag", "P-101"), ("project-id", 9), ("package", 80), ("mr-number", "MR-71"), ("statusText", "Draft"), ("required-date", null))),
-            ["supply.mr-quotation"] = By(Row(("id", 90), ("requisition", 70), ("package", null), ("vendor-name", "Acme Pumps"), ("mrq-number", "Q-90"), ("quotation-status", "Received")),
-                Row(("id", 91), ("requisition", 71), ("package", 80), ("vendor-name", "Zed"), ("mrq-number", "Q-91"), ("quotation-status", "Open"))),
-            ["work.work-order"] = By(Row(("id", 100), ("equipment", 1), ("work-order-number", null), ("status", "Open"), ("start-date", new DateTime(2026, 12, 1)), ("priority", "High"))),
+            ["supply.mr-quotation"] = By(Row(("id", 90), ("requisition", 70), ("package", null), ("vendor-name", "Acme Pumps"), ("mrq-number", "Q-90"), ("quotation-status", "Received"), ("statusText", "Received")),
+                Row(("id", 91), ("requisition", 71), ("package", 80), ("vendor-name", "Zed"), ("mrq-number", "Q-91"), ("quotation-status", "Open"), ("statusText", "Open"))),
+            ["work.work-order"] = By(Row(("id", 100), ("equipment", 1), ("work-order-number", null), ("status", "Open"), ("statusText", "Open"), ("start-date", new DateTime(2026, 12, 1)), ("due-date", null), ("planned-finish", new DateTime(2026, 12, 20)), ("priority", "High"))),
             ["supply.procurement-package"] = By(Row(("id", 80), ("package-number", "PK-80"), ("title", "Pumps"), ("is-active", false))),
-            ["supply.tender"] = By(Row(("id", 110), ("package", 80), ("contract", 61), ("tender-number", "T-110"), ("tender-status", "Awarded")),
-                Row(("id", 111), ("package", 80), ("contract", null), ("tender-number", "T-111"), ("tender-status", "Open"), ("supply.tender-invited-vendor.vendor", 50))),
-            ["supply.bid"] = By(Row(("id", 120), ("tender", 110), ("tender.package", 80), ("vendor", 51), ("bid-number", "B-120"), ("bid-status", "Won")),
-                Row(("id", 121), ("tender", 110), ("tender.package", 80), ("vendor", 52), ("bid-number", "B-121"), ("bid-status", "Lost"))),
-            ["supply.contract-ntp"] = By(Row(("id", 130), ("contract", 61), ("contract.vendor", 51), ("ntp-number", "N-130"), ("status", "Issued"))),
-            ["tasks.meeting"] = By(Row(("id", 140), ("meeting-type", "KickOff"), ("contract", 61), ("supply.contract.vendor", 51), ("title", "Kick-off"), ("status", "Held")),
-                Row(("id", 141), ("meeting-type", "Weekly"), ("contract", 61), ("supply.contract.vendor", 51), ("title", "Week 1"), ("status", "Held"))),
+            ["supply.tender"] = By(Row(("id", 110), ("package", 80), ("contract", 61), ("tender-number", "T-110"), ("tender-status", "Awarded"), ("statusText", "Awarded")),
+                Row(("id", 111), ("package", 80), ("contract", null), ("tender-number", "T-111"), ("tender-status", "Open"), ("statusText", "Open"), ("supply.tender-invited-vendor.vendor", 50))),
+            ["supply.bid"] = By(Row(("id", 120), ("tender", 110), ("tender.package", 80), ("vendor", 51), ("bid-number", "B-120"), ("bid-status", "Won"), ("statusText", "Won")),
+                Row(("id", 121), ("tender", 110), ("tender.package", 80), ("vendor", 52), ("bid-number", "B-121"), ("bid-status", "Lost"), ("statusText", "Lost"))),
+            ["supply.contract-ntp"] = By(Row(("id", 130), ("contract", 61), ("contract.vendor", 51), ("ntp-number", "N-130"), ("status", "Issued"), ("statusText", "Issued"))),
+            ["tasks.meeting"] = By(Row(("id", 140), ("meeting-type", "KickOff"), ("contract", 61), ("supply.contract.vendor", 51), ("title", "Kick-off"), ("status", "Held"), ("statusText", "Held")),
+                Row(("id", 141), ("meeting-type", "Weekly"), ("contract", 61), ("supply.contract.vendor", 51), ("title", "Week 1"), ("status", "Held"), ("statusText", "Held"))),
             ["quality.itp"] = By(Row(("id", 150), ("package", 80), ("contract", null), ("itp-number", "I-150"), ("statusText", "Active")), Row(("id", 151), ("package", null), ("contract", 61), ("itp-number", "I-151"), ("statusText", "Draft"))),
             ["relationship-ai-links"] = By(Row(("id", 1), ("sourceType", "Equipment"), ("source", 1), ("target-type", "Document"), ("target-id", 12)), Row(("id", 2), ("sourceType", "Document"), ("source", 10), ("target-type", "Document"), ("target-id", 22)),
                 Row(("id", 3), ("sourceType", "Document"), ("source", 10), ("target-type", "Equipment"), ("target-id", 2)), Row(("id", 4), ("sourceType", "Equipment"), ("source", 1), ("target-type", "Document"), ("target-id", 999)),
@@ -93,6 +93,15 @@ public sealed class RelationshipExplorerShippedTests
     }
 
     [Theory]
+    [InlineData("equipment", "1", "Equipment")]
+    [InlineData("document", "10", "Document")]
+    [InlineData("vendor", "50", "Vendor")]
+    [InlineData("package", "80", "ProcurementPackage")]
+    [InlineData("contract", "61", "Contract")]
+    public void A_record_chosen_in_the_filter_is_the_start_point_before_a_text(string filter, string id, string type)
+        => Assert.Equal((type, int.Parse(id)), ((string)Head((filter, id), ("q", "what does Beta send"))!["rootType"]!, Convert.ToInt32(Head((filter, id))!["rootId"])));
+
+    [Theory]
     [InlineData("package", "999", null)]
     [InlineData("contract", "999", null)]
     [InlineData("vendor", "999", "Acme")]
@@ -123,6 +132,7 @@ public sealed class RelationshipExplorerShippedTests
         Assert.Equal([false, false, false, true], documents.Select(d => (bool)d["isAIProposed"]!));
         Assert.Equal([true, false], Linked("mrs", start).Select(d => (bool)d["isConfirmed"]!));   // only the tag number agrees: not confirmed
         Assert.Equal("High", Assert.Single(Linked("work-orders", start))["priority"]);
+        Assert.Equal("2026-12-20", $"{Assert.Single(Linked("work-orders", start))["plannedOrDueDate"]:yyyy-MM-dd}");   // what is due is the planned end, not the day it began
         Assert.Null(Assert.Single(Linked("ncrs", start))["priority"]);   // only a critical one is urgent here
         Assert.All(documents, d => Assert.Equal("RelatesTo", d["relationshipType"]));
     }

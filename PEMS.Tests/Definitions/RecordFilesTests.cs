@@ -179,6 +179,48 @@ public sealed class RecordFilesTests
         Assert.False((await Run(Folder + "/../other/a1.pdf", 1)).Ok);            // no way out of the folder
     }
 
+    // ---- 5b. the action the engine gives a model with a file field (SCRUM-1469)
+
+    [Theory]
+    [InlineData("""{ "titleField": "title", "fields": [ { "slug": "title", "type": "text" }, { "slug": "evidence", "type": "file" } ] }""", true)]
+    [InlineData("""{ "titleField": "title", "fields": [ { "slug": "title", "type": "text" }, { "slug": "evidence", "type": "file" } ], "derived": "read" }""", true)]
+    [InlineData("""{ "titleField": "title", "fields": [ { "slug": "title", "type": "text" }, { "slug": "evidence", "type": "file" } ], "derived": "none" }""", false)]
+    [InlineData("""{ "titleField": "title", "fields": [ { "slug": "title", "type": "text" } ] }""", false)]
+    public async Task A_model_with_a_file_field_gets_the_action_that_opens_it_unless_it_gives_no_reads(string model, bool given)
+    {
+        var action = await new DerivedModelStore(new Store(("model", "desk.ticket", model))).GetPublishedAsync("action", RecordFiles.ActionKey("desk", "ticket"));
+
+        Assert.Equal(given, action is not null);
+        if (action is null) return;
+        var payload = P(action.PayloadJson);
+        Assert.True(ActionHostController.Servable(payload));
+        Assert.Equal("desk.ticket.read", (string?)payload["permission"]);
+        Assert.Empty(new FileDownloadAction(null!).ValidateParameters((JsonObject)payload["parameters"]!));
+    }
+
+    [Theory]
+    [InlineData(null, null, "Staff", "m/desk/ticket/a1.pdf")]                         // the first field with a file
+    [InlineData("letter", null, "Staff", "desk/b2.pdf")]                              // the named one, wherever its form stored it
+    [InlineData(null, "desk/b2.pdf", "Staff", "desk/b2.pdf")]
+    [InlineData(null, "m/desk/ticket/other.pdf", "Staff", null)]                      // a key the row does not hold
+    [InlineData("letter", "m/desk/ticket/a1.pdf", "Staff", null)]
+    [InlineData("title", null, "Staff", null)]                                        // no file field
+    [InlineData("secret", null, "Staff", null)]                                       // a field of another role
+    [InlineData("secret", null, "Boss", "m/desk/ticket/c3.pdf")]
+    [InlineData("foreign", null, "Staff", null)]                                      // the folder of another model
+    [InlineData("outside", null, "Staff", null)]
+    public void Only_a_key_the_row_holds_in_a_field_of_the_reader_is_opened(string? field, string? key, string role, string? opened)
+    {
+        var type = ModelRecords.Parse("desk", "ticket", P("""
+            { "titleField": "title", "fields": [ { "slug": "title", "type": "text" }, { "slug": "empty", "type": "file" }, { "slug": "evidence", "type": "file" }, { "slug": "letter", "type": "file" },
+              { "slug": "secret", "type": "file", "read": [ "Boss" ] }, { "slug": "foreign", "type": "file" }, { "slug": "outside", "type": "file" } ] }
+            """));
+        var row = new Dictionary<string, object?> { ["title"] = "m/desk/ticket/title.pdf", ["empty"] = null, ["evidence"] = Folder + "/a1.pdf", ["letter"] = "desk/b2.pdf",
+            ["secret"] = Folder + "/c3.pdf", ["foreign"] = "m/desk/other/d4.pdf", ["outside"] = "desk/../secrets.txt" };
+
+        Assert.Equal(opened, RecordFiles.HeldKey(type, row, [role], field, key));
+    }
+
     // ---- 6. inline for pdf, images and text; a download for the rest
 
     [Theory]

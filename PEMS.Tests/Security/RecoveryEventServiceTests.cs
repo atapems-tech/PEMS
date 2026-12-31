@@ -14,8 +14,8 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Security;
 
 /// <summary>
-/// SCRUM-357 (۳۵۳.۴): سرویس مشترک بازیابی حساب مدیر - هر مسیر یک رکورد ممیزی می‌سازد، نشست‌های هدف را باطل می‌کند و به همه‌ی مدیران فعال
-/// اعلان می‌دهد؛ شکست فقط ممیزی می‌شود؛ جدول فقط‌افزودنی است؛ ریست رمز مدیر از فرم ویرایش کاربر هم از همین مسیر می‌گذرد.
+/// SCRUM-357: the shared service of account recovery: each way writes one audit row, ends the sessions and tells every active administrator; a failure is
+/// only written; the table only grows; the password reset in the user form goes the same way.
 /// </summary>
 public class RecoveryEventServiceTests
 {
@@ -73,14 +73,14 @@ public class RecoveryEventServiceTests
 
         var outcome = await e.Service.CompleteSuccessAsync(new RecoveryAttempt(RecoveryMethods.SecondAdminReset, target.Id, target.UserName, actor.Id, actor.UserName, "::ffff:10.0.0.7"));
 
-        Assert.NotEqual(before, await StampOf(e, target.Id));                                       // نشست‌ها/کوکی‌های ماندگار باطل شد
+        Assert.NotEqual(before, await StampOf(e, target.Id));                                       // sessions and lasting cookies are ended
         var ev = await e.Ctx.SecurityEvents.AsNoTracking().SingleAsync();
         Assert.Equal(outcome.SecurityEventId, ev.SecurityEventId);
         Assert.Equal((RecoveryEventTypes.AdminRecovery, RecoveryMethods.SecondAdminReset, RecoveryResults.Success), (ev.EventType, ev.Method, ev.Result));
         Assert.Equal(("admin1", "admin2", actor.Id, target.Id), (ev.ActorUserName, ev.TargetUserName, ev.ActorUserId, ev.TargetUserId));
-        Assert.Equal("10.0.0.7", ev.IpAddress);                                                      // IPv4-mapped نرمال شد
+        Assert.Equal("10.0.0.7", ev.IpAddress);                                                      // an IPv4-mapped address is written as IPv4
         Assert.Null(ev.FailureReason);
-        Assert.Null(ev.ForwardedToSiemAt);                                                           // در صف SIEM
+        Assert.Null(ev.ForwardedToSiemAt);                                                           // waits for the SIEM
         Assert.Equal(DateTimeKind.Utc, ev.OccurredAtUtc.Kind);
 
         Assert.Equal(2, outcome.AdminsNotified);
@@ -101,7 +101,7 @@ public class RecoveryEventServiceTests
         var target = await AddUser(e, "admin2", true);
         var before = await StampOf(e, target.Id);
 
-        // مسیرهای کد بازیابی و break-glass کاربر وارد‌شده ندارند: actor = null
+        // a recovery code and the emergency access have no signed-in user: actor = null
         await e.Service.CompleteSuccessAsync(new RecoveryAttempt(method, target.Id, target.UserName, IpAddress: "127.0.0.1"));
 
         var ev = await e.Ctx.SecurityEvents.AsNoTracking().SingleAsync();
@@ -119,7 +119,7 @@ public class RecoveryEventServiceTests
         var before = await StampOf(e, target.Id);
 
         await e.Service.RecordFailureAsync(new RecoveryAttempt(RecoveryMethods.RecoveryCode, target.Id, target.UserName, IpAddress: "10.1.1.1"), RecoveryFailureReasons.InvalidCode);
-        // متن آزاد (مثلاً چیزی شبیه رمز/کد) هرگز ذخیره نمی‌شود
+        // free text (which might be a password or a code) is never stored
         await e.Service.RecordFailureAsync(new RecoveryAttempt(RecoveryMethods.RecoveryCode, null, "ghost"), "code ABCD-1234 was wrong");
 
         var rows = await e.Ctx.SecurityEvents.AsNoTracking().OrderBy(x => x.SecurityEventId).ToListAsync();
@@ -194,15 +194,15 @@ public class RecoveryEventServiceTests
         await e.Service.CompleteSuccessAsync(new RecoveryAttempt(RecoveryMethods.RecoveryCode, target.Id, target.UserName));
 
         var ev = await e.Ctx.SecurityEvents.SingleAsync();
-        ev.Result = RecoveryResults.Failure;                                                         // دست‌کاری نتیجه
+        ev.Result = RecoveryResults.Failure;                                                         // changing the result
         await Assert.ThrowsAsync<InvalidOperationException>(() => e.Ctx.SaveChangesAsync());
         e.Ctx.Entry(ev).State = EntityState.Unchanged;
 
-        e.Ctx.SecurityEvents.Remove(ev);                                                             // حذف
+        e.Ctx.SecurityEvents.Remove(ev);                                                             // deleting
         await Assert.ThrowsAsync<InvalidOperationException>(() => e.Ctx.SaveChangesAsync());
         e.Ctx.Entry(ev).State = EntityState.Unchanged;
 
-        ev.ForwardedToSiemAt = DateTime.UtcNow;                                                      // علامت تحویل SIEM مجاز است
+        ev.ForwardedToSiemAt = DateTime.UtcNow;                                                      // marking it as sent to the SIEM is allowed
         await e.Ctx.SaveChangesAsync();
         Assert.NotNull((await e.Ctx.SecurityEvents.AsNoTracking().SingleAsync()).ForwardedToSiemAt);
     }
@@ -255,7 +255,7 @@ public class RecoveryEventServiceTests
         Assert.Equal(1, await e.Service.RequestPasswordHelpAsync("worker@t.local", null));
     }
 
-    // ------------------------------------------------------------------ UsersController.Edit (مسیر قدیمی ریست رمز)
+    // ------------------------------------------------------------------ UsersController.Edit (the older way to reset a password)
 
     private static UsersFacade NewUsersController(Env e) => UsersFacade.For(e.Users, e.Sp.GetRequiredService<RoleManager<ApplicationRole>>(), e.Ctx, e.Service);
 
@@ -303,7 +303,7 @@ public class RecoveryEventServiceTests
         var (emp, admin) = await LinkedUser(e, "admin2", true);
         var c = NewUsersController(e);
 
-        var res = await c.Edit(EditModel(admin, emp, "abc", new[] { SystemRoles.SystemAdmin }));          // خیلی ضعیف
+        var res = await c.Edit(EditModel(admin, emp, "abc", new[] { SystemRoles.SystemAdmin }));          // very weak
 
         UsersFacade.Refused(res);
         Assert.Equal("User updated, but the password was not changed: {0}", res.Error);                    // before, the result was ignored

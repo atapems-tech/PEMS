@@ -56,7 +56,7 @@
             }
           }
         },
-        "fields": ["period", "staff-name", "position", { "name": "note", "span": 2 }]
+        "fields": [{ "use": "services.month" }, "staff-name", "position", { "name": "note", "span": 2 }]
       }
     },
     "detail": {
@@ -67,6 +67,7 @@
           "parent": "evaluation",
           "fa": "ارزیابی ماهانه‌ی نیروی خدماتی",
           "en": "Service-staff monthly evaluation",
+          "head": ["number", "period", "staff-name", "position_label", "evaluator", "note", "status_label"],
           "totals": "totals",
           "total-of": "evaluation",
           "total-columns": [
@@ -79,7 +80,8 @@
             { "key": "max-score", "header": { "fa": "وزن", "en": "Weight" }, "width": 80, "type": "number" },
             { "key": "note", "width": 240 }
           ]
-        }
+        },
+        "more": { "parts": { "content": [{ "use": "services.approval", "with": { "model": "staff-evaluation" } }] } }
       }
     },
     "sources": {
@@ -101,8 +103,8 @@
           "statuses": [
             { "slug": "scoring", "title": { "fa": "امتیازدهی مسئول خدمات عمومی", "en": "Scoring by the general services officer" }, "initial": true },
             { "slug": "manager-approval", "title": { "fa": "تأیید مدیر خدمات", "en": "Services manager approval" } },
-            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true },
-            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true }
+            { "slug": "completed", "final": true },
+            { "slug": "rejected", "final": true }
           ],
           "transitions": [
             {

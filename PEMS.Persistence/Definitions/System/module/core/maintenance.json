@@ -74,23 +74,14 @@
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "save": { "redirect": "/p/maintenance-master-data", "handler": "record.create", "gate": "create", "map": ["code", "name", "nameFa", "description"] },
         "columns": 1,
-        "fields": [
-          { "field": "code", "maxLength": 500 },
-          { "field": "name", "maxLength": 500 },
-          { "field": "name-fa", "maxLength": 500 },
-          { "field": "description", "kind": "text", "maxLength": 500 }
-        ]
+        "fields": ["code", "name", { "field": "name-fa" }, { "field": "description", "kind": "text", "maxLength": 500 }]
       },
       "new-name": {
         "openIn": "dialog",
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "save": { "redirect": "/p/maintenance-master-data", "handler": "record.create", "gate": "create", "map": ["name", "disciplineId", "description"] },
         "columns": 1,
-        "fields": [
-          { "field": "name", "maxLength": 500 },
-          { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" },
-          { "field": "description", "kind": "text", "maxLength": 500 }
-        ]
+        "fields": ["name", { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" }, { "field": "description", "kind": "text", "maxLength": 500 }]
       },
       "master-rights": { "create": "MaintenanceMasterData.Create", "edit": "MaintenanceMasterData.Edit" },
       "tab-list": {
@@ -159,19 +150,63 @@
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [{ "use": "maintenance.name-and-discipline-form" }]
       },
+      "catalogue-list": {
+        "title": { "en": "{en}", "fa": "{fa}" },
+        "permission": "MaintenanceMasterData.View",
+        "columns": [
+          { "key": "code", "width": 200 },
+          { "key": "name", "width": 260 },
+          { "key": "nameFa", "width": 260 },
+          { "key": "displayOrder", "width": 120 },
+          { "key": "isActive", "width": 100 }
+        ],
+        "buttons": ["edit", "toggle"],
+        "buttonsWidth": 280,
+        "new": { "en": "New {one}", "fa": "{oneFa} جدید" },
+        "rows": {
+          "title": { "en": "{en}, all rows", "fa": "{fa}، همه‌ی ردیف‌ها" },
+          "permission": "MaintenanceMasterData.View",
+          "fields": ["code", "name", "nameFa", "displayOrder", "isActive"],
+          "search": ["code", "name", "name-fa"],
+          "sort": ["display-order", "name"]
+        },
+        "actions": {
+          "{page}-toggle": {
+            "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+            "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+            "redirect": "/p/{page}",
+            "handler": "record.toggle",
+            "parameters": { "permission": "MaintenanceMasterData.Edit" }
+          }
+        }
+      },
+      "catalogue-fields": ["code", "name", { "field": "name-fa" }, { "field": "display-order", "required": true, "default": 0 }],
+      "catalogue-form": {
+        "name": { "en": "New {one}", "fa": "{fa} جدید" },
+        "warnOnLeave": true,
+        "create": {
+          "title": { "en": "New {one}", "fa": "{fa} جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "save": { "success": { "en": "{en} created.", "fa": "{fa} ایجاد شد." }, "redirect": "/p/{page}", "handler": "record.create", "gate": "create" }
+        },
+        "edit": {
+          "title": { "en": "Edit {one}", "fa": "ویرایش {fa}" },
+          "save": {
+            "title": { "en": "Edit {one}", "fa": "ویرایش {fa}" },
+            "success": { "en": "{en} saved.", "fa": "{fa} ذخیره شد." },
+            "redirect": "/p/{page}",
+            "handler": "record.update",
+            "parameters": { "permission": "MaintenanceMasterData.Edit" }
+          }
+        },
+        "fields": [{ "use": "maintenance.catalogue-fields" }]
+      },
       "names-tab": {
         "use": "maintenance.tab-list",
         "with": { "toggle": "{toggle}", "tab": "{tab}", "id": "{id}" },
         "title": { "en": "{en}", "fa": "{fa}" },
         "columns": [{ "key": "name", "width": 260 }, { "key": "detail", "header": { "en": "Details", "fa": "جزئیات" }, "width": 300 }, { "key": "isActive", "width": 80 }],
-        "rows": {
-          "fields": ["name", "disciplineId", "isActive"],
-          "search": ["name"],
-          "sort": ["name"],
-          "where": { "is-active": true },
-          "lookups": { "detail": "discipline.name" },
-          "as": { "{id}": "id" }
-        }
+        "rows": { "fields": ["name", "disciplineId", "isActive"], "search": ["name"], "sort": ["name"], "lookups": { "detail": "discipline.name" }, "as": { "{id}": "id" } }
       },
       "master-data-gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
       "fields-of-a-proof": [
@@ -943,7 +978,7 @@
             ["ACT_CONTROL_VALVE_INSPECTION", "Control Valve Inspection", "بازرسی شیر کنترل", "INST-CV", "INSPECTION", ["VALVE"], ["PM"], null],
             ["ACT_INST_LEAKAGE_TEST", "Leakage Test (Instrument)", "تست نشتی ابزاردقیق", "INST-CV", "TESTING", ["VALVE"], ["PM"], null],
             ["ACT_ACTUATOR_INSPECTION", "Actuator Inspection", "بازرسی محرک (اکچویتور)", "INST-CV", "INSPECTION", ["VALVE"], ["PM"], null],
-            ["ACT_SIGNAL_VERIFICATION", "Signal Verification", "تایید سیگنال", "INST-FLD", "TESTING", null, ["PM"], null],
+            ["ACT_SIGNAL_VERIFICATION", "Signal Verification", "تأیید سیگنال", "INST-FLD", "TESTING", null, ["PM"], null],
             ["ACT_ALARM_TEST", "Alarm Test", "تست آلارم", "INST-SIS", "FUNCTIONAL_TEST", null, ["PM"], null],
             ["ACT_INTERLOCK_TEST", "Interlock Test", "تست اینترلاک", "INST-SIS", "FUNCTIONAL_TEST", null, ["PM"], null],
             ["ACT_TRIP_TEST", "Trip Test", "تست تریپ", "INST-SIS", "FUNCTIONAL_TEST", null, ["PM"], null],
@@ -1460,7 +1495,14 @@
                     "tab": { "key": "skills", "label": { "en": "Skills", "fa": "مهارت‌ها" }, "icon": "bi-mortarboard", "showCount": true },
                     "blocks": [{ "text": { "en": "Skills", "fa": "مهارت‌ها" }, "level": 3 }]
                   },
-                  { "id": "new-skills", "tab": { "key": "skills" }, "blocks": [{ "href": "/f/mmd-create-skill", "text": { "en": "Create skill", "fa": "ایجاد مهارت" } }] },
+                  {
+                    "id": "new-skills",
+                    "tab": { "key": "skills" },
+                    "blocks": [
+                      { "href": "/f/mmd-create-skill", "text": { "en": "Create skill", "fa": "ایجاد مهارت" } },
+                      { "href": "/p/maintenance-roles", "text": { "en": "Roles in a crew", "fa": "نقش‌های گروه کاری" }, "permission": "Crew.View" }
+                    ]
+                  },
                   { "id": "g-skills", "component": "def:mmd-skills", "tab": { "key": "skills" } },
                   {
                     "id": "h-qualifications",
@@ -1492,7 +1534,7 @@
                   {
                     "id": "new-maintenance-types",
                     "tab": { "key": "maintenance-types" },
-                    "blocks": [{ "href": "/f/mmd-create-maintenance-type", "text": { "en": "Create maintenance type", "fa": "ایجاد نوع تعمیرات" } }]
+                    "blocks": [{ "href": "/f/mmd-create-maintenance-type", "text": { "en": "Create maintenance type", "fa": "ایجاد نوع نگهداری" } }]
                   },
                   { "id": "g-maintenance-types", "component": "def:mmd-maintenance-types", "tab": { "key": "maintenance-types" } },
                   {
@@ -1503,7 +1545,7 @@
                   {
                     "id": "new-strategy-types",
                     "tab": { "key": "strategy-types" },
-                    "blocks": [{ "href": "/f/mmd-create-maintenance-strategy-type", "text": { "en": "Create maintenance strategy type", "fa": "ایجاد نوع استراتژی تعمیرات" } }]
+                    "blocks": [{ "href": "/f/mmd-create-maintenance-strategy-type", "text": { "en": "Create maintenance strategy type", "fa": "ایجاد نوع استراتژی نگهداری" } }]
                   },
                   { "id": "g-strategy-types", "component": "def:mmd-strategy-types", "tab": { "key": "strategy-types" } },
                   {
@@ -1544,11 +1586,26 @@
                     "tab": { "key": "failure-modes", "label": { "en": "Failure Modes", "fa": "حالت‌های خرابی" }, "icon": "bi-exclamation-triangle", "showCount": true },
                     "blocks": [{ "text": { "en": "Failure modes", "fa": "حالت‌های خرابی" }, "level": 3 }]
                   },
+                  {
+                    "id": "failure-lists",
+                    "tab": { "key": "failure-modes" },
+                    "blocks": [
+                      { "href": "/p/failure-causes", "text": { "en": "Failure causes", "fa": "علل خرابی" } },
+                      { "href": "/p/failure-mechanisms", "text": { "en": "Failure mechanisms", "fa": "مکانیزم‌های خرابی" } },
+                      { "href": "/p/failure-effects", "text": { "en": "Failure effects", "fa": "اثرهای خرابی" } },
+                      { "href": "/p/failure-consequences", "text": { "en": "Failure consequences", "fa": "پیامدهای خرابی" } }
+                    ]
+                  },
                   { "id": "g-failure-modes", "component": "def:mmd-failure-modes", "tab": { "key": "failure-modes" } },
                   {
                     "id": "h-pm-templates",
                     "tab": { "key": "pm-templates", "label": { "en": "PM Templates", "fa": "قالب‌های نگهداری پیشگیرانه" }, "icon": "bi-calendar-check", "showCount": true },
                     "blocks": [{ "text": { "en": "PM templates", "fa": "قالب‌های نگهداری پیشگیرانه" }, "level": 3 }]
+                  },
+                  {
+                    "id": "new-pm-templates",
+                    "tab": { "key": "pm-templates" },
+                    "blocks": [{ "href": "/f/pm-template", "text": { "en": "Create PM template", "fa": "ایجاد قالب نگهداری پیشگیرانه" } }]
                   },
                   { "id": "g-pm-templates", "component": "def:mmd-pm-templates", "tab": { "key": "pm-templates" } },
                   {
@@ -1568,7 +1625,7 @@
                   {
                     "id": "h-evaluation-limits",
                     "tab": { "key": "evaluation-profiles" },
-                    "blocks": [{ "text": { "en": "Evaluation limits", "fa": "حدود ارزیابی" }, "level": 3 }]
+                    "blocks": [{ "text": { "en": "Evaluation limits", "fa": "آستانه‌های ارزیابی" }, "level": 3 }]
                   },
                   { "id": "g-evaluation-limits", "component": "def:mmd-evaluation-limits", "tab": { "key": "evaluation-profiles", "countInTab": false } },
                   {
@@ -1588,23 +1645,7 @@
                 ]
               },
               "layout": "detail-page",
-              "permission": "MaintenanceMasterData.View",
-              "reads": {
-                "mmd-disciplines-choices": {
-                  "title": { "en": "Disciplines", "fa": "رشته‌ها" },
-                  "kind": "provider",
-                  "provider": "record-options",
-                  "model": "organization.discipline",
-                  "label": "name"
-                },
-                "mmd-groups-choices": {
-                  "title": { "en": "Groups", "fa": "گروه‌های تعمیراتی" },
-                  "kind": "provider",
-                  "provider": "record-options",
-                  "model": "organization.maintenance-group",
-                  "label": "name"
-                }
-              }
+              "permission": "MaintenanceMasterData.View"
             }
           }
         }
@@ -1681,7 +1722,12 @@
                     "table": "/d/strategy-coverage-by-criticality",
                     "idField": "key",
                     "columns": [
-                      { "key": "key", "width": 160, "header": { "en": "Criticality", "fa": "بحرانیت" } },
+                      {
+                        "key": "key",
+                        "width": 160,
+                        "header": { "en": "Criticality", "fa": "بحرانیت" },
+                        "labels": { "Unrated": { "en": "Unrated", "fa": "ارزیابی‌نشده" } }
+                      },
                       { "key": "totalEquipment", "width": 110, "type": "number", "header": { "en": "Total Equipment", "fa": "کل تجهیزات" } },
                       { "key": "withApprovedStrategy", "width": 130, "type": "number", "header": { "en": "With Approved Strategy", "fa": "با استراتژی تأییدشده" } },
                       { "key": "withoutStrategy", "width": 130, "type": "number", "header": { "en": "Without Strategy", "fa": "بدون استراتژی" } },
@@ -1710,7 +1756,12 @@
                       { "key": "equipmentClassName", "width": 160, "header": { "en": "Equipment Class Name", "fa": "نام کلاس تجهیز" } },
                       { "field": "area", "width": 120 },
                       { "key": "unit", "width": 120 },
-                      { "key": "criticalityClass", "width": 110, "header": { "en": "Criticality Class", "fa": "طبقه‌ی بحرانی بودن" } },
+                      {
+                        "key": "criticalityClass",
+                        "width": 110,
+                        "header": { "en": "Criticality Class", "fa": "طبقه‌ی بحرانی بودن" },
+                        "labels": { "Unrated": { "en": "Unrated", "fa": "ارزیابی‌نشده" } }
+                      },
                       { "width": 120, "actions": [{ "key": "open", "url": "/p/strategy-tag?equipmentId={id}" }] }
                     ]
                   }

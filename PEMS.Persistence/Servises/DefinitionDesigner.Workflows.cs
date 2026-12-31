@@ -26,10 +26,7 @@ public sealed partial class DefinitionDesigner
         {
             var entry = NestedDefinitions.EntryIn(root, new(NestedDefinitions.SectionOf(SlugKinds.Model)!, SlugKinds.Flow, model.Key), make: true)!;
             entry["title"] = InBoth(titleEn, titleFa);
-            entry["payload"] = new JsonObject
-            {
-                [DefinitionSections.Flow] = new JsonObject { ["slug"] = s }, ["statuses"] = new JsonArray(), ["transitions"] = new JsonArray(),
-            };
+            entry["payload"] = NestedDefinitions.New(SlugKinds.Flow, s);
             return null;
         });
     }
@@ -123,6 +120,7 @@ public sealed partial class DefinitionDesigner
             try { ExpressionCompiler.Compile(expression, ConditionRoots); }
             catch (ExpressionException e) { return (false, Say("designer.conditionNotValid", Finding(IsPersian, e.Code, e.Message))); }
         }
+        if (Clean(input.Self) is { } own && await IsUsedAsync(reference, "transitions", own)) input = input with { Slug = null };   // its roles would lose it
         return await EditAsync(reference, actor, "Designer: transition " + (Clean(input.Self) ?? Clean(input.Slug) ?? Slug.FromName(input.TitleEn)), (root, published) =>
         {
             var known = Slug.SlugsIn(root["statuses"]).ToHashSet(StringComparer.Ordinal);

@@ -29,37 +29,6 @@ public sealed class SpikeTests(SpikeHost host, ITestOutputHelper output) : IClas
     }
 
     [Fact]
-    public async Task Framework_AntiforgeryToken_component_inside_a_static_component_is_recorded()
-    {
-        // The plan names this as the known risk. The result is written to the test output and into ADR-0007.
-        try
-        {
-            var response = await host.Client.GetAsync("/b/antiforgery-probe");
-            var html = await response.Content.ReadAsStringAsync();
-            output.WriteLine($"AntiforgeryToken component: HTTP {(int)response.StatusCode}, token input present: {html.Contains("__RequestVerificationToken")}");
-        }
-        catch (Exception ex)
-        {
-            output.WriteLine($"AntiforgeryToken component: throws {ex.GetType().Name}: {ex.Message.Split('\n')[0]}");
-        }
-    }
-
-    [Fact]
-    public async Task Framework_AntiforgeryToken_component_outside_a_request_is_recorded()
-    {
-        try
-        {
-            var renderer = host.Services.CreateScope().ServiceProvider.GetRequiredService<IPemsComponentRenderer>();
-            var html = await renderer.RenderAsync<AntiforgeryProbe>(new Dictionary<string, object?>());
-            output.WriteLine($"AntiforgeryToken component outside a request: renders, token input present: {html.Contains("__RequestVerificationToken")}");
-        }
-        catch (Exception ex)
-        {
-            output.WriteLine($"AntiforgeryToken component outside a request: throws {ex.GetType().Name}: {ex.Message.Split('\n')[0]}");
-        }
-    }
-
-    [Fact]
     public async Task A_value_of_a_date_field_uses_the_html_date_format()
     {
         var renderer = host.Services.CreateScope().ServiceProvider.GetRequiredService<IPemsComponentRenderer>();

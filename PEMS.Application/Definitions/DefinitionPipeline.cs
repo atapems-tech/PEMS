@@ -102,6 +102,13 @@ public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess
     public async Task<bool> MayOpenAsync(PipelineRequest request, CancellationToken ct = default)
         => (await OpenAsync(request, null, ct)).Status == PipelineStatus.Ok;
 
+    /// <summary>The definition as these roles would open it, in the asked mode, before anything is read for it; without them it has the reason.</summary>
+    public async Task<(PipelineStatus Status, JsonNode? Payload)> OpenedAsync(PipelineRequest request, CancellationToken ct = default)
+    {
+        var opened = await OpenAsync(request, null, ct);
+        return (opened.Status, opened.Payload);
+    }
+
     private async Task<IReadOnlyList<string>> GrantedKeysAsync(PublishedDefinition published, string? mode, CancellationToken ct)
         => mode is not null && $"{published.Key}-{mode}" is var old && await store.GetPublishedAsync(published.Kind, old, published.AppKey, ct) is null
             ? [published.Key, old] : [published.Key];

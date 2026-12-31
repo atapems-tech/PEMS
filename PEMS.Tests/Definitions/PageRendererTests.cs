@@ -129,6 +129,15 @@ public sealed class PageRendererTests
     }
 
     [Fact]
+    public async Task A_part_whose_component_the_program_does_not_have_is_left_out_and_reported()
+    {
+        var page = Page("{\"content\":[{\"id\":\"old\",\"component\":\"no-such\",\"inputs\":{}}," + Alert("b", "Rest", "x") + "]}");
+        var result = await _renderer.RenderAsync(page, Request(), En);
+        Assert.Contains("Rest", result.Html);
+        Assert.Contains(result.Problems, p => p.Contains("no-such"));
+    }
+
+    [Fact]
     public async Task A_tab_marked_default_opens_first_and_without_one_the_first_tab_opens()
     {
         string Tabs(string extra) => "{\"content\":["
@@ -217,11 +226,9 @@ public sealed class PageRendererTests
         var screenName = await _renderer.RenderAsync(Page(Tabs(",\"variant\":\"Eng Doc Details\"", "")), Request(), En);
         Assert.DoesNotContain("data-pems-variant", screenName.Html);
 
-        // SCRUM-1024: the base variant default is the baseline group; a tab written before the rename (type) keeps its look
+        // SCRUM-1024: the base variant default is the baseline group
         var baseVariant = await _renderer.RenderAsync(Page(Tabs(",\"variant\":\"default\"", "")), Request(), En);
         Assert.Contains("id=\"region-tabs-content\" data-pems-tabs>", baseVariant.Html);
-        var legacy = await _renderer.RenderAsync(Page(Tabs(",\"type\":\"minimal\"", "")), Request(), En);
-        Assert.Contains("id=\"region-tabs-content\" data-pems-tabs data-pems-variant=\"minimal\">", legacy.Html);
     }
 
     private sealed class OneDefinition(PublishedDefinition? d) : IDefinitionStore
@@ -274,16 +281,13 @@ public sealed class PageRendererTests
         var plain = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x") + "]}"), Request(), En);
         var moded = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x", extra: ",\"variant\":\"outline\"") + "]}"), Request(), En);
         var baseVariant = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x", extra: ",\"variant\":\"default\"") + "]}"), Request(), En);
-        var legacy = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x", extra: ",\"type\":\"outline\"") + "]}"), Request(), En);
         Assert.Empty(plain.Problems);
         Assert.Empty(moded.Problems);
         Assert.Empty(baseVariant.Problems);
-        Assert.Empty(legacy.Problems);
         Assert.DoesNotContain("data-pems-variant", plain.Html);
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(moded.Html, "data-pems-variant=\"outline\""));
         Assert.Equal(plain.Html, moded.Html.Replace(" data-pems-variant=\"outline\"", ""));
         Assert.Equal(plain.Html, baseVariant.Html);   // the base variant is the baseline, byte for byte
-        Assert.Equal(moded.Html, legacy.Html);   // a definition written before the rename keeps its look
     }
 
     /// <summary>SCRUM-1270: grants a permission to the roles named for it.</summary>
@@ -417,5 +421,53 @@ public sealed class PageRendererTests
         Assert.DoesNotContain("pin-save", System.Net.WebUtility.HtmlDecode(reader.Html));
         Assert.DoesNotContain("pin-delete", System.Net.WebUtility.HtmlDecode(reader.Html));
         Assert.Contains("file-pins", System.Net.WebUtility.HtmlDecode(reader.Html));
+    }
+
+    private sealed class Beside(IDefinitionStore under, params PublishedDefinition[] items) : IDefinitionStore
+    {
+        public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => items.FirstOrDefault(i => i.Kind == kind && i.Key == key) ?? await under.GetPublishedAsync(kind, key, appKey, ct);
+    }
+
+    [Fact]
+    public async Task A_button_without_a_right_of_its_own_is_offered_to_who_may_use_the_form_or_action_it_opens()   // SCRUM-1469
+    {
+        var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
+        static PublishedDefinition Given(string kind, string key, string payload) => new(kind, key, "core", 1, payload, key);
+        const string Step = "\"handler\":\"test.pin-save\",\"parameters\":{}";
+        var store = new Beside(Files,
+            Given("form", "order", "{\"permission\":\"m.x.edit\",\"actionKey\":\"order-note\",\"fields\":[]}"),
+            Given("form", "order-close", "{\"actionKey\":\"order-shut\",\"fields\":[]}"),   // its action has the right
+            Given("form", "order-say", "{\"actionKey\":\"order-shut\",\"submitActions\":[{\"key\":\"note\",\"actionKey\":\"order-note\"}],\"fields\":[]}"),   // one of its buttons is open
+            Given("action", "order-shut", "{\"kind\":\"handler\",\"handler\":\"test.pin-save\"}"),
+            Given("action", "order-note", "{\"kind\":\"handler\",\"handler\":\"action.steps\",\"parameters\":{\"steps\":[{" + Step + ",\"when\":\"values.shut == 'yes'\"}]}}"),   // the run may skip the step
+            Given("action", "order-mark", "{\"kind\":\"handler\",\"handler\":\"action.steps\",\"parameters\":{\"steps\":[{" + Step + "}]}}"));
+        var access = new DefinitionGrants(new() { ["m.x.edit"] = ["Editor"], ["m.x.read"] = ["Editor", "Reader"] });
+        var gate = new EditorOnlyGate();
+        var steps = new StepsAction(new ServiceCollection().AddSingleton<IActionHandler>(gate).BuildServiceProvider(), null!);
+        var renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), provider.GetRequiredService<ComponentManifestCatalog>(), store, access: access,
+            actionExecutor: new ActionExecutor(store, access, [gate, steps]));
+        static string Button(string url, string own = "") => "{\"key\":\"b\",\"url\":\"" + url + "\"" + own + "}";
+        var page = Page("{\"content\":[{\"id\":\"grid\",\"component\":\"data-grid\",\"inputs\":{\"id\":\"g\",\"url\":\"/d/m.x\",\"columns\":[{\"key\":\"_actions\",\"type\":\"actions\",\"actions\":["
+            + string.Join(",", Button("/f/order/{id}"), Button("/f/order?id={id}&own=1", ",\"permission\":\"m.x.read\""), Button("/f/order-say"), Button("/a/order-mark?id={id}"), Button("/a/order-note"), Button("/p/orders"))
+            + "]}]}},"
+            + "{\"id\":\"links\",\"component\":\"content-blocks\",\"inputs\":{\"id\":\"l\",\"blocks\":[{\"type\":\"link\",\"href\":\"/f/order-close\",\"text\":{\"en\":\"Close\",\"fa\":\"x\"}}]}},"
+            + "{\"id\":\"new\",\"component\":\"button\",\"inputs\":{\"label\":{\"en\":\"NewButton\",\"fa\":\"x\"},\"href\":\"/f/order\"}}]}");
+
+        async Task<(string Html, List<string?> Buttons)> OfAsync(string role)
+        {
+            var parts = new Rendered();
+            var html = (await renderer.RenderAsync(page, Request(role), En, parts)).Html;
+            return (html, parts.Parts.Single(p => p.Component == "data-grid").Options["columns"]![0]!["actions"]!.AsArray().Select(a => (string?)a!["url"]).ToList());
+        }
+
+        var editor = await OfAsync("Editor");
+        Assert.Equal(6, editor.Buttons.Count);
+        Assert.Contains("NewButton", editor.Html);
+        Assert.Contains("/f/order-close", editor.Html);
+        var reader = await OfAsync("Reader");
+        Assert.Equal(["/f/order?id={id}&own=1", "/f/order-say", "/a/order-note", "/p/orders"], reader.Buttons);
+        Assert.DoesNotContain("NewButton", reader.Html);
+        Assert.DoesNotContain("/f/order-close", reader.Html);
     }
 }

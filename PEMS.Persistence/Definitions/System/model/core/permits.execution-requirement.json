@@ -20,6 +20,22 @@
       { "slug": "permit-type", "required": true, "choices": "permits.permit.permit-type" },
       { "slug": "require-isolation", "type": "bool", "title": { "fa": "ایزوله‌سازی تأییدشده لازم است", "en": "Verified isolation is required" }, "default": false },
       { "slug": "require-gas-test", "type": "bool", "title": { "fa": "تست گاز معتبر لازم است", "en": "A valid gas test is required" }, "default": false }
-    ]
+    ],
+    "rules": { "unique": [{ "fields": ["permit-type"], "message": { "use": "permits.already-said" } }] },
+    "list": {
+      "permit-execution-requirements": {
+        "use": "permits.limit-list",
+        "with": { "page": "permit-execution-requirements", "en": "Execution requirements", "fa": "الزام‌های شروع کار" },
+        "columns": [{ "key": "permitType", "width": 240 }, { "key": "requireIsolation", "width": 220 }, { "key": "requireGasTest", "width": 220 }, "isActive"],
+        "rows": { "fields": ["permitType", "requireIsolation", "requireGasTest", "isActive"], "sort": ["permit-type"] }
+      }
+    },
+    "form": {
+      "permit-execution-requirements": {
+        "use": "permits.limit-form",
+        "with": { "one": "execution requirement", "en": "Execution requirement", "fa": "الزام شروع کار" },
+        "fields": ["permit-type", { "field": "require-isolation", "kind": "switch" }, { "field": "require-gas-test", "kind": "switch" }]
+      }
+    }
   }
 }

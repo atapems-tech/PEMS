@@ -28,7 +28,7 @@ public static class StagedImportConfirm
         => names.Count == 0 ? null : names.ToDictionary(n => n, n => EntityJson.Show(row.GetValueOrDefault(n)), StringComparer.Ordinal);
 
     /// <summary>The cells of the row that say something else than the row the lookup <paramref name="field"/> found.</summary>
-    public static IEnumerable<StagedImportClassifier.Message> Disagreements(string field, IReadOnlyDictionary<string, string> agree,
+    public static IEnumerable<StagedImportClassifier.Message> Disagreements(RecordModel target, string field, IReadOnlyDictionary<string, string> agree,
         StagedImportClassifier.LookupCandidate found,
         IReadOnlyDictionary<string, string?> cells)
     {
@@ -38,7 +38,8 @@ public static class StagedImportConfirm
             var held = found.Compared?.GetValueOrDefault(other);
             if (string.IsNullOrWhiteSpace(given) || string.IsNullOrWhiteSpace(held) || StagedImportClassifier.SameText(given, held)) continue;
             yield return new(field, "disagrees", StagedImportClassifier.Levels.Error,
-                EngineText("stagedImport.fileSaysBut", cell, given.Trim(), field, found.Code ?? found.Name, held.Trim()));
+                EngineText("stagedImport.fileSaysBut", RecordFields.Label(target, cell), given.Trim(), RecordFields.Label(target, field),
+                    found.Code ?? found.Name, held.Trim()));
         }
     }
 

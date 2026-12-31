@@ -57,13 +57,6 @@ public static partial class RecordLookups
             : label.Length <= 200 && Part.IsMatch(label) && Part.Matches(label).All(m => IsName(m.Groups[1].Value))
                 && !Part.Replace(label, "").Any(c => c is '{' or '}'));
 
-    /// <summary>The label of a lookup for the reader: the text, or the one of the reader's language of <c>{ fa, en }</c> (the other when that one is
-    /// missing).</summary>
-    public static string LabelFor(JsonNode? label, string? culture)
-        => label is JsonObject byLanguage
-            ? (IsPersian(culture) ? Str(byLanguage["fa"]) ?? Str(byLanguage["en"]) : Str(byLanguage["en"]) ?? Str(byLanguage["fa"])) ?? ""
-            : Str(label) ?? "";
-
     /// <summary>The text of a template label over the values of a target row (the rule of <see cref="EntityLabel.Format"/>: an empty part drops itself and its
     /// joining text).</summary>
     public static string? Compose(string label, Func<string, object?> value)
@@ -75,8 +68,16 @@ public static partial class RecordLookups
         return text.Length == 0 ? null : text;
     }
 
-    /// <summary>The most distinct ids labelled in one read.</summary>
-    public const int MaxIds = 500;
+    /// <summary>The most distinct ids or words one read asks for; more of them take more reads, so no row stays without its label.</summary>
+    public const int ReadSize = 500;
+
+    /// <summary>The rows <paramref name="read"/> gives for all the <paramref name="keys"/>, read in parts of <see cref="ReadSize"/>.</summary>
+    public static async Task<List<Dictionary<string, object?>>> InPartsAsync<T>(IEnumerable<T> keys, Func<T[], Task<List<Dictionary<string, object?>>>> read)
+    {
+        var rows = new List<Dictionary<string, object?>>();
+        foreach (var part in keys.Distinct().Chunk(ReadSize)) rows.AddRange(await read(part));
+        return rows;
+    }
 
     /// <summary>Checks <c>parameters.lookups</c>: each names a field among <paramref name="fields"/> (<paramref name="among"/> says which list, for the
     /// message).</summary>
@@ -212,15 +213,27 @@ public static partial class RecordLookups
                 row[column] = id.ToString(CultureInfo.InvariantCulture);
     }
 
+    // whether the rows the lookup points to belong to a module that is switched off: its columns are empty then
+    private static bool IsOff(IServiceProvider services, RecordModel type, JsonObject l)
+        => (l[RecordLookupVia.Property] is { } via ? type.Field(Str(via)) : SourceOf(type, l)) is { } first
+            && (first.Target ?? RecordLinkTargets.Of(type, first.Name)?.Target) is { } target
+            && services.GetRequiredService<RecordModelRegistry>().IsOff(target);
+
     private static async Task ApplyOneAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject l,
         IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
+        if (IsOff(services, type, l))
+        {
+            Fill(rows, "", Str(l["name"])!, "", (l["columns"] as JsonObject)?.ToDictionary(c => c.Key, c => Str(c.Value)!, StringComparer.Ordinal) ?? [],
+                Str(l["visibleAs"]), null, null, null);
+            return;
+        }
         // a label two steps away
         if (l[RecordLookupVia.Property] is not null)
             { await RecordLookupVia.ApplyAsync(services, db, type, l, rows, roles, userName, culture, ct); return; }
         var column = Str(l["name"])!;
         var source = SourceOf(type, l);   // or the value an earlier lookup gave
-        var label = LabelFor(l["label"], culture);   // one per language
+        var label = TextIn(l["label"], culture) ?? "";   // one per language
         if (RecordLookupPaths.IsPath(l[RecordLookupPaths.Property]))
         {
             // the label of the target row and of its ancestors, root first (a tree model; field id = the grid's own rows)
@@ -241,7 +254,7 @@ public static partial class RecordLookups
             return;
         }
         if (source?.Type != "lookup" || label.Length == 0) throw new GridQueryException($"The lookup '{column}' is not set up.");
-        var ids = rows.Select(r => Id(r.GetValueOrDefault(source.Name))).OfType<int>().Distinct().Take(MaxIds).ToList();
+        var ids = rows.Select(r => Id(r.GetValueOrDefault(source.Name))).OfType<int>().Distinct().ToList();
         if (EntityLabel.IsTemplate(label) || l["columns"] is JsonObject || l["visibleAs"] is not null)
         {
             await WideAsync(services, db, source, l, column, label, ids, rows, roles, userName, culture, ct);
