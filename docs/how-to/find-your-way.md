@@ -6,7 +6,8 @@ For who starts a task and does not know yet where a thing is. Do not search the 
 |---|---|
 | Which file does something, by words | `python tools/definitions/where.py row access` |
 | Which file runs an action, source or effect a definition names | `python tools/definitions/where.py record.save` |
-| Who uses a class, its tests, its last changes | `python tools/definitions/where.py RecordLookups` |
+| Who uses a class, its tests, its last changes, its links in the graph | `python tools/definitions/where.py RecordLookups` |
+| How two parts are connected over several steps | `graphify path "<A>" "<B>"` (as old as the graph: check the lines it names) |
 | What a definition or component can say | `python tools/definitions/inputs.py record.save` |
 | What an engine part is for, by need | [read rows](read-rows.md), [write records](write-records.md), [workflows](flows.md), [files and import](files-and-import.md) |
 | What went wrong here before | [known pitfalls](../guidelines/13-known-pitfalls.md) |

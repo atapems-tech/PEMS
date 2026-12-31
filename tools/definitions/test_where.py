@@ -20,6 +20,11 @@ class WhereTests(unittest.TestCase):
         self.assertIn("PEMS.Web/Definitions/RecordChangeActions.cs", where.handlers("record.save"))
         self.assertEqual([], where.handlers("no.such.key"))
 
+    def test_the_graph_tells_only_links_of_files_that_did_not_change(self):
+        nodes = [{"id": i, "label": label, "source_file": f"{i}.cs"} for i, label in (("a", "Grid.Read()"), ("b", "Rows"), ("c", "Page"), ("d", "Old"))]
+        links = [{"source": s, "target": t, "relation": "calls", "source_file": f"{s}.cs"} for s, t in (("a", "b"), ("c", "a"), ("d", "a"))]
+        self.assertEqual((["Rows"], ["Page"], 1), where.linked("Grid", {"nodes": nodes, "links": links}, {"d.cs"}))
+
     def test_the_page_names_only_files_that_exist(self):
         there = {Path(f).name for f in where.files()}
         named = set(re.findall(r"`([A-Z][\w.]+\.cs)`", PAGE.read_text(encoding="utf-8")))
