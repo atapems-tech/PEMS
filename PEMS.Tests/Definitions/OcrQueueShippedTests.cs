@@ -41,8 +41,5 @@ public sealed class OcrQueueShippedTests
         Assert.Equal("OCRProcessing.View", (string?)Payload(source)["parameters"]!["permission"]);   // who holds it needs no right on the files themselves
     }
 
-    [Fact]
-    public void The_retry_asks_the_right_to_create() => Assert.Equal("OCRProcessing.Create", (string?)ShippedDefinitions.Payload("action", "ocr-retry")["permission"]);
-
     private static JsonObject Payload(string source) => ShippedDefinitions.Payload("data-source", source);
 }

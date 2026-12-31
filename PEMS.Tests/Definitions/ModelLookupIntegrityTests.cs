@@ -41,7 +41,7 @@ public sealed class ModelLookupIntegrityTests
     [Fact]
     public void A_refused_line_of_an_import_names_the_field_by_its_title()
     {
-        var refused = PEMS.Application.Definitions.ActionOutcome.Refused("group", "Not known.");
+        var refused = ActionOutcome.Refused("group", "Not known.");
         var type = ModelRecords.Parse("desk", "line", Line);
         Assert.Equal("گروه: Not known.", StagedImportRuns.Reason(refused, type).Resolve(System.Globalization.CultureInfo.GetCultureInfo("fa")));
         Assert.StartsWith("group: ", StagedImportRuns.Reason(refused).Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));   // of another action, by its name

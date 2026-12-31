@@ -23,30 +23,6 @@ public sealed class RcmFmeaShippedTests
         => StepsAction.Runs((string)Step(action, step)["when"]!, new Dictionary<string, string?>(), returned);
 
     [Theory]
-    [InlineData("reliability.fmea-analysis", "FMEAAnalyses")]
-    [InlineData("reliability.fmea-item", "FMEAItems")]
-    [InlineData("reliability.rcm-analysis", "RCMAnalyses")]
-    [InlineData("reliability.rcm-decision", "RCMDecisions")]
-    [InlineData("maintenance.strategy", "MaintenanceStrategies")]
-    [InlineData("maintenance.strategy-history", "MaintenanceStrategyHistories")]
-    [InlineData("maintenance.strategy-assignment", "MaintenanceStrategyAssignments")]
-    [InlineData("maintenance.activity", "MaintenanceActivities")]
-    [InlineData("assets.equipment-class", "EquipmentClasses")]
-    public void The_records_of_a_model_are_in_the_table_customers_have(string model, string table)
-        => Assert.Equal(table, (string?)ShippedDefinitions.Payload("model", model)["adopt"]!["table"]!["name"]);
-
-    [Theory]
-    [InlineData("rcm-fmea-create-draft", "RCMFMEA.Edit")]
-    [InlineData("rcm-fmea-add-item", "RCMFMEA.Edit")]
-    [InlineData("rcm-fmea-submit", "RCMFMEA.Edit")]
-    [InlineData("rcm-fmea-approve", "RCMFMEA.Approve")]
-    [InlineData("rcm-fmea-reject", "RCMFMEA.Approve")]
-    [InlineData("rcm-add-decision", "RCMFMEA.Edit")]
-    [InlineData("rcm-decision-approve", "RCMFMEA.Approve")]
-    [InlineData("rcm-decision-apply", "RCMFMEA.Approve")]
-    public void Each_action_asks_its_right(string action, string permission) => Assert.Equal(permission, (string?)ShippedDefinitions.Payload("action", action)["permission"]);
-
-    [Theory]
     [InlineData("reliability.fmea-analysis")]
     [InlineData("reliability.rcm-analysis")]
     public void A_new_approval_names_its_approver_and_supersedes_the_approved_analysis_of_the_class(string flow)

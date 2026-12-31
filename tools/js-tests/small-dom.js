@@ -41,6 +41,7 @@ class Element {
         };
     }
     get children() { return this.nodes.filter((n) => n.nodeType === 1); }
+    get parentNode() { return this.parentElement; }
     get firstChild() { return this.nodes[0] || null; }
     get textContent() { return this.nodes.map((n) => (n.nodeType === 1 ? n.textContent : n)).join(''); }
     set textContent(t) { this.children.forEach((c) => c.remove()); this.nodes = t === '' ? [] : [String(t)]; }

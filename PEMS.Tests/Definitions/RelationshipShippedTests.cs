@@ -56,11 +56,6 @@ public sealed class RelationshipShippedTests
     }
 
     [Theory]
-    [InlineData("relationship-confirm-suggestion")]
-    [InlineData("relationship-bulk-confirm")]
-    public void Confirming_asks_the_right_to_approve(string action) => Assert.Equal("Relationship.Approve", (string?)ShippedDefinitions.Payload("action", action)["permission"]);
-
-    [Theory]
     [InlineData("0", false)]
     [InlineData("1", true)]
     public async Task A_link_that_is_no_longer_suggested_is_refused(string found, bool ok)

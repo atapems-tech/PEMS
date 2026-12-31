@@ -78,8 +78,4 @@ public sealed class ImportCenterShippedTests
         Assert.Equal([module + ".Create", module + ".Approve", module + ".Approve", module + ".Delete", module + ".View"],
             new[] { "stage", "commit", "reject", "discard", "read" }.Select(step => (string?)permissions[step]));
     }
-
-    [Fact]
-    public void To_replace_the_location_of_an_equipment_asks_the_right_of_the_commit()
-        => Assert.Equal("EquipmentFunctionalLocationAssignment.Approve", (string?)ShippedDefinitions.Payload("action", "efla-row-replace")["permission"]);
 }

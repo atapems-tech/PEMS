@@ -4,6 +4,7 @@
     python tools/test-gates/gates.py                 # what the light run of this batch would run: every change since origin/main
     python tools/test-gates/gates.py --run           # builds once and runs it, in two lanes beside each other
     python tools/test-gates/gates.py --all --run     # the heavy run: every test there is; once, at the end or before a release
+    python tools/test-gates/gates.py --all --run --coverage      # the same, and untested.py tells afterwards which methods no test ran
     python tools/test-gates/gates.py --files PEMS.UI/Tables/PemsTable.cs    # for these files; --base <revision> for another start
     python tools/test-gates/gates.py --learn a.trx   # keeps the seconds of each class from the result files of a run in seconds.json
 
@@ -12,7 +13,7 @@ the guards of the kind of file, and the classes that name a changed file or defi
 Classes that need SQL Server run when the preflight finds the local SQLEXPRESS (nothing else is accepted, DisposableSqlDatabase); else they are printed as open lines.
 One run at a time on the machine: the next one waits for the lock. A lane is stopped when a test hangs; results lie in TestResults/gates (trx). It never records a snapshot. Standard library only.
 """
-import argparse, contextlib, functools, json, os, re, subprocess, sys, tempfile, time
+import argparse, contextlib, functools, glob, json, os, re, subprocess, sys, tempfile, time
 import xml.etree.ElementTree as ElementTree
 from collections import defaultdict
 
@@ -186,7 +187,7 @@ def one_at_a_time():
         yield
 
 
-def run_lane(number, criterion, env, minutes):
+def run_lane(number, criterion, env, minutes, coverage=False):
     """Starts one lane: its own test host and its own regression database, so two lanes do not meet."""
     settings = os.path.join(RESULTS, f'lane{number}.runsettings')
     with open(settings, 'w', encoding='utf-8') as out:      # a long filter does not fit on a command line
@@ -196,7 +197,7 @@ def run_lane(number, criterion, env, minutes):
         env = env | {'PEMS_TEST_CONNECTION': f'Server=localhost\\SQLEXPRESS;Database=PEMSDB_RegressionTest{number};Trusted_Connection=True;TrustServerCertificate=True'}
     log = open(os.path.join(RESULTS, f'lane{number}.txt'), 'w', encoding='utf-8')
     return subprocess.Popen(['dotnet', 'test', 'PEMS.Tests', '--no-build', '--nologo', '--settings', settings, '--logger', f'trx;LogFileName=lane{number}.trx', '--results-directory', RESULTS,
-                             '--blame-hang', '--blame-hang-timeout', f'{minutes}m', '--blame-hang-dump-type', 'none'], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+                             '--blame-hang', '--blame-hang-timeout', f'{minutes}m', '--blame-hang-dump-type', 'none', *(['--collect', 'Code Coverage;Format=cobertura'] if coverage else [])], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
 
 
 def results(count):
@@ -210,8 +211,10 @@ def results(count):
     return total, failed
 
 
-def run(shares, ui, changed, everything):
+def run(shares, ui, changed, everything, coverage=False):
     os.makedirs(RESULTS, exist_ok=True)
+    for old in glob.glob(os.path.join(RESULTS, '**', '*.cobertura.xml'), recursive=True) if coverage else ():
+        os.remove(old)      # what an earlier run reached says nothing about this one
     env = {k: v for k, v in os.environ.items() if k not in ('PEMS_GOLDEN_RECORD', 'PEMS_TEST_CHANGED')} | ({} if everything else {'PEMS_TEST_CHANGED': changed})
     env |= {'UseSharedCompilation': 'false', 'MSBUILDDISABLENODEREUSE': '1', 'DOTNET_gcServer': '0', 'DOTNET_CLI_TELEMETRY_OPTOUT': '1'}   # the compiler gives its memory back
     criteria = ['|'.join(f'FullyQualifiedName~.{c}.' for c in names) for _, names in shares]
@@ -220,12 +223,12 @@ def run(shares, ui, changed, everything):
     if subprocess.run(['dotnet', 'build', 'PEMS.slnx' if everything or ui else 'PEMS.Tests', '--nologo', '-v', 'q', '-clp:ErrorsOnly', '-m:2', '-nodeReuse:false'], cwd=ROOT, env=env).returncode:
         print('The build is red; no test ran.')
         return 1
-    started = [run_lane(i, criterion, env, 30 if everything else 15) for i, criterion in enumerate(criteria, 1)]
+    started = [run_lane(i, criterion, env, 30 if everything else 15, coverage) for i, criterion in enumerate(criteria, 1)]
     codes = [lane.wait() for lane in started]
     total, failed = results(len(shares)) if shares else (0, [])
     print(f'PEMS.Tests: {total} tests, {len(failed)} failed' + ''.join('\n  ' + name for name in sorted(failed)))
     if ui:
-        codes.append(subprocess.run(['dotnet', 'test', 'PEMS.UI.Tests', '--no-build', '--nologo'], cwd=ROOT, env=env).returncode)
+        codes.append(subprocess.run(['dotnet', 'test', 'PEMS.UI.Tests', '--no-build', '--nologo', '--results-directory', RESULTS, *(['--collect', 'Code Coverage;Format=cobertura'] if coverage else [])], cwd=ROOT, env=env).returncode)
     print('Green.' if not any(codes) else f'RED. Logs: {RESULTS}')
     return 1 if any(codes) else 0
 
@@ -236,6 +239,7 @@ def main():
     ap.add_argument('--files', nargs='*')
     ap.add_argument('--run', action='store_true', help='build once and run what is chosen')
     ap.add_argument('--all', action='store_true', help='the heavy run: every test')
+    ap.add_argument('--coverage', action='store_true', help='measure which code runs; untested.py tells what no test reached')
     ap.add_argument('--lanes', type=int, default=2)
     ap.add_argument('--learn', nargs='+', metavar='TRX', help='keep the seconds of each class from result files')
     args = ap.parse_args()
@@ -261,7 +265,7 @@ def main():
     if not args.run:
         return 0
     with one_at_a_time():
-        return run(shares, ui, changed, args.all)
+        return run(shares, ui, changed, args.all, args.coverage)
 
 
 if __name__ == '__main__':

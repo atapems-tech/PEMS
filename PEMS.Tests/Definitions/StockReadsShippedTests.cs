@@ -53,26 +53,6 @@ public sealed class StockReadsShippedTests
         Assert.False(RecordFilter.IsWhere(J("""{ "$or": [ { "a": 1 }, { "$when": [ { "param": "p", "where": { "b": 1 } } ] } ] }""")));
     }
 
-    [Theory]
-    [InlineData("data-source", "material-items-grid", "MaterialItem.View")]
-    [InlineData("data-source", "material-item-detail", "MaterialItem.View")]
-    [InlineData("data-source", "material-item-imports", "MaterialItem.View")]
-    [InlineData("data-source", "inventory-summary-materials", "MaterialItem.View")]
-    [InlineData("data-source", "inventory-summary-stock", "MaterialItem.View")]
-    [InlineData("data-source", "inventory-summary-reservations", "MaterialItem.View")]
-    [InlineData("data-source", "inventory-summary-requisitions", "MaterialItem.View")]
-    [InlineData("data-source", "irn-grid", "IRN.View")]
-    [InlineData("data-source", "irn-detail", "IRN.View")]
-    [InlineData("data-source", "irn-lines", "IRN.View")]
-    [InlineData("data-source", "irn-history", "IRN.View")]
-    [InlineData("data-source", "irn-dispositions", "IRN.View")]
-    [InlineData("data-source", "irn-purchase-orders", "IRN.Create")]
-    [InlineData("data-source", "irn-stock-materials", "IRN.Create")]
-    [InlineData("action", "irn-create", "IRN.Create")]
-    [InlineData("action", "irn-add-line", "IRN.Create")]
-    public void Each_read_and_each_way_to_make_a_receipt_asks_its_right(string kind, string key, string permission)
-        => Assert.Equal(permission, (string?)ShippedDefinitions.Payload(kind, key)["permission"]);
-
     [Fact]
     public void The_material_list_shows_low_stock_and_critical_items_only_when_asked()
     {

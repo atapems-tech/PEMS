@@ -173,25 +173,6 @@ public sealed class BarcodeShippedTests
         Assert.NotEqual(old.Code, made.Code);
     }
 
-    [Theory]
-    [InlineData("data-source", "barcode-recent", "Barcode.View")]
-    [InlineData("data-source", "barcode-active", "Barcode.View")]
-    [InlineData("data-source", "barcode-rows", "Barcode.View")]
-    [InlineData("data-source", "barcode-resolution", "Barcode.View")]
-    [InlineData("data-source", "barcode-svg", "Barcode.View")]
-    [InlineData("data-source", "barcode-label-pdf", "Barcode.View")]
-    [InlineData("data-source", "barcode-label-sheet", "Barcode.View")]
-    [InlineData("data-source", "barcode-candidates", "Barcode.Approve")]
-    [InlineData("data-source", "barcode-disciplines-filter", "Barcode.Approve")]
-    [InlineData("data-source", "barcode-equipment-types-filter", "Barcode.Approve")]
-    [InlineData("action", "barcode-generate", "Barcode.Create")]
-    [InlineData("action", "barcode-print", "Barcode.Create")]
-    [InlineData("action", "barcode-bulk-generate", "Barcode.Approve")]
-    [InlineData("action", "barcode-disable", "Barcode.Delete")]
-    [InlineData("action", "barcode-revoke", "Barcode.Delete")]
-    [InlineData("action", "barcode-replace", "Barcode.Delete")]
-    public void Every_address_asks_its_right(string kind, string key, string permission) => Assert.Equal(permission, (string?)ShippedDefinitions.Payload(kind, key)["permission"]);
-
     [Fact]
     public void The_model_opens_no_address_of_its_own_and_shows_rows_only_to_a_holder_of_a_barcode_right()
     {

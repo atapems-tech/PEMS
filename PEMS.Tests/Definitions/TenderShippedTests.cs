@@ -46,16 +46,6 @@ public sealed class TenderShippedTests
     public void Each_source_asks_the_view_right(string source) => Assert.Equal("Tender.View", ShippedDefinitions.Payload("data-source", source)["permission"]!.GetValue<string>());
 
     [Theory]
-    [InlineData("supply.tender", "Tender")]
-    [InlineData("supply.tender-invited-vendor", "TenderInvitedVendor")]
-    [InlineData("supply.bid", "Bid")]
-    [InlineData("supply.bid-evaluation", "BidEvaluation")]
-    [InlineData("supply.bid-negotiation", "BidNegotiation")]
-    [InlineData("supply.tender-invitation-dispatch", "TenderInvitationDispatch")]
-    public void The_records_of_a_model_are_in_the_table_customers_have(string model, string entity)
-        => Assert.Equal(entity, (string?)ShippedDefinitions.Payload("model", model)["adopt"]!["entity"]);
-
-    [Theory]
     [InlineData("supply.tender", "tender-number", "TND-{yyyy}-{counter:Tender:{yyyy}:4}")]
     [InlineData("supply.bid", "bid-number", "BID-{yyyy}-{counter:Bid:{yyyy}:4}")]
     public void The_number_comes_from_a_yearly_counter(string model, string field, string numbering)

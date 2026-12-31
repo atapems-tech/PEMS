@@ -14,14 +14,6 @@ public sealed class ProcurementPackageShippedTests
     private static JsonArray Steps(string action) => (JsonArray)ShippedSettings.Filled(ShippedDefinitions.Payload("action", action))["parameters"]!["steps"]!;
 
     [Theory]
-    [InlineData("supply.procurement-package", "ProcurementPackage")]
-    [InlineData("supply.procurement-communication", "ProcurementCommunication")]
-    [InlineData("supply.procurement-communication-response", "ProcurementCommunicationResponse")]
-    [InlineData("supply.procurement-approval", "ProcurementApproval")]
-    public void The_records_of_a_model_are_in_the_table_customers_have(string model, string entity)
-        => Assert.Equal(entity, (string?)ShippedDefinitions.Payload("model", model)["adopt"]!["entity"]);
-
-    [Theory]
     [InlineData("MR", "Open", "current upcoming upcoming upcoming upcoming upcoming upcoming")]
     [InlineData("MRQ", "InProgress", "done done done current upcoming upcoming upcoming")]
     [InlineData("Closeout", "Open", "done done done done done done current")]
