@@ -1127,8 +1127,9 @@ Words that changed (page or form: before → now):
 | LP89 | Improvement | A register that was imported again replaced all revisions of a document | Revisions are updated by their number, new ones are added, the others stay, and the change is in the history. An empty cell changes nothing | VDR, import of a register |
 | LP90 | Improvement | Limits and rules of permits had no page | One page with five lists and forms, with the right "Permit.Configure" (role HSE at first); a lower limit above the higher one is refused | Menu "Permit limits", /p/permit-limits |
 | LP91 | Limitation | A travel cost row and a taxi route leg had a rule of their own | They follow their request: who sees it sees them, in lists and sums | Travel cost claim, taxi request |
-| LP92 | Limitation | Comment status, reply, comment sheet and reply sheet were offered by the view of the document | Form and button ask the right "VDR.Edit" | VDR document |
+| LP92 | Limitation | Adding a comment, its status and reply, the comment sheet and the reply sheet had no right of their own | Form and button ask the right "VDR.Edit" | VDR document |
 | LP93 | Limitation | - | A confirmation by passkey is good for five minutes and once; after that the page asks to try again | Any step confirmed by passkey, registering a passkey |
-| LP94 | Limitation | The page of the recovery codes named a locked account | One general answer; the reason is in the log | /AccountRecovery |
+| LP94 | Limitation | The page of the recovery codes had several answers | One general answer; the reason is in the log | /AccountRecovery |
 | LP95 | Improvement | A refused receipt, decision or release showed the stored status word | The status in the words of the reader | Receipt from an order, rejected lines, release for shipment |
 | LP96 | Improvement | The key of a definition was typed for a role grant | It is chosen by a search from the definitions of the chosen kind | /f/definition-grant-create |
+| LP97 | Improvement | Failures without a recorded mode counted as repeated failures of one mode | Only failures of the same recorded mode are repeated ones | RCM, due reviews |
