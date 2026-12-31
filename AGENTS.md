@@ -26,11 +26,14 @@ The entry point for every AI agent and every developer in PEMS. The rules live i
 |---|---|
 | the way of a page, list, form, action, workflow or definition, and where each kind of rule belongs | [find your way](docs/how-to/find-your-way.md), one page |
 | the file for some words, a class or an action key; who uses it, its tests, its links in the graph | `python tools/definitions/where.py <words>`, 4 seconds |
-| how two parts are connected, over several steps | graphify: `graphify path "<A>" "<B>"`, `graphify explain "<X>"`; as old as its last update, so check the lines it names |
+| what stands in a file, before you read it | `python tools/definitions/outline.py <class or definition>`: its members or parts with their lines, a tenth of the text; then read only those lines |
+| how two parts are connected, over several steps | graphify: `graphify path "<A>" "<B>"`, `graphify explain "<X>"`, with the `--graph` that `python tools/graphify/update.py` prints |
 | what is read, right and closed, and which lines changed since | `python tools/definitions/areas.py`; read only the open lines, then `--close <area>` |
 | what an engine, component or definition can say | `python tools/definitions/inputs.py <name>` |
 
-Read only the two or three files these name. **What you had to find out and they did not say, you add in the same task**: one line on that page, or a better first line of the file. The graph holds only code, not these pages, and only the owner updates it; the finder joins both.
+Read only the two or three files these name. **What you had to find out and they did not say, you add in the same task**: one line on that page, or a better first line of the file. 
+
+**The graph is updated at the start of a large task only** (a refactor over many files, an audit, a new engine): `python tools/graphify/update.py`, 2 to 4 minutes, no tokens. Not after a step, not for a small task, and never committed. It finds about 85 of 100 uses, so before you delete or rename something `where.py <Class>` decides, which reads the code itself.
 
 ## The order of every task
 

@@ -8,7 +8,7 @@ description: Start of any PEMS coding task: the order of the work, the rules tha
 **The pattern (guideline 10 section 0):** definitions in the database -> generic engines -> registered components. A module is only definitions: the **model** first (fields, lists, forms, detail page, rules, access, workflow), then the **module** (screens over several models, rights, shared parts). For every need: use, extend, create, in this order.
 
 **Order of a task**
-1. AGENTS.md, then the chapters it names for your work. Where things are: `docs/how-to/find-your-way.md` and `python tools/definitions/where.py <words, class or action key>`. The Jira issue and what blocks it (`pems-jira-handover`).
+1. AGENTS.md, then the chapters it names for your work. Where things are: `docs/how-to/find-your-way.md` and `python tools/definitions/where.py <words, class or action key>`; what stands in a file: `python tools/definitions/outline.py <class or definition>`, then read only those lines. The Jira issue and what blocks it (`pems-jira-handover`).
 2. `python tools/module-guard/plan_check.py <plan or module key>`: each need fits a definition, or is a generic input of an engine or component.
 3. Branch `feature/SCRUM-n-name-<person>` from the newest `main`.
 4. Write. Every file you touch is better afterwards: shorter, one home for each thing, nothing left that is no longer used.

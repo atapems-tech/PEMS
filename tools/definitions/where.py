@@ -6,7 +6,7 @@
     python tools/definitions/where.py RecordLookups        # a class: its files, who uses it, its tests, its last changes
     python tools/definitions/where.py record.save          # the key of an action, source or effect: the file that runs it
 
-Read from the code at the moment it is asked, so it is never old. For a class it adds what the graph of graphify knows (graphify-out/graph.json),
+Read from the code at the moment it is asked, so it is never old. For a class it adds what the graph of graphify knows (tools/graphify/update.py),
 only from files that did not change since the graph was made. The ways a request takes: docs/how-to/find-your-way.md. Standard library only.
 """
 from __future__ import annotations
@@ -24,7 +24,6 @@ KINDS = {".cs", ".razor", ".js", ".py"}
 SKIP = re.compile(r"/(Migrations|wwwroot/lib|vendor|js-tests)/|\.min\.js$|\.(Designer|g)\.cs$")
 SAID = [re.compile(p, re.S) for p in (r"<summary>(.*?)</summary>", r"@\*(.*?)\*@", r"/\*+(.*?)\*/", r'"""(.*?)"""', r"\A\s*((?://[^\n]*\n)+)")]
 MOST, HEAD = 15, 6000
-GRAPH = ROOT / "graphify-out" / "graph.json"
 
 
 def git(*args: str) -> list[str]:
@@ -62,6 +61,11 @@ def handlers(key: str) -> list[str]:
     return git("grep", "-lE", rf"(DefinitionHandler\(|Key = |Name = |case ){named}|^ *{named} =>", "--", "PEMS.Web/*.cs")
 
 
+def definitions(key: str) -> list[str]:
+    """The shipped definitions that name a key."""
+    return [Path(f).stem for f in git("grep", "-lF", f'"{key}"', "--", "PEMS.Persistence/Definitions/System")]
+
+
 def linked(name: str, graph: dict, changed: set[str]) -> tuple[list[str], list[str], int]:
     """What the graph says a class uses and is used by, and how many of its links are too old to show."""
     owner = {n["id"]: n["label"].split(".")[0] for n in graph["nodes"] if n.get("source_file")}
@@ -81,9 +85,10 @@ def linked(name: str, graph: dict, changed: set[str]) -> tuple[list[str], list[s
 
 def graph_lines(name: str) -> list[str]:
     """The lines of the graph for a class; none without a graph, or when git does not know the commit it was made of."""
-    if not GRAPH.exists():
+    file = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")[0]) / "graphify-out" / "graph.json"
+    if not file.exists():
         return []
-    graph = json.loads(GRAPH.read_text(encoding="utf-8"))
+    graph = json.loads(file.read_text(encoding="utf-8"))
     made = graph.get("built_at_commit") or "none"
     day = git("log", "-1", "--format=%ad", "--date=short", made)
     if not day:
@@ -108,6 +113,9 @@ def main(asked: list[str]) -> int:
     if len(found) > MOST:
         print(f"... and {len(found) - MOST} more: say one more word")
     name = asked[0]
+    named = definitions(name) if len(asked) == 1 else []
+    if named:
+        print(f"named in {len(named)} definitions: " + ", ".join(named[:MOST]))
     if len(asked) == 1 and any(Path(f).stem.split(".")[0] == name for f in found):
         users = [f for f in git("grep", "-lw", name, "--", *FOLDERS) if Path(f).stem.split(".")[0] != name]
         for title, some in (("used by", [f for f in users if "Tests/" not in f]), ("tests", [f for f in users if "Tests/" in f])):
