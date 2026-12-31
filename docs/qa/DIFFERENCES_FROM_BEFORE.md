@@ -1095,3 +1095,40 @@ Words that changed (page or form: before → now):
 | LP57 | Improvement | A step of a flow copied a moment without its time | The time is kept. A condition of an own flow that compares a moment with today() may answer otherwise on that very day | Steps of a flow |
 | LP58 | Limitation | A discipline could take a code or name that another one holds as an import alias | It is refused with a text | Discipline master data |
 | LP59 | Limitation | A rollback over the REST API could publish a version whose targets are gone | It is refused with the reasons | POST /api/v1/definitions/{id}/actions/rollback |
+| LP60 | Improvement | "Apply" of an approved RCM decision failed for time, usage and condition based types and for "no strategy" | It makes the right strategy, and is not offered where none is meant; the plan has a first due date | RCM analysis, Decisions; PM plan |
+| LP61 | Limitation | A CBM strategy could be made for another equipment than its monitoring point | The point is chosen and its equipment follows | Condition monitoring |
+| LP62 | Improvement | A permit that passed by an emergency override read "Eligible" | It reads "Allowed by emergency override", with the bypassed conditions in a column | Permit, decisions of the gate |
+| LP63 | Improvement | Texts of the FMEA and the RCM were asked and shown nowhere; the notes of a review could not be written | Columns in the lists; a small form with an optional note | FMEA and RCM pages, RCM recommendations |
+| LP64 | Improvement | "Repeat failure" went by the count alone, and one waiting recommendation held back the other equipment of the strategy | It also needs two failures of one mode within the set gap, and is counted per equipment | RCM recommendations |
+| LP65 | Improvement | An alarm of a point without a profile was missing in the counts | It is counted | CBM dashboard |
+| LP66 | Improvement | Two dates without "Custom" were ignored, a long trend was cut without a word, its file had stored words | Given dates decide, the newest 2000 readings are shown and the file has all, in the words of the reader | Trend of a monitoring point |
+| LP67 | Limitation | Items of any FMEA could be chosen for a decision | Only those of the FMEA the RCM is based on | RCM, add a decision |
+| LP68 | Improvement | A monitoring point and a line of a draft FMEA or RCM could not be corrected | Edit, and switch off for a point, with the edit right of the area | Monitoring points, FMEA and RCM pages |
+| LP69 | Limitation | "Ready" was possible without a point; switched-off equipment was offered for a new point | Ready needs a point, telemetry needs an online reading; only active equipment is offered | Condition monitoring |
+| LP70 | Improvement | Refusals, notes and titles showed stored English words and inner numbers | The words of the reader and the tag | RCM recommendations, criticality, AI insights, permits, plan |
+| LP71 | Improvement | Sixty Persian headers had no unit; units of the KPIs were English; Persian texts read like a machine | Units as in English, in Persian; natural terms | Failure analysis, KPI, equipment, FMEA, RCM, help |
+| LP72 | Improvement | "Items in stock" showed a percent; "Documents under review" counted submitted ones only | "Share of items in stock"; also those in IDC review and checked | KPI dashboard |
+| LP73 | Improvement | A step of the catalogue diagnosis had a form of three values nobody reads | The form is gone | /p/pc-admin |
+| LP74 | Improvement | Buttons, choices and an import of the catalogue offered what does not work | Only what works is offered; the report counts and filters what it names, with months in words | /p/pc-admin, /p/pc-report |
+| LP75 | Improvement | No stop and no target of production could be recorded | List of stops on the run with "Record a stop" and "Close the stop"; a page of targets | /p/production-run-details, /p/production-targets |
+| LP76 | Improvement | Code, name and unit of a product or component were typed; a wrong code matched nothing without a word | The code is suggested from the materials and fills the name; units come from the unit list; default "raw material" | /f/production-recipe, /f/production-recipe-add-item |
+| LP77 | Improvement | Products, work centers, recipes and components could not be corrected or switched off | Edit and on/off with the right to edit production | Their lists, /p/production-recipe-details |
+| LP78 | Improvement | The stock ledger showed "WorkOrder 123" with the inner number | The kind in words and the number of the document in its own column | /p/inventory-ledger, material page |
+| LP79 | Limitation | A location, category, risk group or objective could be its own parent | Refused with a reason; a location stays in its warehouse | /f/storage-locations, /f/material-categories, /f/erm-rbs |
+| LP80 | Improvement | Suppliers and sections of the catalogue had no add and edit; its texts had inner words and two names for one thing | List and forms with the right of the administration; one word each | /p/pc-admin-suppliers, /p/pc-admin |
+| LP81 | Improvement | An urgent work request became Medium | Urgent is the highest priority | Work request, calculated priority |
+| LP82 | Limitation | A suggested tag that exists was "approved" without a change; a class given meanwhile was kept without a word; an unknown discipline or MR was "applied" | Refused with the reason | Document intelligence, equipment and AI classification |
+| LP83 | Limitation | A status word was typed; a lower limit above the higher one and an unknown code were saved | Chosen; refused in thirteen models; refused when it is changed | Evaluation limits, condition priorities, maintenance settings, classification rules |
+| LP84 | Limitation | A quantity of 0 or less was saved for material, skill and task | The form asks for more than 0 | Work order, job plan |
+| LP85 | Improvement | Record numbers and exact tags were typed | Searched lists; a link starts with its record | Relationship explorer, table extraction |
+| LP86 | Improvement | "Due" showed the day of asking | "Raised on" and "Requested on"; a work order shows its due day | Equipment, relationship explorer |
+| LP87 | Improvement | A wrong loop stayed for ever | The button "Take off", with the right that assigns | Instrument, control loop |
+| LP88 | Improvement | The lists hid the Persian name; effect and consequence had no field; record numbers and program words were shown | Name shown and searched; two selects; words of the reader | Maintenance master data, failure mode, shift handover, table extraction |
+| LP89 | Improvement | A register that was imported again replaced all revisions of a document | Revisions are updated by their number, new ones are added, the others stay, and the change is in the history. An empty cell changes nothing | VDR, import of a register |
+| LP90 | Improvement | Limits and rules of permits had no page | One page with five lists and forms, with the right "Permit.Configure" (role HSE at first); a lower limit above the higher one is refused | Menu "Permit limits", /p/permit-limits |
+| LP91 | Limitation | A travel cost row and a taxi route leg had a rule of their own | They follow their request: who sees it sees them, in lists and sums | Travel cost claim, taxi request |
+| LP92 | Limitation | Comment status, reply, comment sheet and reply sheet were offered by the view of the document | Form and button ask the right "VDR.Edit" | VDR document |
+| LP93 | Limitation | - | A confirmation by passkey is good for five minutes and once; after that the page asks to try again | Any step confirmed by passkey, registering a passkey |
+| LP94 | Limitation | The page of the recovery codes named a locked account | One general answer; the reason is in the log | /AccountRecovery |
+| LP95 | Improvement | A refused receipt, decision or release showed the stored status word | The status in the words of the reader | Receipt from an order, rejected lines, release for shipment |
+| LP96 | Improvement | The key of a definition was typed for a role grant | It is chosen by a search from the definitions of the chosen kind | /f/definition-grant-create |
