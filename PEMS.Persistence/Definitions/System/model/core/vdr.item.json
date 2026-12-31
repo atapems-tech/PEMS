@@ -1590,7 +1590,6 @@
             "submissions": {
               "model": "vdr.submission",
               "link": "vdr-item",
-              "replace": true,
               "start": { "header": "vendortransmittal", "match": "starts-with", "skip": 1 },
               "lead": "planned-first-issue-date",
               "fields": [

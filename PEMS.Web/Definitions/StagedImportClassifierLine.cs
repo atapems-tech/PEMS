@@ -259,8 +259,8 @@ public static partial class StagedImportClassifier
                     // a field whose row the commit creates is set by the commit
                     var updated = _written.Distinct().Where(f => f != _run.IdField && !_cells.Creates.ContainsKey(f) && Updates(f, old.GetValueOrDefault(f)))
                         .ToDictionary(f => f, f => Blank(_values.GetValueOrDefault(f)) ? null : _values.GetValueOrDefault(f), StringComparer.Ordinal);
-                    // a group that replaces its child rows (E1-a), or keeps its own key (MDR), is always written
-                    if (updated.Count == 0 && _cells.Creates.Count == 0 && !_run.Groups.Any(g => g.Replace || g.Keyed)) return Outcomes.NoChange;
+                    // a group that finds its child rows by a key is always written
+                    if (updated.Count == 0 && _cells.Creates.Count == 0 && !_run.Groups.Any(g => g.Keyed)) return Outcomes.NoChange;
                     _changes = updated;
                     return Outcomes.Update;
                 default:

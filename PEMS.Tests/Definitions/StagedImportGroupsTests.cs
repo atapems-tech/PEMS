@@ -25,6 +25,33 @@ public sealed class StagedImportGroupsTests
             Assert.True(ShippedDefinitions.Exists("action", "vdr-import-" + verb));
     }
 
+    [Fact]
+    public void A_register_that_comes_again_updates_a_revision_by_its_number_and_adds_the_new_ones()
+    {
+        var group = (JsonObject)Profile()["groups"]!["submissions"]!;
+        var key = StagedImportRelations.KeyOf(group);
+        Assert.Equal("revision-no", key);
+        Dictionary<string, object?> Revision(int id, int number, string? sheet)
+            => new() { ["id"] = id, ["vdr-item"] = 7, ["revision-no"] = number, ["comment-sheet-no"] = sheet, ["main-file"] = 40 + id };
+        Dictionary<string, object?>[] saved = [Revision(1, 0, "CS-0"), Revision(2, 1, "CS-1")];
+
+        var known = StagedImportRelations.KeyedChanges(key, saved,
+            new Dictionary<string, object?> { ["vdr-item"] = 7, ["revision-no"] = 1, ["comment-sheet-no"] = null, ["review-category"] = "AP" });
+        Assert.Equal(2, known!.Value.Saved["id"]);
+        Assert.Equal(["review-category"], known.Value.Changes.Keys);   // an empty cell clears nothing, and the file of the revision stays
+
+        Assert.Null(StagedImportRelations.KeyedChanges(key, saved, new Dictionary<string, object?> { ["revision-no"] = 2 }));   // a new one
+        Assert.Empty(StagedImportRelations.KeyedChanges(key, saved, Revision(0, 0, "CS-0").Where(v => v.Key != "id" && v.Key != "main-file").ToDictionary())!.Value.Changes);
+    }
+
+    [Fact]
+    public void The_key_of_a_group_names_a_field()
+    {
+        var profile = Profile();
+        profile["groups"]!["submissions"]!["unique"] = new JsonObject { ["prefer"] = new JsonArray("review-category") };
+        Assert.Contains(new StagedImportStageAction(null!, null!).ValidateParameters(profile), e => e.Pointer == "/groups/submissions/unique");
+    }
+
     private static MemoryStream Book()
     {
         using var wb = new XLWorkbook();

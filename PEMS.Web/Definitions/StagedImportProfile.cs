@@ -260,7 +260,7 @@ public static class StagedImportProfile
         errors.Expect(group["derive"], v => v is JsonArray rules
             && rules.All(x => x is JsonObject rule && !string.IsNullOrWhiteSpace(Str(rule["field"]))), at + "/derive",
             "derive is a list of { field, cases | join | copy | set }.");
-        errors.Expect(group["replace"], IsYesNo, at + "/replace", "replace is true or false.");
+        errors.Expect(group["unique"], v => v is JsonObject unique && Slug.IsValid(Str(unique["field"])), at + "/unique", "unique is { field, prefer }.");
         errors.Expect(group["fromRepeat"], IsYesNo, at + "/fromRepeat", "fromRepeat is true or false.");
         errors.Expect(group["lookups"], v => v is JsonObject, at + "/lookups", "lookups maps a field of the child to its lookup rules.");
         errors.Expect(group["links"], IsLinks, at + "/links", LinksShape);

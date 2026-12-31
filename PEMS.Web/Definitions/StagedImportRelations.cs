@@ -145,15 +145,27 @@ public static class StagedImportRelations
         return changes;
     }
 
-    /// <summary>The saved child rows of the record <paramref name="parentId"/> that hold the group's <c>existing.where</c>.</summary>
+    /// <summary>The field that tells the blocks of a group with a model apart (<c>unique.field</c>), or null.</summary>
+    public static string? KeyOf(JsonObject group) => group["model"] is null ? null : Str((group["unique"] as JsonObject)?["field"]);
+
+    /// <summary>The saved child that holds the same <paramref name="key"/> as the block, with what the block changes on it: an empty cell changes nothing.
+    /// Null when no saved child has the key. Pure.</summary>
+    public static (Dictionary<string, object?> Saved, Dictionary<string, object?> Changes)? KeyedChanges(string? key,
+        IReadOnlyList<Dictionary<string, object?>> saved, IReadOnlyDictionary<string, object?> values)
+    {
+        if (key is null || StagedImportClassifier.Blank(values.GetValueOrDefault(key))
+            || saved.LastOrDefault(s => Same(s.GetValueOrDefault(key), values.GetValueOrDefault(key))) is not { } own) return null;
+        return (own, values.Where(v => !StagedImportClassifier.Blank(v.Value) && !Same(own.GetValueOrDefault(v.Key), v.Value)).ToDictionary(StringComparer.Ordinal));
+    }
+
+    /// <summary>The saved child rows of the record <paramref name="parentId"/> that hold <paramref name="where"/> (the group's <c>existing.where</c>).</summary>
     internal static async Task<List<Dictionary<string, object?>>> SavedChildrenAsync(IServiceProvider services, PEMSDbContext db, RecordModel child,
-        string link,
-        int parentId, JsonObject existing, string? userName, CancellationToken ct)
+        string link, int parentId, JsonObject? where, string? userName, CancellationToken ct)
     {
         var parameters = new List<object?>();
         var filter = new RecordFilter(child, parameters);
         filter.Add($"{RecordSql.Column(child, link)} = {filter.Param(parentId)}");
-        await filter.WhereAsync(services, existing["where"] as JsonObject, null, userName, ct);
+        await filter.WhereAsync(services, where, null, userName, ct);
         var names = RecordFields.All(child);
         return await RecordDb.RowsAsync(db,
             $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(child, n)))} FROM {RecordSql.Quoted(child.Key)}{filter.Sql} ORDER BY "
