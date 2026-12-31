@@ -18,7 +18,21 @@
     },
     "fields": [
       { "slug": "permit-type", "required": true, "choices": "permits.permit.permit-type" },
-      { "slug": "action", "required": true },
+      {
+        "slug": "action",
+        "required": true,
+        "choices": [
+          { "slug": "approve", "value": "Approve" },
+          { "slug": "reject", "value": "Reject" },
+          { "slug": "close", "value": "Close" },
+          { "slug": "verify", "value": "Verify", "title": { "fa": "تأیید LOTO", "en": "LOTO verify" } },
+          { "slug": "confirm", "value": "Confirm", "title": { "fa": "تأیید SIMOPS", "en": "SIMOPS Confirm" } },
+          { "slug": "resolve", "value": "Resolve", "title": { "fa": "رفع تداخل SIMOPS", "en": "SIMOPS Resolve" } },
+          { "slug": "accept-risk", "value": "AcceptRisk", "title": { "fa": "پذیرش ریسک SIMOPS", "en": "SIMOPS accept risk" } },
+          { "slug": "start-work", "value": "StartWork", "title": { "fa": "شروع کار", "en": "Start work" } },
+          { "slug": "emergency-override", "value": "EmergencyOverride", "title": { "fa": "عبور اضطراری", "en": "Emergency override" } }
+        ]
+      },
       {
         "slug": "certification",
         "type": "lookup",
@@ -35,6 +49,50 @@
         "targetLabel": "name",
         "labelWith": "model"
       }
-    ]
+    ],
+    "rules": {
+      "unique": [{ "fields": ["permit-type", "action"], "message": { "use": "permits.already-said" } }],
+      "validation": [
+        {
+          "when": "isEmpty(values.certification) and isEmpty(values.qualification)",
+          "field": "certification",
+          "message": { "fa": "یک گواهینامه یا یک صلاحیت انتخاب کنید.", "en": "Choose a certification or a qualification." }
+        }
+      ]
+    },
+    "list": {
+      "permit-competency-requirements": {
+        "use": "permits.limit-list",
+        "with": { "page": "permit-competency-requirements", "en": "Competency requirements", "fa": "صلاحیت‌های لازم برای اقدام" },
+        "columns": [
+          { "key": "permitType", "width": 180 },
+          { "key": "action", "width": 180 },
+          { "key": "certificationName", "header": { "en": "Certification", "fa": "گواهینامه" }, "width": 220 },
+          { "key": "qualificationName", "header": { "en": "Qualification", "fa": "صلاحیت" }, "width": 220 },
+          "isActive"
+        ],
+        "rows": {
+          "fields": ["permitType", "action", "isActive"],
+          "sort": ["permit-type", "action"],
+          "lookups": { "certificationName": "certification.name", "qualificationName": "qualification.name" }
+        }
+      }
+    },
+    "form": {
+      "permit-competency-requirements": {
+        "use": "permits.limit-form",
+        "with": { "one": "competency requirement", "en": "Competency requirement", "fa": "صلاحیت لازم برای اقدام" },
+        "reads": {
+          "permit-certification-choices": { "use": "permits.proof-choices", "with": { "of": "certification", "en": "Certifications", "fa": "گواهینامه‌ها" } },
+          "permit-qualification-choices": { "use": "permits.proof-choices", "with": { "of": "qualification", "en": "Qualifications", "fa": "صلاحیت‌ها" } }
+        },
+        "fields": [
+          "permit-type",
+          "action",
+          { "field": "certification", "optionsFrom": "permit-certification-choices" },
+          { "field": "qualification", "optionsFrom": "permit-qualification-choices" }
+        ]
+      }
+    }
   }
 }

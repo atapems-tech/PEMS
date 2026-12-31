@@ -16,6 +16,7 @@ public sealed class LimitsInOrderShippedTests
     [InlineData("km.limits", "years-first-under", "years-second-up-to")]
     [InlineData("maintenance.evaluation-limit", "low-value", "high-value")]
     [InlineData("reliability.condition-point", "alarm-low", "alarm-high")]
+    [InlineData("permits.gas-limit", "min-value", "max-value")]
     [InlineData("reliability.settings", "criticality-b-from", "criticality-a-from")]
     [InlineData("reliability.settings", "weibull-early-below", "weibull-wear-above")]
     [InlineData("supply.settings", "grade-c-from", "grade-b-from")]

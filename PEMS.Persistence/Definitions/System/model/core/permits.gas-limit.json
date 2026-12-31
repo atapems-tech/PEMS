@@ -24,6 +24,26 @@
       { "slug": "min-value", "type": "decimal", "title": { "fa": "کمینه", "en": "Lowest value" } },
       { "slug": "max-value", "type": "decimal", "title": { "fa": "بیشینه", "en": "Highest value" } },
       { "slug": "permit-type", "choices": "permits.permit.permit-type" }
-    ]
+    ],
+    "rules": { "unique": [{ "fields": ["parameter", "permit-type"], "message": { "use": "permits.already-said" } }], "validation": [{ "use": "core.in-order", "with": { "low": "min-value", "high": "max-value" } }] },
+    "list": {
+      "permit-gas-limits": {
+        "use": "permits.limit-list",
+        "with": { "page": "permit-gas-limits", "en": "Gas limits", "fa": "حدهای مجاز گاز" },
+        "columns": ["parameter", "unit", { "key": "minValue", "width": 130 }, { "key": "maxValue", "width": 130 }, { "key": "permitType", "width": 200 }, "isActive"],
+        "rows": {
+          "fields": ["parameter", "unit", "minValue", "maxValue", "permitType", "isActive"],
+          "search": ["parameter"],
+          "sort": ["parameter", "permit-type"]
+        }
+      }
+    },
+    "form": {
+      "permit-gas-limits": {
+        "use": "permits.limit-form",
+        "with": { "one": "gas limit", "en": "Gas limit", "fa": "حد مجاز گاز" },
+        "fields": ["parameter", "unit", "min-value", "max-value", { "use": "permits.every-type" }]
+      }
+    }
   }
 }

@@ -19,6 +19,22 @@
       { "slug": "permit-type-a", "title": { "fa": "نوع نخست", "en": "First type" }, "required": true, "choices": "permits.permit.permit-type" },
       { "slug": "permit-type-b", "title": { "fa": "نوع دوم", "en": "Second type" }, "required": true, "choices": "permits.permit.permit-type" },
       { "slug": "severity", "required": true, "choices": "permits.simops-conflict.severity" }
-    ]
+    ],
+    "rules": { "unique": [{ "fields": ["permit-type-a", "permit-type-b"], "symmetric": true, "message": { "use": "permits.already-said" } }] },
+    "list": {
+      "permit-simops-rules": {
+        "use": "permits.limit-list",
+        "with": { "page": "permit-simops-rules", "en": "SIMOPS rules", "fa": "قواعد تعارض مجوزها" },
+        "columns": [{ "key": "permitTypeA", "width": 200 }, { "key": "permitTypeB", "width": 200 }, { "key": "severity" }, "isActive"],
+        "rows": { "fields": ["permitTypeA", "permitTypeB", "severity", "isActive"], "sort": ["permit-type-a", "permit-type-b"] }
+      }
+    },
+    "form": {
+      "permit-simops-rules": {
+        "use": "permits.limit-form",
+        "with": { "one": "SIMOPS rule", "en": "SIMOPS rule", "fa": "قاعده‌ی تعارض مجوزها" },
+        "fields": ["permit-type-a", "permit-type-b", "severity"]
+      }
+    }
   }
 }

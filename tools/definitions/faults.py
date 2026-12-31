@@ -75,8 +75,6 @@ ACCEPTED = {
         "forms/packager-definitions", "forms/packager-feed", "forms/packager-feed-preview", "forms/packager-install", "forms/packager-update"],
     (14, "links between two lists, chosen in the form of a failure mode or a failure cause"): [
         "seed/maintenance-cause-mechanisms", "seed/maintenance-mode-causes"],
-    (14, "no right exists yet for who may keep these rows: a question to the owner"): [
-        "seed/permits-execution-requirement", "seed/permits-gas-limit", "seed/permits-gas-validity", "seed/permits-simops-rule"],
     (14, "the steps of a process that is fixed; the rows only give each step its name and who may be added to it"): ["seed/part-catalogue-reference-data"],
     (17, "read documents and imports store words of their own here; the choices only give the usual ones a title"): [
         "forms/eng-doc-issue issuePurpose", "forms/intake-route issuePurpose", "forms/eng-doc-edit documentType"],

@@ -215,4 +215,44 @@ public sealed class PermitModelsShippedTests
         Assert.Equal(rows, seed["rows"]!.AsArray().Count);
         Assert.NotEmpty(seed["addMissing"]!.AsArray());
     }
+
+    // ---- who keeps the limits and rules
+
+    [Theory]
+    [InlineData("gas-limit", "permit-gas-limits")]
+    [InlineData("gas-validity", "permit-gas-validities")]
+    [InlineData("execution-requirement", "permit-execution-requirements")]
+    [InlineData("simops-rule", "permit-simops-rules")]
+    [InlineData("competency-requirement", "permit-competency-requirements")]
+    public void Every_limit_has_a_list_and_a_form_under_one_right(string slug, string page)
+    {
+        const string right = "Permit.Configure";
+        Assert.Equal(right, (string?)ShippedDefinitions.Payload("data-source", page)["permission"]);
+        foreach (var verb in new[] { "create", "edit", "toggle" })
+        {
+            var action = ShippedDefinitions.Payload("action", $"{page}-{verb}");
+            Assert.Equal(right, (string?)action["permission"] ?? (string?)action["parameters"]!["permission"]);
+        }
+        Assert.Equal("/f/" + page, (string?)Limits().Select(p => p["inputs"]?["blocks"]?[0]?["href"]).Single(h => (string?)h == "/f/" + page));
+        Assert.Contains(Limits(), p => (string?)p["component"] == "def:" + page);
+        Assert.NotEmpty(ShippedDefinitions.Payload("model", "permits." + slug)["rules"]!["unique"]!.AsArray());   // two rows for one thing would contradict each other
+    }
+
+    private static IEnumerable<JsonObject> Limits()
+        => ((JsonObject)ShippedDefinitions.Payload("page", "permit-limits")["regions"]!).SelectMany(r => r.Value!.AsArray()).OfType<JsonObject>();
+
+    [Fact]
+    public void The_limits_of_permits_are_kept_by_the_HSE_role()
+    {
+        Assert.Equal("Permit.Configure", (string?)ShippedDefinitions.Payload("page", "permit-limits")["permission"]);
+        Assert.Contains("Permit.Configure", ShippedDefinitions.Rights("permit-governance")["HSE"]);
+    }
+
+    [Fact]
+    public void A_competency_rule_names_the_actions_the_authority_check_asks_for()
+    {
+        var asked = ShippedDefinitions.Payload("data-source", "permit-authority")["parameters"]!["cases"]!.AsArray().Select(c => (string)c!["values"]!["action"]!);
+        var action = ModelRecords.Parse("permits", "competency-requirement", ShippedDefinitions.Payload("model", "permits.competency-requirement").ToJsonString()).Field("action")!;
+        Assert.Equal(asked.Order(StringComparer.Ordinal), action.Choices!.Select(c => c.Value).Order(StringComparer.Ordinal));
+    }
 }
