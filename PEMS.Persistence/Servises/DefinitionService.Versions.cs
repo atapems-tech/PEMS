@@ -1,5 +1,4 @@
 ﻿using System.Linq.Expressions;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -101,7 +100,7 @@ public sealed partial class DefinitionService
         VersionNumber = number,
         Status = DefinitionStatus.Draft,
         PayloadJson = canonicalPayload,
-        ContentHash = Hash(canonicalPayload),
+        ContentHash = DefinitionSectionIndex.Hash(canonicalPayload),
         ChangeSummary = Trim(summary, 500),
         ClonedFromVersionId = clonedFrom,
         CreatedAtUtc = now,
@@ -267,7 +266,10 @@ public sealed partial class DefinitionService
                 await hook.DraftedAsync(new DefinitionDraft(def.Kind, def.Key, def.AppKey, draft.VersionNumber, draft.PayloadJson, actor,
                     discarded), ct);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException) { }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _log?.LogError(ex, "What follows the draft of {Definition} failed.", def.Key);
+            }
         }
     }
 
@@ -286,8 +288,6 @@ public sealed partial class DefinitionService
         if (string.IsNullOrWhiteSpace(json)) return false;
         try { var n = JsonNode.Parse(json); return n is JsonObject or JsonValue; } catch (JsonException) { return false; }
     }
-
-    public static string Hash(string canonical) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical))).ToLowerInvariant();
 
     /// <summary>Compact JSON with sorted property names; limits on size, depth and shape (must be an object).</summary>
     private string? Canonicalize(string? json, out DefinitionFieldError? error)

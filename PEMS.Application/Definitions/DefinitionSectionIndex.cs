@@ -24,6 +24,9 @@ public sealed record HeldDefinition(PublishedDefinition Definition, string Conta
 /// them: built from the published rows by <see cref="DefinitionSections.Expand"/>, the same rule the files use.</summary>
 public sealed class DefinitionSectionIndex
 {
+    /// <summary>The hash of a definition by which a change of its text is seen.</summary>
+    public static string Hash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text))).ToLowerInvariant();
+
     private readonly Dictionary<(string AppKey, string Kind, string Key), HeldDefinition> _held;
     private readonly Dictionary<(string AppKey, string Kind, string Key), HeldDefinition> _whole;
     private readonly HashSet<(string AppKey, string Kind, string Key)> _containers;
@@ -145,7 +148,5 @@ public sealed class DefinitionSectionIndex
             var parts = DefinitionSections.Expand(row.Kind, row.Key, payload, pieces).Definitions;
             return Known[id] = parts.Concat(NestedDefinitions.WithoutHead(row.Kind, payload, parts)).Select(d => (d, Hash(d.PayloadJson))).ToList();
         }
-
-        private static string Hash(string payloadJson) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(payloadJson))).ToLowerInvariant();
     }
 }

@@ -62,11 +62,6 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
         return true;
     }
 
-    /// <summary>The id of the batch as posted under <c>id</c>, or null.</summary>
-    protected static int? BatchId(ActionInvocation invocation)
-        => int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id)
-            && id > 0 ? id : null;
-
     /// <summary>A stored batch, with the parameters a run uses for it (<see cref="StagedImportProfile.ForBatch"/>).</summary>
     protected sealed record Batch(int Id, RecordModel Target, JsonObject Parameters, string? Status, int Committed)
     {
@@ -152,7 +147,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : Stag
     public override async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         if (invocation.Parameters is not { } p) return ActionOutcome.Refused(EngineText("stagedImport.commitActionNotSetUp"));
-        if (BatchId(invocation) is not { } batchId) return ActionOutcome.Refused(NoBatchId);
+        if (RecordWriteAction.Id(invocation) is not { } batchId) return ActionOutcome.Refused(NoBatchId);
         using var scope = ActionScope.Open(Scopes);
         var (batch, refusal) = await OpenBatchAsync(scope.ServiceProvider, invocation, batchId, MayNotCommit, ct, StagedImportStageAction.BatchRecordModel,
             StagedImportStageAction.RowRecordModel);
@@ -193,7 +188,7 @@ public sealed class StagedImportDiscardAction(IServiceScopeFactory scopes) : Sta
     public override async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         if (invocation.Parameters is not { } p) return ActionOutcome.Refused(EngineText("stagedImport.discardActionNotSetUp"));
-        if (BatchId(invocation) is not { } batchId) return ActionOutcome.Refused(NoBatchId);
+        if (RecordWriteAction.Id(invocation) is not { } batchId) return ActionOutcome.Refused(NoBatchId);
         using var scope = ActionScope.Open(Scopes);
         if ((await OpenBatchAsync(scope.ServiceProvider, invocation, batchId, EngineText("stagedImport.youDoNotHavePermissionDiscard"), ct,
             StagedImportStageAction.BatchRecordModel)).Refusal is { } refusal) return ActionOutcome.Refused(refusal);
@@ -217,7 +212,7 @@ public sealed class StagedImportRejectAction(IServiceScopeFactory scopes) : Stag
     public override async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         if (invocation.Parameters is not { } p) return ActionOutcome.Refused(EngineText("stagedImport.rejectActionNotSetUp"));
-        if (BatchId(invocation) is not { } batchId) return ActionOutcome.Refused(NoBatchId);
+        if (RecordWriteAction.Id(invocation) is not { } batchId) return ActionOutcome.Refused(NoBatchId);
         if (StagedImportCommit.Selection.From(invocation.Values) is not { } selection)
             return ActionOutcome.Refused(EngineText("stagedImport.chooseRowsReject"));
         if (selection.Ids.Count > MaxRows)

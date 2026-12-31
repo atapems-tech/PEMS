@@ -193,7 +193,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
 
         Touch(draft, expectedDraftRevision);
         draft.PayloadJson = canonical!;
-        draft.ContentHash = Hash(canonical!);
+        draft.ContentHash = DefinitionSectionIndex.Hash(canonical!);
         draft.IsShipped = false;   // an edited draft is the customer's
         draft.Status = DefinitionStatus.Draft;
         draft.ValidatedAtUtc = null;

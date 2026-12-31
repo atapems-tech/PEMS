@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
@@ -11,9 +12,11 @@ public class NotificationService : INotificationService
 {
     private readonly PEMSDbContext _context;
     private readonly INotificationBroadcaster _broadcaster;
+    private readonly ILogger<NotificationService>? _log;
 
-    public NotificationService(PEMSDbContext context, INotificationBroadcaster broadcaster)
+    public NotificationService(PEMSDbContext context, INotificationBroadcaster broadcaster, ILogger<NotificationService>? log = null)
     {
+        _log = log;
         _context = context;
         _broadcaster = broadcaster;
     }
@@ -63,9 +66,10 @@ public class NotificationService : INotificationService
                 foreach (var entity in created)
                     await _broadcaster.BroadcastNotificationAsync(entity.UserId, Map(entity), unread.GetValueOrDefault(entity.UserId));
             }
-            catch
+            catch (Exception ex)
             {
                 // the live message is optional: its failure must not undo the notification
+                _log?.LogWarning(ex, "The live message of a notification could not be sent.");
             }
         }
     }
@@ -225,8 +229,9 @@ public class NotificationService : INotificationService
         {
             await _broadcaster.BroadcastUnreadCountAsync(userId, await GetUnreadCountAsync(userId));
         }
-        catch
+        catch (Exception ex)
         {
+            _log?.LogWarning(ex, "The live count of unread notifications could not be sent.");
         }
     }
 }

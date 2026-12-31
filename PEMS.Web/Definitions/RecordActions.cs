@@ -121,7 +121,8 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
     protected abstract Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p, ActionInvocation invocation,
         CancellationToken ct);
 
-    protected static int? Id(ActionInvocation invocation)
+    /// <summary>The id of the record as posted under <c>id</c>, or null.</summary>
+    protected internal static int? Id(ActionInvocation invocation)
         => int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0 ? id : null;
 
     /// <summary>Applies the mapped form values to <paramref name="row"/>; the first value that does not fit refuses on its form field.</summary>

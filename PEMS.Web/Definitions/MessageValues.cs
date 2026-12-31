@@ -14,6 +14,7 @@ public static class MessageValues
     private static readonly System.Text.RegularExpressions.Regex Name = new("^[a-z][a-z0-9]{0,30}$",
         System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
+    /// <summary>The names of an object that hold a text, each with its text.</summary>
     public static IReadOnlyDictionary<string, string> Parse(JsonNode? node)
         => (node as JsonObject ?? []).Where(p => Str(p.Value) is not null).ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal);
 

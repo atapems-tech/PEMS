@@ -46,7 +46,8 @@ public static class FilteredParts
 
     private static bool IsSaid(JsonNode? node) => node is JsonArray || IsYesNo(node);
 
-    private static IEnumerable<JsonObject> Parts(JsonNode? regions)
+    /// <summary>The parts of all regions of a page.</summary>
+    internal static IEnumerable<JsonObject> Parts(JsonNode? regions)
         => (regions as JsonObject ?? new JsonObject()).Select(r => r.Value).OfType<JsonArray>().SelectMany(r => r).OfType<JsonObject>();
 
     private static IEnumerable<JsonNode?> Fields(JsonObject part)

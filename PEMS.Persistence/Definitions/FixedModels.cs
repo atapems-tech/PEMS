@@ -61,7 +61,7 @@ public sealed class FixedModels
         var served = ReadOnlyParts.Over(Kind, own, package);
         if (JsonNode.DeepEquals(served, own)) return stored;
         var payload = served.ToJsonString();
-        return stored with { PayloadJson = payload, ContentHash = DefinitionService.Hash(payload) };
+        return stored with { PayloadJson = payload, ContentHash = DefinitionSectionIndex.Hash(payload) };
     }
 
     private static string? Name(JsonObject? table) => table is null ? null : $"{table["schema"] ?? "dbo"}.{table["name"]}";

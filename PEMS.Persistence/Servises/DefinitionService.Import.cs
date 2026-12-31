@@ -104,7 +104,7 @@ public sealed partial class DefinitionService
     /// </summary>
     private static bool IsHere(Definition? row, DefinitionPackageItem item, bool shipped)
     {
-        var hash = Hash(item.PayloadJson);
+        var hash = DefinitionSectionIndex.Hash(item.PayloadJson);
         bool Is(DefinitionVersion? v) => v?.ContentHash == hash
             && (v.TitleJson is null || SameTexts(v.TitleJson, v.DescriptionJson, item.TitleJson, item.DescriptionJson));
         if (row != null && OpenDraft(row) is { } draft) return Is(draft) || Is(ProductOf(row, draft));
@@ -128,7 +128,7 @@ public sealed partial class DefinitionService
             errors.Add(Told(at + "/title", "invalid-json", "Def_Err_InvalidJson", "definition.titleMustStringLanguageMap"));
         var canonical = Canonicalize(item.PayloadJson, out var error);
         if (error != null) { errors.Add(error with { Pointer = at + "/payload" }); return null; }
-        if (!string.Equals(Hash(canonical!), item.ContentHash, StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(DefinitionSectionIndex.Hash(canonical!), item.ContentHash, StringComparison.OrdinalIgnoreCase))
             errors.Add(Told(at + "/contentHash", "hash-mismatch", "Def_Err_Hash", "definition.payloadDoesNotMatchContent"));
         if (DefinitionSections.IsContainerKind(item.Kind))
             errors.AddRange(Check(item.Kind, canonical!).Select(e => e with { Pointer = at + "/payload" + e.Pointer }));

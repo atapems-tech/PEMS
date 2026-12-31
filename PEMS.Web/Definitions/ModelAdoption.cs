@@ -19,15 +19,13 @@ public sealed record ModelAdoption(string Entity, IReadOnlyDictionary<string, st
         if (node is not JsonObject o) return null;
         var store = AdoptedStore.Parse(o["table"]) ?? (o["table"] is null ? AdoptedStore.Of(Str(o["entity"])) : null);   // a table named by the definition
         if ((Str(o["entity"]) ?? store?.Name) is not { } entity) return null;
-        static Dictionary<string, string> Map(JsonNode? n) => (n as JsonObject ?? []).Where(p => Str(p.Value) is not null)
-            .ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal);
         var values = (o["columns"] as JsonObject ?? []).Select(p => (p.Key, Values: AdoptedValues.Parse(p.Value))).Where(p => p.Values is not null)
             .ToDictionary(p => p.Key, p => p.Values!, StringComparer.Ordinal);
         var children = (o["columns"] as JsonObject ?? []).Select(p => (p.Key, Child: AdoptedChild.Parse(p.Value))).Where(p => p.Child is not null)
             .ToDictionary(p => p.Key, p => p.Child!, StringComparer.Ordinal);
         var links = (o["columns"] as JsonObject ?? []).Select(p => (p.Key, Links: AdoptedLinks.Parse(p.Value))).Where(p => p.Links is not null)
             .ToDictionary(p => p.Key, p => p.Links!, StringComparer.Ordinal);
-        return new ModelAdoption(entity, Map(o["columns"]), Map(o["system"]), On(o["write"]))
+        return new ModelAdoption(entity, MessageValues.Parse(o["columns"]), MessageValues.Parse(o["system"]), On(o["write"]))
         {
             Named = (o["columns"] as JsonObject ?? []).Select(p => p.Key).ToHashSet(StringComparer.Ordinal),
             Values = values, Children = children, Links = links, Store = store,
