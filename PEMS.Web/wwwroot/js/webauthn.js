@@ -29,8 +29,7 @@ async function pemsRegisterPasskey(nickname, antiForgeryToken) {
 
     const optionsResp = await PemsFetch.answer("/WebAuthn/GetRegistrationOptions");
     if (!optionsResp.ok) return { success: false, error: passkeyText("options") };
-    const optionsJson = await optionsResp.text();
-    const options = JSON.parse(optionsJson);
+    const options = await optionsResp.json();
 
     const publicKey = {
         ...options,
@@ -58,7 +57,6 @@ async function pemsRegisterPasskey(nickname, antiForgeryToken) {
 
     const form = new FormData();
     form.append("attestationResponseJson", attestationResponseJson);
-    form.append("optionsJson", optionsJson);
     form.append("nickname", nickname || "");
     form.append("__RequestVerificationToken", antiForgeryToken);
 
@@ -77,8 +75,7 @@ async function pemsPerformStepUp() {
         try { const body = await optionsResp.json(); if (body.error) error = body.error; } catch { /* ignore */ }
         return { success: false, error };
     }
-    const optionsJson = await optionsResp.text();
-    const options = JSON.parse(optionsJson);
+    const options = await optionsResp.json();
 
     const publicKey = {
         ...options,
@@ -105,5 +102,5 @@ async function pemsPerformStepUp() {
         }
     });
 
-    return { success: true, assertionResponseJson, optionsJson };
+    return { success: true, assertionResponseJson };
 }

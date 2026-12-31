@@ -187,6 +187,7 @@ public sealed class BreakGlassServiceTests : IDisposable
     {
         Assert.Equal(new[] { "::1", "10.0.0.1" }, BreakGlassRules.ForwardedAddresses("for=\"[::1]:443\";proto=https, for=10.0.0.1:8080"));
         Assert.True(BreakGlassRules.IsAddressAllowed(IPAddress.Loopback, new[] { "for=\"[::1]:443\"" }, Array.Empty<IPNetwork>()));
+        Assert.False(BreakGlassRules.IsAddressAllowed(IPAddress.Loopback, new[] { "for=127.0.0.1, by=10.0.0.1;proto=https" }, Array.Empty<IPNetwork>()));   // a hop without a name
         Assert.False(BreakGlassRules.IsAddressAllowed(null, Array.Empty<string>(), Array.Empty<IPNetwork>()));
         Assert.Empty(BreakGlassRules.ParseNetworks(" "));
         Assert.Throws<InvalidOperationException>(() => BreakGlassRules.ParseNetworks("10.0.0.0/99"));

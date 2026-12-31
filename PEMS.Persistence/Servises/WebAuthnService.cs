@@ -10,18 +10,20 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>WebAuthn and passkeys with Fido2NetLib on the server. PEMS sees and keeps only CredentialId, PublicKey and SignCount, never biometric data. The
-/// one-time challenge and the SignCount of the library guard against a replay.</summary>
+/// <summary>WebAuthn and passkeys with Fido2NetLib on the server. PEMS sees and keeps only CredentialId, PublicKey and SignCount, never biometric data. An
+/// answer is checked against the options <see cref="PasskeyChallenges"/> kept, and the SignCount of the library is compared.</summary>
 public class WebAuthnService : IWebAuthnService
 {
     private readonly IFido2 _fido2;
     private readonly PEMSDbContext _context;
+    private readonly PasskeyChallenges _challenges;
     private readonly ILogger<WebAuthnService> _log;
 
-    public WebAuthnService(IFido2 fido2, PEMSDbContext context, ILogger<WebAuthnService> log)
+    public WebAuthnService(IFido2 fido2, PEMSDbContext context, PasskeyChallenges challenges, ILogger<WebAuthnService> log)
     {
         _fido2 = fido2;
         _context = context;
+        _challenges = challenges;
         _log = log;
     }
 
@@ -50,17 +52,19 @@ public class WebAuthnService : IWebAuthnService
             AttestationPreference = AttestationConveyancePreference.None
         });
 
-        return options.ToJson();
+        return Kept(PasskeyUse.Register, userId, options.Challenge, options.ToJson());
     }
 
     public async Task<(bool Success, string? Error, int? CredentialDbId)> CompleteRegistrationAsync(
-        int userId, string attestationResponseJson, string optionsJson, string? nickname)
+        int userId, string attestationResponseJson, string? nickname)
     {
         try
         {
             var attestationResponse = JsonSerializer.Deserialize<AuthenticatorAttestationRawResponse>(attestationResponseJson);
             if (attestationResponse == null) return (false, Say("passkey.responseInvalid"), null);
 
+            if (_challenges.Take(PasskeyUse.Register, userId, attestationResponse.Response?.ClientDataJson) is not { } optionsJson)
+                return (false, Say("passkey.expired"), null);
             var originalOptions = CredentialCreateOptions.FromJson(optionsJson);
 
             var result = await _fido2.MakeNewCredentialAsync(new MakeNewCredentialParams
@@ -115,17 +119,25 @@ public class WebAuthnService : IWebAuthnService
             UserVerification = UserVerificationRequirement.Preferred
         });
 
-        return options.ToJson();
+        return Kept(PasskeyUse.Confirm, userId, options.Challenge, options.ToJson());
+    }
+
+    private string Kept(PasskeyUse use, int userId, byte[] challenge, string optionsJson)
+    {
+        _challenges.Keep(use, userId, challenge, optionsJson);
+        return optionsJson;
     }
 
     public async Task<(bool Success, string? Error, int? CredentialDbId)> CompleteAssertionAsync(
-        int userId, string assertionResponseJson, string optionsJson)
+        int userId, string assertionResponseJson)
     {
         try
         {
             var assertionResponse = JsonSerializer.Deserialize<AuthenticatorAssertionRawResponse>(assertionResponseJson);
             if (assertionResponse == null) return (false, Say("passkey.responseInvalid"), null);
 
+            if (_challenges.Take(PasskeyUse.Confirm, userId, assertionResponse.Response?.ClientDataJson) is not { } optionsJson)
+                return (false, Say("passkey.expired"), null);
             var originalOptions = AssertionOptions.FromJson(optionsJson);
 
             var storedCredential = await _context.WebAuthnCredentials

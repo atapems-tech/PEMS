@@ -293,10 +293,10 @@ public sealed class StepActionsTests
         var handler = new Recorder("permit.close");
         var verifier = new Verifier(new StepUpResult(StepUpStatus.Passed));
         var result = await new ActionExecutor(new OneAction(Protected), new AllowAll(), [handler], verifier)
-            .RunAsync("create-both", Invocation(Params("{}"), ("webAuthnAssertionJson", "{a}"), ("webAuthnOptionsJson", "{o}")));
+            .RunAsync("create-both", Invocation(Params("{}"), ("webAuthnAssertionJson", "{a}")));
         Assert.Equal(ActionStatus.Ok, result.Status);
         Assert.Single(handler.Calls);
-        Assert.Equal(("{a}", "{o}", "hamid"), (verifier.Requests[0].AssertionJson, verifier.Requests[0].OptionsJson, verifier.Requests[0].UserName));
+        Assert.Equal(("{a}", "hamid"), (verifier.Requests[0].AssertionJson, verifier.Requests[0].UserName));
     }
 
     [Fact]

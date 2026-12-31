@@ -32,12 +32,12 @@ public class WebAuthnController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CompleteRegistration([FromForm] string attestationResponseJson, [FromForm] string optionsJson, [FromForm] string? nickname)
+    public async Task<IActionResult> CompleteRegistration([FromForm] string attestationResponseJson, [FromForm] string? nickname)
     {
         if (!_currentUser.UserId.HasValue) return Unauthorized();
 
         var (success, error, _) = await _webAuthnService.CompleteRegistrationAsync(
-            _currentUser.UserId.Value, attestationResponseJson, optionsJson, nickname);
+            _currentUser.UserId.Value, attestationResponseJson, nickname);
 
         return Json(new { success, error });
     }

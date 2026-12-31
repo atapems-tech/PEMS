@@ -125,6 +125,10 @@ public class AdminRecoveryCodeServiceTests
         Assert.DoesNotContain(code, done);
         Assert.Equal("no-store", controller.Response.Headers.CacheControl.ToString());
         Assert.True(await w.Users.CheckPasswordAsync((await w.Users.FindByIdAsync(admin.Id.ToString()))!, RecoveryTestWorld.NewPassword));
+
+        for (var i = 0; i < RecoveryTestWorld.MaxFailedAttempts; i++) await NewController().Index(Sent("admin1", RecoveryCodeRules.GenerateCode()), default);
+        Assert.True(await w.Users.IsLockedOutAsync((await w.Users.FindByIdAsync(admin.Id.ToString()))!));
+        Assert.Equal(wrongCode, CodePagesRig.Html(await NewController().Index(Sent("admin1", RecoveryCodeRules.GenerateCode()), default)));   // the same words for a locked account
     }
 
     [Fact]

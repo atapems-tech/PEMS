@@ -4342,6 +4342,10 @@
       "fa": "احراز هویت کلید عبور لغو شد یا ناموفق بود."
     },
     "passkey.responseInvalid": { "en": "The response is invalid.", "fa": "پاسخ نامعتبر است." },
+    "passkey.expired": {
+      "en": "This confirmation was used already or took too long. Please try again.",
+      "fa": "این تأیید یک بار به کار رفته یا بیش از اندازه طول کشیده است. لطفاً دوباره تلاش کنید."
+    },
     "passkey.registrationFailed": {
       "en": "The passkey was not registered. Try again; the reason is in the log of the program.",
       "fa": "کلید عبور ثبت نشد. دوباره تلاش کنید؛ علت در گزارش برنامه آمده است."

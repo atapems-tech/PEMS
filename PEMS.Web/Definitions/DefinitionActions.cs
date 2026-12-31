@@ -83,7 +83,7 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
         // a definition that needs a confirmation never runs without a verifier
         if (stepUp is null) return new ActionResult(ActionStatus.Refused, refused, null, null);
         var asked = new StepUpRequest(invocation.UserName, Str(confirmation["resource"]) ?? "", Str(confirmation["action"]) ?? "",
-            invocation.Values.GetValueOrDefault("webAuthnAssertionJson"), invocation.Values.GetValueOrDefault("webAuthnOptionsJson"), invocation.IpAddress);
+            invocation.Values.GetValueOrDefault("webAuthnAssertionJson"), invocation.IpAddress);
         var check = await stepUp.VerifyAsync(asked, ct);
         return check.Status switch
         {

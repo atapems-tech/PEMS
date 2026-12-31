@@ -353,7 +353,6 @@
   <data name="Vendor recovery token" xml:space="preserve"><value>Vendor recovery token</value></data>
   <data name="The reset issues a temporary password shown once, forces a password change, resets MFA, signs the account out everywhere and notifies every administrator. The request can be used only once." xml:space="preserve"><value>The reset issues a temporary password shown once, forces a password change, resets MFA, signs the account out everywhere and notifies every administrator. The request can be used only once.</value></data>
   <data name="The request was used up and the recovery page is closed." xml:space="preserve"><value>The request was used up and the recovery page is closed.</value></data>
-  <data name="Too many failed attempts. The account is locked for a while; try again later." xml:space="preserve"><value>Too many failed attempts. The account is locked for a while; try again later.</value></data>
   <data name="The user name or recovery code is not valid." xml:space="preserve"><value>The user name or recovery code is not valid.</value></data>
   <data name="The current password is not correct." xml:space="preserve"><value>The current password is not correct.</value></data>
   <data name="Choose the administrator account to reset." xml:space="preserve"><value>Choose the administrator account to reset.</value></data>

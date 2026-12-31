@@ -79,8 +79,7 @@ public static class BreakGlassRules
             {
                 var forPair = element.Split(';', StringSplitOptions.TrimEntries)
                     .FirstOrDefault(p => p.StartsWith("for=", StringComparison.OrdinalIgnoreCase));
-                if (forPair == null) continue;
-                value = forPair[4..];
+                value = forPair?[4..] ?? "";   // a hop that does not say who it is has no address, so it is refused
             }
             yield return StripPort(value.Trim('"'));
         }

@@ -53,10 +53,7 @@ public class AccountRecoveryController : Controller
             case RecoveryCodeRedeemStatus.PasswordRejected:
                 foreach (var error in result.PasswordErrors) ModelState.AddModelError("NewPassword", error);
                 break;
-            case RecoveryCodeRedeemStatus.LockedOut:
-                ModelState.AddModelError(string.Empty, _localizer["Too many failed attempts. The account is locked for a while; try again later."]);
-                break;
-            default:
+            default:   // a locked account too; the reason is in the log
                 ModelState.AddModelError(string.Empty, _localizer["The user name or recovery code is not valid."]);
                 break;
         }
