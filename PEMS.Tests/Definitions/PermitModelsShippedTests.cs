@@ -234,8 +234,8 @@ public sealed class PermitModelsShippedTests
             Assert.Equal(right, (string?)action["permission"] ?? (string?)action["parameters"]!["permission"]);
         }
         Assert.Equal("/f/" + page, (string?)Limits().Select(p => p["inputs"]?["blocks"]?[0]?["href"]).Single(h => (string?)h == "/f/" + page));
-        Assert.Contains(Limits(), p => (string?)p["component"] == "def:" + page);
-        Assert.NotEmpty(ShippedDefinitions.Payload("model", "permits." + slug)["rules"]!["unique"]!.AsArray());   // two rows for one thing would contradict each other
+        Assert.Contains($"\"/d/{page}", ShippedDefinitions.Text("page", "permit-limits"));
+        Assert.NotEmpty(ShippedDefinitions.Payload("model", "permits." + slug)["unique"]!.AsArray());   // two rows for one thing would contradict each other
     }
 
     private static IEnumerable<JsonObject> Limits()

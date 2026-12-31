@@ -28,7 +28,7 @@ public sealed class ReferenceListsShippedTests
         foreach (var action in new[] { "edit", "toggle" })
         {
             var save = ShippedDefinitions.Payload("action", $"{page}-{action}");
-            Assert.Equal((model, edit), ((string?)save["parameters"]!["model"], (string?)(save["permission"] ?? save["parameters"]!["permission"])));
+            Assert.Equal((model, edit), ((string?)(save["parameters"]!["model"] ?? save["parameters"]!["steps"]?[0]!["parameters"]!["model"]), (string?)(save["permission"] ?? save["parameters"]!["permission"])));
         }
     }
 

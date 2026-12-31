@@ -2191,7 +2191,8 @@
         "fieldOf": "supply.tender",
         "label": "package-number",
         "model": "supply.procurement-package",
-        "order": "-created-at"
+        "order": "-created-at",
+        "permission": "Tender.Create"
       },
       "permission": "Tender.Create",
       "provider": "record-options",

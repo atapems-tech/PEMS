@@ -1,18 +1,23 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>SCRUM-1469: a shipped form offers what may be answered in place of asking for a word or a key to be typed. No database.</summary>
 public sealed class AskedByChoiceShippedTests
 {
+    /// <summary>A form as it ships, or the one a model gives by its lines.</summary>
+    private static JsonNode Payload(string form) => ShippedDefinitions.Exists("form", form) ? ShippedDefinitions.Payload("form", form)
+        : JsonNode.Parse(new DerivedModelStore(ShippedFiles.Store).GetPublishedAsync("form", form).GetAwaiter().GetResult()!.PayloadJson)!;
+
     private static JsonNode Line(string form, string field)
-        => ShippedDefinitions.Payload("form", form)["fields"]!.AsArray().Single(f => (string?)f!["name"] == field)!;
+        => Payload(form)["fields"]!.AsArray().Single(f => (string?)f!["name"] == field)!;
 
     [Theory]
     [InlineData("supply-plan-package", "owner", "erm-user-options")]
-    [InlineData("indicators.value.form", "entered-by", "erm-user-options")]
+    [InlineData("indicators.value", "entered-by", "erm-user-options")]
     [InlineData("procurement-package-communication-status", "actionStatus", "supply.procurement-communication.action-status.options")]
     [InlineData("procurement-package-advance", "newStage", "supply.procurement-package.stage")]
     [InlineData("pc-admin-add-approver", "stepKey", "pc-admin-pool-step-choices")]
@@ -66,9 +71,9 @@ public sealed class AskedByChoiceShippedTests
     }
 
     [Theory]
-    [InlineData("services.pantry-checklist.form", "1404-01", "1404-13")]
-    [InlineData("services.quota-delivery.form", "2030-12", "1404/1")]
-    [InlineData("services.staff-evaluation.form", "1404-10", "Farvardin")]
+    [InlineData("services.pantry-checklist", "1404-01", "1404-13")]
+    [InlineData("services.quota-delivery", "2030-12", "1404/1")]
+    [InlineData("services.staff-evaluation", "1404-10", "Farvardin")]
     [InlineData("erm-kri-value", "2025-Q1", "2025-Q5")]
     [InlineData("erm-kri-value", "2025", "January")]
     public void A_period_is_written_in_the_shape_its_lists_are_ordered_by(string form, string fits, string other)

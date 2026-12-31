@@ -14000,7 +14000,9 @@
       "maintenance.role": {
         "fields": {
           "discipline": {},
-          "is-crew-lead-role": {},
+          "is-crew-lead-role": {
+            "default": false
+          },
           "level": {
             "choices": [
               "junior",

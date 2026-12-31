@@ -132,7 +132,7 @@ public sealed class RelationshipExplorerShippedTests
         Assert.Equal([false, false, false, true], documents.Select(d => (bool)d["isAIProposed"]!));
         Assert.Equal([true, false], Linked("mrs", start).Select(d => (bool)d["isConfirmed"]!));   // only the tag number agrees: not confirmed
         Assert.Equal("High", Assert.Single(Linked("work-orders", start))["priority"]);
-        Assert.Equal(new DateTime(2026, 12, 20), Assert.Single(Linked("work-orders", start))["plannedOrDueDate"]);   // what is due is the planned end, not the day it began
+        Assert.Equal("2026-12-20", $"{Assert.Single(Linked("work-orders", start))["plannedOrDueDate"]:yyyy-MM-dd}");   // what is due is the planned end, not the day it began
         Assert.Null(Assert.Single(Linked("ncrs", start))["priority"]);   // only a critical one is urgent here
         Assert.All(documents, d => Assert.Equal("RelatesTo", d["relationshipType"]));
     }

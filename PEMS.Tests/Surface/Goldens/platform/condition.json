@@ -211,6 +211,7 @@
           "description"
         ],
         "model": "reliability.condition-point",
+        "permission": "Reliability.Edit",
         "where": {
           "id": "param:id"
         }
@@ -256,6 +257,7 @@
         ],
         "limit": 1,
         "model": "reliability.condition-point",
+        "permission": "Reliability.Edit",
         "where": {
           "id": "param:id"
         }

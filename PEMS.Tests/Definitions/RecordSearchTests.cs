@@ -72,7 +72,10 @@ public sealed class RecordSearchTests
     public async Task The_name_of_a_looked_up_row_is_found_in_both_languages(string model)
     {
         using var services = new ServiceCollection().AddSingleton<IDefinitionStore>(TestSupport.ShippedFiles.Store).AddSingleton<RecordModelRegistry>().BuildServiceProvider();
-        var type = (await services.GetRequiredService<RecordModelRegistry>().GetAsync(model, default))!;
+        var registry = services.GetRequiredService<RecordModelRegistry>();
+        var type = (await registry.GetAsync(model, default))!;
+        using var db = TestSupport.PemsDbContextFactory.CreateInMemory("search-names-" + Guid.NewGuid());
+        foreach (var bound in new[] { type, (await registry.GetAsync("assets.equipment-class", default))! }) Assert.Empty(ModelAdoptions.Register(bound, db.Model));   // as at the start
         var searched = await RecordGridProvider.SearchViaSqlAsync(services, type, "equipment-class", "name", ["Reader"], default);
         Assert.Equal(2, searched.Distinct().Count());   // the name and its Persian twin, as a Persian reader sees it
     }

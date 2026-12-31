@@ -1958,6 +1958,7 @@
       "reliability-classes-filter": {
         "title": { "en": "Equipment classes to choose in the reports", "fa": "کلاس‌های تجهیز برای انتخاب در گزارش‌ها" },
         "permission": "Reliability.View",
+        "opensRows": true,
         "source": "class-all-rows",
         "maxRows": 50000,
         "stages": [{ "select": { "value": "id", "label": "name" } }, { "sort": ["label"] }]

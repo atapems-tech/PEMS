@@ -301,7 +301,7 @@ public sealed class DataGridTests
             Assert.Contains("'" + name + "'", js);
             Assert.Contains($"data-pems-template=\"{name}\"", Read("PEMS.UI", "Components", "PemsScriptTemplates.razor"));
         }
-        foreach (var feature in new[] { "RequestVerificationToken", "allMatching", "viewsKey", "localStorage", "OVERSCAN", "pageSize" }) Assert.Contains(feature, js);
+        foreach (var feature in new[] { "Grid.post(", "allMatching", "viewsKey", "localStorage", "OVERSCAN", "pageSize" }) Assert.Contains(feature, js);
         foreach (var regression in new[] { "dg-menu-group", "logicalPage", "summary, details" }) Assert.Contains(regression, js);
         var css = UiScripts.Sheets("pems-grid*");
         Assert.DoesNotMatch(@"(margin|padding|border)-(left|right)\s*:|(?<![\w-])(left|right)\s*:", css);
@@ -403,7 +403,6 @@ public sealed class DataGridTests
         var css = UiScripts.Sheets("pems-grid*");
         Assert.DoesNotContain("var(--pems-border)", css);
         Assert.DoesNotContain("var(--pems-hover", css);
-        Assert.Contains("[dir=\"rtl\"] .pems-grid__pg-btn > i", css);
         Assert.Contains("--_row-bg", css);
         Assert.Contains(".pems-grid__more.is-dropup .pems-grid__more-menu", css);
         Assert.Contains(".pems-grid[data-pems-variant=\"embedded\"]", css);

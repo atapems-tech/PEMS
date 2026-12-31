@@ -122,9 +122,9 @@ public sealed class FormSaves
             return takesStep ? new([], Refused: "designer.savesStep") : byName ? new([], true, true) : new([], Refused: "designer.savesElsewhere");
         var steps = (save[Steps] as JsonArray ?? []).OfType<JsonObject>().Prepend(save).ToList();
         _saves.AddRange(steps);
-        if (steps.Any(s => AskedField.SavedBy(Word(s[Handler]), InputsOf(s), s["writes"]) && IsOwn(InputsOf(s)))) return new([], true);
+        if (steps.Any(s => AskedField.SavedBy(Word(s[Handler]), InputsOf(s), s["writes"]) && IsOwn(s))) return new([], true);
         var writes = steps.Select((s, at) => new Write(at, s)).Where(w => w.Listed is not null
-            || Mapping.Contains(Word(w.Step[Handler])) && w.Said[Map] is JsonObject or JsonArray && IsOwn(w.Said)).ToList();
+            || Mapping.Contains(Word(w.Step[Handler])) && w.Said[Map] is JsonObject or JsonArray && IsOwn(w.Step)).ToList();
         if (writes.Count > 0) return new(writes);
         if (!takesStep && save[Steps] is null && save[Handler] is null && save[SharedPieces.Use] is null && (own is not null || byName)) return new([], true, true);
         if (save[Steps] is null && save[Handler] is null) return new([], Refused: takesStep ? "designer.savesStep" : "designer.savesElsewhere");
@@ -133,7 +133,9 @@ public sealed class FormSaves
     }
 
     // a write that takes a shared piece, or that is of a class of the product, says elsewhere what it saves
-    private bool IsOwn(JsonObject said) => said[SharedPieces.Use] is null && said["entity"] is null && (Word(said[Model]) ?? _model) == _model;
+    // (the model of a written-out piece stands beside its parameters)
+    private bool IsOwn(JsonObject step) => InputsOf(step) is var said && said[SharedPieces.Use] is null && said["entity"] is null
+        && (Word(said[Model]) ?? Word(step[Model]) ?? _model) == _model;
 
     private static JsonObject InputsOf(JsonObject step) => step["parameters"] as JsonObject ?? step;   // the inputs of a step stand on it, or under parameters
 

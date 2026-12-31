@@ -1011,8 +1011,8 @@
               ],
               "filterable": false,
               "header": {
-                "en": "Status",
-                "fa": "وضعیت"
+                "en": "Change the status",
+                "fa": "تغییر وضعیت"
               },
               "hidden": false,
               "hideZero": false,

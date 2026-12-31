@@ -41,6 +41,12 @@
               "string",
               "null"
             ]
+          },
+          "watch": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "additionalProperties": false

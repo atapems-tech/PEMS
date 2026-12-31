@@ -162,9 +162,9 @@ public static partial class ModelFlows
             if (target.Field(slug) is not { } field || Str(node) is not { } expression) return NotSetUpText;
             string? text;
             try { text = Written(ExpressionCompiler.Compile(expression, SlugWorkflowShape.ValueRoots).Evaluate(context)); }
-            catch (ExpressionException broken) { BrokenConditions.Told(broken); return EngineText("engine.valueCouldNotWorkedOut", slug); }
+            catch (ExpressionException broken) { BrokenConditions.Told(broken); return EngineText("engine.valueCouldNotWorkedOut", RecordFields.Label(target, slug)); }
             var value = RecordValues.Convert(field, text, userName);
-            if (value is EntityJson.NotConvertible) return EngineText("engine.valueDoesNotFitIts", slug);
+            if (value is EntityJson.NotConvertible) return EngineText("engine.valueDoesNotFitIts", RecordFields.Label(target, slug));
             into[slug] = field.Type == "date" && value is DateTime moment ? moment.Date : value;
         }
         return null;

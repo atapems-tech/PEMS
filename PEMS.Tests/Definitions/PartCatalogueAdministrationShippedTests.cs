@@ -50,7 +50,7 @@ public sealed class PartCatalogueAdministrationShippedTests
     [Fact]
     public void The_report_counts_every_open_request_and_says_states_steps_and_ages_in_words()
     {
-        Assert.Contains("OrgResolution\u0027]", Text("data-source", "pc-report-scope"));
+        Assert.EndsWith("'OrgResolution']", ShippedDefinitions.Payload("data-source", "pc-report-scope")["parameters"]!["stages"]!.AsArray().Select(s => (string?)s!["compute"]?["isOpen"]).Single(e => e is not null));
         foreach (var source in new[] { "pc-report-by-status", "pc-report-by-step", "pc-report-open-age" })
             Assert.DoesNotContain("labelFa", Text("data-source", source));
     }

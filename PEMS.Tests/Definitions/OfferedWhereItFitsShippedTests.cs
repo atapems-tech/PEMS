@@ -181,9 +181,9 @@ public sealed class OfferedWhereItFitsShippedTests
     [Fact]
     public void An_instrument_whose_calibration_is_due_today_is_not_late_yet()
     {
-        var late = (string)Objects(Model("permits.gas-test")["list"]).First(o => (string?)(o["name"] as JsonValue) == "calibrationStatus")["let"]!["overdue"]!;
-        Assert.False(Holds(late, ("instrument-calibration-due", Now.Date)));
-        Assert.True(Holds(late, ("instrument-calibration-due", Now.Date.AddDays(-1))));
+        var state = (string)Objects(ShippedSettings.Filled(ShippedDefinitions.Payload("data-source", "permit-gas-tests"))).First(o => (string?)(o["name"] as JsonValue) == "calibrationStatus")["expression"]!;
+        Assert.False(Holds($"({state}) == 'Overdue'", ("instrument-calibration-due", Now.Date)));
+        Assert.True(Holds($"({state}) == 'Overdue'", ("instrument-calibration-due", Now.Date.AddDays(-1))));
     }
 
     [Theory]

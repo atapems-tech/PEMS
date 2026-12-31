@@ -121,7 +121,7 @@ public sealed class DesignerStudioPagesTests
     [InlineData(null, "/f/designer-model-field?ref=core%3Amodel%3Ashop.order&slug=amount", "id=\"studio-list-lines\"")]
     [InlineData("fields", "id=\"studio-fields\"", "id=\"studio-list-lines\"")]
     [InlineData("views", "/f/designer-line?row=core%3Amodel%3Ashop.order%40stored", "id=\"studio-fields\"")]
-    [InlineData("views", "it stands on a page of its own", "id=\"studio-fields\"")]
+    [InlineData("views", "id=\"studio-list-page\"", "id=\"studio-fields\"")]
     [InlineData("rules", "id=\"studio-rules\"", "id=\"studio-fields\"")]
     [InlineData("rules", "Who may do what", "id=\"studio-fields\"")]
     [InlineData("texts", "The model is not in the menu", "id=\"studio-fields\"")]

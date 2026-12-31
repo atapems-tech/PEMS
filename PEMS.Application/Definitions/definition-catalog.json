@@ -2699,6 +2699,7 @@
     "source:definition-diff": { "type": "object", "description": { "en": "What differs between two versions of a definition.", "fa": "تفاوتِ دو نسخهٔ یک تعریف." }, "properties": {} },
     "source:definition-growth": { "type": "object", "description": { "en": "New versions and their size for each month.", "fa": "نسخه‌های تازه و حجمشان در هر ماه." }, "properties": {} },
     "source:definition-health": { "type": "object", "description": { "en": "The state of the definition store in a few figures.", "fa": "وضعِ مخزنِ تعریف‌ها در چند عدد." }, "properties": {} },
+    "source:definition-keys": { "type": "object", "description": { "en": "The definitions of one kind to choose from, each by its key and title.", "fa": "تعریف‌های یک نوع برای انتخاب، هرکدام با کلید و عنوانش." }, "properties": {} },
     "source:definition-kinds": { "type": "object", "description": { "en": "How many definitions, drafts and versions each kind has.", "fa": "هر نوع چند تعریف، پیش‌نویس و نسخه دارد." }, "properties": {} },
     "source:definition-largest": { "type": "object", "description": { "en": "The largest definitions.", "fa": "بزرگ‌ترین تعریف‌ها." }, "properties": {} },
     "source:definition-payload": { "type": "object", "description": { "en": "The parts of one definition at a place, from the open draft when there is one.", "fa": "بخش‌های یک تعریف در یک جا، از پیش‌نویسِ باز اگر باشد." }, "properties": {} },

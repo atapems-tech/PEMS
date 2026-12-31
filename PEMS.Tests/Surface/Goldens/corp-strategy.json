@@ -61960,10 +61960,14 @@
       },
       "corp-strategy.settings": {
         "fields": {
-          "achieved-threshold": {},
+          "achieved-threshold": {
+            "default": 100
+          },
           "mandatory-share": {},
           "mandatory-total": {},
-          "near-threshold": {},
+          "near-threshold": {
+            "default": 90
+          },
           "swot-alpha": {
             "default": 50
           },

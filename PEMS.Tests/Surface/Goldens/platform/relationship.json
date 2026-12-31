@@ -2266,7 +2266,7 @@
                   {
                     "expression": "row.status",
                     "name": "statusText",
-                    "texts": "documents.item.status"
+                    "texts": "documents.item.state"
                   }
                 ],
                 "fields": [
@@ -2401,7 +2401,7 @@
                   {
                     "expression": "row.status",
                     "name": "statusText",
-                    "texts": "documents.item.status"
+                    "texts": "documents.item.state"
                   }
                 ],
                 "fields": [

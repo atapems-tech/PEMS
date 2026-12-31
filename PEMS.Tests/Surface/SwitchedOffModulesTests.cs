@@ -141,6 +141,6 @@ public sealed partial class SwitchedOffModulesTests
             }
         }
         Assert.True(asked > 100, $"{asked} definitions name another module");
-        Assert.Empty(faults);
+        Assert.True(faults.Count == 0, string.Join("\n", faults));
     }
 }

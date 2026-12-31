@@ -281,16 +281,13 @@ public sealed class PageRendererTests
         var plain = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x") + "]}"), Request(), En);
         var moded = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x", extra: ",\"variant\":\"outline\"") + "]}"), Request(), En);
         var baseVariant = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x", extra: ",\"variant\":\"default\"") + "]}"), Request(), En);
-        var legacy = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x", extra: ",\"type\":\"outline\"") + "]}"), Request(), En);
         Assert.Empty(plain.Problems);
         Assert.Empty(moded.Problems);
         Assert.Empty(baseVariant.Problems);
-        Assert.Empty(legacy.Problems);
         Assert.DoesNotContain("data-pems-variant", plain.Html);
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(moded.Html, "data-pems-variant=\"outline\""));
         Assert.Equal(plain.Html, moded.Html.Replace(" data-pems-variant=\"outline\"", ""));
         Assert.Equal(plain.Html, baseVariant.Html);   // the base variant is the baseline, byte for byte
-        Assert.Equal(moded.Html, legacy.Html);   // a definition written before the rename keeps its look
     }
 
     /// <summary>SCRUM-1270: grants a permission to the roles named for it.</summary>

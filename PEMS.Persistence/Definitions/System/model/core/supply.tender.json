@@ -363,6 +363,7 @@
             "provider": "record-options",
             "model": "supply.procurement-package",
             "permission": "Tender.Create",
+            "opensRows": true,
             "label": "package-number",
             "fieldOf": "supply.tender",
             "field": "package",

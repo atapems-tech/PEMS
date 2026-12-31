@@ -376,6 +376,7 @@
             "title": { "en": "Monitoring point", "fa": "نقطه‌ی پایش" },
             "description": { "en": "The saved values of one monitoring point for its form", "fa": "مقادیر ذخیره‌شده‌ی یک نقطه‌ی پایش برای فرم آن" },
             "permission": "Reliability.Edit",
+            "opensRows": true,
             "fields": ["variableType", "tag", "unit", "alarmLow", "alarmHigh", "description"],
             "where": { "id": "param:id" },
             "asStored": true
@@ -626,6 +627,7 @@
           "condition-point-profile-now": {
             "title": { "en": "The profile a point has", "fa": "پروفایلی که نقطه دارد" },
             "permission": "Reliability.Edit",
+            "opensRows": true,
             "fields": ["evaluation-profile"],
             "where": { "id": "param:id" },
             "limit": 1,

@@ -59,7 +59,7 @@
           { "key": "overdue", "width": 100, "type": "bool" },
           {
             "key": "_actions",
-            "header": { "en": "Status", "fa": "وضعیت" },
+            "header": { "en": "Change the status", "fa": "تغییر وضعیت" },
             "type": "actions",
             "width": 280,
             "sortable": false,

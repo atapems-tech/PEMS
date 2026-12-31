@@ -1322,6 +1322,7 @@
       "kind": "data-source",
       "parameters": {
         "maxRows": 50000,
+        "permission": "Reliability.View",
         "source": "class-all-rows",
         "stages": [
           {

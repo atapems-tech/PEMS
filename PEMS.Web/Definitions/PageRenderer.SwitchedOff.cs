@@ -29,9 +29,10 @@ public sealed partial class PageRenderer
     private static bool IsHeading(JsonObject part)
         => ComponentSettings.Options(part)["blocks"] is JsonArray { Count: > 0 } blocks && Objects(blocks).All(b => b["level"] is not null);
 
-    /// <summary>A part is of the module its rows come from; one that reads no rows is of the module it leads to, or all its buttons lead to.</summary>
+    /// <summary>A shared part is of the module that keeps it. Any other part is of the module its rows come from; one that reads no rows is of the module it leads to, or all its buttons lead to.</summary>
     private async Task<bool> IsOffPartAsync(JsonObject part, CancellationToken ct)
     {
+        if (Str(part["component"]) is { } component && ComponentTemplate.IsDefinitionRef(component) && store.Switch!.IsDisabledPart(ComponentTemplate.KeyOf(component))) return true;
         var options = ComponentSettings.Options(part);
         var bindings = (part["bindings"] as JsonObject ?? []).Select(b => b.Value).OfType<JsonObject>().ToList();
         var sources = bindings.Select(b => Str(b["source"])).Append(Str(options["url"])).OfType<string>().ToList();

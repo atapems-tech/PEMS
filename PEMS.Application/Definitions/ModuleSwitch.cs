@@ -15,6 +15,8 @@ public sealed class ModuleSwitch
 
     private static readonly string[] SlugKindsOfLinks = [DefinitionSections.Model, DefinitionSections.Screen];
 
+    private const string Component = "component";   // no link opens one; a page draws it by its key
+
     /// <summary>What a setting name of <c>enabledFrom</c> starts with: a definition may ask a feature switch of the installation, never another
     /// setting.</summary>
     public const string SettingPrefix = "Features:";
@@ -72,7 +74,7 @@ public sealed class ModuleSwitch
             _disabled = Normalize(DisabledOf(await store.ListPublishedAsync(Kind, "core", ct), Setting));
             var opened = new Dictionary<(string, string), bool>();
             if (Any)
-                foreach (var kind in RoutePrefixes.Select(p => p.Kind).Concat(SlugKindsOfLinks))
+                foreach (var kind in RoutePrefixes.Select(p => p.Kind).Concat(SlugKindsOfLinks).Append(Component))
                     foreach (var d in await store.ListPublishedAsync(kind, "core", ct))
                         if (d.Module is not null) opened[(kind, d.Key.ToLowerInvariant())] = IsDisabled(d);
             _opened = opened;
@@ -141,6 +143,9 @@ public sealed class ModuleSwitch
         if (_disabled.Length == 0 || string.IsNullOrWhiteSpace(path)) return false;
         return Opened(path) ?? _disabled.Any(m => OwnsPath(m, path));
     }
+
+    /// <summary>True when the shared part of this key belongs to a switched-off module: a page of another module does not draw it.</summary>
+    public bool IsDisabledPart(string key) => _opened.TryGetValue((Component, key.ToLowerInvariant()), out var off) && off;
 
     /// <summary>Whether the module of what a link opens is off: of the stored definition itself, else of the model or screen it is derived from; null when
     /// neither is known.</summary>

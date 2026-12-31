@@ -55,9 +55,9 @@ public sealed class ComponentManifestTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("button", """{"label":"Go","opens":"d1"}""", "/opens")]
+    [InlineData("button", """{"label":{"en":"Go","fa":"برو"},"opens":"d1"}""", "/opens")]
     [InlineData("data-grid", """{"id":"g","url":"/d/x","columns":[{"key":"a"}],"dockLinks":{"from":"actions","to":"toolbar"}}""", "/dockLinks/to")]
-    [InlineData("record-view", """{"fields":[{"key":"a","label":"A"},{"key":"b","label":"B","itemLabelKey":"x"}]}""", "/fields/1/itemLabelKey")]
+    [InlineData("record-view", """{"fields":[{"key":"a","label":{"en":"A","fa":"آ"}},{"key":"b","label":{"en":"B","fa":"ب"},"itemLabelKey":"x"}]}""", "/fields/1/itemLabelKey")]
     public void An_input_a_component_no_longer_has_is_named_when_the_definition_is_checked(string key, string options, string pointer)
     {
         var error = Assert.Single(_catalog.Validate(key, options).Errors);

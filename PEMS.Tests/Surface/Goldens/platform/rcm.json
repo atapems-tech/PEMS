@@ -1986,6 +1986,7 @@
           }
         ],
         "model": "reliability.rcm-decision",
+        "permission": "RCMFMEA.Edit",
         "where": {
           "id": "param:id"
         }
@@ -2506,6 +2507,7 @@
           }
         ],
         "model": "reliability.fmea-item",
+        "permission": "RCMFMEA.Edit",
         "where": {
           "id": "param:id"
         }

@@ -251,7 +251,7 @@ public sealed class FileActionsTests
         var lines = Encoding.UTF8.GetString(file.Bytes, 3, file.Bytes.Length - 3).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
         Assert.Equal("\"Name\",\"Qty\",\"Open\"", lines[0]);
         Assert.Equal(1201, lines.Length);                                                  // header + 1200 rows
-        Assert.Equal("\"Row 1, \"\"quoted\"\"\",\"1\",\"false\"", lines[2]);              // commas and quotes survive
+        Assert.Equal("\"Row 1, \"\"quoted\"\"\",\"1\",\"No\"", lines[2]);              // commas and quotes survive
     }
 
     [Fact]

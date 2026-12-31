@@ -199,6 +199,7 @@
             "title": { "en": "FMEA item", "fa": "مورد FMEA" },
             "description": { "en": "The saved values of one FMEA item for its form", "fa": "مقادیر ذخیره‌شده‌ی یک مورد FMEA برای فرم آن" },
             "permission": "RCMFMEA.Edit",
+            "opensRows": true,
             "fields": [
               "failureModeId",
               "functionalFailureId",

@@ -21,7 +21,7 @@
         "maxLength": 20,
         "required": true
       },
-      { "slug": "is-crew-lead-role", "type": "bool", "title": { "en": "Leads a crew", "fa": "سرپرست گروه کاری" } }
+      { "slug": "is-crew-lead-role", "type": "bool", "title": { "en": "Leads a crew", "fa": "سرپرست گروه کاری" }, "default": false }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],

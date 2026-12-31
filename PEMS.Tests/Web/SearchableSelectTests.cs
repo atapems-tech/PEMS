@@ -54,7 +54,7 @@ public class SearchableSelectTests
         var js = Read("PEMS.UI", "wwwroot", "pems-select.js");
         Assert.Contains("var MIN_OPTIONS = 2;", js);                // SCRUM-1249: every dropdown with a choice is searchable (was 8, SCRUM-939)
         var field = Read("PEMS.UI", "Components", "PemsField.razor");   // a field with "searchable": true is enhanced whatever its size; a dependent select never
-        Assert.Contains("data-pems-select=\"@(!string.IsNullOrEmpty(Descriptor.DependsOn) ? \"off\" : Descriptor.Searchable ? \"\" : null)\"", field);
+        Assert.Contains("data-pems-select=\"@(!string.IsNullOrEmpty(Descriptor.DependsSource) ? \"off\" : Descriptor.Searchable ? \"\" : null)\"", field);
         Assert.Contains("flag === 'off'", js);
         Assert.DoesNotContain("select.multiple ||", js);              // remote multi-selects use the same paged search
         Assert.Contains("select.hasAttribute('data-pems-select-source')", js);

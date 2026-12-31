@@ -134,7 +134,7 @@
           { "key": "inquiryDate", "header": { "en": "Inquiry", "fa": "تاریخ استعلام" }, "width": 130, "type": "date" },
           { "key": "quotedAmount", "type": "number" },
           { "key": "currency", "width": 80 },
-          "status",
+          { "key": "status", "labels": "supply.mr-quotation.quotation-status" },
           { "key": "technical", "type": "badge", "tones": { "Pending": "warning", "Passed": "success", "Failed": "danger" } },
           { "key": "commercial", "type": "badge", "tones": { "Pending": "warning", "Passed": "success", "Failed": "danger" } },
           { "key": "approval", "type": "badge", "tones": { "Pending": "warning", "Approved": "success", "Rejected": "danger" } }

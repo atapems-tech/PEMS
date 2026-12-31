@@ -43,7 +43,7 @@ public sealed class DefaultAccessTests
         MaterialRequisition: DisciplineEngineer=VCE, EngineeringManager=VCEA, PRC.Buyer=VCE, PRC.Manager=VE
         MrsImport: EngineeringManager=VCDA, MaintenanceEngineer=VCDA, Viewer=V
         OCRProcessing: DocumentController=VC, EngineeringManager=VC
-        Permit: EngineeringManager=VCA+Cancel+Close+Issue+Reject+Revoke+Submit+Suspend, EngineeringSupervisor=VCA+Cancel+Issue+Reject+Submit+Suspend, MaintenanceEngineer=VCA+Cancel+Reject+Submit, QAManager=VA+Reject, Viewer=V
+        Permit: EngineeringManager=VCA+Cancel+Close+Issue+Reject+Revoke+Submit+Suspend, EngineeringSupervisor=VCA+Cancel+Issue+Reject+Submit+Suspend, HSE=+Configure, MaintenanceEngineer=VCA+Cancel+Reject+Submit, QAManager=VA+Reject, Viewer=V
         PreProcurement: PRC.Buyer=VE, PRC.Manager=VEA
         ProcurementPackage: ContractManager=VCEA, DisciplineEngineer=VCE, EngineeringManager=VA, PRC.Buyer=V, PRC.Manager=V, Viewer=V
         Production: EngineeringManager=VCEDAHR, MaintenanceEngineer=VCEHR, QAManager=VA, Viewer=V

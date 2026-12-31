@@ -49,7 +49,7 @@ public sealed class DefaultTextsTests
             Assert.False(string.IsNullOrWhiteSpace(fa), key);
             Assert.Equal(Placeholder.Matches(en).Select(m => m.Value).Order(), Placeholder.Matches(fa).Select(m => m.Value).Order());
             Assert.DoesNotMatch(Persian, en);
-            if (Placeholder.Replace(fa, "").Trim().Length > 0) Assert.Matches(Persian, fa);
+            if (Placeholder.Replace(fa, "").Any(char.IsLetter)) Assert.Matches(Persian, fa);
         }
     }
 

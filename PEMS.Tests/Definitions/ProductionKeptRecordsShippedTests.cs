@@ -50,7 +50,7 @@ public sealed class ProductionKeptRecordsShippedTests
     [Fact]
     public void A_stop_is_recorded_on_its_run_and_closed_with_the_same_right()
     {
-        Assert.Contains("def:production-run-downtime", Text("page", "production-run-details"));
+        Assert.Contains("/d/production-run-downtime", Text("page", "production-run-details"));
         Assert.Contains("/f/production-run-record-stop?", Text("page", "production-run-details"));
         foreach (var key in new[] { "production-run-record-stop", "production-run-close-stop" })
         {

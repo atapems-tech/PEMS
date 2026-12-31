@@ -127,14 +127,15 @@ public class DefinitionGuardTests
     public async Task The_file_of_a_record_is_kept_and_a_page_offers_it()
     {
         var all = All();
-        var store = new DerivedModelStore(new ShippedStore(all));
+        var (store, shipped) = (new DerivedModelStore(new ShippedStore(all)), new DerivedModelStore(PEMS.Tests.TestSupport.ShippedFiles.Store));
         var files = all.Where(x => x.Kind == "model").SelectMany(x => (JsonNode.Parse(x.Text)!["payload"]!["fields"] as JsonArray ?? []).OfType<JsonObject>()
             .Where(f => (string?)f["type"] == RecordFiles.FileType).Select(f => (Model: x.Key, Field: (string)f["slug"]!))).ToHashSet();
         var pages = string.Join('\n', all.Where(x => x.Kind == "page").Select(x => x.Text));
 
         Assert.NotEmpty(files);
         foreach (var model in files.Select(f => f.Model).Distinct())
-            if (await store.GetPublishedAsync("action", model + "." + RecordFiles.ActionSlug) is not null) Assert.Contains($"/a/{model}.file?id=", pages);
+            if (await store.GetPublishedAsync("action", model + "." + RecordFiles.ActionSlug) is not null)
+                Assert.Contains($"/a/{model}.file?id=", pages + (await shipped.GetPublishedAsync("page", model + ".detail"))?.PayloadJson);   // a page of its own, or that of the record
 
         // the write of a record stores the file of its own file field, so the key an earlier step gives would be lost
         foreach (var step in all.Where(x => x.Kind == "action").SelectMany(x => Objects(JsonNode.Parse(x.Text))))

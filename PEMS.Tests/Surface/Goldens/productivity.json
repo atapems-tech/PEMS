@@ -47945,11 +47945,13 @@
               }
             },
             "evidence": {
+              "hrefTemplate": "/a/productivity.saving.file?id={{id}}&field=evidence",
               "key": "evidence",
               "label": {
                 "en": "Evidence",
                 "fa": "شاهد"
-              }
+              },
+              "type": "file"
             },
             "finance-date": {
               "key": "finance-date",
@@ -48233,11 +48235,13 @@
               }
             },
             "evidence": {
+              "hrefTemplate": "/a/productivity.saving.file?id={{id}}&field=evidence",
               "key": "evidence",
               "label": {
                 "en": "Evidence",
                 "fa": "شاهد"
-              }
+              },
+              "type": "file"
             },
             "finance-date": {
               "key": "finance-date",

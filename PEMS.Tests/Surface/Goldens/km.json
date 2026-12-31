@@ -21550,11 +21550,38 @@
               "width": 150
             },
             "learningCheck": {
-              "field": "learningCheck",
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "*": "learningCheck"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "learningCheck",
+              "labels": "km.transfer-step.learning-check",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
               "width": 150
             },
             "method": {
-              "field": "method",
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Method",
+                "fa": "روش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "method",
+              "labels": "km.transfer-step.method",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
               "width": 150
             },
             "progress": {
@@ -21677,11 +21704,38 @@
               "width": 150
             },
             "learningCheck": {
-              "field": "learningCheck",
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "*": "learningCheck"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "learningCheck",
+              "labels": "km.transfer-step.learning-check",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
               "width": 150
             },
             "method": {
-              "field": "method",
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Method",
+                "fa": "روش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "method",
+              "labels": "km.transfer-step.method",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
               "width": 150
             },
             "progress": {
@@ -21777,7 +21831,6 @@
         }
       },
       "problems": {
-        "Instance \"km-transfer-step.table.grid\": The options are not valid for 'data-grid': /columns/0/header type; /columns/1/key required; /columns/1/field unknown-property; /columns/3/key required; /columns/3/field unknown-property; /columns/4/header type; /columns/5/header type (Parameter 'optionsJson')": true,
         "Instance \"record\": the record cannot be read here.": true
       },
       "title": {

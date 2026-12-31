@@ -1016,6 +1016,7 @@
           {
             "field": "equipment",
             "label": { "en": "Related equipment (optional)", "fa": "تجهیز مرتبط (اختیاری)" },
+            "optionsFrom": "equipment-options",
             "searched": true
           },
           { "field": "document-type-code", "placeholder": { "en": "DWG / DSH / PRC ...", "fa": "DWG / DSH / PRC ..." } },

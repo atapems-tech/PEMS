@@ -114,7 +114,7 @@ public sealed class AssetsInstrumentShippedTests
     }
 
     [Theory]
-    [InlineData("Critical", "Critical")]
+    [InlineData("Critical", "Urgent")]   // the highest priority a work request has
     [InlineData("High", "High")]
     [InlineData("Low", "High")]
     [InlineData("", "High")]

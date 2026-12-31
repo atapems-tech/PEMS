@@ -655,7 +655,7 @@
               "maxRows": 50000,
               "stages": [
                 {
-                  "texts": { "documentStatus": { "of": "status", "texts": "documents.item.status" }, "vendorStatus": { "of": "status", "texts": "vdr.item.workflow-status" } }
+                  "texts": { "documentStatus": { "of": "status", "texts": "documents.item.state" }, "vendorStatus": { "of": "status", "texts": "vdr.item.workflow-status" } }
                 },
                 { "compute": { "status": "coalesce(if(row.kind == 'vendor', row.vendorStatus, row.documentStatus), row.status)" } },
                 { "use": "longest-delays-by-group", "with": { "column": "status" } }
@@ -965,7 +965,7 @@
                   "read": {
                     "computed": [
                       { "name": "label", "expression": "text(row['document-no']) + ' - ' + text(row.title)" },
-                      { "name": "statusText", "expression": "row.status", "texts": "documents.item.status" }
+                      { "name": "statusText", "expression": "row.status", "texts": "documents.item.state" }
                     ]
                   }
                 }

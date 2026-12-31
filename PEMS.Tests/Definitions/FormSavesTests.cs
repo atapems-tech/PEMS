@@ -27,6 +27,13 @@ public sealed class FormSavesTests
     }
 
     [Fact]
+    public void A_step_that_names_another_model_beside_its_inputs_takes_no_field()
+    {
+        var root = (JsonObject)JsonNode.Parse("""{ "form": { "ask": { "save": { "steps": [ { "handler": "record.update", "model": "shop.package", "parameters": { "map": { "stage": "stage" } } } ] } } } }""")!;
+        Assert.Equal("designer.savesOther", new FormSaves(root, "ask", "shop.order").Refused);
+    }
+
+    [Fact]
     public void A_field_the_form_fills_in_another_way_is_not_written_twice()
     {
         var root = (JsonObject)JsonNode.Parse("""{ "form": { "ask": { "save": { "steps": [ { "handler": "record.update", "map": { "total": "amount" }, "values": { "total": "step:v.total" } } ] } } } }""")!;

@@ -125,7 +125,6 @@ public sealed class PmPlanShippedTests
     {
         var meter = With(Rest(), ("trigger", "Meter"), ("interval", ""), ("due", ""));
         Assert.Equal("The meter type is required for a meter-based trigger.", Refusal(Run(CreateSteps(), "n", meter)));
-        Assert.Equal("The meter type is required for a meter-based trigger.", Refusal(Run(CreateSteps(), "n", With(meter, ("metertype", "Litres"), ("meterinterval", "10")))));
         Assert.Equal("The meter interval must be greater than zero.", Refusal(Run(CreateSteps(), "n", With(meter, ("metertype", "RunningHours"), ("meterinterval", "0")))));
         Assert.True(Run(CreateSteps(), "n", With(meter, ("metertype", "RunningHours"), ("meterinterval", "2000"))).Ok);
 

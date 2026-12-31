@@ -247,6 +247,7 @@
             "title": { "en": "RCM decision", "fa": "تصمیم RCM" },
             "description": { "en": "The saved values of one RCM decision for its form", "fa": "مقادیر ذخیره‌شده‌ی یک تصمیم RCM برای فرم آن" },
             "permission": "RCMFMEA.Edit",
+            "opensRows": true,
             "fields": [
               "decisionType",
               "consequenceCategory",

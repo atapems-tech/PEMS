@@ -146,15 +146,15 @@ public sealed class RowsPipelineTests
     }
 
     [Theory]
-    [InlineData("""{ "source": "a", "stages": [ { "limit": 5 } ] }""", null)]
-    [InlineData("""{ "source": "a", "stages": [ { "join": { "source": "b", "args": { "id": "row:orderId" }, "columns": { "x": "y" } } }, { "union": { "source": "b", "args": { "id": "row:orderId" }, "columns": { "x": "y" } } } ] }""", null)]
+    [InlineData("""{ "source": "a", "stages": [ { "limit": 5 } ] }""")]
+    [InlineData("""{ "source": "a", "stages": [ { "join": { "source": "b", "args": { "id": "row:orderId" }, "columns": { "x": "y" } } }, { "union": { "source": "b", "args": { "id": "row:orderId" }, "columns": { "x": "y" } } } ] }""")]
     [InlineData("""{ "source": "a", "args": { "id": "row:orderId" }, "stages": [ { "limit": 5 } ] }""", "/args")]
     [InlineData("""{ "read": { "model": "m.x", "fields": ["name"], "where": { "id": "row:order" } }, "stages": [ { "limit": 5 } ] }""", "/read")]
     [InlineData("""{ "source": "a", "read": { "model": "m.x", "fields": ["name"] }, "stages": [ { "limit": 5 } ] }""", "/read")]
     [InlineData("""{ "source": "a", "stages": [ { "join": { "source": "b", "args": { "id": "row:" }, "columns": { "x": "y" } } } ] }""", "/stages/0/join/args")]
     [InlineData("""{ "stages": [ { "limit": 5 } ] }""", "/source")]
     [InlineData("""{ "source": "a" }""", "/stages")]
-    [InlineData("""{ "source": "a", "stages": [ { "shuffle": 1 } ] }""", "/stages/0")]
+    [InlineData("""{ "source": "a", "stages": [ { "shuffle": 1 } ] }""", "/stages/0", "/stages/0/shuffle")]
     [InlineData("""{ "source": "a", "stages": [ { "where": "row.x >" } ] }""", "/stages/0/where")]
     [InlineData("""{ "source": "a", "stages": [ { "where": "other.x > 1" } ] }""", "/stages/0/where")]
     [InlineData("""{ "source": "a", "stages": [ { "group": { "by": [], "measures": { "n": { "calc": "mode", "of": "x" } } } } ] }""", "/stages/0/group/measures/n")]
@@ -164,8 +164,8 @@ public sealed class RowsPipelineTests
     [InlineData("""{ "source": "a", "args": { "id": "classId" }, "stages": [ { "limit": 5 } ] }""", "/args")]
     [InlineData("""{ "source": "a", "maxRows": 60000, "stages": [ { "limit": 5 } ] }""", "/maxRows")]
     [InlineData("""{ "source": "a", "sorts": [], "stages": [ { "limit": 5 } ] }""", "/sorts")]
-    public void A_wrong_pipeline_is_refused_when_it_is_saved(string parameters, string? pointer)
-        => Assert.Equal(pointer is null ? [] : new[] { pointer }, new RowsPipelineProvider(null!).ValidateParameters(Obj(parameters)).Select(e => e.Pointer));
+    public void A_wrong_pipeline_is_refused_when_it_is_saved(string parameters, params string[] pointers)
+        => Assert.Equal(pointers, new RowsPipelineProvider(null!).ValidateParameters(Obj(parameters)).Select(e => e.Pointer));
 
     // SCRUM-1349: arguments taken from the rows (row:column)
     private static async Task<(List<Dictionary<string, object?>> Rows, List<string> Asked)> RunEach(string stages, List<Dictionary<string, object?>> rows, params (string Name, string? Value)[] given)

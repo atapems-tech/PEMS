@@ -456,7 +456,7 @@
         "table": "def:related-table",
         "buttons": [{ "key": "open", "url": "/p/help-article-view?code={code}" }],
         "buttonsWidth": 120,
-        "columns": [{ "key": "title", "width": 360, "header": null }, { "key": "type" }],
+        "columns": [{ "key": "title", "width": 360, "header": null }, { "key": "type", "labels": "help.article.article-type" }],
         "args": { "id": "related", "title": null }
       }
     },

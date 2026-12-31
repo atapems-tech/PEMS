@@ -1600,7 +1600,7 @@
             "texts": {
               "documentStatus": {
                 "of": "status",
-                "texts": "documents.item.status"
+                "texts": "documents.item.state"
               },
               "vendorStatus": {
                 "of": "status",
