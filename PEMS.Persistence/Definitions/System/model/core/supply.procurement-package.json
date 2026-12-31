@@ -179,7 +179,6 @@
           "as": { "use": "names" },
           "lookups": { "projectText": "project.project-name", "disciplineText": "discipline.name" },
           "counts": { "use": "counts" },
-          "title": { "fa": "بسته‌های تدارکات", "en": "Procurement packages" },
           "sort": ["-created-at"],
           "where": { "is-active": true }
         }

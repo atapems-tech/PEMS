@@ -611,6 +611,21 @@
         "model": "maintenance.pm-template",
         "label": "name",
         "where": { "equipment-class": "param:equipmentClassId" }
+      },
+      "rcm-approved-fmea-item-options": {
+        "title": { "en": "Items of the FMEA an RCM is based on (choices)", "fa": "موردهای FMEA پایه‌ی یک RCM (گزینه‌ها)" },
+        "permission": "RCMFMEA.View",
+        "fields": [{ "name": "analysis", "hidden": true }, { "name": "failure-mode", "hidden": true }, "id"],
+        "where": {
+          "analysis.equipment-class": "param:equipmentClassId?",
+          "analysis": { "inRows": { "model": "reliability.rcm-analysis", "take": "fmea-analysis", "where": { "id": "param:rcmAnalysisId?", "is-active": true } } }
+        },
+        "sort": ["-analysis", "id"],
+        "lookups": [{ "name": "mode", "field": "failure-mode", "label": "name", "permission": "RCMFMEA.View" }, { "name": "analysisTitle", "field": "analysis", "label": "title" }],
+        "labels": [{ "name": "choice", "template": "{mode} ({analysisTitle})" }],
+        "value": "id",
+        "label": "choice",
+        "model": "reliability.fmea-item"
       }
     },
     "workflows": {

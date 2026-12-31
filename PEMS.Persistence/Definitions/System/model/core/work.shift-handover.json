@@ -109,7 +109,7 @@
         "title": { "fa": "تحویل شیفت‌هایی که مجوز در آن‌هاست", "en": "Shift handovers that name the permit" },
         "table": "data-grid",
         "columns": [
-          { "key": "handoverDate", "header": { "en": "Shift handover", "fa": "تحویل شیفت" }, "width": 140, "sortable": false, "filterable": false, "type": "date" },
+          { "key": "handoverDate", "header": { "en": "Shift handover", "fa": "تحویل شیفت" }, "sortable": false, "filterable": false, "type": "date" },
           { "key": "shiftLabel", "sortable": false, "filterable": false },
           { "key": "status", "width": 120, "sortable": false, "filterable": false },
           { "key": "preparedDate", "header": { "en": "Prepared", "fa": "تاریخ آماده‌سازی" }, "width": 170, "sortable": false, "filterable": false, "type": "datetime" }

@@ -39,7 +39,7 @@
           { "key": "name", "width": 260 },
           { "key": "disciplineName", "width": 200 },
           { "key": "level", "width": 160 },
-          { "key": "isCrewLeadRole", "width": 140 },
+          { "key": "isCrewLeadRole" },
           { "key": "isActive", "width": 100 }
         ],
         "rows": {

@@ -155,7 +155,7 @@
           { "key": "issueDate", "width": 120, "type": "date" },
           { "key": "responseDeadline", "header": { "en": "Deadline", "fa": "مهلت" }, "width": 120, "type": "date" },
           { "key": "bidCount", "header": { "en": "Bids", "fa": "پیشنهادها" }, "width": 80, "type": "number" },
-          { "key": "contractNo", "width": 140, "header": { "en": "Contract", "fa": "قرارداد" } }
+          { "key": "contractNo", "header": { "en": "Contract", "fa": "قرارداد" } }
         ],
         "buttons": [{ "key": "open", "url": "/p/tender-details?id={id}" }],
         "buttonsWidth": 120,
@@ -219,7 +219,7 @@
           { "key": "status", "width": 120 },
           { "key": "awardedBid", "width": 180 },
           { "key": "awardedDate", "width": 130, "type": "date" },
-          { "key": "contractNo", "header": { "en": "Contract", "fa": "قرارداد" }, "width": 140 }
+          { "key": "contractNo", "header": { "en": "Contract", "fa": "قرارداد" } }
         ],
         "args": { "id": "pkgTenders", "idField": "tenderId" }
       },

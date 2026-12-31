@@ -34,6 +34,11 @@ def of_program() -> set[tuple[str, str]]:
     return set().union(*(mu.named(line) for line in found.split()))
 
 
+def asked_by(program: set[tuple[str, str]], what: tuple[str, str]) -> bool:
+    """Whether the program asks for a member: by its whole address, or by a beginning that ends with a dash and gets its last word there."""
+    return what in program or any(section == what[0] and key.endswith("-") and what[1].startswith(key) for section, key in program)
+
+
 def names_piece(node, own: dict) -> bool:
     """Whether a part is written with a piece of the `shared` it stands beside."""
     if isinstance(node, dict):
@@ -69,7 +74,7 @@ class Homes:
         for path, doc in self.docs.items():
             for what in ((s, k) for s in KINDS for k in doc["payload"].get(s) or {}):
                 by = {self.held[u][0] if isinstance(u, tuple) else u for u in self.users.get(what, ()) if not isinstance(u, tuple) or u in self.held}
-                if by == {path} or what in program:
+                if by == {path} or asked_by(program, what):
                     continue
                 payload = self.held[what][1]
                 asked = (payload.get("parameters") or {}).get("fieldOf")   # the choices of one field are read by the right of its model

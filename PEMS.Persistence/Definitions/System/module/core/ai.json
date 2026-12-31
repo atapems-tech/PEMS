@@ -1113,7 +1113,6 @@
                       {
                         "key": "nodeType",
                         "header": { "en": "Type", "fa": "نوع" },
-                        "width": 140,
                         "labels": { "MR": { "en": "Material requisition", "fa": "درخواست خرید کالا" }, "VDR": { "en": "Vendor document", "fa": "مدرک فروشنده" } }
                       },
                       {
