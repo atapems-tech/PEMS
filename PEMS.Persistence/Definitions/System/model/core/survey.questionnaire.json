@@ -83,12 +83,7 @@
               "table": "/d/survey.answer.results-by-campaign?f.questionnaire={{params.id|url}}",
               "title": { "fa": "روند به تفکیک دوره", "en": "Trend by campaign" },
               "idField": "campaign",
-              "columns": [
-                { "key": "campaignName", "header": { "fa": "دوره", "en": "Campaign" }, "width": 240 },
-                { "key": "answers", "width": 90, "type": "number" },
-                { "key": "avgPct", "header": { "fa": "میانگین ٪", "en": "Average %" }, "width": 110, "type": "number" },
-                { "key": "weightedPct", "header": { "fa": "درصد وزنی", "en": "Weighted %" }, "width": 110, "type": "number" }
-              ]
+              "columns": [{ "use": "survey.columns-campaign-results" }]
             }
           ]
         }
