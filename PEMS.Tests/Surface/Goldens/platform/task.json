@@ -5669,6 +5669,10 @@
             "_actions": {
               "actions": [
                 {
+                  "confirm": {
+                    "en": "Delete this record?",
+                    "fa": "این رکورد حذف شود؟"
+                  },
                   "inDialog": false,
                   "key": "delete",
                   "label": {
@@ -5765,6 +5769,10 @@
             "_actions": {
               "actions": [
                 {
+                  "confirm": {
+                    "en": "Delete this record?",
+                    "fa": "این رکورد حذف شود؟"
+                  },
                   "inDialog": false,
                   "key": "delete",
                   "label": {

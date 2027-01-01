@@ -65,7 +65,7 @@
       { "slug": "notes", "maxLength": 500 }
     ],
     "access": {
-      "everyone": ["read", "create", "edit"],
+      "everyone": ["read", "create", "edit", "delete"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
       "gates": { "create": { "permission": "Production.Edit" } },
       "derived": "none"
@@ -106,8 +106,20 @@
           "sort": ["sequence-no"],
           "as": { "productionRecipeItemId": "id" }
         },
-        "buttons": [{ "key": "edit", "url": "/f/production-recipe-item/{id}", "permission": "Production.Edit" }],
-        "buttonsWidth": 110
+        "buttons": [
+          { "key": "edit", "url": "/f/production-recipe-item/{id}", "permission": "Production.Edit" },
+          { "key": "delete", "url": "/a/production-recipe-remove-item", "permission": "Production.Edit" }
+        ],
+        "buttonsWidth": 110,
+        "actions": {
+          "production-recipe-remove-item": {
+            "title": { "en": "Remove a recipe component", "fa": "حذف قلم فرمول" },
+            "success": { "en": "The component was removed.", "fa": "قلم حذف شد." },
+            "redirectBack": true,
+            "handler": "record.delete",
+            "gate": "create"
+          }
+        }
       }
     },
     "form": {

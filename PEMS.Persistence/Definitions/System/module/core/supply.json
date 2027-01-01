@@ -147,8 +147,15 @@
         "derived": ["read", "transition"]
       },
       "tender-parts": {
-        "models": ["supply.bid-evaluation", "supply.tender-invitation-dispatch", "supply.tender-invited-vendor"],
+        "models": ["supply.bid-evaluation", "supply.tender-invitation-dispatch"],
         "everyone": ["read", "create", "edit", "steps"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "Tender.View" }, { "permission": "Tender.Edit" }, { "permission": "Tender.Approve" }] },
+        "gates": { "edit": { "use": "supply.tender-editor" } }
+      },
+      "invited-vendors": {
+        "models": ["supply.tender-invited-vendor"],
+        "everyone": ["read", "create", "edit", "steps", "delete"],
         "derived": "read",
         "rowAccess": { "default": "none", "rules": [{ "permission": "Tender.View" }, { "permission": "Tender.Edit" }, { "permission": "Tender.Approve" }] },
         "gates": { "edit": { "use": "supply.tender-editor" } }

@@ -20,7 +20,7 @@
       { "slug": "finding", "title": { "fa": "یافته", "en": "Finding" }, "multiline": true },
       { "slug": "action-taken", "title": { "fa": "اقدام انجام‌شده", "en": "Action taken" }, "multiline": true },
       { "slug": "technician", "title": { "fa": "تکنسین", "en": "Technician" } },
-      { "slug": "duration-hours", "type": "decimal", "title": { "fa": "مدت (ساعت)", "en": "Duration (hours)" } },
+      { "slug": "duration-hours", "type": "decimal", "title": { "fa": "مدت (ساعت)", "en": "Duration (hours)" }, "scale": 3 },
       { "slug": "cost", "type": "decimal" },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "multiline": true }
     ],

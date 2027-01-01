@@ -1,5 +1,51 @@
 {
   "addresses": {
+    "/a/standard-reference-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "standard-reference-create",
+      "kind": "action",
+      "parameters": {
+        "gate": "create",
+        "map": {
+          "category": "category",
+          "code": "code",
+          "description": "description",
+          "organization": "organization",
+          "standardNumber": "standard-number",
+          "title": "title"
+        },
+        "model": "maintenance.standard-reference"
+      },
+      "redirect": "/p/maintenance-master-data",
+      "success": {
+        "en": "Standard reference created.",
+        "fa": "مرجع استاندارد ساخته شد."
+      }
+    },
+    "/a/standard-reference-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "standard-reference-edit",
+      "kind": "action",
+      "parameters": {
+        "gate": "edit",
+        "map": {
+          "category": "category",
+          "code": "code",
+          "description": "description",
+          "organization": "organization",
+          "standardNumber": "standard-number",
+          "title": "title"
+        },
+        "model": "maintenance.standard-reference"
+      },
+      "redirect": "/p/maintenance-master-data",
+      "success": {
+        "en": "Changes saved.",
+        "fa": "تغییرات ذخیره شد."
+      }
+    },
     "/d/standard-names": {
       "key": "standard-names",
       "kind": "data-source",
@@ -17,12 +63,361 @@
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/f/standard-reference": {
+      "fieldOrder": [
+        "code",
+        "organization",
+        "standardNumber",
+        "title",
+        "category",
+        "description"
+      ],
+      "fields": {
+        "category": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Category",
+            "fa": "دسته"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "category",
+          "optionsFrom": "maintenance.standard-reference.category.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "organization": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Organization",
+            "fa": "سازمان"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "organization",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "standardNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Standard number",
+            "fa": "شماره استاندارد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "standardNumber",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "title": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "title",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "standard-reference",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/standard-reference-create",
+      "title": {
+        "en": "Create standard reference",
+        "fa": "ایجاد استاندارد مرجع"
+      }
+    },
+    "/f/standard-reference/{id}": {
+      "fieldOrder": [
+        "code",
+        "organization",
+        "standardNumber",
+        "title",
+        "category",
+        "description"
+      ],
+      "fields": {
+        "category": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Category",
+            "fa": "دسته"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "category",
+          "optionsFrom": "maintenance.standard-reference.category.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "organization": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Organization",
+            "fa": "سازمان"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "organization",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "standardNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Standard number",
+            "fa": "شماره استاندارد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "standardNumber",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "title": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "title",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "standard-reference",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/standard-reference-edit",
+      "title": {
+        "en": "Edit standard reference",
+        "fa": "ویرایش استاندارد مرجع"
+      }
     }
   },
   "appliers": {},
   "definitions": {
+    "action": [
+      "standard-reference-create",
+      "standard-reference-edit"
+    ],
     "data-source": [
       "standard-names"
+    ],
+    "form": [
+      "standard-reference"
     ],
     "reference-data": [
       "standard-reference"
@@ -37,581 +432,755 @@
   "roles": {
     "(nothing)": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Admin": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Avl.Manager": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Avl.Specialist": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Avl.Viewer": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "ContractManager": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.Council": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.Office": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Definitions.Editor": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "DisciplineEngineer": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "DocumentController": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "EngineeringManager": {
       "may": {
-        "/d/standard-names": true
+        "/a/standard-reference-create": true,
+        "/a/standard-reference-edit": true,
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "EngineeringSupervisor": {
       "may": {
-        "/d/standard-names": true
+        "/a/standard-reference-create": true,
+        "/a/standard-reference-edit": true,
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Erm.Auditor": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Erm.Committee": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Erm.RiskExpert": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Erm.RiskManager": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Erm.RiskOwner": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Finance": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "HSE": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Indicators.Owner": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.Committee": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.Contributor": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.Hr": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.Specialist": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Legal": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "MNT.Expert": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "MNT.Manager": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "MNT.PlanningHead": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "MaintenanceEngineer": {
       "may": {
-        "/d/standard-names": true
+        "/a/standard-reference-create": true,
+        "/a/standard-reference-edit": true,
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Maturity.Assessor": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "PRC.Buyer": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "PRC.Manager": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.Assessor": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.Committee": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.Specialist": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.UnitManager": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "QAManager": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.Analyst": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.Manager": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.Requester": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.Security": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.SportOfficer": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.TravelOfficer": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Buyer": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Committee": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Evaluator": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Expeditor": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Manager": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Planner": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Survey.Analyst": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Survey.Manager": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Survey.Respondent": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "SystemAdmin": {
       "may": {
-        "/d/standard-names": true
+        "/a/standard-reference-create": true,
+        "/a/standard-reference-edit": true,
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Viewer": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "WH.Manager": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "WH.Storekeeper": {
       "may": {
-        "/d/standard-names": true
+        "/d/standard-names": true,
+        "/f/standard-reference": true,
+        "/f/standard-reference/{id}": true
       },
       "menu": {},
       "shows": {}

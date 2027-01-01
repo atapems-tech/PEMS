@@ -87,10 +87,10 @@ public sealed class OneDataEngineShippedTests
     [InlineData("mmd-create-sub-group", "organization.maintenance-group", "discipline,parent-group", "code|name")]
     [InlineData("mmd-create-maintenance-type", "maintenance.type", "code,name", "code")]
     [InlineData("mmd-create-equipment-class", "assets.equipment-class", "code,name", "code")]
-    [InlineData("mmd-create-standard-reference", "maintenance.standard-reference", "code,organization,standard-number,title", "code|organization,standard-number")]
-    [InlineData("mmd-create-maintenance-activity", "maintenance.activity", "group", "code")]
-    [InlineData("mmd-create-evaluation-profile", "maintenance.evaluation-profile", "", "code")]
-    [InlineData("mmd-add-evaluation-limit", "maintenance.evaluation-limit", "evaluation-profile", "")]
+    [InlineData("standard-reference-create", "maintenance.standard-reference", "code,organization,standard-number,title", "code|organization,standard-number")]
+    [InlineData("maintenance-activity-create", "maintenance.activity", "group", "code")]
+    [InlineData("evaluation-profile-create", "maintenance.evaluation-profile", "", "code")]
+    [InlineData("evaluation-limit-create", "maintenance.evaluation-limit", "evaluation-profile", "")]
     [InlineData("skills-create", "maintenance.skill", "name", "name")]
     [InlineData("storage-locations-create", "warehouse.storage-location", "code,name,warehouse", "warehouse,code")]
     [InlineData("production-work-center-create", "production.work-center", "code,name,functional-location", "code")]
@@ -126,5 +126,21 @@ public sealed class OneDataEngineShippedTests
             Assert.All(pointed, lookup => Assert.All(lookup.Value, name => Assert.NotNull(RecordFields.Of(Models.Value[type.Field(lookup.Key)!.Target!], name))));
         });
         Assert.All(sources, source => Assert.All((JsonObject)source["map"]!, m => Assert.NotNull(Models.Value["work.shift-handover-item"].Field(m.Key))));
+    }
+
+    /// <summary>SCRUM-1475: the button of a row posts its id only; what it decides is the action's own, so the save does not ask for it.</summary>
+    [Fact]
+    public void A_button_of_an_import_row_brings_its_own_decision()
+    {
+        var model = ShippedModels.Bound("core.staged-import-row");
+        var buttons = ShippedDefinitions.All("action").Select(a => a.Key).Where(k => k.EndsWith("-row-include", StringComparison.Ordinal)
+            || k.EndsWith("-row-exclude", StringComparison.Ordinal) || k.EndsWith("-row-replace", StringComparison.Ordinal)).ToList();
+        Assert.True(buttons.Count > 20, $"only {buttons.Count} buttons were found");
+        foreach (var button in buttons)
+        {
+            var changes = new Dictionary<string, object?> { ["decision"] = null };
+            Assert.Null(RecordWrites.ApplyDefaults(model, ShippedDefinitions.Payload("action", button)["parameters"] as JsonObject, changes, "sara", isNew: false));
+            Assert.Equal(button.EndsWith("-exclude", StringComparison.Ordinal) ? "Exclude" : "Include", changes["decision"]);
+        }
     }
 }

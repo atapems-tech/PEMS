@@ -260,6 +260,26 @@
         "fa": "تحویل ثبت شد."
       }
     },
+    "/a/store-requisition-line-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "store-requisition-line-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "materialItemId": "material-item",
+          "requestedQuantity": "requested-quantity"
+        },
+        "model": "warehouse.store-requisition-line",
+        "rules": "correct"
+      },
+      "permission": "StoreRequisition.Create",
+      "redirect": "/p/store-requisition-details?id={storeRequisitionId}",
+      "success": {
+        "en": "Changes saved.",
+        "fa": "تغییرات ذخیره شد."
+      }
+    },
     "/a/store-requisition-reject": {
       "handler": "action.steps",
       "handlerGate": true,
@@ -296,6 +316,71 @@
       "success": {
         "en": "The requisition was rejected.",
         "fa": "درخواست رد شد."
+      }
+    },
+    "/a/store-requisition-remove-line": {
+      "handler": "action.steps",
+      "handlerGate": true,
+      "key": "store-requisition-remove-line",
+      "kind": "action",
+      "parameters": {
+        "steps": [
+          {
+            "as": "line",
+            "handler": "record.read",
+            "parameters": {
+              "model": "warehouse.store-requisition-line",
+              "permission": "StoreRequisition.Create"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "requisition",
+            "handler": "record.read",
+            "parameters": {
+              "model": "warehouse.store-requisition",
+              "permission": "StoreRequisition.Create"
+            },
+            "values": {
+              "id": "step:line.store-requisition"
+            }
+          },
+          {
+            "as": "draft",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "A line can only be changed while the requisition is a Draft.",
+                    "fa": "ردیف فقط در وضعیت پیش‌نویس درخواست تغییر می‌کند."
+                  },
+                  "when": "values.state != 'draft'"
+                }
+              ]
+            },
+            "values": {
+              "state": "step:requisition.state"
+            }
+          },
+          {
+            "handler": "record.delete",
+            "parameters": {
+              "model": "warehouse.store-requisition-line",
+              "permission": "StoreRequisition.Create"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          }
+        ]
+      },
+      "permission": "StoreRequisition.Create",
+      "success": {
+        "en": "The line was removed.",
+        "fa": "ردیف حذف شد."
       }
     },
     "/a/store-requisition-set-approved": {
@@ -1738,6 +1823,185 @@
         "fa": "تحویل یک قلم"
       }
     },
+    "/f/store-requisition-line": {
+      "fieldOrder": [
+        "storeRequisitionId",
+        "materialItemId",
+        "requestedQuantity"
+      ],
+      "fields": {
+        "materialItemId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Material",
+            "fa": "ماده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "materialItemId",
+          "optionsFrom": "store-requisition-materials",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": true,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "requestedQuantity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quantity",
+            "fa": "مقدار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requestedQuantity",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "storeRequisitionId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Store requisition",
+            "fa": "درخواست کالا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "storeRequisitionId",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-line",
+      "kind": "form",
+      "mode": "create",
+      "title": {
+        "en": "Edit a line",
+        "fa": "ویرایش ردیف"
+      }
+    },
+    "/f/store-requisition-line/{id}": {
+      "fieldOrder": [
+        "storeRequisitionId",
+        "materialItemId",
+        "requestedQuantity"
+      ],
+      "fields": {
+        "materialItemId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Material",
+            "fa": "ماده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "materialItemId",
+          "optionsFrom": "store-requisition-materials",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": true,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "requestedQuantity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quantity",
+            "fa": "مقدار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requestedQuantity",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "storeRequisitionId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Store requisition",
+            "fa": "درخواست کالا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "storeRequisitionId",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-line",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/store-requisition-line-edit",
+      "title": {
+        "en": "Edit a line",
+        "fa": "ویرایش ردیف"
+      }
+    },
     "/f/store-requisition-reject": {
       "fieldOrder": [
         "id",
@@ -2306,6 +2570,38 @@
               "actions": [
                 {
                   "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "StoreRequisition.Create",
+                  "showWhen": "row.requisitionState == 'draft'",
+                  "tone": "secondary",
+                  "url": "/f/store-requisition-line/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this record?",
+                    "fa": "این رکورد حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "StoreRequisition.Create",
+                  "showWhen": "row.requisitionState == 'draft'",
+                  "tone": "danger",
+                  "url": "/a/store-requisition-remove-line",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
                   "key": "approve",
                   "label": {
                     "en": "Set approved quantity",
@@ -2455,6 +2751,38 @@
           "columns": {
             "_actions": {
               "actions": [
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "StoreRequisition.Create",
+                  "showWhen": "row.requisitionState == 'draft'",
+                  "tone": "secondary",
+                  "url": "/f/store-requisition-line/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this record?",
+                    "fa": "این رکورد حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "StoreRequisition.Create",
+                  "showWhen": "row.requisitionState == 'draft'",
+                  "tone": "danger",
+                  "url": "/a/store-requisition-remove-line",
+                  "values": {}
+                },
                 {
                   "inDialog": false,
                   "key": "approve",
@@ -2910,7 +3238,9 @@
       "store-requisition-create",
       "store-requisition-issue-all",
       "store-requisition-issue-line",
+      "store-requisition-line-edit",
       "store-requisition-reject",
+      "store-requisition-remove-line",
       "store-requisition-set-approved"
     ],
     "component": [
@@ -2934,6 +3264,7 @@
       "store-requisition-create",
       "store-requisition-issue-all",
       "store-requisition-issue-line",
+      "store-requisition-line",
       "store-requisition-reject",
       "store-requisition-set-approved"
     ],
@@ -2978,6 +3309,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3002,6 +3335,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3026,6 +3361,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3050,6 +3387,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3074,6 +3413,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3098,6 +3439,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3122,6 +3465,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3146,6 +3491,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3170,6 +3517,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3194,6 +3543,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3218,6 +3569,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3242,6 +3595,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3266,6 +3621,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3290,6 +3647,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3314,6 +3673,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3331,7 +3692,9 @@
         "/a/store-requisition-create": true,
         "/a/store-requisition-issue-all": true,
         "/a/store-requisition-issue-line": true,
+        "/a/store-requisition-line-edit": true,
         "/a/store-requisition-reject": true,
+        "/a/store-requisition-remove-line": true,
         "/a/store-requisition-set-approved": true,
         "/d/store-requisition-awaiting-count": true,
         "/d/store-requisition-detail": true,
@@ -3354,6 +3717,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3374,10 +3739,14 @@
           "lines": true,
           "lines.table": {
             "approve": true,
+            "delete": true,
+            "edit": true,
             "issue": true
           },
           "lines.table.grid": {
             "approve": true,
+            "delete": true,
+            "edit": true,
             "issue": true
           },
           "lines.table.title": true,
@@ -3401,7 +3770,9 @@
         "/a/store-requisition-create": true,
         "/a/store-requisition-issue-all": true,
         "/a/store-requisition-issue-line": true,
+        "/a/store-requisition-line-edit": true,
         "/a/store-requisition-reject": true,
+        "/a/store-requisition-remove-line": true,
         "/a/store-requisition-set-approved": true,
         "/d/store-requisition-awaiting-count": true,
         "/d/store-requisition-detail": true,
@@ -3424,6 +3795,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3444,10 +3817,14 @@
           "lines": true,
           "lines.table": {
             "approve": true,
+            "delete": true,
+            "edit": true,
             "issue": true
           },
           "lines.table.grid": {
             "approve": true,
+            "delete": true,
+            "edit": true,
             "issue": true
           },
           "lines.table.title": true,
@@ -3478,6 +3855,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3502,6 +3881,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3526,6 +3907,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3550,6 +3933,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3574,6 +3959,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3598,6 +3985,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3622,6 +4011,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3646,6 +4037,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3670,6 +4063,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3694,6 +4089,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3718,6 +4115,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3742,6 +4141,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3766,6 +4167,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3790,6 +4193,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3814,6 +4219,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3838,6 +4245,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3862,6 +4271,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3886,6 +4297,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3910,6 +4323,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3934,6 +4349,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3958,6 +4375,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -3982,6 +4401,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4006,6 +4427,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4030,6 +4453,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4054,6 +4479,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4071,7 +4498,9 @@
         "/a/store-requisition-create": true,
         "/a/store-requisition-issue-all": true,
         "/a/store-requisition-issue-line": true,
+        "/a/store-requisition-line-edit": true,
         "/a/store-requisition-reject": true,
+        "/a/store-requisition-remove-line": true,
         "/a/store-requisition-set-approved": true,
         "/d/store-requisition-detail": true,
         "/d/store-requisition-history": true,
@@ -4093,6 +4522,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4113,9 +4544,14 @@
           "lines": true,
           "lines.table": {
             "approve": true,
+            "delete": true,
+            "edit": true,
             "issue": true
           },
-          "lines.table.grid": true,
+          "lines.table.grid": {
+            "delete": true,
+            "edit": true
+          },
           "lines.table.title": true,
           "record": true
         },
@@ -4144,6 +4580,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4168,6 +4606,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4192,6 +4632,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4216,6 +4658,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4240,6 +4684,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4264,6 +4710,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4288,6 +4736,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4312,6 +4762,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4336,6 +4788,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4360,6 +4814,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4384,6 +4840,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4408,6 +4866,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4432,6 +4892,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4456,6 +4918,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4480,6 +4944,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4504,6 +4970,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4528,6 +4996,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4552,6 +5022,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4576,6 +5048,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4600,6 +5074,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4624,6 +5100,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4648,6 +5126,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4672,6 +5152,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4696,6 +5178,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4720,6 +5204,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4744,6 +5230,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4768,6 +5256,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4792,6 +5282,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4816,6 +5308,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4840,6 +5334,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4864,6 +5360,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4888,6 +5386,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4912,6 +5412,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4936,6 +5438,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4960,6 +5464,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -4984,6 +5490,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -5001,7 +5509,9 @@
         "/a/store-requisition-create": true,
         "/a/store-requisition-issue-all": true,
         "/a/store-requisition-issue-line": true,
+        "/a/store-requisition-line-edit": true,
         "/a/store-requisition-reject": true,
+        "/a/store-requisition-remove-line": true,
         "/a/store-requisition-set-approved": true,
         "/d/store-requisition-awaiting-count": true,
         "/d/store-requisition-detail": true,
@@ -5024,6 +5534,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -5044,10 +5556,14 @@
           "lines": true,
           "lines.table": {
             "approve": true,
+            "delete": true,
+            "edit": true,
             "issue": true
           },
           "lines.table.grid": {
             "approve": true,
+            "delete": true,
+            "edit": true,
             "issue": true
           },
           "lines.table.title": true,
@@ -5091,6 +5607,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -5111,6 +5629,8 @@
           "lines": true,
           "lines.table": {
             "approve": true,
+            "delete": true,
+            "edit": true,
             "issue": true
           },
           "lines.table.grid": true,
@@ -5135,7 +5655,9 @@
         "/a/store-requisition-create": true,
         "/a/store-requisition-issue-all": true,
         "/a/store-requisition-issue-line": true,
+        "/a/store-requisition-line-edit": true,
         "/a/store-requisition-reject": true,
+        "/a/store-requisition-remove-line": true,
         "/a/store-requisition-set-approved": true,
         "/d/store-requisition-awaiting-count": true,
         "/d/store-requisition-detail": true,
@@ -5158,6 +5680,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -5178,10 +5702,14 @@
           "lines": true,
           "lines.table": {
             "approve": true,
+            "delete": true,
+            "edit": true,
             "issue": true
           },
           "lines.table.grid": {
             "approve": true,
+            "delete": true,
+            "edit": true,
             "issue": true
           },
           "lines.table.title": true,
@@ -5205,7 +5733,9 @@
         "/a/store-requisition-create": true,
         "/a/store-requisition-issue-all": true,
         "/a/store-requisition-issue-line": true,
+        "/a/store-requisition-line-edit": true,
         "/a/store-requisition-reject": true,
+        "/a/store-requisition-remove-line": true,
         "/a/store-requisition-set-approved": true,
         "/d/store-requisition-detail": true,
         "/d/store-requisition-history": true,
@@ -5227,6 +5757,8 @@
         "/f/store-requisition-issue-all/{id}": true,
         "/f/store-requisition-issue-line": true,
         "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-line": true,
+        "/f/store-requisition-line/{id}": true,
         "/f/store-requisition-reject": true,
         "/f/store-requisition-reject/{id}": true,
         "/f/store-requisition-set-approved": true,
@@ -5247,9 +5779,13 @@
           "lines": true,
           "lines.table": {
             "approve": true,
+            "delete": true,
+            "edit": true,
             "issue": true
           },
           "lines.table.grid": {
+            "delete": true,
+            "edit": true,
             "issue": true
           },
           "lines.table.title": true,

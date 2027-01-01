@@ -18,6 +18,19 @@
       { "slug": "is-required", "type": "bool", "title": { "fa": "الزامی", "en": "Required" }, "default": true },
       { "slug": "attended", "type": "bool", "title": { "fa": "حاضر", "en": "Attended" }, "default": false }
     ],
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derived": "none",
+      "gates": {
+        "change": {
+          "anyOf": [{ "on": "meeting", "gate": "change" }],
+          "message": {
+            "fa": "فقط برگزارکننده‌ی جلسه یا دارنده‌ی مجوز ویرایش می‌تواند آن را تغییر دهد.",
+            "en": "Only who scheduled the meeting or who may edit tasks can change it."
+          }
+        }
+      }
+    },
     "list": {
       "meeting-attendees": {
         "title": { "en": "Attendees", "fa": "حاضران" },

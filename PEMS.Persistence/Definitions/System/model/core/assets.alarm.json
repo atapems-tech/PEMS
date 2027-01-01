@@ -24,12 +24,12 @@
         "required": true
       },
       { "slug": "priority", "type": "choice", "choices": [{ "use": "work.low-to-critical" }], "required": true },
-      { "scale": 4, "slug": "set-point", "type": "decimal", "title": { "fa": "نقطه تنظیم", "en": "Set point" } },
+      { "scale": 3, "slug": "set-point", "type": "decimal", "title": { "fa": "نقطه تنظیم", "en": "Set point" } },
       { "slug": "unit", "maxLength": 50 },
       { "slug": "description", "maxLength": 2000, "multiline": true },
       { "slug": "action", "maxLength": 2000, "multiline": true }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
+    "access": { "everyone": ["read", "create", "edit", "delete"], "derived": "none" },
     "list": {
       "instrument-alarms": {
         "title": { "en": "Alarms", "fa": "آلارم‌ها" },
@@ -45,11 +45,20 @@
         ],
         "width": 100,
         "buttons": [
+          { "key": "edit", "url": "/f/instrument-alarm/{id}", "permission": "Equipment.Edit" },
           {
             "key": "cause-effect",
             "url": "/f/instrument-add-cause-effect?alarmId={alarmId}",
             "permission": "Equipment.Create",
             "label": { "en": "Add a cause and effect", "fa": "افزودن علت و معلول" }
+          },
+          {
+            "key": "toggle",
+            "label": { "en": "Take off", "fa": "حذف از فهرست" },
+            "url": "/a/instrument-alarm-off",
+            "method": "post",
+            "confirm": { "en": "Take this alarm off the list? Its causes and effects leave with it.", "fa": "این آلارم از فهرست برداشته شود؟ علت و معلول‌های آن هم دیده نمی‌شوند." },
+            "permission": "Equipment.Edit"
           }
         ],
         "buttonsWidth": 160,
@@ -60,6 +69,16 @@
           "search": ["alarm-tag", "alarm-type", "priority", "description"],
           "sort": ["alarm-type"],
           "where": { "is-active": true }
+        },
+        "actions": {
+          "instrument-alarm-off": {
+            "title": { "en": "Take an alarm off", "fa": "برداشتن آلارم" },
+            "success": { "en": "The alarm was taken off.", "fa": "آلارم برداشته شد." },
+            "redirectBack": true,
+            "handler": "record.delete",
+            "deactivate": true,
+            "permission": "Equipment.Edit"
+          }
         }
       }
     },
@@ -90,6 +109,30 @@
         },
         "record": "instrument",
         "fields": [
+          { "field": "alarm-tag" },
+          { "field": "alarm-type" },
+          "priority",
+          { "field": "set-point" },
+          "unit",
+          { "field": "action", "kind": "text", "maxLength": 200, "span": null },
+          { "field": "description", "kind": "textArea", "span": null }
+        ]
+      },
+      "instrument-alarm": {
+        "title": { "en": "Edit an alarm", "fa": "ویرایش آلارم" },
+        "openIn": "dialog",
+        "modes": ["edit"],
+        "edit": {
+          "save": {
+            "success": { "en": "Changes saved.", "fa": "تغییرات ذخیره شد." },
+            "redirect": "/p/instrument-passport?id={instrumentId}",
+            "handler": "record.update",
+            "permission": "Equipment.Edit",
+            "map": ["alarmTag", "alarmType", "priority", "setPoint", "unit", "action", "description"]
+          }
+        },
+        "fields": [
+          { "field": "instrument", "kind": "number", "optionsFrom": null, "hidden": true },
           { "field": "alarm-tag" },
           { "field": "alarm-type" },
           "priority",

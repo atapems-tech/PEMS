@@ -1133,3 +1133,40 @@ Words that changed (page or form: before → now):
 | LP95 | Improvement | A refused receipt, decision or release showed the stored status word | The status in the words of the reader | Receipt from an order, rejected lines, release for shipment |
 | LP96 | Improvement | The key of a definition was typed for a role grant | It is chosen by a search from the definitions of the chosen kind | /f/definition-grant-create |
 | LP97 | Improvement | Failures without a recorded mode counted as repeated failures of one mode | Only failures of the same recorded mode are repeated ones | RCM, due reviews |
+
+## Decisions of the owner, 31 December and 1 January (SCRUM-1551, 1380, 1401, 1409, 1327)
+| Id | Type | Before | Now | Where |
+|---|---|---|---|---|
+| OD1 | Limitation | The signer of a letter was chosen in a form | Only a named signer signs, in the own name and once, with one button | Letter |
+| OD2 | Improvement | The last day of an assignment ended at its first minute | It counts as a whole day, also for approvals | Assignments, approvals |
+| OD3 | Limitation | A link written in a page could go to any address | Same site and https; any other address is not a link | Pages, notes, menus |
+| OD4 | Limitation | Projects, meetings and files of a technical query followed the sign-in | They ask the edit right; who organised a meeting may still change it | Project, meeting, technical query |
+| OD5 | Limitation | Three steps before closing a change, and sending a document for review, named no role | The roles of the MOC menu; the edit right of engineering documents. Buttons show only to them | Change request, engineering document |
+| OD6 | Improvement | A change of a high risk could not record its implementation | It can, and then only who gives the senior approval closes it | Change request |
+| OD7 | Improvement | Nobody could confirm or reopen an answered technical query | The discipline that raised it does; a reopened query waits for the discipline that answers | Technical query |
+| OD8 | Improvement | The head of a maintenance discipline had no right to hold a work order, against the definition | They have it; an administrator can take it back | Work order |
+| OD9 | Limitation | Recording a calibration followed the sign-in | It asks the right to edit equipment | Instrument |
+| OD10 | Improvement | The buttons of a row in an import review, and other updates with a fixed value, were refused as "required" | They work | Import review |
+
+## Easy to edit (SCRUM-1433, 1552, 1551)
+| Id | Type | Before | Now | Where |
+|---|---|---|---|---|
+| EE1 | Improvement | A value of a list could not be deleted, and a rename lost its records | An unused value is deleted; a value in use keeps its code, its title stays free | Lists of values (risk, strategy) |
+| EE2 | Improvement | Activity, standard, evaluation profile and limit, inspection, crew, alarm, cause and effect, draft contract document: a typing mistake stayed | "Edit" on the row, with the right of its module | Their lists |
+| EE3 | Improvement | A line of a draft receipt or store requisition stayed as typed | "Edit"; of a requisition also "Delete", both only in a draft | IRN, store requisition |
+| EE4 | Improvement | A line of a draft FMEA, of a draft RCM or of a recipe could not be removed | "Delete" with the edit right; an FMEA line that a decision uses stays | RCM and FMEA, recipe |
+| EE5 | Improvement | Evidence of a draft assessment and the invitation in a draft tender could not be taken back | They can | Criticality assessment, tender |
+| EE6 | Improvement | Minimum, maximum and reorder point of a stock were shown and could not be set | "Limits" on the row, for who edits the master data of the store | Material, stock by warehouse |
+| EE7 | Improvement | Findings without an evaluation had no list | A filter "Condition"; choose "Not evaluated" | /p/findings?condition=NotEvaluated |
+| EE8 | Limitation | The upper value of an evaluation limit or inspection was compared with the lower one only when added | Also when changed | Evaluation limit, inspection |
+| EE9 | Improvement | The forms of a row of a vendor document opened as pages | They open in a dialog; the buttons of the row stand as icons with their names | Vendor document: submissions, files, comments |
+| EE10 | Improvement | Two statuses were joined with the mouse only | Also with the keyboard: C on the plus sign, Enter on the other box | Definition editor, workflow |
+| EE11 | Improvement | A notification was written in the language of the person who caused it | In the language its receiver reads the program in; until that is known, as before | Change the language, let another user send a task |
+| EE12 | Limitation | A rule, a line or an import check that could not be worked out (a text where a number belongs, a division by zero) was passed over | The save or the row is refused with a text, and the log names the rule | Forms and imports |
+| EE13 | Improvement | Some quantities and design values took two decimals though the program keeps three, or took four and lost one in silence | Each field takes exactly the decimals that are kept | Production output, purchase order line, instrument |
+| EE14 | Limitation | A manufacturer data book was changed with the right to see it | Changing it asks the right to edit engineering documents | Manufacturer data book |
+| EE15 | Improvement | The counts "pending" and "under review" of engineering documents left out the documents in the review between disciplines | They count them, so the numbers may be higher | Documents dashboard, discipline workspace, home |
+| EE16 | Improvement | A refusal of a purchase order or a contract showed the stored word of the status | It shows the title of the status in the language of the user | Purchase order lines, notice to proceed, contract value change |
+| EE17 | Improvement | The list of equipment had no file to download | It has an Export button; the file has the columns the list shows, also a field added in the editor | Equipment list |
+| EE18 | Improvement | A text field shown in a list by the editor was not found by the search box of that list | The search box finds it once it is published | Definition editor, Lists and forms |
+| EE19 | Improvement | In the editor the names of the lists, the forms and the workflows above their parts led to an empty page | Each opens its list, form or workflow | Definition editor |

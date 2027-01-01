@@ -22,7 +22,9 @@ public static class StartFiles
         services.Configure<IISServerOptions>(o => o.MaxRequestBodySize = uploads.MaxRequestBytes);
         services.Configure<FormOptions>(o => o.MultipartBodyLengthLimit = uploads.MaxRequestBytes);
 
-        services.AddSingleton<IFileStorageService>(_ => new LocalFileStorageProvider(Path.Combine(Directory.GetCurrentDirectory(), "filestore")));
+        // an absolute folder, or one below the folder of the program; left out, the folder every installation has today
+        var store = Path.GetFullPath(builder.Configuration["Uploads:Store"] is { Length: > 0 } folder ? folder : "filestore", Directory.GetCurrentDirectory());
+        services.AddSingleton<IFileStorageService>(_ => new LocalFileStorageProvider(store));
         // wwwroot is only read, for pictures that were uploaded before the file store kept them
         services.AddSingleton<IProtectedImageStore>(sp => new ProtectedImageStore(
             sp.GetRequiredService<IFileStorageService>(),

@@ -90,6 +90,7 @@ public class WebAuthnService : IWebAuthnService
             };
 
             await _context.WebAuthnCredentials.AddAsync(credential);
+            if (await _context.Users.FindAsync(userId) is { MfaEnrollmentRequired: true } recovered) recovered.MfaEnrollmentRequired = false;
             await _context.SaveChangesAsync();
 
             return (true, null, credential.WebAuthnCredentialId);

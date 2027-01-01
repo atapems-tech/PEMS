@@ -195,7 +195,7 @@ public static class RecordNotify
     /// null.</summary>
     public static async Task<ActionOutcome?> SendAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id,
         IReadOnlyDictionary<string, object?>? before, IReadOnlyDictionary<string, object?> after,
-        JsonObject effect, string defaultTitle, ActionInvocation invocation, CancellationToken ct)
+        JsonObject effect, Func<string, string> defaultTitle, ActionInvocation invocation, CancellationToken ct)
     {
         try { if (!Holds(effect, before, after, Clock.Now)) return null; }
         catch (ExpressionException e) { return BrokenConditions.Refused(services, e, $"a notification of {type.Key}", id); }
@@ -214,25 +214,30 @@ public static class RecordNotify
             (type, id, after) = (aboutType, aboutId, aboutRow);
         }
 
-        var fa = invocation.Culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
-        var (ownTitle, ownText) = (TextIn(effect["title"], invocation.Culture), TextIn(effect["text"], invocation.Culture));
         // {actor} is the full name of who did it (the user name when there is none), unless the record has a field of that name
-        if (new[] { ownTitle, ownText }.Any(x => x?.Contains("{actor}", StringComparison.Ordinal) == true)
+        if (new[] { effect["title"], effect["text"] }.Any(x => x?.ToJsonString().Contains("{actor}", StringComparison.Ordinal) == true)
             && !after.ContainsKey("actor"))
         {
             var actor = await db.Users.AsNoTracking().Where(u => u.UserName == invocation.UserName).Select(u => u.FullName).FirstOrDefaultAsync(ct);
             after = new Dictionary<string, object?>(after, StringComparer.Ordinal) { ["actor"] = string.IsNullOrWhiteSpace(actor) ? invocation.UserName
                 : actor };
         }
-        var title = ownTitle is { } t ? Fill(t, id, after) : defaultTitle;
-        var message = ownText is { } m ? Fill(m, id, after) : Say(fa, "notification.record", type.Key, id, title);
+        (string, string) In(CultureInfo culture)
+        {
+            var title = TextIn(effect["title"], culture.Name) is { } t ? Fill(t, id, after) : defaultTitle(culture.Name);
+            return (title, TextIn(effect["text"], culture.Name) is { } m ? Fill(m, id, after) : RecordIn(culture, type.Key, id, title));
+        }
         RecordSql.IsModelKey(type.Key, out var module, out var model);
         var link = Str(effect["link"]) is { } l ? Fill(l, id, after, escape: true) : type.DetailOf(id)
             ?? $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}";
         var notifications = services.GetRequiredService<INotificationService>();
-        await notifications.CreateManyAsync(users, title, message, link, "model:" + type.Key, id);
+        await notifications.TellAsync(users, In, CultureInfo.GetCultureInfo(invocation.Culture), link, "model:" + type.Key, id);
         return null;
     }
+
+    /// <summary>The message of a notification that writes none.</summary>
+    internal static string RecordIn(CultureInfo culture, string key, int id, string title)
+        => Say(culture.Name.StartsWith("fa", StringComparison.OrdinalIgnoreCase), "notification.record", key, id, title);
 }
 
 /// <summary>The <c>"after"</c> list of record.create, record.update and record.save: effects that run after the write, in its transaction.</summary>
@@ -268,7 +273,7 @@ public static class RecordEffects
     {
         if (!Has(parameters) || id <= 0) return null;
         foreach (var effect in ((JsonArray)parameters!["after"]!).OfType<JsonObject>())
-            if (await RecordNotify.SendAsync(services, db, type, id, before, after, effect, type.Key, invocation, ct) is { } refused) return refused;
+            if (await RecordNotify.SendAsync(services, db, type, id, before, after, effect, _ => type.Key, invocation, ct) is { } refused) return refused;
         return null;
     }
 }

@@ -22,7 +22,7 @@
     "fields": [
       { "slug": "run", "use": "production.of-run", "required": true },
       { "slug": "material", "use": "production.material" },
-      { "slug": "quantity", "type": "decimal", "required": true },
+      { "slug": "quantity", "type": "decimal", "required": true, "scale": 3 },
       { "slug": "source-batch", "type": "lookup", "title": { "fa": "بچ مبدأ", "en": "Source batch" }, "target": "production.batch" },
       { "slug": "inventory-transaction", "type": "number", "title": { "fa": "تراکنش موجودی", "en": "Stock transaction" } },
       { "slug": "uom", "use": "production.unit" },

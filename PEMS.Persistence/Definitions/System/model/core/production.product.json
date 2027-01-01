@@ -101,7 +101,7 @@
             "gate": "create"
           }
         },
-        "edit": { "use": "production.edit-way", "with": { "page": "production-products", "en": "product", "fa": "محصول" } },
+        "edit": { "use": "core.edit-way", "with": { "page": "production-products", "en": "product", "fa": "محصول" } },
         "fields": ["code", "name", "grade", "category", { "field": "default-unit", "kind": "select", "optionsFrom": "production-unit-codes" }, "notes"]
       }
     },

@@ -85,10 +85,10 @@
           { "slug": "decommissioned", "value": "Decommissioned", "title": { "fa": "از رده خارج", "en": "Decommissioned" } }
         ]
       },
-      { "scale": 4, "slug": "range-min", "type": "decimal", "title": { "fa": "حداقل محدوده", "en": "Range min" } },
-      { "scale": 4, "slug": "range-max", "type": "decimal", "title": { "fa": "حداکثر محدوده", "en": "Range max" } },
-      { "scale": 4, "slug": "alarm-setpoint", "type": "decimal", "title": { "en": "Alarm setpoint", "fa": "نقطه آلارم" } },
-      { "scale": 4, "slug": "trip-setpoint", "type": "decimal", "title": { "en": "Trip setpoint", "fa": "نقطه تریپ" } },
+      { "scale": 3, "slug": "range-min", "type": "decimal", "title": { "fa": "حداقل محدوده", "en": "Range min" } },
+      { "scale": 3, "slug": "range-max", "type": "decimal", "title": { "fa": "حداکثر محدوده", "en": "Range max" } },
+      { "scale": 3, "slug": "alarm-setpoint", "type": "decimal", "title": { "en": "Alarm setpoint", "fa": "نقطه آلارم" } },
+      { "scale": 3, "slug": "trip-setpoint", "type": "decimal", "title": { "en": "Trip setpoint", "fa": "نقطه تریپ" } },
       { "slug": "calibration-interval", "type": "number", "title": { "en": "Calibration interval (days)", "fa": "فاصله کالیبراسیون (روز)" } },
       { "slug": "last-calibration-date", "type": "datetime", "title": { "fa": "آخرین کالیبراسیون", "en": "Last calibration" } },
       { "slug": "next-calibration-due", "type": "datetime", "title": { "fa": "سررسید کالیبراسیون بعدی", "en": "Next calibration due" } }
@@ -361,6 +361,7 @@
         "submitLabel": { "en": "Record", "fa": "ثبت" },
         "warnOnLeave": true,
         "save": {
+          "permission": "Equipment.Edit",
           "title": { "en": "Record calibration", "fa": "ثبت کالیبراسیون" },
           "success": { "en": "Calibration recorded.", "fa": "کالیبراسیون ثبت شد." },
           "redirect": "/p/instrument-passport?id={instrumentId}",

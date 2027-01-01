@@ -47,7 +47,7 @@ public partial class EnterpriseActorResolver
             add("P1", "POSITION_WITHOUT_EMPLOYEE", Say("organization.positionNoActiveAssignment", title));
             return;
         }
-        if (holder.EndDate < now) add("P2", "EXPIRED_ASSIGNMENT", Say("organization.assignmentExpired", title));
+        if (holder.EndDate?.Date < now.Date) add("P2", "EXPIRED_ASSIGNMENT", Say("organization.assignmentExpired", title));
         if (employees.GetValueOrDefault(holder.EmployeeId) is not { IsActive: true })
         {
             add("P1", "INACTIVE_ASSIGNED_EMPLOYEE", Say("organization.holderInactive", title));

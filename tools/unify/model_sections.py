@@ -55,7 +55,8 @@ def shown_as(m: Model, at: Places, e: dict, names: dict, place: dict | None) -> 
     """What the component of a list is given: its rows, columns and buttons, and what the entry says in `args`."""
     columns = [line(c, lambda n: m.list_column(n, names, e.get("width")), "key") for c in e["columns"]]
     if "buttons" in e:
-        columns.append({**BUTTONS_COLUMN, "width": e.get("buttonsWidth", at.buttons_width), "actions": [line(b, at.button, "key") for b in e["buttons"]]})
+        in_row = {"inlineActions": e["buttonsInRow"]} if "buttonsInRow" in e else {}
+        columns.append({**BUTTONS_COLUMN, "width": e.get("buttonsWidth", at.buttons_width), **in_row, "actions": [line(b, at.button, "key") for b in e["buttons"]]})
     rows = {"url": at.rows} if at.of_model else {}
     new = {"newUrl": at.new, "newLabel": e["new"]} if "new" in e else {}
     return over(list_args(at.key, e, place) | rows | {"columns": columns} | new, e.get("args") or {})

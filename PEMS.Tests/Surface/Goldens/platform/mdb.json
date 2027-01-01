@@ -72,6 +72,7 @@
           }
         ]
       },
+      "permission": "EngineeringDocuments.Edit",
       "redirect": "/p/mdb-details?id={mdbId}",
       "success": {
         "en": "Document added to MDB",
@@ -106,6 +107,7 @@
           }
         ]
       },
+      "permission": "EngineeringDocuments.Edit",
       "redirect": "/p/mdb-details?id={item.id}",
       "success": {
         "en": "MDB created successfully",
@@ -132,6 +134,7 @@
           }
         ]
       },
+      "permission": "EngineeringDocuments.Edit",
       "redirect": "/p/mdb-details?id={id}",
       "success": {
         "en": "MDB marked as Final Issued",
@@ -163,6 +166,7 @@
           }
         ]
       },
+      "permission": "EngineeringDocuments.Edit",
       "redirect": "/p/mdb-details?id={mdbId}",
       "success": {
         "en": "Hard copy shipment recorded",
@@ -204,6 +208,7 @@
           }
         ]
       },
+      "permission": "EngineeringDocuments.Edit",
       "redirect": "/p/mdb-details?id={id}",
       "success": {
         "en": "Index of Contents marked as submitted",
@@ -229,6 +234,7 @@
           }
         ]
       },
+      "permission": "EngineeringDocuments.Edit",
       "redirect": "/p/mdb",
       "success": {
         "en": "Document removed from the MDB.",
@@ -270,6 +276,7 @@
           }
         ]
       },
+      "permission": "EngineeringDocuments.Edit",
       "redirect": "/p/mdb-details?id={id}",
       "success": {
         "en": "Soft copy delivery recorded",
@@ -3118,12 +3125,6 @@
   "roles": {
     "(nothing)": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3139,12 +3140,6 @@
     },
     "Admin": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3160,12 +3155,6 @@
     },
     "Avl.Manager": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3181,12 +3170,6 @@
     },
     "Avl.Specialist": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3202,12 +3185,6 @@
     },
     "Avl.Viewer": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3223,12 +3200,6 @@
     },
     "ContractManager": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3244,12 +3215,6 @@
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3265,12 +3230,6 @@
     },
     "CorpStrategy.Council": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3286,12 +3245,6 @@
     },
     "CorpStrategy.Office": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3307,12 +3260,6 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3328,12 +3275,6 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3349,12 +3290,6 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3370,12 +3305,6 @@
     },
     "Definitions.Editor": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3475,12 +3404,6 @@
     },
     "Erm.Auditor": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3496,12 +3419,6 @@
     },
     "Erm.Committee": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3517,12 +3434,6 @@
     },
     "Erm.RiskExpert": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3538,12 +3449,6 @@
     },
     "Erm.RiskManager": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3559,12 +3464,6 @@
     },
     "Erm.RiskOwner": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3580,12 +3479,6 @@
     },
     "Finance": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3601,12 +3494,6 @@
     },
     "HSE": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3622,12 +3509,6 @@
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3643,12 +3524,6 @@
     },
     "Indicators.Owner": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3664,12 +3539,6 @@
     },
     "Knowledge.Committee": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3685,12 +3554,6 @@
     },
     "Knowledge.Contributor": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3706,12 +3569,6 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3727,12 +3584,6 @@
     },
     "Knowledge.Hr": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3748,12 +3599,6 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3769,12 +3614,6 @@
     },
     "Knowledge.Specialist": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3790,12 +3629,6 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3811,12 +3644,6 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3832,12 +3659,6 @@
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3853,12 +3674,6 @@
     },
     "Legal": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3874,12 +3689,6 @@
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3895,12 +3704,6 @@
     },
     "MNT.Expert": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3916,12 +3719,6 @@
     },
     "MNT.Manager": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3937,12 +3734,6 @@
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3958,12 +3749,6 @@
     },
     "MNT.PlanningHead": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -3979,12 +3764,6 @@
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4000,12 +3779,6 @@
     },
     "MaintenanceEngineer": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4021,12 +3794,6 @@
     },
     "Maturity.Assessor": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4042,12 +3809,6 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4063,12 +3824,6 @@
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4084,12 +3839,6 @@
     },
     "PRC.Buyer": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4105,12 +3854,6 @@
     },
     "PRC.Manager": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4126,12 +3869,6 @@
     },
     "Productivity.Assessor": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4147,12 +3884,6 @@
     },
     "Productivity.Committee": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4168,12 +3899,6 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4189,12 +3914,6 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4210,12 +3929,6 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4231,12 +3944,6 @@
     },
     "Productivity.Specialist": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4252,12 +3959,6 @@
     },
     "Productivity.UnitManager": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4273,12 +3974,6 @@
     },
     "QAManager": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4294,12 +3989,6 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4315,12 +4004,6 @@
     },
     "Services.Analyst": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4336,12 +4019,6 @@
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4357,12 +4034,6 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4378,12 +4049,6 @@
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4399,12 +4064,6 @@
     },
     "Services.Manager": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4420,12 +4079,6 @@
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4441,12 +4094,6 @@
     },
     "Services.Requester": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4462,12 +4109,6 @@
     },
     "Services.Security": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4483,12 +4124,6 @@
     },
     "Services.SportOfficer": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4504,12 +4139,6 @@
     },
     "Services.TravelOfficer": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4525,12 +4154,6 @@
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4546,12 +4169,6 @@
     },
     "Supply.Buyer": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4567,12 +4184,6 @@
     },
     "Supply.Committee": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4588,12 +4199,6 @@
     },
     "Supply.Evaluator": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4609,12 +4214,6 @@
     },
     "Supply.Expeditor": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4630,12 +4229,6 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4651,12 +4244,6 @@
     },
     "Supply.Manager": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4672,12 +4259,6 @@
     },
     "Supply.Planner": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4693,12 +4274,6 @@
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4714,12 +4289,6 @@
     },
     "Survey.Analyst": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4735,12 +4304,6 @@
     },
     "Survey.Manager": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4756,12 +4319,6 @@
     },
     "Survey.Respondent": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4858,12 +4415,6 @@
     },
     "Viewer": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4879,12 +4430,6 @@
     },
     "WH.Manager": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,
@@ -4900,12 +4445,6 @@
     },
     "WH.Storekeeper": {
       "may": {
-        "/a/mdb-add-document": true,
-        "/a/mdb-create": true,
-        "/a/mdb-final-issued": true,
-        "/a/mdb-hard-copy-shipped": true,
-        "/a/mdb-index-submitted": true,
-        "/a/mdb-soft-copy-delivered": true,
         "/d/mdb-equipment-options": true,
         "/d/mdb-po-options": true,
         "/d/mdb-vendor-options": true,

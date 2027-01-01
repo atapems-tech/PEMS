@@ -24,11 +24,11 @@ public static class StartMvc
     }
 
     /// <summary>Every page needs a signed-in user, except the actions marked [AllowAnonymous]. The filters run in the order of the lines.</summary>
-    public static void AddPemsPages(this IServiceCollection services) => services
+    public static void AddPemsPages(this IServiceCollection services, IConfiguration configuration) => services
         .AddControllersWithViews(options =>
         {
             options.Filters.Add(new AuthorizeFilter(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build()));
-            options.Filters.Add(new PasswordChangeGateFilter());   // on every request, not only at the sign-in
+            options.Filters.Add(new PasswordChangeGateFilter(configuration["Fido2:RequireAfterRecovery"] == "true"));   // on every request, not only at the sign-in
             options.Filters.Add<ApiExceptionFilter>();
             options.Filters.Add<UploadGuardFilter>();   // every uploaded file of every action: type, size, content, malware scan
 

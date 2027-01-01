@@ -232,6 +232,17 @@ public sealed class DefinitionStudioTests
     private const string Stored = Model + "@stored";
 
     [Fact]
+    public async Task A_text_shown_in_a_list_is_found_by_its_search_box_and_a_number_is_not()
+    {
+        var world = await NewAsync(("model", """
+            { "fields": [ { "slug": "code", "type": "text" }, { "slug": "colour", "type": "text", "title": { "en": "Colour", "fa": "رنگ" } }, { "slug": "amount", "type": "decimal" } ],
+              "list": { "orders": { "rows": { "fields": [ "code" ], "search": [ "code" ] }, "columns": [ "code" ] } } }
+            """));
+        foreach (var field in new[] { "colour", "amount" }) Done(await world.Designer.AddLineAsync(Stored, "/list/orders/columns", field, null, User));
+        Assert.Equal(["code", "colour"], ((JsonArray)(await world.DraftAsync("model"))["list"]!["orders"]!["rows"]!["search"]!).Select(f => (string)f!));
+    }
+
+    [Fact]
     public async Task A_field_is_shown_in_the_list_and_the_form_with_what_they_read_and_save()
     {
         var world = await NewAsync(("model", Shown));

@@ -80,6 +80,12 @@ public class MigrationCompatibilityRulesTests
         }
     }
 
+    /// <summary>SCRUM-1490: a generated model beside each migration was 115 MB to compile. Only the snapshot holds the model; the file beside a migration names it, and
+    /// the few columns EF reads there. Too long? <c>python tools/migrations/shorten.py</c>.</summary>
+    [Fact]
+    public void A_designer_file_holds_no_copy_of_the_model()
+        => Assert.Empty(new DirectoryInfo(SupportedReleases.MigrationsDirectory()).GetFiles("*.Designer.cs").Where(f => f.Length > 20_000).Select(f => f.Name));
+
     [Theory]
     [InlineData(@"C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup", "PEMSDB", @"C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\PEMSDB_preupdate_20261027_101500.bak")]
     [InlineData(@"D:\Backups\", "PEMSDB", @"D:\Backups\PEMSDB_preupdate_20261027_101500.bak")]

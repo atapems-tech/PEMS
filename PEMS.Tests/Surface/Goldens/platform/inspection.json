@@ -28,6 +28,34 @@
         "fa": "بازرسی ثبت شد."
       }
     },
+    "/a/inspection-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "inspection-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "description": "description",
+          "equipmentId": "equipment",
+          "inspectionDate": "inspection-date",
+          "inspectionType": "inspection-type",
+          "inspector": "inspector",
+          "lowerLimit": "lower-limit",
+          "measurementUnit": "measurement-unit",
+          "measurementValue": "measurement-value",
+          "nextInspectionDate": "next-inspection-date",
+          "recommendation": "recommendation",
+          "upperLimit": "upper-limit"
+        },
+        "model": "assets.inspection"
+      },
+      "permission": "Inspection.Create",
+      "redirect": "/p/inspections",
+      "success": {
+        "en": "Changes saved.",
+        "fa": "تغییرات ذخیره شد."
+      }
+    },
     "/a/inspection-raise-work-request": {
       "handler": "action.steps",
       "handlerGate": true,
@@ -205,7 +233,7 @@
       "providerGate": true,
       "serves": "grid"
     },
-    "/f/inspection-create": {
+    "/f/inspection": {
       "fieldOrder": [
         "equipmentId",
         "inspectionType",
@@ -504,7 +532,7 @@
           "step": "0.01"
         }
       },
-      "key": "inspection-create",
+      "key": "inspection",
       "kind": "form",
       "mode": "create",
       "submits": "/a/inspection-create",
@@ -513,7 +541,7 @@
         "fa": "بازرسی جدید"
       }
     },
-    "/f/inspection-create/{id}": {
+    "/f/inspection/{id}": {
       "fieldOrder": [
         "equipmentId",
         "inspectionType",
@@ -812,13 +840,13 @@
           "step": "0.01"
         }
       },
-      "key": "inspection-create",
+      "key": "inspection",
       "kind": "form",
       "mode": "edit",
-      "submits": "/a/inspection-create",
+      "submits": "/a/inspection-edit",
       "title": {
-        "en": "New inspection",
-        "fa": "بازرسی جدید"
+        "en": "Edit inspection",
+        "fa": "ویرایش بازرسی"
       }
     }
   },
@@ -826,13 +854,14 @@
   "definitions": {
     "action": [
       "inspection-create",
+      "inspection-edit",
       "inspection-raise-work-request"
     ],
     "data-source": [
       "inspection-fleet"
     ],
     "form": [
-      "inspection-create"
+      "inspection"
     ]
   },
   "facts": {
@@ -844,104 +873,104 @@
   "roles": {
     "(nothing)": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Admin": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Avl.Manager": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Avl.Specialist": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Avl.Viewer": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "ContractManager": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.Council": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.Office": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Definitions.Editor": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -949,16 +978,16 @@
     "DisciplineEngineer": {
       "may": {
         "/a/inspection-raise-work-request": true,
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "DocumentController": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -966,9 +995,10 @@
     "EngineeringManager": {
       "may": {
         "/a/inspection-create": true,
+        "/a/inspection-edit": true,
         "/a/inspection-raise-work-request": true,
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -976,209 +1006,210 @@
     "EngineeringSupervisor": {
       "may": {
         "/a/inspection-create": true,
+        "/a/inspection-edit": true,
         "/a/inspection-raise-work-request": true,
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Erm.Auditor": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Erm.Committee": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Erm.RiskExpert": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Erm.RiskManager": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Erm.RiskOwner": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Finance": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "HSE": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Indicators.Owner": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.Committee": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.Contributor": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.Hr": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.Specialist": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Legal": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "MNT.Expert": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "MNT.Manager": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "MNT.PlanningHead": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1186,105 +1217,106 @@
     "MaintenanceEngineer": {
       "may": {
         "/a/inspection-create": true,
+        "/a/inspection-edit": true,
         "/a/inspection-raise-work-request": true,
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Maturity.Assessor": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "PRC.Buyer": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "PRC.Manager": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.Assessor": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.Committee": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.Specialist": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.UnitManager": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1292,192 +1324,193 @@
     "QAManager": {
       "may": {
         "/a/inspection-create": true,
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/a/inspection-edit": true,
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.Analyst": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.Manager": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.Requester": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.Security": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.SportOfficer": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.TravelOfficer": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Buyer": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Committee": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Evaluator": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Expeditor": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Manager": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Planner": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Survey.Analyst": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Survey.Manager": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Survey.Respondent": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1485,33 +1518,34 @@
     "SystemAdmin": {
       "may": {
         "/a/inspection-create": true,
+        "/a/inspection-edit": true,
         "/a/inspection-raise-work-request": true,
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "Viewer": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "WH.Manager": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}
     },
     "WH.Storekeeper": {
       "may": {
-        "/f/inspection-create": true,
-        "/f/inspection-create/{id}": true
+        "/f/inspection": true,
+        "/f/inspection/{id}": true
       },
       "menu": {},
       "shows": {}

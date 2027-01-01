@@ -18,6 +18,7 @@
             "when": "isEmpty(values.employee) and isEmpty(values['external-name'])"
           }
         ],
+        "gate": "change",
         "map": {
           "employee": "employee",
           "external-name": "external-name",
@@ -47,6 +48,7 @@
         },
         "model": "tasks.meeting"
       },
+      "permission": "Task.Edit",
       "redirect": "/p/meetings",
       "success": {
         "en": "Meeting scheduled.",
@@ -59,6 +61,7 @@
       "key": "meeting-mark-attended",
       "kind": "action",
       "parameters": {
+        "gate": "change",
         "map": {
           "attended": "attended"
         },
@@ -76,6 +79,7 @@
       "key": "meeting-update-minutes",
       "kind": "action",
       "parameters": {
+        "gate": "change",
         "map": {
           "minutesNotes": "minutes-notes",
           "status": "status"
@@ -1967,7 +1971,6 @@
     "(nothing)": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2008,7 +2011,6 @@
     "Admin": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2049,7 +2051,6 @@
     "Avl.Manager": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2090,7 +2091,6 @@
     "Avl.Specialist": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2131,7 +2131,6 @@
     "Avl.Viewer": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2214,7 +2213,6 @@
     "CorpStrategy.Committee": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2255,7 +2253,6 @@
     "CorpStrategy.Council": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2296,7 +2293,6 @@
     "CorpStrategy.Office": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2337,7 +2333,6 @@
     "CorpStrategy.UnitManager": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2378,7 +2373,6 @@
     "CorpStrategy.UnitRep": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2419,7 +2413,6 @@
     "CorpStrategy.Viewer": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2460,7 +2453,6 @@
     "Definitions.Editor": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2669,7 +2661,6 @@
     "Erm.Auditor": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2710,7 +2701,6 @@
     "Erm.Committee": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2751,7 +2741,6 @@
     "Erm.RiskExpert": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2792,7 +2781,6 @@
     "Erm.RiskManager": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2833,7 +2821,6 @@
     "Erm.RiskOwner": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2874,7 +2861,6 @@
     "Finance": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2915,7 +2901,6 @@
     "HSE": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2956,7 +2941,6 @@
     "Indicators.BankKeeper": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -2997,7 +2981,6 @@
     "Indicators.Owner": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3038,7 +3021,6 @@
     "Knowledge.Committee": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3079,7 +3061,6 @@
     "Knowledge.Contributor": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3120,7 +3101,6 @@
     "Knowledge.ExpertReviewer": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3161,7 +3141,6 @@
     "Knowledge.Hr": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3202,7 +3181,6 @@
     "Knowledge.ProcessOwner": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3243,7 +3221,6 @@
     "Knowledge.Specialist": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3284,7 +3261,6 @@
     "Knowledge.SuggestionCommittee": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3325,7 +3301,6 @@
     "Knowledge.SuggestionSecretary": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3366,7 +3341,6 @@
     "Knowledge.UnitManager": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3407,7 +3381,6 @@
     "Legal": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3448,7 +3421,6 @@
     "MNT.DisciplineHead": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3489,7 +3461,6 @@
     "MNT.Expert": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3530,7 +3501,6 @@
     "MNT.Manager": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3571,7 +3541,6 @@
     "MNT.PlanningExpert": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3612,7 +3581,6 @@
     "MNT.PlanningHead": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3653,7 +3621,6 @@
     "MNT.SeniorExpert": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3736,7 +3703,6 @@
     "Maturity.Assessor": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3777,7 +3743,6 @@
     "Maturity.ProcessOwner": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3818,7 +3783,6 @@
     "OPS.IssueAuthority": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3859,7 +3823,6 @@
     "PRC.Buyer": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3900,7 +3863,6 @@
     "PRC.Manager": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3941,7 +3903,6 @@
     "Productivity.Assessor": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -3982,7 +3943,6 @@
     "Productivity.Committee": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4023,7 +3983,6 @@
     "Productivity.FinanceReviewer": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4064,7 +4023,6 @@
     "Productivity.ProcessOwner": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4105,7 +4063,6 @@
     "Productivity.ProjectLeader": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4146,7 +4103,6 @@
     "Productivity.Specialist": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4187,7 +4143,6 @@
     "Productivity.UnitManager": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4270,7 +4225,6 @@
     "Services.AccommodationOfficer": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4311,7 +4265,6 @@
     "Services.Analyst": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4352,7 +4305,6 @@
     "Services.CateringSupervisor": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4393,7 +4345,6 @@
     "Services.GeneralServicesOfficer": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4434,7 +4385,6 @@
     "Services.GroundsOfficer": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4475,7 +4425,6 @@
     "Services.Manager": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4516,7 +4465,6 @@
     "Services.NutritionOfficer": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4557,7 +4505,6 @@
     "Services.Requester": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4598,7 +4545,6 @@
     "Services.Security": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4639,7 +4585,6 @@
     "Services.SportOfficer": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4680,7 +4625,6 @@
     "Services.TravelOfficer": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4721,7 +4665,6 @@
     "Services.VehicleOfficer": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4762,7 +4705,6 @@
     "Supply.Buyer": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4803,7 +4745,6 @@
     "Supply.Committee": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4844,7 +4785,6 @@
     "Supply.Evaluator": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4885,7 +4825,6 @@
     "Supply.Expeditor": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4926,7 +4865,6 @@
     "Supply.FinanceGuarantee": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -4967,7 +4905,6 @@
     "Supply.Manager": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -5008,7 +4945,6 @@
     "Supply.Planner": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -5049,7 +4985,6 @@
     "Supply.ProcessOwner": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -5090,7 +5025,6 @@
     "Survey.Analyst": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -5131,7 +5065,6 @@
     "Survey.Manager": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -5172,7 +5105,6 @@
     "Survey.Respondent": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -5297,7 +5229,6 @@
     "WH.Manager": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,
@@ -5338,7 +5269,6 @@
     "WH.Storekeeper": {
       "may": {
         "/a/meeting-add-attendee": true,
-        "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
         "/d/meeting-attendees": true,

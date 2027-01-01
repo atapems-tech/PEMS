@@ -17,7 +17,7 @@ INPUT = {"text": "text", "number": "number", "decimal": "number", "date": "date"
          "user": "select"}
 
 
-TEXTS = {n: WORDS["page." + k] for n, k in (("edit", "edit"), ("back", "backToList"), ("toggle", "toggleQuestion"))}
+TEXTS = {n: WORDS["page." + k] for n, k in (("edit", "edit"), ("back", "backToList"), ("toggle", "toggleQuestion"), ("delete", "deleteQuestion"))}
 
 
 # the columns every table has
@@ -69,10 +69,9 @@ class Places(NamedTuple):
         """A button of a row; a name of its own is a link, at the address of the model to the form of that name."""
         given = {"open": {"url": self.open, "method": "get"}, "edit": {"url": self.edit, "method": "get"},
                  "toggle": {"url": f"/a/{self.named}toggle", "method": "post", "confirm": TEXTS["toggle"]},
-                 "delete": {"url": f"/a/{self.named}delete", "method": "post", "tone": "danger"}}
+                 "delete": {"url": f"/a/{self.named}delete", "method": "post", "tone": "danger", "confirm": TEXTS["delete"]}}
         own = {}
-        if self.of_model:   # at the address of the model a written "delete" stays a link: a button to the delete action would make the action exist
-            given.pop("delete")
+        if self.of_model:
             own = {"url": f"/f/{self.named}{name}/{{id}}"}
         return {"key": name, **given.get("open" if name == "details" and self.of_model else name, {**own, "method": "get"})}
 

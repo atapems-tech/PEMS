@@ -50,7 +50,17 @@
         "message": { "en": "The end must not be before the start.", "fa": "پایان نباید پیش از شروع باشد." }
       },
       "date-and-time": { "pattern": { "en": "Type the date and the time as YYYY-MM-DD HH:mm.", "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید." } },
-      "open-problem": { "key": "open", "url": "{raw.openUrl}", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" }
+      "open-problem": { "key": "open", "url": "{raw.openUrl}", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" },
+      "edit-way": {
+        "title": { "en": "Edit {en}", "fa": "ویرایش {fa}" },
+        "save": {
+          "title": { "en": "Edit {en}", "fa": "ویرایش {fa}" },
+          "success": { "en": "Changes saved.", "fa": "تغییرات ذخیره شد." },
+          "redirect": "/p/{page}",
+          "handler": "record.update",
+          "gate": "edit"
+        }
+      }
     },
     "menu": {
       "servedAs": "sidebar-menu",
@@ -2984,7 +2994,7 @@
               "groupBy": "discipline",
               "as": { "disciplineId": "discipline" },
               "where": { "is-active": true },
-              "measures": [{ "name": "documents", "fn": "count" }, { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } }],
+              "measures": [{ "name": "documents", "fn": "count" }, { "name": "pending", "fn": "count", "where": { "status": { "use": "documents.in-review" } } }],
               "maxRows": 200000
             },
             "dw-equipment-counts": {
@@ -3951,10 +3961,10 @@
               "model": "documents.item",
               "measures": [
                 { "name": "documents", "fn": "count" },
-                { "name": "pendingApproval", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
+                { "name": "pendingApproval", "fn": "count", "where": { "status": { "use": "documents.in-review" } } },
                 { "name": "rejected", "fn": "count", "where": { "status": "Rejected", "$or": [{ "comment-status": null }, { "comment-status": { "in": ["", "RE"] } }] } },
                 { "name": "returnedWithComments", "fn": "count", "where": { "status": "Rejected", "comment-status": { "in": ["CO", "AC"] } } },
-                { "name": "activePending", "fn": "count", "where": { "is-active": true, "status": { "in": ["Submitted", "Checked"] } } }
+                { "name": "activePending", "fn": "count", "where": { "is-active": true, "status": { "use": "documents.in-review" } } }
               ],
               "openCounts": true
             },

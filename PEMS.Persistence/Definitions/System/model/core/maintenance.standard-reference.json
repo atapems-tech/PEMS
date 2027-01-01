@@ -64,7 +64,7 @@
     },
     "list": {
       "mmd-standards": {
-        "use": "maintenance.tab-list",
+        "use": "maintenance.corrected-list",
         "with": { "toggle": "standard-reference", "tab": "standards", "id": "standardReferenceId" },
         "title": { "en": "Standard references", "fa": "استانداردهای مرجع" },
         "columns": [{ "key": "code", "width": 130 }, { "key": "title", "width": 260 }, "organization", "standardNumber", { "key": "isActive", "width": 80 }],
@@ -78,17 +78,20 @@
       }
     },
     "form": {
-      "mmd-create-standard-reference": {
-        "title": { "en": "Create standard reference", "fa": "ایجاد استاندارد مرجع" },
+      "standard-reference": {
         "openIn": "dialog",
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Standard reference created.", "fa": "مرجع استاندارد ساخته شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.create",
-          "gate": "create"
-        },
         "columns": 1,
+        "create": {
+          "title": { "en": "Create standard reference", "fa": "ایجاد استاندارد مرجع" },
+          "submitLabel": { "en": "Submit", "fa": "ثبت" },
+          "save": {
+            "success": { "en": "Standard reference created.", "fa": "مرجع استاندارد ساخته شد." },
+            "redirect": "/p/maintenance-master-data",
+            "handler": "record.create",
+            "gate": "create"
+          }
+        },
+        "edit": { "use": "core.edit-way", "with": { "page": "maintenance-master-data", "en": "standard reference", "fa": "استاندارد مرجع" } },
         "fields": [
           { "field": "code" },
           { "field": "organization" },

@@ -52,7 +52,7 @@ public sealed record PersonSource(string Model, string? Kind, string? Scope, IRe
 /// <summary>One row of a source; a field the source does not name is null.</summary>
 public sealed record PersonRow(int Id, int? Employee, int? Position, int? Discipline, int? Group, int Priority, DateTime? From, DateTime? To)
 {
-    public bool ValidAt(DateTime time) => (From is null || From <= time) && (To is null || To >= time);
+    public bool ValidAt(DateTime time) => (From is null || From <= time) && (To is null || To.Value.Date >= time.Date);
 }
 
 /// <summary>The sources of persons among the published models, and their rows.</summary>

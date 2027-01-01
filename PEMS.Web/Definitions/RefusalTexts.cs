@@ -166,6 +166,7 @@ public static class RefusalTexts
     public static TranslatableText Required => EngineText("refusal.fieldRequired");
     public static TranslatableText Exists => EngineText("refusal.alreadyExists");
     public static TranslatableText InUse => EngineText("refusal.recordUseCannotDeleted");
+    public static TranslatableText ValueInUse => EngineText("refusal.valueInUse");
 
     /// <summary>The refusal under the separation of duties: the reason the decision gives, else the standard one.</summary>
     public static TranslatableText Sod(AccessDecision decision) => string.IsNullOrWhiteSpace(decision.Detail)

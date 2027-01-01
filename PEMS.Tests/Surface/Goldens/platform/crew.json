@@ -244,6 +244,25 @@
         "fa": "گروه کاری ساخته شد."
       }
     },
+    "/a/crew-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "crew-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "code": "code",
+          "name": "name"
+        },
+        "model": "organization.crew"
+      },
+      "permission": "Crew.Edit",
+      "redirect": "/p/crews",
+      "success": {
+        "en": "Changes saved.",
+        "fa": "تغییرات ذخیره شد."
+      }
+    },
     "/a/crew-remove-member": {
       "handler": "action.steps",
       "handlerGate": true,
@@ -498,6 +517,71 @@
       "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/f/crew": {
+      "fieldOrder": [
+        "code",
+        "name"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "crew",
+      "kind": "form",
+      "mode": "create",
+      "title": {
+        "en": "Edit a crew",
+        "fa": "ویرایش گروه کاری"
+      }
     },
     "/f/crew-add-member": {
       "fieldOrder": [
@@ -942,6 +1026,72 @@
         "en": "Remove a crew member",
         "fa": "خروج عضو"
       }
+    },
+    "/f/crew/{id}": {
+      "fieldOrder": [
+        "code",
+        "name"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "crew",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/crew-edit",
+      "title": {
+        "en": "Edit a crew",
+        "fa": "ویرایش گروه کاری"
+      }
     }
   },
   "appliers": {},
@@ -949,6 +1099,7 @@
     "action": [
       "crew-add-member",
       "crew-create",
+      "crew-edit",
       "crew-remove-member"
     ],
     "component": [
@@ -963,6 +1114,7 @@
       "crew-work-orders"
     ],
     "form": [
+      "crew",
       "crew-add-member",
       "crew-create",
       "crew-remove-member"
@@ -980,12 +1132,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -995,12 +1149,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1010,12 +1166,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1025,12 +1183,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1040,12 +1200,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1055,12 +1217,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1070,12 +1234,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1085,12 +1251,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1100,12 +1268,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1115,12 +1285,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1130,12 +1302,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1145,12 +1319,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1160,12 +1336,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1175,12 +1353,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1190,12 +1370,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1204,18 +1386,21 @@
       "may": {
         "/a/crew-add-member": true,
         "/a/crew-create": true,
+        "/a/crew-edit": true,
         "/a/crew-remove-member": true,
         "/d/crew-employees": true,
         "/d/crew-list": true,
         "/d/crew-members": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1224,18 +1409,21 @@
       "may": {
         "/a/crew-add-member": true,
         "/a/crew-create": true,
+        "/a/crew-edit": true,
         "/a/crew-remove-member": true,
         "/d/crew-employees": true,
         "/d/crew-list": true,
         "/d/crew-members": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1245,12 +1433,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1260,12 +1450,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1275,12 +1467,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1290,12 +1484,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1305,12 +1501,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1320,12 +1518,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1335,12 +1535,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1350,12 +1552,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1365,12 +1569,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1380,12 +1586,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1395,12 +1603,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1410,12 +1620,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1425,12 +1637,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1440,12 +1654,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1455,12 +1671,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1470,12 +1688,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1485,12 +1705,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1500,12 +1722,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1515,12 +1739,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1530,12 +1756,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1545,12 +1773,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1560,12 +1790,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1575,12 +1807,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1590,12 +1824,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1605,12 +1841,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1619,18 +1857,21 @@
       "may": {
         "/a/crew-add-member": true,
         "/a/crew-create": true,
+        "/a/crew-edit": true,
         "/a/crew-remove-member": true,
         "/d/crew-employees": true,
         "/d/crew-list": true,
         "/d/crew-members": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1640,12 +1881,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1655,12 +1898,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1670,12 +1915,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1685,12 +1932,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1700,12 +1949,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1715,12 +1966,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1730,12 +1983,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1745,12 +2000,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1760,12 +2017,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1775,12 +2034,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1790,12 +2051,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1805,12 +2068,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1820,12 +2085,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1835,12 +2102,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1850,12 +2119,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1865,12 +2136,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1880,12 +2153,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1895,12 +2170,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1910,12 +2187,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1925,12 +2204,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1940,12 +2221,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1955,12 +2238,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1970,12 +2255,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -1985,12 +2272,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -2000,12 +2289,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -2015,12 +2306,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -2030,12 +2323,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -2045,12 +2340,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -2060,12 +2357,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -2075,12 +2374,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -2090,12 +2391,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -2105,12 +2408,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -2120,12 +2425,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -2135,12 +2442,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -2150,12 +2459,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -2165,12 +2476,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -2179,18 +2492,21 @@
       "may": {
         "/a/crew-add-member": true,
         "/a/crew-create": true,
+        "/a/crew-edit": true,
         "/a/crew-remove-member": true,
         "/d/crew-employees": true,
         "/d/crew-list": true,
         "/d/crew-members": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -2202,12 +2518,14 @@
         "/d/crew-members": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -2217,12 +2535,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}
@@ -2232,12 +2552,14 @@
         "/d/crew-employees": true,
         "/d/crew-roles": true,
         "/d/crew-work-orders": true,
+        "/f/crew": true,
         "/f/crew-add-member": true,
         "/f/crew-add-member/{id}": true,
         "/f/crew-create": true,
         "/f/crew-create/{id}": true,
         "/f/crew-remove-member": true,
-        "/f/crew-remove-member/{id}": true
+        "/f/crew-remove-member/{id}": true,
+        "/f/crew/{id}": true
       },
       "menu": {},
       "shows": {}

@@ -30,7 +30,7 @@
       },
       { "slug": "title", "required": true, "maxLength": 200, "normalize": ["trim"] },
       { "slug": "scope", "title": { "fa": "محدوده", "en": "Scope" }, "multiline": true, "maxLength": 2000 },
-      { "precision": 9, "slug": "estimated-duration-hours", "type": "decimal", "title": { "fa": "ساعت تخمینی", "en": "Estimated hours" } },
+      { "slug": "estimated-duration-hours", "type": "decimal", "title": { "fa": "ساعت تخمینی", "en": "Estimated hours" } },
       { "slug": "safety-requirements", "title": { "fa": "الزامات ایمنی", "en": "Safety requirements" }, "multiline": true, "maxLength": 2000 },
       { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class", "targetLabel": "name", "labelWith": "model" },
       { "slug": "permit-required", "type": "bool", "title": { "fa": "نیازمند مجوز کار", "en": "Permit required" }, "default": false },

@@ -1,0 +1,1730 @@
+{
+  "addresses": {
+    "/a/evaluation-limit-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "evaluation-limit-create",
+      "kind": "action",
+      "parameters": {
+        "gate": "create",
+        "map": {
+          "evaluationProfileId": "evaluation-profile",
+          "highInclusive": "high-inclusive",
+          "highValue": "high-value",
+          "lowInclusive": "low-inclusive",
+          "lowValue": "low-value",
+          "status": "status"
+        },
+        "model": "maintenance.evaluation-limit"
+      },
+      "redirect": "/p/maintenance-master-data",
+      "success": {
+        "en": "Evaluation limit added.",
+        "fa": "آستانه‌ی ارزیابی اضافه شد."
+      }
+    },
+    "/a/evaluation-limit-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "evaluation-limit-edit",
+      "kind": "action",
+      "parameters": {
+        "gate": "edit",
+        "map": {
+          "evaluationProfileId": "evaluation-profile",
+          "highInclusive": "high-inclusive",
+          "highValue": "high-value",
+          "lowInclusive": "low-inclusive",
+          "lowValue": "low-value",
+          "status": "status"
+        },
+        "model": "maintenance.evaluation-limit"
+      },
+      "redirect": "/p/maintenance-master-data",
+      "success": {
+        "en": "Changes saved.",
+        "fa": "تغییرات ذخیره شد."
+      }
+    },
+    "/a/evaluation-profile-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "evaluation-profile-create",
+      "kind": "action",
+      "parameters": {
+        "gate": "create",
+        "map": {
+          "code": "code",
+          "effectiveFrom": "effective-from",
+          "equipmentClassId": "equipment-class",
+          "name": "name",
+          "nameFa": "name-fa",
+          "operatingCondition": "operating-condition",
+          "standardReferenceId": "standard-reference",
+          "variableType": "variable-type"
+        },
+        "model": "maintenance.evaluation-profile"
+      },
+      "redirect": "/p/maintenance-master-data",
+      "success": {
+        "en": "Evaluation profile created. Now add its real limits from the Add evaluation limit button.",
+        "fa": "پروفایل ارزیابی ساخته شد. حالا آستانه‌های واقعی را از دکمه‌ی «افزودن آستانه‌ی ارزیابی» وارد کنید."
+      }
+    },
+    "/a/evaluation-profile-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "evaluation-profile-edit",
+      "kind": "action",
+      "parameters": {
+        "gate": "edit",
+        "map": {
+          "code": "code",
+          "effectiveFrom": "effective-from",
+          "equipmentClassId": "equipment-class",
+          "name": "name",
+          "nameFa": "name-fa",
+          "operatingCondition": "operating-condition",
+          "standardReferenceId": "standard-reference",
+          "variableType": "variable-type"
+        },
+        "model": "maintenance.evaluation-profile"
+      },
+      "redirect": "/p/maintenance-master-data",
+      "success": {
+        "en": "Changes saved.",
+        "fa": "تغییرات ذخیره شد."
+      }
+    },
+    "/f/evaluation-limit": {
+      "fieldOrder": [
+        "evaluationProfileId",
+        "status",
+        "lowValue",
+        "highValue",
+        "lowInclusive",
+        "highInclusive"
+      ],
+      "fields": {
+        "evaluationProfileId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Evaluation profile",
+            "fa": "پروفایل ارزیابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "evaluationProfileId",
+          "optionsFrom": "mmd-profiles-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "highInclusive": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "High value included",
+            "fa": "شامل مقدار بالا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "highInclusive",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "highValue": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "High value",
+            "fa": "مقدار بالا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "highValue",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "lowInclusive": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "Low value included",
+            "fa": "شامل مقدار پایین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lowInclusive",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "lowValue": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Low value",
+            "fa": "مقدار پایین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lowValue",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "kind": "select",
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "name": "status",
+          "options": {
+            "of": "maintenance.evaluation-limit.status",
+            "only": [
+              "normal",
+              "warning",
+              "alarm",
+              "critical"
+            ]
+          },
+          "required": true
+        }
+      },
+      "key": "evaluation-limit",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/evaluation-limit-create",
+      "title": {
+        "en": "Add evaluation limit",
+        "fa": "افزودن آستانه‌ی ارزیابی"
+      }
+    },
+    "/f/evaluation-limit/{id}": {
+      "fieldOrder": [
+        "evaluationProfileId",
+        "status",
+        "lowValue",
+        "highValue",
+        "lowInclusive",
+        "highInclusive"
+      ],
+      "fields": {
+        "evaluationProfileId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Evaluation profile",
+            "fa": "پروفایل ارزیابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "evaluationProfileId",
+          "optionsFrom": "mmd-profiles-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "highInclusive": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "High value included",
+            "fa": "شامل مقدار بالا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "highInclusive",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "highValue": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "High value",
+            "fa": "مقدار بالا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "highValue",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "lowInclusive": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "Low value included",
+            "fa": "شامل مقدار پایین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lowInclusive",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "lowValue": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Low value",
+            "fa": "مقدار پایین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lowValue",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "kind": "select",
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "name": "status",
+          "options": {
+            "of": "maintenance.evaluation-limit.status",
+            "only": [
+              "normal",
+              "warning",
+              "alarm",
+              "critical"
+            ]
+          },
+          "required": true
+        }
+      },
+      "key": "evaluation-limit",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/evaluation-limit-edit",
+      "title": {
+        "en": "Edit evaluation limit",
+        "fa": "ویرایش آستانه‌ی ارزیابی"
+      }
+    },
+    "/f/evaluation-profile": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "nameFa",
+        "variableType",
+        "standardReferenceId",
+        "equipmentClassId",
+        "operatingCondition",
+        "effectiveFrom"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "effectiveFrom": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "dateTime",
+          "label": {
+            "en": "Effective from",
+            "fa": "تاریخ اثر"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "effectiveFrom",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "equipmentClassId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Equipment class",
+            "fa": "کلاس تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentClassId",
+          "optionsFrom": "mmd-equipment-classes-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "nameFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Persian name",
+            "fa": "نام فارسی"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "nameFa",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "operatingCondition": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Operating condition",
+            "fa": "شرایط بهره‌برداری"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "operatingCondition",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "standardReferenceId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Standard reference",
+            "fa": "استاندارد مرجع"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "standardReferenceId",
+          "optionsFrom": "mmd-standards-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "variableType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Variable type",
+            "fa": "نوع متغیر"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "variableType",
+          "optionsFrom": "maintenance.evaluation-profile.variable-type.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "evaluation-profile",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/evaluation-profile-create",
+      "title": {
+        "en": "Create evaluation profile",
+        "fa": "ایجاد پروفایل ارزیابی"
+      }
+    },
+    "/f/evaluation-profile/{id}": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "nameFa",
+        "variableType",
+        "standardReferenceId",
+        "equipmentClassId",
+        "operatingCondition",
+        "effectiveFrom"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "effectiveFrom": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "dateTime",
+          "label": {
+            "en": "Effective from",
+            "fa": "تاریخ اثر"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "effectiveFrom",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "equipmentClassId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Equipment class",
+            "fa": "کلاس تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentClassId",
+          "optionsFrom": "mmd-equipment-classes-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "nameFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Persian name",
+            "fa": "نام فارسی"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "nameFa",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "operatingCondition": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Operating condition",
+            "fa": "شرایط بهره‌برداری"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "operatingCondition",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "standardReferenceId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Standard reference",
+            "fa": "استاندارد مرجع"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "standardReferenceId",
+          "optionsFrom": "mmd-standards-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "variableType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Variable type",
+            "fa": "نوع متغیر"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "variableType",
+          "optionsFrom": "maintenance.evaluation-profile.variable-type.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "evaluation-profile",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/evaluation-profile-edit",
+      "title": {
+        "en": "Edit evaluation profile",
+        "fa": "ویرایش پروفایل ارزیابی"
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "evaluation-limit-create",
+      "evaluation-limit-edit",
+      "evaluation-profile-create",
+      "evaluation-profile-edit"
+    ],
+    "form": [
+      "evaluation-limit",
+      "evaluation-profile"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/evaluation",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/evaluation-limit-create": true,
+        "/a/evaluation-limit-edit": true,
+        "/a/evaluation-profile-create": true,
+        "/a/evaluation-profile-edit": true,
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/evaluation-limit-create": true,
+        "/a/evaluation-limit-edit": true,
+        "/a/evaluation-profile-create": true,
+        "/a/evaluation-profile-edit": true,
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/evaluation-limit-create": true,
+        "/a/evaluation-limit-edit": true,
+        "/a/evaluation-profile-create": true,
+        "/a/evaluation-profile-edit": true,
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/evaluation-limit-create": true,
+        "/a/evaluation-limit-edit": true,
+        "/a/evaluation-profile-create": true,
+        "/a/evaluation-profile-edit": true,
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/evaluation-limit": true,
+        "/f/evaluation-limit/{id}": true,
+        "/f/evaluation-profile": true,
+        "/f/evaluation-profile/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

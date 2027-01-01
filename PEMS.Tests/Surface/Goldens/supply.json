@@ -41819,8 +41819,7 @@
           }
         ],
         "write": {
-          "delete": "supply.contract-document.delete",
-          "edit": "supply.contract-document.write"
+          "delete": "supply.contract-document.delete"
         }
       },
       "supply.contract-ntp": {
@@ -44053,9 +44052,7 @@
             }
           }
         ],
-        "write": {
-          "delete": "supply.tender-invited-vendor.delete"
-        }
+        "write": {}
       },
       "supply.vendor": {
         "fields": {

@@ -210,17 +210,18 @@ public static partial class ModelFlows
         if (effect.Notify is { } extended)   // targets from the record's values, a title, a link; the record as it is after the step
         {
             var record = await RecordFields.RowAsync(db, type, id, ct) ?? new Dictionary<string, object?>();
-            return await RecordNotify.SendAsync(services, db, type, id, record, record, extended, transition.Title(invocation.Culture), invocation, ct);
+            return await RecordNotify.SendAsync(services, db, type, id, record, record, extended, transition.Title, invocation, ct);
         }
         if (effect.Roles.Count == 0) return null;
         var users = await RecordNotify.InRolesAsync(db, effect.Roles, ct);
         if (users.Count == 0) return null;
-        var fa = invocation.Culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         RecordSql.IsModelKey(type.Key, out var module, out var model);
-        var title = transition.Title(invocation.Culture);
-        var message = TextIn(effect.Text, invocation.Culture) ?? Say(fa, "notification.record", type.Key, id, title);
         var notifications = services.GetRequiredService<INotificationService>();
-        await notifications.CreateManyAsync(users.Select(u => u.Id).ToList(), title, message, $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}",
+        await notifications.TellAsync(users.Select(u => u.Id).ToList(), culture =>
+            {
+                var title = transition.Title(culture.Name);
+                return (title, TextIn(effect.Text, culture.Name) ?? RecordNotify.RecordIn(culture, type.Key, id, title));
+            }, CultureInfo.GetCultureInfo(invocation.Culture), $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}",
             "model:" + type.Key, id);
         return null;
     }

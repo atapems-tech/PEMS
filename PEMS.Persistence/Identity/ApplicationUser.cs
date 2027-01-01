@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Identity;
 using PEMS.Domain.Common;
 
 namespace PEMS.Persistence.Identity;
@@ -36,4 +37,9 @@ public class ApplicationUser : IdentityUser<int>
     /// <summary>After an administrator reset the passkeys and the authenticator key are gone and the user must set up MFA again. The sign-in with MFA enforces
     /// that; until then this flag only keeps the state.</summary>
     public bool MfaEnrollmentRequired { get; set; }
+
+    /// <summary>The language the user reads the program in (<c>fa</c>, <c>en</c>), kept at each sign-in and each change: what is written for them while they
+    /// are away is in it. null: not known yet.</summary>
+    [MaxLength(5)]
+    public string? Language { get; set; }
 }

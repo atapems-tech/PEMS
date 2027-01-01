@@ -92,7 +92,7 @@
             "gate": "create"
           }
         },
-        "edit": { "use": "production.edit-way", "with": { "page": "production-work-centers", "en": "work center", "fa": "مرکز کار" } },
+        "edit": { "use": "core.edit-way", "with": { "page": "production-work-centers", "en": "work center", "fa": "مرکز کار" } },
         "fields": [
           "code",
           "name",

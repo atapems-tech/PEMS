@@ -97,7 +97,7 @@
       { "slug": "order", "type": "lookup", "title": { "en": "Purchase order", "fa": "سفارش خرید" }, "target": "supply.purchase-order" },
       { "slug": "line-no", "type": "number", "title": { "en": "Line", "fa": "ردیف" } },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" } },
-      { "slug": "quantity", "type": "decimal", "title": { "en": "Ordered", "fa": "سفارش" } },
+      { "slug": "quantity", "type": "decimal", "title": { "en": "Ordered", "fa": "سفارش" }, "scale": 3 },
       {
         "slug": "material-item",
         "type": "lookup",

@@ -44,6 +44,26 @@ assert.strictEqual(steps.zoomTo('in', 2, 0, 0), 2);
 assert.strictEqual(steps.zoomTo('out', 0.4, 0, 0), 0.4);
 assert.strictEqual(steps.joinUrl('/f/step?ref=r&from={from}&to={to}', 'in-review', 'a&b'), '/f/step?ref=r&from=in-review&to=a%26b');
 
+// two statuses are joined with the keyboard too: C on the "+" of one, Enter on the other; Escape leaves it
+const clicked = [];
+const joinLink = { href: '', setAttribute(name, value) { this[name] = value; }, getAttribute: () => '/f/step?from={from}&to={to}', click() { clicked.push(this.href); } };
+const diagramOf = { querySelector: () => joinLink };
+const statusBox = key => {
+    const box = { classList: { add() {}, remove() {} }, getAttribute: () => key };
+    box.closest = name => name === '[data-pems-step-diagram]' ? diagramOf : box;
+    return box;
+};
+const pressed = (box, given) => steps.joinByKey({ target: box, ...given });
+const [draft, done] = [statusBox('draft'), statusBox('done')];
+assert.strictEqual(pressed(done, { key: 'Enter' }), false);   // nothing begun: the box opens as a link
+assert.strictEqual(pressed(draft, { key: 'ز', code: 'KeyC' }), true);
+assert.strictEqual(pressed(done, { key: 'Enter' }), true);
+assert.deepStrictEqual(clicked, ['/f/step?from=draft&to=done']);
+pressed(draft, { key: 'c', code: 'KeyC' });
+assert.strictEqual(pressed(done, { key: 'Escape' }), true);
+assert.strictEqual(pressed(done, { key: 'Enter' }), false);
+assert.strictEqual(clicked.length, 1);
+
 // a card that is held near an end of what is seen scrolls on; in between nothing moves
 assert.ok(cards.edgeStep(10, 0, 600) < 0 && cards.edgeStep(590, 0, 600) > 0);
 assert.strictEqual(cards.edgeStep(300, 0, 600), 0);

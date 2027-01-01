@@ -29,15 +29,45 @@ public sealed class MocDefinitionTests
     [InlineData("EngineeringManager", "senior-approved", false, true)]
     [InlineData("QAManager", "pending-closure", false, true)]
     [InlineData("QAManager", "senior-approved", false, false)]
+    [InlineData("QAManager", "pending-closure", false, false, "high")]
+    [InlineData("EngineeringManager", "pending-closure", false, true, "high")]
     [InlineData("ContractManager", "pending-approval", false, false)]
-    public void The_page_of_a_change_offers_approval_and_closing_to_the_roles_of_the_step(string role, string status, bool decides, bool closes)
+    public void The_page_of_a_change_offers_approval_and_closing_to_the_roles_of_the_step(string role, string status, bool decides, bool closes,
+        string risk = "low")
     {
         var computed = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("data-source", "moc-head")["parameters"]!["computed"]!.AsArray();
-        var row = new Dictionary<string, object?> { ["id"] = 1, ["status"] = status };
+        computed.Remove(computed.Single(c => (string?)c!["gate"] == "implementer"));   // the gate itself is asked from the database; here it is open
+        var row = new Dictionary<string, object?> { ["id"] = 1, ["status"] = status, ["risk-level"] = risk, ["isImplementer"] = true };
 
         RecordReadColumns.FillComputed([row], computed, new Dictionary<string, object?> { ["roles"] = new[] { role } }, [], new DateTime(2026, 12, 30), "en");
 
         Assert.Equal((decides, closes), ((bool)row["canApproveOrReject"]!, (bool)row["canClose"]!));
+    }
+
+    /// <summary>A change of a high risk records its implementation too, and only the two who approve it may close it.</summary>
+    [Fact]
+    public void A_change_of_a_high_risk_is_implemented_and_then_closed_by_who_approves_it()
+    {
+        var steps = Model()["workflows"]!.AsObject().Single().Value!["payload"]!["transitions"]!.AsArray();
+        JsonNode Step(string slug) => steps.Single(t => (string?)t!["slug"] == slug)!;
+        string[] From(string slug) => [.. Step(slug)["from"]!.AsArray().Select(s => (string)s!)];
+
+        Assert.Contains("senior-approved", From("implement"));
+        Assert.Equal("implementer", (string?)Step("implement")["gate"]);
+        Assert.Contains("pending-closure", From("close-high"));
+        Assert.Equal(["SystemAdmin", "EngineeringManager"], Step("close-high")["roles"]!.AsArray().Select(r => (string)r!));
+        Assert.Equal(("record['risk-level'] != 'high'", "record['risk-level'] == 'high'"), ((string?)Step("close")["condition"], (string?)Step("close-high")["condition"]));
+    }
+
+    [Theory]
+    [InlineData("moc-record-implementation")]
+    [InlineData("moc-mark-documents-updated")]
+    [InlineData("moc-mark-training-completed")]
+    public void The_steps_before_closing_are_for_the_roles_of_the_menu(string action)
+    {
+        var steps = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]!.AsArray();
+        Assert.Contains(steps, s => (string?)(s!["gate"] ?? s["parameters"]?["gate"]) == "implementer");
+        Assert.Equal(Model()["menu"]!["roles"]!.ToJsonString(), Model()["access"]!["gates"]!["implementer"]!["roles"]!.ToJsonString());
     }
 
     [Fact]

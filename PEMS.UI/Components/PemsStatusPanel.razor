@@ -21,7 +21,7 @@
         <div class="d-flex justify-content-center gap-2 flex-wrap">
             <button type="button" class="btn btn-outline-secondary" data-pems-click="back"><i class="bi bi-arrow-left-short"
                 aria-hidden="true"></i> @Locale.Text(Options.BackLabel)</button>
-            <a class="btn btn-primary" href="@Options.HomeUrl"><i class="bi bi-house" aria-hidden="true"></i> @Locale.Text(Options.HomeLabel)</a>
+            <a class="btn btn-primary" href="@LocalAddress.Link(Options.HomeUrl)"><i class="bi bi-house" aria-hidden="true"></i> @Locale.Text(Options.HomeLabel)</a>
         </div>
         <p class="small text-muted mt-4 mb-0">
             @Locale.Text(Options.CodeLabel): <span dir="ltr">@status</span>

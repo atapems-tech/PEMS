@@ -13,7 +13,7 @@ public sealed class LetterReadsShippedTests
 
     private static Dictionary<string, object?> Shown(string source, Dictionary<string, object?> row, int userId = 1, bool approver = false, string culture = "en", string? openId = null)
     {
-        var computed = new JsonArray(Source(source)["parameters"]!["computed"]!.AsArray().Where(c => c!["param"] is null).Select(c => c!.DeepClone()).ToArray());
+        var computed = new JsonArray(Source(source)["parameters"]!["computed"]!.AsArray().Where(c => c!["param"] is null && c["gate"] is null).Select(c => c!.DeepClone()).ToArray());
         if (openId is not null) row["openId"] = openId;
         RecordReadColumns.FillComputed([row], computed, new Dictionary<string, object?> { ["id"] = userId, ["roles"] = Array.Empty<string>() }, approver ? ["Correspondence.Approve"] : [], Now, culture);
         return row;
@@ -31,24 +31,38 @@ public sealed class LetterReadsShippedTests
     }
 
     [Theory]
-    [InlineData("Draft", "Outgoing", true, false, "canEdit canSubmit canSign canResponse canAudit")]
-    [InlineData("ReturnedForRevision", "Outgoing", true, false, "canEdit canResubmit canReplyRefer canSign canResponse canAudit")]
-    [InlineData("Approved", "Internal", true, false, "canSend canReplyRefer canSign canResponse canAudit")]
-    [InlineData("Approved", "Outgoing", false, true, "canIssue canReplyRefer canSign canResponse canAudit")]
-    [InlineData("Approved", "Internal", false, true, "canReplyRefer canSign canResponse canAudit")]
-    [InlineData("PendingApproval", "Outgoing", false, true, "canApprove canSign canResponse canAudit")]
-    [InlineData("PendingApproval", "Outgoing", false, false, "canSign")]
-    [InlineData("Issued", "Outgoing", false, true, "canArchive canClose canReplyRefer canSign canResponse canAudit")]
-    [InlineData("Closed", "Outgoing", true, false, "canArchive canReplyRefer canSign canAudit")]
-    [InlineData("Rejected", "Outgoing", true, false, "canSign canAudit")]
-    [InlineData("Sent", "Internal", false, false, "canReplyRefer canSign")]
+    [InlineData("Draft", "Outgoing", true, false, "canEdit canSubmit canResponse canAudit")]
+    [InlineData("ReturnedForRevision", "Outgoing", true, false, "canEdit canResubmit canReplyRefer canResponse canAudit")]
+    [InlineData("Approved", "Internal", true, false, "canSend canReplyRefer canResponse canAudit")]
+    [InlineData("Approved", "Outgoing", false, true, "canIssue canReplyRefer canResponse canAudit")]
+    [InlineData("Approved", "Internal", false, true, "canReplyRefer canResponse canAudit")]
+    [InlineData("PendingApproval", "Outgoing", false, true, "canApprove canResponse canAudit")]
+    [InlineData("PendingApproval", "Outgoing", false, false, "")]
+    [InlineData("Issued", "Outgoing", false, true, "canArchive canClose canReplyRefer canResponse canAudit")]
+    [InlineData("Closed", "Outgoing", true, false, "canArchive canReplyRefer canAudit")]
+    [InlineData("Rejected", "Outgoing", true, false, "canAudit")]
+    [InlineData("Sent", "Internal", false, false, "canReplyRefer")]
     public void The_head_says_what_the_reader_may_do(string status, string type, bool author, bool approver, string expected)
     {
         foreach (var source in new[] { "letter-head", "letter-head-actions" })
         {
             var row = Shown(source, Letter(status, type, author ? 1 : 2), approver: approver);
-            Assert.Equal(expected.Split(' ').Order(StringComparer.Ordinal), row.Where(c => c.Key.StartsWith("can", StringComparison.Ordinal) && c.Value is true).Select(c => c.Key).Order(StringComparer.Ordinal));
+            Assert.Equal(expected.Split(' ', StringSplitOptions.RemoveEmptyEntries).Order(StringComparer.Ordinal), row.Where(c => c.Key.StartsWith("can", StringComparison.Ordinal) && c.Value is true).Select(c => c.Key).Order(StringComparer.Ordinal));
         }
+    }
+
+    /// <summary>A letter is signed by a person its approval names, once, and the name is that of who signs.</summary>
+    [Fact]
+    public void Only_a_named_signer_signs_and_in_the_own_name()
+    {
+        var gate = ShippedDefinitions.Payload("model", "correspondence.letter")["gates"]!["sign"]!;
+        Assert.True(gate["where"]!.AsObject().ContainsKey("signed-by") && gate["where"]!["signed-by"] is null);
+        Assert.Equal("approver", (string?)gate["where"]!["exists"]!["userId"]);
+        var step = ShippedDefinitions.Payload("action", "letter-sign")["parameters"]!["steps"]![0]!["parameters"]!;
+        Assert.Equal("sign", (string?)step["gate"]);
+        Assert.Equal("$userFullName", (string?)step["defaults"]!["signed-by"]);
+        Assert.Equal(0, (step["map"] as JsonObject)?.Count ?? 0);   // a posted name is not read
+        Assert.Contains(Source("letter-head-actions")["parameters"]!["computed"]!.AsArray(), c => (string?)c!["name"] == "canSign" && (string?)c["gate"] == "sign");
     }
 
     [Theory]

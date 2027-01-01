@@ -10,6 +10,7 @@
           {
             "handler": "workflow.transition",
             "parameters": {
+              "actAs": "Discipline:{discipline}",
               "flow": "documents.technical-query-response",
               "model": "documents.technical-query"
             },
@@ -48,8 +49,38 @@
       "parameters": {
         "steps": [
           {
+            "as": "query",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "rowId"
+              },
+              "missing": {
+                "en": "The query was not found.",
+                "fa": "TQ/TSR/RFI یافت نشد."
+              },
+              "model": "documents.technical-query"
+            },
+            "values": {
+              "rowId": "field:technicalQueryId"
+            }
+          },
+          {
+            "as": "asked",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "participants": "'Discipline:' + values.discipline"
+              }
+            },
+            "values": {
+              "discipline": "step:query.discipline"
+            }
+          },
+          {
             "handler": "workflow.transition",
             "parameters": {
+              "actAs": "Discipline:{discipline}",
               "flow": "documents.technical-query-response",
               "model": "documents.technical-query"
             },
@@ -57,6 +88,7 @@
               "actionType": "literal:Reopen",
               "comment": "field:reason",
               "id": "field:id",
+              "participants": "step:asked.participants",
               "recordId": "field:technicalQueryId"
             }
           },

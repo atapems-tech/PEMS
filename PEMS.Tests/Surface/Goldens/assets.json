@@ -2991,9 +2991,7 @@
           "unit": {}
         },
         "read": {},
-        "write": {
-          "delete": "assets.alarm.delete"
-        }
+        "write": {}
       },
       "assets.asset": {
         "fields": {
@@ -3094,9 +3092,7 @@
           "trip-signal": {}
         },
         "read": {},
-        "write": {
-          "delete": "assets.cause-effect.delete"
-        }
+        "write": {}
       },
       "assets.classification-rule": {
         "afterSave": "detail",
@@ -3572,7 +3568,6 @@
               "fa": "این مقدار نباید از حد پایین‌تر ({= values['lower-limit']}) کمتر باشد."
             },
             "missing": false,
-            "on": "create",
             "show": {},
             "when": "values['upper-limit'] < values['lower-limit']"
           }

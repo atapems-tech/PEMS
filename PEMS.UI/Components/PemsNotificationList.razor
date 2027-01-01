@@ -11,7 +11,7 @@
         <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" data-notif-action="markAll">@Locale.Text(t.MarkAll)</button>
     </div>
     <div data-notification-items role="list"><span class="dropdown-item small text-muted">@Locale.Text(t.Loading)</span></div>
-    <div class="text-center border-top py-2"><a href="@Options.ViewAllUrl" class="small text-decoration-none">@Locale.Text(t.ViewAll)</a></div>
+    <div class="text-center border-top py-2"><a href="@LocalAddress.Link(Options.ViewAllUrl)" class="small text-decoration-none">@Locale.Text(t.ViewAll)</a></div>
 </div>
 @code {
     [Parameter, EditorRequired] public NotificationListOptions Options { get; set; } = default!;

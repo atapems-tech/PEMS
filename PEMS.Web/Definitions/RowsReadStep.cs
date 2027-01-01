@@ -133,12 +133,8 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
         {
             if (where is null) return [.. rows];
             var compiled = ExpressionCompiler.Compile(where, Roots);
-            return rows.Where(row =>
-            {
-                try { return compiled.EvaluateCondition(new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
-                    { ["row"] = row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal), ["values"] = given }, Clock.Now)); }
-                catch (ExpressionException broken) { BrokenConditions.Told(broken); return false; }
-            }).ToList();
+            return rows.Where(row => compiled.EvaluateCondition(new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
+                { ["row"] = row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal), ["values"] = given }, Clock.Now))).ToList();
         }
         var returned = new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = rows.Count.ToString(CultureInfo.InvariantCulture) };
         foreach (var (name, column) in parameters["first"] as JsonObject ?? [])
@@ -176,12 +172,16 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
         using var scope = ActionScope.Open(scopes);
         var p = invocation.Parameters!;
         Dictionary<string, string?>? returned = null;
-        await foreach (var (rows, refused) in RowsInBatches.ReadAsync(scope.ServiceProvider, invocation, DefaultRows, ct))
+        try
         {
-            if (refused is not null && !On(p["optional"])) return refused;
-            var part = Returned(p, rows, invocation.Values, invocation.Culture);
-            returned = returned is null ? part : Together(p, returned, part, invocation.Culture);
+            await foreach (var (rows, refused) in RowsInBatches.ReadAsync(scope.ServiceProvider, invocation, DefaultRows, ct))
+            {
+                if (refused is not null && !On(p["optional"])) return refused;
+                var part = Returned(p, rows, invocation.Values, invocation.Culture);
+                returned = returned is null ? part : Together(p, returned, part, invocation.Culture);
+            }
+            return ActionOutcome.Done(null, null, returned ?? Returned(p, [], invocation.Values, invocation.Culture));
         }
-        return ActionOutcome.Done(null, null, returned ?? Returned(p, [], invocation.Values, invocation.Culture));
+        catch (ExpressionException broken) { return BrokenConditions.Refused(scope.ServiceProvider, broken, Key, null); }   // a number nobody can trust
     }
 }

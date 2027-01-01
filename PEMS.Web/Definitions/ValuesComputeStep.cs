@@ -65,6 +65,8 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
         {
             var rule = (JsonObject)refuse[i]!;
             Expression(rule["when"], $"/refuse/{i}/when", errors);
+            if (rule["model"] is { } model && (Str(model) is not { } named || !RecordSql.IsModelKey(named, out _, out _)))
+                errors.WrongType($"/refuse/{i}/model", "model is a model (module.slug).");
             if (rule["message"] is null) errors.Required($"/refuse/{i}/message", "A refusal has a message.");
             else RefusalTexts.Check(rule["message"], $"/refuse/{i}/message", Roots, errors);
         }
@@ -113,7 +115,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
                     // RefusalTexts
                     return ActionOutcome.Refused(RefusalTexts.Fill(rule["message"]?.Deserialize<TranslatableText>(PemsJson.Options)
                         ?? RefusalTexts.NotPermitted,
-                        roots, "values"));
+                        roots, "values", type: await TitledAsync(Str(rule["model"]), ct)));
 
             foreach (var (name, node) in Values(invocation.Parameters))
             {
@@ -127,6 +129,16 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
             return ActionOutcome.Done(shown, null, returned);
         }
         catch (ExpressionException broken) { BrokenConditions.Told(broken); return notWorkedOut; }
+    }
+
+    /// <summary>The model whose choices and statuses a refusal shows by their titles; without one the message shows the stored values.</summary>
+    private async Task<RecordModel?> TitledAsync(string? model, CancellationToken ct)
+    {
+        if (model is null || scopes is null) return null;
+        using var scope = ActionScope.Open(scopes);
+        var services = scope.ServiceProvider;
+        return await new RecordModelRegistry(services.GetRequiredService<IDefinitionStore>()).GetAsync(model, ct) is { } type
+            ? await RefusalTexts.TitledAsync(services, type, ct) : null;
     }
 
     private async Task<(Dictionary<string, object?> User, IReadOnlyCollection<string> Permissions)> UserAsync(IReadOnlyList<string> expressions,

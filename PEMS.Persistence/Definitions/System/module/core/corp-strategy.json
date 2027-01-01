@@ -60,7 +60,7 @@
         { "slug": "title-fa", "maxLength": 200, "required": true },
         { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب نمایش", "en": "Display order" } }
       ],
-      "list-of-values": { "buttons": ["new", "edit", "toggle"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] }
+      "list-of-values": { "buttons": ["new", "edit", "toggle", "delete"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] }
     },
     "access": {
       "strategy": {
@@ -80,7 +80,6 @@
           "corp-strategy.risk-notice",
           "corp-strategy.settings",
           "corp-strategy.stakeholder",
-          "corp-strategy.stakeholder-item",
           "corp-strategy.stakeholder-review",
           "corp-strategy.statement",
           "corp-strategy.survey-response"
@@ -113,7 +112,7 @@
           "corp-strategy.trend"
         ],
         "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
-        "derived": ["read", "create", "edit", "toggle"]
+        "derived": ["read", "create", "edit", "toggle", "delete"]
       },
       "units": {
         "models": ["corp-strategy.corrective-action", "corp-strategy.measurement", "corp-strategy.unit-importance", "corp-strategy.unit-strategy"],

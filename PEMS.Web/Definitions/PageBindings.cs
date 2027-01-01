@@ -54,7 +54,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
             ("workflowActions", WorkflowActionsAsync), ("workflowHistory", WorkflowHistoryAsync), ("fill", FillAsync),
         ];
         foreach (var (name, apply) in kinds)
-            if (bindings[name] is JsonObject binding && !await apply(part, binding, options)) return false;
+            if (RuntimeValues.Substitute(bindings[name], part.Request) is JsonObject binding && !await apply(part, binding, options)) return false;
         return true;
     }
 

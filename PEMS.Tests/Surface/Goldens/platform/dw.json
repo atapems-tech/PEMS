@@ -43,6 +43,7 @@
               "status": {
                 "in": [
                   "Submitted",
+                  "IDC Review",
                   "Checked"
                 ]
               }

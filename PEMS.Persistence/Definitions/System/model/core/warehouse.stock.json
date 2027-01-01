@@ -67,7 +67,12 @@
       { "scale": 3, "slug": "reorder-point", "type": "decimal", "title": { "fa": "نقطه‌ی سفارش", "en": "Reorder point" } },
       { "slug": "last-updated", "type": "datetime", "title": { "fa": "آخرین به‌روزرسانی", "en": "Last updated" } }
     ],
-    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] } },
+    "access": {
+      "everyone": ["read", "edit"],
+      "derived": "read",
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] },
+      "gates": { "edit": { "permission": "InventoryMasterData.Edit" } }
+    },
     "list": {
       "inventory-low-stock": {
         "title": { "en": "Low stock lines", "fa": "اقلام کم‌موجودی" },
@@ -132,7 +137,9 @@
             }
           ],
           "as": { "materialStockId": "id", "onHand": "on-hand-quantity", "reserved": "reserved-quantity", "minimum": "minimum-quantity", "maximum": "maximum-quantity" }
-        }
+        },
+        "buttons": [{ "key": "edit", "label": { "en": "Limits", "fa": "حدها" }, "url": "/f/stock-limits/{id}", "permission": "InventoryMasterData.Edit" }],
+        "buttonsWidth": 80
       }
     },
     "form": {
@@ -306,7 +313,28 @@
           { "name": "quantity", "kind": "number", "required": true },
           { "name": "reason", "maxLength": 500 }
         ]
+      },
+      "stock-limits": {
+        "title": { "en": "Stock limits", "fa": "حدهای موجودی" },
+        "openIn": "dialog",
+        "modes": ["edit"],
+        "edit": {
+          "save": {
+            "success": { "en": "The stock limits were saved.", "fa": "حدهای موجودی ذخیره شد." },
+            "redirect": "/p/material-item-details?id={materialItemId}",
+            "handler": "record.update",
+            "gate": "edit",
+            "map": ["minimumQuantity", "maximumQuantity", "reorderPoint"]
+          }
+        },
+        "fields": [
+          { "field": "material-item", "kind": "number", "optionsFrom": null, "hidden": true },
+          { "field": "minimum-quantity", "min": 0 },
+          { "field": "maximum-quantity", "min": 0 },
+          { "field": "reorder-point", "min": 0 }
+        ]
       }
-    }
+    },
+    "rules": { "validation": [{ "use": "core.in-order", "with": { "low": "minimum-quantity", "high": "maximum-quantity" } }] }
   }
 }

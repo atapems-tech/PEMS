@@ -5,11 +5,19 @@
       "kind": "page",
       "layout": "list-page",
       "partOrder": [
+        "export",
         "list",
         "list.new",
         "list.grid"
       ],
       "parts": {
+        "export": {
+          "component": "action-button",
+          "label": {
+            "en": "Export",
+            "fa": "خروجی"
+          }
+        },
         "list": {
           "columnOrder": [
             "tagNumber",
@@ -599,6 +607,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -612,6 +621,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -625,6 +635,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -638,6 +649,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -651,6 +663,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -664,6 +677,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -677,6 +691,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -690,6 +705,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -703,6 +719,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -716,6 +733,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -729,6 +747,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -742,6 +761,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -755,6 +775,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -768,6 +789,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -781,6 +803,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -794,6 +817,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -807,6 +831,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -820,6 +845,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -833,6 +859,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -846,6 +873,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -859,6 +887,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -872,6 +901,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -885,6 +915,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -898,6 +929,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -911,6 +943,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -924,6 +957,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -937,6 +971,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -950,6 +985,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -963,6 +999,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -976,6 +1013,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -989,6 +1027,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1002,6 +1041,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1015,6 +1055,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1028,6 +1069,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1041,6 +1083,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1054,6 +1097,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1067,6 +1111,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1080,6 +1125,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1093,6 +1139,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1106,6 +1153,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1119,6 +1167,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1132,6 +1181,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1147,6 +1197,7 @@
       },
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1160,6 +1211,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1173,6 +1225,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1186,6 +1239,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1199,6 +1253,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1212,6 +1267,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1225,6 +1281,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1238,6 +1295,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1251,6 +1309,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1264,6 +1323,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1277,6 +1337,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1290,6 +1351,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1303,6 +1365,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1316,6 +1379,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1329,6 +1393,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1342,6 +1407,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1355,6 +1421,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1368,6 +1435,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1381,6 +1449,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1394,6 +1463,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1407,6 +1477,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1420,6 +1491,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1433,6 +1505,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1446,6 +1519,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1459,6 +1533,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1472,6 +1547,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1485,6 +1561,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1498,6 +1575,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1511,6 +1589,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1524,6 +1603,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1537,6 +1617,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1550,6 +1631,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1563,6 +1645,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1576,6 +1659,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1589,6 +1673,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1602,6 +1687,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1615,6 +1701,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1630,6 +1717,7 @@
       },
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1643,6 +1731,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1656,6 +1745,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true
@@ -1669,6 +1759,7 @@
       "menu": {},
       "shows": {
         "/p/equipments": {
+          "export": true,
           "list": true,
           "list.grid": true,
           "list.new": true

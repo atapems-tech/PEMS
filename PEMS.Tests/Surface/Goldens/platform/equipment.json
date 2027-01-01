@@ -488,6 +488,117 @@
         "fa": "مشخصات تجهیز به‌روزرسانی شد."
       }
     },
+    "/a/equipment-export": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "equipment-export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "tagNumber",
+            "header": {
+              "en": "Tag number",
+              "fa": "شماره تگ"
+            }
+          },
+          {
+            "field": "name",
+            "header": {
+              "en": "Name",
+              "fa": "نام"
+            }
+          },
+          {
+            "field": "equipmentType",
+            "header": {
+              "en": "Type",
+              "fa": "نوع"
+            }
+          },
+          {
+            "field": "projectName",
+            "header": {
+              "en": "Project",
+              "fa": "پروژه"
+            }
+          },
+          {
+            "field": "disciplineName",
+            "header": {
+              "en": "Discipline",
+              "fa": "دیسیپلین"
+            }
+          },
+          {
+            "field": "status",
+            "header": {
+              "en": "Status",
+              "fa": "وضعیت"
+            }
+          },
+          {
+            "field": "manufacturer",
+            "header": {
+              "en": "Manufacturer",
+              "fa": "سازنده"
+            }
+          },
+          {
+            "field": "model",
+            "header": {
+              "en": "Model",
+              "fa": "مدل"
+            }
+          },
+          {
+            "field": "area",
+            "header": {
+              "en": "Area",
+              "fa": "ناحیه"
+            }
+          },
+          {
+            "field": "criticalityClass",
+            "header": {
+              "en": "Criticality",
+              "fa": "بحرانی‌بودن"
+            }
+          },
+          {
+            "field": "documentsCount",
+            "header": {
+              "en": "Documents",
+              "fa": "مدارک"
+            }
+          },
+          {
+            "field": "vdrItemsCount",
+            "header": {
+              "en": "VDR items",
+              "fa": "اقلام VDR"
+            }
+          },
+          {
+            "field": "workOrdersCount",
+            "header": {
+              "en": "Work orders",
+              "fa": "دستور کار"
+            }
+          },
+          {
+            "field": "functionalLocationBreadcrumb",
+            "header": {
+              "en": "Functional location",
+              "fa": "محل عملکردی"
+            }
+          }
+        ],
+        "dataSource": "equipment-grid",
+        "fileName": "Equipment",
+        "format": "xlsx"
+      }
+    },
     "/a/equipment-import-commit": {
       "handler": "record.import.commit",
       "handlerGate": true,
@@ -8323,7 +8434,7 @@
         "inspection-actions": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/inspection-create?equipmentId={{params.id}}"
+            "blocks[0].href": "/f/inspection?equipmentId={{params.id}}"
           }
         },
         "inspections": {
@@ -13284,6 +13395,7 @@
       "equipment-create",
       "equipment-criticality-assess",
       "equipment-edit",
+      "equipment-export",
       "equipment-import-commit",
       "equipment-import-discard",
       "equipment-import-errors",
@@ -13438,6 +13550,7 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -13612,6 +13725,7 @@
     },
     "Admin": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -13786,6 +13900,7 @@
     },
     "Avl.Manager": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -13961,6 +14076,7 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -14136,6 +14252,7 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -14311,6 +14428,7 @@
     },
     "ContractManager": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -14485,6 +14603,7 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -14659,6 +14778,7 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -14833,6 +14953,7 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -15007,6 +15128,7 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -15181,6 +15303,7 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -15355,6 +15478,7 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -15529,6 +15653,7 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -15703,6 +15828,7 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -15887,6 +16013,7 @@
     },
     "DocumentController": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -16070,6 +16197,7 @@
       "may": {
         "/a/equipment-classify": true,
         "/a/equipment-criticality-assess": true,
+        "/a/equipment-export": true,
         "/a/equipment-import-commit": true,
         "/a/equipment-import-discard": true,
         "/a/equipment-import-errors": true,
@@ -16311,6 +16439,7 @@
       "may": {
         "/a/equipment-classify": true,
         "/a/equipment-criticality-assess": true,
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -16525,6 +16654,7 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -16699,6 +16829,7 @@
     },
     "Erm.Committee": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -16873,6 +17004,7 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -17047,6 +17179,7 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -17221,6 +17354,7 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -17395,6 +17529,7 @@
     },
     "Finance": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -17569,6 +17704,7 @@
     },
     "HSE": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -17743,6 +17879,7 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -17917,6 +18054,7 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -18091,6 +18229,7 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -18265,6 +18404,7 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -18439,6 +18579,7 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -18613,6 +18754,7 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -18787,6 +18929,7 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -18961,6 +19104,7 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -19135,6 +19279,7 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -19309,6 +19454,7 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -19483,6 +19629,7 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -19657,6 +19804,7 @@
     },
     "Legal": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -19831,6 +19979,7 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -20006,6 +20155,7 @@
     },
     "MNT.Expert": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -20181,6 +20331,7 @@
     },
     "MNT.Manager": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -20356,6 +20507,7 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -20531,6 +20683,7 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -20706,6 +20859,7 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -20886,6 +21040,7 @@
         "/a/equipment-create": true,
         "/a/equipment-criticality-assess": true,
         "/a/equipment-edit": true,
+        "/a/equipment-export": true,
         "/a/equipment-import-commit": true,
         "/a/equipment-import-discard": true,
         "/a/equipment-import-errors": true,
@@ -21142,6 +21297,7 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -21316,6 +21472,7 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -21490,6 +21647,7 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -21665,6 +21823,7 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -21840,6 +21999,7 @@
     },
     "PRC.Manager": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -22015,6 +22175,7 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -22189,6 +22350,7 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -22363,6 +22525,7 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -22537,6 +22700,7 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -22711,6 +22875,7 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -22885,6 +23050,7 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -23059,6 +23225,7 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -23234,6 +23401,7 @@
     "QAManager": {
       "may": {
         "/a/equipment-criticality-assess": true,
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -23425,6 +23593,7 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -23599,6 +23768,7 @@
     },
     "Services.Analyst": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -23773,6 +23943,7 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -23947,6 +24118,7 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -24121,6 +24293,7 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -24295,6 +24468,7 @@
     },
     "Services.Manager": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -24469,6 +24643,7 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -24643,6 +24818,7 @@
     },
     "Services.Requester": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -24817,6 +24993,7 @@
     },
     "Services.Security": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -24991,6 +25168,7 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -25165,6 +25343,7 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -25339,6 +25518,7 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -25513,6 +25693,7 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -25687,6 +25868,7 @@
     },
     "Supply.Committee": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -25861,6 +26043,7 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -26035,6 +26218,7 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -26209,6 +26393,7 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -26383,6 +26568,7 @@
     },
     "Supply.Manager": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -26557,6 +26743,7 @@
     },
     "Supply.Planner": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -26731,6 +26918,7 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -26905,6 +27093,7 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -27079,6 +27268,7 @@
     },
     "Survey.Manager": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -27253,6 +27443,7 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -27432,6 +27623,7 @@
         "/a/equipment-create": true,
         "/a/equipment-criticality-assess": true,
         "/a/equipment-edit": true,
+        "/a/equipment-export": true,
         "/a/equipment-import-commit": true,
         "/a/equipment-import-discard": true,
         "/a/equipment-import-errors": true,
@@ -27688,6 +27880,7 @@
     },
     "Viewer": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -27909,6 +28102,7 @@
     },
     "WH.Manager": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,
@@ -28083,6 +28277,7 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/a/equipment-export": true,
         "/a/equipment-import-row-exclude": true,
         "/a/equipment-import-row-include": true,
         "/a/equipment-scan-row-exclude": true,

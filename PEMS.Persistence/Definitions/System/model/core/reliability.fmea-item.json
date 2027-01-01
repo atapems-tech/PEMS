@@ -123,7 +123,7 @@
       { "slug": "standard-reference", "type": "number", "title": { "en": "Standard reference", "fa": "مرجع استاندارد" } }
     ],
     "access": {
-      "everyone": ["read", "create", "edit"],
+      "everyone": ["read", "create", "edit", "delete"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
       "gates": { "create": { "permission": "RCMFMEA.Edit" }, "edit": { "permission": "RCMFMEA.Edit" } },
       "derived": "read"
@@ -266,6 +266,19 @@
         "model": "reliability.functional-failure",
         "label": "title",
         "where": { "functional-requirement.equipment-class": "param:equipmentClassId" }
+      }
+    },
+    "actions": {
+      "rcm-fmea-remove-item": {
+        "title": { "en": "Remove an FMEA item", "fa": "حذف ردیف FMEA" },
+        "permission": "RCMFMEA.Edit",
+        "success": { "en": "FMEA item removed.", "fa": "ردیف FMEA حذف شد." },
+        "redirectBack": true,
+        "steps": [
+          { "as": "item", "handler": "record.read", "missing": { "en": "The FMEA item was not found.", "fa": "ردیف FMEA یافت نشد." }, "permission": "RCMFMEA.Edit" },
+          { "use": "in-a-draft", "with": { "analysis": "step:item.analysis" } },
+          { "handler": "record.delete", "id": "field:id", "gate": "edit", "permission": "RCMFMEA.Edit" }
+        ]
       }
     }
   }

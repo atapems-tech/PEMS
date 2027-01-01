@@ -1941,6 +1941,20 @@
         "fa": "اقدام ثبت شد."
       }
     },
+    "/a/corp-strategy.ca-level.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "corp-strategy.ca-level.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "corp-strategy.ca-level"
+      },
+      "permission": "CorpStrategy.Edit",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
     "/a/corp-strategy.ca-level.save": {
       "handler": "record.save",
       "key": "corp-strategy.ca-level.save",
@@ -1974,6 +1988,20 @@
       "success": {
         "en": "Status changed.",
         "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/corp-strategy.change-status.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "corp-strategy.change-status.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "corp-strategy.change-status"
+      },
+      "permission": "CorpStrategy.Edit",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
       }
     },
     "/a/corp-strategy.change-status.save": {
@@ -2011,6 +2039,20 @@
         "fa": "وضعیت تغییر کرد."
       }
     },
+    "/a/corp-strategy.component-type.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "corp-strategy.component-type.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "corp-strategy.component-type"
+      },
+      "permission": "CorpStrategy.Edit",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
     "/a/corp-strategy.component-type.save": {
       "handler": "record.save",
       "key": "corp-strategy.component-type.save",
@@ -2044,6 +2086,20 @@
       "success": {
         "en": "Status changed.",
         "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/corp-strategy.cost-type.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "corp-strategy.cost-type.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "corp-strategy.cost-type"
+      },
+      "permission": "CorpStrategy.Edit",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
       }
     },
     "/a/corp-strategy.cost-type.save": {
@@ -2081,6 +2137,20 @@
         "fa": "وضعیت تغییر کرد."
       }
     },
+    "/a/corp-strategy.direction.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "corp-strategy.direction.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "corp-strategy.direction"
+      },
+      "permission": "CorpStrategy.Edit",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
     "/a/corp-strategy.direction.save": {
       "handler": "record.save",
       "key": "corp-strategy.direction.save",
@@ -2114,6 +2184,20 @@
       "success": {
         "en": "Status changed.",
         "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/corp-strategy.factor-side.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "corp-strategy.factor-side.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "corp-strategy.factor-side"
+      },
+      "permission": "CorpStrategy.Edit",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
       }
     },
     "/a/corp-strategy.factor-side.save": {
@@ -2151,6 +2235,20 @@
         "fa": "وضعیت تغییر کرد."
       }
     },
+    "/a/corp-strategy.governance-body.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "corp-strategy.governance-body.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "corp-strategy.governance-body"
+      },
+      "permission": "CorpStrategy.Edit",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
     "/a/corp-strategy.governance-body.save": {
       "handler": "record.save",
       "key": "corp-strategy.governance-body.save",
@@ -2184,6 +2282,20 @@
       "success": {
         "en": "Status changed.",
         "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/corp-strategy.horizon.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "corp-strategy.horizon.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "corp-strategy.horizon"
+      },
+      "permission": "CorpStrategy.Edit",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
       }
     },
     "/a/corp-strategy.horizon.save": {
@@ -2293,6 +2405,20 @@
         "fa": "حدهای مدیریت استراتژیک ذخیره شد."
       }
     },
+    "/a/corp-strategy.period.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "corp-strategy.period.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "corp-strategy.period"
+      },
+      "permission": "CorpStrategy.Edit",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
     "/a/corp-strategy.period.save": {
       "handler": "record.save",
       "key": "corp-strategy.period.save",
@@ -2326,6 +2452,20 @@
       "success": {
         "en": "Status changed.",
         "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/corp-strategy.perspective.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "corp-strategy.perspective.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "corp-strategy.perspective"
+      },
+      "permission": "CorpStrategy.Edit",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
       }
     },
     "/a/corp-strategy.perspective.save": {
@@ -2363,6 +2503,20 @@
         "fa": "وضعیت تغییر کرد."
       }
     },
+    "/a/corp-strategy.respondent-group.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "corp-strategy.respondent-group.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "corp-strategy.respondent-group"
+      },
+      "permission": "CorpStrategy.Edit",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
     "/a/corp-strategy.respondent-group.save": {
       "handler": "record.save",
       "key": "corp-strategy.respondent-group.save",
@@ -2396,6 +2550,20 @@
       "success": {
         "en": "Status changed.",
         "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/corp-strategy.stakeholder-group.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "corp-strategy.stakeholder-group.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "corp-strategy.stakeholder-group"
+      },
+      "permission": "CorpStrategy.Edit",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
       }
     },
     "/a/corp-strategy.stakeholder-group.save": {
@@ -2433,6 +2601,20 @@
         "fa": "وضعیت تغییر کرد."
       }
     },
+    "/a/corp-strategy.stakeholder-item-type.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "corp-strategy.stakeholder-item-type.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "corp-strategy.stakeholder-item-type"
+      },
+      "permission": "CorpStrategy.Edit",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
     "/a/corp-strategy.stakeholder-item-type.save": {
       "handler": "record.save",
       "key": "corp-strategy.stakeholder-item-type.save",
@@ -2466,6 +2648,20 @@
       "success": {
         "en": "Status changed.",
         "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/corp-strategy.strategy-type.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "corp-strategy.strategy-type.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "corp-strategy.strategy-type"
+      },
+      "permission": "CorpStrategy.Edit",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
       }
     },
     "/a/corp-strategy.strategy-type.save": {
@@ -2503,6 +2699,20 @@
         "fa": "وضعیت تغییر کرد."
       }
     },
+    "/a/corp-strategy.swot-type.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "corp-strategy.swot-type.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "corp-strategy.swot-type"
+      },
+      "permission": "CorpStrategy.Edit",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
     "/a/corp-strategy.swot-type.save": {
       "handler": "record.save",
       "key": "corp-strategy.swot-type.save",
@@ -2536,6 +2746,20 @@
       "success": {
         "en": "Status changed.",
         "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/corp-strategy.trend.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "corp-strategy.trend.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "corp-strategy.trend"
+      },
+      "permission": "CorpStrategy.Edit",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
       }
     },
     "/a/corp-strategy.trend.save": {
@@ -45009,6 +45233,23 @@
                   "tone": "secondary",
                   "url": "/a/corp-strategy.ca-level.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Corrective action level row?",
+                    "fa": "این ردیف «سطح اقدام اصلاحی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.ca-level.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -45271,6 +45512,23 @@
                   "tone": "secondary",
                   "url": "/a/corp-strategy.ca-level.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Corrective action level row?",
+                    "fa": "این ردیف «سطح اقدام اصلاحی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.ca-level.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -45447,6 +45705,23 @@
                   "permission": "CorpStrategy.Edit",
                   "tone": "secondary",
                   "url": "/a/corp-strategy.change-status.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Strategy change status row?",
+                    "fa": "این ردیف «وضعیت تغییر استراتژی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.change-status.delete",
                   "values": {}
                 }
               ],
@@ -45710,6 +45985,23 @@
                   "tone": "secondary",
                   "url": "/a/corp-strategy.change-status.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Strategy change status row?",
+                    "fa": "این ردیف «وضعیت تغییر استراتژی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.change-status.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -45886,6 +46178,23 @@
                   "permission": "CorpStrategy.Edit",
                   "tone": "secondary",
                   "url": "/a/corp-strategy.component-type.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Action component type row?",
+                    "fa": "این ردیف «نوع جزء اقدام» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.component-type.delete",
                   "values": {}
                 }
               ],
@@ -46148,6 +46457,23 @@
                   "permission": "CorpStrategy.Edit",
                   "tone": "secondary",
                   "url": "/a/corp-strategy.component-type.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Action component type row?",
+                    "fa": "این ردیف «نوع جزء اقدام» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.component-type.delete",
                   "values": {}
                 }
               ],
@@ -46826,6 +47152,23 @@
                   "tone": "secondary",
                   "url": "/a/corp-strategy.cost-type.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Action cost type row?",
+                    "fa": "این ردیف «نوع هزینه‌ی اقدام» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.cost-type.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -47087,6 +47430,23 @@
                   "permission": "CorpStrategy.Edit",
                   "tone": "secondary",
                   "url": "/a/corp-strategy.cost-type.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Action cost type row?",
+                    "fa": "این ردیف «نوع هزینه‌ی اقدام» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.cost-type.delete",
                   "values": {}
                 }
               ],
@@ -47792,6 +48152,23 @@
                   "tone": "secondary",
                   "url": "/a/corp-strategy.direction.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Indicator direction row?",
+                    "fa": "این ردیف «جهت شاخص» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.direction.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -48053,6 +48430,23 @@
                   "permission": "CorpStrategy.Edit",
                   "tone": "secondary",
                   "url": "/a/corp-strategy.direction.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Indicator direction row?",
+                    "fa": "این ردیف «جهت شاخص» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.direction.delete",
                   "values": {}
                 }
               ],
@@ -48577,6 +48971,23 @@
                   "tone": "secondary",
                   "url": "/a/corp-strategy.factor-side.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Factor side row?",
+                    "fa": "این ردیف «سمت عامل» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.factor-side.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -48838,6 +49249,23 @@
                   "permission": "CorpStrategy.Edit",
                   "tone": "secondary",
                   "url": "/a/corp-strategy.factor-side.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Factor side row?",
+                    "fa": "این ردیف «سمت عامل» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.factor-side.delete",
                   "values": {}
                 }
               ],
@@ -49217,6 +49645,23 @@
                   "tone": "secondary",
                   "url": "/a/corp-strategy.governance-body.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Governance body row?",
+                    "fa": "این ردیف «نهاد حاکمیتی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.governance-body.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -49479,6 +49924,23 @@
                   "tone": "secondary",
                   "url": "/a/corp-strategy.governance-body.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Governance body row?",
+                    "fa": "این ردیف «نهاد حاکمیتی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.governance-body.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -49655,6 +50117,23 @@
                   "permission": "CorpStrategy.Edit",
                   "tone": "secondary",
                   "url": "/a/corp-strategy.horizon.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Horizon row?",
+                    "fa": "این ردیف «افق زمانی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.horizon.delete",
                   "values": {}
                 }
               ],
@@ -49917,6 +50396,23 @@
                   "permission": "CorpStrategy.Edit",
                   "tone": "secondary",
                   "url": "/a/corp-strategy.horizon.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Horizon row?",
+                    "fa": "این ردیف «افق زمانی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.horizon.delete",
                   "values": {}
                 }
               ],
@@ -53228,6 +53724,23 @@
                   "tone": "secondary",
                   "url": "/a/corp-strategy.period.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Period row?",
+                    "fa": "این ردیف «دوره» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.period.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -53490,6 +54003,23 @@
                   "tone": "secondary",
                   "url": "/a/corp-strategy.period.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Period row?",
+                    "fa": "این ردیف «دوره» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.period.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -53666,6 +54196,23 @@
                   "permission": "CorpStrategy.Edit",
                   "tone": "secondary",
                   "url": "/a/corp-strategy.perspective.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Scorecard perspectives row?",
+                    "fa": "این ردیف «منظرهای کارت امتیازی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.perspective.delete",
                   "values": {}
                 }
               ],
@@ -53929,6 +54476,23 @@
                   "tone": "secondary",
                   "url": "/a/corp-strategy.perspective.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Scorecard perspectives row?",
+                    "fa": "این ردیف «منظرهای کارت امتیازی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.perspective.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -54105,6 +54669,23 @@
                   "permission": "CorpStrategy.Edit",
                   "tone": "secondary",
                   "url": "/a/corp-strategy.respondent-group.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Respondent group row?",
+                    "fa": "این ردیف «گروه پاسخ‌دهنده» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.respondent-group.delete",
                   "values": {}
                 }
               ],
@@ -54367,6 +54948,23 @@
                   "permission": "CorpStrategy.Edit",
                   "tone": "secondary",
                   "url": "/a/corp-strategy.respondent-group.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Respondent group row?",
+                    "fa": "این ردیف «گروه پاسخ‌دهنده» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.respondent-group.delete",
                   "values": {}
                 }
               ],
@@ -55450,6 +56048,23 @@
                   "tone": "secondary",
                   "url": "/a/corp-strategy.stakeholder-group.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Stakeholder group row?",
+                    "fa": "این ردیف «گروه ذی‌نفع» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.stakeholder-group.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -55711,6 +56326,23 @@
                   "permission": "CorpStrategy.Edit",
                   "tone": "secondary",
                   "url": "/a/corp-strategy.stakeholder-group.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Stakeholder group row?",
+                    "fa": "این ردیف «گروه ذی‌نفع» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.stakeholder-group.delete",
                   "values": {}
                 }
               ],
@@ -56055,6 +56687,23 @@
                   "tone": "secondary",
                   "url": "/a/corp-strategy.stakeholder-item-type.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Stakeholder item type row?",
+                    "fa": "این ردیف «نوع مورد ذی‌نفع» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.stakeholder-item-type.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -56316,6 +56965,23 @@
                   "permission": "CorpStrategy.Edit",
                   "tone": "secondary",
                   "url": "/a/corp-strategy.stakeholder-item-type.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Stakeholder item type row?",
+                    "fa": "این ردیف «نوع مورد ذی‌نفع» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.stakeholder-item-type.delete",
                   "values": {}
                 }
               ],
@@ -57213,6 +57879,23 @@
                   "tone": "secondary",
                   "url": "/a/corp-strategy.strategy-type.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Strategy type row?",
+                    "fa": "این ردیف «نوع استراتژی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.strategy-type.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -57474,6 +58157,23 @@
                   "permission": "CorpStrategy.Edit",
                   "tone": "secondary",
                   "url": "/a/corp-strategy.strategy-type.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Strategy type row?",
+                    "fa": "این ردیف «نوع استراتژی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.strategy-type.delete",
                   "values": {}
                 }
               ],
@@ -57882,6 +58582,23 @@
                   "tone": "secondary",
                   "url": "/a/corp-strategy.swot-type.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this SWOT factor type row?",
+                    "fa": "این ردیف «نوع عامل SWOT» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.swot-type.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -58144,6 +58861,23 @@
                   "tone": "secondary",
                   "url": "/a/corp-strategy.swot-type.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this SWOT factor type row?",
+                    "fa": "این ردیف «نوع عامل SWOT» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.swot-type.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -58320,6 +59054,23 @@
                   "permission": "CorpStrategy.Edit",
                   "tone": "secondary",
                   "url": "/a/corp-strategy.trend.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Trend row?",
+                    "fa": "این ردیف «روند» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.trend.delete",
                   "values": {}
                 }
               ],
@@ -58582,6 +59333,23 @@
                   "permission": "CorpStrategy.Edit",
                   "tone": "secondary",
                   "url": "/a/corp-strategy.trend.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Trend row?",
+                    "fa": "این ردیف «روند» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CorpStrategy.Edit",
+                  "tone": "danger",
+                  "url": "/a/corp-strategy.trend.delete",
                   "values": {}
                 }
               ],
@@ -59380,9 +60148,73 @@
         "fa": "استراتژی واحد"
       }
     },
+    "DELETE /api/corp-strategy/ca-level/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.ca-level.delete"
+    },
+    "DELETE /api/corp-strategy/change-status/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.change-status.delete"
+    },
+    "DELETE /api/corp-strategy/component-type/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.component-type.delete"
+    },
+    "DELETE /api/corp-strategy/cost-type/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.cost-type.delete"
+    },
+    "DELETE /api/corp-strategy/direction/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.direction.delete"
+    },
+    "DELETE /api/corp-strategy/factor-side/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.factor-side.delete"
+    },
+    "DELETE /api/corp-strategy/governance-body/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.governance-body.delete"
+    },
+    "DELETE /api/corp-strategy/horizon/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.horizon.delete"
+    },
     "DELETE /api/corp-strategy/limits/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.limits.delete"
+    },
+    "DELETE /api/corp-strategy/period/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.period.delete"
+    },
+    "DELETE /api/corp-strategy/perspective/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.perspective.delete"
+    },
+    "DELETE /api/corp-strategy/respondent-group/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.respondent-group.delete"
+    },
+    "DELETE /api/corp-strategy/stakeholder-group/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.stakeholder-group.delete"
+    },
+    "DELETE /api/corp-strategy/stakeholder-item-type/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.stakeholder-item-type.delete"
+    },
+    "DELETE /api/corp-strategy/strategy-type/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.strategy-type.delete"
+    },
+    "DELETE /api/corp-strategy/swot-type/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.swot-type.delete"
+    },
+    "DELETE /api/corp-strategy/trend/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.trend.delete"
     },
     "GET /api/corp-strategy/action": {
       "kind": "api",
@@ -67413,39 +68245,55 @@
         "/a/corp-strategy-survey-response-create": true,
         "/a/corp-strategy-survey-response-toggle": true,
         "/a/corp-strategy-survey-response-update": true,
+        "/a/corp-strategy.ca-level.delete": true,
         "/a/corp-strategy.ca-level.save": true,
         "/a/corp-strategy.ca-level.toggle": true,
+        "/a/corp-strategy.change-status.delete": true,
         "/a/corp-strategy.change-status.save": true,
         "/a/corp-strategy.change-status.toggle": true,
+        "/a/corp-strategy.component-type.delete": true,
         "/a/corp-strategy.component-type.save": true,
         "/a/corp-strategy.component-type.toggle": true,
+        "/a/corp-strategy.cost-type.delete": true,
         "/a/corp-strategy.cost-type.save": true,
         "/a/corp-strategy.cost-type.toggle": true,
+        "/a/corp-strategy.direction.delete": true,
         "/a/corp-strategy.direction.save": true,
         "/a/corp-strategy.direction.toggle": true,
+        "/a/corp-strategy.factor-side.delete": true,
         "/a/corp-strategy.factor-side.save": true,
         "/a/corp-strategy.factor-side.toggle": true,
+        "/a/corp-strategy.governance-body.delete": true,
         "/a/corp-strategy.governance-body.save": true,
         "/a/corp-strategy.governance-body.toggle": true,
+        "/a/corp-strategy.horizon.delete": true,
         "/a/corp-strategy.horizon.save": true,
         "/a/corp-strategy.horizon.toggle": true,
         "/a/corp-strategy.limits.delete": true,
         "/a/corp-strategy.limits.export": true,
         "/a/corp-strategy.limits.save": true,
+        "/a/corp-strategy.period.delete": true,
         "/a/corp-strategy.period.save": true,
         "/a/corp-strategy.period.toggle": true,
+        "/a/corp-strategy.perspective.delete": true,
         "/a/corp-strategy.perspective.save": true,
         "/a/corp-strategy.perspective.toggle": true,
+        "/a/corp-strategy.respondent-group.delete": true,
         "/a/corp-strategy.respondent-group.save": true,
         "/a/corp-strategy.respondent-group.toggle": true,
+        "/a/corp-strategy.stakeholder-group.delete": true,
         "/a/corp-strategy.stakeholder-group.save": true,
         "/a/corp-strategy.stakeholder-group.toggle": true,
+        "/a/corp-strategy.stakeholder-item-type.delete": true,
         "/a/corp-strategy.stakeholder-item-type.save": true,
         "/a/corp-strategy.stakeholder-item-type.toggle": true,
+        "/a/corp-strategy.strategy-type.delete": true,
         "/a/corp-strategy.strategy-type.save": true,
         "/a/corp-strategy.strategy-type.toggle": true,
+        "/a/corp-strategy.swot-type.delete": true,
         "/a/corp-strategy.swot-type.save": true,
         "/a/corp-strategy.swot-type.toggle": true,
+        "/a/corp-strategy.trend.delete": true,
         "/a/corp-strategy.trend.save": true,
         "/a/corp-strategy.trend.toggle": true,
         "/corp-strategy/action": true,
@@ -67999,7 +68847,23 @@
         "/p/corp-strategy.unit-importance._detail": true,
         "/p/corp-strategy.unit-strategy": true,
         "/p/corp-strategy.unit-strategy._detail": true,
+        "DELETE /api/corp-strategy/ca-level/{id}": true,
+        "DELETE /api/corp-strategy/change-status/{id}": true,
+        "DELETE /api/corp-strategy/component-type/{id}": true,
+        "DELETE /api/corp-strategy/cost-type/{id}": true,
+        "DELETE /api/corp-strategy/direction/{id}": true,
+        "DELETE /api/corp-strategy/factor-side/{id}": true,
+        "DELETE /api/corp-strategy/governance-body/{id}": true,
+        "DELETE /api/corp-strategy/horizon/{id}": true,
         "DELETE /api/corp-strategy/limits/{id}": true,
+        "DELETE /api/corp-strategy/period/{id}": true,
+        "DELETE /api/corp-strategy/perspective/{id}": true,
+        "DELETE /api/corp-strategy/respondent-group/{id}": true,
+        "DELETE /api/corp-strategy/stakeholder-group/{id}": true,
+        "DELETE /api/corp-strategy/stakeholder-item-type/{id}": true,
+        "DELETE /api/corp-strategy/strategy-type/{id}": true,
+        "DELETE /api/corp-strategy/swot-type/{id}": true,
+        "DELETE /api/corp-strategy/trend/{id}": true,
         "GET /api/corp-strategy/action": true,
         "GET /api/corp-strategy/action-component": true,
         "GET /api/corp-strategy/action-component/{id}": true,
@@ -68782,6 +69646,7 @@
         },
         "/p/corp-strategy.ca-level": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -68794,6 +69659,7 @@
         },
         "/p/corp-strategy.ca-level.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -68801,6 +69667,7 @@
         },
         "/p/corp-strategy.change-status": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -68813,6 +69680,7 @@
         },
         "/p/corp-strategy.change-status.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -68820,6 +69688,7 @@
         },
         "/p/corp-strategy.component-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -68832,6 +69701,7 @@
         },
         "/p/corp-strategy.component-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -68851,6 +69721,7 @@
         },
         "/p/corp-strategy.cost-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -68863,6 +69734,7 @@
         },
         "/p/corp-strategy.cost-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -68879,6 +69751,7 @@
         },
         "/p/corp-strategy.direction": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -68891,6 +69764,7 @@
         },
         "/p/corp-strategy.direction.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -68903,6 +69777,7 @@
         },
         "/p/corp-strategy.factor-side": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -68915,6 +69790,7 @@
         },
         "/p/corp-strategy.factor-side.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -68926,6 +69802,7 @@
         },
         "/p/corp-strategy.governance-body": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -68938,6 +69815,7 @@
         },
         "/p/corp-strategy.governance-body.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -68945,6 +69823,7 @@
         },
         "/p/corp-strategy.horizon": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -68957,6 +69836,7 @@
         },
         "/p/corp-strategy.horizon.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -69073,6 +69953,7 @@
         },
         "/p/corp-strategy.period": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -69085,6 +69966,7 @@
         },
         "/p/corp-strategy.period.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -69092,6 +69974,7 @@
         },
         "/p/corp-strategy.perspective": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -69104,6 +69987,7 @@
         },
         "/p/corp-strategy.perspective.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -69111,6 +69995,7 @@
         },
         "/p/corp-strategy.respondent-group": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -69123,6 +70008,7 @@
         },
         "/p/corp-strategy.respondent-group.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -69153,6 +70039,7 @@
         },
         "/p/corp-strategy.stakeholder-group": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -69165,6 +70052,7 @@
         },
         "/p/corp-strategy.stakeholder-group.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -69177,6 +70065,7 @@
         },
         "/p/corp-strategy.stakeholder-item-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -69189,6 +70078,7 @@
         },
         "/p/corp-strategy.stakeholder-item-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -69222,6 +70112,7 @@
         },
         "/p/corp-strategy.strategy-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -69234,6 +70125,7 @@
         },
         "/p/corp-strategy.strategy-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -69250,6 +70142,7 @@
         },
         "/p/corp-strategy.swot-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -69262,6 +70155,7 @@
         },
         "/p/corp-strategy.swot-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -69269,6 +70163,7 @@
         },
         "/p/corp-strategy.trend": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -69281,6 +70176,7 @@
         },
         "/p/corp-strategy.trend.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -71030,39 +71926,55 @@
         "/a/corp-strategy-unit-strategy-toggle": true,
         "/a/corp-strategy-unit-strategy-update": true,
         "/a/corp-strategy-unit-strategy-workflow-execute": true,
+        "/a/corp-strategy.ca-level.delete": true,
         "/a/corp-strategy.ca-level.save": true,
         "/a/corp-strategy.ca-level.toggle": true,
+        "/a/corp-strategy.change-status.delete": true,
         "/a/corp-strategy.change-status.save": true,
         "/a/corp-strategy.change-status.toggle": true,
+        "/a/corp-strategy.component-type.delete": true,
         "/a/corp-strategy.component-type.save": true,
         "/a/corp-strategy.component-type.toggle": true,
+        "/a/corp-strategy.cost-type.delete": true,
         "/a/corp-strategy.cost-type.save": true,
         "/a/corp-strategy.cost-type.toggle": true,
+        "/a/corp-strategy.direction.delete": true,
         "/a/corp-strategy.direction.save": true,
         "/a/corp-strategy.direction.toggle": true,
+        "/a/corp-strategy.factor-side.delete": true,
         "/a/corp-strategy.factor-side.save": true,
         "/a/corp-strategy.factor-side.toggle": true,
+        "/a/corp-strategy.governance-body.delete": true,
         "/a/corp-strategy.governance-body.save": true,
         "/a/corp-strategy.governance-body.toggle": true,
+        "/a/corp-strategy.horizon.delete": true,
         "/a/corp-strategy.horizon.save": true,
         "/a/corp-strategy.horizon.toggle": true,
         "/a/corp-strategy.limits.delete": true,
         "/a/corp-strategy.limits.export": true,
         "/a/corp-strategy.limits.save": true,
+        "/a/corp-strategy.period.delete": true,
         "/a/corp-strategy.period.save": true,
         "/a/corp-strategy.period.toggle": true,
+        "/a/corp-strategy.perspective.delete": true,
         "/a/corp-strategy.perspective.save": true,
         "/a/corp-strategy.perspective.toggle": true,
+        "/a/corp-strategy.respondent-group.delete": true,
         "/a/corp-strategy.respondent-group.save": true,
         "/a/corp-strategy.respondent-group.toggle": true,
+        "/a/corp-strategy.stakeholder-group.delete": true,
         "/a/corp-strategy.stakeholder-group.save": true,
         "/a/corp-strategy.stakeholder-group.toggle": true,
+        "/a/corp-strategy.stakeholder-item-type.delete": true,
         "/a/corp-strategy.stakeholder-item-type.save": true,
         "/a/corp-strategy.stakeholder-item-type.toggle": true,
+        "/a/corp-strategy.strategy-type.delete": true,
         "/a/corp-strategy.strategy-type.save": true,
         "/a/corp-strategy.strategy-type.toggle": true,
+        "/a/corp-strategy.swot-type.delete": true,
         "/a/corp-strategy.swot-type.save": true,
         "/a/corp-strategy.swot-type.toggle": true,
+        "/a/corp-strategy.trend.delete": true,
         "/a/corp-strategy.trend.save": true,
         "/a/corp-strategy.trend.toggle": true,
         "/corp-strategy/action": true,
@@ -71616,7 +72528,23 @@
         "/p/corp-strategy.unit-importance._detail": true,
         "/p/corp-strategy.unit-strategy": true,
         "/p/corp-strategy.unit-strategy._detail": true,
+        "DELETE /api/corp-strategy/ca-level/{id}": true,
+        "DELETE /api/corp-strategy/change-status/{id}": true,
+        "DELETE /api/corp-strategy/component-type/{id}": true,
+        "DELETE /api/corp-strategy/cost-type/{id}": true,
+        "DELETE /api/corp-strategy/direction/{id}": true,
+        "DELETE /api/corp-strategy/factor-side/{id}": true,
+        "DELETE /api/corp-strategy/governance-body/{id}": true,
+        "DELETE /api/corp-strategy/horizon/{id}": true,
         "DELETE /api/corp-strategy/limits/{id}": true,
+        "DELETE /api/corp-strategy/period/{id}": true,
+        "DELETE /api/corp-strategy/perspective/{id}": true,
+        "DELETE /api/corp-strategy/respondent-group/{id}": true,
+        "DELETE /api/corp-strategy/stakeholder-group/{id}": true,
+        "DELETE /api/corp-strategy/stakeholder-item-type/{id}": true,
+        "DELETE /api/corp-strategy/strategy-type/{id}": true,
+        "DELETE /api/corp-strategy/swot-type/{id}": true,
+        "DELETE /api/corp-strategy/trend/{id}": true,
         "GET /api/corp-strategy/action": true,
         "GET /api/corp-strategy/action-component": true,
         "GET /api/corp-strategy/action-component/{id}": true,
@@ -72399,6 +73327,7 @@
         },
         "/p/corp-strategy.ca-level": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72411,6 +73340,7 @@
         },
         "/p/corp-strategy.ca-level.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72418,6 +73348,7 @@
         },
         "/p/corp-strategy.change-status": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72430,6 +73361,7 @@
         },
         "/p/corp-strategy.change-status.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72437,6 +73369,7 @@
         },
         "/p/corp-strategy.component-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72449,6 +73382,7 @@
         },
         "/p/corp-strategy.component-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72468,6 +73402,7 @@
         },
         "/p/corp-strategy.cost-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72480,6 +73415,7 @@
         },
         "/p/corp-strategy.cost-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72496,6 +73432,7 @@
         },
         "/p/corp-strategy.direction": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72508,6 +73445,7 @@
         },
         "/p/corp-strategy.direction.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72520,6 +73458,7 @@
         },
         "/p/corp-strategy.factor-side": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72532,6 +73471,7 @@
         },
         "/p/corp-strategy.factor-side.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72543,6 +73483,7 @@
         },
         "/p/corp-strategy.governance-body": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72555,6 +73496,7 @@
         },
         "/p/corp-strategy.governance-body.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72562,6 +73504,7 @@
         },
         "/p/corp-strategy.horizon": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72574,6 +73517,7 @@
         },
         "/p/corp-strategy.horizon.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72690,6 +73634,7 @@
         },
         "/p/corp-strategy.period": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72702,6 +73647,7 @@
         },
         "/p/corp-strategy.period.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72709,6 +73655,7 @@
         },
         "/p/corp-strategy.perspective": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72721,6 +73668,7 @@
         },
         "/p/corp-strategy.perspective.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72728,6 +73676,7 @@
         },
         "/p/corp-strategy.respondent-group": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72740,6 +73689,7 @@
         },
         "/p/corp-strategy.respondent-group.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72770,6 +73720,7 @@
         },
         "/p/corp-strategy.stakeholder-group": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72782,6 +73733,7 @@
         },
         "/p/corp-strategy.stakeholder-group.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72794,6 +73746,7 @@
         },
         "/p/corp-strategy.stakeholder-item-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72806,6 +73759,7 @@
         },
         "/p/corp-strategy.stakeholder-item-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72839,6 +73793,7 @@
         },
         "/p/corp-strategy.strategy-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72851,6 +73806,7 @@
         },
         "/p/corp-strategy.strategy-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72867,6 +73823,7 @@
         },
         "/p/corp-strategy.swot-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72879,6 +73836,7 @@
         },
         "/p/corp-strategy.swot-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72886,6 +73844,7 @@
         },
         "/p/corp-strategy.trend": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -72898,6 +73857,7 @@
         },
         "/p/corp-strategy.trend.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -126427,39 +127387,55 @@
         "/a/corp-strategy-unit-strategy-create": true,
         "/a/corp-strategy-unit-strategy-toggle": true,
         "/a/corp-strategy-unit-strategy-update": true,
+        "/a/corp-strategy.ca-level.delete": true,
         "/a/corp-strategy.ca-level.save": true,
         "/a/corp-strategy.ca-level.toggle": true,
+        "/a/corp-strategy.change-status.delete": true,
         "/a/corp-strategy.change-status.save": true,
         "/a/corp-strategy.change-status.toggle": true,
+        "/a/corp-strategy.component-type.delete": true,
         "/a/corp-strategy.component-type.save": true,
         "/a/corp-strategy.component-type.toggle": true,
+        "/a/corp-strategy.cost-type.delete": true,
         "/a/corp-strategy.cost-type.save": true,
         "/a/corp-strategy.cost-type.toggle": true,
+        "/a/corp-strategy.direction.delete": true,
         "/a/corp-strategy.direction.save": true,
         "/a/corp-strategy.direction.toggle": true,
+        "/a/corp-strategy.factor-side.delete": true,
         "/a/corp-strategy.factor-side.save": true,
         "/a/corp-strategy.factor-side.toggle": true,
+        "/a/corp-strategy.governance-body.delete": true,
         "/a/corp-strategy.governance-body.save": true,
         "/a/corp-strategy.governance-body.toggle": true,
+        "/a/corp-strategy.horizon.delete": true,
         "/a/corp-strategy.horizon.save": true,
         "/a/corp-strategy.horizon.toggle": true,
         "/a/corp-strategy.limits.delete": true,
         "/a/corp-strategy.limits.export": true,
         "/a/corp-strategy.limits.save": true,
+        "/a/corp-strategy.period.delete": true,
         "/a/corp-strategy.period.save": true,
         "/a/corp-strategy.period.toggle": true,
+        "/a/corp-strategy.perspective.delete": true,
         "/a/corp-strategy.perspective.save": true,
         "/a/corp-strategy.perspective.toggle": true,
+        "/a/corp-strategy.respondent-group.delete": true,
         "/a/corp-strategy.respondent-group.save": true,
         "/a/corp-strategy.respondent-group.toggle": true,
+        "/a/corp-strategy.stakeholder-group.delete": true,
         "/a/corp-strategy.stakeholder-group.save": true,
         "/a/corp-strategy.stakeholder-group.toggle": true,
+        "/a/corp-strategy.stakeholder-item-type.delete": true,
         "/a/corp-strategy.stakeholder-item-type.save": true,
         "/a/corp-strategy.stakeholder-item-type.toggle": true,
+        "/a/corp-strategy.strategy-type.delete": true,
         "/a/corp-strategy.strategy-type.save": true,
         "/a/corp-strategy.strategy-type.toggle": true,
+        "/a/corp-strategy.swot-type.delete": true,
         "/a/corp-strategy.swot-type.save": true,
         "/a/corp-strategy.swot-type.toggle": true,
+        "/a/corp-strategy.trend.delete": true,
         "/a/corp-strategy.trend.save": true,
         "/a/corp-strategy.trend.toggle": true,
         "/corp-strategy/action": true,
@@ -127013,7 +127989,23 @@
         "/p/corp-strategy.unit-importance._detail": true,
         "/p/corp-strategy.unit-strategy": true,
         "/p/corp-strategy.unit-strategy._detail": true,
+        "DELETE /api/corp-strategy/ca-level/{id}": true,
+        "DELETE /api/corp-strategy/change-status/{id}": true,
+        "DELETE /api/corp-strategy/component-type/{id}": true,
+        "DELETE /api/corp-strategy/cost-type/{id}": true,
+        "DELETE /api/corp-strategy/direction/{id}": true,
+        "DELETE /api/corp-strategy/factor-side/{id}": true,
+        "DELETE /api/corp-strategy/governance-body/{id}": true,
+        "DELETE /api/corp-strategy/horizon/{id}": true,
         "DELETE /api/corp-strategy/limits/{id}": true,
+        "DELETE /api/corp-strategy/period/{id}": true,
+        "DELETE /api/corp-strategy/perspective/{id}": true,
+        "DELETE /api/corp-strategy/respondent-group/{id}": true,
+        "DELETE /api/corp-strategy/stakeholder-group/{id}": true,
+        "DELETE /api/corp-strategy/stakeholder-item-type/{id}": true,
+        "DELETE /api/corp-strategy/strategy-type/{id}": true,
+        "DELETE /api/corp-strategy/swot-type/{id}": true,
+        "DELETE /api/corp-strategy/trend/{id}": true,
         "GET /api/corp-strategy/action": true,
         "GET /api/corp-strategy/action-component": true,
         "GET /api/corp-strategy/action-component/{id}": true,
@@ -127796,6 +128788,7 @@
         },
         "/p/corp-strategy.ca-level": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -127808,6 +128801,7 @@
         },
         "/p/corp-strategy.ca-level.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -127815,6 +128809,7 @@
         },
         "/p/corp-strategy.change-status": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -127827,6 +128822,7 @@
         },
         "/p/corp-strategy.change-status.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -127834,6 +128830,7 @@
         },
         "/p/corp-strategy.component-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -127846,6 +128843,7 @@
         },
         "/p/corp-strategy.component-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -127865,6 +128863,7 @@
         },
         "/p/corp-strategy.cost-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -127877,6 +128876,7 @@
         },
         "/p/corp-strategy.cost-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -127893,6 +128893,7 @@
         },
         "/p/corp-strategy.direction": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -127905,6 +128906,7 @@
         },
         "/p/corp-strategy.direction.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -127917,6 +128919,7 @@
         },
         "/p/corp-strategy.factor-side": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -127929,6 +128932,7 @@
         },
         "/p/corp-strategy.factor-side.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -127940,6 +128944,7 @@
         },
         "/p/corp-strategy.governance-body": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -127952,6 +128957,7 @@
         },
         "/p/corp-strategy.governance-body.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -127959,6 +128965,7 @@
         },
         "/p/corp-strategy.horizon": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -127971,6 +128978,7 @@
         },
         "/p/corp-strategy.horizon.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -128087,6 +129095,7 @@
         },
         "/p/corp-strategy.period": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -128099,6 +129108,7 @@
         },
         "/p/corp-strategy.period.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -128106,6 +129116,7 @@
         },
         "/p/corp-strategy.perspective": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -128118,6 +129129,7 @@
         },
         "/p/corp-strategy.perspective.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -128125,6 +129137,7 @@
         },
         "/p/corp-strategy.respondent-group": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -128137,6 +129150,7 @@
         },
         "/p/corp-strategy.respondent-group.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -128167,6 +129181,7 @@
         },
         "/p/corp-strategy.stakeholder-group": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -128179,6 +129194,7 @@
         },
         "/p/corp-strategy.stakeholder-group.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -128191,6 +129207,7 @@
         },
         "/p/corp-strategy.stakeholder-item-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -128203,6 +129220,7 @@
         },
         "/p/corp-strategy.stakeholder-item-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -128236,6 +129254,7 @@
         },
         "/p/corp-strategy.strategy-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -128248,6 +129267,7 @@
         },
         "/p/corp-strategy.strategy-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -128264,6 +129284,7 @@
         },
         "/p/corp-strategy.swot-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -128276,6 +129297,7 @@
         },
         "/p/corp-strategy.swot-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -128283,6 +129305,7 @@
         },
         "/p/corp-strategy.trend": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -128295,6 +129318,7 @@
         },
         "/p/corp-strategy.trend.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },

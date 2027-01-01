@@ -38,10 +38,10 @@
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true, "maxLength": 4000, "required": true, "normalize": ["trim"] }
     ],
     "access": {
-      "everyone": ["read", "create"],
+      "everyone": ["read", "create", "delete"],
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "CriticalityAssessment.View" }] },
-      "gates": { "create": { "permission": "CriticalityAssessment.Edit" } }
+      "gates": { "create": { "permission": "CriticalityAssessment.Edit" }, "edit": { "permission": "CriticalityAssessment.Edit" } }
     },
     "list": {
       "criticality-assessment-evidence": {
@@ -56,7 +56,46 @@
           { "key": "createdDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 120, "type": "date" }
         ],
         "width": 160,
-        "args": { "idField": "criticalityAssessmentEvidenceId", "id": "evidence" }
+        "args": { "idField": "criticalityAssessmentEvidenceId", "id": "evidence" },
+        "buttons": [
+          {
+            "key": "delete",
+            "url": "/a/criticality-assessment-remove-evidence",
+            "showWhen": "row.assessmentState == 'draft'",
+            "permission": "CriticalityAssessment.Edit"
+          }
+        ],
+        "buttonsWidth": 80,
+        "actions": {
+          "criticality-assessment-remove-evidence": {
+            "title": { "en": "Remove evidence", "fa": "حذف شاهد" },
+            "permission": "CriticalityAssessment.Edit",
+            "success": { "en": "Evidence removed.", "fa": "شاهد حذف شد." },
+            "redirectBack": true,
+            "steps": [
+              { "as": "evidence", "handler": "record.read", "permission": "CriticalityAssessment.Edit" },
+              {
+                "as": "assessment",
+                "handler": "record.read",
+                "model": "reliability.criticality-assessment",
+                "id": "step:evidence.assessment",
+                "permission": "CriticalityAssessment.Edit"
+              },
+              {
+                "as": "open",
+                "handler": "values.compute",
+                "refuse": [
+                  {
+                    "when": "values.state != 'draft'",
+                    "message": { "en": "Evidence can be removed only from an assessment that is a draft.", "fa": "شاهد را فقط از ارزیابی پیش‌نویس می‌توان حذف کرد." }
+                  }
+                ],
+                "values": { "state": "step:assessment.state" }
+              },
+              { "handler": "record.delete", "id": "field:id", "gate": "edit", "permission": "CriticalityAssessment.Edit" }
+            ]
+          }
+        }
       }
     },
     "sources": {
@@ -68,7 +107,8 @@
         "search": ["source-type", "source-identifier", "reference", "description"],
         "sort": ["created-at"],
         "computed": [{ "name": "sourceTypeText", "expression": "row['source-type']", "texts": "reliability.criticality-evidence.source-type" }],
-        "as": { "criticalityAssessmentEvidenceId": "id", "criticalityAssessmentId": "assessment", "createdDate": "created-at" }
+        "as": { "criticalityAssessmentEvidenceId": "id", "criticalityAssessmentId": "assessment", "createdDate": "created-at" },
+        "lookups": { "assessmentState": "assessment.state" }
       }
     }
   }

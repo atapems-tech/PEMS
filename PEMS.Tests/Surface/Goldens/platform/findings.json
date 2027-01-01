@@ -13,9 +13,19 @@
           "component": "page-filters",
           "fieldOrder": [
             "equipmentId",
-            "status"
+            "status",
+            "condition"
           ],
           "fields": {
+            "condition": {
+              "kind": "select",
+              "label": {
+                "en": "Condition",
+                "fa": "وضعیت"
+              },
+              "name": "condition",
+              "value": "{{params.condition}}"
+            },
             "equipmentId": {
               "kind": "select",
               "label": {
@@ -293,7 +303,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/finding-list?f.equipmentId=opt:{{params.equipmentId|url}}&f.status=opt:{{params.status|url}}"
+            "url": "/d/finding-list?f.equipmentId=opt:{{params.equipmentId|url}}&f.status=opt:{{params.status|url}}&f.condition=opt:{{params.condition|url}}"
           }
         }
       },

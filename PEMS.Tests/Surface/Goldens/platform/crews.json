@@ -36,6 +36,19 @@
               "actions": [
                 {
                   "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "Crew.Edit",
+                  "tone": "secondary",
+                  "url": "/f/crew/{id}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
                   "key": "add",
                   "label": {
                     "en": "Add a member",
@@ -300,7 +313,8 @@
           "actions": true,
           "crews": true,
           "crews.table": {
-            "add": true
+            "add": true,
+            "edit": true
           },
           "h-members": true,
           "members": true,
@@ -322,7 +336,8 @@
           "actions": true,
           "crews": true,
           "crews.table": {
-            "add": true
+            "add": true,
+            "edit": true
           },
           "h-members": true,
           "members": true,
@@ -344,7 +359,8 @@
           "actions": true,
           "crews": true,
           "crews.table": {
-            "add": true
+            "add": true,
+            "edit": true
           },
           "h-members": true,
           "members": true,
@@ -366,7 +382,8 @@
           "actions": true,
           "crews": true,
           "crews.table": {
-            "add": true
+            "add": true,
+            "edit": true
           },
           "h-members": true,
           "members": true,

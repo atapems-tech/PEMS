@@ -375,6 +375,72 @@
         "fa": "ارزیابی به پیش‌نویس بازگشت."
       }
     },
+    "/a/criticality-assessment-remove-evidence": {
+      "handler": "action.steps",
+      "handlerGate": true,
+      "key": "criticality-assessment-remove-evidence",
+      "kind": "action",
+      "parameters": {
+        "steps": [
+          {
+            "as": "evidence",
+            "handler": "record.read",
+            "parameters": {
+              "model": "reliability.criticality-evidence",
+              "permission": "CriticalityAssessment.Edit"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "assessment",
+            "handler": "record.read",
+            "parameters": {
+              "model": "reliability.criticality-assessment",
+              "permission": "CriticalityAssessment.Edit"
+            },
+            "values": {
+              "id": "step:evidence.assessment"
+            }
+          },
+          {
+            "as": "open",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Evidence can be removed only from an assessment that is a draft.",
+                    "fa": "شاهد را فقط از ارزیابی پیش‌نویس می‌توان حذف کرد."
+                  },
+                  "when": "values.state != 'draft'"
+                }
+              ]
+            },
+            "values": {
+              "state": "step:assessment.state"
+            }
+          },
+          {
+            "handler": "record.delete",
+            "parameters": {
+              "gate": "edit",
+              "model": "reliability.criticality-evidence",
+              "permission": "CriticalityAssessment.Edit"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          }
+        ]
+      },
+      "permission": "CriticalityAssessment.Edit",
+      "success": {
+        "en": "Evidence removed.",
+        "fa": "شاهد حذف شد."
+      }
+    },
     "/a/criticality-assessment-set-scores": {
       "handler": "action.steps",
       "handlerGate": true,
@@ -735,6 +801,13 @@
           "created-by",
           "created-at",
           "assessment"
+        ],
+        "lookups": [
+          {
+            "field": "assessment",
+            "label": "state",
+            "name": "assessmentState"
+          }
         ],
         "model": "reliability.criticality-evidence",
         "search": [
@@ -2283,9 +2356,46 @@
             "reference",
             "description",
             "createdBy",
-            "createdDate"
+            "createdDate",
+            "_actions"
           ],
           "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "confirm": {
+                    "en": "Delete this record?",
+                    "fa": "این رکورد حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CriticalityAssessment.Edit",
+                  "showWhen": "row.assessmentState == 'draft'",
+                  "tone": "danger",
+                  "url": "/a/criticality-assessment-remove-evidence",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 80
+            },
             "createdBy": {
               "actions": [],
               "filterable": true,
@@ -2405,9 +2515,46 @@
             "reference",
             "description",
             "createdBy",
-            "createdDate"
+            "createdDate",
+            "_actions"
           ],
           "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "confirm": {
+                    "en": "Delete this record?",
+                    "fa": "این رکورد حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "CriticalityAssessment.Edit",
+                  "showWhen": "row.assessmentState == 'draft'",
+                  "tone": "danger",
+                  "url": "/a/criticality-assessment-remove-evidence",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 80
+            },
             "createdBy": {
               "actions": [],
               "filterable": true,
@@ -3190,6 +3337,7 @@
       "criticality-assessment-approve",
       "criticality-assessment-create",
       "criticality-assessment-reject",
+      "criticality-assessment-remove-evidence",
       "criticality-assessment-set-scores",
       "criticality-assessment-submit"
     ],
@@ -3518,6 +3666,7 @@
       "may": {
         "/a/criticality-assessment-add-evidence": true,
         "/a/criticality-assessment-create": true,
+        "/a/criticality-assessment-remove-evidence": true,
         "/a/criticality-assessment-set-scores": true,
         "/d/criticality-assessment-all-rows": true,
         "/d/criticality-assessment-classes": true,
@@ -3558,8 +3707,12 @@
         "/p/criticality-assessment-details": {
           "actions": true,
           "evidence": true,
-          "evidence.table": true,
-          "evidence.table.grid": true,
+          "evidence.table": {
+            "delete": true
+          },
+          "evidence.table.grid": {
+            "delete": true
+          },
           "evidence.table.title": true,
           "history": {
             "open": true
@@ -3584,6 +3737,7 @@
       "may": {
         "/a/criticality-assessment-add-evidence": true,
         "/a/criticality-assessment-create": true,
+        "/a/criticality-assessment-remove-evidence": true,
         "/a/criticality-assessment-set-scores": true,
         "/d/criticality-assessment-all-rows": true,
         "/d/criticality-assessment-classes": true,
@@ -3624,8 +3778,12 @@
         "/p/criticality-assessment-details": {
           "actions": true,
           "evidence": true,
-          "evidence.table": true,
-          "evidence.table.grid": true,
+          "evidence.table": {
+            "delete": true
+          },
+          "evidence.table.grid": {
+            "delete": true
+          },
           "evidence.table.title": true,
           "history": {
             "open": true
@@ -4100,6 +4258,7 @@
       "may": {
         "/a/criticality-assessment-add-evidence": true,
         "/a/criticality-assessment-create": true,
+        "/a/criticality-assessment-remove-evidence": true,
         "/a/criticality-assessment-set-scores": true,
         "/d/criticality-assessment-all-rows": true,
         "/d/criticality-assessment-classes": true,
@@ -4140,8 +4299,12 @@
         "/p/criticality-assessment-details": {
           "actions": true,
           "evidence": true,
-          "evidence.table": true,
-          "evidence.table.grid": true,
+          "evidence.table": {
+            "delete": true
+          },
+          "evidence.table.grid": {
+            "delete": true
+          },
           "evidence.table.title": true,
           "history": {
             "open": true
@@ -4816,6 +4979,7 @@
         "/a/criticality-assessment-approve": true,
         "/a/criticality-assessment-create": true,
         "/a/criticality-assessment-reject": true,
+        "/a/criticality-assessment-remove-evidence": true,
         "/a/criticality-assessment-set-scores": true,
         "/a/criticality-assessment-submit": true,
         "/d/criticality-assessment-all-rows": true,
@@ -4857,8 +5021,12 @@
         "/p/criticality-assessment-details": {
           "actions": true,
           "evidence": true,
-          "evidence.table": true,
-          "evidence.table.grid": true,
+          "evidence.table": {
+            "delete": true
+          },
+          "evidence.table.grid": {
+            "delete": true
+          },
           "evidence.table.title": true,
           "history": {
             "open": true
@@ -4920,7 +5088,9 @@
         "/p/criticality-assessment-details": {
           "actions": true,
           "evidence": true,
-          "evidence.table": true,
+          "evidence.table": {
+            "delete": true
+          },
           "evidence.table.grid": true,
           "evidence.table.title": true,
           "history": {

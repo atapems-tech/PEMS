@@ -236,10 +236,14 @@ public sealed class ModelFieldLines
         return Over(column, line?.Where(p => p.Key != Fills) ?? []);
     }
 
-    /// <summary>The column of the buttons of a row: nothing to sort or filter.</summary>
-    public static JsonObject ButtonsColumn(JsonNode? width, JsonArray? buttons)
-        => new() { ["key"] = "_actions", ["type"] = "actions", ["width"] = width?.DeepClone(), ["sortable"] = false, ["filterable"] = false,
-            ["actions"] = buttons };
+    /// <summary>The column of the buttons of a row: nothing to sort or filter. <paramref name="inRow"/> of them stand in the row, the others in its menu.</summary>
+    public static JsonObject ButtonsColumn(JsonNode? width, JsonArray? buttons, JsonNode? inRow = null)
+    {
+        var column = new JsonObject { ["key"] = "_actions", ["type"] = "actions", ["width"] = width?.DeepClone(), ["sortable"] = false, ["filterable"] = false };
+        if (inRow is not null) column["inlineActions"] = inRow.DeepClone();
+        column["actions"] = buttons;
+        return column;
+    }
 
     /// <summary>A line that is only labelled: a field of the arguments of a page.</summary>
     public JsonObject Labelled(string? name, IReadOnlyDictionary<string, string> names)

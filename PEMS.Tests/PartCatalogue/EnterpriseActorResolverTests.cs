@@ -123,6 +123,18 @@ public class EnterpriseActorResolverTests
         Assert.Contains("Spare Parts Specialist", c.Reason);
     }
 
+    [Theory]
+    [InlineData(0, ActorResolutionStates.Resolved)]
+    [InlineData(-1, ActorResolutionStates.InactiveActor)]
+    public async Task The_last_day_of_an_assignment_counts_whole(int lastDay, string state)
+    {
+        var fx = await NewFx();
+        var emp = await fx.Emp(2, roles: "Reviewer");
+        await fx.Resp(positions: new[] { await fx.Position("Spare Parts Specialist", emp, end: DateTime.Today.AddDays(lastDay)) });
+
+        Assert.Equal(state, (await fx.Resolve()).State);
+    }
+
     [Fact]
     public async Task EmptyPosition_IsNoEligibleActor_NotNoConfiguration()
     {

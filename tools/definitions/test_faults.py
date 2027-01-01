@@ -216,12 +216,25 @@ class ClassTests(unittest.TestCase):
         self.assertIn("names «ثبت سفارش»", found(30, said("ثبت سفارش")))
         self.assertEqual("", found(30, said("بستن سفارش")))
 
+    def test_31_what_is_added_can_be_corrected(self):
+        add = steps({"handler": "record.create", "parameters": {"model": "shop.order", "map": {"name": "name"}}})
+        self.assertIn("models/shop.order", found(31, shop(action=add)))
+        self.assertEqual("", found(31, shop(action=add, form={"modes": {"create": {}, "edit": {}}})))
+        self.assertEqual("", found(31, shop()))
+
+    def test_32_one_place_says_the_access_of_a_model(self):
+        def both(**own):
+            s = shop(**own)
+            return Shipped({**s.docs, "module/core/shop.json": {"kind": "module", "key": "shop", "title": {"en": "Shop"}, "payload": {"access": {"open": {"models": ["shop.order"], "everyone": ["read"]}}}}})
+        self.assertIn("hides the access open", found(32, both(access={"gates": {}})))
+        self.assertEqual("", found(32, both()))
+
 
 class AcceptedTests(unittest.TestCase):
     def test_a_reason_counts_for_its_own_place_and_class_only(self):
-        self.assertIsNotNone(faults.reason(2, "a.json forms/letter-sign"))
-        self.assertIsNone(faults.reason(2, "a.json forms/letter-sign-again"))
-        self.assertIsNone(faults.reason(3, "a.json forms/letter-sign"))
+        self.assertIsNotNone(faults.reason(2, "a.json forms/letter-complete-referral"))
+        self.assertIsNone(faults.reason(2, "a.json forms/letter-complete-referral-again"))
+        self.assertIsNone(faults.reason(3, "a.json forms/letter-complete-referral"))
 
     def test_every_accepted_hit_is_still_there_and_every_hit_has_an_address(self):
         found_ = faults.hits(Shipped())

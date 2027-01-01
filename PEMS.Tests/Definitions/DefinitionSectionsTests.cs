@@ -144,6 +144,22 @@ public sealed class DefinitionSectionsTests : IDisposable
         Same("{ \"enabled\": true, \"order\": 3 }", module.PayloadJson);
     }
 
+    [Fact]
+    public void The_file_of_a_list_has_the_columns_the_list_shows()
+    {
+        var model = DefinitionSections.Expand("model", "shop.order", O("""
+            { "model": { "module": "shop", "slug": "order" },
+              "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } }, { "slug": "amount", "type": "decimal", "title": { "en": "Amount", "fa": "مبلغ" } } ],
+              "list": { "orders": { "title": { "en": "Orders", "fa": "سفارش‌ها" }, "rows": { "key": "order-rows" },
+                "columns": [ "code", { "key": "amount", "width": 90, "header": { "en": "Sum", "fa": "جمع" } }, { "key": "_actions", "type": "actions" } ],
+                "actions": { "orders-file": { "handler": "file.export", "format": "xlsx" } } } } }
+            """));
+        Assert.Empty(model.Problems);
+        var said = O(model.Definitions.Single(d => d.Key == "orders-file").PayloadJson)["parameters"]!;
+        Assert.Equal("order-rows", (string?)said["dataSource"]);
+        Same("""[ { "field": "code", "header": { "en": "Code", "fa": "کد" } }, { "field": "amount", "header": { "en": "Sum", "fa": "جمع" } } ]""", said["columns"]!.ToJsonString());
+    }
+
     // ---- missing sections ----
 
     [Theory]

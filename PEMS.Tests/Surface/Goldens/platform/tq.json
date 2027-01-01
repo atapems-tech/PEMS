@@ -89,6 +89,7 @@
         "model": "documents.technical-query",
         "nameField": "fileName"
       },
+      "permission": "EngineeringDocuments.Edit",
       "redirect": "/p/technical-query-details?id={technicalQueryId}",
       "success": {
         "en": "The attachment was added.",
@@ -1093,7 +1094,6 @@
     "(nothing)": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1113,7 +1113,6 @@
     "Admin": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1133,7 +1132,6 @@
     "Avl.Manager": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1153,7 +1151,6 @@
     "Avl.Specialist": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1173,7 +1170,6 @@
     "Avl.Viewer": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1193,7 +1189,6 @@
     "ContractManager": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1213,7 +1208,6 @@
     "CorpStrategy.Committee": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1233,7 +1227,6 @@
     "CorpStrategy.Council": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1253,7 +1246,6 @@
     "CorpStrategy.Office": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1273,7 +1265,6 @@
     "CorpStrategy.UnitManager": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1293,7 +1284,6 @@
     "CorpStrategy.UnitRep": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1313,7 +1303,6 @@
     "CorpStrategy.Viewer": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1333,7 +1322,6 @@
     "Definitions.Editor": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1433,7 +1421,6 @@
     "Erm.Auditor": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1453,7 +1440,6 @@
     "Erm.Committee": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1473,7 +1459,6 @@
     "Erm.RiskExpert": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1493,7 +1478,6 @@
     "Erm.RiskManager": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1513,7 +1497,6 @@
     "Erm.RiskOwner": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1533,7 +1516,6 @@
     "Finance": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1553,7 +1535,6 @@
     "HSE": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1573,7 +1554,6 @@
     "Indicators.BankKeeper": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1593,7 +1573,6 @@
     "Indicators.Owner": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1613,7 +1592,6 @@
     "Knowledge.Committee": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1633,7 +1611,6 @@
     "Knowledge.Contributor": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1653,7 +1630,6 @@
     "Knowledge.ExpertReviewer": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1673,7 +1649,6 @@
     "Knowledge.Hr": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1693,7 +1668,6 @@
     "Knowledge.ProcessOwner": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1713,7 +1687,6 @@
     "Knowledge.Specialist": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1733,7 +1706,6 @@
     "Knowledge.SuggestionCommittee": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1753,7 +1725,6 @@
     "Knowledge.SuggestionSecretary": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1773,7 +1744,6 @@
     "Knowledge.UnitManager": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1793,7 +1763,6 @@
     "Legal": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1813,7 +1782,6 @@
     "MNT.DisciplineHead": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1833,7 +1801,6 @@
     "MNT.Expert": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1853,7 +1820,6 @@
     "MNT.Manager": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1873,7 +1839,6 @@
     "MNT.PlanningExpert": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1893,7 +1858,6 @@
     "MNT.PlanningHead": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1913,7 +1877,6 @@
     "MNT.SeniorExpert": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1933,7 +1896,6 @@
     "MaintenanceEngineer": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1953,7 +1915,6 @@
     "Maturity.Assessor": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1973,7 +1934,6 @@
     "Maturity.ProcessOwner": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -1993,7 +1953,6 @@
     "OPS.IssueAuthority": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2013,7 +1972,6 @@
     "PRC.Buyer": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2033,7 +1991,6 @@
     "PRC.Manager": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2053,7 +2010,6 @@
     "Productivity.Assessor": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2073,7 +2029,6 @@
     "Productivity.Committee": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2093,7 +2048,6 @@
     "Productivity.FinanceReviewer": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2113,7 +2067,6 @@
     "Productivity.ProcessOwner": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2133,7 +2086,6 @@
     "Productivity.ProjectLeader": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2153,7 +2105,6 @@
     "Productivity.Specialist": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2173,7 +2124,6 @@
     "Productivity.UnitManager": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2193,7 +2143,6 @@
     "QAManager": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2213,7 +2162,6 @@
     "Services.AccommodationOfficer": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2233,7 +2181,6 @@
     "Services.Analyst": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2253,7 +2200,6 @@
     "Services.CateringSupervisor": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2273,7 +2219,6 @@
     "Services.GeneralServicesOfficer": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2293,7 +2238,6 @@
     "Services.GroundsOfficer": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2313,7 +2257,6 @@
     "Services.Manager": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2333,7 +2276,6 @@
     "Services.NutritionOfficer": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2353,7 +2295,6 @@
     "Services.Requester": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2373,7 +2314,6 @@
     "Services.Security": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2393,7 +2333,6 @@
     "Services.SportOfficer": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2413,7 +2352,6 @@
     "Services.TravelOfficer": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2433,7 +2371,6 @@
     "Services.VehicleOfficer": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2453,7 +2390,6 @@
     "Supply.Buyer": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2473,7 +2409,6 @@
     "Supply.Committee": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2493,7 +2428,6 @@
     "Supply.Evaluator": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2513,7 +2447,6 @@
     "Supply.Expeditor": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2533,7 +2466,6 @@
     "Supply.FinanceGuarantee": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2553,7 +2485,6 @@
     "Supply.Manager": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2573,7 +2504,6 @@
     "Supply.Planner": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2593,7 +2523,6 @@
     "Supply.ProcessOwner": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2613,7 +2542,6 @@
     "Survey.Analyst": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2633,7 +2561,6 @@
     "Survey.Manager": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2653,7 +2580,6 @@
     "Survey.Respondent": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2693,7 +2619,6 @@
     "Viewer": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2713,7 +2638,6 @@
     "WH.Manager": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,
@@ -2733,7 +2657,6 @@
     "WH.Storekeeper": {
       "may": {
         "/a/tq-raise": true,
-        "/a/tq-upload-attachment": true,
         "/d/tq-attachments": true,
         "/d/tq-counts": true,
         "/d/tq-disciplines": true,

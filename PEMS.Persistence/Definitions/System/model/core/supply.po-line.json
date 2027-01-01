@@ -38,7 +38,7 @@
       { "slug": "catalogue-request", "type": "number", "title": { "en": "Catalogue request", "fa": "درخواست کاتالوگ" } },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "required": true, "maxLength": 500 },
       { "slug": "part-number", "title": { "en": "Part number", "fa": "شماره قطعه" } },
-      { "slug": "quantity", "type": "decimal", "min": 0 },
+      { "slug": "quantity", "type": "decimal", "min": 0, "scale": 3 },
       { "slug": "unit" },
       { "slug": "unit-price", "type": "decimal", "title": { "en": "Unit price", "fa": "قیمت واحد" }, "min": 0 },
       { "slug": "required-date", "type": "datetime", "title": { "en": "Required date", "fa": "تاریخ نیاز" } },

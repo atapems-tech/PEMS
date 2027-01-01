@@ -1,4 +1,6 @@
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.DependencyInjection;
+using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
@@ -84,6 +86,19 @@ public sealed class PurchaseOrderShippedTests
         var type = ModelRecords.Parse("supply", "po-line", ShippedDefinitions.Payload("model", Line));
         foreach (var (field, _) in (JsonObject)lines["values"]!) Assert.NotNull(type.Field(field));
         foreach (var (_, field) in (JsonObject)lines["map"]!) Assert.NotNull(type.Field((string)field!));
+    }
+
+    /// <summary>SCRUM-1550: the refusal names the model, so the user reads the title of the status.</summary>
+    [Fact]
+    public async Task A_refusal_shows_the_title_of_the_status()
+    {
+        await using var provider = new ServiceCollection().AddSingleton<IDefinitionStore>(new StubDefinitionStore([.. new[] { "model", "flow" }
+            .SelectMany(kind => ShippedDefinitions.All(kind).Where(d => d.Key == Order)
+                .Select(d => new PublishedDefinition(kind, d.Key, "core", 1, d.PayloadJson, "hash")))])).BuildServiceProvider();
+        var outcome = await new ValuesComputeStep(scopes: provider.GetRequiredService<IServiceScopeFactory>()).ExecuteAsync(new ActionInvocation(
+            new Dictionary<string, string?> { ["state"] = "submitted" }, "en", [], "buyer", (JsonObject)Step("po-remove-line", "c")["parameters"]!), default);
+        Assert.Equal("Lines can be changed only while the PO is a draft (current status: Submitted).", outcome.FormError?.Texts["en"]);
+        Assert.DoesNotContain("submitted", outcome.FormError?.Texts["fa"]);
     }
 
     [Fact]

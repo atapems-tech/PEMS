@@ -119,13 +119,14 @@ public sealed class TasksVdrHelpAccessShippedTests
     }
 
     [Fact]
-    public void A_gate_without_a_permission_is_one_of_the_two_known_ones()
+    public void A_gate_without_a_permission_is_one_of_the_known_ones()
     {
         var open = new List<string>();
         foreach (var model in ModelKeys())
             foreach (var (name, node) in Access(model)["gates"] as JsonObject ?? [])
                 if (node is JsonObject gate && gate["permission"] is null && RecordGates.Possible(Bound(model), name)) open.Add(model + "." + name);
-        Assert.Equal(new[] { "tasks.work-space.lead" }, open);   // a membership condition of the space, asked per row; the other gate without a permission (tasks.link remove) goes through the gates of its two items
+        // who scheduled a meeting may change it (decided 2026-12-31)
+        Assert.Equal(["tasks.meeting.organizer", "tasks.meeting.change", "tasks.work-space.lead"], open);   // a membership condition of the space, asked per row; the other gate without a permission (tasks.link remove) goes through the gates of its two items
     }
 
     [Fact]

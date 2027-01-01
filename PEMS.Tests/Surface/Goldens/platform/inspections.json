@@ -28,6 +28,19 @@
               "actions": [
                 {
                   "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "Inspection.Create",
+                  "tone": "secondary",
+                  "url": "/f/inspection/{id}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
                   "key": "equipment",
                   "label": {
                     "en": "Equipment",
@@ -349,6 +362,7 @@
       "shows": {
         "/p/inspections": {
           "inspections": {
+            "edit": true,
             "equipment": true,
             "raise": true
           }
@@ -365,6 +379,7 @@
       "shows": {
         "/p/inspections": {
           "inspections": {
+            "edit": true,
             "equipment": true,
             "raise": true
           }
@@ -381,6 +396,7 @@
       "shows": {
         "/p/inspections": {
           "inspections": {
+            "edit": true,
             "equipment": true,
             "raise": true
           }
@@ -397,6 +413,7 @@
       "shows": {
         "/p/inspections": {
           "inspections": {
+            "edit": true,
             "equipment": true
           }
         }
@@ -412,6 +429,7 @@
       "shows": {
         "/p/inspections": {
           "inspections": {
+            "edit": true,
             "equipment": true,
             "raise": true
           }

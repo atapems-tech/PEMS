@@ -127,10 +127,14 @@ public static partial class RecordRules
                 if (rule.Missing && rule.Lookups.Any(l => looked?.ContainsKey(l.Key) != true && Holds(l.Value))) yield return (rule, roots);
                 continue;
             }
-            var held = false;
-            try { held = ExpressionCompiler.Compile(rule.When, Roots).EvaluateCondition(new ExpressionContext(roots, now)); }
-            catch (ExpressionException broken) { BrokenConditions.Told(broken); }   // such a rule does not hold
-            if (held) yield return (rule, roots);
+            RecordRule? held = null;
+            try { if (ExpressionCompiler.Compile(rule.When, Roots).EvaluateCondition(new ExpressionContext(roots, now))) held = rule; }
+            catch (ExpressionException broken)   // nothing is saved past a rule that cannot be worked out
+            {
+                BrokenConditions.Told(broken);
+                held = rule with { Message = JsonSerializer.SerializeToNode(BrokenConditions.Text, PemsJson.Options) };
+            }
+            if (held is not null) yield return (held, roots);
         }
     }
 

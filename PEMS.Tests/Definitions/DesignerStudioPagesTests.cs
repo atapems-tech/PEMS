@@ -53,7 +53,9 @@ public sealed class DesignerStudioPagesTests
         var published = (await Files.GetPublishedAsync("page", page))!;
         var drawn = await renderer.RenderAsync(new(published, JsonNode.Parse(published.PayloadJson)!), new PipelineRequest("page", page, "core", "en", ["SystemAdmin"], "tester", asked), En);
         Assert.Empty(drawn.Problems);
-        return System.Net.WebUtility.HtmlDecode(drawn.Html);
+        var html = System.Net.WebUtility.HtmlDecode(drawn.Html);
+        Assert.DoesNotContain("href=\"/p/definition-studio?module={{", html);   // every link knows its module and model
+        return html;
     }
 
     private static Dictionary<string, string> Asked(string? part = null, params (string Name, string Value)[] more)

@@ -26,11 +26,18 @@
       { "slug": "effective-to", "type": "datetime", "title": { "en": "Effective to", "fa": "تا تاریخ" } }
     ],
     "rules": {
-      "unique": [{ "fields": ["code"], "message": { "en": "An evaluation profile with this code already exists.", "fa": "پروفایل ارزیابی با همین کد از قبل وجود دارد." } }]
+      "unique": [{ "fields": ["code"], "message": { "en": "An evaluation profile with this code already exists.", "fa": "پروفایل ارزیابی با همین کد از قبل وجود دارد." } }],
+      "validation": [
+        {
+          "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name)) or isEmpty(trim(values['variable-type']))",
+          "field": "code",
+          "message": { "en": "The code, name and variable type are required.", "fa": "کد، نام و نوع متغیر الزامی هستند." }
+        }
+      ]
     },
     "list": {
       "mmd-evaluation-profiles": {
-        "use": "maintenance.tab-list",
+        "use": "maintenance.corrected-list",
         "with": { "toggle": "evaluation-profile", "tab": "evaluation-profiles", "id": "evaluationProfileId" },
         "title": { "en": "Evaluation profiles", "fa": "پروفایل‌های ارزیابی" },
         "columns": [
@@ -55,26 +62,23 @@
       }
     },
     "form": {
-      "mmd-create-evaluation-profile": {
-        "title": { "en": "Create evaluation profile", "fa": "ایجاد پروفایل ارزیابی" },
+      "evaluation-profile": {
         "openIn": "dialog",
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": {
-            "en": "Evaluation profile created. Now add its real limits from the Add evaluation limit button.",
-            "fa": "پروفایل ارزیابی ساخته شد. حالا آستانه‌های واقعی را از دکمه‌ی «افزودن آستانه‌ی ارزیابی» وارد کنید."
-          },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.create",
-          "gate": "create",
-          "deny": [
-            {
-              "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name)) or isEmpty(trim(values.variableType))",
-              "message": { "en": "The code, name and variable type are required.", "fa": "کد، نام و نوع متغیر الزامی هستند." }
-            }
-          ]
-        },
         "columns": 1,
+        "create": {
+          "title": { "en": "Create evaluation profile", "fa": "ایجاد پروفایل ارزیابی" },
+          "submitLabel": { "en": "Submit", "fa": "ثبت" },
+          "save": {
+            "success": {
+              "en": "Evaluation profile created. Now add its real limits from the Add evaluation limit button.",
+              "fa": "پروفایل ارزیابی ساخته شد. حالا آستانه‌های واقعی را از دکمه‌ی «افزودن آستانه‌ی ارزیابی» وارد کنید."
+            },
+            "redirect": "/p/maintenance-master-data",
+            "handler": "record.create",
+            "gate": "create"
+          }
+        },
+        "edit": { "use": "core.edit-way", "with": { "page": "maintenance-master-data", "en": "evaluation profile", "fa": "پروفایل ارزیابی" } },
         "fields": [
           { "field": "code", "kind": "text", "maxLength": 500 },
           { "field": "name", "kind": "text", "maxLength": 500 },

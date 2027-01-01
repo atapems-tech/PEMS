@@ -975,7 +975,7 @@
             "measures": [
               { "name": "TotalDocuments", "fn": "count" },
               { "name": "ApprovedCount", "fn": "count", "where": { "status": { "in": ["Approved", "Issued"] } } },
-              { "name": "PendingCount", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
+              { "name": "PendingCount", "fn": "count", "where": { "status": { "use": "documents.in-review" } } },
               { "name": "RejectedCount", "fn": "count", "where": { "status": "Rejected" } },
               { "name": "OverdueCount", "fn": "count", "where": { "planned-date": { "lt": "$today" }, "actual-date": { "null": true } } },
               { "name": "AvgDaysToApprove", "fn": "avg", "days": { "from": "created-at", "to": "approved-date" } }
@@ -1080,7 +1080,7 @@
           "measures": [
             { "name": "total", "fn": "count" },
             { "name": "approved", "fn": "count", "where": { "status": "Approved" } },
-            { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
+            { "name": "pending", "fn": "count", "where": { "status": { "use": "documents.in-review" } } },
             { "name": "rejected", "fn": "count", "where": { "status": "Rejected" } },
             { "name": "frozen", "fn": "count", "where": { "frozen": true } },
             { "name": "overdue", "fn": "count", "where": { "use": "late" } },
@@ -1097,7 +1097,7 @@
           {
             "key": "submit",
             "url": "/f/eng-doc-submit?id={id}",
-            "showWhen": "row.status == 'Draft' or row.status == 'Rejected' or row.status == 'Revise & Resubmit'",
+            "showWhen": "row.mayEdit == true and row.status in ['Draft', 'Rejected', 'Revise & Resubmit']",
             "label": { "en": "Submit", "fa": "ارسال" },
             "method": null
           },
@@ -1313,6 +1313,7 @@
               "expression": "if(row.frozen == true, coalesce(row['revision-no'], '00') + let.person + let.since + let.because, null)"
             },
             { "name": "unfrozenNote", "expression": "if(row.frozen == true or isEmpty(row['unfreeze-reason']), null, row['unfreeze-reason'])" },
+            { "name": "mayEdit", "gate": "edit" },
             { "name": "mayFreeze", "gate": "freeze" },
             { "name": "mayUnfreeze", "gate": "unfreeze" },
             { "name": "mayHold", "gate": "hold" },
@@ -1429,7 +1430,7 @@
               {
                 "param": "status",
                 "not": ["Draft", "Submitted", "IDC Review", "Checked", "Approved", "Issued", "Rejected", "Revise & Resubmit", "Client Approved", "Archived", "Superseded"],
-                "where": { "status": { "in": ["Submitted", "Checked"] } }
+                "where": { "status": { "use": "documents.in-review" } }
               }
             ]
           },
@@ -1566,7 +1567,7 @@
           "measures": [
             { "name": "total", "fn": "count" },
             { "name": "approved", "fn": "count", "where": { "status": "Approved" } },
-            { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
+            { "name": "pending", "fn": "count", "where": { "status": { "use": "documents.in-review" } } },
             { "name": "approvedPercent", "fn": "expr", "expr": "round(measures.approved * 100 / measures.total, 0)" }
           ],
           "openCounts": true
@@ -2072,6 +2073,7 @@
       },
       "eng-doc-comment-action": {
         "title": { "en": "Change the action status", "fa": "تغییر وضعیت اقدام" },
+        "openIn": "dialog",
         "submitLabel": { "en": "Change the action status", "fa": "تغییر وضعیت اقدام" },
         "save": {
           "title": { "en": "Set the action status of a comment", "fa": "وضعیت اقدام نظر" },
@@ -2559,6 +2561,7 @@
         "openIn": "dialog",
         "step": {
           "take": "submit",
+          "permission": "EngineeringDocuments.Edit",
           "deny": [
             {
               "when": "not (coalesce(row.status, 'Draft') in ['Draft', 'Rejected', 'Revise & Resubmit'])",
@@ -3959,7 +3962,7 @@
             "measures": [
               { "name": "total", "fn": "count" },
               { "name": "approved", "fn": "count", "where": { "status": "Approved" } },
-              { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
+              { "name": "pending", "fn": "count", "where": { "status": { "use": "documents.in-review" } } },
               { "name": "rejected", "fn": "count", "where": { "status": "Rejected" } },
               { "name": "frozen", "fn": "count", "where": { "frozen": true } },
               { "name": "overdue", "fn": "count", "where": { "use": "late" } }

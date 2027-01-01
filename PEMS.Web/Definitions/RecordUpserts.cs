@@ -84,12 +84,8 @@ public static class RecordUpserts
     public static bool Removes(ActionInvocation invocation)
     {
         if (Str(invocation.Parameters?["remove"]) is not { } remove) return false;
-        try
-        {
-            return ExpressionCompiler.Compile(remove, Roots).EvaluateCondition(new ExpressionContext(
-                new Dictionary<string, object?> { ["values"] = invocation.Values.AsRoot() }, Clock.Now));
-        }
-        catch (ExpressionException broken) { BrokenConditions.Told(broken); return false; }
+        return ExpressionCompiler.Compile(remove, Roots).EvaluateCondition(new ExpressionContext(
+            new Dictionary<string, object?> { ["values"] = invocation.Values.AsRoot() }, Clock.Now));
     }
 
     /// <summary>The delete of the found row: the action's model, gate and deny, on the row's id.</summary>

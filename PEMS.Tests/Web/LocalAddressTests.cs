@@ -30,4 +30,21 @@ public sealed class LocalAddressTests
         Assert.False(LocalAddress.Is(address));
         Assert.Null(LocalAddress.OrNull(address));
     }
+
+    [Theory]
+    [InlineData("/p/x", true)]
+    [InlineData("#lines", true)]
+    [InlineData("?tab=2", true)]
+    [InlineData("https://other.example/x?a=1", true)]
+    [InlineData("HTTPS://other.example", true)]
+    [InlineData("http://other.example", false)]
+    [InlineData("https://user@other.example", false)]
+    [InlineData("//other.example", false)]
+    [InlineData("javascript:alert(1)", false)]
+    [InlineData("java\nscript:alert(1)", false)]
+    [InlineData("data:text/html,x", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void A_page_links_to_this_site_and_to_https(string? address, bool kept)
+        => Assert.Equal(kept ? address : null, LocalAddress.Link(address));
 }

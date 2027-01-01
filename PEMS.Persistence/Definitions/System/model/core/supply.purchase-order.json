@@ -117,6 +117,7 @@
       },
       "draft-only": {
         "when": "values.state != 'draft'",
+        "model": "supply.purchase-order",
         "message": {
           "en": "Lines can be changed only while the PO is a draft (current status: {state}).",
           "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند (وضعیت فعلی: {state})."
@@ -124,6 +125,7 @@
       },
       "waits-for-approval": {
         "when": "values.state != 'submitted'",
+        "model": "supply.purchase-order",
         "message": { "en": "The PO is not waiting for approval (current status: {state}).", "fa": "این سفارش در انتظار تأیید نیست (وضعیت فعلی: {state})." }
       }
     },
@@ -503,6 +505,7 @@
                 "refuse": [
                   {
                     "when": "values.state != 'approved'",
+                    "model": "supply.purchase-order",
                     "message": {
                       "en": "Only an approved purchase order can be issued (current status: {state}).",
                       "fa": "فقط سفارش خرید تأییدشده قابل صدور است (وضعیت فعلی: {state})."

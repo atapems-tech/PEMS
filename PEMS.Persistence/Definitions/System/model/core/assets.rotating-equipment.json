@@ -29,10 +29,10 @@
         "required": true
       },
       { "slug": "equipment-type", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 100, "required": true, "choices": "used" },
-      { "scale": 4, "slug": "flow-rate", "type": "decimal", "title": { "fa": "دبی", "en": "Flow rate" } },
-      { "scale": 4, "slug": "head", "type": "decimal", "title": { "fa": "هد", "en": "Head" } },
+      { "scale": 3, "slug": "flow-rate", "type": "decimal", "title": { "fa": "دبی", "en": "Flow rate" } },
+      { "scale": 3, "slug": "head", "type": "decimal", "title": { "fa": "هد", "en": "Head" } },
       { "slug": "speed-rpm", "type": "number", "title": { "fa": "دور (RPM)", "en": "Speed (RPM)" } },
-      { "scale": 4, "slug": "power-kw", "type": "decimal", "title": { "fa": "توان (kW)", "en": "Power (kW)" } },
+      { "scale": 3, "slug": "power-kw", "type": "decimal", "title": { "fa": "توان (kW)", "en": "Power (kW)" } },
       { "slug": "driver-type", "title": { "fa": "نوع محرک", "en": "Driver type" }, "maxLength": 100, "choices": "used" },
       { "slug": "bearing-type", "title": { "fa": "نوع یاتاقان", "en": "Bearing type" }, "maxLength": 100, "choices": "used" },
       { "slug": "lubrication-type", "title": { "fa": "نوع روانکاری", "en": "Lubrication type" }, "maxLength": 100, "choices": "used" },

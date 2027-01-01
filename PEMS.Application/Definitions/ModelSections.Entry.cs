@@ -41,8 +41,18 @@ public static partial class ModelSections
         /// <summary>The actions written in the entry, after what it has given.</summary>
         public List<SectionedDefinition> ActionsOf(JsonObject entry, JsonNode? title)
         {
-            foreach (var (name, action) in Entries(entry["actions"])) Add("action", name, action, Action(action), title);
+            foreach (var (name, action) in Entries(entry["actions"])) Add("action", name, action, Action(OfList(action, entry)), title);
             return _given;
+        }
+
+        // the file of a list that names no columns has those the list shows, so that a column added to the list stands in the file too
+        private JsonObject OfList(JsonObject action, JsonObject entry)
+        {
+            if (Word(action["handler"]) != "file.export" || action.ContainsKey("columns") || entry["columns"] is not JsonArray shown) return action;
+            var columns = shown.Where(c => c is JsonValue || c is JsonObject o && Word(o["type"]) != "actions" && !On(o["hidden"]))
+                .Select(c => c is JsonObject o ? Lines.Over(new() { ["field"] = (o["key"] ?? o["field"])?.DeepClone() }, o.Where(p => p.Key == "header" && p.Value is not null))
+                    : c!.DeepClone());
+            return Lines.Over(new() { ["dataSource"] = RowsKey(key, entry), ["columns"] = new JsonArray(columns.ToArray<JsonNode?>()) }, action);
         }
 
         /// <summary>What the list of the model is given at its slug address.</summary>
@@ -171,7 +181,7 @@ public static partial class ModelSections
         {
             var columns = Lines.Lines(written, n => fields.ListColumn(n, _names, entry["width"]), "key");
             if (entry["buttons"] is { } buttons)
-                columns.Add((JsonNode)Lines.ButtonsColumn(entry["buttonsWidth"] ?? _places.ButtonsWidth, Lines.Lines(buttons, _places.Written, "key")));
+                columns.Add((JsonNode)Lines.ButtonsColumn(entry["buttonsWidth"] ?? _places.ButtonsWidth, Lines.Lines(buttons, _places.Button, "key"), entry["buttonsInRow"]));
             var args = _places.ListOf(columns, entry["new"]);
             if ((Word((entry["rows"] as JsonObject)?["key"]) ?? (IsTable(entry) ? key : null)) is { } rows) args["url"] = "/d/" + rows;
             if (place?["id"] is { } id) args["id"] = id.DeepClone();
