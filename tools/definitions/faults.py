@@ -101,8 +101,6 @@ ACCEPTED = {
     (19, "free words of a help text or an import file, no record stands behind them"): [
         "forms/help-article helpKey", "forms/help-visual relatedHelpKey", "forms/help-visual manualDefinitionText", "forms/disciplines importAliases"],
     (19, "the names of the roles are not shown to everyone who writes a help text"): ["forms/help-article relevantRoles"],
-    (19, "still to do: the list depends on the kind chosen in the same form, and no source can follow it yet"): [
-        "forms/pc-admin-save-responsibility scopeValue"],
     (24, "the letter is new when it is registered, so nothing stands under it yet"): ["fields/parent-letter"],
     (24, "the same risk in the register of another unit; nothing walks from one to the next"): ["fields/same-as"],
     (27, "read by the AI engine, not by a person"): [

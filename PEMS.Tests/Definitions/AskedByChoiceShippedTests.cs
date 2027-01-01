@@ -22,6 +22,8 @@ public sealed class AskedByChoiceShippedTests
     [InlineData("procurement-package-advance", "newStage", "supply.procurement-package.stage")]
     [InlineData("pc-admin-add-approver", "stepKey", "pc-admin-pool-step-choices")]
     [InlineData("pc-admin-add-commodity-responsible", "responsibilityKey", "pc-admin-commodity-responsibility-choices")]
+    [InlineData("pc-admin-save-responsibility", "departmentIds", "pc-admin-scope-departments")]
+    [InlineData("pc-admin-save-responsibility", "teamIds", "pc-admin-scope-teams")]
     [InlineData("dcc-register-incoming", "category", "correspondence.letter.category.options")]
     [InlineData("mrs-import-commit", "status", "warehouse.import-row.match-status")]
     [InlineData("mrs-import-reject", "status", "warehouse.import-row.match-status")]
