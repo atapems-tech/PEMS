@@ -517,6 +517,32 @@
         "description": { "en": "KPI tiles against targets, with a form to change a target", "fa": "شاخص‌ها نسبت به هدف و فرم تغییر هدف" },
         "payload": {
           "screen": { "module": "reliability", "slug": "kpi-executive" },
+          "shared": {
+            "section-title": {
+              "id": "h-section-{id}",
+              "bindings": {
+                "each": {
+                  "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey={key}",
+                  "top": 1,
+                  "map": { "blocks.0.text": "section" }
+                }
+              },
+              "blocks": [{ "level": 6, "text": "{name}" }]
+            },
+            "section-tiles": {
+              "id": "tiles-{id}",
+              "component": "kpi-tile",
+              "label": "-",
+              "col": { "sm": 6, "lg": 3 },
+              "row": "new",
+              "bindings": {
+                "each": {
+                  "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey={key}",
+                  "map": { "label": "kpi", "value": "value", "tone": "tone", "sub": "{status} {target}", "hint": "detail" }
+                }
+              }
+            }
+          },
           "pages": {
             "kpi-executive": {
               "parts": {
@@ -561,174 +587,20 @@
                     },
                     "filtered": true
                   },
-                  {
-                    "id": "h-section-cost",
-                    "bindings": {
-                      "each": {
-                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Cost",
-                        "top": 1,
-                        "map": { "blocks.0.text": "section" }
-                      }
-                    },
-                    "blocks": [{ "level": 6, "text": { "en": "Cost", "fa": "هزینه" } }]
-                  },
-                  {
-                    "id": "tiles-cost",
-                    "component": "kpi-tile",
-                    "label": "-",
-                    "col": { "sm": 6, "lg": 3 },
-                    "row": "new",
-                    "bindings": {
-                      "each": {
-                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Cost",
-                        "map": { "label": "kpi", "value": "value", "tone": "tone", "sub": "{status} {target}", "hint": "detail" }
-                      }
-                    }
-                  },
-                  {
-                    "id": "h-section-maintenance",
-                    "bindings": {
-                      "each": {
-                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Maintenance",
-                        "top": 1,
-                        "map": { "blocks.0.text": "section" }
-                      }
-                    },
-                    "blocks": [{ "level": 6, "text": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" } }]
-                  },
-                  {
-                    "id": "tiles-maintenance",
-                    "component": "kpi-tile",
-                    "label": "-",
-                    "col": { "sm": 6, "lg": 3 },
-                    "row": "new",
-                    "bindings": {
-                      "each": {
-                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Maintenance",
-                        "map": { "label": "kpi", "value": "value", "tone": "tone", "sub": "{status} {target}", "hint": "detail" }
-                      }
-                    }
-                  },
-                  {
-                    "id": "h-section-reliability",
-                    "bindings": {
-                      "each": {
-                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Reliability",
-                        "top": 1,
-                        "map": { "blocks.0.text": "section" }
-                      }
-                    },
-                    "blocks": [{ "level": 6, "text": { "en": "Reliability", "fa": "قابلیت اطمینان" } }]
-                  },
-                  {
-                    "id": "tiles-reliability",
-                    "component": "kpi-tile",
-                    "label": "-",
-                    "col": { "sm": 6, "lg": 3 },
-                    "row": "new",
-                    "bindings": {
-                      "each": {
-                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Reliability",
-                        "map": { "label": "kpi", "value": "value", "tone": "tone", "sub": "{status} {target}", "hint": "detail" }
-                      }
-                    }
-                  },
-                  {
-                    "id": "h-section-equipment",
-                    "bindings": {
-                      "each": {
-                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Equipment",
-                        "top": 1,
-                        "map": { "blocks.0.text": "section" }
-                      }
-                    },
-                    "blocks": [{ "level": 6, "text": { "en": "Equipment", "fa": "تجهیزات" } }]
-                  },
-                  {
-                    "id": "tiles-equipment",
-                    "component": "kpi-tile",
-                    "label": "-",
-                    "col": { "sm": 6, "lg": 3 },
-                    "row": "new",
-                    "bindings": {
-                      "each": {
-                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Equipment",
-                        "map": { "label": "kpi", "value": "value", "tone": "tone", "sub": "{status} {target}", "hint": "detail" }
-                      }
-                    }
-                  },
-                  {
-                    "id": "h-section-inventory",
-                    "bindings": {
-                      "each": {
-                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Inventory",
-                        "top": 1,
-                        "map": { "blocks.0.text": "section" }
-                      }
-                    },
-                    "blocks": [{ "level": 6, "text": { "en": "Inventory", "fa": "موجودی انبار" } }]
-                  },
-                  {
-                    "id": "tiles-inventory",
-                    "component": "kpi-tile",
-                    "label": "-",
-                    "col": { "sm": 6, "lg": 3 },
-                    "row": "new",
-                    "bindings": {
-                      "each": {
-                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Inventory",
-                        "map": { "label": "kpi", "value": "value", "tone": "tone", "sub": "{status} {target}", "hint": "detail" }
-                      }
-                    }
-                  },
-                  {
-                    "id": "h-section-production",
-                    "bindings": {
-                      "each": {
-                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Production",
-                        "top": 1,
-                        "map": { "blocks.0.text": "section" }
-                      }
-                    },
-                    "blocks": [{ "level": 6, "text": { "en": "Production", "fa": "تولید" } }]
-                  },
-                  {
-                    "id": "tiles-production",
-                    "component": "kpi-tile",
-                    "label": "-",
-                    "col": { "sm": 6, "lg": 3 },
-                    "row": "new",
-                    "bindings": {
-                      "each": {
-                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Production",
-                        "map": { "label": "kpi", "value": "value", "tone": "tone", "sub": "{status} {target}", "hint": "detail" }
-                      }
-                    }
-                  },
-                  {
-                    "id": "h-section-documents",
-                    "bindings": {
-                      "each": {
-                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Documents",
-                        "top": 1,
-                        "map": { "blocks.0.text": "section" }
-                      }
-                    },
-                    "blocks": [{ "level": 6, "text": { "en": "Documents", "fa": "مدارک" } }]
-                  },
-                  {
-                    "id": "tiles-documents",
-                    "component": "kpi-tile",
-                    "label": "-",
-                    "col": { "sm": 6, "lg": 3 },
-                    "row": "new",
-                    "bindings": {
-                      "each": {
-                        "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Documents",
-                        "map": { "label": "kpi", "value": "value", "tone": "tone", "sub": "{status} {target}", "hint": "detail" }
-                      }
-                    }
-                  },
+                  { "use": "section-title", "with": { "id": "cost", "key": "Cost", "name": { "en": "Cost", "fa": "هزینه" } } },
+                  { "use": "section-tiles", "with": { "id": "cost", "key": "Cost" } },
+                  { "use": "section-title", "with": { "id": "maintenance", "key": "Maintenance", "name": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" } } },
+                  { "use": "section-tiles", "with": { "id": "maintenance", "key": "Maintenance" } },
+                  { "use": "section-title", "with": { "id": "reliability", "key": "Reliability", "name": { "en": "Reliability", "fa": "قابلیت اطمینان" } } },
+                  { "use": "section-tiles", "with": { "id": "reliability", "key": "Reliability" } },
+                  { "use": "section-title", "with": { "id": "equipment", "key": "Equipment", "name": { "en": "Equipment", "fa": "تجهیزات" } } },
+                  { "use": "section-tiles", "with": { "id": "equipment", "key": "Equipment" } },
+                  { "use": "section-title", "with": { "id": "inventory", "key": "Inventory", "name": { "en": "Inventory", "fa": "موجودی انبار" } } },
+                  { "use": "section-tiles", "with": { "id": "inventory", "key": "Inventory" } },
+                  { "use": "section-title", "with": { "id": "production", "key": "Production", "name": { "en": "Production", "fa": "تولید" } } },
+                  { "use": "section-tiles", "with": { "id": "production", "key": "Production" } },
+                  { "use": "section-title", "with": { "id": "documents", "key": "Documents", "name": { "en": "Documents", "fa": "مدارک" } } },
+                  { "use": "section-tiles", "with": { "id": "documents", "key": "Documents" } },
                   { "id": "h-equipment-by-status", "blocks": [{ "level": 6, "text": { "en": "Equipment by status", "fa": "تجهیزات بر اساس وضعیت" } }] },
                   {
                     "id": "chart-equipment-by-status",
