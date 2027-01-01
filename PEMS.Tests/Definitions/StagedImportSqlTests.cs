@@ -231,6 +231,42 @@ public sealed class StagedImportSqlTests
         Assert.Contains("Area U1", await h.ColumnAsync("name"));
         Assert.Equal(["General", "General", "General"], await h.ColumnAsync("type"));
     }
+
+    /// <summary>SCRUM-1548: a new record points to the row its link made or found, what follows a new row is written once, and the record takes values from the rows it points to.</summary>
+    [Fact]
+    public async Task A_record_takes_its_values_from_the_rows_its_links_and_its_fill_name()
+    {
+        const string place = """
+            { "fields": [ { "slug": "code", "type": "text", "maxLength": 40, "title": { "fa": "کد", "en": "Code" } },
+                          { "slug": "name", "type": "text", "maxLength": 100, "title": { "fa": "نام", "en": "Name" } } ] }
+            """;
+        const string note = """
+            { "fields": [ { "slug": "place", "type": "number", "title": { "fa": "محل", "en": "Place" } },
+                          { "slug": "text", "type": "text", "maxLength": 100, "title": { "fa": "متن", "en": "Text" } } ] }
+            """;
+        await using var h = await StagedImportSqlHarness.StartAsync(Tool, ("place", place), ("note", note), ("maker", place));
+        await h.InsertIntoAsync("maker", ("code", "pump"), ("name", "Pump works"));
+        var p = h.Profile(Columns + $$"""
+            , "identityKey": ["tag"],
+            "links": [
+              { "name": "place", "model": "{{h.Key("place")}}", "when": "area", "unique": ["code"], "values": { "code": "{area}", "name": "Area {area}" }, "into": "parent" },
+              { "model": "{{h.Key("note")}}", "ifMade": "place", "values": { "place": "{place}", "text": "New: {area}" } } ],
+            "fill": {
+              "read": [ { "as": "place", "model": "{{h.Key("place")}}", "id": "values.parent" }, { "as": "maker", "model": "{{h.Key("maker")}}", "where": { "code": "values.type" } } ],
+              "set": { "description": "place.name", "manufacturer": "coalesce(maker.name, 'Unknown')" } }
+            """);
+
+        Assert.True((await h.CommitAsync(p, await h.StageAsync(p, "Tag,Name,Area,Type\nT1,One,U1,pump\nT2,Two,U1,valve\n"))).Ok);
+        Assert.True((await h.CommitAsync(p, await h.StageAsync(p, "Tag,Name,Area,Type\nT3,Three,U1,pump\n"))).Ok);   // the second file finds the place of the first
+
+        Assert.Equal(["U1"], await h.ColumnOfAsync("place", "code"));
+        Assert.Equal(["New: U1"], await h.ColumnOfAsync("note", "text"));
+        var made = Assert.Single(await h.ColumnOfAsync("place", "id"));
+        Assert.Equal([made], await h.ColumnOfAsync("note", "place"));
+        Assert.Equal([made, made, made], await h.ColumnAsync("parent"));
+        Assert.Equal(["Area U1", "Area U1", "Area U1"], await h.ColumnAsync("description"));
+        Assert.Equal(["Pump works", "Unknown", "Pump works"], await h.ColumnAsync("manufacturer"));
+    }
 }
 
 /// <summary>
@@ -245,7 +281,8 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
     private readonly ServiceProvider _provider;
 
     private string Module { get; } = "qa-" + Guid.NewGuid().ToString("N")[..10];
-    public string Target => Module + ".item";
+    public string Target => Key("item");
+    public string Key(string model) => Module + "." + model;
     public IServiceScopeFactory Scopes => _provider.GetRequiredService<IServiceScopeFactory>();
 
     private sealed class Store(List<PublishedDefinition> definitions) : IDefinitionStore
@@ -292,12 +329,14 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
         _provider = services.BuildServiceProvider();
     }
 
-    public static async Task<StagedImportSqlHarness> StartAsync(string targetPayload)
+    /// <summary>The target, and the other models its links and its fill name.</summary>
+    public static async Task<StagedImportSqlHarness> StartAsync(string targetPayload, params (string Slug, string Payload)[] others)
     {
         var h = new StagedImportSqlHarness();
         foreach (var shipped in new[] { Batches, Rows })
             h._definitions.Add(new PublishedDefinition("model", shipped, "core", 1, PEMS.Tests.TestSupport.ShippedDefinitions.Load("model", shipped)["payload"]!.ToJsonString(), "h-" + shipped));
         h._definitions.Add(new PublishedDefinition("model", h.Target, "core", 1, targetPayload, "h-target"));
+        foreach (var (slug, payload) in others) h._definitions.Add(new PublishedDefinition("model", h.Key(slug), "core", 1, payload, "h-" + slug));
         using var scope = h.Scopes.CreateScope();
         foreach (var module in new[] { "admin", "core", h.Module })   // the ledger, the staged-import tables, the target
             Assert.Empty(await ModelSchemaApplier.ApplyModuleAsync(scope.ServiceProvider, module, "tester"));
@@ -333,17 +372,20 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
 
     public Task<ActionOutcome> DiscardAsync(JsonObject profile, string batch) => RunAsync(new StagedImportDiscardAction(Scopes), profile, ("id", batch));
 
-    public async Task InsertAsync(params (string Field, string? Value)[] values)
+    public Task InsertAsync(params (string Field, string? Value)[] values) => InsertIntoAsync("item", values);
+
+    public async Task InsertIntoAsync(string model, params (string Field, string? Value)[] values)
     {
-        var columns = string.Join(", ", values.Select(v => RecordSql.Column(Type, v.Field)));
+        var type = TypeOf(model);
+        var columns = string.Join(", ", values.Select(v => RecordSql.Column(type, v.Field)));
         var texts = string.Join(", ", values.Select((_, i) => "{" + i.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}"));
         using var scope = Scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        await db.Database.ExecuteSqlRawAsync($"INSERT INTO {RecordSql.Quoted(Target)} ({columns}, [created-at], [created-by]) VALUES ({texts}, SYSUTCDATETIME(), 'tester');",
+        await db.Database.ExecuteSqlRawAsync($"INSERT INTO {RecordSql.Quoted(Key(model))} ({columns}, [created-at], [created-by]) VALUES ({texts}, SYSUTCDATETIME(), 'tester');",
             values.Select(v => (object)(v.Value ?? (object)DBNull.Value)).ToArray());
     }
 
-    private RecordModel Type => ModelRecords.Parse(Module, "item", (string)_definitions.Single(d => d.Key == Target).PayloadJson);
+    private RecordModel TypeOf(string model) => ModelRecords.Parse(Module, model, _definitions.Single(d => d.Key == Key(model)).PayloadJson);
 
     public async Task ExecuteAsync(string sql)
     {
@@ -352,8 +394,10 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
     }
 
     /// <summary>The values of one column of the target, in the order of the rows.</summary>
-    public Task<IReadOnlyList<string?>> ColumnAsync(string field)
-        => TextsAsync($"SELECT CAST({RecordSql.Column(Type, field)} AS nvarchar(400)) FROM {RecordSql.Quoted(Target)} ORDER BY [id];");
+    public Task<IReadOnlyList<string?>> ColumnAsync(string field) => ColumnOfAsync("item", field);
+
+    public Task<IReadOnlyList<string?>> ColumnOfAsync(string model, string field)
+        => TextsAsync($"SELECT CAST({RecordSql.Column(TypeOf(model), field)} AS nvarchar(400)) FROM {RecordSql.Quoted(Key(model))} ORDER BY [id];");
 
     /// <summary>One value of a staged row field, in row order, for the rows of <paramref name="batch"/>.</summary>
     public Task<IReadOnlyList<string?>> StagedAsync(string batch, string field)
@@ -385,7 +429,8 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
             var batches = $"SELECT [id] FROM {RecordSql.Quoted(Batches)} WHERE [target-record-type] = {{0}}";
             await db.Database.ExecuteSqlRawAsync($"DELETE FROM {RecordSql.Quoted(Rows)} WHERE [batch] IN ({batches});", Target);
             await db.Database.ExecuteSqlRawAsync($"DELETE FROM {RecordSql.Quoted(Batches)} WHERE [target-record-type] = {{0}};", Target);
-            await db.Database.ExecuteSqlRawAsync($"DROP TABLE IF EXISTS {RecordSql.Quoted(Target)};");
+            foreach (var model in _definitions.Where(d => d.Kind == "model" && d.Key.StartsWith(Module + ".", StringComparison.Ordinal)))
+                await db.Database.ExecuteSqlRawAsync($"DROP TABLE IF EXISTS {RecordSql.Quoted(model.Key)};");
             await db.Database.ExecuteSqlRawAsync($"IF SCHEMA_ID(N'{Module}') IS NOT NULL EXEC(N'DROP SCHEMA {ModelSql.Name(Module)}');");
         }
         await _provider.DisposeAsync();
