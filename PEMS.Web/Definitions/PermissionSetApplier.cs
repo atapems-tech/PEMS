@@ -6,9 +6,9 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>Writes the permission sets into the permission, role and grant tables. It only adds: a right an administrator gave or took back, and a
-/// separation of duties they switched off, stays.</summary>
-public static class PermissionSetApplier
+/// <summary>Writes the permission sets into the permission, role and grant tables. A right the product gave a role goes when the product takes it back; one an
+/// administrator gave or took back, and a separation of duties they switched off, stays.</summary>
+public static partial class PermissionSetApplier
 {
     private sealed record PermissionSet(string Key, JsonObject Root)
     {
@@ -42,10 +42,10 @@ public static class PermissionSetApplier
         var ids = await IdsAsync(db.Permissions.Select(p => new KeyValuePair<string, int>(p.Name, p.PermissionId)), ct);
         var carried = 0;
         foreach (var set in sets) carried += await CarryAsync(db, set, ids, problems, ct);
-        var (added, reactivated) = await GrantAsync(db, sets, ids, problems, ct);
+        var (added, reactivated, ended) = await GrantAsync(db, sets, ids, problems, ct);
         var policies = await SeparateAsync(db, sets, ids, problems, ct);
-        log?.LogInformation("Permission sets: {Permissions} permissions, {Roles} roles and {Grants} grants added, {Reactivated} grants switched on again and "
-            + "{Policies} separation-of-duties policies added.", permissions, roles, carried + added, reactivated, policies);
+        log?.LogInformation("Permission sets: {Permissions} permissions, {Roles} roles and {Grants} grants added, {Reactivated} grants switched on again, "
+            + "{Ended} taken back and {Policies} separation-of-duties policies added.", permissions, roles, carried + added, reactivated, ended, policies);
         foreach (var p in problems) log?.LogWarning("Permission set problem: {Problem}", p);
         return problems;
     }
@@ -69,11 +69,12 @@ public static class PermissionSetApplier
         return known.Count - before;
     }
 
-    private static async Task<(int Added, int Reactivated)> GrantAsync(PEMSDbContext db, IReadOnlyList<PermissionSet> sets,
+    private static async Task<(int Added, int Reactivated, int Ended)> GrantAsync(PEMSDbContext db, IReadOnlyList<PermissionSet> sets,
         IReadOnlyDictionary<string, int> permissions, List<string> problems, CancellationToken ct)
     {
         var roles = await IdsAsync(db.Roles.Where(r => r.Name != null).Select(r => new KeyValuePair<string, int>(r.Name!, r.Id)), ct);
         var stored = (await db.RolePermissionGrants.ToListAsync(ct)).GroupBy(g => (g.RoleId, g.PermissionId)).ToDictionary(g => g.Key, g => g.First());
+        var ours = await ProductGrants.ReadAsync(db, ct);
         int added = 0, reactivated = 0;
         foreach (var set in sets)
             foreach (var g in set.Of("grants"))
@@ -94,15 +95,20 @@ public static class PermissionSetApplier
                     if (stored.TryGetValue((role, permission), out var existing))
                     {
                         if (On(g["keepActive"]) && !existing.IsActive) { existing.IsActive = true; reactivated++; }
+                        ours.Given(role, permission, existing.IsActive);
                         continue;
                     }
                     stored[(role, permission)] = db.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = role, PermissionId = permission,
                         IsActive = true, CreatedDate = Clock.Now }).Entity;
+                    ours.Given(role, permission, true);
                     added++;
                 }
             }
+        // only among the rights a published set still speaks for: a module that is switched off takes nothing back
+        var spoken = permissions.Where(p => sets.Any(s => s.Gives(p.Key))).Select(p => p.Value).ToHashSet();
+        var ended = ours.TakeBack(stored, spoken);
         await db.SaveChangesAsync(ct);
-        return (added, reactivated);
+        return (added, reactivated, ended);
     }
 
     private static async Task<int> SeparateAsync(PEMSDbContext db, IReadOnlyList<PermissionSet> sets, IReadOnlyDictionary<string, int> permissions,

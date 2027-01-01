@@ -63,10 +63,7 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
             .ToDictionary(s => s.RowKey, StringComparer.Ordinal);
 
         var stored = await StoredByRowAsync(shipped, table, ct);
-        // A row the product wrote or adopted whose table row is gone or renamed is the customer's decision: it is neither inserted again nor planned
-        if (!table.HasKey) shipped = shipped.Where(r => stored.ContainsKey(r.Key) || !states.ContainsKey(r.Key)).ToList();
-
-        var plan = ReferenceDataSync.Plan(shipped, Planned(stored, table, states)).Where(s => !skipped.Contains(s.Key));
+        var plan = ReferenceDataSync.Plan(shipped, Planned(stored, table, states), states.Keys).Where(s => !skipped.Contains(s.Key));
         var result = await CarryOutAsync(plan, shipped.ToDictionary(r => r.Key, StringComparer.Ordinal), stored, table, states, ct);
         if (db.ChangeTracker.HasChanges()) await db.SaveChangesAsync(ct);
         return result with { Unresolved = unresolved };
@@ -159,7 +156,7 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         return (resolved, unresolved, skipped);
     }
 
-    /// <summary>Adds the rows the table does not have; nothing stored is touched or remembered. Returns the number added.</summary>
+    /// <summary>Adds the rows the table does not have and never had; nothing stored is touched. Returns the number added.</summary>
     private async Task<int> AddMissingAsync(IReadOnlyList<ShippedRow> rows, ListTable table, CancellationToken ct)
     {
         var stored = await table.Rows.ReadAsync(ct);
@@ -173,17 +170,22 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
             var through = link.Through ?? throw new InvalidOperationException($"The link '{name}' of the list '{table.List}' names no table (through).");
             links[name] = (await OpenAsync(through, ct), table.Rows.Table.Key!, other.Table.Key!, await KeysAsync(other, link, ct));
         }
+        var offered = await OfferedRows.ReadAsync(db, table.List, ct);
+        foreach (var made in rows.Select(table.New).Where(r => known.Contains(table.Identity(r)))) offered.Remember([table.Identity(made)]);
         var added = 0;
         foreach (var row in rows)
         {
             var made = table.New(row);
-            if (table.IsTaken(made, taken) || table.IsCalled(made, called) || !known.Add(table.Identity(made))) continue;
+            if (table.IsTaken(made, taken) || table.IsCalled(made, called) || known.Contains(table.Identity(made)) || offered.Had([table.Identity(made)])) continue;
+            known.Add(table.Identity(made));
+            offered.Remember([table.Identity(made)]);
             var id = await table.InsertAsync(made, ct);
             foreach (var (name, (pairs, own, other, keys)) in links)
                 foreach (var key in (row.Links.GetValueOrDefault(name) ?? []).Select(code => keys.GetValueOrDefault(code)).OfType<string>())
                     await pairs.InsertAsync(new Row { [own] = id, [other] = key }, ct);
             added++;
         }
+        if (db.ChangeTracker.HasChanges()) await db.SaveChangesAsync(ct);
         return added;
     }
 

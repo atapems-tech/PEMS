@@ -84,9 +84,9 @@ public sealed class ModelReferenceDataSqlTests
             "SELECT COUNT(*) FROM [desk].[note] n JOIN [desk].[ticket] t ON t.[id] = n.[ticket] WHERE n.[record-key] = N'N-1' AND n.[text] = N'Call back' AND t.[code] = N'T-1'"));
         Assert.Equal(4, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [ReferenceDataRowStates] WHERE [ListKey] LIKE N'desk-%'"));
 
-        await db.Database.ExecuteSqlRawAsync("DELETE FROM [desk].[category] WHERE [code] = N'SW';");   // SCRUM-1397: a deleted row comes back, and is remembered once
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM [desk].[category] WHERE [code] = N'SW';");   // SCRUM-1565: a row the customer took away stays away
         Assert.Empty(await ApplyAsync(db, Lists));
-        Assert.Equal(1, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [desk].[category] WHERE [code] = N'SW'"));
+        Assert.Equal(0, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [desk].[category] WHERE [code] = N'SW'"));
     }
 
     [Fact]

@@ -118,6 +118,17 @@ The files in `PEMS.Persistence/Definitions/System` are **seeds**: the starting s
 | what stored definitions hold: a name, a form, a version | `ConversionStep` in `PEMS.Persistence/Definitions/Conversion`, recorded once per database, with its way back |
 | a definition itself, as a file without code | `PEMS.Persistence/Definitions/Migrations/<yyyyMMddHHmmss>_<name>.json`; until the seeds are final a change of the seed is brought in by the next start |
 
+**Whose row is it** (SCRUM-1565):
+
+| The product's | The customer's |
+|---|---|
+| the rows of a list with `"owner": "platform"`; the grants of the roles we ship (`grants` of a permission set) | the rows of a list with `"owner": "application"` or `addMissing` after the first day; settings, people, own roles, every row typed in |
+
+- An update adds the new rows, changes the ones nobody touched, switches off those we no longer ship, and takes back a right we no longer give.
+- What the customer changed or took away stays so: `ReferenceDataRowStates` remembers each row and right the product wrote. A row that is gone is not added again.
+- **Change a product row in its definition** (the lists of the module in the editor, or its seed file), never on the page of its rows: there it is the customer's change. A publish writes it
+  to the table, and on the machine of a developer to a migration file (`Definitions__MigrationsFolder`).
+
 **A migration file of the definitions** (`DefinitionMigration.cs`):
 
 ```json

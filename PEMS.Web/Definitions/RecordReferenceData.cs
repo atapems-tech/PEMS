@@ -160,17 +160,21 @@ public static partial class RecordReferenceDataApplier
         return shipped.Where(row => known.Add(string.Join('\u001f', identity.Select(c => row.Values.GetValueOrDefault(c))))).ToList();
     }
 
-    private static async Task<int> AddMissingAsync(PEMSDbContext db, RecordModel type, IReadOnlyList<string> identity, IReadOnlyList<ShippedRow> shipped,
+    private static async Task<int> AddMissingAsync(PEMSDbContext db, RecordModel type, string list, IReadOnlyList<string> identity, IReadOnlyList<ShippedRow> shipped,
         IReadOnlyDictionary<string, string?> defaults, CancellationToken ct)
     {
+        IEnumerable<string?> Identity(ShippedRow row) => identity.Select(f => row.Values.GetValueOrDefault(f));
+        var offered = await OfferedRows.ReadAsync(db, list, ct);
         var stored = await RecordDb.RowsAsync(db,
             $"SELECT {string.Join(", ", identity.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)};", [], identity, ct);
         var added = 0;
-        foreach (var row in MissingRows(identity, stored, shipped))
+        foreach (var row in MissingRows(identity, stored, shipped).Where(r => !offered.Had(Identity(r))))
         {
             await InsertAsync(db, type, null, row, defaults.Concat(row.Fill).GroupBy(d => d.Key).ToDictionary(g => g.Key, g => g.Last().Value), ct);
             added++;
         }
+        foreach (var row in shipped) offered.Remember(Identity(row));
+        if (db.ChangeTracker.HasChanges()) await db.SaveChangesAsync(ct);
         return added;
     }
 
