@@ -220,7 +220,6 @@
       "a short list of one person or one record, shown whole": [
         "a: GridViewActions.cs QueryAsync",
         "a: ModelViewProvider.cs AttachmentsAsync",
-        "a: ModelViewProvider.cs PreviewAsync",
         "a: ModelWorkflowProvider.cs QueryAsync"
       ],
       "the best hits up to a limit, for a box that suggests": [
