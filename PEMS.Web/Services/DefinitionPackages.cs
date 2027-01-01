@@ -70,13 +70,26 @@ public sealed class DefinitionPackages(IDefinitionService definitions, PEMSDbCon
     /// <summary>The name of a definition in the list of a package.</summary>
     public static string ListName(DefinitionPackageItem item) => $"{item.Kind}/{item.Key}";
 
+    /// <summary>The modules among the definitions, with the version each says and the cores it fits: whoever reads the package checks it
+    /// (<see cref="CoreFit"/>).</summary>
+    public static IReadOnlyList<ListPart> PartsOf(IEnumerable<DefinitionPackageItem> items)
+        => (from item in items
+            where item is { Kind: DefinitionSections.Module, AppKey: "core" }
+            let release = ModuleRelease.Of(ServedDefinitions.Parse(item.PayloadJson))
+            where release is not null
+            select new ListPart(item.Key, ListPart.Module, release.Version, release.Fits)).ToList();
+
     public async Task<DefinitionPackageDownload> ExportAsync(IReadOnlyList<DefinitionVersionRef> versions, string fileStem, CancellationToken ct = default)
     {
         var collected = await CollectAsync(versions, ct);
         if (!collected.Ok) return new(null, "", collected.Problem);
         if (collected.Items.Count == 0) return new(null, "", PackageText.Of("package.nothingToExport"));
         var bytes = MigrationPackage.Build(
-            new ProductList { Kind = PackageKind.Definitions, Product = ProductVersion, Definitions = collected.Items.Select(ListName).ToList() },
+            new ProductList
+            {
+                Kind = PackageKind.Definitions, Product = ProductVersion, Definitions = collected.Items.Select(ListName).ToList(),
+                Parts = PartsOf(collected.Items),
+            },
             Files(collected.Items));
         return new(bytes, fileStem + FileSuffix, null);
     }
@@ -94,6 +107,7 @@ public sealed class DefinitionPackages(IDefinitionService definitions, PEMSDbCon
         try
         {
             var content = MigrationPackage.Read(package, updateKeys ?? UpdateKeys.Embedded);
+            if (CoreFit.Problem(content.List, ProductVersion) is { } doesNotFit) throw new PackageRefusedException(doesNotFit);
             var items = new List<DefinitionPackageItem>();
             foreach (var (path, bytes) in content.Files.Where(f => f.Key.StartsWith(MigrationPackage.DefinitionsFolder, StringComparison.Ordinal))
                 .OrderBy(f => f.Key, StringComparer.Ordinal))

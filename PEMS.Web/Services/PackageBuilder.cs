@@ -87,29 +87,29 @@ public sealed class PackageBuilder(IDefinitionPackages packages, ILogger<Package
 
     public async Task<PackageFileResult> BuildDefinitionsAsync(string definitionRefs)
     {
-        var (files, names, error) = await DefinitionFilesAsync(definitionRefs);
+        var (files, names, parts, error) = await DefinitionFilesAsync(definitionRefs);
         if (error != null) return Refuse(error);
         if (names.Count == 0) return Refuse(Say("package.nameADefinition"));
-        return Build(new ProductList { Kind = PackageKind.Feed, Product = DefinitionPackages.ProductVersion, Definitions = names }, files,
+        return Build(new ProductList { Kind = PackageKind.Feed, Product = DefinitionPackages.ProductVersion, Definitions = names, Parts = parts }, files,
             $"pems-definitions-{DefinitionPackages.ProductVersion}");
     }
 
     public async Task<PackageFileResult> BuildInstallAsync(string toVersion, string schemaLevel, string? definitionRefs)
     {
-        var (files, names, error) = await DefinitionFilesAsync(definitionRefs);
+        var (files, names, parts, error) = await DefinitionFilesAsync(definitionRefs);
         return error != null ? Refuse(error) : Build(new ProductList
         {
-            Kind = PackageKind.Install, Product = toVersion, Migrations = [schemaLevel], Definitions = names,
+            Kind = PackageKind.Install, Product = toVersion, Migrations = [schemaLevel], Definitions = names, Parts = parts,
         }, files, $"pems-install-{toVersion}");
     }
 
     public async Task<PackageFileResult> BuildUpdateAsync(string fromVersion, string toVersion, string schemaLevel, string? definitionRefs)
     {
         if (string.IsNullOrWhiteSpace(fromVersion)) return Refuse(Say("package.updateNamesVersionComes"));
-        var (files, names, error) = await DefinitionFilesAsync(definitionRefs);
+        var (files, names, parts, error) = await DefinitionFilesAsync(definitionRefs);
         return error != null ? Refuse(error) : Build(new ProductList
         {
-            Kind = PackageKind.Update, Product = toVersion, From = new ListOrigin(fromVersion), Migrations = [schemaLevel], Definitions = names,
+            Kind = PackageKind.Update, Product = toVersion, From = new ListOrigin(fromVersion), Migrations = [schemaLevel], Definitions = names, Parts = parts,
         }, files, $"pems-update-{fromVersion}-to-{toVersion}");
     }
 
@@ -125,19 +125,19 @@ public sealed class PackageBuilder(IDefinitionPackages packages, ILogger<Package
         catch (PackageRefusedException e) { return Refuse(Say("package.refused", e.Reason)); }
     }
 
-    private async Task<(Dictionary<string, byte[]> Files, List<string> Names, string? Error)> DefinitionFilesAsync(string? refs)
+    private async Task<(Dictionary<string, byte[]> Files, List<string> Names, IReadOnlyList<ListPart> Parts, string? Error)> DefinitionFilesAsync(string? refs)
     {
         var versions = new List<DefinitionVersionRef>();
         foreach (var r in (refs ?? "").Split([',', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             if (r.Split(':', 3).Length != 3)
-                return (new Dictionary<string, byte[]>(), new List<string>(), Say("package.referenceShape", r));
+                return ([], [], [], Say("package.referenceShape", r));
             versions.Add(new DefinitionVersionRef(r, null));
         }
         var collected = await packages.CollectAsync(versions);
-        if (!collected.Ok) return (new Dictionary<string, byte[]>(), new List<string>(), collected.Problem!.Told);
+        if (!collected.Ok) return ([], [], [], collected.Problem!.Told);
         return (new Dictionary<string, byte[]>(packages.Files(collected.Items), StringComparer.Ordinal),
-            collected.Items.Select(DefinitionPackages.ListName).ToList(), null);
+            collected.Items.Select(DefinitionPackages.ListName).ToList(), DefinitionPackages.PartsOf(collected.Items), null);
     }
 
     private static PackageFileResult Refuse(string why) => new() { Success = false, Error = why };

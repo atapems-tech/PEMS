@@ -628,6 +628,14 @@
     "workbench.noDraftToDiscard": { "en": "There is no draft to discard.", "fa": "پیش‌نویسی برای کنار گذاشتن نیست." },
     "workbench.definitionDoesNotExist": { "en": "The definition {0}/{1} does not exist.", "fa": "تعریف {0}/{1} وجود ندارد." },
 
+    "version.doesNotFit": {
+      "en": "The module '{0}' {1} works with the product from version {2} on; here it is version {3}.",
+      "fa": "ماژول «{0}» نسخه‌ی {1} با نسخه‌ی {2} محصول و بعد از آن کار می‌کند؛ نسخه‌ی اینجا {3} است."
+    },
+    "version.doesNotFitRange": {
+      "en": "The module '{0}' {1} works with the versions {2} to {3} of the product; here it is version {4}.",
+      "fa": "ماژول «{0}» نسخه‌ی {1} با نسخه‌های {2} تا {3} محصول کار می‌کند؛ نسخه‌ی اینجا {4} است."
+    },
     "version.core": { "en": "Core of the product", "fa": "هسته‌ی محصول" },
 
     "packageProblem.noList": {

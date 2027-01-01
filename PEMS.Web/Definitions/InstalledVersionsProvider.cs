@@ -39,7 +39,7 @@ public sealed class InstalledVersionsProvider(IServiceScopeFactory scopes) : Def
                    let name = TextIn(ServedDefinitions.Parse(module.TitleJson), request.Culture) ?? module.Key
                    orderby name
                    select Row(module.Key, name, release?.Version ?? "", release);
-        return GridRows.Answer([Row("product", DefaultTexts.In(DefaultTexts.Text("version.core"), request.Culture), DefinitionPackages.ProductVersion, null), .. rows],
-            request.Grid);
+        var core = Row("product", DefaultTexts.In(DefaultTexts.Text("version.core"), request.Culture), DefinitionPackages.ProductVersion, null);
+        return GridRows.Answer([core, .. rows], request.Grid);
     }
 }
