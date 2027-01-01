@@ -4243,10 +4243,11 @@
                     "idField": "key",
                     "columns": [
                       { "field": "category", "width": 180 },
-                      { "key": "title", "href": "{raw.url}", "header": { "en": "Import", "fa": "ایمپورت" }, "width": 260 },
+                      { "key": "title", "header": { "en": "Import", "fa": "ایمپورت" }, "width": 260 },
                       { "key": "description", "header": { "en": "What it does", "fa": "توضیح" }, "width": 420 },
                       { "key": "fileTypes", "header": { "en": "File types", "fa": "نوع فایل" }, "width": 160 },
-                      { "key": "flow", "header": { "en": "Workflow", "fa": "گردش‌کار" }, "width": 360 }
+                      { "key": "flow", "header": { "en": "Workflow", "fa": "گردش‌کار" }, "width": 360 },
+                      { "width": 110, "actions": [{ "key": "open", "url": "{raw.url}" }] }
                     ]
                   }
                 ]
