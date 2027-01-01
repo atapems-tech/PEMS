@@ -11,7 +11,7 @@ description: Start of any PEMS coding task: the order of the work, the rules tha
 1. AGENTS.md, then the chapters it names for your work. Where things are: `docs/how-to/find-your-way.md` and `python tools/definitions/where.py <words, class or action key>`; what stands in a file: `python tools/definitions/outline.py <class or definition>`, then read only those lines. The Jira issue and what blocks it (`pems-jira-handover`).
 2. `python tools/module-guard/plan_check.py <plan or module key>`: each need fits a definition, or is a generic input of an engine or component.
 3. Branch `feature/SCRUM-n-name-<person>` from the newest `main`.
-4. Write. Every file you touch is better afterwards: shorter, one home for each thing, nothing left that is no longer used.
+4. Write. Every file you touch is better afterwards: shorter, one home for each thing, nothing left that is no longer used. A page, list, component or style: the six steps of guideline 02 section 9, so nothing is lost and nothing breaks on another page.
 5. Read your change once line by line. After the commit: `python tools/definitions/score.py --ready` (audit and guards). What it calls `TOUCHED` is repaired in this job; then the files are closed (guideline 16).
 6. Tests by `pems-test-gates`; one shared build for the batch.
 7. Pull request, merge, Jira In Review, a lesson if there is one.

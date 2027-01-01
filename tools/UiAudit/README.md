@@ -1,5 +1,7 @@
 # tools/UiAudit
 
+**Fast look, no set-up:** paste `look.js` into the console of your signed-in local copy and run `await look()`: every page of the menu, wide and on a phone, in about a minute and a half. Use it after each change of a page or a style ([chapter 02](../../docs/guidelines/02-ui-and-components.md) section 9).
+
 Zero-install browser audit for PEMS (Node >= 22; works with any Chromium/Chrome/Edge, e.g. the one Playwright installs under `%LOCALAPPDATA%\ms-playwright\chromium-*\chrome-win64\chrome.exe`).
 Read-only: it GETs the pages in the signed-in role's sidebar and **opens (never submits)** dropdowns, modals and offcanvases.
 **Use only against a clone/test database with test accounts.** Credentials come from a private file (`CREDS`, lines `user<TAB>password`) and are never printed.

@@ -90,6 +90,7 @@ Take the first row that fits; nothing more is asked.
 |---|---|---|
 | **Small:** a fault, a text, one setting | `where.py <words>` | `score.py --ready` |
 | **A model, module, workflow or screen,** new or changed | `where.py`, then `plan_check.py <module>`: does it fit what exists? | `score.py --ready`; try it once in the program: change it in the editor, publish, refresh the page of a user |
+| **A page, a list or a style:** how it looks or what stands on it | open it, wide and on a phone; note what a user can do there ([chapter 02](02-ui-and-components.md) section 9) | `score.py --ready` (it names what was taken away); `tools/UiAudit/look.js` on the pages that use it, English and Persian |
 | **An engine or component,** new or changed | `where.py <Class>`: who uses it, which tests | `score.py --ready`; name its test classes; open one page that uses it |
 | **Large:** a refactor over many files, a new engine, something renamed or deleted everywhere | `score.py`, so the start is known; the graph once (`tools/graphify/update.py`) | all of the above, and one reader (below) |
 | **The end of the whole work, a release** | the owner's go | every test (`gates.py --all --run`), the fixed edits and pages in `docs/audits/score.json` |

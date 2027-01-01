@@ -241,7 +241,7 @@ public static partial class RecordLookups
             await RecordLookupPaths.ApplyAsync(services, db, over, path, column, label, rows, roles, userName, culture, ct);
             return;
         }
-        if (source is { Type: "choice" or "status" })
+        if (source is { Type: "choice" or "status" } or { Choices: not null })   // also a text that names its choices
         {
             var texts = await TitlesAsync(services, db, type, source, label, rows, roles, culture, ct);
             foreach (var row in rows) row[column] = Labelled(row.GetValueOrDefault(source.Name), texts);

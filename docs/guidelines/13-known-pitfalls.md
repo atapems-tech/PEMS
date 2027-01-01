@@ -113,5 +113,6 @@ Read it before every push. Each fault happened here. **The numbers stay**; a mis
 - **116.** `ShippedDefinitions.Payload("model", key)` gives only the head. For another section read the container, for a generated action ask `Payload("action", key)`.
 - **122.** An assertion that compares other types (`int` with `long`, a bare `null`) is red or proves nothing. Compare the same types; `with` works on records only.
 - **131.** The store sorts the names of an object, so their order says nothing. Values that read each other (`figures`, `compute`, `add`) go through `RecordSets.InOrder`; a step that needs the old value of a column it also writes is two steps. Tests read the shipped files as the store keeps them (`ShippedDefinitions.AsStored`).
+- **133.** A page that looks right on your screen, in your language and with your account proves only that. Such faults stood in `main` for days: a card cut off, a filter box outside the phone, a count closed for a role, an empty chart. The six steps: [chapter 02](02-ui-and-components.md) section 9.
 
 How to run tests: [chapter 05](05-environment-and-commands.md), "Tests".

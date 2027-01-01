@@ -14,4 +14,6 @@ A list is the `list` section of its **model**, drawn by the list engine. There i
 
 **Rules learned:** a filter that must always be one of N has no "all" entry; status colours are tones (success, neutral, danger, info, warning, dark), not CSS; every text is written in fa and en in the definition.
 
-**Checks:** the definition tests of the touched classes and the surface snapshot; the browser check of fa and en, both themes and mobile width is a QA line.
+**Change an existing list by the six steps of guideline 02 section 9:** note its links, buttons, questions, filters and columns first; afterwards `python tools/definitions/taken_away.py` names what is gone.
+
+**Checks:** the definition tests of the touched classes and the surface snapshot; `tools/UiAudit/look.js` for the page, fa and en, wide and phone; both themes are a QA line.

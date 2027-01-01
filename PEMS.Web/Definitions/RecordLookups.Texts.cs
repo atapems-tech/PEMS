@@ -19,15 +19,10 @@ public static partial class RecordLookups
         var field = type.Field(name);
         var rows = values.Distinct(StringComparer.Ordinal).Select(v => new Dictionary<string, object?>(StringComparer.Ordinal) { [name ?? ""] = v }).ToList();
         if (rows.Count == 0) return new Dictionary<string, string>();
-        if (field?.Choices is not null)
-        {
-            var titles = await TitlesAsync(services, db, type, field, "", rows, roles, culture, ct);
-            foreach (var row in rows) row[word] = Labelled(row[field.Name], titles);
-        }
-        else if (field?.Type is "choice" or "status" or "lookup")
+        if (field is { Type: "choice" or "status" or "lookup" } or { Choices: not null })
         {
             var lookup = new JsonObject { ["name"] = word, ["field"] = field.Name };
-            if (field.Type == "lookup")
+            if (field is { Type: "lookup", Choices: null })
             {
                 var target = await services.GetRequiredService<RecordModelRegistry>().GetAsync(field.Target, ct);
                 if (target is null) return new Dictionary<string, string>();
