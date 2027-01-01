@@ -1,44 +1,79 @@
 {
+  "about": "docs/guidelines/16-criteria-and-checks.md. start: the same script on 26 December 2026 (083c8a31), without the accepted places; closed-addresses: the highest count known (1 January 2027); exceptions and byHand: their first count.",
   "allowed": {
     "definition-faults": 0,
-    "code-faults": 0,
+    "engine-faults": 0,
+    "fields-lost": 0,
+    "closed-addresses": 0,
+    "exceptions": 125,
+    "no-place": 1,
+    "not-allowed": 0,
+    "one-language": 10,
+    "not-translated": 0,
     "module-lines": 0,
     "module-names": 4,
     "repeated-blocks": 2,
+    "wrong-home": 0,
+    "idle-settings": 25,
     "long-code": 0,
     "repeated-lines": 17,
     "reads-in-loops": 20,
     "long-conditions": 10,
-    "no-place": 1,
-    "not-allowed": 0,
-    "one-language": 10
+    "spare-values": 0,
+    "large-definitions": 9
+  },
+  "start": {
+    "definition-faults": 1348,
+    "engine-faults": 85,
+    "fields-lost": 4,
+    "closed-addresses": 4,
+    "exceptions": 125,
+    "no-place": 2124,
+    "not-allowed": 2200,
+    "one-language": 41,
+    "not-translated": 770,
+    "module-lines": 314,
+    "module-names": 6,
+    "repeated-blocks": 418,
+    "wrong-home": 425,
+    "idle-settings": 61,
+    "long-code": 134,
+    "repeated-lines": 191,
+    "reads-in-loops": 33,
+    "long-conditions": 159,
+    "spare-values": 482,
+    "large-definitions": 30
+  },
+  "kept": {
+    "not-translated": {
+      "a technical term the readers know in Latin letters": [
+        "work.job-plan.json/list/job-plans/columns/7/header",
+        "reliability.json/screens/reliability.rcm-fmea"
+      ],
+      "a name or a sample value, the same in every language": [
+        "barcode.identity.json/fields/1/choices/0/title",
+        "core.definition.json/form/definition-create/fields/2/placeholder",
+        "core.definition.json/form/designer-set-value/fields/1/placeholder",
+        "core.json/screens/core.settings/payload/pages/settings/parts/content/0/blocks/1/cards/1/links/0/label"
+      ]
+    }
   },
   "byHand": {
     "test-run": {
-      "column": "Works",
+      "category": "Works",
       "what": "full test run not green on this state",
+      "tokens": 100,
+      "found": 1,
       "open": [
         "the whole test suite: last run on parts of it only"
       ]
     },
-    "pages": {
-      "column": "Works",
-      "what": "pages nobody looked at since their last change (SCRUM-1553)",
-      "open": [
-        "the pages in dark mode",
-        "transmittals",
-        "the classification queue",
-        "the security key after an account recovery",
-        "the limits of a permit",
-        "a recipe"
-      ]
-    },
     "reader": {
-      "column": "Works",
+      "category": "Works",
       "what": "findings of a reader (SCRUM-1556)",
+      "tokens": 15,
+      "found": 5,
       "open": [
-        "letters: may a named signer sign a letter that was rejected, closed or returned to draft? (to decide)",
-        "letters: may someone else than the receiver mark a referral as read or completed? (to decide)",
         "store requisition: say that the need of a work order is open again when its line is removed? (to decide)",
         "help pictures: a changed workflow picture needs its source chosen again, and the form does not say so",
         "staged import: each line is compared with every saved row, slow for a large file",
@@ -46,9 +81,21 @@
         "the steps that remove a line from a draft are written out in three models"
       ]
     },
+    "rights": {
+      "category": "Safe",
+      "what": "questions about rights that wait for a decision (SCRUM-1556)",
+      "tokens": 5,
+      "found": 2,
+      "open": [
+        "letters: may a named signer sign a letter that was rejected, closed or returned to draft?",
+        "letters: may someone else than the receiver mark a referral as read or completed?"
+      ]
+    },
     "edits": {
-      "column": "Easy to edit",
-      "what": "edits of the fixed list not yet tried in the program (edit, save, publish, refresh the page of a user, see it)",
+      "category": "Editable",
+      "what": "edits of the fixed list not tried in the program",
+      "tokens": 15,
+      "found": 10,
       "open": [
         "the title of a field",
         "a new field, in the form and in the list",
@@ -60,6 +107,20 @@
         "the colour of a status",
         "the title and the place of a menu entry",
         "a part moved on a page"
+      ]
+    },
+    "pages": {
+      "category": "Clear",
+      "what": "pages nobody looked at since their last change (SCRUM-1553)",
+      "tokens": 10,
+      "found": 6,
+      "open": [
+        "the pages in dark mode",
+        "transmittals",
+        "the classification queue",
+        "the security key after an account recovery",
+        "the limits of a permit",
+        "a recipe"
       ]
     }
   }

@@ -154,8 +154,7 @@ What the module says is **data** (the table of section 2). The rest:
 
 ### 0.8 Measuring it
 
-- The counts only go down: `DefinitionRatchetTests`, the module guard, the start check of the texts. Raising one needs the owner.
-- A count is 100 only when each finding is closed and a reader who did not do the work confirms it (2026-12-27).
+The criteria, their causes and effects, and the one table: [chapter 16](16-criteria-and-checks.md). Raising a count needs the owner.
 
 ## 1. The rule in one paragraph
 
