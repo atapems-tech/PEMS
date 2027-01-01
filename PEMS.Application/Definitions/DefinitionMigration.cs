@@ -31,7 +31,7 @@ public sealed record MigrationLine(string Kind, string Key, string At, bool Adds
 /// <summary>A change of the product's definitions as a file without code, <c>yyyyMMddHHmmss_name.json</c> in the folder <c>Migrations</c> beside the seeds:
 /// <c>{ "title": { "en", "fa" }, "back": "versions", "changes": [ { "kind": "model", "key": "desk.task", "at": "/payload/fields/due", "add": { } } ] }</c>. A
 /// change says one of <c>add</c> (with <c>after</c> in a list), <c>change</c> and <c>remove: true</c>. <c>back</c> is the way back: <c>versions</c> (the
-/// version before stays in the history) or <c>backup only</c>. The package of a version is its seeds with these files, one after the other, so a new and an
+/// version before stays in the history) or <c>backup only</c>; <c>dataLossApproved</c> names the task that allows a change which loses stored data. The package of a version is its seeds with these files, one after the other, so a new and an
 /// updated database get the same. Pure.</summary>
 public sealed partial record DefinitionMigration(string Name, string Checksum, IReadOnlyList<MigrationLine> Lines)
 {
@@ -51,7 +51,7 @@ public sealed partial record DefinitionMigration(string Name, string Checksum, I
         if (Word(root?["title"]?["en"]) is null || Word(root?["title"]?["fa"]) is null) throw Wrong(name, "title says in en and fa what changes.");
         if (!Ways.Contains(Str(root!["back"]))) throw Wrong(name, $"back is the way back: {string.Join(" or ", Ways)}.");
         if (root["changes"] is not JsonArray { Count: > 0 } changes) throw Wrong(name, "changes is a list with at least one change.");
-        if (root.Select(p => p.Key).Except(["title", "back", "changes"]).FirstOrDefault() is { } spare) throw Wrong(name, $"{spare} is not known.");
+        if (root.Select(p => p.Key).Except(["title", "back", "changes", "dataLossApproved"]).FirstOrDefault() is { } spare) throw Wrong(name, $"{spare} is not known.");
         return new(name, ChecksumOf(text), changes.Select((c, i) => LineOf(c) ?? throw Wrong(name, $"change {i + 1}: kind, key and one of {string.Join(", ", Verbs)}; "
             + "a whole definition (no at) is added with its title and payload, or removed.")).ToList());
     }

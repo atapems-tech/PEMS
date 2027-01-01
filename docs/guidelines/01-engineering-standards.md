@@ -51,6 +51,9 @@ Dependencies point inward.
 - **Entity or mapping, migration and snapshot go in one pull request** (2026-10-27). `dotnet ef migrations has-pending-model-changes` must be clean.
 - After taking in `main`, your unmerged migration must be the newest: delete it, take the snapshot of `main`, add it again. Never `--no-build` right after adding a migration: the old build gives an empty one.
 - **Released migrations never change** (`deploy/db/released-migrations.sha256`, `MigrationCompatibilityRulesTests`). A breaking change goes over two releases: add and copy, switch the code, drop later. A NOT NULL column on a filled table needs a default or a data step. Rules and rollback: [CODE_FIRST_DATABASE.md](../deployment/CODE_FIRST_DATABASE.md).
+- **A new migration that loses or rewrites data says so** (`python tools/definitions/migrations.py`, in `score.py --ready`): dropping a table or a column, making one narrower or
+  required, a required column without a default, deleting rows, an UPDATE without WHERE. In C# `// data-loss-approved: SCRUM-n why, and where the data went`; in a migration file of the
+  definitions the field `dataLossApproved` with the same words. `TableFingerprints` proves the rest: the rows of each table and a checksum of each column before and after the update.
 - **Upgrade from every supported release**, at least the last two: `DatabaseUpgradePathSqlTests` upgrades each with data and compares it with a fresh install. A new release goes into `deploy/db/supported-releases.json` with its set of migrations (not only the last name) and its checksums.
 - **The migration chain** (`.github/workflows/migration-chain.yml`: empty install, then upgrade from `main`, on a real SQL Server) passes before a change goes to `staging` or `demo`. A failing migration is repaired by a new one.
 - Environments with real data take a backup (copy only) before each update and stop when it fails (`Database__BackupBeforeUpdate=true`); it is the way back. Take one yourself before you update a database with real data.
@@ -60,7 +63,6 @@ Dependencies point inward.
 - Read the key of a new row after the save, never before.
 - Do not join catalogue views of SQL Server in SQL (their collations differ): read them apart and join in C#.
 - **Decided, not built yet** (2026-10-27); a reviewer checks it by hand until then:
-  - a migration that loses or rewrites data carries `// data-loss-approved: SCRUM-n` and a checksum per table (SCRUM-414);
   - a deploy proves that its newest migration is applied, and a failed start shows a maintenance page with 503 (SCRUM-415).
 
 ## 4. Settings and secrets [R24, R10]

@@ -139,7 +139,7 @@ upgrade from (keep at least the last three, N-2). A release is its **migration s
 2. fills every table it can with one representative row (generic, from the catalog: required columns, parents before
    children; a refused table is reported, at least 60 % must take a row);
 3. updates it with the real `DatabaseUpdateService`;
-4. checks that nothing is pending, no table lost rows, and the schema (tables, columns, keys, indexes, foreign keys,
+4. checks that nothing is pending, no table lost rows, no column has other values unless a migration names it (`TableFingerprints`), and the schema (tables, columns, keys, indexes, foreign keys,
    checks, defaults, modules, full-text) equals a fresh install's.
 
 It also proves the rollback point: a failed pre-update backup stops the update and leaves the database unchanged, and
