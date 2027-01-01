@@ -1,0 +1,99 @@
+@page
+@model ClientsModel
+@{ ViewData["Title"] = "Clients"; var today = DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture); }
+<h1>What runs where, and who got what</h1>
+@if (Model.Message is not null) { <p class="warn">@Model.Message</p> }
+<form method="get"><label for="customer">Customer reference</label><input id="customer" name="customer" value="@Model.Customer" /> <button type="submit">Filter</button></form>
+<h2>Installations</h2>
+<table>
+    <thead><tr><th>Customer</th><th>Site</th><th>Version</th><th>Modules</th><th>Install id</th><th>Since</th></tr></thead>
+    <tbody>
+    @foreach (var d in Model.Deployments)
+    {
+        <tr><td>@d.CustomerRef</td><td>@d.Site</td><td>@d.Version</td><td>@d.Modules</td><td><code>@d.InstallId</code></td><td>@d.Since.ToString("yyyy-MM-dd")</td></tr>
+    }
+    </tbody>
+</table>
+<form method="post" asp-page-handler="Deploy" class="card">
+    <h2>Enter an installation</h2>
+    <p>One entry for each site: the same site again replaces its entry, and the audit log keeps what stood there.</p>
+    <label for="deployCustomer">Customer reference</label><input id="deployCustomer" name="customerRef" required value="@Model.Customer" />
+    <label for="site">Site</label><input id="site" name="site" required maxlength="200" />
+    <label for="deployVersion">Version</label><input id="deployVersion" name="version" required list="versions" />
+    <label for="modules">Modules with their versions (empty: as the version was released)</label><input id="modules" name="modules" size="60" />
+    <label for="installId">Install id (from the licence, when there is one)</label><input id="installId" name="installId" maxlength="100" />
+    <label for="since">Since</label><input id="since" name="since" type="date" required value="@today" />
+    <p><button type="submit">Save</button></p>
+</form>
+<h2>Deliveries</h2>
+<table>
+    <thead><tr><th>Date</th><th>Customer</th><th>Version</th><th>File</th><th>Checksum (SHA-256)</th><th>Way</th><th>Result</th></tr></thead>
+    <tbody>
+    @foreach (var d in Model.Deliveries)
+    {
+        <tr>
+            <td>@d.Date.ToString("yyyy-MM-dd")</td><td>@d.CustomerRef</td><td>@d.Version</td><td>@d.File</td><td><code>@d.Sha256[..12]</code></td><td>@d.Way</td>
+            <td>
+                <form method="post" asp-page-handler="Result">
+                    <input type="hidden" name="id" value="@d.Id" />
+                    <select name="result" aria-label="Result">@foreach (var r in ClientLedger.Results) { <option selected="@(r == d.Result)">@r</option> }</select>
+                    <button type="submit">Save</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+<form method="post" asp-page-handler="Deliver" class="card">
+    <h2>Enter a delivery</h2>
+    <label for="customerRef">Customer reference</label><input id="customerRef" name="customerRef" required value="@Model.Customer" />
+    <label for="file">File of the library</label>
+    <select id="file" name="file" required>
+        @foreach (var a in Model.Files) { <option value="@a.Version/@a.Path">@a.Version: @a.Path</option> }
+    </select>
+    <label for="date">Date</label><input id="date" name="date" type="date" required value="@today" />
+    <label for="way">Way (for example: on a stick, download, by a colleague)</label><input id="way" name="way" required maxlength="200" />
+    <p><button type="submit">Save</button></p>
+</form>
+<datalist id="versions">@foreach (var v in Model.Versions) { <option value="@v.Version"></option> }</datalist>
+@functions {
+    public class ClientsModel : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
+    {
+        private readonly ClientLedger _clients;
+        private readonly VersionLedger _versions;
+        private readonly VersionLibrary _library;
+        private readonly VendorSettings _settings;
+        [Microsoft.AspNetCore.Mvc.BindProperty(SupportsGet = true)] public string? Customer { get; set; }
+        public string? Message { get; private set; }
+
+        public ClientsModel(ClientLedger clients, VersionLedger versions, VersionLibrary library, VendorSettings settings)
+            => (_clients, _versions, _library, _settings) = (clients, versions, library, settings);
+
+        public IEnumerable<Deployment> Deployments => _clients.Deployments().Where(d => IsShown(d.CustomerRef));
+        public IEnumerable<Delivery> Deliveries => _clients.Deliveries().Where(d => IsShown(d.CustomerRef));
+        public IReadOnlyList<LibraryVersion> Versions => _versions.Versions();
+
+        /// <summary>What can be given to a client: every file beside the program but the symbols, which stay here.</summary>
+        public IEnumerable<Artifact> Files => Versions.SelectMany(v => _versions.Artifacts(v.Version)).Where(a => a.Type is not ("symbols" or "changes"));
+
+        private bool IsShown(string customerRef) => string.IsNullOrWhiteSpace(Customer) || customerRef == Customer.Trim();
+
+        public void OnPostDeploy(string customerRef, string site, string version, string? modules, string? installId, DateOnly since) => Try(() => _clients.Deploy(
+            new Deployment(customerRef.Trim(), site.Trim(), installId?.Trim(), version.Trim(), modules?.Trim() ?? _library.ModulesOf(version.Trim()), since),
+            _settings.OperatorName));
+
+        public void OnPostDeliver(string customerRef, string file, DateOnly date, string way) => Try(() =>
+        {
+            if (file.Split('/', 2) is not [var version, var path]) throw new InvalidOperationException("Choose a file.");
+            _clients.Deliver(customerRef.Trim(), version, path, date, way.Trim(), _settings.OperatorName);
+        });
+
+        public void OnPostResult(long id, string result) => Try(() => _clients.SetResult(id, result, _settings.OperatorName));
+
+        private void Try(Action run)
+        {
+            try { run(); Message = "Saved."; }
+            catch (Exception e) when (Fault.IsTold(e)) { Message = e.Message; }
+        }
+    }
+}

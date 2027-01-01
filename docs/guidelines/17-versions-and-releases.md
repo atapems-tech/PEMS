@@ -32,13 +32,15 @@ The product is the core with all modules in the versions that were released toge
 2. Set `Version`, and `release` of the changed modules, in one pull request.
 3. For a new line make the branch `release/YYYY.M` from that commit.
 4. Tag the commit `vYYYY.M.PATCH` with a signed tag (`git tag -s`). The tag and `Version` must be the same number, else the release stops.
-5. `tools/release/Release.ps1 -Version <version>` builds it **once**: program, unsigned list, symbols, notices, and an installer to try. The workflow for a tag calls the same script. It stops at a red check and at a file nobody expects (`ALLOWED` in `release_list.py`).
-6. The owner takes the result into the library with the vendor tool, which signs the list with the update key. The key is on the owner's computer only, never in GitHub. The installer that is handed out is made after that (`Release.ps1 -Version <version> -SetupOnly`), because it carries the signed list.
+5. `tools/release/Release.ps1 -Version <version>` builds it **once**: program, unsigned list, symbols, notices, and an installer to try. The workflow for a tag calls the same script. It stops at a red check, at a file nobody expects (`ALLOWED` in `release_list.py`) and at a find of the scan (`scan.py`): a secret, an internal address, the name of a computer, account or server.
+6. The owner takes the result into the library with the vendor tool, which signs the list with the update key. The key is on the owner's computer only, never in GitHub; how it is made and kept: [the two keys](../process/KEY_MANAGEMENT.md). The installer that is handed out is made after that (`Release.ps1 -Version <version> -SetupOnly`), because it carries the signed list, and is added to the version there. The steps: [vendor tool](../../tools/PemsVendorTool/README.md#library-of-versions).
 7. Add the release with its `version` to `deploy/db/supported-releases.json`, so that the upgrade from it is tested from now on.
 
 Installers and update files are put together from the library. A version is not built a second time, not for a client and not for a pair of versions.
 
 **The list of changes** of a release is made from the subjects of the commits since the last tag, grouped by issue (`python tools/release/changes.py`). Nobody writes it by hand, so a subject says what a user or developer notices.
+
+**Components of others**: [the table](../process/THIRD_PARTY_COMPONENTS.md) with licence and decision, and `THIRD-PARTY-NOTICES.txt`, which ships with the program. Both are written by `python tools/release/notices.py`; run it after a package or a library of the browser changed. `score.py --ready` and the release check it. A licence nobody decided about stops it.
 
 Staging and demo are not part of this: they are merged only when the owner says so.
 
@@ -52,7 +54,7 @@ Staging and demo are not part of this: they are merged only when the owner says 
 ## 4. The end of a version
 
 - The newest three lines get repairs. An older one gets none: its clients update.
-- A version stays in the library for ever, so that an installation can be repaired and a way back exists.
+- A version stays in the library for ever, and in its second copy, so that an installation can be repaired and a way back exists.
 - `oldestOrigin` in the list is the oldest version that may go to this one in one step. It is the oldest `version` in `deploy/db/supported-releases.json`, so it goes up only when the upgrade from it is no longer tested. An older installation goes over the version in between.
 - An older version over a newer one is refused. Only the way back of an update goes back, with the backup.
 

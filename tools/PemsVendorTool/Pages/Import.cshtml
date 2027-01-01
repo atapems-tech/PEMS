@@ -1,12 +1,20 @@
 @page
 @model ImportModel
 @{ ViewData["Title"] = "Import"; }
-<h1>Import an already issued licence</h1>
-<p>For licences issued before this ledger existed (plan row #341). The signature must verify with one of this tool's vendor keys; you confirm the customer.</p>
+<h1>Import already issued licences</h1>
+<p>For licences issued before this ledger existed (plan row #341). The signature of each must verify with one of this tool's licence keys. A zip may hold many of them;
+a wrong one does not stop the others.</p>
 @if (Model.Message is not null) { <p class="warn">@Model.Message</p> }
+@if (Model.Results.Count > 0)
+{
+    <table>
+        <thead><tr><th>File</th><th>Result</th></tr></thead>
+        <tbody>@foreach (var (name, ok, text) in Model.Results) { <tr><td>@name</td><td class="@(ok ? "pass" : "fail")">@text</td></tr> }</tbody>
+    </table>
+}
 <form method="post" enctype="multipart/form-data" class="card">
-    <label for="file">.pemslic file</label><input id="file" name="file" type="file" required />
-    <label for="customerRef">Customer reference (must exist)</label><input id="customerRef" name="customerRef" required />
+    <label for="file">.pemslic file, or a .zip of them</label><input id="file" name="file" type="file" accept=".pemslic,.zip" required />
+    <label for="customerRef">Customer reference (empty: the one each licence names; it must be registered)</label><input id="customerRef" name="customerRef" />
     <p><button type="submit">Import</button></p>
 </form>
 @functions {
@@ -16,15 +24,18 @@
         private readonly VendorKeyStore _keys;
         private readonly VendorSettings _settings;
         public string? Message { get; private set; }
+        public IReadOnlyList<(string File, bool Ok, string Message)> Results { get; private set; } = [];
 
         public ImportModel(LicenseIssuer issuer, VendorKeyStore keys, VendorSettings settings) { _issuer = issuer; _keys = keys; _settings = settings; }
 
-        public async Task OnPostAsync(Microsoft.AspNetCore.Http.IFormFile file, string customerRef)
+        public void OnPost(Microsoft.AspNetCore.Http.IFormFile file, string? customerRef)
         {
-            if (file.Length > 64 * 1024) { Message = "File too large."; return; }
-            using var reader = new StreamReader(file.OpenReadStream());
-            var (_, message) = _issuer.Import(await reader.ReadToEndAsync(), customerRef, _keys.ToTrustedKeySet(), _settings.OperatorName);
-            Message = message;
+            try
+            {
+                using var content = file.OpenReadStream();
+                Results = _issuer.ImportFile(file.FileName, content, customerRef?.Trim(), _keys.ToTrustedKeySet(), _settings.OperatorName);
+            }
+            catch (Exception e) when (Fault.IsTold(e)) { Message = e.Message; }
         }
     }
 }

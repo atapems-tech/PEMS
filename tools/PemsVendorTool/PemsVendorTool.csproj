@@ -16,6 +16,7 @@
   <ItemGroup>
     <!-- SQLite ledger (public domain engine, MIT wrapper); works fully offline. Recorded in plan row L_OSS. -->
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageReference Include="ClosedXML" Version="0.104.1" />
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.6.2" />
   </ItemGroup>
 

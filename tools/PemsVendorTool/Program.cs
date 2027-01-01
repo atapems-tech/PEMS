@@ -14,20 +14,23 @@ foreach (System.Collections.DictionaryEntry e in Environment.GetEnvironmentVaria
     if (e.Key.ToString()!.StartsWith("VendorTool__", StringComparison.OrdinalIgnoreCase))
         values[e.Key.ToString()!.Replace("__", ":")] = e.Value?.ToString() ?? "";
 
-string Required(string key) => values.TryGetValue(key, out var v) && !string.IsNullOrWhiteSpace(v)
-    ? v
-    : throw new InvalidOperationException($"Missing required setting '{key}'. Define it in vendor.env or as the variable {key.Replace(":", "__")}.");
+string? Optional(string key) => values.GetValueOrDefault(key) is { } v && !string.IsNullOrWhiteSpace(v) ? v : null;
+string Required(string key) => Optional(key)
+    ?? throw new InvalidOperationException($"Missing required setting '{key}'. Define it in vendor.env or as the variable {key.Replace(":", "__")}.");
 
 if (!bool.TryParse(Required("VendorTool:Mode"), out var mode) || !mode)
     throw new InvalidOperationException("VendorTool__Mode must be true. This tool only runs on an owner computer (design 9.1).");
 
 if (args is [SignCommand.Name, ..]) return SignCommand.Run(args[1..], SignCommand.AskPassphrase, Console.Out);
 
+var data = Required("VendorTool:DataDirectory");
 var settings = new VendorSettings(
-    Required("VendorTool:DataDirectory"),
+    data,
     Required("VendorTool:OperatorName"),
     int.Parse(Required("VendorTool:TransferCap")),
-    Required("VendorTool:Urls"));
+    Required("VendorTool:Urls"),
+    Optional("VendorTool:LibraryDirectory") ?? Path.Combine(data, "library"),
+    Optional("VendorTool:LibraryCopyDirectory"));
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.UseUrls(settings.Urls);
@@ -41,6 +44,9 @@ builder.Services.AddSingleton(new Ledger(Path.Combine(settings.DataDirectory, "l
 builder.Services.AddSingleton(new VendorKeyStore(Path.Combine(settings.DataDirectory, "keys")));
 builder.Services.AddSingleton(sp => new RequestValidator(sp.GetRequiredService<Ledger>(), settings.TransferCap));
 builder.Services.AddSingleton<LicenseIssuer>();
+builder.Services.AddSingleton<VersionLedger>();
+builder.Services.AddSingleton<ClientLedger>();
+builder.Services.AddSingleton(sp => new VersionLibrary(settings.LibraryDirectory, sp.GetRequiredService<VersionLedger>(), TimeProvider.System));
 
 var app = builder.Build();
 app.UseStaticFiles();
@@ -49,5 +55,6 @@ app.MapRazorPages();
 app.Run();
 return 0;
 
-public sealed record VendorSettings(string DataDirectory, string OperatorName, int TransferCap, string Urls);
+public sealed record VendorSettings(string DataDirectory, string OperatorName, int TransferCap, string Urls, string LibraryDirectory,
+    string? LibraryCopyDirectory);
 

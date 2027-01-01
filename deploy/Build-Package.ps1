@@ -54,6 +54,7 @@ if (Test-Path $envSource) {
     New-Item -ItemType Directory -Force -Path $envStage | Out-Null
     Get-ChildItem $envSource -Filter '*.env' -File | Where-Object { $_.Name -notlike '*.secrets.env' } | Copy-Item -Destination $envStage
 }
+Copy-Item (Join-Path $repo 'THIRD-PARTY-NOTICES.txt') $stage
 
 # ---- 2. exclusions (runtime-requirement based) --------------------------------------------------------------------
 # Each rule = relative path/glob, reason. Anything not listed ships. Order does not matter.

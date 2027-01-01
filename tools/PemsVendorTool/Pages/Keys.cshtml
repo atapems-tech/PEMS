@@ -9,7 +9,7 @@
     <tbody>@foreach (var k in Model.Keys.List()) { <tr><td>@k.KeyId</td><td><code>@k.PublicKey</code></td><td>@k.CreatedUtc.ToString("u")</td></tr> }</tbody>
 </table>
 <form method="post" asp-page-handler="Generate" class="card">
-    <h2>Generate a key pair</h2>
+    <h2>Generate a licence key</h2>
     <label for="keyId">Key id (letters, digits, '-')</label>
     <input id="keyId" name="keyId" required pattern="[A-Za-z0-9-]+" />
     <label for="passphrase">Passphrase (at least 12 characters; not stored)</label>
@@ -21,16 +21,43 @@
     <p>Commit only this public content to PEMS.Licensing/Crypto/trusted-keys.json (plan row #107).</p>
     <pre><code>@Model.Keys.ExportTrustedKeys()</code></pre>
 </div>
+<h1>Update keys</h1>
+<p>An update key signs versions and packages and no licence; a licence key signs licences and no version. The file is written where you say, encrypted with the passphrase.</p>
+<form method="post" asp-page-handler="Update" class="card">
+    <h2>Make the update key</h2>
+    <label for="updateKeyId">Key id (letters, digits, '-')</label>
+    <input id="updateKeyId" name="keyId" required pattern="[A-Za-z0-9-]+" />
+    <label for="folder">Folder for the key file, for example on a stick</label>
+    <input id="folder" name="folder" required size="60" value="@System.IO.Path.GetFullPath(System.IO.Path.Combine(Model.DataDirectory, "keys"))" />
+    <label for="updatePassphrase">Passphrase (at least 12 characters; not stored)</label>
+    <input id="updatePassphrase" name="passphrase" type="password" required minlength="12" autocomplete="new-password" />
+    <p><button type="submit">Make the update key</button></p>
+</form>
+<div class="card">
+    <h2>Public lines for the product (trusted-update-keys.json)</h2>
+    @if (Model.UpdateKeys.Count == 0) { <p>No update key yet.</p> }
+    else
+    {
+        <p>Each line goes into <code>keys</code> of PEMS.Licensing/Crypto/trusted-update-keys.json. Only these lines are public.</p>
+        <pre><code>@string.Join(",\n", Model.UpdateKeys.Select(VendorKeyStore.PublicLine))</code></pre>
+    }
+</div>
 @functions {
     public class KeysModel : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
     {
         public VendorKeyStore Keys { get; }
         private readonly Ledger _ledger;
+        private readonly VersionLedger _versions;
         private readonly VendorSettings _settings;
         private readonly TimeProvider _time;
         public string? Message { get; private set; }
+        public string DataDirectory => _settings.DataDirectory;
+        public IReadOnlyCollection<PEMS.Licensing.Crypto.TrustedKey> UpdateKeys => _versions.Keys().Keys;
 
-        public KeysModel(VendorKeyStore keys, Ledger ledger, VendorSettings settings, TimeProvider time) { Keys = keys; _ledger = ledger; _settings = settings; _time = time; }
+        public KeysModel(VendorKeyStore keys, Ledger ledger, VersionLedger versions, VendorSettings settings, TimeProvider time)
+        {
+            Keys = keys; _ledger = ledger; _versions = versions; _settings = settings; _time = time;
+        }
 
         public void OnPostGenerate(string keyId, string passphrase)
         {
@@ -38,13 +65,22 @@
             {
                 var now = _time.GetUtcNow();
                 var info = Keys.Generate(keyId, passphrase, now);
-                using var c = _ledger.Open();
-                using var t = c.BeginTransaction();
-                _ledger.Audit(c, t, _settings.OperatorName, "key_generate", info.KeyId, "public=" + info.PublicKey, now);
-                t.Commit();
+                _ledger.Record(_settings.OperatorName, "key_generate", info.KeyId, "public=" + info.PublicKey, now);
                 Message = "Key generated. Make the two encrypted backups now, as the procedure requires.";
             }
-            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { Message = ex.Message; }
+            catch (Exception ex) when (Fault.IsTold(ex)) { Message = ex.Message; }
+        }
+
+        public void OnPostUpdate(string keyId, string folder, string passphrase)
+        {
+            try
+            {
+                if (UpdateKeys.Any(k => k.KeyId == keyId)) throw new InvalidOperationException("An update key with this id already exists.");
+                var info = VendorKeyStore.MakeUpdateKey(folder, keyId, passphrase, _time.GetUtcNow());
+                _versions.Know(info.KeyId, info.PublicKey, _settings.OperatorName, info.CreatedUtc);
+                Message = $"The update key is made: {VendorKeyStore.UpdateKeyFile(folder, keyId)}. Make the two encrypted backups now, as the procedure requires.";
+            }
+            catch (Exception ex) when (Fault.IsTold(ex)) { Message = ex.Message; }
         }
     }
 }

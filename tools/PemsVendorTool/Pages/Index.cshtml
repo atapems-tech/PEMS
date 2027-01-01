@@ -13,7 +13,7 @@
     <p>Audit chain: @(Ledger.VerifyAuditChain() ? "intact" : "BROKEN - investigate before issuing")</p>
 </div>
 <ol>
-    <li><a asp-page="/Keys">Create a signing key</a> (once, then follow docs/process/KEY_MANAGEMENT.md).</li>
+    <li><a asp-page="/Keys">Make the two keys</a> (once, by the steps of docs/process/KEY_MANAGEMENT.md).</li>
     <li><a asp-page="/Customers">Register the customer</a> after checking identity.</li>
     <li><a asp-page="/Issue">Import the customer's .pemsreq and issue the .pemslic</a>.</li>
 </ol>

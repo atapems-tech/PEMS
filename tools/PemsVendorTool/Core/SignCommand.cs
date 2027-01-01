@@ -1,6 +1,3 @@
-using System.Security.Cryptography;
-using System.Text.Json;
-
 namespace PemsVendorTool.Core;
 
 /// <summary><c>sign &lt;folder or package&gt; --key &lt;key file&gt;</c>: signs the list of a release or package. The
@@ -21,7 +18,7 @@ public static class SignCommand
         if (!File.Exists(target) && !Directory.Exists(target)) { told.WriteLine($"There is no folder or package: {target}"); return 1; }
         try
         {
-            using var signer = VendorKeyStore.UnlockFile(key, passphrase());
+            using var signer = VendorKeyStore.UnlockFile(key, passphrase(), KeyPurpose.Update);
             if (Directory.Exists(target)) ListSigner.SignFolder(target, signer);
             else
             {
@@ -32,7 +29,7 @@ public static class SignCommand
             told.WriteLine($"Signed with {signer.KeyId}: {target}");
             return 0;
         }
-        catch (Exception e) when (e is InvalidOperationException or CryptographicException or JsonException or IOException or InvalidDataException)
+        catch (Exception e) when (Fault.IsTold(e))
         {
             told.WriteLine(e.Message);
             return 1;

@@ -70,6 +70,7 @@ try {
     # ---- the checks; a red one stops
     Invoke-Step 'Definitions' { python tools/unify/convert.py --check }
     Invoke-Step 'Versions of the modules' { python tools/definitions/module_versions.py }
+    Invoke-Step 'Components of others' { python tools/release/notices.py --check }
     Invoke-Step 'State of the whole system' { python tools/definitions/score.py --check }
     Invoke-Step 'Tests of the release tools' { python -m unittest discover -s tools/release }
     if (-not $SkipTests) {
@@ -80,10 +81,10 @@ try {
     # ---- one build
     Invoke-Step 'Program' {
         dotnet publish PEMS.Web/PEMS.Web.csproj -c Release -r win-x64 --self-contained true '-p:SatelliteResourceLanguages=en%3Bfa' -p:DebugType=portable `
-            -o $program --nologo -v minimal
+            "-p:PathMap=$repo=/_/" -o $program --nologo -v minimal   # the folder of this computer stands in no library
     }
-    $notices = Join-Path $repo 'THIRD-PARTY-NOTICES.txt'
-    if (Test-Path $notices) { Copy-Item $notices $program } else { Write-Warning 'THIRD-PARTY-NOTICES.txt is not there yet, so the program goes without it.' }
+    Copy-Item (Join-Path $repo 'THIRD-PARTY-NOTICES.txt') $program
+    Invoke-Step 'Scan' { python tools/release/scan.py $program }
     Invoke-Step 'List' { python tools/release/release_list.py $program --symbols (Join-Path $release 'symbols') }
     $changes = python -X utf8 tools/release/changes.py
     if ($LASTEXITCODE -ne 0) { throw 'The list of changes could not be made.' }

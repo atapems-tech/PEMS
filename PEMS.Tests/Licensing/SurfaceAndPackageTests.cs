@@ -108,7 +108,7 @@ public class SurfaceAndPackageTests
     public void No_private_key_material_is_committed_in_the_repository_sources()
     {
         var tests = $"{Path.DirectorySeparatorChar}PEMS.Tests{Path.DirectorySeparatorChar}";
-        var found = Sources(Root(), ".cs", ".json", ".env", ".md", ".pem", ".key").Where(f => Path.GetFileName(f) is var name && (name.EndsWith(".pem") || name.StartsWith("vendor-key-") || name == "install.key")
+        var found = Sources(Root(), ".cs", ".json", ".env", ".md", ".pem", ".key").Where(f => Path.GetFileName(f) is var name && (name.EndsWith(".pem") || name.StartsWith("vendor-key-") || name.StartsWith("update-key-") || name == "install.key")
             || !f.Contains(tests) && File.ReadAllText(f) is var text && (text.Contains("BEGIN PRIVATE KEY", StringComparison.Ordinal) || text.Contains("BEGIN EC PRIVATE KEY", StringComparison.Ordinal)));
         Assert.Empty(found);
     }

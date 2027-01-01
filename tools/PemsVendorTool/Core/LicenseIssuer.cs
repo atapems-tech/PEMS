@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using PEMS.Licensing.Crypto;
 using PEMS.Licensing.Evaluation;
 using PEMS.Licensing.Formats;
@@ -77,16 +78,12 @@ public sealed class LicenseIssuer
     {
         if (string.IsNullOrWhiteSpace(reason)) throw new ArgumentException("A reason is required.", nameof(reason));
         var row = _ledger.GetLicence(licenceId) ?? throw new InvalidOperationException("Unknown licence id.");
-        var now = _time.GetUtcNow();
-        using var c = _ledger.Open();
-        using var t = c.BeginTransaction();
-        _ledger.SetStatus(c, t, row.LicenceId, "revoked");
-        _ledger.Audit(c, t, operatorName, "revoke", licenceId, "reason=" + reason, now);
-        t.Commit();
+        _ledger.Record(operatorName, "revoke", licenceId, "reason=" + reason, _time.GetUtcNow(), (c, t) => _ledger.SetStatus(c, t, row.LicenceId, "revoked"));
     }
 
     /// <summary>Imports a licence issued before the ledger existed (plan #341): signature verified with a vendor public key, owner confirms the customer.</summary>
-    public (bool Ok, string Message) Import(string licenceText, string customerRef, TrustedKeySet keys, string operatorName)
+    /// <remarks>Without a <paramref name="customerRef"/> the licence belongs to the customer it names.</remarks>
+    public (bool Ok, string Message) Import(string licenceText, string? customerRef, TrustedKeySet keys, string operatorName)
     {
         var opened = keys.Open(licenceText, FileFormats.Licence);
         if (!opened.Ok)
@@ -96,27 +93,58 @@ public sealed class LicenseIssuer
         var p = LicenseJson.FromBytes<LicensePayload>(opened.Value!.File.PayloadBytes);
         if (p is null) return (false, "Rejected: payload unreadable.");
         if (_ledger.GetLicence(p.LicenceId) is not null) return (false, "This licence is already in the ledger.");
-        if (_ledger.GetCustomer(customerRef) is null) return (false, "Unknown customer reference.");
+        if (_ledger.Licences().Any(l => l.IssueSeq == p.IssueSeq)) return (false, $"Another licence has the number {p.IssueSeq} in the ledger.");
+        customerRef ??= p.Customer.CustomerRef;
+        if (_ledger.GetCustomer(customerRef) is null) return (false, $"Unknown customer reference {customerRef}.");
 
-        var now = _time.GetUtcNow();
-        using var c = _ledger.Open();
-        using var t = c.BeginTransaction();
-        _ledger.InsertLicence(c, t, new LedgerRow(p.IssueSeq, p.LicenceId, customerRef, p.Binding.InstallId, p.Binding.Fingerprint.FpHash, p.SigningKeyId,
-            p.Grant.Edition, string.Join(",", p.Grant.Modules), p.Type, p.Validity.NotBefore, p.Validity.NotAfter, p.Maintenance.UpdatesUntil, "active",
-            p.IssuedUtc, p.RequestNonce, "import", p.TransferCount, 0, "", "imported", true), licenceText);
-        _ledger.Audit(c, t, operatorName, "import", p.LicenceId, $"customer={customerRef};install={p.Binding.InstallId}", now);
-        t.Commit();
+        _ledger.Record(operatorName, "import", p.LicenceId, $"customer={customerRef};install={p.Binding.InstallId}", _time.GetUtcNow(),
+            (c, t) => _ledger.InsertLicence(c, t, new LedgerRow(p.IssueSeq, p.LicenceId, customerRef, p.Binding.InstallId, p.Binding.Fingerprint.FpHash,
+                p.SigningKeyId, p.Grant.Edition, string.Join(",", p.Grant.Modules), p.Type, p.Validity.NotBefore, p.Validity.NotAfter,
+                p.Maintenance.UpdatesUntil, "active", p.IssuedUtc, p.RequestNonce, "import", p.TransferCount, 0, "", "imported", true), licenceText));
         return (true, "Imported.");
     }
 
-    public static string ToCsv(IEnumerable<LedgerRow> rows)
+    /// <summary>Imports one licence file, or every <c>.pemslic</c> of a zip: each for itself, so a wrong one does not stop the others.</summary>
+    public IReadOnlyList<(string File, bool Ok, string Message)> ImportFile(string name, Stream content, string? customerRef, TrustedKeySet keys,
+        string operatorName)
     {
-        static string Q(string? s) => "\"" + (s ?? "").Replace("\"", "\"\"") + "\"";
-        var lines = new List<string> { "issue_seq,licence_id,customer,install_id,fp_hash,key_id,edition,modules,type,not_before,not_after,updates_until,status,issued_utc,request_nonce,transfer_count" };
-        lines.AddRange(rows.Select(r => string.Join(",", r.IssueSeq, Q(r.LicenceId), Q(r.CustomerRef), Q(r.InstallId), Q(r.FpHash), Q(r.SigningKeyId), Q(r.Edition),
-            Q(r.Modules), Q(r.Type), Q(Ledger.Iso(r.NotBefore)), Q(r.NotAfter is null ? "" : Ledger.Iso(r.NotAfter.Value)),
-            Q(r.UpdatesUntil is null ? "" : Ledger.Iso(r.UpdatesUntil.Value)), Q(r.Status), Q(Ledger.Iso(r.IssuedUtc)), Q(r.RequestNonce), r.TransferCount)));
-        return string.Join("\n", lines) + "\n";
+        (string, bool, string) One(string file, Stream stream)
+        {
+            if (TextOf(stream) is not { } text) return (file, false, "Rejected: the file is too large for a licence.");
+            var (ok, message) = Import(text, customerRef, keys, operatorName);
+            return (file, ok, message);
+        }
+        if (!name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) return [One(name, content)];
+        using var zip = new ZipArchive(content, ZipArchiveMode.Read);
+        var licences = zip.Entries.Where(e => e.Name.EndsWith(".pemslic", StringComparison.OrdinalIgnoreCase)).ToList();
+        if (licences.Count is 0 or > MaxLicences) throw new InvalidOperationException($"The zip holds {licences.Count} .pemslic files; 1 to {MaxLicences} are taken.");
+        return licences.Select(entry =>
+        {
+            using var stream = entry.Open();
+            return One(entry.FullName, stream);
+        }).ToList();
+    }
+
+    private const int MaxLicences = 1000, MaxLicenceBytes = 64 * 1024;
+
+    /// <summary>The text of a licence file; null when it is longer than a licence can be, whatever the zip says about its size.</summary>
+    private static string? TextOf(Stream stream)
+    {
+        var bytes = new byte[MaxLicenceBytes + 1];
+        var read = stream.ReadAtLeast(bytes, bytes.Length, throwOnEndOfStream: false);
+        if (read > MaxLicenceBytes) return null;
+        using var reader = new StreamReader(new MemoryStream(bytes, 0, read));
+        return reader.ReadToEnd();
+    }
+
+    /// <summary>Changes what the ledger itself says about a licence: its customer and its note. The signed file stays as it is.</summary>
+    public void Change(string licenceId, string customerRef, string? note, string operatorName)
+    {
+        var row = _ledger.GetLicence(licenceId) ?? throw new InvalidOperationException("Unknown licence id.");
+        if (_ledger.GetCustomer(customerRef) is null) throw new InvalidOperationException("Unknown customer reference.");
+        _ledger.Record(operatorName, "licence_change", licenceId,
+            $"before=customer {row.CustomerRef}, note {row.Note};after=customer {customerRef}, note {note}", _time.GetUtcNow(),
+            (c, t) => _ledger.SetCustomerAndNote(c, t, licenceId, customerRef, note));
     }
 
     private static string? ValidateOptions(IssueOptions o)
