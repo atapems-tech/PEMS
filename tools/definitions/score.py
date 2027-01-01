@@ -40,6 +40,7 @@ SHIPPED, GOLDENS = "PEMS.Persistence/Definitions/System/", ROOT / "PEMS.Tests/Su
 CATEGORIES = ("Works", "Safe", "Editable", "Clear", "Reusable", "Simple")   # in the order of repair: what users notice first
 BLOCK, CONDITION, LINES = 25, 240, 2000   # values of a repeated block; characters of a condition; lines of a definition
 BULK = 50   # more places of one kind are repaired by a script, so they count as this many
+ENTITIES = "PEMS.Domain.Entities"
 SECONDS = 5   # of a thousand tokens, the waiting for tools with it: an estimate until a batch measured it
 NOBODY_ON_PURPOSE = {"/a/execution-gate-emergency-override", "/d/permit-gate-override"}   # the same two as in SurfaceParityTests
 
@@ -136,10 +137,15 @@ def module_lines():
 
 
 def module_names():
-    """Without the keys of texts: "organization.noPosition" is a message, no model."""
+    """Without the keys of texts ("organization.noPosition" is a message, no model) and the words of a C# file that cannot reach the entities: Letter is
+    a paper size there, and Document a class of the PDF library."""
     texts, found = editor_places.TEXTS.read_text(encoding="utf-8-sig"), module_code.snapshot(tree())
-    slug = re.compile(r":: slug (\S+)")
-    return [name for name in sorted({*found["engine-names"], *found["loose-names"]}) if not ((s := slug.search(name)) and f'"{s[1]}"' in texts)]
+
+    def only_a_word(name: str) -> bool:
+        path, _, what = name.partition(" :: ")
+        kind, word = what.split()[:2]
+        return f'"{word}"' in texts if kind == "slug" else kind == "entity" and path.endswith(".cs") and ENTITIES not in tree().get(path, ENTITIES)
+    return [name for name in sorted({*found["engine-names"], *found["loose-names"]}) if not only_a_word(name)]
 
 
 def repeated_blocks():
