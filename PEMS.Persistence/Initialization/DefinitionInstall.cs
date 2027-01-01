@@ -40,6 +40,9 @@ public sealed class DefinitionInstall(IServiceScopeFactory scopes,
     /// <summary>The version this program installs.</summary>
     public ProductBuild? Build => content.Build;
 
+    /// <summary>The names of its migration files of the definitions.</summary>
+    public IReadOnlyList<string> Migrations => content.Migrations;
+
     public const string Unchanged = "The definitions of this version are installed.";
 
     /// <summary>Installs the content of this version when it is not installed; returns what it did, for the report. Throws when a part throws: the record

@@ -70,6 +70,7 @@ What no file says is derived from the model: lists, forms and pages by `ModelDef
 | A day, a time or a number in a script; copying a text; the focus after a part is drawn again | `day`, `moment`, `number`, `digits`, `copy`, `focusIn` and `focusAgain` of `pems-dom.js` |
 | What a server needs (the page `server-checks`, `PEMS.Web check`) | one class per group in `PEMS.Web/Checks`, shown by `ServerChecksProvider.cs`; the database in `DatabaseChecks.cs`; the texts `environment.*` in `default-texts.json` |
 | The start: what runs before the program opens, and the page shown until then | `StartWork.cs` (order), `DatabaseStart.cs` (the database), `StartGate.cs` (the page `admin.start`, `/health/ready`); a hosted service starts after the database |
+| A later change of a shipped definition, as a file | `DefinitionMigration.cs` (form), `DefinitionMigrations.cs` (folder and record), `KeptDefinitions.cs` (what an update left as the customer's) |
 | The path of a file of the installation (upload, log, key, seal, backup) | `DataFolders.cs`; no other class joins such a path |
 | A test of a script that needs elements | `tools/js-tests/small-dom.js`: a small page with the real script templates |
 | A screen part in the browser | one script `PEMS.UI/wwwroot/pems-<part>.js` beside its component |

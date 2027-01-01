@@ -33,6 +33,7 @@ public sealed class DatabaseUpdateDefinitionsTests
         { Applied++; return Task.FromResult(new DatabaseUpdateResultDto { Succeeded = true, Message = "Applied 2 migrations." }); }
         public Task<OperationAnswer> ReinstallAsync(string? performedBy, CancellationToken ct = default)
         { ReinstalledBy = performedBy; return Task.FromResult(new OperationAnswer(true, "Installed.", "نصب شد.")); }
+        public Task<List<KeptDefinition>> KeptAsync(string? culture = null, CancellationToken ct = default) => Task.FromResult(new List<KeptDefinition> { new("Task", "desk", "desk.task", "Page board") });
     }
 
     private sealed class Entitlement(bool entitled) : IBuildEntitlementService
@@ -102,6 +103,9 @@ public sealed class DatabaseUpdateDefinitionsTests
             new Dictionary<string, string?> { ["service"] = "DatabaseUpdate", ["action"] = "Status", ["path"] = "PendingMigrations" }), CancellationToken.None);
         Assert.Equal(2, pending.Total);
         Assert.Equal("20261101_A", ((IDictionary<string, object?>)pending.Items[0])["value"]);
+        var kept = await provider.QueryAsync(new GridDataRequest(PEMS.Application.Grids.GridRequest.FromQuery([]), "en", Admin, "hamid",
+            new Dictionary<string, string?> { ["service"] = "DatabaseUpdate", ["action"] = "Kept", ["args"] = """{"culture":"context:culture"}""" }), CancellationToken.None);
+        Assert.Equal("desk.task", ((IDictionary<string, object?>)kept.Items[0])["model"]);
     }
 
     [Fact]

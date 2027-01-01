@@ -8,6 +8,7 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 using PEMS.Persistence.Initialization;
 using PEMS.UI.Abstractions;
 
@@ -45,7 +46,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
 
     public async Task<DatabaseUpdateStatusDto> GetStatusAsync(CancellationToken ct = default)
     {
-        var known = _db.Database.GetMigrations().ToList();
+        var known = _db.Database.GetMigrations().Concat(_install?.Migrations ?? []).Order(StringComparer.Ordinal).ToList();
         var dto = new DatabaseUpdateStatusDto
         {
             KnownMigrationCount = known.Count,
@@ -71,7 +72,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
             return dto;
         }
 
-        var applied = (await _db.Database.GetAppliedMigrationsAsync(ct)).ToList();
+        var applied = (await _db.Database.GetAppliedMigrationsAsync(ct)).Concat(await RanFilesAsync(ct)).Order(StringComparer.Ordinal).ToList();
         var hasUserTables = await HasUserTablesAsync(ct);
 
         dto.AppliedMigrationCount = applied.Count;
@@ -126,6 +127,8 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         }
     }
 
+    public Task<List<KeptDefinition>> KeptAsync(string? culture = null, CancellationToken ct = default) => KeptDefinitions.ReadAsync(_db, culture, ct);
+
     private static OperationAnswer Told(bool success, string text, params object[] values)
     {
         var told = DefaultTexts.Format(text, values);
@@ -142,6 +145,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
             if (done == DefinitionInstall.Unchanged) return;
             result.NothingToDo = false;
             result.Message += " " + done;
+            result.StateAfter = (await GetStatusAsync(ct)).State;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -194,9 +198,10 @@ public class DatabaseUpdateService : IDatabaseUpdateService
                 status.LatestKnownMigration);
             _db.Database.SetCommandTimeout(TimeSpan.FromMinutes(_migrationCommandTimeoutMinutes));
             await _db.Database.MigrateAsync(ct);
+            var tables = _db.Database.GetMigrations().ToList();   // the files of the definitions follow with the install
             run.Succeeded = true;
-            run.ToMigration = status.LatestKnownMigration;
-            run.MigrationsApplied = status.PendingMigrations.Count;
+            run.ToMigration = tables[^1];
+            run.MigrationsApplied = status.PendingMigrations.Intersect(tables).Count();
         }
         catch (Exception ex)
         {
@@ -301,6 +306,18 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         finally
         {
             if (wasClosed) await connection.CloseAsync();
+        }
+    }
+
+    /// <summary>The migration files of the definitions this database had; none while it is older than their record.</summary>
+    private async Task<IEnumerable<string>> RanFilesAsync(CancellationToken ct)
+    {
+        if (_install is null) return [];
+        try { return (await DefinitionMigrations.RanAsync(_db, ct)).Keys; }
+        catch (SqlException ex)
+        {
+            _logger.LogDebug(ex, "The record of the migration files is not available yet.");
+            return [];
         }
     }
 

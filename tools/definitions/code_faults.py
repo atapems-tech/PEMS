@@ -135,7 +135,7 @@ def files_read_at_run_time(code: dict[str, str]):
                 yield f"{Path(name).name} {n}", "reads the seed files past the database"
 
 
-INSTALLER = {"ShippedDefinitionFiles.cs", "FileDefinitionStore.cs", "SystemDefinitionSeeder.cs", "InstallParts.cs"}
+INSTALLER = {"ShippedDefinitionFiles.cs", "FileDefinitionStore.cs", "SystemDefinitionSeeder.cs", "InstallParts.cs", "DefinitionMigrations.cs", "DefinitionMigrationWriter.cs"}
 CLASSES = {
     "a": ("a source without pages", whole_lists), "b": ("a failure nobody is told", failures_not_told), "c": ("the same method twice", methods_twice),
     "d": ("a button without a name", buttons_without_a_name), "e": ("an arrow that points one way", arrows_one_way),

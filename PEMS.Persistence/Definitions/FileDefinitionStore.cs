@@ -54,12 +54,10 @@ public sealed class FileDefinitionStore : IDefinitionStore
         var modules = new ModuleContents();
         _pieces = ShippedDefinitionFiles.Pieces(_folder);
         _pieces.Ship();
-        var files = Directory.Exists(_folder) ? Directory.GetFiles(_folder, "*.json", SearchOption.AllDirectories) : [];
-        foreach (var file in files.OrderBy(f => f, StringComparer.Ordinal))
+        foreach (var (rel, root) in Changed(Directory.Exists(_folder) ? Directory.GetFiles(_folder, "*.json", SearchOption.AllDirectories) : []))
         {
-            var rel = Path.GetRelativePath(_folder, file).Replace('\\', '/');
             var before = _problems.Count;
-            var defs = Load(file, rel, _problems, modules);
+            var defs = Load(root, rel, modules);
             foreach (var def in defs)
                 if (!DefinitionSections.Claim(owners, def.AppKey + "|" + def.Kind, def.Key, rel, out var other))
                     _problems.Add(new DefinitionFileProblem(rel, "", $"The {def.Kind} '{def.Key}' is also in {other}; a definition has one file or container."));
@@ -76,24 +74,43 @@ public sealed class FileDefinitionStore : IDefinitionStore
         foreach (var p in _problems) _log?.LogWarning("Definition file {File}{Pointer}: {Message}", p.File, p.Pointer, p.Message);
     }
 
-    private IReadOnlyList<PublishedDefinition> Load(string path, string rel, List<DefinitionFileProblem> problems,
-        ModuleContents modules)
+    /// <summary>The files as the migration files beside the folder leave them.</summary>
+    private IReadOnlyList<SeedDefinition> Changed(IEnumerable<string> files)
     {
-        void Bad(string pointer, string message) => problems.Add(new DefinitionFileProblem(rel, pointer, message));
+        var found = new Dictionary<(string, string, string), SeedDefinition>();
+        foreach (var file in files)
+        {
+            var rel = Path.GetRelativePath(_folder, file).Replace('\\', '/');
+            if (Envelope(file, rel) is { } root) found[(Str(root["appKey"]) ?? "core", Str(root["kind"])!, Str(root["key"])!)] = new(rel, root);
+        }
+        foreach (var migration in DefinitionMigrations.Of(_folder)) migration.Apply(found);
+        return found.Values.OrderBy(d => d.File, StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>What a file says, when it stands at the place of its kind and key; else null, with the problem told.</summary>
+    private JsonObject? Envelope(string path, string rel)
+    {
+        JsonObject? Bad(string pointer, string message) { _problems.Add(new DefinitionFileProblem(rel, pointer, message)); return null; }
         string text;
         try { text = File.ReadAllText(path, Encoding.UTF8); }
-        catch (IOException ex) { Bad("", "The file cannot be read: " + ex.Message); return []; }
+        catch (IOException ex) { return Bad("", "The file cannot be read: " + ex.Message); }
         JsonObject? root;
         try { root = JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { MaxDepth = _limits.MaxJsonDepth }) as JsonObject; }
-        catch (JsonException ex) { Bad("", "Not valid JSON: " + ex.Message); return []; }
-        if (root is null) { Bad("", "The file must be one JSON object."); return []; }
+        catch (JsonException ex) { return Bad("", "Not valid JSON: " + ex.Message); }
+        if (root is null) return Bad("", "The file must be one JSON object.");
 
         var kind = Str(root["kind"]); var key = Str(root["key"]); var appKey = Str(root["appKey"]) ?? "core";
-        if (string.IsNullOrWhiteSpace(kind)) { Bad("/kind", "kind is required."); return []; }
-        if (string.IsNullOrWhiteSpace(key)) { Bad("/key", "key is required."); return []; }
+        if (string.IsNullOrWhiteSpace(kind)) return Bad("/kind", "kind is required.");
+        if (string.IsNullOrWhiteSpace(key)) return Bad("/key", "key is required.");
         var parts = rel.Split('/');
-        if (parts.Length != 3 || parts[0] != kind || parts[1] != appKey || Path.GetFileNameWithoutExtension(parts[2]) != key)
-        { Bad("", $"The path must be {kind}/{appKey}/{key}.json."); return []; }
+        return parts.Length == 3 && parts[0] == kind && parts[1] == appKey && Path.GetFileNameWithoutExtension(parts[2]) == key ? root
+            : Bad("", $"The path must be {kind}/{appKey}/{key}.json.");
+    }
+
+    private IReadOnlyList<PublishedDefinition> Load(JsonObject root, string rel, ModuleContents modules)
+    {
+        void Bad(string pointer, string message) => _problems.Add(new DefinitionFileProblem(rel, pointer, message));
+        var (kind, key, appKey) = (Str(root["kind"])!, Str(root["key"])!, Str(root["appKey"]) ?? "core");
         if (!DefinitionSections.IsContainerKind(kind))
         { Bad("/kind", $"\"{kind}\" is not a kind of definition ({string.Join(", ", DefinitionSections.ContainerKinds)})."); return []; }
         // Never a one-language string

@@ -16,4 +16,8 @@ public interface IDatabaseUpdateService
     /// does not look).</summary>
     [PEMS.Application.Common.PemsOperation("DatabaseUpdate", "Reinstall", Roles = "SystemAdmin")]
     Task<PEMS.Application.Common.OperationAnswer> ReinstallAsync(string? performedBy, CancellationToken ct = default);
+
+    /// <summary>The definitions of the product this installation changed, which an update left as they are.</summary>
+    [PEMS.Application.Common.PemsOperation("DatabaseUpdate", "Kept", Roles = "SystemAdmin")]
+    Task<List<KeptDefinition>> KeptAsync(string? culture = null, CancellationToken ct = default);
 }

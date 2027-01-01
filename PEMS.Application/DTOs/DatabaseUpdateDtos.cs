@@ -77,6 +77,10 @@ public class DatabaseUpdateStatusDto
     public string? InstallSummary { get; set; }
 }
 
+/// <summary>A definition of the product this installation changed: <paramref name="Parts"/> are the parts that differ from the product's.
+/// <paramref name="Module"/> and <paramref name="Model"/> are its address in the editor; the second is empty for a module.</summary>
+public sealed record KeptDefinition(string Title, string Module, string Model, string Parts);
+
 public class DatabaseUpdateResultDto
 {
     public bool Succeeded { get; set; }

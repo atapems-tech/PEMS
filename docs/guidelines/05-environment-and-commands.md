@@ -116,7 +116,30 @@ The files in `PEMS.Persistence/Definitions/System` are **seeds**: the starting s
 |---|---|
 | a table, column or row of the platform | EF migration in `PEMS.Migrations` |
 | what stored definitions hold: a name, a form, a version | `ConversionStep` in `PEMS.Persistence/Definitions/Conversion`, recorded once per database, with its way back |
-| a definition itself, as a file without code | comes with SCRUM-1564; until the seeds are final a change of the file is brought in by the next start |
+| a definition itself, as a file without code | `PEMS.Persistence/Definitions/Migrations/<yyyyMMddHHmmss>_<name>.json`; until the seeds are final a change of the seed is brought in by the next start |
+
+**A migration file of the definitions** (`DefinitionMigration.cs`):
+
+```json
+{
+  "title": { "en": "Tasks have a due date", "fa": "کارها سررسید دارند" },
+  "back": "versions",
+  "changes": [
+    { "kind": "model", "key": "desk.task", "at": "/payload/fields/due", "add": { "slug": "due", "type": "date" }, "after": "name" },
+    { "kind": "model", "key": "desk.task", "at": "/payload/fields/name/title/en", "change": "Subject" },
+    { "kind": "model", "key": "desk.task", "at": "/payload/list/old", "remove": true }
+  ]
+}
+```
+
+- `at` is a place in the file of the definition; an item of a list stands by its slug, key or name. Without `at` a whole definition is added (title and payload) or removed.
+- `back`: `versions` (the version before stays in the history) or `backup only`.
+- **Order of a start:** the migrations of the tables, the steps in code, the files of the definitions, each by name. So a definition may need a table of the same version; a table or a step that needs a definition comes one version later.
+- The package of a version is its seeds with these files. A change that does not fit stops the start with the name of the file, before a definition is written, and nothing after it runs.
+- Each file is recorded with its checksum (`AppliedPackages`, kind `migration`). One that is changed afterwards is told in the log and never runs again.
+- What the customer changed stays, part by part. Admin > Database Update lists it; the editor shows both and takes the product's.
+- `python tools/definitions/migrations.py` (in `score.py --ready`) refuses a change that edits, renames or removes a migration of main or of the last release.
+- Once the seeds are final, `Definitions__MigrationsFolder` in `env/local.env` names that folder on the machine of a developer: a publish then writes its change there as such a file. Read it, name it well, commit it.
 
 **Order of a start** (`PEMS.Web/Program.cs`), under one lock for each database (`StartLock`):
 

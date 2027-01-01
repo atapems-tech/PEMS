@@ -117,7 +117,10 @@
               "component": "content-blocks",
               "inputs": {
                 "id": "database-update-pending-link",
-                "blocks": [{ "href": "/p/database-update-pending", "text": { "en": "Pending migrations", "fa": "مهاجرت‌های در انتظار" } }]
+                "blocks": [
+                  { "href": "/p/database-update-pending", "text": { "en": "Pending migrations", "fa": "مهاجرت‌های در انتظار" } },
+                  { "href": "/p/database-update-kept", "text": { "en": "Your own changes that an update keeps", "fa": "تغییرهای خودتان که به‌روزرسانی نگه می‌دارد" } }
+                ]
               }
             },
             {

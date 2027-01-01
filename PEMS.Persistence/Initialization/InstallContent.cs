@@ -1,12 +1,13 @@
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
+using PEMS.Persistence.Definitions;
 using PEMS.Shared.Configuration;
 
 namespace PEMS.Persistence.Initialization;
 
 /// <summary>
-/// What an application version installs, as one hash: the shipped definition files, the build of its own programs (tables and permissions also
+/// What an application version installs, as one hash: the shipped definition files with their migrations, the build of its own programs (tables and permissions also
 /// come from code, data files are embedded) and the settings the parts read (<paramref name="settings"/>). Read once, at the first question.
 /// </summary>
 public sealed class InstallContent(string folder, IReadOnlyCollection<Assembly> programs, IEnumerable<KeyValuePair<string, string?>> settings)
@@ -14,6 +15,9 @@ public sealed class InstallContent(string folder, IReadOnlyCollection<Assembly> 
     private readonly Lazy<string> _hash = new(() => HashOf(folder, programs, settings));
 
     public string Hash => _hash.Value;
+
+    /// <summary>The names of the migration files of the definitions, in their order.</summary>
+    public IReadOnlyList<string> Migrations => DefinitionMigrations.Files(folder).Select(f => Path.GetFileNameWithoutExtension(f)).ToList();
 
     /// <summary>The version of the application, for the record; null without a program.</summary>
     public ProductBuild? Build { get; } = programs.FirstOrDefault() is { } main ? ProductBuild.Of(main) : null;
@@ -38,7 +42,7 @@ public sealed class InstallContent(string folder, IReadOnlyCollection<Assembly> 
             hash.AppendData(Encoding.UTF8.GetBytes($"{name}\n{value.Length}\n"));   // the length between them: two parts never read as one other part
             hash.AppendData(value);
         }
-        var files = Directory.Exists(folder) ? Directory.EnumerateFiles(folder, "*.json", SearchOption.AllDirectories) : [];
+        var files = (Directory.Exists(folder) ? Directory.EnumerateFiles(folder, "*.json", SearchOption.AllDirectories) : []).Concat(DefinitionMigrations.Files(folder));
         foreach (var (name, path) in files.Select(f => (Name: Path.GetRelativePath(folder, f).Replace('\\', '/'), f))
             .OrderBy(f => f.Name, StringComparer.Ordinal)) Add("file " + name, File.ReadAllBytes(path));
         foreach (var program in programs.OrderBy(p => p.GetName().Name, StringComparer.Ordinal))
