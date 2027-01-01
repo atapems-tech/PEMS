@@ -105,9 +105,6 @@ ACCEPTED = {
         "forms/pc-admin-save-responsibility scopeValue"],
     (24, "the letter is new when it is registered, so nothing stands under it yet"): ["fields/parent-letter"],
     (24, "the same risk in the register of another unit; nothing walks from one to the next"): ["fields/same-as"],
-    (25, "each name may be shown only to who may see that record: a question to the owner"): [
-        "forms/dcc-register-incoming linked-documents", "forms/dcc-register-incoming linked-requisitions",
-        "forms/dcc-register-incoming linked-transmittals", "forms/dcc-register-incoming linked-vdr-items"],
     (27, "read by the AI engine, not by a person"): [
         *(f"actions/chat-ask parameters/steps/focused/parameters/values/{n}" for n in ("data", "documentsTitle", "equipmentTitle", "ordersTitle",
             "quotationsTitle", "requisitionsTitle", "vendorDocumentsTitle", "workOrdersTitle")),
