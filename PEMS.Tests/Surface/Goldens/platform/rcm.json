@@ -9369,7 +9369,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 330
+              "width": 260
             },
             "consequenceText": {
               "actions": [],
@@ -9599,7 +9599,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 330
+              "width": 260
             },
             "consequenceText": {
               "actions": [],
@@ -10653,7 +10653,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 160
+              "width": 100
             },
             "analysisTitle": {
               "actions": [],
@@ -10965,7 +10965,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 160
+              "width": 100
             },
             "analysisTitle": {
               "actions": [],

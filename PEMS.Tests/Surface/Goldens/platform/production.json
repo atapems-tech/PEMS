@@ -15334,7 +15334,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 180
+              "width": 110
             },
             "isCritical": {
               "actions": [],

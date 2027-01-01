@@ -6468,7 +6468,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 120
+              "width": 80
             },
             "qualificationConfirmed": {
               "actions": [],
@@ -6555,7 +6555,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 120
+              "width": 80
             },
             "qualificationConfirmed": {
               "actions": [],

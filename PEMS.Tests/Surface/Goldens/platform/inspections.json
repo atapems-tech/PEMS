@@ -80,7 +80,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 250
+              "width": 190
             },
             "conditionStatus": {
               "actions": [],

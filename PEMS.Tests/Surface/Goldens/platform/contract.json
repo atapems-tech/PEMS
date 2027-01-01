@@ -4913,7 +4913,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 110
+              "width": 80
             },
             "clauseReference": {
               "actions": [],
@@ -4930,7 +4930,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 110
+              "width": 100
             },
             "createdDate": {
               "actions": [],
@@ -4947,7 +4947,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "date",
-              "width": 120
+              "width": 110
             },
             "documentNo": {
               "actions": [],
@@ -4981,7 +4981,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 120
+              "width": 110
             },
             "status": {
               "actions": [],
@@ -5015,7 +5015,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 260
+              "width": 240
             }
           },
           "component": "def:related-table",
@@ -5068,7 +5068,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 110
+              "width": 80
             },
             "clauseReference": {
               "actions": [],
@@ -5085,7 +5085,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 110
+              "width": 100
             },
             "createdDate": {
               "actions": [],
@@ -5102,7 +5102,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "date",
-              "width": 120
+              "width": 110
             },
             "documentNo": {
               "actions": [],
@@ -5136,7 +5136,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 120
+              "width": 110
             },
             "status": {
               "actions": [],
@@ -5170,7 +5170,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 260
+              "width": 240
             }
           },
           "component": "data-grid",

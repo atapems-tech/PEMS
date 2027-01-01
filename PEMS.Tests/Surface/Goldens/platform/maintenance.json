@@ -6844,7 +6844,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 240
+              "width": 160
             },
             "code": {
               "actions": [],
@@ -7307,7 +7307,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 240
+              "width": 160
             },
             "evaluationProfile": {
               "actions": [],
@@ -7492,7 +7492,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 240
+              "width": 160
             },
             "code": {
               "actions": [],
@@ -8416,7 +8416,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 240
+              "width": 160
             },
             "code": {
               "actions": [],

@@ -3493,7 +3493,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 110
+              "width": 80
             },
             "available": {
               "actions": [],
@@ -3701,7 +3701,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 110
+              "width": 80
             },
             "available": {
               "actions": [],

@@ -6170,7 +6170,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 320
+              "width": 160
             },
             "action": {
               "actions": [],
@@ -6374,7 +6374,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 320
+              "width": 160
             },
             "action": {
               "actions": [],
@@ -6975,7 +6975,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 330
+              "width": 180
             },
             "actionType": {
               "actions": [],
@@ -7145,7 +7145,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 330
+              "width": 180
             },
             "actionType": {
               "actions": [],
