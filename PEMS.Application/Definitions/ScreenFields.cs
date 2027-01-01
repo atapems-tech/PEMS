@@ -134,7 +134,8 @@ public static partial class ScreenFields
             errors.Add(new("/view", "module-screen-arrangement", "Def_Err_Type",
                 "A module screen has no model, so it has no view: a view shows the rows of a model; give the view to a screen of the model "
                     + "(module.model.screen)."));
-        if (screen["page"] is not JsonObject && screen["form"] is not JsonObject)
+        // the pages of a program screen are held definitions, so an empty one is told where they are read (DefinitionSections)
+        if (screen["page"] is not JsonObject && screen["form"] is not JsonObject && screen["program"] is null)
             errors.Add(Empty(""));
         return errors;
     }
