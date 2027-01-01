@@ -5234,6 +5234,14 @@
             "expression": "row['document-type']",
             "name": "documentTypeText",
             "texts": "documents.item.document-type"
+          },
+          {
+            "gate": "edit",
+            "name": "mayEdit"
+          },
+          {
+            "gate": "delete",
+            "name": "mayDelete"
           }
         ],
         "counts": [
@@ -16760,7 +16768,7 @@
                     "fa": "ویرایش"
                   },
                   "method": "get",
-                  "showWhen": "row.frozen != true",
+                  "showWhen": "row.mayEdit == true and row.frozen != true",
                   "tone": "secondary",
                   "url": "/f/eng-doc-edit?id={id}",
                   "values": {}
@@ -16785,6 +16793,7 @@
                     "fa": "حذف"
                   },
                   "method": "get",
+                  "showWhen": "row.mayDelete == true",
                   "tone": "danger",
                   "url": "/f/eng-doc-delete?id={id}",
                   "values": {}
@@ -17042,7 +17051,7 @@
                     "fa": "ویرایش"
                   },
                   "method": "get",
-                  "showWhen": "row.frozen != true",
+                  "showWhen": "row.mayEdit == true and row.frozen != true",
                   "tone": "secondary",
                   "url": "/f/eng-doc-edit?id={id}",
                   "values": {}
@@ -17067,6 +17076,7 @@
                     "fa": "حذف"
                   },
                   "method": "get",
+                  "showWhen": "row.mayDelete == true",
                   "tone": "danger",
                   "url": "/f/eng-doc-delete?id={id}",
                   "values": {}

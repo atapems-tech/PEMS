@@ -4164,9 +4164,40 @@
             "dueDate",
             "overdue",
             "points",
-            "archived"
+            "archived",
+            "_actions"
           ],
           "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/task-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
             "archived": {
               "actions": [],
               "filterable": true,
@@ -6264,9 +6295,40 @@
             "priority",
             "assignee",
             "dueDate",
-            "points"
+            "points",
+            "_actions"
           ],
           "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/task-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
             "assignee": {
               "actions": [],
               "filterable": true,
@@ -6421,9 +6483,40 @@
             "priority",
             "assignee",
             "dueDate",
-            "points"
+            "points",
+            "_actions"
           ],
           "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/task-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
             "assignee": {
               "actions": [],
               "filterable": true,
@@ -7706,7 +7799,9 @@
         },
         "/p/task-all-work": {
           "filters": true,
-          "items": true,
+          "items": {
+            "open": true
+          },
           "links": true
         },
         "/p/task-backlog": {
@@ -7779,8 +7874,12 @@
             "remove": true
           },
           "task-subtasks": true,
-          "task-subtasks.table": true,
-          "task-subtasks.table.grid": true,
+          "task-subtasks.table": {
+            "open": true
+          },
+          "task-subtasks.table.grid": {
+            "open": true
+          },
           "tools": true,
           "tools.table": {
             "archive": true,
@@ -8008,7 +8107,9 @@
         },
         "/p/task-all-work": {
           "filters": true,
-          "items": true,
+          "items": {
+            "open": true
+          },
           "links": true
         },
         "/p/task-backlog": {
@@ -8081,8 +8182,12 @@
             "remove": true
           },
           "task-subtasks": true,
-          "task-subtasks.table": true,
-          "task-subtasks.table.grid": true,
+          "task-subtasks.table": {
+            "open": true
+          },
+          "task-subtasks.table.grid": {
+            "open": true
+          },
           "tools": true,
           "tools.table": {
             "archive": true,
@@ -8219,7 +8324,9 @@
         },
         "/p/task-all-work": {
           "filters": true,
-          "items": true,
+          "items": {
+            "open": true
+          },
           "links": true
         },
         "/p/task-backlog": {
@@ -8292,8 +8399,12 @@
             "remove": true
           },
           "task-subtasks": true,
-          "task-subtasks.table": true,
-          "task-subtasks.table.grid": true,
+          "task-subtasks.table": {
+            "open": true
+          },
+          "task-subtasks.table.grid": {
+            "open": true
+          },
           "tools": true,
           "tools.table": {
             "archive": true,
@@ -8430,7 +8541,9 @@
         },
         "/p/task-all-work": {
           "filters": true,
-          "items": true,
+          "items": {
+            "open": true
+          },
           "links": true
         },
         "/p/task-backlog": {
@@ -8503,8 +8616,12 @@
             "remove": true
           },
           "task-subtasks": true,
-          "task-subtasks.table": true,
-          "task-subtasks.table.grid": true,
+          "task-subtasks.table": {
+            "open": true
+          },
+          "task-subtasks.table.grid": {
+            "open": true
+          },
           "tools": true,
           "tools.table": {
             "archive": true,
@@ -8641,7 +8758,9 @@
         },
         "/p/task-all-work": {
           "filters": true,
-          "items": true,
+          "items": {
+            "open": true
+          },
           "links": true
         },
         "/p/task-backlog": {
@@ -8714,8 +8833,12 @@
             "remove": true
           },
           "task-subtasks": true,
-          "task-subtasks.table": true,
-          "task-subtasks.table.grid": true,
+          "task-subtasks.table": {
+            "open": true
+          },
+          "task-subtasks.table.grid": {
+            "open": true
+          },
           "tools": true,
           "tools.table": {
             "archive": true,
@@ -9177,7 +9300,9 @@
         },
         "/p/task-all-work": {
           "filters": true,
-          "items": true,
+          "items": {
+            "open": true
+          },
           "links": true
         },
         "/p/task-backlog": {
@@ -9250,8 +9375,12 @@
             "remove": true
           },
           "task-subtasks": true,
-          "task-subtasks.table": true,
-          "task-subtasks.table.grid": true,
+          "task-subtasks.table": {
+            "open": true
+          },
+          "task-subtasks.table.grid": {
+            "open": true
+          },
           "tools": true,
           "tools.table": {
             "archive": true,
@@ -9544,7 +9673,9 @@
         },
         "/p/task-all-work": {
           "filters": true,
-          "items": true,
+          "items": {
+            "open": true
+          },
           "links": true
         },
         "/p/task-backlog": {
@@ -9617,8 +9748,12 @@
             "remove": true
           },
           "task-subtasks": true,
-          "task-subtasks.table": true,
-          "task-subtasks.table.grid": true,
+          "task-subtasks.table": {
+            "open": true
+          },
+          "task-subtasks.table.grid": {
+            "open": true
+          },
           "tools": true,
           "tools.table": {
             "archive": true,
@@ -10060,7 +10195,9 @@
         },
         "/p/task-all-work": {
           "filters": true,
-          "items": true,
+          "items": {
+            "open": true
+          },
           "links": true
         },
         "/p/task-backlog": {
@@ -10133,8 +10270,12 @@
             "remove": true
           },
           "task-subtasks": true,
-          "task-subtasks.table": true,
-          "task-subtasks.table.grid": true,
+          "task-subtasks.table": {
+            "open": true
+          },
+          "task-subtasks.table.grid": {
+            "open": true
+          },
           "tools": true,
           "tools.table": {
             "archive": true,
@@ -10271,7 +10412,9 @@
         },
         "/p/task-all-work": {
           "filters": true,
-          "items": true,
+          "items": {
+            "open": true
+          },
           "links": true
         },
         "/p/task-backlog": {
@@ -10344,8 +10487,12 @@
             "remove": true
           },
           "task-subtasks": true,
-          "task-subtasks.table": true,
-          "task-subtasks.table.grid": true,
+          "task-subtasks.table": {
+            "open": true
+          },
+          "task-subtasks.table.grid": {
+            "open": true
+          },
           "tools": true,
           "tools.table": {
             "archive": true,

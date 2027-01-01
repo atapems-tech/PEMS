@@ -9985,40 +9985,9 @@
             "equipmentClassName",
             "area",
             "unit",
-            "criticalityClass",
-            "_actions"
+            "criticalityClass"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/strategy-tag?equipmentId={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "area": {
               "actions": [],
               "filterable": true,
@@ -10102,6 +10071,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/strategy-tag?equipmentId={id}",
               "inlineActions": 1,
               "key": "tag",
               "revealOnHover": false,
@@ -10140,40 +10110,9 @@
             "equipmentClassName",
             "area",
             "unit",
-            "criticalityClass",
-            "_actions"
+            "criticalityClass"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/strategy-tag?equipmentId={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "area": {
               "actions": [],
               "filterable": true,
@@ -10257,6 +10196,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/strategy-tag?equipmentId={id}",
               "inlineActions": 1,
               "key": "tag",
               "revealOnHover": false,
@@ -14845,12 +14785,8 @@
           "strategy-coverage-by-criticality": true,
           "strategy-coverage-by-criticality.grid": true,
           "strategy-coverage-figures": true,
-          "strategy-uncovered-critical": {
-            "open": true
-          },
-          "strategy-uncovered-critical.grid": {
-            "open": true
-          }
+          "strategy-uncovered-critical": true,
+          "strategy-uncovered-critical.grid": true
         },
         "/p/strategy-details": {
           "actions": true,
@@ -15082,12 +15018,8 @@
           "strategy-coverage-by-criticality": true,
           "strategy-coverage-by-criticality.grid": true,
           "strategy-coverage-figures": true,
-          "strategy-uncovered-critical": {
-            "open": true
-          },
-          "strategy-uncovered-critical.grid": {
-            "open": true
-          }
+          "strategy-uncovered-critical": true,
+          "strategy-uncovered-critical.grid": true
         },
         "/p/strategy-details": {
           "actions": true,
@@ -16882,12 +16814,8 @@
           "strategy-coverage-by-criticality": true,
           "strategy-coverage-by-criticality.grid": true,
           "strategy-coverage-figures": true,
-          "strategy-uncovered-critical": {
-            "open": true
-          },
-          "strategy-uncovered-critical.grid": {
-            "open": true
-          }
+          "strategy-uncovered-critical": true,
+          "strategy-uncovered-critical.grid": true
         },
         "/p/strategy-details": {
           "actions": true,
@@ -19423,12 +19351,8 @@
           "strategy-coverage-by-criticality": true,
           "strategy-coverage-by-criticality.grid": true,
           "strategy-coverage-figures": true,
-          "strategy-uncovered-critical": {
-            "open": true
-          },
-          "strategy-uncovered-critical.grid": {
-            "open": true
-          }
+          "strategy-uncovered-critical": true,
+          "strategy-uncovered-critical.grid": true
         },
         "/p/strategy-details": {
           "actions": true,
@@ -19612,12 +19536,8 @@
           "strategy-coverage-by-criticality": true,
           "strategy-coverage-by-criticality.grid": true,
           "strategy-coverage-figures": true,
-          "strategy-uncovered-critical": {
-            "open": true
-          },
-          "strategy-uncovered-critical.grid": {
-            "open": true
-          }
+          "strategy-uncovered-critical": true,
+          "strategy-uncovered-critical.grid": true
         },
         "/p/strategy-details": {
           "actions": true,

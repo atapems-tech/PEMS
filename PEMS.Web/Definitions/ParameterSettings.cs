@@ -37,7 +37,8 @@ public sealed partial class ParameterSettings(IServiceProvider services)
     /// <summary>The payload as the definition check reads it: a setting is a number there, a named list of texts holds one.</summary>
     public static JsonObject Checked(JsonObject payload) => (JsonObject)WithTexts(Filled(WithOwnTexts(payload, "en")!, (_, _) => 1), _ => One);
 
-    public static bool Asks(string? json) => json is not null && Setting().IsMatch(json);
+    /// <summary>Whether the text of a definition may ask a setting. Its quotes are not read: the store writes them as <c>\u0027</c>.</summary>
+    public static bool Asks(string? json) => json?.Contains("settings[", StringComparison.Ordinal) == true;
 
     public static bool IsSetting(string? text) => text is not null && Setting().Match(text) is { Success: true } found && found.Length == text.Length;
 

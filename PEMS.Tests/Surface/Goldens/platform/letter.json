@@ -392,6 +392,7 @@
               "defaults": {
                 "completed-date": "$now"
               },
+              "gate": "receive",
               "map": {
                 "responseNote": "response-note",
                 "status": "status"
@@ -1890,6 +1891,7 @@
               "defaults": {
                 "read-date": "$now"
               },
+              "gate": "receive",
               "map": {
                 "isRead": "is-read"
               },
@@ -1904,6 +1906,7 @@
             "as": "begun",
             "handler": "record.update",
             "parameters": {
+              "gate": "receive",
               "map": {
                 "status": "status"
               },
@@ -8555,7 +8558,11 @@
             "name": "overdue"
           },
           {
-            "expression": "row.status != 'Completed'",
+            "gate": "receive",
+            "name": "receives"
+          },
+          {
+            "expression": "row.receives and row.status != 'Completed'",
             "name": "canComplete"
           },
           {
@@ -18634,40 +18641,9 @@
           "columnOrder": [
             "kind",
             "number",
-            "title",
-            "_actions"
+            "title"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/{page}?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 110
-            },
             "kind": {
               "actions": [],
               "filterable": true,
@@ -18694,6 +18670,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/{page}?id={id}",
               "inlineActions": 1,
               "key": "number",
               "revealOnHover": false,
@@ -18729,40 +18706,9 @@
           "columnOrder": [
             "kind",
             "number",
-            "title",
-            "_actions"
+            "title"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/{page}?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 110
-            },
             "kind": {
               "actions": [],
               "filterable": true,
@@ -18789,6 +18735,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/{page}?id={id}",
               "inlineActions": 1,
               "key": "number",
               "revealOnHover": false,
@@ -19075,7 +19022,7 @@
                     "fa": "علامت خوانده‌شده"
                   },
                   "method": "post",
-                  "showWhen": "row.isRead == false",
+                  "showWhen": "row.receives == true and row.isRead == false",
                   "tone": "secondary",
                   "url": "/a/letter-mark-referral-read",
                   "values": {
@@ -19298,7 +19245,7 @@
                     "fa": "علامت خوانده‌شده"
                   },
                   "method": "post",
-                  "showWhen": "row.isRead == false",
+                  "showWhen": "row.receives == true and row.isRead == false",
                   "tone": "secondary",
                   "url": "/a/letter-mark-referral-read",
                   "values": {
@@ -23255,12 +23202,8 @@
           "head-details": true,
           "hero": true,
           "letter-body": true,
-          "linked": {
-            "open": true
-          },
-          "linked.grid": {
-            "open": true
-          },
+          "linked": true,
+          "linked.grid": true,
           "recipients": true,
           "recipients.table": {
             "mark-read": true
@@ -23915,12 +23858,8 @@
           "head-details": true,
           "hero": true,
           "letter-body": true,
-          "linked": {
-            "open": true
-          },
-          "linked.grid": {
-            "open": true
-          },
+          "linked": true,
+          "linked.grid": true,
           "recipients": true,
           "recipients.table": {
             "mark-read": true
@@ -24334,12 +24273,8 @@
           "head-details": true,
           "hero": true,
           "letter-body": true,
-          "linked": {
-            "open": true
-          },
-          "linked.grid": {
-            "open": true
-          },
+          "linked": true,
+          "linked.grid": true,
           "recipients": true,
           "recipients.table": {
             "mark-read": true
@@ -24770,12 +24705,8 @@
           "head-details": true,
           "hero": true,
           "letter-body": true,
-          "linked": {
-            "open": true
-          },
-          "linked.grid": {
-            "open": true
-          },
+          "linked": true,
+          "linked.grid": true,
           "recipients": true,
           "recipients.table": {
             "mark-read": true
@@ -25193,12 +25124,8 @@
           "head-details": true,
           "hero": true,
           "letter-body": true,
-          "linked": {
-            "open": true
-          },
-          "linked.grid": {
-            "open": true
-          },
+          "linked": true,
+          "linked.grid": true,
           "recipients": true,
           "recipients.table": {
             "mark-read": true
@@ -27850,12 +27777,8 @@
           "head-details": true,
           "hero": true,
           "letter-body": true,
-          "linked": {
-            "open": true
-          },
-          "linked.grid": {
-            "open": true
-          },
+          "linked": true,
+          "linked.grid": true,
           "recipients": true,
           "recipients.table": {
             "mark-read": true

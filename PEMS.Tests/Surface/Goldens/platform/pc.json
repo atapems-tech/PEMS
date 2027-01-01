@@ -638,18 +638,30 @@
       "parameters": {
         "steps": [
           {
+            "as": "chosen",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "level": "if(values.kind == 'RequesterManager', values.managerLevel, '')",
+                "module": "if(isEmpty(trim(values.requiredAction)), '', 'PartCatalogue')",
+                "scope": "pick(values.scopeType, 'Department', values.departmentIds, 'Discipline', values.disciplineIds, 'MaintenanceGroup', values.maintenanceGroupIds, 'Team', values.teamIds, '')"
+              }
+            }
+          },
+          {
             "as": "responsibility",
             "handler": "record.update",
             "parameters": {
               "map": {
                 "isActive": "is-active",
                 "kind": "kind",
-                "managerLevel": "manager-level",
+                "level": "manager-level",
+                "module": "required-module",
                 "positionIds": "positions",
                 "requiredAction": "required-action",
                 "roleName": "role-name",
+                "scope": "scope-value",
                 "scopeType": "scope-type",
-                "scopeValue": "scope-value",
                 "selectionStrategy": "selection-strategy"
               },
               "model": "part-catalogue.responsibility"
@@ -658,70 +670,15 @@
               "id": "field:id",
               "isActive": "field:isActive",
               "kind": "field:kind",
-              "managerLevel": "field:managerLevel",
+              "level": "step:chosen.level",
+              "module": "step:chosen.module",
               "positionIds": "field:positionIds",
               "requiredAction": "field:requiredAction",
               "roleName": "field:roleName",
+              "scope": "step:chosen.scope",
               "scopeType": "field:scopeType",
-              "scopeValue": "field:scopeValue",
               "selectionStrategy": "field:selectionStrategy"
             }
-          },
-          {
-            "handler": "record.update",
-            "parameters": {
-              "map": {
-                "module": "required-module"
-              },
-              "model": "part-catalogue.responsibility"
-            },
-            "values": {
-              "id": "field:id",
-              "module": "literal:"
-            },
-            "when": "isEmpty(trim(values.requiredAction))"
-          },
-          {
-            "handler": "record.update",
-            "parameters": {
-              "map": {
-                "module": "required-module"
-              },
-              "model": "part-catalogue.responsibility"
-            },
-            "values": {
-              "id": "field:id",
-              "module": "literal:PartCatalogue"
-            },
-            "when": "!isEmpty(trim(values.requiredAction))"
-          },
-          {
-            "handler": "record.update",
-            "parameters": {
-              "map": {
-                "scope": "scope-value"
-              },
-              "model": "part-catalogue.responsibility"
-            },
-            "values": {
-              "id": "field:id",
-              "scope": "literal:"
-            },
-            "when": "values.scopeType == 'None'"
-          },
-          {
-            "handler": "record.update",
-            "parameters": {
-              "map": {
-                "level": "manager-level"
-              },
-              "model": "part-catalogue.responsibility"
-            },
-            "values": {
-              "id": "field:id",
-              "level": "literal:"
-            },
-            "when": "values.kind != 'RequesterManager'"
           }
         ]
       },
@@ -2658,6 +2615,24 @@
           "scopeValue": "scope-value",
           "selectionStrategy": "selection-strategy"
         },
+        "computed": [
+          {
+            "expression": "if(row['scope-type'] == 'Department', row['scope-value'], '')",
+            "name": "departmentIds"
+          },
+          {
+            "expression": "if(row['scope-type'] == 'Discipline', row['scope-value'], '')",
+            "name": "disciplineIds"
+          },
+          {
+            "expression": "if(row['scope-type'] == 'MaintenanceGroup', row['scope-value'], '')",
+            "name": "maintenanceGroupIds"
+          },
+          {
+            "expression": "if(row['scope-type'] == 'Team', row['scope-value'], '')",
+            "name": "teamIds"
+          }
+        ],
         "fields": [
           "id",
           "kind",
@@ -2686,6 +2661,62 @@
       "kind": "data-source",
       "permission": "PartCatalogue.Admin",
       "provider": "role-options",
+      "serves": "provider"
+    },
+    "/d/pc-admin-scope-departments": {
+      "key": "pc-admin-scope-departments",
+      "kind": "data-source",
+      "parameters": {
+        "label": "name",
+        "model": "organization.department",
+        "order": "name",
+        "permission": "PartCatalogue.Admin"
+      },
+      "permission": "PartCatalogue.Admin",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/pc-admin-scope-disciplines": {
+      "key": "pc-admin-scope-disciplines",
+      "kind": "data-source",
+      "parameters": {
+        "label": "name",
+        "model": "organization.discipline",
+        "order": "name",
+        "permission": "PartCatalogue.Admin"
+      },
+      "permission": "PartCatalogue.Admin",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/pc-admin-scope-groups": {
+      "key": "pc-admin-scope-groups",
+      "kind": "data-source",
+      "parameters": {
+        "label": "name",
+        "model": "organization.maintenance-group",
+        "order": "name",
+        "permission": "PartCatalogue.Admin"
+      },
+      "permission": "PartCatalogue.Admin",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/pc-admin-scope-teams": {
+      "key": "pc-admin-scope-teams",
+      "kind": "data-source",
+      "parameters": {
+        "label": "name",
+        "model": "organization.team",
+        "order": "name",
+        "permission": "PartCatalogue.Admin"
+      },
+      "permission": "PartCatalogue.Admin",
+      "provider": "record-options",
+      "providerGate": true,
       "serves": "provider"
     },
     "/d/pc-admin-section-groups": {
@@ -9833,13 +9864,70 @@
         "requiredAction",
         "roleName",
         "scopeType",
-        "scopeValue",
+        "departmentIds",
+        "disciplineIds",
+        "maintenanceGroupIds",
+        "teamIds",
         "managerLevel",
         "selectionStrategy",
         "isActive",
         "positionIds"
       ],
       "fields": {
+        "departmentIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Departments",
+            "fa": "دپارتمان‌ها"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "departmentIds",
+          "optionsFrom": "pc-admin-scope-departments",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.scopeType == 'Department'",
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.scopeType == 'Department'"
+        },
+        "disciplineIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Disciplines",
+            "fa": "دیسیپلین‌ها"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "disciplineIds",
+          "optionsFrom": "pc-admin-scope-disciplines",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.scopeType == 'Discipline'",
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.scopeType == 'Discipline'"
+        },
         "id": {
           "autoFocus": false,
           "columnToggles": false,
@@ -9914,6 +10002,33 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false
+        },
+        "maintenanceGroupIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Maintenance groups",
+            "fa": "گروه‌های نگهداری"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "maintenanceGroupIds",
+          "optionsFrom": "pc-admin-scope-groups",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.scopeType == 'MaintenanceGroup'",
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.scopeType == 'MaintenanceGroup'"
         },
         "managerLevel": {
           "autoFocus": false,
@@ -10042,35 +10157,6 @@
           "secret": false,
           "slugFrozen": false
         },
-        "scopeValue": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Scope ids",
-            "fa": "شناسه‌های محدوده"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "multiple": false,
-          "name": "scopeValue",
-          "ordered": false,
-          "placeholder": {
-            "en": "comma separated ids",
-            "fa": "شناسه‌ها با کاما"
-          },
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
         "selectionStrategy": {
           "autoFocus": false,
           "columnToggles": false,
@@ -10096,6 +10182,33 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false
+        },
+        "teamIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Teams",
+            "fa": "تیم‌ها"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "teamIds",
+          "optionsFrom": "pc-admin-scope-teams",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.scopeType == 'Team'",
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.scopeType == 'Team'"
         }
       },
       "key": "pc-admin-save-responsibility",
@@ -10114,13 +10227,70 @@
         "requiredAction",
         "roleName",
         "scopeType",
-        "scopeValue",
+        "departmentIds",
+        "disciplineIds",
+        "maintenanceGroupIds",
+        "teamIds",
         "managerLevel",
         "selectionStrategy",
         "isActive",
         "positionIds"
       ],
       "fields": {
+        "departmentIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Departments",
+            "fa": "دپارتمان‌ها"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "departmentIds",
+          "optionsFrom": "pc-admin-scope-departments",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.scopeType == 'Department'",
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.scopeType == 'Department'"
+        },
+        "disciplineIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Disciplines",
+            "fa": "دیسیپلین‌ها"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "disciplineIds",
+          "optionsFrom": "pc-admin-scope-disciplines",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.scopeType == 'Discipline'",
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.scopeType == 'Discipline'"
+        },
         "id": {
           "autoFocus": false,
           "columnToggles": false,
@@ -10195,6 +10365,33 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false
+        },
+        "maintenanceGroupIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Maintenance groups",
+            "fa": "گروه‌های نگهداری"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "maintenanceGroupIds",
+          "optionsFrom": "pc-admin-scope-groups",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.scopeType == 'MaintenanceGroup'",
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.scopeType == 'MaintenanceGroup'"
         },
         "managerLevel": {
           "autoFocus": false,
@@ -10323,35 +10520,6 @@
           "secret": false,
           "slugFrozen": false
         },
-        "scopeValue": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Scope ids",
-            "fa": "شناسه‌های محدوده"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "multiple": false,
-          "name": "scopeValue",
-          "ordered": false,
-          "placeholder": {
-            "en": "comma separated ids",
-            "fa": "شناسه‌ها با کاما"
-          },
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
         "selectionStrategy": {
           "autoFocus": false,
           "columnToggles": false,
@@ -10377,6 +10545,33 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false
+        },
+        "teamIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Teams",
+            "fa": "تیم‌ها"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "teamIds",
+          "optionsFrom": "pc-admin-scope-teams",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.scopeType == 'Team'",
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "values.scopeType == 'Team'"
         }
       },
       "key": "pc-admin-save-responsibility",
@@ -21300,6 +21495,10 @@
       "pc-admin-responsibility-choices",
       "pc-admin-responsibility-for-edit",
       "pc-admin-role-choices",
+      "pc-admin-scope-departments",
+      "pc-admin-scope-disciplines",
+      "pc-admin-scope-groups",
+      "pc-admin-scope-teams",
       "pc-admin-section-groups",
       "pc-admin-sections",
       "pc-admin-settings",
@@ -38061,6 +38260,10 @@
         "/d/pc-admin-responsibility-choices": true,
         "/d/pc-admin-responsibility-for-edit": true,
         "/d/pc-admin-role-choices": true,
+        "/d/pc-admin-scope-departments": true,
+        "/d/pc-admin-scope-disciplines": true,
+        "/d/pc-admin-scope-groups": true,
+        "/d/pc-admin-scope-teams": true,
         "/d/pc-admin-section-groups": true,
         "/d/pc-admin-sections": true,
         "/d/pc-admin-settings": true,
@@ -38784,6 +38987,10 @@
         "/d/pc-admin-responsibility-choices": true,
         "/d/pc-admin-responsibility-for-edit": true,
         "/d/pc-admin-role-choices": true,
+        "/d/pc-admin-scope-departments": true,
+        "/d/pc-admin-scope-disciplines": true,
+        "/d/pc-admin-scope-groups": true,
+        "/d/pc-admin-scope-teams": true,
         "/d/pc-admin-section-groups": true,
         "/d/pc-admin-sections": true,
         "/d/pc-admin-settings": true,

@@ -35,40 +35,9 @@
             "reason",
             "severity",
             "revisions",
-            "rejections",
-            "_actions"
+            "rejections"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/eng-doc-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 110
-            },
             "discipline": {
               "actions": [],
               "filterable": true,
@@ -95,6 +64,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/eng-doc-details?id={id}",
               "inlineActions": 1,
               "key": "documentNo",
               "revealOnHover": false,
@@ -351,40 +321,9 @@
             "status",
             "rejections",
             "revisions",
-            "firstPass",
-            "_actions"
+            "firstPass"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/eng-doc-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 110
-            },
             "discipline": {
               "actions": [],
               "filterable": true,
@@ -411,6 +350,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/eng-doc-details?id={id}",
               "inlineActions": 1,
               "key": "documentNo",
               "revealOnHover": false,
@@ -518,40 +458,9 @@
             "status",
             "rejections",
             "revisions",
-            "firstPass",
-            "_actions"
+            "firstPass"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/eng-doc-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 110
-            },
             "discipline": {
               "actions": [],
               "filterable": true,
@@ -578,6 +487,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/eng-doc-details?id={id}",
               "inlineActions": 1,
               "key": "documentNo",
               "revealOnHover": false,
@@ -799,9 +709,7 @@
       },
       "shows": {
         "/p/engineering-dashboard": {
-          "attention": {
-            "open": true
-          },
+          "attention": true,
           "discipline-risk": true,
           "filters": true,
           "h-attention": true,
@@ -811,12 +719,8 @@
           "h-risk": true,
           "h-summary": true,
           "mdr-link": true,
-          "most-rejected": {
-            "open": true
-          },
-          "revision-pressure": {
-            "open": true
-          },
+          "most-rejected": true,
+          "revision-pressure": true,
           "t-approved": true,
           "t-approved-rate": true,
           "t-first-pass": true,
@@ -838,9 +742,7 @@
       },
       "shows": {
         "/p/engineering-dashboard": {
-          "attention": {
-            "open": true
-          },
+          "attention": true,
           "discipline-risk": true,
           "filters": true,
           "h-attention": true,
@@ -850,12 +752,8 @@
           "h-risk": true,
           "h-summary": true,
           "mdr-link": true,
-          "most-rejected": {
-            "open": true
-          },
-          "revision-pressure": {
-            "open": true
-          },
+          "most-rejected": true,
+          "revision-pressure": true,
           "t-approved": true,
           "t-approved-rate": true,
           "t-first-pass": true,
@@ -877,9 +775,7 @@
       },
       "shows": {
         "/p/engineering-dashboard": {
-          "attention": {
-            "open": true
-          },
+          "attention": true,
           "discipline-risk": true,
           "filters": true,
           "h-attention": true,
@@ -889,12 +785,8 @@
           "h-risk": true,
           "h-summary": true,
           "mdr-link": true,
-          "most-rejected": {
-            "open": true
-          },
-          "revision-pressure": {
-            "open": true
-          },
+          "most-rejected": true,
+          "revision-pressure": true,
           "t-approved": true,
           "t-approved-rate": true,
           "t-first-pass": true,
@@ -916,9 +808,7 @@
       },
       "shows": {
         "/p/engineering-dashboard": {
-          "attention": {
-            "open": true
-          },
+          "attention": true,
           "discipline-risk": true,
           "filters": true,
           "h-attention": true,
@@ -928,12 +818,8 @@
           "h-risk": true,
           "h-summary": true,
           "mdr-link": true,
-          "most-rejected": {
-            "open": true
-          },
-          "revision-pressure": {
-            "open": true
-          },
+          "most-rejected": true,
+          "revision-pressure": true,
           "t-approved": true,
           "t-approved-rate": true,
           "t-first-pass": true,
@@ -955,9 +841,7 @@
       },
       "shows": {
         "/p/engineering-dashboard": {
-          "attention": {
-            "open": true
-          },
+          "attention": true,
           "discipline-risk": true,
           "filters": true,
           "h-attention": true,
@@ -967,12 +851,8 @@
           "h-risk": true,
           "h-summary": true,
           "mdr-link": true,
-          "most-rejected": {
-            "open": true
-          },
-          "revision-pressure": {
-            "open": true
-          },
+          "most-rejected": true,
+          "revision-pressure": true,
           "t-approved": true,
           "t-approved-rate": true,
           "t-first-pass": true,
@@ -994,9 +874,7 @@
       },
       "shows": {
         "/p/engineering-dashboard": {
-          "attention": {
-            "open": true
-          },
+          "attention": true,
           "discipline-risk": true,
           "filters": true,
           "h-attention": true,
@@ -1006,12 +884,8 @@
           "h-risk": true,
           "h-summary": true,
           "mdr-link": true,
-          "most-rejected": {
-            "open": true
-          },
-          "revision-pressure": {
-            "open": true
-          },
+          "most-rejected": true,
+          "revision-pressure": true,
           "t-approved": true,
           "t-approved-rate": true,
           "t-first-pass": true,

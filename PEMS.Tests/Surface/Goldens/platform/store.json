@@ -383,6 +383,31 @@
             "values": {
               "id": "field:id"
             }
+          },
+          {
+            "as": "order",
+            "handler": "record.read",
+            "parameters": {
+              "model": "work.work-order",
+              "permission": "StoreRequisition.Create"
+            },
+            "values": {
+              "id": "step:requisition.work-order"
+            },
+            "when": "not isEmpty(steps.line['work-order-material']) and not isEmpty(steps.requisition['work-order'])"
+          },
+          {
+            "handler": "values.compute",
+            "parameters": {
+              "message": {
+                "en": "The line was removed. Its need on work order {number} is open again.",
+                "fa": "ردیف حذف شد. نیاز آن در دستور کار {number} دوباره باز است."
+              }
+            },
+            "values": {
+              "number": "step:order.work-order-number"
+            },
+            "when": "not isEmpty(steps.order['work-order-number'])"
           }
         ]
       },

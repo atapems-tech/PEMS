@@ -1,5 +1,7 @@
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.DependencyInjection;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
@@ -60,13 +62,42 @@ public sealed class CorrectedRecordsShippedTests
         Assert.Contains(steps.Take(delete), s => s["parameters"]?["refuse"] is JsonArray rules && rules.Any(r => ((string?)r!["when"])?.Contains("raft'") == true));
     }
 
-    /// <summary>A line that came from a work order leaves its need open again: the message after the removal names the order.</summary>
-    [Fact]
-    public void The_removal_of_a_line_from_a_work_order_names_the_order()
+    /// <summary>The record steps of an action with these values in place of the database.</summary>
+    private sealed class Stored(string handler, Dictionary<string, Dictionary<string, string?>> rows) : IActionHandler
     {
-        var told = Steps("store-requisition-remove-line")[^1];
-        Assert.Equal("not isEmpty(steps.order['work-order-number'])", (string?)told["when"]);
-        Assert.All(new[] { "en", "fa" }, l => Assert.Contains("{number}", (string?)told["parameters"]!["message"]![l]));
+        public string Key => handler;
+        public IReadOnlyCollection<string>? AllowedRoles => null;
+        public Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
+            => Task.FromResult(ActionOutcome.Done(returned: rows.GetValueOrDefault((string?)invocation.Parameters?["model"] ?? "")));
+    }
+
+    private sealed class Direct : IActionTransaction
+    {
+        public Task<ActionOutcome> RunAsync(Func<Task<ActionOutcome>> body, CancellationToken ct) => body();
+    }
+
+    /// <summary>A line that came from a work order leaves its need open again: the message after the removal names the order.</summary>
+    [Theory]
+    [InlineData("7", "3", "WO-0003")]
+    [InlineData(null, "3", null)]   // the line was added by hand
+    [InlineData(null, null, null)]
+    public async Task The_removal_of_a_line_from_a_work_order_names_the_order(string? need, string? order, string? named)
+    {
+        Dictionary<string, Dictionary<string, string?>> rows = new()
+        {
+            ["warehouse.store-requisition-line"] = new() { ["store-requisition"] = "5", ["work-order-material"] = need },
+            ["warehouse.store-requisition"] = new() { ["state"] = "draft", ["work-order"] = order },
+            ["work.work-order"] = new() { ["work-order-number"] = "WO-0003" },
+        };
+        await using var services = new ServiceCollection().AddSingleton<IActionHandler, ValuesComputeStep>()
+            .AddSingleton<IActionHandler>(new Stored("record.read", rows)).AddSingleton<IActionHandler>(new Stored("record.delete", [])).BuildServiceProvider();
+
+        var outcome = await new StepsAction(services, new Direct()).ExecuteAsync(new ActionInvocation(
+            new Dictionary<string, string?> { ["id"] = "9" }, "en", ["Storekeeper"], "tester", (JsonObject)Action("store-requisition-remove-line")["parameters"]!), default);
+
+        Assert.True(outcome.Ok);
+        if (named is null) { Assert.Null(outcome.Message); return; }   // the text of the action itself is shown
+        Assert.All(new[] { "en", "fa" }, l => Assert.Contains(named, outcome.Message!.Texts[l]));
     }
 
     [Fact]

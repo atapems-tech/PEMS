@@ -20,6 +20,9 @@ public sealed partial class EveryTextEditedTests(ShippedPackageWorld world) : IC
     [GeneratedRegex(@"^(\(|'|[a-z][A-Za-z0-9]*(\(|\.|$))")]
     private static partial Regex Formula();
 
+    /// <summary>A screen or layout the program shows itself (sign-in, recovery, errors) is read-only in the editor: definition-catalog.json, <c>readOnly</c>. See ProgramPagesTests.</summary>
+    private static bool OfTheProgram(JsonObject part) => part["payload"] is JsonObject payload && (bool?)(payload["program"] ?? payload["screen"]?["program"]) == true;
+
     /// <summary>The English texts of the bilingual values under a node; with <paramref name="mark"/> each gets the mark.</summary>
     private static List<string> Texts(JsonNode? node, bool mark = false)
     {
@@ -27,7 +30,7 @@ public sealed partial class EveryTextEditedTests(ShippedPackageWorld world) : IC
         void Walk(JsonNode? n)
         {
             if (n is JsonArray items) { foreach (var item in items) Walk(item); return; }
-            if (n is not JsonObject o) return;
+            if (n is not JsonObject o || OfTheProgram(o)) return;
             if (o["en"] is JsonValue text && text.GetValueKind() == JsonValueKind.String && o.ContainsKey("fa") && !Formula().IsMatch(text.ToString()))
             {
                 if (mark && !text.ToString().EndsWith(Mark, StringComparison.Ordinal)) o["en"] = text.ToString() + Mark;
@@ -90,7 +93,7 @@ public sealed partial class EveryTextEditedTests(ShippedPackageWorld world) : IC
     }
 
     /// <summary>The lookups by name: a model writes them as an object, and the store keeps the names of an object in its own order.</summary>
-    private static JsonNode InOneOrder(string payload)
+    internal static JsonNode InOneOrder(string payload)
     {
         var node = JsonNode.Parse(payload)!;
         if (node["parameters"]?["lookups"] is JsonArray lookups)

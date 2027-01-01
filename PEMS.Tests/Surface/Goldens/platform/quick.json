@@ -570,40 +570,9 @@
             "description",
             "status",
             "missing",
-            "actionLabel",
-            "_actions"
+            "actionLabel"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "{raw.url}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 110
-            },
             "actionLabel": {
               "actions": [],
               "filterable": true,
@@ -681,6 +650,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "{raw.url}",
               "inlineActions": 1,
               "key": "title",
               "revealOnHover": false,
@@ -742,9 +712,7 @@
       "shows": {
         "/p/quick-setup": {
           "import": true,
-          "steps": {
-            "open": true
-          }
+          "steps": true
         }
       }
     },
@@ -759,9 +727,7 @@
       "shows": {
         "/p/quick-setup": {
           "import": true,
-          "steps": {
-            "open": true
-          }
+          "steps": true
         }
       }
     }

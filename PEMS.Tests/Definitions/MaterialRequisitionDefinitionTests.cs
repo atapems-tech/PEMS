@@ -47,7 +47,7 @@ public sealed class MaterialRequisitionDefinitionTests
 
         // the stored status texts are the ones the tables hold
         var stored = (JsonObject)File("model", Requisition)["storage"]!["adopt"]!["columns"]!["state"]!["values"]!;
-        Assert.Equal(["Draft", "Submitted", "Under Technical Review", "Approved", "Issued to Procurement", "Closed", "Cancelled"], stored.Select(v => (string)v.Value!).ToArray());
+        Assert.Equal(["Approved", "Cancelled", "Closed", "Draft", "Issued to Procurement", "Submitted", "Under Technical Review"], stored.Select(v => (string)v.Value!).ToArray());
     }
 
     [Fact]

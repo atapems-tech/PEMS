@@ -43,6 +43,7 @@ public sealed class ParameterSettingsTests
                 "guards": [ { "when": "record.amount > settings['shop.settings']['most']", "message": { "fa": "زیاد است.", "en": "Too much." } } ] } ] }
             """;
         Assert.True(ParameterSettings.Asks(flow));
+        Assert.True(ParameterSettings.Asks(JsonNode.Parse(flow)!.ToJsonString()));   // as the store serves it: a quote is \u0027 there
         Assert.DoesNotContain(new WorkflowDefinitionPart().Validate(flow, new DefinitionLimits()), e => e.Pointer.Contains("guards"));
     }
 

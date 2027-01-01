@@ -308,9 +308,7 @@
       "what": "full test run not green on this state",
       "tokens": 100,
       "found": 1,
-      "open": [
-        "the whole test suite: last run on parts of it only"
-      ]
+      "open": []
     },
     "reader": {
       "category": "Works",

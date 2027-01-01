@@ -49,53 +49,9 @@
             "targetId",
             "status",
             "createdDate",
-            "printCount",
-            "_actions"
+            "printCount"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "label",
-                  "label": {
-                    "en": "Label (PDF)",
-                    "fa": "برچسب (PDF)"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/x/barcode-label-pdf?id={id}",
-                  "values": {}
-                },
-                {
-                  "inDialog": false,
-                  "key": "print",
-                  "label": {
-                    "en": "Print and record",
-                    "fa": "چاپ و ثبت"
-                  },
-                  "method": "get",
-                  "showWhen": "row.status == 'Active'",
-                  "tone": "secondary",
-                  "url": "/f/barcode-print?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 220
-            },
             "code": {
               "actions": [],
               "filterable": true,
@@ -276,10 +232,7 @@
           "btn-bulk": true,
           "btn-scan": true,
           "btn-verify": true,
-          "recent": {
-            "label": true,
-            "print": true
-          }
+          "recent": true
         }
       }
     },
@@ -295,10 +248,7 @@
           "btn-bulk": true,
           "btn-scan": true,
           "btn-verify": true,
-          "recent": {
-            "label": true,
-            "print": true
-          }
+          "recent": true
         }
       }
     },
@@ -314,10 +264,7 @@
           "btn-bulk": true,
           "btn-scan": true,
           "btn-verify": true,
-          "recent": {
-            "label": true,
-            "print": true
-          }
+          "recent": true
         }
       }
     },
@@ -333,10 +280,7 @@
           "btn-bulk": true,
           "btn-scan": true,
           "btn-verify": true,
-          "recent": {
-            "label": true,
-            "print": true
-          }
+          "recent": true
         }
       }
     },
@@ -352,10 +296,7 @@
           "btn-bulk": true,
           "btn-scan": true,
           "btn-verify": true,
-          "recent": {
-            "label": true,
-            "print": true
-          }
+          "recent": true
         }
       }
     },
@@ -371,10 +312,7 @@
           "btn-bulk": true,
           "btn-scan": true,
           "btn-verify": true,
-          "recent": {
-            "label": true,
-            "print": true
-          }
+          "recent": true
         }
       }
     }
