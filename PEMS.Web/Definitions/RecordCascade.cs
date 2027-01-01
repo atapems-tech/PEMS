@@ -75,30 +75,27 @@ public static class RecordCascade
     internal static async Task<bool> InUseAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id,
         IReadOnlySet<(string Type, string Field)> except, CancellationToken ct)
     {
-        var registry = services.GetRequiredService<RecordModelRegistry>();
-        var pointing = await registry.ModelsAsync(ct);
-        foreach (var other in pointing)
-            foreach (var f in other.Fields.Where(f => f.Type == "lookup" && f.Target == type.Key && !except.Contains((other.Key, f.Name))))
-                if (await RecordDb.CountAsync(db,
-                    $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(other.Key)} WHERE {RecordSql.Column(other, f.Name)} = @p0) THEN 1 ELSE 0 END;",
-                    [id], ct) == 1)
-                    return true;
-        return await ValueKeptAsync(services, db, type, id, ct);
+        var models = await services.GetRequiredService<RecordModelRegistry>().ModelsAsync(ct);
+        return await AnyAsync(db, models.SelectMany(other => other.Fields
+            .Where(f => f.Type == "lookup" && f.Target == type.Key && !except.Contains((other.Key, f.Name)))
+            .Select(f => $"SELECT 1 FROM {RecordSql.Quoted(other.Key)} WHERE {RecordSql.Column(other, f.Name)} = @p0")).Concat(Keeping(models, type)), id, ct);
     }
 
     /// <summary>Whether a row of another model keeps the value of this row of a value list: a choice field whose list is the model.</summary>
     internal static async Task<bool> ValueKeptAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id, CancellationToken ct)
     {
-        if (type.OptionValue is not { } value || type.Field(value) is null) return false;
-        foreach (var other in await services.GetRequiredService<RecordModelRegistry>().ModelsAsync(ct))
-            foreach (var f in other.Fields.Where(f => f.List == type.Key))
-                if (await RecordDb.CountAsync(db,
-                    $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(other.Key)} o JOIN {RecordSql.Quoted(type.Key)} l "
-                    + $"ON l.{RecordSql.Column(type, value)} = o.{RecordSql.Column(other, f.Name)} WHERE l.{RecordSql.Column(type, "id")} = @p0) THEN 1 ELSE 0 END;",
-                    [id], ct) == 1)
-                    return true;
-        return false;
+        return await AnyAsync(db, Keeping(await services.GetRequiredService<RecordModelRegistry>().ModelsAsync(ct), type), id, ct);
     }
+
+    private static IEnumerable<string> Keeping(IEnumerable<RecordModel> models, RecordModel type)
+        => type.OptionValue is not { } value || type.Field(value) is null ? [] : models.SelectMany(other => other.Fields.Where(f => f.List == type.Key)
+            .Select(f => $"SELECT 1 FROM {RecordSql.Quoted(other.Key)} o JOIN {RecordSql.Quoted(type.Key)} l "
+                + $"ON l.{RecordSql.Column(type, value)} = o.{RecordSql.Column(other, f.Name)} WHERE l.{RecordSql.Column(type, "id")} = @p0"));
+
+    // one question to the database for all the places
+    private static async Task<bool> AnyAsync(PEMSDbContext db, IEnumerable<string> rows, int id, CancellationToken ct)
+        => string.Join(" OR ", rows.Select(r => $"EXISTS ({r})")) is { Length: > 0 } any
+            && await RecordDb.CountAsync(db, $"SELECT CASE WHEN {any} THEN 1 ELSE 0 END;", [id], ct) == 1;
 
     /// <summary>Runs the parts that come before the record's own row: the link and side-row statements, and the rows of the child models (each with its audit
     /// row and rollups). False when a part is not set up or a child row is in use (the caller rolls back).</summary>

@@ -78,10 +78,8 @@ public class NotificationService : INotificationService
     public async Task TellAsync(IReadOnlyCollection<int> userIds, Func<CultureInfo, (string Title, string Message)> text, CultureInfo otherwise,
         string? linkUrl = null, string? relatedType = null, int? relatedId = null)
     {
-        var known = new Dictionary<int, string?>();
-        foreach (var some in userIds.Chunk(500))
-            foreach (var user in await _context.Users.Where(u => some.Contains(u.Id) && u.Language != null).Select(u => new { u.Id, u.Language }).ToListAsync())
-                known[user.Id] = user.Language;
+        // all the ids in one parameter, however many they are
+        var known = await _context.Users.Where(u => EF.Parameter(userIds).Contains(u.Id) && u.Language != null).ToDictionaryAsync(u => u.Id, u => u.Language);
         foreach (var readers in userIds.GroupBy(id => known.GetValueOrDefault(id)))
         {
             var (title, message) = text(readers.Key is { } language ? CultureInfo.GetCultureInfo(language) : otherwise);
