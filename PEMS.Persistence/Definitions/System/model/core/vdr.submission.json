@@ -205,6 +205,7 @@
           }
         ],
         "buttonsWidth": 160,
+        "buttonsInRow": 5,
         "args": { "id": "submissions", "title": null },
         "rows": {
           "permission": "VDR.View",
@@ -285,6 +286,7 @@
           { "key": "download", "url": "/Files/Download/{raw.value}", "icon": "bi-download", "label": { "en": "Download", "fa": "دانلود" } }
         ],
         "buttonsWidth": 110,
+        "buttonsInRow": 2,
         "args": { "idField": "value", "id": "files", "title": null },
         "rows": {
           "description": {
@@ -322,6 +324,7 @@
     "form": {
       "vdr-comment-sheet": {
         "title": { "en": "Upload the comment sheet", "fa": "بارگذاری برگه نظر" },
+        "openIn": "dialog",
         "submitLabel": { "en": "Upload the comment sheet", "fa": "بارگذاری برگه نظر" },
         "save": {
           "title": { "fa": "پیوست برگه‌ی نظرات", "en": "Attach the comment sheet" },
@@ -338,6 +341,7 @@
       },
       "vdr-reply-sheet": {
         "title": { "en": "Upload the reply sheet", "fa": "بارگذاری برگه پاسخ" },
+        "openIn": "dialog",
         "submitLabel": { "en": "Upload the reply sheet", "fa": "بارگذاری برگه پاسخ" },
         "save": {
           "title": { "fa": "پیوست برگه‌ی پاسخ", "en": "Attach the reply sheet" },
@@ -387,6 +391,7 @@
       },
       "vdr-upload-ftp": {
         "title": { "en": "Upload to FTP", "fa": "بارگذاری روی FTP" },
+        "openIn": "dialog",
         "submitLabel": { "en": "Upload to FTP", "fa": "بارگذاری روی FTP" },
         "save": {
           "success": { "fa": "روی FTP بارگذاری شد.", "en": "Uploaded to FTP." },

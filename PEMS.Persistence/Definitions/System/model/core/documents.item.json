@@ -2073,6 +2073,7 @@
       },
       "eng-doc-comment-action": {
         "title": { "en": "Change the action status", "fa": "تغییر وضعیت اقدام" },
+        "openIn": "dialog",
         "submitLabel": { "en": "Change the action status", "fa": "تغییر وضعیت اقدام" },
         "save": {
           "title": { "en": "Set the action status of a comment", "fa": "وضعیت اقدام نظر" },
