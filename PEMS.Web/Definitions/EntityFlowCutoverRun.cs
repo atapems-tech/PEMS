@@ -214,9 +214,11 @@ public static class EntityFlowCutoverRun
         /// <summary>Closes the running instances of this type, so MyWork (Running and Pending only) drops them in the same transaction.</summary>
         private async Task CloseAsync(List<WorkflowInstance> instances, CancellationToken ct)
         {
-            foreach (var instance in instances.Where(i => i.Status == "Running"))
-                CutoverWriter.Close(db, flow, instance,
-                    await db.WorkflowInstanceStages.Where(s => s.WorkflowInstanceId == instance.WorkflowInstanceId && s.Status == "Pending").ToListAsync(ct));
+            var running = instances.Where(i => i.Status == "Running").ToList();
+            var ids = running.ConvertAll(i => i.WorkflowInstanceId);
+            var open = (await db.WorkflowInstanceStages.Where(s => EF.Parameter(ids).Contains(s.WorkflowInstanceId) && s.Status == "Pending").ToListAsync(ct))
+                .ToLookup(s => s.WorkflowInstanceId);
+            foreach (var instance in running) CutoverWriter.Close(db, flow, instance, open[instance.WorkflowInstanceId]);
             await db.SaveChangesAsync(ct);
         }
     }

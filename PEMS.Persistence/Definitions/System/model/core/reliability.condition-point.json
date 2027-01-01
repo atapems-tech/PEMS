@@ -133,12 +133,7 @@
         "title": { "en": "Condition monitoring", "fa": "پایش وضعیت" },
         "layout": "detail-page",
         "permission": "Reliability.View",
-        "columns": [
-          { "key": "foundationStatus", "header": { "en": "Foundation", "fa": "زیرساخت" }, "labels": { "use": "reliability.data-words" } },
-          { "key": "liveTelemetryStatus", "header": { "en": "Live telemetry", "fa": "تله‌متری زنده" }, "width": 160, "labels": { "use": "reliability.data-words" } },
-          { "key": "monitoringPointCount", "header": { "en": "Points", "fa": "نقاط" }, "width": 90, "type": "number" },
-          { "key": "readingCount", "header": { "en": "Readings", "fa": "قرائت‌ها" }, "width": 100, "type": "number" }
-        ],
+        "columns": [{ "use": "reliability.columns-condition-summary" }],
         "args": { "idField": "foundationStatus" },
         "parts": {
           "content": [

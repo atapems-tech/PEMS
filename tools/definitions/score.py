@@ -24,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT / "tools/module-guard"), str(ROOT / "tools/unify")]
 import code_faults  # noqa: E402
+import convert  # noqa: E402
 import editor_places  # noqa: E402
 import faults  # noqa: E402
 import file_audit  # noqa: E402
@@ -40,6 +41,7 @@ SHIPPED, GOLDENS = "PEMS.Persistence/Definitions/System/", ROOT / "PEMS.Tests/Su
 CATEGORIES = ("Works", "Safe", "Editable", "Clear", "Reusable", "Simple")   # in the order of repair: what users notice first
 BLOCK, CONDITION, LINES = 25, 240, 2000   # values of a repeated block; characters of a condition; lines of a definition
 BULK = 50   # more places of one kind are repaired by a script, so they count as this many
+ENTITIES = "PEMS.Domain.Entities"
 SECONDS = 5   # of a thousand tokens, the waiting for tools with it: an estimate until a batch measured it
 NOBODY_ON_PURPOSE = {"/a/execution-gate-emergency-override", "/d/permit-gate-override"}   # the same two as in SurfaceParityTests
 
@@ -99,9 +101,12 @@ def idle_settings():
         for inner in node.values() if isinstance(node, dict) else node if isinstance(node, list) else ():
             names(inner, into, of)
     names(json_of(editor_places.CATALOG), allowed, lambda d: d["properties"] if isinstance(d.get("properties"), dict) else ())
-    for path, text in tree().items():
-        if path.endswith(".json") and path.startswith(SHIPPED):
-            names(json.loads(text), used)
+    for _, document in definitions():
+        payload = document["payload"]
+        names(payload, used)
+        # the engines ask for a setting of a head by another name than it is written with: list.page is listPage
+        used.update(name for name, (section, inner) in convert.HEAD_MAP.get(document["kind"], {}).items()
+            if inner and isinstance(payload.get(section), dict) and inner in payload[section])
     return sorted(allowed - used)
 
 
@@ -136,10 +141,15 @@ def module_lines():
 
 
 def module_names():
-    """Without the keys of texts: "organization.noPosition" is a message, no model."""
+    """Without the keys of texts ("organization.noPosition" is a message, no model) and the words of a C# file that cannot reach the entities: Letter is
+    a paper size there, and Document a class of the PDF library."""
     texts, found = editor_places.TEXTS.read_text(encoding="utf-8-sig"), module_code.snapshot(tree())
-    slug = re.compile(r":: slug (\S+)")
-    return [name for name in sorted({*found["engine-names"], *found["loose-names"]}) if not ((s := slug.search(name)) and f'"{s[1]}"' in texts)]
+
+    def only_a_word(name: str) -> bool:
+        path, _, what = name.partition(" :: ")
+        kind, word = what.split()[:2]
+        return f'"{word}"' in texts if kind == "slug" else kind == "entity" and path.endswith(".cs") and ENTITIES not in tree().get(path, ENTITIES)
+    return [name for name in sorted({*found["engine-names"], *found["loose-names"]}) if not only_a_word(name)]
 
 
 def repeated_blocks():

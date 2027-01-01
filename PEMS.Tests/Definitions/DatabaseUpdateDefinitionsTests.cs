@@ -4,6 +4,7 @@ using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
+using PEMS.Domain.Entities;
 using PEMS.Persistence.Seed;
 using PEMS.Tests.TestSupport;
 using PEMS.UI.Abstractions;

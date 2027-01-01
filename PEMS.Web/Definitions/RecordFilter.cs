@@ -123,7 +123,7 @@ public sealed class RecordFilter(RecordModel type, Func<object?, string> param)
 
     /// <summary>The words of the where grammar, for a definition error.</summary>
     public const string WhereShape = "where is an object: a field to a value or to operators (eq, ne, gt, gte, lt, lte, in, notIn, null), a path lookup.field, "
-        + "\"$or\" (2 to 10 groups), exists / notExists ({ model | entity, match, user | userId | employee, where }), and on a link list linkedFrom / linkedTo "
+        + "\"$or\" (2 to 10 groups), exists / notExists ({ model | entity, match, user | userId | employee, where }), and on a link list linkedFrom "
         + "({ model, field, id }).";
 
     internal static void CheckWhere(JsonObject? parameters, List<DefinitionFieldError> errors)

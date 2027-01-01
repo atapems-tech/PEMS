@@ -1,3 +1,5 @@
+using PEMS.Domain.Entities;
+
 namespace PEMS.Application.DTOs;
 
 /// <summary>Where the database stands relative to the migrations shipped with this application build.</summary>
@@ -69,21 +71,6 @@ public class DatabaseUpdateStatusDto
     public DateTime? InstalledAtUtc { get; set; }
     public bool? InstallSucceeded { get; set; }
     public string? InstallSummary { get; set; }
-}
-
-public class DatabaseUpdateRunDto
-{
-    public DateTime StartedAtUtc { get; set; }
-    public double DurationSeconds { get; set; }
-    public string Trigger { get; set; } = string.Empty;
-    public string Mode { get; set; } = string.Empty;
-    public string? FromMigration { get; set; }
-    public string? ToMigration { get; set; }
-    public int MigrationsApplied { get; set; }
-    public bool Succeeded { get; set; }
-    public string? Error { get; set; }
-    public string? PerformedBy { get; set; }
-    public string? BackupFile { get; set; }
 }
 
 public class DatabaseUpdateResultDto

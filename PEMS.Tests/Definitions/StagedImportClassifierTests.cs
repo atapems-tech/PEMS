@@ -85,24 +85,6 @@ public sealed class StagedImportClassifierTests
     }
 
     [Fact]
-    public void A_lookup_within_a_parent_resolves_the_point_of_that_equipment()
-    {
-        var p = P("""{ "lookups": { "equipment": { "match": ["code"] }, "point": { "match": ["code"], "within": "equipment" } } }""");
-        var data = new C.Data(Lookups: Lookups(
-            ("equipment", [new(10, "P-101", "Pump A"), new(11, "P-102", "Pump B")]),
-            ("point", [new(100, "PT-1", "Bearing", ParentId: 10), new(101, "PT-1", "Bearing", ParentId: 11)])));
-
-        var result = C.Classify(Ticket, p, [Row(2, ("equipment", "P-102"), ("point", "pt-1")), Row(3, ("equipment", "P-999"), ("point", "PT-1"))], data);
-
-        Assert.Equal(C.Outcomes.New, result.Rows[0].Outcome);
-        Assert.Equal(11, result.Rows[0].Values["equipment"]);
-        Assert.Equal(101, result.Rows[0].Values["point"]);
-        Assert.Equal(C.Outcomes.Unresolved, result.Rows[1].Outcome);
-        Assert.Equal("UnresolvedEquipment", result.Rows[1].Status);
-        Assert.Null(result.Rows[1].Values["point"]);
-    }
-
-    [Fact]
     public void A_soft_lookup_that_fails_warns_and_leaves_the_field_empty()
     {
         var p = P("""{ "lookups": { "equipment": { "match": ["code"], "missing": "warn" } } }""");

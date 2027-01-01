@@ -428,7 +428,7 @@
                   {
                     "source": "/d/report-procurement-totals",
                     "settings": { "iconClass": "bg-icon-slate" },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "row": "new",
                     "tiles": [{ "id": "kpi-TotalPackages", "value": "TotalPackages", "label": { "en": "Packages", "fa": "بسته‌ها" }, "icon": "bi-folder2-open" }],
                     "filtered": true
@@ -436,14 +436,14 @@
                   {
                     "source": "/d/report-procurement-requisitions",
                     "settings": { "iconClass": "bg-icon-blue" },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "tiles": [{ "id": "kpi-TotalMRs", "value": "TotalMRs", "label": { "en": "MRs", "fa": "MRها" }, "icon": "bi-cart-check" }],
                     "filtered": true
                   },
                   {
                     "source": "/d/report-procurement-quotations",
                     "settings": { "iconClass": "bg-icon-purple" },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "tiles": [{ "id": "kpi-TotalMRQs", "value": "TotalMRQs", "label": { "en": "MRQs", "fa": "MRQها" }, "icon": "bi-file-earmark-spreadsheet" }],
                     "filtered": true
                   },
@@ -471,7 +471,7 @@
                   {
                     "source": "/d/report-procurement-tenders",
                     "settings": { "iconClass": "bg-icon-blue" },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "row": "new",
                     "tiles": [{ "id": "kpi-TotalTenders", "value": "TotalTenders", "label": { "en": "Tenders", "fa": "مناقصه‌ها" }, "icon": "bi-clipboard-check" }],
                     "filtered": true
@@ -479,21 +479,21 @@
                   {
                     "source": "/d/report-procurement-bids",
                     "settings": { "iconClass": "bg-icon-purple" },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "tiles": [{ "id": "kpi-TotalBids", "value": "TotalBids", "label": { "en": "Bids", "fa": "پیشنهادها" }, "icon": "bi-cash-coin" }],
                     "filtered": true
                   },
                   {
                     "source": "/d/report-procurement-contracts",
                     "settings": { "iconClass": "bg-icon-slate" },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "tiles": [{ "id": "kpi-TotalContracts", "value": "TotalContracts", "label": { "en": "Contracts", "fa": "قراردادها" }, "icon": "bi-file-earmark-ruled" }],
                     "filtered": true
                   },
                   {
                     "source": "/d/report-procurement-orders",
                     "settings": { "iconClass": "bg-icon-amber" },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "tiles": [
                       {
                         "id": "kpi-TotalPurchaseOrders",
@@ -507,7 +507,7 @@
                   {
                     "source": "/d/report-procurement-ntps",
                     "settings": { "iconClass": "bg-icon-green" },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "tiles": [
                       {
                         "id": "kpi-TotalNTPsIssued",

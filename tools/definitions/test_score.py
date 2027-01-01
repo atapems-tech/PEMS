@@ -57,6 +57,12 @@ class Score(unittest.TestCase):
         with mock.patch.object(score.module_code, "snapshot", return_value=found):
             self.assertEqual(["A.cs :: entity Letter #1", "B.cs :: slug shop.order #1"], score.module_names())
 
+    def test_the_name_of_an_entity_counts_only_where_the_file_reaches_the_entities(self):
+        found = {"engine-names": ["A.cs :: entity Letter #1", "B.cs :: entity Letter #1"], "loose-names": []}
+        files = {"A.cs": "using PEMS.Domain.Entities;\nvar one = new Letter();", "B.cs": "var size = PageSizes.Letter;"}
+        with mock.patch.object(score.module_code, "snapshot", return_value=found), mock.patch.object(score, "tree", return_value=files):
+            self.assertEqual(["A.cs :: entity Letter #1"], score.module_names())
+
 
 if __name__ == "__main__":
     unittest.main()

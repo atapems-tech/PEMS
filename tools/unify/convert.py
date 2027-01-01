@@ -38,7 +38,7 @@ MEMBER_KIND = {"pages": "page", "forms": "form", "sources": "data-source", "acti
                "seed": "reference-data", "components": "component", "layouts": "layout"}
 HEAD = {"model": "model", "flow": "flow", "screen": "screen", "module": "module"}
 SECTION_ORDER = {
-    "model": ["model", "shared", "menu", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search",
+    "model": ["model", "shared", "menu", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "reminders", "search",
     "index",
               "defaults", "seed", "import", "palette", "pages", "forms", "sources", "actions", "components"],
     "flow": ["flow", "shared", "facts", "statuses", "transitions", "actors", "timers", "effects", "legacy", "rows"],

@@ -8,17 +8,17 @@
     "exceptions": 125,
     "no-place": 1,
     "not-allowed": 0,
-    "one-language": 10,
+    "one-language": 9,
     "not-translated": 0,
     "module-lines": 0,
-    "module-names": 4,
-    "repeated-blocks": 2,
+    "module-names": 0,
+    "repeated-blocks": 1,
     "wrong-home": 0,
-    "idle-settings": 25,
+    "idle-settings": 3,
     "long-code": 0,
-    "repeated-lines": 17,
-    "reads-in-loops": 20,
-    "long-conditions": 10,
+    "repeated-lines": 0,
+    "reads-in-loops": 0,
+    "long-conditions": 5,
     "spare-values": 0,
     "large-definitions": 9
   },
@@ -261,6 +261,45 @@
       ],
       "pems-upload.js names it when it opens the preview": [
         "d: PemsScriptTemplates.razor 249"
+      ]
+    },
+    "reads-in-loops": {
+      "a loop over batches: one query for each 200 or 500 rows": [
+        "PEMS.Persistence/Servises/DefinitionService.Archive.cs:",
+        "PEMS.Persistence/Servises/NotificationService.cs:"
+      ],
+      "a runner: each step or definition is changed, recorded and committed by itself": [
+        "PEMS.Persistence/Definitions/Conversion/ConversionStep.cs:",
+        "PEMS.Persistence/Servises/DefinitionService.Moved.cs:"
+      ],
+      "a retry: the next attempt comes only after another user took the number": [
+        "PEMS.Persistence/Servises/NumberingService.cs:"
+      ],
+      "one question for each table, rule or list a definition names, never for each row": [
+        "PEMS.Web/Definitions/RecordLinkTargets.cs:",
+        "PEMS.Web/Definitions/RecordNumbers.cs:",
+        "PEMS.Web/Definitions/RecordWrites.Checks.cs:",
+        "PEMS.Web/Navigation/NavigationBadges.cs:"
+      ],
+      "each person is asked with the own roles and rights": [
+        "PEMS.Web/Definitions/RecordPersonalRules.cs:"
+      ],
+      "the loop itself writes the rows the next question must see": [
+        "PEMS.Web/Definitions/RecordRuleTable.cs:"
+      ],
+      "a few definitions a person chose to export": [
+        "PEMS.Web/Services/DefinitionPackages.cs:"
+      ]
+    },
+    "idle-settings": {
+      "a word of stored definitions of a customer: what it closes would open without it": [
+        "accessOf",
+        "derivedOff"
+      ],
+      "the program writes it itself: the export of a list as PDF, a table outside dbo, the old runs of a workflow": [
+        "orientation",
+        "schema",
+        "recordType"
       ]
     }
   },

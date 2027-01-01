@@ -11,7 +11,7 @@ public static partial class StagedImportClassifier
         IReadOnlyDictionary<string, IReadOnlyList<LookupCandidate>> lists, string? userName)
     {
         var messages = new List<Message>();
-        var lookups = texts.Keys.Where(lists.ContainsKey).Select(name => new LookupSpec(name, [AnyName], false, null)).ToList();
+        var lookups = texts.Keys.Where(lists.ContainsKey).Select(name => new LookupSpec(name, [AnyName], false)).ToList();
         var cells = new Cells(lookups, new HashSet<string>(), new Data(Lookups: lists, UserName: userName), messages, "", name => NameOf(type, name));
         foreach (var (name, text) in texts) if (RecordFields.Of(type, name) is { } field) cells.Take(field, text);
         cells.Resolve();
@@ -50,7 +50,7 @@ public static partial class StagedImportClassifier
         public void Missing(string name)
             => messages.Say(label(name).Path, "required", Levels.Error, EngineText("stagedImport.required", Msg(label(name).En, label(name).Fa)));
 
-        /// <summary>The lookups by text, in declaration order (a lookup within a parent comes after it).</summary>
+        /// <summary>The lookups by text, in declaration order.</summary>
         public void Resolve()
         {
             foreach (var spec in lookups) Resolve(spec);
@@ -86,12 +86,6 @@ public static partial class StagedImportClassifier
 
         private List<LookupCandidate>? Hits(LookupSpec spec, List<LookupCandidate> rows, string text)
         {
-            if (spec.Within is { } within)
-            {
-                var parent = Values.GetValueOrDefault(within) as int?;
-                if (parent is null && LookupTexts.ContainsKey(within)) return null;
-                rows = rows.Where(c => c.ParentId == parent).ToList();
-            }
             // parentCode: only the rows whose parent row holds the text of that column; no text there, no lookup (its required rule reports it)
             if (spec.ParentSource is { } parentSource)
             {

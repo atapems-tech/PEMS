@@ -288,30 +288,13 @@ public class DatabaseUpdateService : IDatabaseUpdateService
     {
         try
         {
-            return await _db.DatabaseUpdateRuns.AsNoTracking()
-                .OrderByDescending(r => r.StartedAtUtc)
-                .Take(20)
-                .Select(r => new DatabaseUpdateRunDto
-                {
-                    StartedAtUtc = r.StartedAtUtc,
-                    DurationSeconds = (r.CompletedAtUtc - r.StartedAtUtc).TotalSeconds,
-                    Trigger = r.Trigger,
-                    Mode = r.Mode,
-                    FromMigration = r.FromMigration,
-                    ToMigration = r.ToMigration,
-                    MigrationsApplied = r.MigrationsApplied,
-                    Succeeded = r.Succeeded,
-                    Error = r.Error,
-                    PerformedBy = r.PerformedBy,
-                    BackupFile = r.BackupFile
-                })
-                .ToListAsync(ct);
+            return await _db.DatabaseUpdateRuns.AsNoTracking().OrderByDescending(r => r.StartedAtUtc).Take(20).ToListAsync(ct);
         }
         catch (Exception ex)
         {
             // The history table arrives with a migration; before that there is nothing to show.
             _logger.LogDebug(ex, "Database update history is not available yet.");
-            return new List<DatabaseUpdateRunDto>();
+            return [];
         }
     }
 

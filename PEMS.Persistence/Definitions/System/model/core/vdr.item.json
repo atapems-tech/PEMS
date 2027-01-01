@@ -382,7 +382,7 @@
             { "id": "filters", "filters": { "use": "core.report-filters" }, "inputId": "report-vdr-filters", "resetUrl": "/p/report-vdr" },
             {
               "source": "/d/report-vdr-totals",
-              "col": { "sm": 6, "md": 2 },
+              "col": { "xs": 6, "md": 4, "xl": 2 },
               "tiles": [
                 {
                   "id": "kpi-TotalItems",
@@ -426,7 +426,7 @@
             {
               "source": "/d/report-vdr-submission-totals",
               "settings": { "iconClass": "bg-icon-purple" },
-              "col": { "sm": 6, "md": 2 },
+              "col": { "xs": 6, "md": 4, "xl": 2 },
               "tiles": [{ "id": "kpi-TotalSubmissions", "value": "TotalSubmissions", "label": { "en": "Total Submissions", "fa": "کل ارسال‌ها" }, "icon": "bi-send" }],
               "filtered": true
             },

@@ -169,7 +169,7 @@ public sealed partial class PageRenderer
     }
 
     /// <summary>The breakpoints of <c>col</c>: xs is the width on the smallest screens.</summary>
-    internal static readonly string[] ColWidths = ["xs", "sm", "md", "lg", "xl", "xxl"];
+    internal static readonly string[] ColWidths = ["xs", "sm", "md", "lg", "xl"];
 
     private async Task<string> FrameAsync(string component, JsonObject options, string inner, CultureInfo culture)
     {

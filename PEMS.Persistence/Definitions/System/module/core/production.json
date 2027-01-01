@@ -547,7 +547,7 @@
                     "settings": { "iconClass": "bg-icon-slate" },
                     "inputs": { "label": { "en": "Total Output", "fa": "کل تولید" }, "icon": "bi-box-seam" },
                     "bindings": { "use": "totals", "with": { "value": "TotalOutputQuantity" } },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "row": "new",
                     "filtered": true
                   },
@@ -557,7 +557,7 @@
                     "settings": { "iconClass": "bg-icon-green" },
                     "inputs": { "label": { "en": "Accepted", "fa": "پذیرفته‌شده" }, "icon": "bi-check-circle" },
                     "bindings": { "use": "totals", "with": { "value": "AcceptedQuantity" } },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "filtered": true
                   },
                   {
@@ -566,7 +566,7 @@
                     "settings": { "iconClass": "bg-icon-red" },
                     "inputs": { "label": { "en": "Rejected", "fa": "ردشده" }, "icon": "bi-x-circle" },
                     "bindings": { "use": "totals", "with": { "value": "RejectedQuantity" } },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "filtered": true
                   },
                   {
@@ -575,7 +575,7 @@
                     "settings": { "iconClass": "bg-icon-amber" },
                     "inputs": { "label": { "en": "Awaiting QC", "fa": "در انتظار QC" }, "icon": "bi-hourglass-split" },
                     "bindings": { "use": "totals", "with": { "value": "PendingQcQuantity" } },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "filtered": true
                   },
                   {
@@ -584,7 +584,7 @@
                     "settings": { "iconClass": "bg-icon-purple" },
                     "inputs": { "label": { "en": "Blocked", "fa": "مسدود" }, "icon": "bi-slash-circle" },
                     "bindings": { "use": "totals", "with": { "value": "BlockedQuantity" } },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "filtered": true
                   },
                   {
@@ -593,7 +593,7 @@
                     "settings": { "iconClass": "bg-icon-teal" },
                     "inputs": { "label": { "en": "Loss", "fa": "تلفات" }, "icon": "bi-dash-circle" },
                     "bindings": { "use": "totals", "with": { "value": "TotalLossQuantity" } },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "filtered": true
                   },
                   { "id": "h-target-actual", "blocks": [{ "level": 6, "text": { "en": "Target vs. Actual", "fa": "هدف در برابر واقعی" } }] },
@@ -603,14 +603,14 @@
                     "settings": { "compact": true },
                     "inputs": { "label": { "en": "Target", "fa": "هدف" } },
                     "bindings": { "use": "totals", "with": { "value": "TotalTargetQuantity" } },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "row": "new",
                     "filtered": true
                   },
                   {
                     "component": "kpi-tile",
                     "bindings": { "use": "totals", "with": { "value": "TotalOutputQuantity" } },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "id": "ta-TotalOutputQuantity",
                     "settings": { "compact": true },
                     "inputs": { "label": { "en": "Actual", "fa": "واقعی" } },
@@ -622,7 +622,7 @@
                     "settings": { "compact": true },
                     "inputs": { "label": { "en": "Variance", "fa": "انحراف" } },
                     "bindings": { "use": "totals", "with": { "value": "VarianceQuantity" } },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "filtered": true
                   },
                   {
