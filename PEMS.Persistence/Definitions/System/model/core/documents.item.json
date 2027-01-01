@@ -130,14 +130,13 @@
       ],
       "status-tones": { "Draft": "info", "Submitted": "warning", "IDC Review": "warning", "Approved": "success", "Issued": "success", "Client Approved": "success", "Rejected": "danger" },
       "rejection-columns": [
-        { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
+        { "key": "documentNo", "href": "/p/eng-doc-details?id={id}", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
         { "key": "discipline", "width": 160 },
         { "key": "vendor", "width": 160 },
         { "key": "status", "width": 130 },
         { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
         { "key": "revisions", "header": { "en": "Revisions", "fa": "بازنگری‌ها" }, "width": 110, "type": "number" },
-        { "key": "firstPass", "header": { "en": "First pass", "fa": "تأیید در اولین بار" }, "width": 130 },
-        { "width": 110, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
+        { "key": "firstPass", "header": { "en": "First pass", "fa": "تأیید در اولین بار" }, "width": 130 }
       ],
       "rejection-fields": [
         {
@@ -639,22 +638,16 @@
           },
           { "key": "frozen", "hidden": true, "width": 80 },
           { "key": "delayDays", "width": 80, "type": "number", "header": { "en": "Delay Days", "fa": "روز تأخیر" } },
-          { "key": "created", "type": "date", "header": null },
-          {
-            "key": "_actions",
-            "type": "actions",
-            "sortable": false,
-            "filterable": false,
-            "width": 135,
-            "inlineActions": 4,
-            "actions": [
-              { "key": "edit", "url": "/f/eng-doc-edit?id={id}", "showWhen": "row.frozen != true" },
-              { "key": "view", "url": "/p/eng-doc-details?id={id}", "label": { "en": "View", "fa": "مشاهده" } },
-              { "key": "delete", "url": "/f/eng-doc-delete?id={id}", "tone": "danger" }
-            ]
-          }
+          { "key": "created", "type": "date", "header": null }
         ],
         "width": 110,
+        "buttons": [
+          { "key": "edit", "url": "/f/eng-doc-edit?id={id}", "showWhen": "row.mayEdit == true and row.frozen != true" },
+          { "key": "view", "url": "/p/eng-doc-details?id={id}", "label": { "en": "View", "fa": "مشاهده" } },
+          { "key": "delete", "url": "/f/eng-doc-delete?id={id}", "showWhen": "row.mayDelete == true", "method": null, "confirm": null }
+        ],
+        "buttonsWidth": 135,
+        "buttonsInRow": 4,
         "args": {
           "id": "eng-docs",
           "url": "/d/eng-docs-list?f.area=opt-contains:{{params.area|url}}&f.revisions=opt-gt:{{params.minRevisionCount|url}}",
@@ -735,7 +728,9 @@
             },
             { "name": "statusKey", "expression": "coalesce(row['status'], 'Draft')" },
             { "name": "frozenText", "expression": "if(row.frozen, 'Yes', '')", "texts": { "Yes": { "en": "Yes", "fa": "بله" } } },
-            { "name": "documentTypeText", "expression": "row['document-type']", "texts": "documents.item.document-type" }
+            { "name": "documentTypeText", "expression": "row['document-type']", "texts": "documents.item.document-type" },
+            { "name": "mayEdit", "gate": "edit" },
+            { "name": "mayDelete", "gate": "delete" }
           ],
           "searchParam": "search",
           "counts": [{ "name": "revisions", "model": "documents.revision", "parent": "document", "where": { "is-active": true } }],
@@ -3806,13 +3801,12 @@
               "settings": { "pageSize": 10, "height": 360 },
               "idField": "documentId",
               "columns": [
-                { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
+                { "key": "documentNo", "href": "/p/eng-doc-details?id={id}", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
                 { "key": "discipline", "width": 160 },
                 { "key": "reason", "width": 200 },
                 { "field": "severity", "width": 110 },
                 { "key": "revisions", "header": { "en": "Revisions", "fa": "بازنگری‌ها" }, "width": 110, "type": "number" },
-                { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
-                { "width": 110, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
+                { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" }
               ],
               "filtered": true
             },

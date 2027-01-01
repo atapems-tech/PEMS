@@ -44,8 +44,9 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         CheckTexts(parameters, errors);
-        // texts or refusals alone are a step too
-        var alone = parameters?["texts"] is JsonObject { Count: > 0 and <= MaxValues } || parameters?["refuse"] is JsonArray { Count: > 0 };
+        // texts, refusals or the message of the action alone are a step too
+        var alone = parameters?["texts"] is JsonObject { Count: > 0 and <= MaxValues } || parameters?["refuse"] is JsonArray { Count: > 0 }
+            || parameters?["message"] is not null;
         if (parameters?["values"] is not JsonObject { Count: > 0 and <= MaxValues } values)
         {
             if (!alone || parameters?["values"] is not null)

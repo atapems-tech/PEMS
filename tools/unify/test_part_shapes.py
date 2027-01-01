@@ -43,6 +43,11 @@ class PartShapes(unittest.TestCase):
                 self.assertEqual(written, ps.short_part(expected))
                 self.assertEqual(written, ps.short_part(written))
 
+    def test_the_column_of_the_buttons_is_shown_unless_the_part_says_no(self):
+        part = {"id": "a", "table": "/d/a", "columns": ["code"], "buttons": [{"key": "edit", "url": "/f/a/{id}"}]}
+        for said, columns in (({}, 2), ({"buttonsShown": True}, 2), ({"buttonsShown": False}, 1)):
+            self.assertEqual(columns, len(ps.whole_part({**part, **said})["inputs"]["columns"]))
+
     def test_what_a_source_says_names_its_provider(self):
         for written, provider in (({"stages": []}, "rows-pipeline"), ({"measures": []}, "record-aggregate"),
                 ({"parameters": {"measures": []}}, "record-aggregate"),

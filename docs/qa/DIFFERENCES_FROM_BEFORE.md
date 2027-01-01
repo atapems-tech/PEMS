@@ -1186,3 +1186,10 @@ Words that changed (page or form: before → now):
 | EE33 | Improvement | The menu More actions opened behind the list below it | It opens over the list | Task backlog, details pages with a list |
 | EE34 | Improvement | The tiles in a tab stood one under the other, and decimals were aligned to the left | Tiles stand side by side; all numbers are aligned the same way | Project controls report, every list with decimals |
 | EE35 | Improvement | On a phone the title of a record was cut to one letter | The whole title stands first, the number and the badges under it | Details pages on a phone |
+| EE36 | Limitation | A named signer could also sign a letter that was a draft, returned, rejected or closed | Signing is refused with a message until the letter is in approval again | Letter details |
+| EE37 | Limitation | Everybody who could read a letter could mark its referrals as read or completed | Only the receiver finds and may use these buttons: the named person, or the department when no person is named | Letter details, referrals |
+| EE38 | Improvement | After a line of a store requisition was removed, nothing said that the need of the work order is open again | The message names the work order | Store requisition details |
+| EE39 | Improvement | The scope of a responsibility was typed as a number | Department, discipline, maintenance group or team is chosen from a list of names | Procurement responsibility |
+| EE40 | Improvement | The list of engineering documents offered Edit and Delete to everybody and refused afterwards | The buttons are shown only to those who may use them | Engineering documents |
+| EE41 | Improvement | The list of barcodes had a column Actions that was not there earlier | The column is hidden; "Show the Actions column" in the definition of the list brings it back | Barcodes |
+| EE42 | Improvement | Twelve more lists had a column Actions only to open the record | The name or number is the link | Dashboard (needs attention), Quick Setup, Engineering dashboard, Strategy coverage, Relationship explorer, Definition editor (modules, screens, problems), details of a letter, an equipment and a criticality assessment |

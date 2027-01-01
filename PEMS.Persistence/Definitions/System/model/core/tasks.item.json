@@ -488,6 +488,8 @@
           { "key": "archived", "width": 90, "type": "bool", "header": { "en": "Archived", "fa": "بایگانی‌شده" } }
         ],
         "width": 110,
+        "buttons": [{ "key": "open", "url": "/p/task-details?id={id}" }],
+        "buttonsWidth": 120,
         "args": {
           "url": "/d/task-all-work",
           "id": "task-all-work",
@@ -789,6 +791,8 @@
           { "key": "points", "header": { "en": "Points", "fa": "امتیاز" }, "width": 80 }
         ],
         "width": 110,
+        "buttons": [{ "key": "open", "url": "/p/task-details?id={id}" }],
+        "buttonsWidth": 120,
         "args": { "id": "task-subtasks", "title": null },
         "rows": {
           "permission": "Task.View",

@@ -245,6 +245,11 @@ public sealed class ModelFieldLines
         return column;
     }
 
+    /// <summary>The columns of a list or part as it is shown: <c>"buttonsShown": false</c> leaves out the column of the buttons, however it is written.</summary>
+    public static JsonArray ShownColumns(JsonArray columns, JsonObject place)
+        => place["buttonsShown"] is JsonValue shown && shown.TryGetValue(out bool yes) && !yes
+            ? new JsonArray(columns.Where(c => (c as JsonObject)?["actions"] is not JsonArray).Select(c => c?.DeepClone()).ToArray()) : columns;
+
     /// <summary>A line that is only labelled: a field of the arguments of a page.</summary>
     public JsonObject Labelled(string? name, IReadOnlyDictionary<string, string> names)
         => new() { ["key"] = name, ["label"] = Shown(name, names).Title ?? TextOf(name) };

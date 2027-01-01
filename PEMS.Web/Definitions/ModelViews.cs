@@ -200,13 +200,13 @@ public static class ModelViews
 
     // ---- the order of the checks of view.move
 
-    /// <summary>The checks of a <c>view.move</c> in <paramref name="mode"/> (day, span, lane), in their order. A day move reads the row before the duration,
-    /// because its new end comes from the row; a lane move has no span. Empty for an unknown mode.</summary>
+    /// <summary>The checks of a <c>view.move</c> in <paramref name="mode"/> (day, span, group), in their order. A day move reads the row before the duration,
+    /// because its new end comes from the row; a group move has no span. Empty for an unknown mode.</summary>
     public static IReadOnlyList<string> MoveSteps(string? mode) => mode switch
     {
         "span" => ["duration", "row", "deny", "write"],
         "day" => ["row", "duration", "deny", "write"],
-        "lane" => ["row", "deny", "write"],
+        "group" => ["row", "deny", "write"],
         _ => [],
     };
 

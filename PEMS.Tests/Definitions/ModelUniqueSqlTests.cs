@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Identity;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
@@ -208,21 +209,29 @@ internal sealed class ModelSqlHarness : IAsyncDisposable
         public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);
     }
 
-    private ModelSqlHarness()
+    /// <summary>What the definitions of a test told its users.</summary>
+    public LetterTestNotifications Told { get; } = new();
+
+    private ModelSqlHarness(Func<PEMSDbContext> context)
         => _provider = new ServiceCollection()
-            .AddScoped(_ => PemsDbContextFactory.CreateSqlServerOrThrow())
+            .AddScoped(_ => context())
             .AddSingleton<IDefinitionStore>(new Store(_definitions))
             .AddSingleton<IDefinitionAccess>(new Access())
             .AddScoped<RecordModelRegistry>()
             .AddSingleton<PEMS.Application.Interfaces.INumberingService>(new PEMS.Tests.TestSupport.FakeNumberingService())   // the platform counters of {counter:..} patterns
             .AddScoped<PEMS.Application.Interfaces.IRichTextSanitizerService, PEMS.Persistence.Services.RichTextSanitizerService>()   // SCRUM-1302 (A13): rich-text fields
+            .AddSingleton<PEMS.Application.Interfaces.INotificationService>(Told)
+            .AddScoped(sp => new DataSourceExecutor(sp.GetRequiredService<IDefinitionStore>(), sp.GetRequiredService<IDefinitionAccess>(), [new RecordGridProvider(sp.GetRequiredService<IServiceScopeFactory>())]))
             .BuildServiceProvider();
 
     public string Key(string model) => Slug.Address(Module, model);
 
-    public static async Task<ModelSqlHarness> StartAsync(params (string Slug, string Payload)[] models)
+    public static Task<ModelSqlHarness> StartAsync(params (string Slug, string Payload)[] models) => StartAsync(PemsDbContextFactory.CreateSqlServerOrThrow, models);
+
+    /// <summary>The same on a database of the test's own, for a test that needs more of it than the tables of its models.</summary>
+    public static async Task<ModelSqlHarness> StartAsync(Func<PEMSDbContext> context, params (string Slug, string Payload)[] models)
     {
-        var h = new ModelSqlHarness();
+        var h = new ModelSqlHarness(context);
         using var scope = h.Scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         await db.Database.ExecuteSqlRawAsync(ModelSql.EnsureSchema(h.Module));
@@ -250,8 +259,30 @@ internal sealed class ModelSqlHarness : IAsyncDisposable
     public void Grid(string model, params string[] fields) => _definitions.Add(new PublishedDefinition("data-source", Key(model), "core", 1,
         new JsonObject { ["provider"] = "record", ["parameters"] = new JsonObject { ["model"] = Key(model), ["fields"] = new JsonArray([.. fields.Select(f => (JsonNode)f)]) } }.ToJsonString(), "g-" + model));
 
-    public Task<ActionOutcome> RunAsync(IActionHandler handler, JsonObject parameters, IReadOnlyDictionary<string, string?> values)
-        => handler.ExecuteAsync(new ActionInvocation(values, "en", ["Tester"], "tester", parameters), CancellationToken.None);
+    /// <summary>Publishes a data source under a key of its own.</summary>
+    public void Source(string key, string payload) => _definitions.Add(new PublishedDefinition("data-source", key, "core", 1, Own(payload), "s-" + key));
+
+    /// <summary>A user of this test, gone with it.</summary>
+    public async Task<ApplicationUser> UserAsync(string name, bool active = true)
+    {
+        using var scope = Scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        var user = new ApplicationUser { UserName = Module + name, NormalizedUserName = (Module + name).ToUpperInvariant(), FullName = name, IsActive = active };
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
+        return user;
+    }
+
+    public Task<ActionOutcome> RunAsync(IActionHandler handler, JsonObject parameters, IReadOnlyDictionary<string, string?> values, string userName = "tester")
+        => handler.ExecuteAsync(new ActionInvocation(values, "en", ["Tester"], userName, parameters), CancellationToken.None);
+
+    /// <summary>A new row with these values, and its id.</summary>
+    public async Task<string> AddAsync(string model, params (string Field, string? Value)[] values)
+    {
+        var made = await CreateAsync(model, new JsonObject(values.Select(v => KeyValuePair.Create(v.Field, (JsonNode?)v.Field))), values.ToDictionary(v => v.Field, v => v.Value));
+        Assert.True(made.Ok);
+        return made.Returned!["id"]!;
+    }
 
     public Task<ActionOutcome> CreateAsync(string model, JsonObject map, IReadOnlyDictionary<string, string?> values)
         => RunAsync(new RecordCreateAction(Scopes), new JsonObject { ["model"] = Key(model), ["map"] = map.DeepClone() }, values);
@@ -278,6 +309,7 @@ internal sealed class ModelSqlHarness : IAsyncDisposable
         using (var scope = Scopes.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+            await db.Users.Where(u => u.UserName!.StartsWith(Module)).ExecuteDeleteAsync();
             foreach (var table in _tables) await db.Database.ExecuteSqlRawAsync($"DROP TABLE IF EXISTS {table};");
             await db.Database.ExecuteSqlRawAsync($"IF SCHEMA_ID(N'{Module}') IS NOT NULL EXEC(N'DROP SCHEMA {ModelSql.Name(Module)}');");
         }

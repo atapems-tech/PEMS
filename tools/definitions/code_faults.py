@@ -144,7 +144,7 @@ CLASSES = {
 }
 ACCEPTED: dict[tuple[str, str], list[str]] = {
     ("a", "a short list of one person or one record, shown whole"): [
-        "GridViewActions.cs QueryAsync", "ModelViewProvider.cs AttachmentsAsync", "ModelViewProvider.cs PreviewAsync", "ModelWorkflowProvider.cs QueryAsync"],
+        "GridViewActions.cs QueryAsync", "ModelViewProvider.cs AttachmentsAsync", "ModelWorkflowProvider.cs QueryAsync"],
     ("a", "the best hits up to a limit, for a box that suggests"): ["MatchedRows.cs QueryAsync", "RowsUnionProvider.cs QueryAsync"],
     ("a", "a few made-up rows for the preview of the editor"): ["SampleData.cs QueryAsync"],
     ("b", "the answer itself says it: not healthy, not reachable, not connected"): ["StartDatabase.cs MapPemsHealth", "DatabaseUpdateService.cs 57"],

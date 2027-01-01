@@ -142,7 +142,24 @@
                 ],
                 "values": { "state": "step:requisition.state" }
               },
-              { "handler": "record.delete", "permission": "StoreRequisition.Create" }
+              { "handler": "record.delete", "permission": "StoreRequisition.Create" },
+              {
+                "as": "order",
+                "when": "not isEmpty(steps.line['work-order-material']) and not isEmpty(steps.requisition['work-order'])",
+                "handler": "record.read",
+                "model": "work.work-order",
+                "id": "step:requisition.work-order",
+                "permission": "StoreRequisition.Create"
+              },
+              {
+                "when": "not isEmpty(steps.order['work-order-number'])",
+                "handler": "values.compute",
+                "values": { "number": "step:order.work-order-number" },
+                "message": {
+                  "en": "The line was removed. Its need on work order {number} is open again.",
+                  "fa": "ردیف حذف شد. نیاز آن در دستور کار {number} دوباره باز است."
+                }
+              }
             ]
           }
         }

@@ -5,7 +5,7 @@
     "engine-faults": 0,
     "fields-lost": 0,
     "closed-addresses": 0,
-    "exceptions": 1,
+    "exceptions": 0,
     "no-place": 0,
     "not-allowed": 0,
     "one-language": 0,
@@ -14,7 +14,7 @@
     "module-names": 0,
     "repeated-blocks": 0,
     "wrong-home": 0,
-    "idle-settings": 3,
+    "idle-settings": 0,
     "long-code": 0,
     "repeated-lines": 0,
     "reads-in-loops": 0,
@@ -220,7 +220,6 @@
       "a short list of one person or one record, shown whole": [
         "a: GridViewActions.cs QueryAsync",
         "a: ModelViewProvider.cs AttachmentsAsync",
-        "a: ModelViewProvider.cs PreviewAsync",
         "a: ModelWorkflowProvider.cs QueryAsync"
       ],
       "the best hits up to a limit, for a box that suggests": [
@@ -318,19 +317,14 @@
       "what": "findings of a reader (SCRUM-1556)",
       "tokens": 15,
       "found": 5,
-      "open": [
-        "store requisition: say that the need of a work order is open again when its line is removed? (to decide)"
-      ]
+      "open": []
     },
     "rights": {
       "category": "Safe",
       "what": "questions about rights that wait for a decision (SCRUM-1556)",
       "tokens": 5,
       "found": 2,
-      "open": [
-        "letters: may a named signer sign a letter that was rejected, closed or returned to draft?",
-        "letters: may someone else than the receiver mark a referral as read or completed?"
-      ]
+      "open": []
     },
     "edits": {
       "category": "Editable",

@@ -14,7 +14,7 @@ from pathlib import Path
 from section_words import (
     BLOCKS, DETAILS, FILTERED, FILTERS, FORM, INPUTS, LIST, LIST_PAGE, PART, STANDARD, TABLE, TILES, TITLED, WORDS, as_value,
     details_of, inputs, line, names_of,
-    norm, over, parts_of, provider_of, same, size, standard, told, unsaid, whole_field, with_options,
+    norm, over, parts_of, provider_of, same, shown_columns, size, standard, told, unsaid, whole_field, with_options,
 )
 from section_parts import list_args, list_part, shown_parts, with_list
 from adopted_columns import column_of, short_storage, whole, whole_storage   # noqa: F401
@@ -57,6 +57,7 @@ def shown_as(m: Model, at: Places, e: dict, names: dict, place: dict | None) -> 
     if "buttons" in e:
         in_row = {"inlineActions": e["buttonsInRow"]} if "buttonsInRow" in e else {}
         columns.append({**BUTTONS_COLUMN, "width": e.get("buttonsWidth", at.buttons_width), **in_row, "actions": [line(b, at.button, "key") for b in e["buttons"]]})
+    columns = shown_columns(columns, e)
     rows = {"url": at.rows} if at.of_model else {}
     new = {"newUrl": at.new, "newLabel": e["new"]} if "new" in e else {}
     return over(list_args(at.key, e, place) | rows | {"columns": columns} | new, e.get("args") or {})

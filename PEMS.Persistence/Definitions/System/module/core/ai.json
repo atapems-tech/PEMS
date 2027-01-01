@@ -1095,9 +1095,8 @@
                     "idField": "nodeId",
                     "title": { "en": "P&ID", "fa": "P&ID" },
                     "columns": [
-                      { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                      { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                      { "width": 100, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
+                      { "key": "label", "href": "/p/eng-doc-details?id={id}", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+                      { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 }
                     ]
                   },
                   {

@@ -55,8 +55,18 @@ public sealed class CorrectedRecordsShippedTests
     public void A_line_is_removed_only_from_a_draft(string action)
     {
         var steps = Steps(action);
-        Assert.Equal("record.delete", (string?)steps[^1]["handler"]);
-        Assert.Contains(steps[..^1], s => s["parameters"]?["refuse"] is JsonArray rules && rules.Any(r => ((string?)r!["when"])?.Contains("raft'") == true));
+        var delete = Array.FindIndex(steps.ToArray(), s => (string?)s["handler"] == "record.delete");
+        Assert.True(delete > 0);
+        Assert.Contains(steps.Take(delete), s => s["parameters"]?["refuse"] is JsonArray rules && rules.Any(r => ((string?)r!["when"])?.Contains("raft'") == true));
+    }
+
+    /// <summary>A line that came from a work order leaves its need open again: the message after the removal names the order.</summary>
+    [Fact]
+    public void The_removal_of_a_line_from_a_work_order_names_the_order()
+    {
+        var told = Steps("store-requisition-remove-line")[^1];
+        Assert.Equal("not isEmpty(steps.order['work-order-number'])", (string?)told["when"]);
+        Assert.All(new[] { "en", "fa" }, l => Assert.Contains("{number}", (string?)told["parameters"]!["message"]![l]));
     }
 
     [Fact]

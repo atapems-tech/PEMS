@@ -67,7 +67,7 @@ public sealed class ScreenViewsTests
     public void A_calendar_view_expands_to_a_data_view_with_default_texts_and_a_view_move()
     {
         var view = View("""
-            { "kind": "calendar", "date": "planned-start", "end": "planned-finish", "lane": "assigned-team", "title": "number", "subtitle": "assigned-team.name", "badge": "priority",
+            { "kind": "calendar", "date": "planned-start", "end": "planned-finish", "title": "number", "subtitle": "assigned-team.name", "badge": "priority",
               "flags": { "overdue": "is-overdue", "conflict": { "overlap": "assigned-team" } }, "calendar": "jalali", "span": "{{params.span}}" }
             """);
         var instance = ScreenViews.Instance(Info(), "desk.ticket.plan", view);
@@ -81,9 +81,8 @@ public sealed class ScreenViewsTests
         Assert.Equal("/desk/ticket/{id}", options.ItemUrl);
         Assert.Equal("jalali", options.Calendar);
         Assert.Equal("{{params.span}}", options.Span);
-        Assert.True(options.Lanes);
-        Assert.Equal(("number", "planned-start", "planned-finish", "assigned-team", "assigned-team.name", "priority_label", "flags"),
-            (options.Fields.Title, options.Fields.Date, options.Fields.End, options.Fields.Group, options.Fields.Subtitle, options.Fields.Badge, options.Fields.Flags));
+        Assert.Equal(("number", "planned-start", "planned-finish", "assigned-team.name", "priority_label", "flags"),
+            (options.Fields.Title, options.Fields.Date, options.Fields.End, options.Fields.Subtitle, options.Fields.Badge, options.Fields.Flags));
         Assert.Equal(["overdue", "conflict"], options.Flags.Select(f => f.Value));
         Assert.All(options.Flags, f => Assert.NotNull(f.DayCount));
 
@@ -98,15 +97,15 @@ public sealed class ScreenViewsTests
         Assert.Equal("calendar", (string?)instance["settings"]!["view"]);
         Assert.Null(instance["inputs"]!["view"]);
 
-        // the derived view.move action of the screen: day mode, the start, end and lane it moves, the write right
+        // the derived view.move action of the screen: day mode, the start and end it moves, the write right
         var move = ScreenViews.MoveAction(Info(), view)!;
         Assert.Equal(("handler", "view.move", "desk.ticket.write"), ((string?)move["kind"], (string?)move["handler"], (string?)move["permission"]));
         var split = ModelInfo.From(new PublishedDefinition("model", "desk.ticket", "core", 1, Ticket.Replace("{ \"titleField\"", "{ \"rights\": [\"create\", \"edit\"], \"titleField\"", StringComparison.Ordinal), "h2",
             """{ "en": "Ticket", "fa": "تیکت" }"""))!;
         Assert.Equal(new[] { "create", "edit" }, split.Rights);
         Assert.Equal("desk.ticket.edit", (string?)ScreenViews.MoveAction(split, view)!["permission"]);   // SCRUM-1302 G-CE: a model with split rights moves with m.x.edit
-        Assert.Equal(("desk.ticket", "planned-start", "planned-finish", "assigned-team", "day"),
-            ((string?)move["parameters"]!["model"], (string?)move["parameters"]!["start"], (string?)move["parameters"]!["end"], (string?)move["parameters"]!["lane"], (string?)move["parameters"]!["mode"]));
+        Assert.Equal(("desk.ticket", "planned-start", "planned-finish", "day"),
+            ((string?)move["parameters"]!["model"], (string?)move["parameters"]!["start"], (string?)move["parameters"]!["end"], (string?)move["parameters"]!["mode"]));
 
         // the model-view source of the screen
         var source = ScreenViews.Source(Info(), view);
@@ -140,7 +139,7 @@ public sealed class ScreenViewsTests
         Assert.Equal(["low", "high"], choice.Groups.Select(g => g.Value));
         Assert.Equal("/a/desk.ticket.by-priority", choice.MoveUrl);
         Assert.Null(choice.AllowedField);
-        Assert.Equal("lane", (string?)ScreenViews.MoveAction(Info(), View("""{ "kind": "board", "group": "priority" }"""))!["parameters"]!["mode"]);
+        Assert.Equal("group", (string?)ScreenViews.MoveAction(Info(), View("""{ "kind": "board", "group": "priority" }"""))!["parameters"]!["mode"]);
     }
 
     [Fact]
@@ -168,7 +167,7 @@ public sealed class ScreenViewsTests
         var (_, _, _, check) = await DefinitionDesignerTests.CheckedWorldAsync(("model", "desk.ticket", Ticket), ("model", "desk.team", Team));
 
         Assert.Empty(await check.CheckAsync("core", "desk.ticket.plan", """
-            { "purpose": "custom", "view": { "kind": "calendar", "date": "planned-start", "end": "planned-finish", "lane": "assigned-team", "subtitle": "assigned-team.name",
+            { "purpose": "custom", "view": { "kind": "calendar", "date": "planned-start", "end": "planned-finish", "subtitle": "assigned-team.name",
               "flags": { "overdue": "is-overdue", "conflict": { "overlap": "assigned-team", "except": { "priority": [ "low" ] } } }, "filters": [ "priority", "assigned-team" ] } }
             """));
 
@@ -282,7 +281,7 @@ public sealed class ScreenViewsTests
     [InlineData("""{ "view": { "kind": "map" } }""", "/view/kind")]
     [InlineData("""{ "view": { } }""", "/view/kind")]
     [InlineData("""{ "view": "calendar" }""", "/view")]
-    [InlineData("""{ "view": { "kind": "cards", "lane": "assigned-team" } }""", "/view/lane")]
+    [InlineData("""{ "view": { "kind": "cards", "group": "assigned-team" } }""", "/view/group")]
     [InlineData("""{ "view": { "kind": "calendar", "date": "planned-start", "calendar": "lunar" } }""", "/view/calendar")]
     [InlineData("""{ "view": { "kind": "calendar", "date": "planned-start", "flags": { "late": "is-overdue" } } }""", "/view/flags/late")]
     [InlineData("""{ "view": { "kind": "calendar", "date": "planned-start", "flags": { "conflict": { } } } }""", "/view/flags/conflict/overlap")]
@@ -350,22 +349,18 @@ public sealed class ScreenViewsTests
         Assert.Empty(ScreenFields.References((JsonObject)JsonNode.Parse("""{ "purpose": "custom" }""")!, null));
     }
 
-    // ---- SCRUM-1294 (IB6b): the preview of a record's file with its comment pins (synthetic desk models)
+    // ---- SCRUM-1294 (IB6b): the preview of a record's file (synthetic desk models)
 
-    /// <summary>The eng-doc shape: the newest pdf of the record, the pins of every file of the record.</summary>
+    /// <summary>The eng-doc shape: the newest pdf of the record.</summary>
     private static JsonObject DocPreview() => View("""
         { "kind": "preview",
-          "file": { "model": "desk.file", "owner": "ticket", "where": { "extension": { "eq-ci": ".pdf" } }, "order": "-uploaded-at" },
-          "pins": { "model": "desk.comment", "owner": "ticket", "page": "page-number", "x": "pin-x", "y": "pin-y", "label": "{comment-no}: {comment-text}", "note": "comment-text" },
-          "save": { "permission": "owner-edit", "action": "desk-comment-pin" } }
+          "file": { "model": "desk.file", "owner": "ticket", "where": { "extension": { "eq-ci": ".pdf" } }, "order": "-uploaded-at" } }
         """);
 
-    /// <summary>The VDR shape: the highest revision with a file, only the pins of that submission.</summary>
+    /// <summary>The VDR shape: the highest revision with a file.</summary>
     private static JsonObject SubmissionPreview() => View("""
         { "kind": "preview",
-          "file": { "model": "desk.submission", "owner": "ticket", "src": "attachment", "where": { "attachment": { "not": null } }, "order": "-revision-no" },
-          "pins": { "model": "desk.comment", "owner": "ticket", "file": "submission", "page": "page-number", "x": "pin-x", "y": "pin-y", "label": "{comment-no}: {comment-text}", "note": "comment-text" },
-          "save": { "permission": "owner-edit" } }
+          "file": { "model": "desk.submission", "owner": "ticket", "src": "attachment", "where": { "attachment": { "not": null } }, "order": "-revision-no" } }
         """);
 
     private static Dictionary<string, object?> Row(params (string Key, object? Value)[] cells) => cells.ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
@@ -374,9 +369,6 @@ public sealed class ScreenViewsTests
 
     private static Dictionary<string, object?> Submission(int id, int revision, int? attachment, string uploaded)
         => Row(("id", id), ("ticket", 7), ("revision-no", revision), ("attachment", attachment), ("extension", ".docx"), ("uploaded-at", uploaded));
-
-    private static Dictionary<string, object?> Pin(int id, int? page, int? submission, int no = 1)
-        => Row(("id", id), ("ticket", 7), ("submission", submission), ("page-number", page), ("pin-x", 10.5m), ("pin-y", 20m), ("comment-no", no), ("comment-text", "Check the flange"));
 
     [Fact]
     public void The_newest_pdf_of_the_record_is_previewed()
@@ -400,97 +392,22 @@ public sealed class ScreenViewsTests
     }
 
     [Fact]
-    public void Without_pins_file_the_pins_of_every_file_of_the_owner_show()
-    {
-        var pins = ScreenViews.Pins((JsonObject)DocPreview()["pins"]!, [Pin(1, 1, 21), Pin(2, 3, 22), Pin(3, null, 21)], previewedId: 21);
-        Assert.Equal([1, 2], pins.Select(p => (int)p["id"]!));   // both files; a comment without a page is no pin
-    }
-
-    [Fact]
-    public void With_pins_file_only_the_pins_of_the_previewed_submission_show()
-    {
-        var pins = ScreenViews.Pins((JsonObject)SubmissionPreview()["pins"]!, [Pin(1, 1, 2), Pin(2, 1, 1), Pin(3, 2, 2)], previewedId: 2);
-        Assert.Equal([1, 3], pins.Select(p => (int)p["id"]!));   // the pin of the older revision is not shown
-    }
-
-    [Fact]
-    public void Pins_carry_their_label()
-    {
-        var pin = Assert.Single(ScreenViews.Pins((JsonObject)DocPreview()["pins"]!, [Pin(1, 2, 21, no: 5)], 21));
-        Assert.Equal((2, 10.5m, 20m, "5: Check the flange"), ((int)pin["page"]!, (decimal)pin["x"]!, (decimal)pin["y"]!, (string)pin["note"]!));
-    }
-
-    private static readonly Dictionary<string, string?> Posted = new() { ["id"] = null, ["fileId"] = "2", ["page"] = "3", ["x"] = "40.5", ["y"] = "12", ["note"] = "Torque value" };
-
-    [Fact]
-    public void The_save_sets_owner_and_submission_from_the_previewed_file()
-    {
-        var submission = Submission(2, 2, 12, "2026-01-01T09:00:00");
-        var (values, refusal) = ScreenViews.PinSave(SubmissionPreview(), submission, submission, ownerEdit: true, Posted);
-        Assert.Null(refusal);
-        Assert.Equal(7, values!["ticket"]);
-        Assert.Equal(2, values["submission"]);
-        Assert.Equal(("3", "40.5", "12", "Torque value"), ((string?)values["page-number"], (string?)values["pin-x"], (string?)values["pin-y"], (string?)values["comment-text"]));
-    }
-
-    [Fact]
-    public void A_file_that_is_not_the_previewed_file_of_the_owner_is_refused_on_save()
-    {
-        var older = Submission(1, 0, 11, "2026-06-01T09:00:00");
-        var previewed = Submission(2, 2, 12, "2026-01-01T09:00:00");
-        var (values, refusal) = ScreenViews.PinSave(SubmissionPreview(), older, previewed, ownerEdit: true, Posted);
-        Assert.Null(values);
-        Assert.Equal("A pin is placed only on the previewed file of the record.", DefaultTexts.In(refusal!, "en"));
-        Assert.Equal(ScreenViews.PinOffPreview, ScreenViews.PinSave(SubmissionPreview(), null, previewed, ownerEdit: true, Posted).Refusal);   // an unknown file
-    }
-
-    [Fact]
-    public void A_user_without_the_owner_edit_right_cannot_save_a_pin()
-    {
-        // the right is the record's write right (owner-edit), checked first; the pin model's own create right does not stand in for it
-        var submission = Submission(2, 2, 12, "2026-01-01T09:00:00");
-        var (values, refusal) = ScreenViews.PinSave(SubmissionPreview(), submission, submission, ownerEdit: false, Posted);
-        Assert.Null(values);
-        Assert.Equal(ScreenViews.PinNotAllowed, refusal);
-        Assert.Equal("اجازه‌ی تغییر این رکورد را ندارید.", DefaultTexts.In(refusal!, "fa"));
-    }
-
-    [Fact]
-    public void A_save_action_is_used_as_the_save_url()
-    {
-        var inputs = ScreenViews.Instance(Info(), "desk.ticket.files", DocPreview())["inputs"]!;
-        Assert.Equal("/a/desk-comment-pin", (string?)inputs["saveUrl"]);
-        Assert.Equal("/a/desk.ticket.files", (string?)ScreenViews.Instance(Info(), "desk.ticket.files", SubmissionPreview())["inputs"]!["saveUrl"]);   // no save action: the derived pin save
-        var derived = ScreenViews.MoveAction(Info(), SubmissionPreview())!;   // the action at the screen's key
-        Assert.Equal(("preview.pin", "desk.ticket.write", "desk.ticket"), ((string?)derived["handler"], (string?)derived["permission"], (string?)derived["parameters"]!["model"]));
-        var split = ModelInfo.From(new PublishedDefinition("model", "desk.ticket", "core", 1, Ticket.Replace("{ \"titleField\"", "{ \"rights\": [\"create\", \"edit\"], \"titleField\"", StringComparison.Ordinal), "h2",
-            """{ "en": "Ticket", "fa": "تیکت" }"""))!;
-        Assert.Equal("desk.ticket.edit", (string?)ScreenViews.MoveAction(split, SubmissionPreview())!["permission"]);   // G-CE: owner-edit is m.x.edit with split rights
-        Assert.Null(ScreenViews.MoveAction(Info(), DocPreview()));   // a named save action: nothing derived
-        var readOnly = DocPreview();
-        readOnly.Remove("save");
-        Assert.Null(ScreenViews.Instance(Info(), "desk.ticket.files", readOnly)["inputs"]!["saveUrl"]);   // no save: read-only pins
-        Assert.Empty(new PreviewPinAction(null!).ValidateParameters(derived["parameters"]!.AsObject()));
-    }
-
-    [Fact]
     public void The_view_expands_to_the_entity_file_preview_template_with_its_inputs()
     {
         var instance = ScreenViews.Instance(Info(), "desk.ticket.files", DocPreview());
         Assert.Equal("def:entity-file-preview", (string?)instance["component"]);
         var inputs = instance["inputs"]!;
-        Assert.Equal(("desk-ticket-files-preview", "/d/desk.ticket.files?f.id={{params.id|url}}&f.part=file", "id", "src", "title", "/d/desk.ticket.files?f.id={{params.id|url}}&f.part=pins"),
-            ((string?)inputs["id"], (string?)inputs["url"], (string?)inputs["idField"], (string?)inputs["srcField"], (string?)inputs["titleField"], (string?)inputs["annotationsUrl"]));
+        Assert.Equal(("desk-ticket-files-preview", "/d/desk.ticket.files?f.id={{params.id|url}}", "id", "src", "title"),
+            ((string?)inputs["id"], (string?)inputs["url"], (string?)inputs["idField"], (string?)inputs["srcField"], (string?)inputs["titleField"]));
         Assert.Null(instance["settings"]);
 
-        // the view's shape is checked: file is required, the save takes owner-edit only, the parts name fields by slug
+        // the view's shape is checked: file is required and names its fields by slug
         Assert.Empty(Validate(new JsonObject { ["purpose"] = "custom", ["view"] = DocPreview() }.ToJsonString()));
         Assert.Empty(Validate(new JsonObject { ["purpose"] = "custom", ["view"] = SubmissionPreview() }.ToJsonString()));
-        Assert.Contains(Validate("""{ "view": { "kind": "preview", "pins": { "model": "desk.comment", "owner": "ticket", "page": "p", "x": "x", "y": "y" } } }"""), e => e.Pointer == "/view/file");
-        Assert.Contains(Validate("""{ "view": { "kind": "preview", "file": { "model": "desk.file", "owner": "ticket" }, "save": { "permission": "pin-create" } } }"""), e => e.Pointer == "/view/save/permission");
+        Assert.Contains(Validate("""{ "view": { "kind": "preview" } }"""), e => e.Pointer == "/view/file");
         Assert.Contains(Validate("""{ "view": { "kind": "preview", "file": { "model": "desk", "owner": "Ticket", "where": { "extension": { "like": "%.pdf" } } } } }"""),
             e => e.Pointer == "/view/file/where");
-        Assert.Equal(["/view/file/owner", "/view/file/order", "/view/file/where/extension", "/view/pins/owner", "/view/pins/page", "/view/pins/x", "/view/pins/y", "/view/pins/note"],
+        Assert.Equal(["/view/file/owner", "/view/file/order", "/view/file/where/extension"],
             ScreenFields.PreviewReferences(new JsonObject { ["view"] = DocPreview() }).Select(r => r.Pointer));
     }
 

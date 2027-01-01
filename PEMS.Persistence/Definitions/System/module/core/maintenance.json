@@ -1753,7 +1753,7 @@
                     "table": "/d/strategy-uncovered-critical",
                     "idField": "equipmentId",
                     "columns": [
-                      "tag",
+                      { "key": "tag", "href": "/p/strategy-tag?equipmentId={id}" },
                       { "key": "name", "width": 220 },
                       { "key": "equipmentClassName", "width": 160, "header": { "en": "Equipment Class Name", "fa": "نام کلاس تجهیز" } },
                       { "field": "area", "width": 120 },
@@ -1763,8 +1763,7 @@
                         "width": 110,
                         "header": { "en": "Criticality Class", "fa": "طبقه‌ی بحرانی بودن" },
                         "labels": { "Unrated": { "en": "Unrated", "fa": "ارزیابی‌نشده" } }
-                      },
-                      { "width": 120, "actions": [{ "key": "open", "url": "/p/strategy-tag?equipmentId={id}" }] }
+                      }
                     ]
                   }
                 ]
