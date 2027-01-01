@@ -702,6 +702,12 @@
       "key": "help-visual-edit",
       "kind": "action",
       "parameters": {
+        "computed": [
+          {
+            "expression": "isEmpty(row['source-module']) ? '' : row['source-module'] + '|' + row['source-category']",
+            "name": "sourceWorkflowModule"
+          }
+        ],
         "deny": [
           {
             "message": {

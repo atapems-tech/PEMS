@@ -2129,9 +2129,34 @@
             "as": "gate",
             "handler": "values.compute",
             "parameters": {
+              "texts": {
+                "noGasTestText": {
+                  "en": "A valid (Passed, not expired) Gas Test is required for this permit type but none exists.",
+                  "fa": "این نوع پرمیت تست گاز معتبر (قبول و منقضی‌نشده) لازم دارد ولی چنین تستی ثبت نشده است."
+                },
+                "noPermitText": {
+                  "en": "Permit is required for this Job Plan but no Active permit is linked to this Work Order.",
+                  "fa": "این دستورالعمل کار پرمیت لازم دارد ولی پرمیت فعالی به این دستور کار متصل نیست."
+                },
+                "noPermitToIsolateText": {
+                  "en": "LOTO (Isolation) is required for this Job Plan but no permit is linked to this Work Order.",
+                  "fa": "این دستورالعمل کار ایزولاسیون (LOTO) لازم دارد ولی پرمیتی به این دستور کار متصل نیست."
+                },
+                "noPointText": {
+                  "en": "LOTO (Isolation) is required but no Isolation Point on the linked permit has been Verified.",
+                  "fa": "ایزولاسیون (LOTO) لازم است ولی هیچ نقطه‌ی ایزوله‌ای روی پرمیت متصل تأیید نشده است."
+                },
+                "notVerifiedText": {
+                  "en": "LOTO (Isolation) is required but not all Isolation Points are Verified",
+                  "fa": "ایزولاسیون (LOTO) لازم است ولی همه‌ی نقاط ایزوله تأیید نشده‌اند"
+                }
+              },
               "values": {
-                "en": "(values.permitneeded == 'true' and values.status != 'Active' ? '\\n• Permit is required for this Job Plan but no Active permit is linked to this Work Order.' : '') + (values.lotoneeded == 'true' and isEmpty(values.permit) ? '\\n• LOTO (Isolation) is required for this Job Plan but no permit is linked to this Work Order.' : '') + (values.lotoneeded == 'true' and values.points == '0' ? '\\n• LOTO (Isolation) is required but no Isolation Point on the linked permit has been Verified.' : '') + (values.lotoneeded == 'true' and not isEmpty(values.points) and values.points != '0' and values.points != values.verified ? '\\n• LOTO (Isolation) is required but not all Isolation Points are Verified (' + values.verified + '/' + values.points + ').' : '') + ((values.permitneeded == 'true' or values.lotoneeded == 'true') and not isEmpty(values.rules) and values.rules != '0' and values.gas == '0' ? '\\n• A valid (Passed, not expired) Gas Test is required for this permit type but none exists.' : '')",
-                "fa": "(values.permitneeded == 'true' and values.status != 'Active' ? '\\n• این دستورالعمل کار پرمیت لازم دارد ولی پرمیت فعالی به این دستور کار متصل نیست.' : '') + (values.lotoneeded == 'true' and isEmpty(values.permit) ? '\\n• این دستورالعمل کار ایزولاسیون (LOTO) لازم دارد ولی پرمیتی به این دستور کار متصل نیست.' : '') + (values.lotoneeded == 'true' and values.points == '0' ? '\\n• ایزولاسیون (LOTO) لازم است ولی هیچ نقطه‌ی ایزوله‌ای روی پرمیت متصل تأیید نشده است.' : '') + (values.lotoneeded == 'true' and not isEmpty(values.points) and values.points != '0' and values.points != values.verified ? '\\n• ایزولاسیون (LOTO) لازم است ولی همه‌ی نقاط ایزوله تأیید نشده‌اند (' + values.verified + '/' + values.points + ').' : '') + ((values.permitneeded == 'true' or values.lotoneeded == 'true') and not isEmpty(values.rules) and values.rules != '0' and values.gas == '0' ? '\\n• این نوع پرمیت تست گاز معتبر (قبول و منقضی‌نشده) لازم دارد ولی چنین تستی ثبت نشده است.' : '')"
+                "noGasTest": "if((values.permitneeded == 'true' or values.lotoneeded == 'true') and not isEmpty(values.rules) and values.rules != '0' and values.gas == '0', '\\n• ' + values.noGasTestText, '')",
+                "noPermit": "if(values.permitneeded == 'true' and values.status != 'Active', '\\n• ' + values.noPermitText, '')",
+                "noPermitToIsolate": "if(values.lotoneeded == 'true' and isEmpty(values.permit), '\\n• ' + values.noPermitToIsolateText, '')",
+                "noPoint": "if(values.lotoneeded == 'true' and values.points == '0', '\\n• ' + values.noPointText, '')",
+                "notVerified": "if(values.lotoneeded == 'true' and not isEmpty(values.points) and values.points != '0' and values.points != values.verified, '\\n• ' + values.notVerifiedText + ' (' + values.verified + '/' + values.points + ').', '')"
               }
             },
             "values": {
@@ -2152,19 +2177,22 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "Cannot release:{reasonsen}",
-                    "fa": "آزادسازی ممکن نیست:{reasonsfa}"
+                    "en": "Cannot release:{noPermit}{noPermitToIsolate}{noPoint}{notVerified}{noGasTest}",
+                    "fa": "آزادسازی ممکن نیست:{noPermit}{noPermitToIsolate}{noPoint}{notVerified}{noGasTest}"
                   },
-                  "when": "not isEmpty(values.reasonsen)"
+                  "when": "not (isEmpty(values.noPermit) and isEmpty(values.noPermitToIsolate) and isEmpty(values.noPoint) and isEmpty(values.notVerified) and isEmpty(values.noGasTest))"
                 }
               ],
               "values": {
-                "ok": "'yes'"
+                "passed": "'yes'"
               }
             },
             "values": {
-              "reasonsen": "step:gate.en",
-              "reasonsfa": "step:gate.fa"
+              "noGasTest": "step:gate.noGasTest",
+              "noPermit": "step:gate.noPermit",
+              "noPermitToIsolate": "step:gate.noPermitToIsolate",
+              "noPoint": "step:gate.noPoint",
+              "notVerified": "step:gate.notVerified"
             }
           },
           {
@@ -2743,6 +2771,30 @@
             }
           },
           {
+            "as": "words",
+            "handler": "values.compute",
+            "parameters": {
+              "texts": {
+                "purchaseText": {
+                  "en": "Direct purchase, already sent to procurement or without a quantity:",
+                  "fa": "خرید مستقیم، قبلاً به تدارکات ارسال شده یا بدون مقدار:"
+                },
+                "suppliedText": {
+                  "en": "Already supplied / required:",
+                  "fa": "تأمین‌شده / لازم:"
+                }
+              },
+              "values": {
+                "purchase": "if(isEmpty(values.purchaseLines), '', '\\n' + values.purchaseText + '\\n' + values.purchaseLines)",
+                "supplied": "if(isEmpty(values.stockLines), '', '\\n' + values.suppliedText + '\\n' + values.stockLines)"
+              }
+            },
+            "values": {
+              "purchaseLines": "step:stock.purchaseLines",
+              "stockLines": "step:stock.stockLines"
+            }
+          },
+          {
             "handler": "values.compute",
             "parameters": {
               "refuse": [
@@ -2762,8 +2814,8 @@
                 },
                 {
                   "message": {
-                    "en": "There is no stock line left to request.{= isEmpty(values.stockLines) ? '' : '\\nAlready supplied / required:\\n' + values.stockLines}{= isEmpty(values.purchaseLines) ? '' : '\\nDirect purchase, already sent to procurement or without a quantity:\\n' + values.purchaseLines}",
-                    "fa": "ردیف انباریِ تأمین‌نشده‌ای باقی نمانده است.{= isEmpty(values.stockLines) ? '' : '\\nتأمین‌شده / لازم:\\n' + values.stockLines}{= isEmpty(values.purchaseLines) ? '' : '\\nخرید مستقیم، قبلاً به تدارکات ارسال شده یا بدون مقدار:\\n' + values.purchaseLines}"
+                    "en": "There is no stock line left to request.{supplied}{purchase}",
+                    "fa": "ردیف انباریِ تأمین‌نشده‌ای باقی نمانده است.{supplied}{purchase}"
                   },
                   "when": "number(values.raised) == 0 and (number(values.lines) == 0 or values.refusal == 'Whi_Err_NothingToRequest')"
                 }
@@ -2771,10 +2823,10 @@
             },
             "values": {
               "lines": "step:stock.count",
-              "purchaseLines": "step:stock.purchaseLines",
+              "purchase": "step:words.purchase",
               "raised": "step:purchase.count",
               "refusal": "step:stock.refusal",
-              "stockLines": "step:stock.stockLines"
+              "supplied": "step:words.supplied"
             }
           },
           {

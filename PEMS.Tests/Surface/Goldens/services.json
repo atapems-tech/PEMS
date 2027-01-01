@@ -1737,8 +1737,8 @@
           {
             "field": "discipline_label",
             "header": {
-              "en": "Discipline",
-              "fa": "دیسیپلین"
+              "en": "Sport",
+              "fa": "رشته"
             }
           },
           {
@@ -20670,8 +20670,8 @@
           "hidden": false,
           "kind": "select",
           "label": {
-            "en": "Discipline",
-            "fa": "دیسیپلین"
+            "en": "Sport",
+            "fa": "رشته"
           },
           "labelHidden": false,
           "multiple": false,
@@ -21023,8 +21023,8 @@
           "hidden": false,
           "kind": "select",
           "label": {
-            "en": "Discipline",
-            "fa": "دیسیپلین"
+            "en": "Sport",
+            "fa": "رشته"
           },
           "labelHidden": false,
           "multiple": false,
@@ -21376,8 +21376,8 @@
           "hidden": false,
           "kind": "select",
           "label": {
-            "en": "Discipline",
-            "fa": "دیسیپلین"
+            "en": "Sport",
+            "fa": "رشته"
           },
           "labelHidden": false,
           "multiple": false,
@@ -21917,8 +21917,8 @@
           "hidden": false,
           "kind": "select",
           "label": {
-            "en": "Discipline",
-            "fa": "دیسیپلین"
+            "en": "Sport",
+            "fa": "رشته"
           },
           "labelHidden": false,
           "multiple": false,
@@ -22258,8 +22258,8 @@
           "hidden": false,
           "kind": "select",
           "label": {
-            "en": "Discipline",
-            "fa": "دیسیپلین"
+            "en": "Sport",
+            "fa": "رشته"
           },
           "labelHidden": false,
           "multiple": false,
@@ -22646,8 +22646,8 @@
           "hidden": false,
           "kind": "select",
           "label": {
-            "en": "Discipline",
-            "fa": "دیسیپلین"
+            "en": "Sport",
+            "fa": "رشته"
           },
           "labelHidden": false,
           "multiple": false,
@@ -22875,8 +22875,8 @@
           "hidden": false,
           "kind": "select",
           "label": {
-            "en": "Discipline",
-            "fa": "دیسیپلین"
+            "en": "Sport",
+            "fa": "رشته"
           },
           "labelHidden": false,
           "multiple": false,
@@ -23104,8 +23104,8 @@
           "hidden": false,
           "kind": "select",
           "label": {
-            "en": "Discipline",
-            "fa": "دیسیپلین"
+            "en": "Sport",
+            "fa": "رشته"
           },
           "labelHidden": false,
           "multiple": false,
@@ -49267,8 +49267,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
+                "en": "Sport",
+                "fa": "رشته"
               },
               "hidden": false,
               "hideZero": false,
@@ -49477,8 +49477,8 @@
             "discipline_label": {
               "key": "discipline_label",
               "label": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
+                "en": "Sport",
+                "fa": "رشته"
               }
             },
             "note": {
@@ -49673,8 +49673,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
+                "en": "Sport",
+                "fa": "رشته"
               },
               "hidden": false,
               "hideZero": false,
@@ -49874,8 +49874,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
+                "en": "Sport",
+                "fa": "رشته"
               },
               "hidden": false,
               "hideZero": false,
@@ -50186,8 +50186,8 @@
             "discipline_label": {
               "key": "discipline_label",
               "label": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
+                "en": "Sport",
+                "fa": "رشته"
               }
             },
             "note": {
@@ -50382,8 +50382,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
+                "en": "Sport",
+                "fa": "رشته"
               },
               "hidden": false,
               "hideZero": false,
@@ -50583,8 +50583,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
+                "en": "Sport",
+                "fa": "رشته"
               },
               "hidden": false,
               "hideZero": false,
@@ -50961,8 +50961,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
+                "en": "Sport",
+                "fa": "رشته"
               },
               "hidden": false,
               "hideZero": false,
@@ -51315,8 +51315,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
+                "en": "Sport",
+                "fa": "رشته"
               },
               "hidden": false,
               "hideZero": false,
@@ -51365,8 +51365,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
+                "en": "Sport",
+                "fa": "رشته"
               },
               "hidden": false,
               "hideZero": false,
@@ -51836,8 +51836,8 @@
               "actions": [],
               "filterable": false,
               "header": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
+                "en": "Sport",
+                "fa": "رشته"
               },
               "hidden": false,
               "hideZero": false,
@@ -52023,8 +52023,8 @@
             "discipline_label": {
               "key": "discipline_label",
               "label": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
+                "en": "Sport",
+                "fa": "رشته"
               },
               "type": "text"
             },
