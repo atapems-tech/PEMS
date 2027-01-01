@@ -6,6 +6,7 @@
   "title": { "en": "Production", "fa": "تولید" },
   "payload": {
     "module": { "slug": "production" },
+    "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "shared": {
       "unit": { "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
       "of-run": { "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run" },

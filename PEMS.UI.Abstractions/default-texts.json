@@ -628,6 +628,8 @@
     "workbench.noDraftToDiscard": { "en": "There is no draft to discard.", "fa": "پیش‌نویسی برای کنار گذاشتن نیست." },
     "workbench.definitionDoesNotExist": { "en": "The definition {0}/{1} does not exist.", "fa": "تعریف {0}/{1} وجود ندارد." },
 
+    "version.core": { "en": "Core of the product", "fa": "هسته‌ی محصول" },
+
     "packageProblem.noList": {
       "en": "The package does not have one list (pems-list.json). A package made by an older version has to be made again.",
       "fa": "بسته یک فهرست (pems-list.json) ندارد. بسته‌ای که نسخه‌ی قدیمی‌تر ساخته است باید دوباره ساخته شود."
@@ -2229,6 +2231,8 @@
     "inputName.program": { "en": "Shown by the program itself", "fa": "نمایش توسط خودِ برنامه" },
     "inputName.openIn": { "en": "Opens in", "fa": "محل بازشدن" },
     "inputName.enabled": { "en": "In use", "fa": "فعال" },
+    "inputName.release": { "en": "Version", "fa": "نسخه" },
+    "inputName.fits": { "en": "Fits the product versions", "fa": "سازگار با نسخه‌های محصول" },
     "inputName.enabledFrom": { "en": "In use when", "fa": "شرط فعال‌بودن" },
     "inputName.license": { "en": "Licence", "fa": "مجوز نرم‌افزار" },
     "inputName.contents": { "en": "Contents", "fa": "محتواها" },

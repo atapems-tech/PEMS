@@ -7,6 +7,7 @@
   "description": { "en": "What belongs to no module of its own: the shared definitions of the platform.", "fa": "آنچه به هیچ ماژول جداگانه‌ای تعلق ندارد: تعریف‌های مشترک سامانه." },
   "payload": {
     "module": { "slug": "core", "enabled": true },
+    "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "shared": {
       "report-links": {
         "id": "report-nav",
