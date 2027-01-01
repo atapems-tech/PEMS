@@ -2394,6 +2394,7 @@
     "inputName.browse": { "en": "Text of the browse link", "fa": "متن پیوند مرور" },
     "inputName.bucket": { "en": "Group by month", "fa": "گروه‌بندی ماهانه" },
     "inputName.buttonIcon": { "en": "Icon of the button", "fa": "نماد دکمه" },
+    "inputName.buttonsInRow": { "en": "Buttons shown in the row", "fa": "تعداد دکمه‌های داخل ردیف" },
     "inputName.buttonsWidth": { "en": "Width of the button column", "fa": "پهنای ستون دکمه‌ها" },
     "inputName.byGrant": { "en": "Only by a given right", "fa": "فقط با حق اعطاشده" },
     "inputName.byParam": { "en": "Chosen by the request parameter", "fa": "انتخاب با پارامتر درخواست" },
