@@ -118,6 +118,14 @@ The files in `PEMS.Persistence/Definitions/System` are **seeds**: the starting s
 | what stored definitions hold: a name, a form, a version | `ConversionStep` in `PEMS.Persistence/Definitions/Conversion`, recorded once per database, with its way back |
 | a definition itself, as a file without code | `PEMS.Persistence/Definitions/Migrations/<yyyyMMddHHmmss>_<name>.json`; until the seeds are final a change of the seed is brought in by the next start |
 
+**What nothing reads any more goes into the archive**, the schema `[archive]`, never a delete (`Archive.cs`, SCRUM-1566):
+
+- once per database `LeftoversStep` moves the definitions of earlier versions that are served no more and the own tables of their models; a later clean-up is the same step with a new name;
+- after a module is converted, the rights its permission set `replaces` move with their grants once every role has the new ones and no definition names the old one;
+- never moved: what a person made, changed or published, a table something else reads, a definition this version ships.
+
+The way back is `tools/definitions/archive-undo.sql`.
+
 **Whose row is it** (SCRUM-1565):
 
 | The product's | The customer's |

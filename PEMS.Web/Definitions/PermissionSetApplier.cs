@@ -42,6 +42,7 @@ public static partial class PermissionSetApplier
         var ids = await IdsAsync(db.Permissions.Select(p => new KeyValuePair<string, int>(p.Name, p.PermissionId)), ct);
         var carried = 0;
         foreach (var set in sets) carried += await CarryAsync(db, set, ids, problems, ct);
+        await ArchiveReplacedAsync(db, sets, ids, log, ct);
         var (added, reactivated, ended) = await GrantAsync(db, sets, ids, problems, ct);
         var policies = await SeparateAsync(db, sets, ids, problems, ct);
         log?.LogInformation("Permission sets: {Permissions} permissions, {Roles} roles and {Grants} grants added, {Reactivated} grants switched on again, "

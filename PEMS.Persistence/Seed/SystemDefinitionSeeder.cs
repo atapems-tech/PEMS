@@ -28,6 +28,8 @@ public static class SystemDefinitionSeeder
         var db = services.GetService<PEMS.Persistence.Context.PEMSDbContext>();
         // what a database of an earlier version holds is converted once, before anything of this version reads it
         ConversionStep[] steps = [new FourKindsStep(), .. MovedKeysStep.All(), .. MovedWordsStep.All(package), new ModelTablesStep(), new SeedStateStep()];
+        var leftovers = new LeftoversStep(package);   // of a new database: nothing
+        if (db is not null && !await db.Definitions.AnyAsync(ct)) steps = [.. steps, leftovers];
         if (db is not null && await ConversionStep.RunAsync(db, steps, log, ct)) await shipper.ReadReferencesAsync(ct);
         var migrations = DefinitionMigrations.Of(root);
         if (db is not null) package = await DefinitionMigrations.PackageAsync(db, migrations, package, log, ct);
@@ -51,6 +53,7 @@ public static class SystemDefinitionSeeder
         foreach (var key in kept)
             log?.LogInformation(
                 "Definition no longer shipped, kept published (customized, an open draft or still used): {Definition}.", key);
+        if (db is not null) await ConversionStep.RunAsync(db, [leftovers], log, ct);
         if (db is not null) await DefinitionMigrations.RecordAsync(db, migrations, log, ct);
         services.GetService<ModuleSwitch>()?.Changed();   // the module definitions may have changed; the appliers that follow read the switch again
         // What a stored row holds that nothing reads is told once per install, never a refusal to run
