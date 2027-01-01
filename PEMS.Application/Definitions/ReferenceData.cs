@@ -320,16 +320,20 @@ public static class ReferenceDataSync
         => shipped.Keys.Union(stored.Keys).Where(k => !string.Equals(shipped.GetValueOrDefault(k), stored.GetValueOrDefault(k), StringComparison.Ordinal))
             .OrderBy(k => k, StringComparer.Ordinal).ToList();
 
-    public static IReadOnlyList<RowPlan> Plan(IEnumerable<ShippedRow> shipped, IEnumerable<StoredRow> stored)
+    /// <param name="written">The keys of the rows the product wrote here before. One of them that is gone was taken away by the customer and is not added again,
+    /// unless every row of the product is gone: then the list has a new table.</param>
+    public static IReadOnlyList<RowPlan> Plan(IEnumerable<ShippedRow> shipped, IEnumerable<StoredRow> stored, IReadOnlyCollection<string>? written = null)
     {
         var current = stored.ToDictionary(r => r.Key, StringComparer.Ordinal);
+        var taken = written?.Any(current.ContainsKey) == true ? written.ToHashSet(StringComparer.Ordinal) : [];
         var plan = new List<RowPlan>();
         var shippedKeys = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (var s in shipped)
         {
             shippedKeys.Add(s.Key);
-            if (!current.TryGetValue(s.Key, out var r))
+            if (!current.TryGetValue(s.Key, out var r) && taken.Contains(s.Key)) continue;
+            if (r is null)
                 { plan.Add(new RowPlan(s.Key, RowAction.Insert, s.Values.Keys.OrderBy(k => k, StringComparer.Ordinal).ToList())); continue; }
 
             var differences = Differences(s.Values, r.Values);

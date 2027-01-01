@@ -26,14 +26,14 @@ UNSIGNED, SIGNED = "pems-list.unsigned.json", "pems-list.json"
 SYMBOLS = re.compile(r".+\.pdb")
 LEFT_OUT = re.compile("|".join((
     r"wwwroot/uploads/.*", r"(filestore|logs|App_Data)/.*",   # files of users
-    r"env/.*", r"appsettings\..+\.json",                     # the settings of one site; an installation has its own
+    r"env/(?!production\.env$).*", r"appsettings\..+\.json",                     # the settings of one site; production.env holds the defaults
     r"x86/.*")))                                              # libraries for 32 bits; the program has 64
 ALLOWED = re.compile("|".join((
     r"[\w.-]+\.dll", r"(PEMS\.Web|createdump)\.exe", r"web\.config", r"appsettings\.json", r"THIRD-PARTY-NOTICES\.txt",
     r"PEMS\.Web\.(deps|runtimeconfig|staticwebassets\.endpoints)\.json",
     r"(en|fa)/[\w.-]+\.resources\.dll", r"x64/[\w.-]+\.dll",
     r"LatoFont/[\w.-]+\.(ttf|txt)",                          # the font of the PDF engine
-    r"definitions-system/(model|module)/core/[\w.-]+\.json",
+    r"definitions-system/(model|module)/core/[\w.-]+\.json", r"definitions-migrations/[\w.-]+\.json", r"env/production\.env",
     r"wwwroot/([\w.@-]+/)*([\w.@-]+\.(css|js|map|json|png|svg|ico|gif|jpg|webp|woff2?|ttf|txt|md)|LICENSE)(\.gz|\.br)?")))
 
 

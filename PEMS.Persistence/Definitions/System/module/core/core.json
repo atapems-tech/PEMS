@@ -516,6 +516,40 @@
           }
         }
       },
+      "core.database-update-kept": {
+        "title": { "en": "Your own changes that an update keeps", "fa": "تغییرهای خودتان که به‌روزرسانی نگه می‌دارد" },
+        "description": {
+          "en": "The definitions changed in this installation. Open one to see your version beside the product's and to take the product's.",
+          "fa": "تعریف‌هایی که در این نصب تغییر کرده‌اند. یکی را باز کنید تا نسخه‌ی خودتان را کنار نسخه‌ی محصول ببینید و نسخه‌ی محصول را بگیرید."
+        },
+        "payload": {
+          "screen": { "module": "core", "slug": "database-update-kept" },
+          "pages": {
+            "database-update-kept": {
+              "columns": [
+                {
+                  "key": "title",
+                  "href": "/p/definition-studio?module={raw.module}&key={raw.model}&part=advanced",
+                  "header": { "en": "Definition", "fa": "تعریف" },
+                  "width": 300
+                },
+                { "key": "parts", "header": { "en": "Parts that stayed yours", "fa": "بخش‌هایی که از آن شما ماند" }, "width": 600 }
+              ],
+              "args": { "url": "/d/database-update-kept", "idField": "title", "viewsKey": null },
+              "layout": "list-page"
+            }
+          },
+          "sources": {
+            "database-update-kept": {
+              "description": { "en": "Definitions of the product changed in this installation", "fa": "تعریف‌های محصول که در این نصب تغییر کرده‌اند" },
+              "provider": "operation",
+              "service": "DatabaseUpdate",
+              "action": "Kept",
+              "args": { "culture": "context:culture" }
+            }
+          }
+        }
+      },
       "core.definition-details": {
         "title": { "en": "Definition details", "fa": "جزئیات تعریف" },
         "description": { "en": "One definition and where it is used", "fa": "یک تعریف و محل استفاده" },

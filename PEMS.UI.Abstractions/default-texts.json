@@ -780,6 +780,11 @@
     },
 
 
+    "database.adopt.done": { "en": "The database was taken up: {0} migrations were written into its history. Nothing else was changed.", "fa": "پایگاه داده پذیرفته شد: {0} مهاجرت در تاریخچهٔ آن نوشته شد. چیز دیگری تغییر نکرد." },
+    "database.adopt.notNow": { "en": "Only a database that has tables and no migration history is taken up (now: {0}).", "fa": "فقط پایگاه داده‌ای پذیرفته می‌شود که جدول دارد و تاریخچهٔ مهاجرت ندارد (اکنون: {0})." },
+    "database.adopt.noRecord": { "en": "The database does not say which version updated it last, so it cannot be taken up. Restore a complete backup.", "fa": "پایگاه داده نمی‌گوید آخرین بار کدام نسخه آن را به‌روز کرده است؛ پس پذیرفته نمی‌شود. یک پشتیبان کامل را بازیابی کنید." },
+    "database.adopt.otherVersion": { "en": "The database belongs to another version: its last migration is {0}, the last one of this program is {1}. Take it up with the version of the program it belongs to, then update.", "fa": "این پایگاه داده از نسخهٔ دیگری است: آخرین مهاجرت آن {0} و آخرین مهاجرت این برنامه {1} است. آن را با همان نسخهٔ برنامه بپذیرید و سپس به‌روز کنید." },
+    "database.adopt.differs": { "en": "The database does not equal this version: {0} column(s) are missing or of another type, for example {1}. Restore a complete backup.", "fa": "پایگاه داده با این نسخه یکی نیست: {0} ستون نیست یا نوع دیگری دارد، برای نمونه {1}. یک پشتیبان کامل را بازیابی کنید." },
     "database.reinstall.done": { "en": "The definitions of this version were installed again.", "fa": "تعریف‌های این نسخه دوباره نصب شدند." },
     "database.reinstall.problems": { "en": "The definitions were installed again, but some parts could not be updated. This page shows which; the next start tries again.", "fa": "تعریف‌ها دوباره نصب شدند، ولی بخش‌هایی به‌روز نشد. همین صفحه نشان می‌دهد کدام‌ها؛ اجرای بعدی برنامه دوباره تلاش می‌کند." },
     "database.reinstall.failed": { "en": "The definitions could not be installed. This page shows the reason; fix it and try again.", "fa": "تعریف‌ها نصب نشدند. همین صفحه دلیل را نشان می‌دهد؛ آن را برطرف و دوباره تلاش کنید." },

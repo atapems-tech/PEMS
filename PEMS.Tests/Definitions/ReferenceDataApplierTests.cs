@@ -61,10 +61,10 @@ public sealed class ReferenceDataApplierTests
         Assert.Equal(0, (await ReferenceDataCatalog.ApplyAsync(db, "warehouse-warehouses")).Inserted);
         var ours = await db.Set<Warehouse>().SingleAsync(w => w.Code == "wh-el");
         Assert.Equal(("Ours", false), (ours.Name, ours.IsActive));
-        Assert.Empty(await db.ReferenceDataRowStates.ToListAsync());   // the rows are the customer's from the first day
+        Assert.All(await db.ReferenceDataRowStates.ToListAsync(), s => Assert.Equal(DataOwners.Application, s.Owner));   // the rows are the customer's from the first day
         db.Set<Warehouse>().Remove(await db.Set<Warehouse>().SingleAsync(w => w.Code == "WH-GEN"));
         await db.SaveChangesAsync();
-        Assert.Equal(1, (await ReferenceDataCatalog.ApplyAsync(db, "warehouse-warehouses")).Inserted);   // as the old seeder: a missing one is added again
+        Assert.Equal(0, (await ReferenceDataCatalog.ApplyAsync(db, "warehouse-warehouses")).Inserted);   // SCRUM-1565: one they took away stays away
     }
 
     [Fact]
@@ -181,15 +181,18 @@ public sealed class ReferenceDataApplierTests
     }
 
     [Fact]
-    public async Task A_row_deleted_in_its_table_comes_back_and_is_still_the_products()   // SCRUM-1397: it was remembered a second time, which the unique index of the states refuses
+    public async Task A_row_the_customer_took_away_stays_away_and_a_new_table_gets_them_all()   // SCRUM-1565
     {
         var db = Db();
         await UomAsync(db, ("KG", "Kilogram"), ("LT", "Liter"));
         db.Set<MaterialUOM>().Remove(await db.Set<MaterialUOM>().SingleAsync(x => x.Code == "KG"));
         await db.SaveChangesAsync();
 
-        Assert.Equal(1, (await UomAsync(db, ("KG", "Kilogram"), ("LT", "Liter"))).Inserted);
-        Assert.Equal(["KG", "LT"], (await db.ReferenceDataRowStates.ToListAsync()).Select(s => s.RowKey).Order(StringComparer.Ordinal));
+        Assert.Equal(1, (await UomAsync(db, ("KG", "Kilogram"), ("LT", "Liter"), ("M", "Meter"))).Inserted);   // the new one
+        db.Set<MaterialUOM>().RemoveRange(await db.Set<MaterialUOM>().ToListAsync());                          // none is left: another table
+        await db.SaveChangesAsync();
+        Assert.Equal(2, (await UomAsync(db, ("KG", "Kilogram"), ("LT", "Liter"))).Inserted);
+        Assert.Equal(["KG", "LT", "M"], (await db.ReferenceDataRowStates.ToListAsync()).Select(s => s.RowKey).Order(StringComparer.Ordinal));
         Assert.Equal(1, (await UomAsync(db, ("KG", "Kilogramme"), ("LT", "Liter"))).Updated);
     }
 

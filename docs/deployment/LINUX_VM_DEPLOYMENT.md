@@ -82,9 +82,10 @@ Release id = `UTC timestamp-commit[-dirty]`; image `pems-web:rel-<id>`. The prev
   It decrypts now (`verify-runtime` → `DP_DECRYPT=OK`, application name `/app/`). **Do not delete `pems-web-old` until the key copies under `/opt/pems/deploy-state/<timestamp>/` have been backed up off the VM.**
 * Back up off-VM (operator): the SQL backups in the SQL container's `/var/opt/mssql/backup`, volumes `pems-uploads`, `pems-filestore`, `pems-dpkeys`, `/opt/pems/deploy-state` (contains secrets, mode 600/700).
 
-## 5. Database migrations (separate and explicit)
+## 5. Database migrations
 
-Deployment never migrates. Procedure used and verified on 2026-10-09:
+The kit itself never touches the database; **the program installs and updates it at its start** ([CODE_FIRST_DATABASE.md](CODE_FIRST_DATABASE.md)), with a backup before an update when
+`Database__BackupBeforeUpdate=true`. Only an environment with `Database__MigrateOnStartup=false` uses the reviewed script, as on 2026-10-09:
 1. `deploy.ps1 -Action Backup` — `COPY_ONLY, CHECKSUM` backup + `RESTORE VERIFYONLY`; prove restorability by restoring into a scratch database and running `DBCC CHECKDB` (done: clean, identical row counts), then drop the scratch DB.
 2. `deploy.ps1 -Action MigrationScript` → idempotent script plus `…-sqlcmd-safe.sql` (via `Convert-EfScript.ps1`). **Why the converter:** EF puts a migration's raw SQL in the same batch as the `ALTER TABLE … ADD [col]` it depends on, and SQL Server resolves existing-table columns at compile time → `Invalid column name`. `EXEC(N'…')` defers compilation; semantics are identical. Review the diff.
 3. `deploy.ps1 -Action Migrate -SqlFile <…-sqlcmd-safe.sql> -ConfirmReviewed` — refuses without a verified backup < 1 h old; runs `sqlcmd -b -I` (abort on error; QUOTED_IDENTIFIER ON for filtered indexes); each migration is its own transaction, so a failure leaves earlier migrations committed and the failing one rolled back.

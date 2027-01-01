@@ -105,13 +105,13 @@ public static partial class RecordReferenceDataApplier
         var defaults = (await CanonicalFillAsync(db, registry, type, options.Defaults, "defaults", problems, list, ct)).ToDictionary(v => v.Key, v => v.Value);
         if (options.AddMissing is { } identity)
         {
-            run.Added += await AddMissingAsync(db, type, identity, shipped, defaults, ct);
+            run.Added += await AddMissingAsync(db, type, list, identity, shipped, defaults, ct);
             return;
         }
         var names = shipped.SelectMany(r => r.Values.Keys).Distinct(StringComparer.Ordinal).ToList();
         var stored = await StoredAsync(db, registry, type, key!, list, names, options, ct);
         var states = (await db.ReferenceDataRowStates.Where(s => s.ListKey == list).ToListAsync(ct)).ToDictionary(s => s.RowKey, StringComparer.Ordinal);
-        foreach (var step in ReferenceDataSync.Plan(shipped, stored))
+        foreach (var step in ReferenceDataSync.Plan(shipped, stored, states.Keys))
         {
             var row = shipped.FirstOrDefault(r => r.Key == step.Key);
             await StepAsync(db, type, key!, list, step, row, defaults, options, states, problems, ct);
