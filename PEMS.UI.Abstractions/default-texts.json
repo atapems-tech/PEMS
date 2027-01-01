@@ -1463,15 +1463,10 @@
     "screen.other": { "en": "Other", "fa": "سایر" },
     "screen.overdue": "columns.overdue",
     "screen.overdue2": { "en": "{0} Overdue", "fa": "{0} معوق" },
-    "screen.pinPlacedOnlyOnPreviewed": {
-      "en": "A pin is placed only on the previewed file of the record.",
-      "fa": "نشانه فقط روی فایلِ در حال پیش‌نمایشِ رکورد گذاشته می‌شود."
-    },
     "screen.previous": { "en": "Previous", "fa": "قبلی" },
     "screen.today": { "en": "Today", "fa": "امروز" },
     "screen.uploadFile": { "en": "Upload a file", "fa": "بارگذاری فایل" },
     "screen.uploaded": { "en": "Uploaded", "fa": "بارگذاری" },
-    "screen.youMayNotChangeRecord": { "en": "You may not change this record.", "fa": "اجازه‌ی تغییر این رکورد را ندارید." },
     "screen.slugTaken": {
       "en": "The module {0} has a model '{1}': a module screen and a model both live at {2}, so the screen needs another slug.",
       "fa": "ماژول {0} مدل «{1}» را دارد: صفحه‌ی ماژول و مدل هر دو در نشانی {2} هستند، پس صفحه نام کوتاه دیگری می‌خواهد."

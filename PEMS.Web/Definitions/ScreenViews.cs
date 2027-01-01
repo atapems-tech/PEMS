@@ -23,7 +23,7 @@ public static partial class ScreenViews
 
     private static readonly string[] Movable = ["board", "calendar", "timeline", "gantt"];
 
-    private static readonly string[] ShownNames = ["title", "subtitle", "badge", "image"];
+    private static readonly string[] ShownNames = ["title", "subtitle", "badge"];
 
     private static bool HasLabel(ModelFieldInfo? f) => f?.Type is "lookup" or "choice" or "status";
 
@@ -63,22 +63,11 @@ public static partial class ScreenViews
         return IsFlowBoard(model, view) ? "/a/" + model.Key + "." + MoveSuffix : "/a/" + screenKey;
     }
 
-    /// <summary>The derived <c>view.move</c> action at the screen's key: day mode for a calendar (start, end, lane), span mode for a timeline and a gantt
+    /// <summary>The derived <c>view.move</c> action at the screen's key: day mode for a calendar (start, end), span mode for a timeline and a gantt
     /// (start, end), lane mode for a board on a field that is not a status (the group).</summary>
     public static JsonObject? MoveAction(ModelInfo model, JsonObject view)
     {
         var kind = Kind(view);
-        if (kind == "preview")   // the action at a preview's key is its pin save, unless the view names one
-            return view["pins"] is JsonObject pins && view["save"] is JsonObject save && Str(save["action"]) is null && view["file"] is JsonObject file
-                ? new JsonObject
-                {
-                    ["kind"] = "handler",
-                    ["handler"] = PreviewPinAction.HandlerKey,
-                    // owner-edit: the edit right of the record the file belongs to (m.x.edit when the model splits its rights)
-                    ["permission"] = model.EditPermission,
-                    ["parameters"] = new JsonObject { ["model"] = model.Key, ["file"] = file.DeepClone(), ["pins"] = pins.DeepClone() },
-                }
-                : null;
         if (!Movable.Contains(kind) || view["move"] is not null || IsFlowBoard(model, view)) return null;
         var parameters = new JsonObject { ["model"] = model.Key };
         if (kind == "board") { parameters["lane"] = Str(view["group"]); parameters["mode"] = "lane"; }
@@ -86,7 +75,6 @@ public static partial class ScreenViews
         {
             parameters["start"] = Str(view["date"]);
             if (Str(view["end"]) is { } end) parameters["end"] = end;
-            if (kind == "calendar" && Str(view["lane"]) is { } lane) parameters["lane"] = lane;
             parameters["mode"] = kind == "calendar" ? "day" : "span";   // the modes of ModelViews.MoveSteps
         }
         return new JsonObject
@@ -105,8 +93,7 @@ public static partial class ScreenViews
         if (Kind(view) == "attachments")   // the file model, its owner, name and file fields
             foreach (var name in new[] { "model", "owner", "name", "file" })
                 if (Str(view[name]) is { } value) parameters[name == "model" ? "files" : name] = value;
-        foreach (var part in new[] { "file", "pins" })   // what a preview reads
-            if (view[part] is JsonObject previewPart) parameters[part] = previewPart.DeepClone();
+        if (view["file"] is JsonObject file) parameters["file"] = file.DeepClone();   // what a preview reads
         foreach (var name in ScreenFields.ViewOwnFields.Concat(ShownNames))
             if (Str(view[name]) is { } field) parameters[name] = field;
         var paths = ShownNames.Select(n => Str(view[n])).OfType<string>().Where(p => p.Contains('.')).Distinct().ToList();
@@ -173,7 +160,7 @@ public static partial class ScreenViews
         return list;
     }
 
-    /// <summary>The columns of a board or the lanes of a calendar: what the field may hold (<see cref="ModelDefaults.Listed"/>), else none (as the rows bring
+    /// <summary>The columns of a board: what the field may hold (<see cref="ModelDefaults.Listed"/>), else none (as the rows bring
     /// them).</summary>
     private static JsonArray Groups(ModelFieldInfo? field, ModelFlow? flow) => field is null ? [] : ModelDefaults.Listed(field, flow);
 
@@ -182,7 +169,7 @@ public static partial class ScreenViews
     public static JsonObject Instance(ModelInfo model, string screenKey, JsonObject view, ModelFlow? flow = null)
     {
         var kind = Kind(view);
-        if (kind == "preview") return PreviewInstance(screenKey, view);
+        if (kind == "preview") return PreviewInstance(screenKey);
         if (kind == "attachments") return AttachmentsInstance(screenKey);
         var title = Shown(model, Str(view["title"]) ?? model.TitleField ?? "id")!;
         var (component, options) = kind == "org-chart" ? ("pems-org-chart", ChartOptions(model, screenKey, view, title))
@@ -230,19 +217,18 @@ public static partial class ScreenViews
     {
         var flowBoard = IsFlowBoard(model, view);
         var fields = new JsonObject { ["id"] = "id", ["title"] = title };
-        foreach (var name in new[] { "subtitle", "badge", "image" })
+        foreach (var name in new[] { "subtitle", "badge" })
             if (Shown(model, Str(view[name])) is { } shown) fields[name] = shown;
         foreach (var name in new[] { "date", "end", "parent" })
             if (Str(view[name]) is { } own) fields[name] = own;
-        var groupField = kind == "board" ? Str(view["group"]) : kind == "calendar" ? Str(view["lane"]) : null;
-        if (groupField is not null) fields["group"] = groupField;   // the raw value: the columns and lanes are matched by it
+        var groupField = kind == "board" ? Str(view["group"]) : null;
+        if (groupField is not null) fields["group"] = groupField;   // the raw value: the columns are matched by it
         if (view["flags"] is JsonObject) fields["flags"] = "flags";
 
         var height = view["height"]?.DeepClone() ?? JsonValue.Create(kind is "calendar" or "timeline" or "gantt" ? 720 : kind == "board" ? 640 : 560);
         var options = new JsonObject { ["view"] = kind == "board" ? "kanban" : kind, ["height"] = height };
         if (Str(view["calendar"]) is { } calendar) options["calendar"] = calendar;
         if (Str(view["span"]) is { } span) options["span"] = span;
-        if (kind == "calendar" && groupField is not null) options["lanes"] = true;
         if (kind == "tree") options["pageSize"] = 500;   // the whole tree on one page
         else if (view["pageSize"] is { } pageSize) options["pageSize"] = pageSize.DeepClone();
 
