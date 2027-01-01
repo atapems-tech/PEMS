@@ -204,13 +204,13 @@ public static class StagedImportProfile
 
     private static void CheckLookups(JsonNode? node, List<DefinitionFieldError> errors)
     {
-        errors.Expect(node, v => v is JsonObject, "/lookups", "lookups maps a lookup field to { match, missing, within, code, name, aliases, parent }.");
+        errors.Expect(node, v => v is JsonObject, "/lookups", "lookups maps a lookup field to { match, missing, code, name, aliases, parent }.");
         foreach (var (field, spec) in node as JsonObject ?? [])
         {
             var at = "/lookups/" + field;
             RecordFields.CheckNames([field], at, errors);
             if (spec is JsonObject lookup) CheckLookup(lookup, at, errors);
-            else errors.WrongType(at, "A lookup is { match, missing, within, code, name, aliases, parent }.");
+            else errors.WrongType(at, "A lookup is { match, missing, code, name, aliases, parent }.");
         }
     }
 
