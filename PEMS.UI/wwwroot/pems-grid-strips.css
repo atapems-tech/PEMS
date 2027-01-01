@@ -49,7 +49,6 @@
     border-block-end: 1px solid var(--grid-border); background: var(--bs-tertiary-bg); }
 .pems-grid__modal-title { font-size: 0.92rem; font-weight: 600; color: var(--bs-emphasis-color); }
 .pems-grid__modal-frame { flex: 1 1 auto; inline-size: 100%; border: 0; background: var(--pems-surface); }
-.pems-grid--action-bar[data-pems-variant="floating-dock"] .pems-grid__footer { display: none; }
 /* Clickable footer facet counts (e.g. Equipment counts by discipline) */
 .pems-grid__facets { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; flex: 1 1 auto; margin-inline: .5rem; }
 .pems-grid__facets[hidden] { display: none; }

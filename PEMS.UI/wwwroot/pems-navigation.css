@@ -1,5 +1,5 @@
 /* Tabs, side navigation, mailbox, content blocks and the stepper. */
-.pems-tabs__list { display: flex; gap: .25rem; border-block-end: 1px solid var(--pems-surface-border); }
+.pems-tabs__list { display: flex; flex-wrap: wrap; gap: .25rem; border-block-end: 1px solid var(--pems-surface-border); }
 .pems-tabs__tab { padding-block: .5rem; padding-inline: 1rem; border: 0; border-block-end: 2px solid transparent; background: transparent;
     color: var(--pems-text-muted); cursor: pointer; font: inherit; }
 .pems-tabs__tab[aria-selected="true"] { border-block-end-color: var(--pems-primary); color: var(--pems-text); font-weight: 600; }

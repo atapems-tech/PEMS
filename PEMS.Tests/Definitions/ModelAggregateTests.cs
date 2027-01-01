@@ -20,6 +20,7 @@ public sealed class ModelAggregateTests
             { "slug": "title", "type": "text", "maxLength": 120, "title": { "fa": "عنوان", "en": "Title" } },
             { "slug": "priority", "type": "choice", "title": { "fa": "اولویت", "en": "Priority" },
               "choices": [ { "slug": "low", "title": { "fa": "کم", "en": "Low" } }, { "slug": "high", "title": { "fa": "زیاد", "en": "High" } } ] },
+            { "slug": "phase", "choices": [ { "slug": "under-review", "value": "UnderReview", "title": { "fa": "در حال بازبینی", "en": "Under review" } } ] },
             { "slug": "hours", "type": "decimal", "title": { "fa": "ساعت", "en": "Hours" } },
             { "slug": "stage", "type": "status", "title": { "fa": "مرحله", "en": "Stage" } },
             { "slug": "old-note", "type": "text", "retired": true, "title": { "fa": "یادداشت", "en": "Note" } } ] }
@@ -55,6 +56,13 @@ public sealed class ModelAggregateTests
         var (items, total) = AggregateGroups.Shape(grouped, new GridRequest(1, 50, [new GridSort("tickets", true)], [], null));
         Assert.Equal(grouped.Count, total);
         return items.Cast<Dictionary<string, object?>>().ToList();
+    }
+
+    [Fact]
+    public async Task A_text_that_names_its_choices_is_labelled_like_a_choice()
+    {
+        var items = await RunAsync([["UnderReview", 2m], ["UnderReview", 1m]], "phase", """[ { "name": "phaseName", "field": "phase" } ]""", "fa");
+        Assert.Equal("در حال بازبینی", Assert.Single(items)["phaseName"]);
     }
 
     [Fact]

@@ -174,17 +174,16 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
 /* Frameless inline action bar for single-row action strips (no outer box or table header) */
 .pems-grid--action-bar { position: relative; z-index: 20; margin-block-end: .35rem; }   /* its menu opens over the list below */
 .pems-grid--action-bar .pems-grid__scroller { border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible !important; }
-.pems-grid--action-bar .pems-grid__head { display: none; }
-/* on the engineering document, VDR and transmittal details the action bar fits its container (the column widths of its one row never widen the page)
-   and its menus open over the content below */
-.pems-grid--action-bar[data-pems-variant="toolbar"] .pems-grid__rows { inline-size: auto !important; max-inline-size: 100%; }
+.pems-grid--action-bar :is(.pems-grid__head, .pems-grid__footer) { display: none; }
+/* every action bar fits its container (the column widths of its one row never widen the page) and its menus open over the content below */
+.pems-grid--action-bar .pems-grid__rows { inline-size: auto !important; max-inline-size: 100%; }
 /* floating bottom minimal icon dock for single-row action strips */
 .pems-grid--action-bar[data-pems-variant="floating-dock"] { position: fixed; inset-block-end: .85rem; inset-inline-start: 50%;
     transform: translateX(-50%); z-index: 45; inline-size: auto; block-size: auto; max-inline-size: calc(100vw - 1.5rem); margin: 0; }
 [dir="rtl"] .pems-grid--action-bar[data-pems-variant="floating-dock"] { transform: translateX(50%); }
 .pems-grid--action-bar[data-pems-variant="floating-dock"] .pems-grid__scroller { block-size: auto !important; max-block-size: none !important;
     min-block-size: 0; }
-.pems-grid--action-bar[data-pems-variant="floating-dock"] .pems-grid__rows { position: static; inline-size: auto !important; max-inline-size: 100%; }
+.pems-grid--action-bar[data-pems-variant="floating-dock"] .pems-grid__rows { position: static; }
 .pems-grid--action-bar[data-pems-variant="floating-dock"] .pems-grid__row { position: static; transform: none !important; padding: 0; }
 .pems-grid--action-bar .pems-grid__row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-inline-size: 0;
     background: transparent; border: 0; }
@@ -202,7 +201,9 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
 .pems-grid[data-pems-variant="cards"] .pems-grid__shell { border: 0; background: transparent; box-shadow: none; }
 .pems-grid[data-pems-variant="cards"] .pems-grid__head, .pems-grid[data-pems-variant="cards"] .pems-grid__filters { display: none; }
 .pems-grid[data-pems-variant="cards"] .pems-grid__scroller { block-size: auto !important; max-block-size: none !important; overflow: visible; }
-.pems-grid[data-pems-variant="cards"] .pems-grid__rows { position: static; display: flex; flex-direction: column; gap: 1.25rem; }
+/* cards take the width of the page, not the width of the columns the script writes */
+.pems-grid[data-pems-variant="cards"] .pems-grid__rows { position: static; display: flex; flex-direction: column; gap: 1.25rem;
+    inline-size: 100% !important; min-inline-size: 0 !important; }
 /* a strip of counts in the foot of a list: its values in one line, without the box, head and padding of a list
    (last, and named with the list around it, so it wins over the look of that list; forced only against the sizes the script writes) */
 .pems-grid .pems-grid.pems-grid__summary-dock .pems-grid__shell { border: 0; border-radius: 0; box-shadow: none; background: transparent; }

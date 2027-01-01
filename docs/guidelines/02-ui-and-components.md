@@ -118,3 +118,25 @@ One line for each key; the inputs come from the tool. `GuidelineRegistryTests` k
 
 - What to run: [chapter 05, "Tests"](05-environment-and-commands.md). What to look at in the browser: [chapter 07](07-qa-check-in-the-ui.md).
 - Say what you saw. Say what was not run or not looked at.
+
+## 9. How to change a page without breaking another thing
+
+For every change of a page, a list, a form, a component or a style. A redesign may take things away; it never loses them by accident.
+
+1. **Look first.** Open the page in the running program: wide and on a phone (390 pixels), in English and in Persian. Write down what a user can do there: links, buttons, questions, filters, fields, columns. `outline.py <definition>` lists the same from the file.
+2. **Know who else uses it.** `where.py <component or class>` names the other pages. A style rule in `PEMS.UI/wwwroot` acts on all of them.
+3. **Change the definition first.** Style comes only when the definition cannot say it, and then **one rule for the whole component**, never one more rule for one page or one variant.
+4. **Keep every part, or say it.** After the commit `python tools/definitions/taken_away.py` names each link, action, question, right, filter, field, column and count that is gone. Put it back, or write the wish into the commit body: `Taken away: column old-code - the list shows the same number`. It is part of `score.py --ready`.
+5. **A right is not a way to make a box full.** Something is empty or refused: find who reads it and through which right. Never exchange one right for another, and never delete `byGrant`, so that it works for the account you test with.
+6. **Look again, at all pages that use it.** `tools/UiAudit/look.js` in the browser opens every page of the menu, wide and on a phone, and names what is wider than the screen, what failed to load and what stayed empty: about two minutes, once in English and once in Persian. A change of one page: `look({ only: ['/p/<page>'] })`.
+
+What really happened, and what would have shown it:
+
+| What was done | What broke | Do this instead |
+|---|---|---|
+| a list got cards; the script still wrote the width of the columns | the last card was cut off on a wide screen | step 6; a new look of a component sets its own width |
+| the filters moved into a box beside a button | on a phone the box opened outside the screen | step 6; what opens over the page takes the width of a phone |
+| a button bar was repaired for two variants by name | the third variant pushed a whole page out of the phone | step 3: one rule for the component |
+| `byGrant` became a fixed right, so that a count was shown | a role that has only the right of the other page gets no count | step 5; step 4 names it |
+| a sample text of a component named a module | the guard was red for everybody after the merge | samples are neutral: "Item 1", "Open" |
+| a chart asked for the words of a field that the engine did not know as a choice | the chart stayed empty, with an error nobody saw | step 6 names every request that failed |

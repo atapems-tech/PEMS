@@ -73,7 +73,7 @@
 .pems-grid__chip-x { border: 0; background: transparent; color: inherit; font-size: 0.9rem; line-height: 1; padding: 0; cursor: pointer;
     opacity: 0.75; }
 .pems-grid__chip-x:hover { opacity: 1; }
-.pems-grid__pager { display: inline-flex; align-items: center; gap: 0.35rem; }
+.pems-grid__pager { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
 .pems-grid__pager[hidden] { display: none; }
 .pems-grid__pg-btn { inline-size: 1.75rem; block-size: 1.75rem; padding: 0; display: inline-flex; align-items: center; justify-content: center;
     border-radius: 6px; }

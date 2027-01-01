@@ -1950,6 +1950,7 @@
         "as": {
           "equipmentClassId": "equipment-class"
         },
+        "byGrant": true,
         "groupBy": "equipment-class",
         "measures": [
           {
@@ -1962,7 +1963,6 @@
           "is-active": true
         }
       },
-      "permission": "MaintenanceMasterData.View",
       "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
