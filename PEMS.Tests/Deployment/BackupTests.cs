@@ -95,7 +95,7 @@ public sealed class BackupTests : IDisposable
     public async Task A_backup_that_cannot_come_back_says_why(string state, string known, string told)
     {
         var store = StoreWith(state);
-        Assert.Contains(told, (await store.RefusalAsync(store.Find("one")!, [known], default))!.En);
+        Assert.Contains(told, (await store.RefusalAsync(store.Find("one")!, [known], default))!.Texts["en"]);
     }
 
     [Fact]

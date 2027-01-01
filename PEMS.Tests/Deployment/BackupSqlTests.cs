@@ -51,7 +51,7 @@ public sealed class BackupSqlTests : IDisposable
         await sql.ScalarIntAsync("INSERT dbo.BackupProbe VALUES (2); SELECT COUNT(*) FROM dbo.BackupProbe");
         await File.WriteAllTextAsync(file, "now");
         var full = Store(sql, uploads, freeMb: 0);
-        Assert.Contains("not enough space", (await full.RefusalAsync(made, [made.Migration!], default))!.En);
+        Assert.Contains("not enough space", (await full.RefusalAsync(made, [made.Migration!], default))!.Texts["en"]);
         Assert.Null(await store.RefusalAsync(made, [made.Migration!], default));
 
         var ended = await store.RestoreAsync(made.Id, "tester");
