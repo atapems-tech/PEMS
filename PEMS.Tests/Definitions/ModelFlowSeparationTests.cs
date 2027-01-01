@@ -103,6 +103,15 @@ public sealed class ModelFlowSeparationTests
     }
 
     [Fact]
+    public void Who_started_it_is_known_without_an_employee_too()
+    {
+        var started = ModelFlowActors.Start(Flow(), [new Dictionary<string, object?> { ["transition"] = null, ["employee"] = null, ["created-by"] = "Sara" }]);
+        Assert.NotNull(ModelFlowActors.Refusal(Step("approve"), new FlowParties(null, null).With(started, "sara")));
+        Assert.Null(ModelFlowActors.Refusal(Step("approve"), new FlowParties(null, null).With(started, "reza")));
+        Assert.Null(ModelFlowActors.Refusal(Step("approve"), new FlowParties(null, null).With(new(null, null), null)));   // nobody is not the same user as nobody
+    }
+
+    [Fact]
     public void A_flow_without_an_initiator_employee_is_not_checked()
     {
         Assert.False(ModelFlowActors.SeparationOfDuties(true, 5, null));

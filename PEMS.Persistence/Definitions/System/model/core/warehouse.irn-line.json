@@ -544,7 +544,16 @@
             "handler": "record.update",
             "permission": "IRN.Create",
             "rules": "correct",
-            "map": ["materialItemId", "receivedQuantity"]
+            "map": ["materialItemId", "receivedQuantity"],
+            "deny": [
+              {
+                "when": "not isEmpty(row['order-line']) and text(values.materialItemId) != text(row['material-item'])",
+                "message": {
+                  "en": "This line receives a line of the purchase order, so its material stays. Remove it and add the right line.",
+                  "fa": "این قلم رسید یک ردیف سفارش خرید است و ماده‌ی آن تغییر نمی‌کند. آن را حذف کنید و ردیف درست را بیفزایید."
+                }
+              }
+            ]
           }
         },
         "fields": [

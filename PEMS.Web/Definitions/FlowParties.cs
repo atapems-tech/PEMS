@@ -20,7 +20,16 @@ public sealed record FlowParties(int? Actor, int? Initiator)
 
     /// <summary>The one role whose vote is cast (<see cref="ModelFlowActors.VoteAs"/>); null: any of the user's.</summary>
     public string? VoteAs { get; init; }
+
+    /// <summary>The user of the step started the flow: known by the user name, so it holds for a user with no employee too.</summary>
+    public bool Own { get; init; }
+
+    public FlowParties With(FlowStarter starter, string? userName)
+        => this with { Initiator = starter.Employee, Own = !string.IsNullOrEmpty(userName) && string.Equals(starter.User, userName, StringComparison.OrdinalIgnoreCase) };
 }
+
+/// <summary>Who started a flow, as its history keeps it.</summary>
+public sealed record FlowStarter(int? Employee, string? User);
 
 /// <summary>One stored candidate of a task: the employee, whether the resolver selected them (only those act; the rest are kept for audit) and why.</summary>
 public sealed record FlowCandidate(int Employee, bool Selected, string? Reason);

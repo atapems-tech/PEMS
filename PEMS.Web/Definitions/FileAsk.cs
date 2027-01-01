@@ -37,7 +37,7 @@ public static class FileAsk
     {
         try
         {
-            return Json(await services.GetRequiredService<IOllamaService>().GenerateAsync(prompt, new OllamaGenerateOptions { JsonMode = true })) is { } answer
+            return Json(await services.GetRequiredService<IOllamaService>().GenerateAsync(prompt, new OllamaGenerateOptions { JsonMode = true }).WaitAsync(ct)) is { } answer
                 ? (answer, null)
                 : (null, FileReading.Say(EngineText("file.answerAiCouldNotRead")));
         }

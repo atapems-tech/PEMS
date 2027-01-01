@@ -53,6 +53,7 @@ CLASSES = {
     30: ("a name nothing has in a text", saved.names_of_nothing),
     31: ("added in a form and never corrected", saved.added_never_corrected),
     32: ("an access of the module that a model hides", saved.access_said_twice),
+    33: ("a button of a row that does not say which row", opened.rows_not_told),
 }
 
 # (class, the reason): the address of each accepted hit, without its file when no other file has it. The reason counts for these places only.

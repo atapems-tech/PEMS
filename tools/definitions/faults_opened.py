@@ -47,6 +47,14 @@ def needs(s: Shipped, section: str, key: str) -> set[str]:
     return asked([r.get("id") for r in records[:1] if section == "pages" and "?" not in str(r.get("source"))])
 
 
+def rows_not_told(s: Shipped):
+    """33. The address of a button in a list keeps `{{name}}`, which nothing fills in a row: a shared piece was not given the name."""
+    for o in s.offers:
+        for x, v in o.given.items():
+            if "/columns/" in o.place and re.fullmatch(r"\{\{\w+\}\}", v):
+                yield o.place, f"hands over '{x}' as {v}"
+
+
 def unread_parameters(s: Shipped):
     """5. A link hands over what its target does not read, or not what its target cannot do without."""
     for o in s.offers:

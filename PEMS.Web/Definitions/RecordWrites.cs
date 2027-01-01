@@ -60,8 +60,7 @@ public static partial class RecordWrites
     {
         var flow = await ModelFlows.ForAsync(services, type, ct);
         Task<ActionOutcome?> Create() => CreateRowAsync(services, db, type, row, userName, roles, gate, flow, parameters, rollups: true, ct);
-        // the row and its start in the history together
-        return flow is null ? await Create() : await RecordTransaction.RunAsync(db, Create, refused => refused is null, ct);
+        return await RecordTransaction.RunAsync(db, Create, refused => refused is null, ct);   // the row, its start in the history and its rollups together
     }
 
     /// <summary>The steps of <see cref="CreateSteps"/> for one row, in a transaction the caller holds when the type has a workflow
@@ -140,7 +139,7 @@ public static partial class RecordWrites
             if (step == Rules) broken = await RulesAsync(services, db, type, parameters, merged, id, userName, ct, current);
             var refused = step switch
             {
-                StatusGuard => await StatusGuardAsync(services, type, current, changes, ct) ?? await ValueStaysAsync(services, db, type, id, current, changes, ct),
+                StatusGuard => await StatusGuardAsync(services, type, current, changes, ct) ?? await ValueStaysAsync(services, db, type, id, parameters, current, changes, ct),
                 RequiredChangedOnly => CheckRequired(type, parameters, changes, onlyMapped: true),
                 LookupsExist => await LookupsExistAsync(services, db, type, parameters, changes, current, ct),
                 Html => CleanHtml(services, type, changes),
@@ -163,10 +162,10 @@ public static partial class RecordWrites
     }
 
     // the rows of other models keep the value of a value list, not its id: a value in use keeps its text
-    private static async Task<ActionOutcome?> ValueStaysAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id,
+    private static async Task<ActionOutcome?> ValueStaysAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id, JsonObject? parameters,
         IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes, CancellationToken ct)
         => type.OptionValue is { } value && changes.ContainsKey(value) && !Same(changes, current, value)
-            && await RecordCascade.ValueKeptAsync(services, db, type, id, ct) ? ActionOutcome.Refused(value, RefusalTexts.ValueInUse) : null;
+            && await RecordCascade.ValueKeptAsync(services, db, type, id, ct) ? Refusal(parameters, value, RefusalTexts.ValueInUse) : null;
 
     private static bool Same(IReadOnlyDictionary<string, object?> one, IReadOnlyDictionary<string, object?> other, string field)
         => RecordWriteAction.Same(one.GetValueOrDefault(field), other.GetValueOrDefault(field));
@@ -226,24 +225,25 @@ public static partial class RecordWrites
 
     /// <summary>The defaults for what the post left empty: the action's own (<c>defaults</c>), then, for a new row only, each field's.</summary>
     public static ActionOutcome? ApplyDefaults(RecordModel type, JsonObject? parameters, Dictionary<string, object?> row, string? userName,
-        int? employee = null, int? userId = null, string? fullName = null, bool isNew = true)
+        int? employee = null, int? userId = null, string? fullName = null, IReadOnlyDictionary<string, object?>? stored = null)
     {
         bool Empty(string name) => row.GetValueOrDefault(name) is null or "";
         foreach (var (name, v) in DefaultsOf(parameters).Where(d => Empty(d.Key)))
         {
-            if (FieldDefault(Str(v)) is { } others) row[name] = others.Select(o => row.GetValueOrDefault(o)).FirstOrDefault(x => x is not (null or ""));
+            if (FieldDefault(Str(v)) is { } others) row[name] = others.Select(o => row.TryGetValue(o, out var given) ? given : stored?.GetValueOrDefault(o)).FirstOrDefault(x => x is not (null or ""));
             else if (Str(v) == UserFullName) row[name] = fullName;
             else row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee, userId));
         }
-        if (!isNew) return null;
+        if (stored is not null) return null;
         foreach (var f in type.Fields.Where(f => f.Default is not null && !ModelAdoptions.Waits(type, f.Name) && Empty(f.Name)))
             row[f.Name] = Fitting(RecordValues.Default(f, f.Default, userName, employee));
         return null;
     }
 
-    /// <summary><see cref="ApplyDefaults"/> with what its tokens stand for; <paramref name="row"/> is the new row, or the changes of a stored one.</summary>
+    /// <summary><see cref="ApplyDefaults"/> with what its tokens stand for; <paramref name="row"/> is the new row, or the changes of the
+    /// <paramref name="stored"/> one.</summary>
     internal static async Task<ActionOutcome?> ApplyDefaultsAsync(PEMSDbContext db, RecordModel type, JsonObject? parameters, Dictionary<string, object?> row,
-        string? userName, CancellationToken ct, bool isNew = true)
+        string? userName, CancellationToken ct, IReadOnlyDictionary<string, object?>? stored = null)
     {
         var employee = AsksEmployee(type, parameters) ? await ModelFlowActors.EmployeeOfAsync(db, userName, ct) : null;
         var userId = Asks(DefaultsOf(parameters), RecordValues.UserIdDefault) && !string.IsNullOrEmpty(userName)
@@ -251,7 +251,7 @@ public static partial class RecordWrites
             : null;
         var fullName = Asks(DefaultsOf(parameters), UserFullName) ? (await FlowUser.WithNameAsync(db, FlowUser.Of(userName, []), ct)).FullName ?? userName
             : null;
-        return ApplyDefaults(type, parameters, row, userName, employee, userId, fullName, isNew);
+        return ApplyDefaults(type, parameters, row, userName, employee, userId, fullName, stored);
     }
 
     private static JsonObject DefaultsOf(JsonObject? parameters) => parameters?["defaults"] as JsonObject ?? [];

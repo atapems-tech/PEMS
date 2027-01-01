@@ -103,24 +103,7 @@
           "redirect": "/p/contract-details?id={contractId}",
           "steps": [
             { "as": "c", "handler": "record.read", "model": "supply.contract", "match": { "id": "contractId" } },
-            {
-              "as": "state",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "!(values.state in ['signed', 'effective'])",
-                    "model": "supply.contract",
-                    "message": {
-                      "en": "A value change is only allowed for a signed or effective contract (current status: {state}).",
-                      "fa": "تغییر ارزش قرارداد فقط برای قرارداد امضاشده/فعال مجاز است (وضعیت فعلی: {state})."
-                    }
-                  }
-                ],
-                "values": { "ok": "'true'" }
-              },
-              "values": { "state": "step:c.state" }
-            },
+            { "use": "supply.running-contract-only" },
             {
               "as": "revision",
               "handler": "record.create",
@@ -142,7 +125,7 @@
         "record": "contract",
         "fields": [
           { "field": "change-type", "required": true },
-          { "field": "new-value" },
+          { "field": "new-value", "min": 0 },
           { "field": "reason", "kind": "text", "required": true, "maxLength": 2000, "span": null },
           { "field": "change-description", "kind": "text", "maxLength": 4000, "span": null }
         ]

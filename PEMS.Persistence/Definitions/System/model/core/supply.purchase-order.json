@@ -1019,10 +1019,9 @@
             "handler": "record.update",
             "model": "supply.po-line",
             "id": "field:lineId",
-            "map": ["quantity", "unitPrice", "requiredDate", "isStockLine", "commodityGroupId", { "reason": "free-text-reason" }],
+            "map": ["quantity", "unitPrice", "requiredDate", "isStockLine", "commodityGroupId", "warehouseId", { "reason": "free-text-reason" }],
             "values": { "reason": "step:c.reason" }
-          },
-          { "as": "place", "handler": "record.update", "when": "!isEmpty(values.warehouseId)", "model": "supply.po-line", "id": "field:lineId", "map": ["warehouseId"] }
+          }
         ]
       },
       "po-remove-line": {

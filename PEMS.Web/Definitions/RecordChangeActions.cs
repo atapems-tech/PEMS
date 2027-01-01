@@ -14,11 +14,19 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
     protected override bool StoresFiles => true;
     protected override bool Changes => true;
 
-    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p,
+    /// <summary>The change, its rollups and its effects together, over a row no other change touches meanwhile: what the gate and the refusals read is still so
+    /// when the row is written.</summary>
+    protected override Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p,
+        ActionInvocation invocation, CancellationToken ct)
+        => RecordTransaction.RunAsync(db, () => ChangeAsync(services, db, type, p, invocation, ct), ct);
+
+    private static async Task<ActionOutcome> ChangeAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p,
         ActionInvocation invocation, CancellationToken ct)
     {
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;   // a read-only adoption
-        if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return type.NotFound();
+        if (Id(invocation) is not { } id) return type.NotFound();
+        await RecordLocks.RowAsync(db, type, id, ct);
+        if (await RecordFields.RowAsync(db, type, id, ct) is not { } current) return type.NotFound();
         if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return type.NotFound();
         if (await RecordGates.RefusalAsync(services, db, type, p, id, invocation, ct) is { } gated) return gated;   // found first, then the named gate
         // a rule may read user.employee and user.discipline (FlowUser reads them only when a rule names them)
@@ -30,7 +38,7 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
         if (unresolved is not null) return unresolved;
         invocation = resolvedInvocation;
         if (Apply(type, p, invocation, changes, current) is { } invalid) return invalid;
-        await RecordWrites.ApplyDefaultsAsync(db, type, p, changes, invocation.UserName, ct, isNew: false);
+        await RecordWrites.ApplyDefaultsAsync(db, type, p, changes, invocation.UserName, ct, stored: current);
         // The steps of the write in RecordWrites (the status guard, required for the changed fields, compute, rules, unique, the update, rollups) "version":
         // the posted name of the row version the page was built on
         var expected = Str(p["version"]) is { Length: > 0 } versionName && !string.IsNullOrWhiteSpace(invocation.Values.GetValueOrDefault(versionName))

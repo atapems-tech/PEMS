@@ -5,15 +5,16 @@ using PEMS.Persistence.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>An action that writes to a model everyone may write to names its right, or says that it is open (<c>"open": true</c>); so no action is open by
-/// oversight. An action of steps is asked as a whole: one step that asks a right, or takes a step of a flow, speaks for all of them. A model with
-/// <c>rowAccess</c> is not asked: its rows say whose they are.</summary>
+/// oversight. An action of steps is asked as a whole: one step that asks a right, or takes a step of a flow, speaks for all of them
+/// when it always runs (no <c>when</c>). A model with <c>rowAccess</c> is not asked: its rows say whose they are.</summary>
 public sealed class OpenWriteCheck(IDefinitionStore store) : IDefinitionKeyedCheck
 {
     public const string Property = "open";
     private static readonly string[] Rights = ["permission", "roles", "gate"];
     private static readonly IReadOnlyDictionary<string, string> Verbs = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["record.create"] = ModelOpenAccess.Create, ["record.update"] = ModelOpenAccess.Edit, ["record.save"] = ModelOpenAccess.Edit,
+        ["record.create"] = ModelOpenAccess.Create, ["record.createMany"] = ModelOpenAccess.Create, ["record.createFrom"] = ModelOpenAccess.Create,
+        ["record.update"] = ModelOpenAccess.Edit, ["record.save"] = ModelOpenAccess.Edit,
         ["record.toggle"] = ModelOpenAccess.Edit, ["record.attach"] = ModelOpenAccess.Edit, ["record.delete"] = ModelOpenAccess.Delete,
     };
 
@@ -36,7 +37,7 @@ public sealed class OpenWriteCheck(IDefinitionStore store) : IDefinitionKeyedChe
     {
         if (Str(action["handler"]) != StepsAction.HandlerKey) return [action];
         var steps = (action["parameters"]?["steps"] as JsonArray ?? []).OfType<JsonObject>().ToList();
-        return Says(action) || steps.Any(s => Says(s) || Speaks(Str(s["handler"]) ?? "")) ? [] : steps;
+        return Says(action) || steps.Any(s => s["when"] is null && (Says(s) || Speaks(Str(s["handler"]) ?? ""))) ? [] : steps;
     }
 
     /// <summary>The verb of an action that writes without a word about who may; null for any other action.</summary>
