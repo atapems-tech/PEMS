@@ -53,6 +53,7 @@ second copy is deleted there by hand and copied again.
 | Ledger | list and filter issued licences, download, revoke, export CSV |
 | Import | add a licence issued before the ledger existed (signature must verify) |
 | Versions | take in a release and sign it, add its installer, see date, parts and changes, check all files, copy, take a version out |
+| Clients | what runs at each site of a client (version, modules, install id) and which file a client got: date, way, checksum and result |
 | Audit | hash-chained audit log and its integrity check |
 
 Data lives in `VendorTool__DataDirectory`: `ledger.sqlite` and `keys/vendor-key-<id>.json` (encrypted). Back both up as the key procedure (plan row #107, `docs/process/KEY_MANAGEMENT.md`) says; never commit them (`vendor-data/` is ignored).

@@ -55,6 +55,10 @@ public sealed class VersionLibrary(string directory, VersionLedger ledger, TimeP
     /// <summary>The signed list of a version, read with the keys this tool knows.</summary>
     public ProductList ListOf(string version) => ListIn(ProductFolder.ListOf(Folder(Root, version), ledger.Keys())).List;
 
+    /// <summary>The modules of a version with their own versions, as a deployment names them; empty for a version the library does not have.</summary>
+    public string ModulesOf(string version) => ledger.Version(version) is null
+        ? "" : string.Join(", ", ListOf(version).Parts.Where(p => p.Kind == ListPart.Module).Select(p => $"{p.Name} {p.Version}"));
+
     /// <summary>A file of a version beside its program; null when the version has none with this name.</summary>
     public string? FileOf(string version, string path)
         => ledger.Artifacts(version).Any(a => a.Path == path) ? Path.Combine(Folder(Root, version), path) : null;

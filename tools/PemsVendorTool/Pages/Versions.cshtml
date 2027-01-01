@@ -6,7 +6,7 @@
 @if (Model.Message is not null) { <p class="warn">@Model.Message</p> }
 @if (Model.Wrong.Count > 0) { <ul class="fail">@foreach (var file in Model.Wrong) { <li>@file</li> }</ul> }
 <table>
-    <thead><tr><th>Version</th><th>Date</th><th>Signed by</th><th>Parts</th><th>Changes</th><th></th></tr></thead>
+    <thead><tr><th>Version</th><th>Date</th><th>Signed by</th><th>Parts</th><th>Changes</th><th>Clients</th><th></th></tr></thead>
     <tbody>
     @foreach (var v in Model.Versions)
     {
@@ -24,7 +24,11 @@
                     </details>
                 }
             </td>
-            <td>@if (Model.NotesOf(v.Version) is { } notes) { <details><summary>Show</summary><pre>@notes</pre></details> }</td>
+            <td>
+                @if (Model.NotesOf(v.Version) is { } notes) { <details><summary>@(list?.Changes?.Issues.Count ?? 0) issues</summary><pre>@notes</pre></details> }
+                @string.Join(", ", list?.Changes?.Issues ?? [])
+            </td>
+            <td>@foreach (var d in Model.ClientsOf(v.Version)) { <div><a asp-page="/Clients" asp-route-customer="@d.CustomerRef">@d.CustomerRef</a> @d.Site</div> }</td>
             <td>
                 @if (Model.Library.FileOf(v.Version, VersionLibrary.SetupOf(v.Version)) is not null) { <a asp-page-handler="Setup" asp-route-version="@v.Version">Installer</a> }
                 else
@@ -63,6 +67,7 @@
     public class VersionsModel : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
     {
         private readonly VersionLedger _ledger;
+        private readonly ClientLedger _clients;
         private readonly VendorSettings _settings;
         public VersionLibrary Library { get; }
         public IReadOnlyList<LibraryVersion> Versions => _ledger.Versions();
@@ -70,7 +75,10 @@
         public string? CopyDirectory => _settings.LibraryCopyDirectory;
         public string? Message { get; private set; }
 
-        public VersionsModel(VersionLibrary library, VersionLedger ledger, VendorSettings settings) { Library = library; _ledger = ledger; _settings = settings; }
+        public VersionsModel(VersionLibrary library, VersionLedger ledger, ClientLedger clients, VendorSettings settings)
+            => (Library, _ledger, _clients, _settings) = (library, ledger, clients, settings);
+
+        public IEnumerable<Deployment> ClientsOf(string version) => _clients.Deployments().Where(d => d.Version == version);
 
         public PEMS.Licensing.Formats.ProductList? ListOf(string version)
         {

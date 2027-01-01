@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.Data.Sqlite;
 using PEMS.Licensing.Crypto;
 
@@ -30,7 +29,8 @@ public sealed class VersionLedger
     }
 
     /// <summary>The public halves of the update keys this tool made or signed with.</summary>
-    public UpdateKeys Keys() => new(Read("SELECT key_id,public_key FROM update_keys ORDER BY created_utc", r => new TrustedKey(r.GetString(0), r.GetString(1))));
+    public UpdateKeys Keys()
+        => new(_ledger.Read("SELECT key_id,public_key FROM update_keys ORDER BY created_utc", r => new TrustedKey(r.GetString(0), r.GetString(1))));
 
     /// <summary>Keeps the public half of an update key, once.</summary>
     public void Know(string keyId, string publicKey, string operatorName, DateTimeOffset now)
@@ -43,14 +43,14 @@ public sealed class VersionLedger
     }
 
     public IReadOnlyList<LibraryVersion> Versions()
-        => Read("SELECT version,tag,commit_id,build_date,list_hash,signed_by,taken_in_utc FROM versions ORDER BY taken_in_utc DESC", r => new LibraryVersion(
-            r.GetString(0), r.GetString(1), Text(r, 2), Text(r, 3) is { } day ? DateOnly.ParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture) : null,
-            r.GetString(4), r.GetString(5), Ledger.Parse(r.GetString(6))));
+        => _ledger.Read("SELECT version,tag,commit_id,build_date,list_hash,signed_by,taken_in_utc FROM versions ORDER BY taken_in_utc DESC",
+            r => new LibraryVersion(r.GetString(0), r.GetString(1), Ledger.Text(r, 2), Ledger.DayOr(r, 3),
+                r.GetString(4), r.GetString(5), Ledger.Parse(r.GetString(6))));
 
     public LibraryVersion? Version(string version) => Versions().FirstOrDefault(v => v.Version == version);
 
     public IReadOnlyList<Artifact> Artifacts(string version)
-        => Read("SELECT version,path,type,size,sha256 FROM artifacts WHERE version=$v ORDER BY path",
+        => _ledger.Read("SELECT version,path,type,size,sha256 FROM artifacts WHERE version=$v ORDER BY path",
             r => new Artifact(r.GetString(0), r.GetString(1), r.GetString(2), r.GetInt64(3), r.GetString(4)), ("$v", version));
 
     /// <summary>Enters a version and its files; <paramref name="place"/> puts the files where they stay, and nothing is entered when it fails.</summary>
@@ -59,8 +59,7 @@ public sealed class VersionLedger
         {
             Ledger.Exec(c, t, "INSERT INTO versions(version,tag,commit_id,build_date,list_hash,signed_by,taken_in_utc) VALUES($v,$t,$c,$d,$h,$k,$u)",
                 ("$v", version.Version), ("$t", version.Tag), ("$c", version.Commit),
-                ("$d", version.BuildDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
-                ("$h", version.ListHash), ("$k", version.SignedBy), ("$u", Ledger.Iso(version.TakenInUtc)));
+                ("$d", Ledger.Day(version.BuildDate)), ("$h", version.ListHash), ("$k", version.SignedBy), ("$u", Ledger.Iso(version.TakenInUtc)));
             foreach (var artifact in artifacts) Insert(c, t, artifact);
             place();
         });
@@ -85,16 +84,4 @@ public sealed class VersionLedger
     private static void Insert(SqliteConnection c, SqliteTransaction t, Artifact a)
         => Ledger.Exec(c, t, "INSERT INTO artifacts(version,path,type,size,sha256) VALUES($v,$p,$t,$s,$h)",
             ("$v", a.Version), ("$p", a.Path), ("$t", a.Type), ("$s", a.Size), ("$h", a.Sha256));
-
-    private List<T> Read<T>(string sql, Func<SqliteDataReader, T> row, params (string, object?)[] args)
-    {
-        using var c = _ledger.Open();
-        using var cmd = Ledger.Cmd(c, null, sql, args);
-        using var r = cmd.ExecuteReader();
-        var rows = new List<T>();
-        while (r.Read()) rows.Add(row(r));
-        return rows;
-    }
-
-    private static string? Text(SqliteDataReader r, int at) => r.IsDBNull(at) ? null : r.GetString(at);
 }

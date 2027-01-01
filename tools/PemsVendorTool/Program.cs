@@ -45,6 +45,7 @@ builder.Services.AddSingleton(new VendorKeyStore(Path.Combine(settings.DataDirec
 builder.Services.AddSingleton(sp => new RequestValidator(sp.GetRequiredService<Ledger>(), settings.TransferCap));
 builder.Services.AddSingleton<LicenseIssuer>();
 builder.Services.AddSingleton<VersionLedger>();
+builder.Services.AddSingleton<ClientLedger>();
 builder.Services.AddSingleton(sp => new VersionLibrary(settings.LibraryDirectory, sp.GetRequiredService<VersionLedger>(), TimeProvider.System));
 
 var app = builder.Build();

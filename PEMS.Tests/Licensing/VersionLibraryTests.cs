@@ -42,7 +42,7 @@ public sealed class VersionLibraryTests : IDisposable
         var list = new ProductList
         {
             Kind = PackageKind.Version, Product = version, Tag = tag == "" ? "v" + version : tag, BuildDate = new DateOnly(2027, 1, 20),
-            Parts = [new ListPart(ListPart.Core, ListPart.Core, version)],
+            Parts = [new ListPart(ListPart.Core, ListPart.Core, version), new ListPart("desk", ListPart.Module, "1.0.0")],
             Files = [Write("program/PEMS.Web.exe", "program " + version), Write("program/wwwroot/site.css", "the same style")],
             Changes = new ListChanges("Something new", "Something new", ["SCRUM-1"]),
         };
@@ -88,6 +88,34 @@ public sealed class VersionLibraryTests : IDisposable
         _library.TakeIn(Release("2027.1.0"), _key.Signer, "tester");
         Assert.Contains("already", Refused(Release("2027.1.0")));
         Assert.Equal("2027.1.0", Assert.Single(_ledger.Versions()).Version);
+    }
+
+    [Fact]
+    public void The_ledger_says_who_got_a_file_and_what_runs_where_and_keeps_what_stood_there_before()
+    {
+        var release = Release("2027.1.0");
+        File.WriteAllText(Path.Combine(release, VersionLibrary.SetupOf("2027.1.0")), "installer");
+        _library.TakeIn(release, _key.Signer, "tester");
+        var clients = new ClientLedger(_vendor.Ledger, _ledger, _vendor.Time);
+        var day = new DateOnly(2027, 2, 1);
+
+        clients.Deliver("CUST-0001", "2027.1.0", VersionLibrary.SetupOf("2027.1.0"), day, "on a stick", "tester");
+        clients.SetResult(clients.Deliveries().Single().Id, "installed", "tester");
+        Assert.Equal(("installed", day), (clients.Deliveries().Single().Result, clients.Deliveries().Single().Date));
+        Assert.Throws<InvalidOperationException>(() => clients.Deliver("CUST-0001", "2027.1.0", "another.exe", day, "on a stick", "tester"));
+        Assert.Throws<InvalidOperationException>(() => clients.Deliver("CUST-9999", "2027.1.0", VersionLibrary.SetupOf("2027.1.0"), day, "on a stick", "tester"));
+
+        var deployed = new Deployment("CUST-0001", "Main site", null, "2027.1.0", _library.ModulesOf("2027.1.0"), day);
+        clients.Deploy(deployed, "tester");
+        clients.Deploy(deployed with { Version = "2027.1.1" }, "tester");
+        Assert.Equal(("2027.1.1", "desk 1.0.0"), (clients.Deployments().Single().Version, clients.Deployments().Single().Modules));
+        Assert.Contains("before=Main site, 2027.1.0", _vendor.Ledger.AuditLog().Last().Detail);
+        Assert.Equal(["SCRUM-1"], _library.ListOf("2027.1.0").Changes!.Issues);
+
+        Assert.True(_vendor.Ledger.VerifyAuditChain());
+        using (var c = _vendor.Ledger.Open())
+        using (var cmd = c.CreateCommand()) { cmd.CommandText = "UPDATE audit SET detail='another' WHERE seq=1"; cmd.ExecuteNonQuery(); }
+        Assert.False(_vendor.Ledger.VerifyAuditChain());
     }
 
     [Fact]
