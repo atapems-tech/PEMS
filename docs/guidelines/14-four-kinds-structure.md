@@ -129,7 +129,7 @@ An entry is one page or form under its address, `/p/<key>` or `/f/<key>`. It say
 - `access` of a module gives a group of models one access: `"settings": { "models": [...], "permissions": {...} }`. A model no group names is opened to nobody by it.
 - `"access": { "of": "shop.order" }` and `"choices": "shop.order.priority"` take a part of another model, only where a change of one must change the other.
 - Share what means the same, not what is equal by chance.
-- **Simple, the same everywhere, easy to understand: these come before short** (owner 2027-01-01). Take a repeat out when the piece has a clear name and the place still reads by itself. A repeat may stay when sharing it would send the reader from place to place; then every copy is written the same way.
+- **Simple, consistent, easy to understand: these come before short** (owner 2027-01-01). Take a repeat out when the piece has a clear name and the place still reads by itself. A repeat may stay when sharing it would send the reader from place to place. Repeats need not be identical, they are consistent: the same form, the same word for the same thing and the same order of thought; what differs is what the place really needs.
 - **The same thing has one form and one word.** `tools/unify/shorten.py --check` (every form) and `persian_words.py --check` (every word; its list `same` says which of two Persian texts is used) hold that; both are part of `score.py --ready`. A form that is found in two ways becomes a rule there, for all definitions at once. The number of lines is no aim.
 
 **Rules, grants, rows, files**
