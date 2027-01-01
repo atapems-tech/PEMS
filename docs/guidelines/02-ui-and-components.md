@@ -128,7 +128,7 @@ For every change of a page, a list, a form, a component or a style. A redesign m
 3. **Change the definition first.** Style comes only when the definition cannot say it, and then **one rule for the whole component**, never one more rule for one page or one variant.
 4. **Keep every part, or say it.** After the commit `python tools/definitions/taken_away.py` names each link, action, question, right, filter, field, column and count that is gone. Put it back, or write the wish into the commit body: `Taken away: column old-code - the list shows the same number`. It is part of `score.py --ready`.
 5. **A right is not a way to make a box full.** Something is empty or refused: find who reads it and through which right. Never exchange one right for another, and never delete `byGrant`, so that it works for the account you test with.
-6. **Look again, at all pages that use it.** `tools/UiAudit/look.js` in the browser opens every page of the menu, wide and on a phone, and names what is wider than the screen, what failed to load and what stayed empty: about a minute and a half, once in English and once in Persian. A change of one page: `look({ only: ['/p/<page>'] })`.
+6. **Look again, at all pages that use it.** `tools/UiAudit/look.js` in the browser opens every page of the menu, wide and on a phone, and names what is wider than the screen, what failed to load and what stayed empty: about two minutes, once in English and once in Persian. A change of one page: `look({ only: ['/p/<page>'] })`.
 
 What really happened, and what would have shown it:
 

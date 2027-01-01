@@ -133,7 +133,7 @@ public sealed class RebaseliningOptionsTests
         Assert.DoesNotContain("\n.pems-stepper__list { flex-wrap: nowrap", css);
         Assert.Contains(".pems-stepper[data-pems-variant=\"icons\"] .pems-stepper__list", css);
         Assert.DoesNotContain("\n.pems-grid--action-bar { position: relative; z-index: 20; }", css);
-        Assert.Contains(".pems-grid--action-bar[data-pems-variant=\"toolbar\"]", css);
+        Assert.Contains(".pems-grid--action-bar .pems-grid__rows { inline-size: auto !important; max-inline-size: 100%; }", css);   // every variant fits its container
     }
 
     [Fact]

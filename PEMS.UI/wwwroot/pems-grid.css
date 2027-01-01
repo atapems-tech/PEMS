@@ -174,7 +174,7 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
 /* Frameless inline action bar for single-row action strips (no outer box or table header) */
 .pems-grid--action-bar { position: relative; z-index: 20; margin-block-end: .35rem; }   /* its menu opens over the list below */
 .pems-grid--action-bar .pems-grid__scroller { border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible !important; }
-.pems-grid--action-bar .pems-grid__head { display: none; }
+.pems-grid--action-bar :is(.pems-grid__head, .pems-grid__footer) { display: none; }
 /* every action bar fits its container (the column widths of its one row never widen the page) and its menus open over the content below */
 .pems-grid--action-bar .pems-grid__rows { inline-size: auto !important; max-inline-size: 100%; }
 /* floating bottom minimal icon dock for single-row action strips */
