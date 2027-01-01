@@ -3,6 +3,50 @@
 What the server and the database need, where the files lie, and how an older installation moves into the one data folder.
 The installer itself is not ready yet (SCRUM-186); until then the steps of [DEPLOYMENT_README.md](DEPLOYMENT_README.md) put the program in its place.
 
+## With the installer
+
+`PEMS-Setup-<version>.exe` asks, in Persian or English, for the program folder, the data folder, the database, the address and the certificate. **Test** tries
+the database at once, and before anything is changed the whole server is checked. Then it copies the program to `versions\<version>`, makes the Windows service
+`PEMS` with an account of its own (`NT SERVICE\PEMS`), gives this account the data folder and nobody else, opens the port when you want it, starts the program
+and waits until it is ready. The last page shows the setup code for the first administrator. When a step fails, the steps before it are taken back.
+
+| Question | Good to know |
+|---|---|
+| Database | With the Windows account of the service, whoever installs needs the right to make a login and a database on that SQL Server. A SQL Server on another machine sees the account of this machine (`DOMAIN\MACHINE$`); without a domain take an account of SQL Server. |
+| Certificate | Your own file (`.pfx`), or one made here for five years. Install the public part of a made one, `settings\server.cer`, as a trusted root on the computers of the users; passkeys work only then. |
+| Port | 443, or another one, which then belongs to the address people type. |
+
+Started again, the installer of the same version **repairs**: files, service and rights, not your settings and data. **Remove** is in the list of programs of
+Windows; it leaves the data folder and the database and says where they are. The log is `logs\install.log` in the data folder.
+
+### Without pages
+
+Write the answers in a file, one per line, then start the installer as an administrator. What you leave out has the value of the pages.
+
+```
+Data__Directory=D:\PEMS-data
+Install__Address=https://pems.example.com
+Install__Port=443
+Install__Certificate=own
+Install__CertificateFile=D:\cert\pems.pfx
+Install__CertificatePassword=<password>
+Install__Firewall=yes
+Install__DatabaseServer=.\SQLEXPRESS
+Install__DatabaseName=PEMSDB
+```
+
+```powershell
+Start-Process -Wait .\PEMS-Setup-1.2.3.exe -ArgumentList '/S', '/ANSWERS=C:\answers.env', '/D=D:\PEMS'
+```
+
+Add `Install__DatabaseUser` and `Install__DatabasePassword` for an account of SQL Server. Delete the file afterwards: it can hold passwords. The program does the
+same without the installer: `PEMS.Web.exe install --answers C:\answers.env`, also with `repair` and `remove`.
+
+### Making the installer
+
+`deploy/installer/Build-Installer.ps1 -Version 1.2.3 -ProgramFolder <finished program> -OutFile <folder>\PEMS-Setup-1.2.3.exe` needs NSIS 3 on the machine that
+builds. The text of the agreement in `deploy/installer/agreement.*.txt` is a draft.
+
 ## The two folders
 
 | Folder | Who writes it | Holds |

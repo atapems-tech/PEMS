@@ -20,10 +20,12 @@ public sealed class OwnSettings(DataFolders folders, IConfiguration running)
     public bool Waits => Kept(Open).Concat(Kept(Secret)).Any(s => (running[s.Key] ?? "") != s.Value);
 
     /// <summary>Adds the values to the ones that are there; the secrets go into their own file, which others may not read.</summary>
-    public void Keep(IReadOnlyDictionary<string, string> settings, IReadOnlyDictionary<string, string> secrets)
+    /// <param name="write">how a file is written; else only the administrators and the account of this program may read it.</param>
+    public void Keep(IReadOnlyDictionary<string, string> settings, IReadOnlyDictionary<string, string> secrets, Action<string, string>? write = null)
     {
-        if (settings.Count > 0) PrivateFile.Write(Open!, Text(Kept(Open), settings));
-        if (secrets.Count > 0) PrivateFile.Write(Secret!, Text(Kept(Secret), secrets));
+        write ??= PrivateFile.Write;
+        if (settings.Count > 0) write(Open!, Text(Kept(Open), settings));
+        if (secrets.Count > 0) write(Secret!, Text(Kept(Secret), secrets));
     }
 
     private static string Text(IReadOnlyDictionary<string, string> kept, IReadOnlyDictionary<string, string> given)

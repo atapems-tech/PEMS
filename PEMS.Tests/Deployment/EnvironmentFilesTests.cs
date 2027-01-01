@@ -8,7 +8,7 @@ namespace PEMS.Tests.Deployment;
 /// </summary>
 public class EnvironmentFilesTests
 {
-    private static readonly string[] Environments = { "local", "docker", "demo", "staging", "uat", "production-kangan" };
+    private static readonly string[] Environments = { "local", "docker", "demo", "staging", "uat", "production-kangan", "production" };
 
     private static string EnvDir()
     {
@@ -124,12 +124,23 @@ public class EnvironmentFilesTests
             Assert.True(int.Parse(values["Database:MigrationCommandTimeoutMinutes"], culture) > 0, $"{e} migration timeout");
             // SCRUM-280: environments that hold real data take a backup before every database update
             Assert.True(bool.TryParse(values["Database:BackupBeforeUpdate"], out var backup), $"{e} backup before update");
-            Assert.Equal(e is "production-kangan" or "uat", backup);
+            Assert.Equal(e is "production-kangan" or "production" or "uat", backup);
             Assert.True(values.ContainsKey("Database:BackupDirectory"), $"{e} backup directory key");
             Assert.True(double.Parse(values["Hosting:HstsMaxAgeDays"], culture) > 0, $"{e} HSTS max age");
             Assert.True(bool.TryParse(values["Authentication:Cookie:SlidingExpiration"], out _), $"{e} sliding expiration");
             var minimum = int.Parse(values["Authentication:Password:RequiredLength"], culture);
-            Assert.True(minimum >= (e == "production-kangan" ? 12 : 8), $"{e} password minimum {minimum}");   // SCRUM-335: production default is 12
+            Assert.True(minimum >= (e.StartsWith("production", StringComparison.Ordinal) ? 12 : 8), $"{e} password minimum {minimum}");   // SCRUM-335: production default is 12
         }
+    }
+
+    /// <summary>SCRUM-186: these settings are in every copy of the program, so they name nobody and wait for no value.</summary>
+    [Fact]
+    public void The_settings_of_the_installer_name_no_client_and_no_administrator()
+    {
+        var text = File.ReadAllText(Path.Combine(EnvDir(), "production.env"));
+        var values = EnvFiles.Parse(text.Split('\n'));
+        Assert.DoesNotContain("REPLACE", text);
+        foreach (var key in new[] { "Seed:Admin:UserName", "Seed:Admin:Email", "Letterhead:CompanyName", "Data:Directory" }) Assert.Equal("", values[key]);
+        Assert.Equal(("localhost", "true"), (values["Fido2:ServerDomain"], values["Database:CreateIfMissing"]));
     }
 }

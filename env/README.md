@@ -10,7 +10,7 @@ Each environment has two files:
 | `env/<name>.secrets.env.example` | template listing the secret keys of that environment | yes |
 
 Environments: `local` (developer machine), `docker` (docker-compose), `demo` (online demo), `staging` (pre-production copy of the demo), `uat` (Azure UAT),
-`production-kangan` (Kangan production). All files define exactly the same keys; a test enforces it.
+`production-kangan` (Kangan production), `production` (the defaults every installation of the installer starts with; the answers lie in its data folder). All files define exactly the same keys; a test enforces it.
 
 Decision record: [ADR-0004](../plan/adr/0004-environment-and-secrets-files.md) (Instructions rule 24).
 

@@ -11,6 +11,7 @@ public enum CodeAnswer { Right, Wrong, Wait }
 /// server and the account of the program may read. Whoever holds it may make the first administrator. It is never logged.</summary>
 public sealed class SetupCode(DataFolders folders, IHostEnvironment environment, ILogger<SetupCode> log)
 {
+    public const string FileName = "setup-code.txt";
     public const int Attempts = 5;
     public static readonly TimeSpan Pause = TimeSpan.FromMinutes(10);
 
@@ -22,7 +23,7 @@ public sealed class SetupCode(DataFolders folders, IHostEnvironment environment,
     private int _wrong;
     private DateTime _waitUntil;
 
-    public string FilePath { get; } = Path.Combine(folders.Secrets ?? Path.Combine(environment.ContentRootPath, "App_Data"), "setup-code.txt");
+    public string FilePath { get; } = Path.Combine(folders.Secrets ?? Path.Combine(environment.ContentRootPath, "App_Data"), FileName);
 
     /// <summary>An administrator is missing and the setup page answers.</summary>
     public bool IsOpen => _code is not null;

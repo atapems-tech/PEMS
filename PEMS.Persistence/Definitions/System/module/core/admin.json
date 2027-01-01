@@ -1694,8 +1694,7 @@
                   {
                     "id": "steps",
                     "component": "stepper",
-                    "settings": { "hideWhenEmpty": true },
-                    "inputs": { "label": { "en": "Steps of the setup", "fa": "مرحله‌های راه‌اندازی سامانه" }, "steps": [] }
+                    "inputs": { "hideWhenEmpty": true, "label": { "en": "Steps of the setup", "fa": "مرحله‌های راه‌اندازی سامانه" }, "steps": [] }
                   },
                   {
                     "id": "title",
@@ -1801,8 +1800,7 @@
                   {
                     "id": "steps",
                     "component": "stepper",
-                    "settings": { "hideWhenEmpty": true },
-                    "inputs": { "label": { "en": "Steps of the setup", "fa": "مرحله‌های راه‌اندازی سامانه" }, "steps": [] }
+                    "inputs": { "hideWhenEmpty": true, "label": { "en": "Steps of the setup", "fa": "مرحله‌های راه‌اندازی سامانه" }, "steps": [] }
                   },
                   { "id": "title", "component": "heading", "settings": { "level": 2 }, "inputs": { "text": { "en": "Licence", "fa": "مجوز" } } },
                   {
@@ -1858,8 +1856,7 @@
                   {
                     "id": "steps",
                     "component": "stepper",
-                    "settings": { "hideWhenEmpty": true },
-                    "inputs": { "label": { "en": "Steps of the setup", "fa": "مرحله‌های راه‌اندازی سامانه" }, "steps": [] }
+                    "inputs": { "hideWhenEmpty": true, "label": { "en": "Steps of the setup", "fa": "مرحله‌های راه‌اندازی سامانه" }, "steps": [] }
                   },
                   { "id": "title", "component": "heading", "settings": { "level": 2 }, "inputs": { "text": { "en": "PEMS is ready", "fa": "PEMS آماده است" } } },
                   {
@@ -1936,8 +1933,7 @@
                   {
                     "id": "steps",
                     "component": "stepper",
-                    "settings": { "hideWhenEmpty": true },
-                    "inputs": { "label": { "en": "Steps of the setup", "fa": "مرحله‌های راه‌اندازی سامانه" }, "steps": [] }
+                    "inputs": { "hideWhenEmpty": true, "label": { "en": "Steps of the setup", "fa": "مرحله‌های راه‌اندازی سامانه" }, "steps": [] }
                   },
                   {
                     "id": "title",
