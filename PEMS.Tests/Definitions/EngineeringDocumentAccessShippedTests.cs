@@ -156,6 +156,19 @@ public sealed class EngineeringDocumentAccessShippedTests
         Assert.Equal("EngineeringDocuments.View", (string?)Source(source)["parameters"]!["permission"]);
     }
 
+    /// <summary>The buttons of a row of the list: everybody who reads it opens the document, and only who may change it finds Edit and Delete.</summary>
+    [Fact]
+    public void The_list_offers_edit_and_delete_to_those_who_may()
+    {
+        var buttons = ShippedDefinitions.ContainerPayload("model", "documents.item")["list"]!["eng-docs"]!["buttons"]!.AsArray().ToDictionary(b => (string)b!["key"]!, b => (string?)b!["showWhen"]);
+        Assert.Null(buttons["view"]);
+        Assert.StartsWith("row.mayEdit == true", buttons["edit"], StringComparison.Ordinal);
+        Assert.Equal("row.mayDelete == true", buttons["delete"]);
+        var computed = Source("eng-docs-list")["parameters"]!["computed"]!.AsArray();
+        Assert.Contains(computed, c => (string?)c!["name"] == "mayEdit" && (string?)c["gate"] == "edit");
+        Assert.Contains(computed, c => (string?)c!["name"] == "mayDelete" && (string?)c["gate"] == "delete");
+    }
+
     [Fact]
     public void The_documents_module_gives_each_role_its_first_rights()
     {

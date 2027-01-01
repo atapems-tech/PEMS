@@ -24,7 +24,7 @@ public static class PartShapes
     // what a part says itself; everything else is what its component is given
     private static readonly HashSet<string> PartOwn = [.. CatalogInputs.Of("page.instance"), "if", "each", "as"];   // the last three in a template
     private static readonly HashSet<string> Own = [.. PartOwn, "table", "grid", "record", "list", Chart, Blocks, Tiles, FilteredParts.Filtered, Source, Filters,
-        Buttons, ButtonsWidth, InputId];
+        Buttons, ButtonsWidth, "buttonsShown", InputId];
 
     /// <summary>The regions of a page with every part written out; <paramref name="regions"/> itself is not changed.</summary>
     public static JsonNode WholeRegions(JsonNode regions)
@@ -172,12 +172,10 @@ public static class PartShapes
 
     private static void AddButtons(JsonObject part, JsonObject inputs)
     {
-        if (part[Buttons] is not JsonArray buttons || inputs[Columns] is not JsonArray columns) return;
-        columns.Add((JsonNode)new JsonObject
-        {
-            ["key"] = "_actions", ["type"] = "actions", ["width"] = part[ButtonsWidth]?.DeepClone() ?? Wide, ["sortable"] = false, ["filterable"] = false,
-            ["actions"] = new JsonArray(buttons.Select(Button).ToArray()),
-        });
+        if (inputs[Columns] is not JsonArray columns) return;
+        if (part[Buttons] is JsonArray buttons)
+            columns.Add((JsonNode)Lines.ButtonsColumn(part[ButtonsWidth] ?? Wide, new JsonArray(buttons.Select(Button).ToArray())));
+        if (Lines.ShownColumns(columns, part) is var shown && shown != columns) inputs[Columns] = shown;
     }
 
     private static JsonNode? Button(JsonNode? written)

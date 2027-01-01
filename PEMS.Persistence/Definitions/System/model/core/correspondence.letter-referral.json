@@ -46,7 +46,14 @@
       { "slug": "completed-date", "type": "datetime", "title": { "fa": "تاریخ تکمیل", "en": "Completed on" } },
       { "slug": "referral-letter", "type": "number", "title": { "fa": "نامه‌ی ارجاع", "en": "Referral letter" } }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "letter" }] } },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "letter" }] },
+      "gates": {
+        "receive": {
+          "where": { "$or": [{ "employee": "$userEmployee" }, { "employee": null, "department": "$userDepartment" }] },
+          "message": { "fa": "فقط گیرنده‌ی ارجاع می‌تواند آن را خوانده‌شده یا انجام‌شده علامت بزند.", "en": "Only the receiver of a referral may mark it as read or completed." }
+        }
+      }
+    },
     "reminders": [
       {
         "name": "referral-overdue",
@@ -90,7 +97,8 @@
         "computed": [
           { "name": "to", "expression": "given(row.employeeName, coalesce(row.departmentName, ''))" },
           { "name": "overdue", "expression": "row.status != 'Completed' and not isEmpty(row['due-date']) and row['due-date'] < today()" },
-          { "name": "canComplete", "expression": "row.status != 'Completed'" },
+          { "name": "receives", "gate": "receive" },
+          { "name": "canComplete", "expression": "row.receives and row.status != 'Completed'" },
           { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter-referral.status" }
         ],
         "as": { "due": "due-date", "referred": "created-at" }
@@ -170,6 +178,7 @@
             "as": "read",
             "handler": "record.update",
             "id": "field:referralId",
+            "gate": "receive",
             "map": ["isRead"],
             "defaults": { "read-date": "$now" },
             "values": { "isRead": "literal:true" }
@@ -234,7 +243,7 @@
                     {
                       "key": "mark-read",
                       "url": "/a/letter-mark-referral-read",
-                      "showWhen": "row.isRead == false",
+                      "showWhen": "row.receives == true and row.isRead == false",
                       "values": { "letterId": "{raw.letterId}", "referralId": "{id}" },
                       "icon": "bi-check2-all",
                       "label": { "en": "Mark read", "fa": "علامت خوانده‌شده" },

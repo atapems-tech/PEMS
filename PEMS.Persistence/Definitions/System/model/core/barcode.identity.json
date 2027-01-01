@@ -162,6 +162,7 @@
           { "key": "label", "label": { "en": "Label (PDF)", "fa": "برچسب (PDF)" }, "url": "/x/barcode-label-pdf?id={id}" },
           { "key": "print", "label": { "en": "Print and record", "fa": "چاپ و ثبت" }, "url": "/f/barcode-print?id={id}", "showWhen": "row.status == 'Active'" }
         ],
+        "buttonsShown": false,
         "buttonsWidth": 220,
         "args": { "idField": "barcodeIdentityId" },
         "parts": {

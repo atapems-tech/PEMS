@@ -38,7 +38,7 @@ INPUT_ID = "inputId"   # the id the component is given when it is not the id of 
 ACTIONS = {"key": "_actions", "type": "actions", "sortable": False, "filterable": False}
 HELD = ("settings", "inputs", "bindings")
 # what a part says itself; the rest is what its component is given
-OWN = ms.PART | {*KINDS, CHART, FILTERS, "list", "blocks", "tiles", ms.FILTERED, "source", BUTTONS, WIDTH, INPUT_ID}
+OWN = ms.PART | {*KINDS, CHART, FILTERS, "list", "blocks", "tiles", ms.FILTERED, "source", BUTTONS, WIDTH, "buttonsShown", INPUT_ID}
 
 
 def whole_part(part):
@@ -52,6 +52,8 @@ def whole_part(part):
     given = {"id": part.get(INPUT_ID, part.get("id")), **(part.get("inputs") or {}), **{k: v for k, v in part.items() if k not in OWN}}
     if isinstance(part.get(BUTTONS), list) and isinstance(given.get("columns"), list):
         given["columns"] = [*given["columns"], {**ACTIONS, "width": part.get(WIDTH, WIDE), "actions": [button(b) for b in part[BUTTONS]]}]
+    if isinstance(given.get("columns"), list):
+        given["columns"] = ms.shown_columns(given["columns"], part)
     out = {k: v for k, v in part.items() if k in ms.PART and k not in HELD} | {"component": component(kind)}
     for held, written in (("settings", part.get("settings") or {}), ("inputs", given), ("bindings", part.get("bindings") or {})):
         if full := ms.over(default_of(kind, held, part[kind]), written):

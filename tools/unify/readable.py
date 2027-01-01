@@ -138,7 +138,7 @@ def _entry(m: ms.Model, section: str, key: str, old: dict, held: dict, mine: dic
         lines = {k: written((s, k)) for s, k in rest if s == kind}
         if lines:
             out[name] = lines
-    last = [ms.TABLE, "settings", "create", "edit", "save", "fields", "columns", "width", "buttons", "buttonsWidth", "buttonsInRow", "new", "record", "args", "parts", "rows",
+    last = [ms.TABLE, "settings", "create", "edit", "save", "fields", "columns", "width", "buttons", "buttonsShown", "buttonsWidth", "buttonsInRow", "new", "record", "args", "parts", "rows",
         "reads", "actions"]
     return {k: out[k] for k in sorted(out, key=lambda k: last.index(k) if k in last else -2 if k in ("name", "title", "description") else -1)}
 

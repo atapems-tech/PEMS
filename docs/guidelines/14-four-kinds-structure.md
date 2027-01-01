@@ -100,7 +100,7 @@ An entry is one page or form under its address, `/p/<key>` or `/f/<key>`. It say
 **Titles and labels** (`StandardTexts.cs`)
 - Without a text: the title of the field it names, else the standard text of the name in `PEMS.UI.Abstractions/default-texts.json` (`columns`; `states` for statuses, steps and choices), else for a choice its value. A page, source or action takes the title of its container; a form and a table keep their own. A decimal without a size has 18 digits, 2 after the point.
 - A column with `key` stays as it is; `"header": ""` is a column without a header.
-- A list whose rows are only opened has no `buttons`: the first column that always has a value is the link (`"href": "/p/x-details?id={id}"`). `buttons` are for what a user does to a row without opening it.
+- A list whose rows are only opened has no `buttons`: the first column that always has a value is the link (`"href": "/p/x-details?id={id}"`). `buttons` are for what a user does to a row without opening it. `"buttonsShown": false` hides their column and keeps them in the definition.
 - A new standard text is the plain name of the thing in both languages. Before one changes, the definitions that rely on it get their label back.
 - `"labels": "shop.order.state"` of a column and `"options": { "of": "shop.order.state", "only": [...], "any": {...} }` of a filter or field take the choices of a field; `"by": "slug"` posts the slug.
 

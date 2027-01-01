@@ -319,7 +319,6 @@
       "tokens": 15,
       "found": 5,
       "open": [
-        "store requisition: say that the need of a work order is open again when its line is removed? (to decide)"
       ]
     },
     "rights": {
@@ -328,8 +327,6 @@
       "tokens": 5,
       "found": 2,
       "open": [
-        "letters: may a named signer sign a letter that was rejected, closed or returned to draft?",
-        "letters: may someone else than the receiver mark a referral as read or completed?"
       ]
     },
     "edits": {

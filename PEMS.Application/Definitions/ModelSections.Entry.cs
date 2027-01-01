@@ -182,7 +182,7 @@ public static partial class ModelSections
             var columns = Lines.Lines(written, n => fields.ListColumn(n, _names, entry["width"]), "key");
             if (entry["buttons"] is { } buttons)
                 columns.Add((JsonNode)Lines.ButtonsColumn(entry["buttonsWidth"] ?? _places.ButtonsWidth, Lines.Lines(buttons, _places.Button, "key"), entry["buttonsInRow"]));
-            var args = _places.ListOf(columns, entry["new"]);
+            var args = _places.ListOf(Lines.ShownColumns(columns, entry), entry["new"]);
             if ((Word((entry["rows"] as JsonObject)?["key"]) ?? (IsTable(entry) ? key : null)) is { } rows) args["url"] = "/d/" + rows;
             if (place?["id"] is { } id) args["id"] = id.DeepClone();
             if (Word(place?[List]) == Titled) args["title"] = entry["title"]?.DeepClone();

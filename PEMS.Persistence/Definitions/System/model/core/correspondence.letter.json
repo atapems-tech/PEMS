@@ -781,8 +781,15 @@
         "manage": { "permission": "Correspondence.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
         "approver": { "where": { "exists": { "model": "correspondence.letter-approval-step", "match": { "letter": "id" }, "userId": "approver", "where": { "status": "Pending" } } } },
         "sign": {
-          "where": { "signed-by": null, "exists": { "model": "correspondence.letter-approval-step", "match": { "letter": "id" }, "userId": "approver" } },
-          "message": { "fa": "فقط امضاکنندگان تعیین‌شده‌ی نامه می‌توانند آن را امضا کنند، و فقط یک بار.", "en": "Only the named signers of the letter may sign it, and only once." }
+          "where": {
+            "signed-by": null,
+            "status": { "notIn": ["Draft", "ReturnedForRevision", "Rejected", "Closed"] },
+            "exists": { "model": "correspondence.letter-approval-step", "match": { "letter": "id" }, "userId": "approver" }
+          },
+          "message": {
+            "fa": "فقط امضاکنندگان تعیین‌شده‌ی نامه می‌توانند آن را یک بار امضا کنند، و نه وقتی پیش‌نویس، برگشتی، ردشده یا بسته است.",
+            "en": "Only the named signers of the letter may sign it, once, and not while it is a draft, returned, rejected or closed."
+          }
         },
         "decide": { "anyOf": ["manage", "approver"], "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
         "archive": {
@@ -2561,6 +2568,7 @@
               "handler": "record.update",
               "model": "correspondence.letter-referral",
               "id": "field:referralId",
+              "gate": "receive",
               "defaults": { "completed-date": "$now" },
               "values": { "status": "literal:Completed" },
               "map": ["status"],

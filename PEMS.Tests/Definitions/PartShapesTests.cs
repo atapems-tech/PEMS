@@ -56,6 +56,18 @@ public class PartShapesTests
         Same(expected, PartShapes.Whole(O(expected)));
     }
 
+    /// <summary>A list or part may hide the column of its buttons; the buttons stay in the definition.</summary>
+    [Theory]
+    [InlineData("", 2)]
+    [InlineData(""", "buttonsShown": true""", 2)]
+    [InlineData(""", "buttonsShown": false""", 1)]
+    public void The_column_of_the_buttons_is_shown_unless_the_part_says_no(string shown, int columns)
+    {
+        var whole = PartShapes.Whole(O($$"""{ "id": "a", "table": "/d/a", "columns": [ "code" ], "buttons": [ { "key": "edit", "url": "/f/a/{id}" } ]{{shown}} }"""))!;
+        Assert.Equal(columns, whole["inputs"]!["columns"]!.AsArray().Count);
+        Assert.Null(whole["inputs"]!["buttonsShown"]);
+    }
+
     [Theory]
     [InlineData("""{ "id": "a", "component": "data-grid", "if": "${url}", "inputs": { "url": "/d/a" } }""")]
     [InlineData("""{ "id": "a", "list": "def:entity-list" }""")]

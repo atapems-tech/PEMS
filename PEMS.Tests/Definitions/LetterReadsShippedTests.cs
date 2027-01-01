@@ -68,11 +68,26 @@ public sealed class LetterReadsShippedTests
         var gate = ShippedDefinitions.Payload("model", "correspondence.letter")["gates"]!["sign"]!;
         Assert.True(gate["where"]!.AsObject().ContainsKey("signed-by") && gate["where"]!["signed-by"] is null);
         Assert.Equal("approver", (string?)gate["where"]!["exists"]!["userId"]);
+        Assert.Equal(["Draft", "ReturnedForRevision", "Rejected", "Closed"], gate["where"]!["status"]!["notIn"]!.AsArray().Select(s => (string?)s));
         var step = ShippedDefinitions.Payload("action", "letter-sign")["parameters"]!["steps"]![0]!["parameters"]!;
         Assert.Equal("sign", (string?)step["gate"]);
         Assert.Equal("$userFullName", (string?)step["defaults"]!["signed-by"]);
         Assert.Equal(0, (step["map"] as JsonObject)?.Count ?? 0);   // a posted name is not read
         Assert.Contains(Source("letter-head-actions")["parameters"]!["computed"]!.AsArray(), c => (string?)c!["name"] == "canSign" && (string?)c["gate"] == "sign");
+    }
+
+    /// <summary>A referral is marked as read and completed by its receiver: the named person, or the department when it names none.</summary>
+    [Fact]
+    public void Only_the_receiver_marks_a_referral()
+    {
+        var either = ShippedDefinitions.Payload("model", "correspondence.letter-referral")["gates"]!["receive"]!["where"]!["$or"]!.AsArray();
+        Assert.Equal("$userEmployee", (string?)either[0]!["employee"]);
+        Assert.True(either[1]!.AsObject().ContainsKey("employee") && either[1]!["employee"] is null);
+        Assert.Equal("$userDepartment", (string?)either[1]!["department"]);
+        foreach (var action in new[] { "letter-mark-referral-read", "letter-complete-referral" })
+            Assert.All(ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]!.AsArray().Where(s => (string?)s!["handler"] == "record.update"
+                && (string?)s["parameters"]!["model"] is null or "correspondence.letter-referral"), s => Assert.Equal("receive", (string?)s!["parameters"]!["gate"]));
+        Assert.Contains(Source("letter-referrals")["parameters"]!["computed"]!.AsArray(), c => (string?)c!["name"] == "receives" && (string?)c["gate"] == "receive");
     }
 
     [Theory]

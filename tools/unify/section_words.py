@@ -140,3 +140,8 @@ def provider_of(entry: dict) -> str:
 def parts_of(regions) -> list[dict]:
     """Every part of the regions of a page."""
     return [p for parts in regions.values() if isinstance(parts, list) for p in parts if isinstance(p, dict)] if isinstance(regions, dict) else []
+
+
+def shown_columns(columns: list, place: dict) -> list:
+    """`"buttonsShown": false` leaves out the column of the buttons, however it is written."""
+    return [c for c in columns if not (isinstance(c, dict) and isinstance(c.get("actions"), list))] if place.get("buttonsShown") is False else columns
