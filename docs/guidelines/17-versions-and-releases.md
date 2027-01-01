@@ -40,6 +40,8 @@ Installers and update files are put together from the library. A version is not 
 
 **The list of changes** of a release is made from the subjects of the commits since the last tag, grouped by issue (`python tools/release/changes.py`). Nobody writes it by hand, so a subject says what a user or developer notices.
 
+**Components of others**: [the table](../process/THIRD_PARTY_COMPONENTS.md) with licence and decision, and `THIRD-PARTY-NOTICES.txt`, which ships with the program. Both are written by `python tools/release/notices.py`; run it after a package or a library of the browser changed. `score.py --ready` and the release check it. A licence nobody decided about stops it.
+
 Staging and demo are not part of this: they are merged only when the owner says so.
 
 ## 3. Repairs of a version in use

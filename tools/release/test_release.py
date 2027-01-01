@@ -6,6 +6,7 @@ import unittest.mock
 from pathlib import Path
 
 import changes
+import notices
 import release_list as rl
 import scan
 
@@ -103,6 +104,27 @@ class Scan(unittest.TestCase):
         found = [("a.json", 1, "password"), ("b.json", 1, "password")]
         with unittest.mock.patch.dict(scan.ACCEPTED, {("password", r"a\.json"): "an example"}):
             self.assertEqual(found[1:], scan.open_finds(found))
+
+
+
+class Notices(unittest.TestCase):
+    def test_each_direct_package_and_library_of_the_browser_stands_in_the_notices(self):
+        self.assertEqual([], notices.missing())
+
+    def test_what_a_package_needs_is_found_for_the_nearest_framework_and_in_the_highest_version(self):
+        def nuspec(name: str, version: str, groups: str) -> None:
+            at = Path(place, name, version)
+            at.mkdir(parents=True)
+            at.joinpath(f"{name}.nuspec").write_text(f'<package xmlns="urn:x"><metadata><license type="expression">MIT</license><authors>A</authors>'
+                                                     f"<dependencies>{groups}</dependencies></metadata></package>", encoding="utf-8")
+        with tempfile.TemporaryDirectory() as place, unittest.mock.patch.object(notices, "PACKAGES", Path(place)), \
+                unittest.mock.patch.object(notices, "direct_packages", lambda: {"a": "1.0.0", "b": "1.0.0"}):
+            nuspec("a", "1.0.0", '<group targetFramework="net8.0"><dependency id="c" version="[2.0.0, )"/><dependency id="System.X" version="4.0.0"/></group>'
+                                 '<group targetFramework=".NETStandard2.0"><dependency id="old" version="1.0.0"/></group>')
+            nuspec("b", "1.0.0", '<dependency id="c" version="10.0.0"/>')
+            nuspec("c", "2.0.0", "")
+            nuspec("c", "10.0.0", "")
+            self.assertEqual([("a", "1.0.0"), ("b", "1.0.0"), ("c", "10.0.0")], sorted(part[:2] for part in notices.packages()))
 
 
 if __name__ == "__main__":
