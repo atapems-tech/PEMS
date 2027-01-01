@@ -3729,8 +3729,7 @@
       "sm": { "type": ["integer", "string"], "description": { "en": "From a wide phone up.", "fa": "از تلفن پهن به بالا." } },
       "md": { "type": ["integer", "string"], "description": { "en": "From a tablet up.", "fa": "از تبلت به بالا." } },
       "lg": { "type": ["integer", "string"], "description": { "en": "From a small desktop up.", "fa": "از رایانه‌ی کوچک به بالا." } },
-      "xl": { "type": ["integer", "string"], "description": { "en": "From a wide desktop up.", "fa": "از رایانه‌ی پهن به بالا." } },
-      "xxl": { "type": ["integer", "string"], "description": { "en": "On the widest screens.", "fa": "در پهن‌ترین صفحه‌نمایش‌ها." } }
+      "xl": { "type": ["integer", "string"], "description": { "en": "From a wide desktop up.", "fa": "از رایانه‌ی پهن به بالا." } }
     } },
     "model.page.details": { "type": "object", "include": ["model.page"], "description": { "en": "The details page of a page: written as an entry too, or whole in payload.", "fa": "صفحه‌ی جزئیات یک صفحه: آن هم مانند یک ورودی نوشته می‌شود، یا کامل در payload." }, "properties": {
       "payload": { "$ref": "#/inputs/page.payload", "description": { "en": "The whole page, when it is not written as an entry.", "fa": "صفحه‌ی کامل، وقتی مانند یک ورودی نوشته نشده." } }

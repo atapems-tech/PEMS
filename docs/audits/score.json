@@ -87,6 +87,17 @@
       "a few definitions a person chose to export": [
         "PEMS.Web/Services/DefinitionPackages.cs:"
       ]
+    },
+    "idle-settings": {
+      "a word of stored definitions of a customer: what it closes would open without it": [
+        "accessOf",
+        "derivedOff"
+      ],
+      "the program writes it itself: the export of a list as PDF, a table outside dbo, the old runs of a workflow": [
+        "orientation",
+        "schema",
+        "recordType"
+      ]
     }
   },
   "byHand": {

@@ -1485,7 +1485,7 @@
                   },
                   {
                     "source": "/d/report-cmms-totals",
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "tiles": [
                       {
                         "id": "kpi-TotalWorkOrders",
@@ -1525,7 +1525,7 @@
                     "settings": { "iconClass": "bg-icon-purple" },
                     "inputs": { "label": { "en": "Avg. Completion (days)", "fa": "میانگین زمان تکمیل (روز)" }, "icon": "bi-stopwatch" },
                     "bindings": { "record": { "source": "/d/report-cmms-totals", "first": true, "map": { "value": "AvgCompletionDays" }, "numbers": { "value": 1 } } },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "filtered": true
                   },
                   {
@@ -1534,7 +1534,7 @@
                     "settings": { "iconClass": "bg-icon-teal" },
                     "inputs": { "label": { "en": "Spare Parts Cost", "fa": "هزینه قطعات یدکی" }, "icon": "bi-currency-dollar" },
                     "bindings": { "record": { "source": "/d/report-cmms-spare-cost", "first": true, "map": { "value": "TotalSpareCost" }, "numbers": { "value": 1 } } },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "filtered": true
                   },
                   {

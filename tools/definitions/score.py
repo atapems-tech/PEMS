@@ -24,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT / "tools/module-guard"), str(ROOT / "tools/unify")]
 import code_faults  # noqa: E402
+import convert  # noqa: E402
 import editor_places  # noqa: E402
 import faults  # noqa: E402
 import file_audit  # noqa: E402
@@ -100,9 +101,12 @@ def idle_settings():
         for inner in node.values() if isinstance(node, dict) else node if isinstance(node, list) else ():
             names(inner, into, of)
     names(json_of(editor_places.CATALOG), allowed, lambda d: d["properties"] if isinstance(d.get("properties"), dict) else ())
-    for path, text in tree().items():
-        if path.endswith(".json") and path.startswith(SHIPPED):
-            names(json.loads(text), used)
+    for _, document in definitions():
+        payload = document["payload"]
+        names(payload, used)
+        # the engines ask for a setting of a head by another name than it is written with: list.page is listPage
+        used.update(name for name, (section, inner) in convert.HEAD_MAP.get(document["kind"], {}).items()
+            if inner and isinstance(payload.get(section), dict) and inner in payload[section])
     return sorted(allowed - used)
 
 

@@ -378,7 +378,7 @@
         "layout": "detail-page",
         "permission": "Permit.View",
         "columns": [
-          { "key": "permitNumber", "header": { "en": "Permit no.", "fa": "شماره مجوز" }, "width": 145, "href": "/p/permit-details?id={id}" },
+          { "key": "permitNumber", "header": { "en": "Permit no.", "fa": "شماره مجوز" }, "width": 145, "pinned": "start", "href": "/p/permit-details?id={id}" },
           {
             "key": "permitTypeText",
             "header": { "en": "Type", "fa": "نوع" },

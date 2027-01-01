@@ -272,7 +272,7 @@
       "equipments": {
         "title": { "en": "Equipment", "fa": "تجهیزات" },
         "columns": [
-          { "key": "tagNumber", "width": 150, "href": "/p/equipment-passport?id={id}", "header": null },
+          { "key": "tagNumber", "width": 150, "pinned": "start", "href": "/p/equipment-passport?id={id}", "header": null },
           { "key": "name", "width": 200 },
           { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
           { "key": "projectName", "width": 150 },

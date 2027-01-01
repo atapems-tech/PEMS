@@ -1145,6 +1145,7 @@
               "href": "/p/permit-details?id={id}",
               "inlineActions": 1,
               "key": "permitNumber",
+              "pinned": "start",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
