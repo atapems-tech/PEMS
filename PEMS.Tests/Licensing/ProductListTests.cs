@@ -51,6 +51,20 @@ public sealed class ProductListTests : IDisposable
     }
 
     [Fact]
+    public void The_list_the_release_writes_is_read_here()   // the same file is the expectation of tools/release/test_release.py
+    {
+        var content = File.ReadAllBytes(Path.Combine(SupportedReleases.RepoRoot(), "tools", "release", "sample-list.json"));
+        var list = ProductListFile.ReadUnsigned(content).Value!.List;
+        Assert.Equal((PackageKind.Version, "2027.2.0", "v2027.2.0", (DateOnly?)new DateOnly(2027, 2, 3), "2027.1.0"),
+            (list.Kind, list.Product, list.Tag, list.BuildDate, list.OldestOrigin));
+        Assert.Equal(new ListPart(ListPart.Core, ListPart.Core, "2027.2.0"), list.Parts[0]);
+        Assert.Equal(new ListPart("shop", ListPart.Module, "1.1.0", new CoreRange("2027.1.0", "2027.9.9")), list.Parts[1]);
+        Assert.Equal(["core", "shop", "core", "shop"], list.Files.Select(f => f.Part));
+        Assert.Equal((FileOf("PEMS.Web.exe", "PEMS.Web.exe"), "20270101000000_First"), (list.Files[0], list.Migrations.Single()));
+        Assert.Equal(("Shop 1.1.0: New.", "SCRUM-7"), (list.Changes!.En, list.Changes.Issues.Single()));
+    }
+
+    [Fact]
     public void An_update_key_and_a_licence_key_never_stand_in_for_each_other()
     {
         var content = ProductListFile.ToBytes(Version("2027.1.0"));

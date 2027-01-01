@@ -165,10 +165,10 @@ cmd_prepare_volumes() {
   fi
 }
 
-verify_manifest() {   # every file of the extracted package must match release-manifest.json (fails closed on an unparseable manifest)
+verify_manifest() {   # every file of the extracted package must match its list (fails closed on a list it cannot read)
   local dir=$1 flat want bad=0 checked=0 line rel_path h
-  flat=$(tr -d '\r\n' < "$dir/release-manifest.json")
-  want=$(echo "$flat" | grep -o '"fileCount": *[0-9]*' | grep -o '[0-9]*$' || true)
+  flat=$(tr -d '\r\n' < "$dir/pems-list.unsigned.json")
+  want=$(echo "$flat" | { grep -o '"sha256":' || true; } | wc -l | tr -d ' ')   # every file the list names, also one that is not read below
   while IFS= read -r line; do
     rel_path=$(echo "$line" | sed -E 's/.*"path": *"([^"]+)".*/\1/'); h=$(echo "$line" | sed -E 's/.*"sha256": *"([0-9a-f]+)".*/\1/')
     [ -f "$dir/$rel_path" ] || { bad=$((bad+1)); continue; }
@@ -182,7 +182,7 @@ verify_manifest() {   # every file of the extracted package must match release-m
 
 cmd_build() {
   local pkg=${1:-} rel=${2:-} commit=${3:-unknown}
-  [ -d "$pkg" ] && [ -f "$pkg/PEMS.Web.dll" ] && [ -f "$pkg/release-manifest.json" ] || die "package dir invalid: $pkg"
+  [ -d "$pkg" ] && [ -f "$pkg/PEMS.Web.dll" ] && [ -f "$pkg/pems-list.unsigned.json" ] || die "package dir invalid: $pkg"
   [[ "$rel" =~ ^[0-9]{14}-[A-Za-z0-9-]+$ ]] || die "invalid release id: $rel"
   verify_manifest "$pkg"
   id=$(image_id "$BASE_IMAGE" || true); [ "$id" = "$BASE_IMAGE_ID" ] || die "base image identity check failed ($BASE_IMAGE -> ${id:-absent})"

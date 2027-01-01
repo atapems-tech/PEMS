@@ -37,8 +37,8 @@ def git(*args: str) -> bytes:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, check=True).stdout
 
 
-def last_release(at: str = "HEAD") -> str | None:
-    """The tag of the newest release before this commit."""
+def last_release(at: str = "HEAD^") -> str | None:
+    """The tag of the newest release before this commit; the tag of the commit itself is the release that is being made."""
     found = subprocess.run(["git", "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", at], cwd=ROOT, capture_output=True, text=True)
     return found.stdout.strip() if found.returncode == 0 else None
 
@@ -109,7 +109,8 @@ def main() -> int:
     for name, release in sorted(releases(after).items()):
         print(f"{name:20} {release.get('version', '-')}")
     print(*(f"REPAIR {line}" for line in found), sep="\n", end="\n" if found else "")
-    print(f"{len(found)} to repair" if found else f"every module is right; compared with {tag}" if tag else "every module is right; no release yet to compare with")
+    against = f"compared with {tag}" if tag else "no release yet to compare with"
+    print(f"{len(found)} to repair" if found else f"every module is right; {against}")
     return int(bool(found))
 
 

@@ -6,7 +6,7 @@
   1. dotnet publish PEMS.Web (Release, framework-dependent, explicit RID).
   2. Removes everything that must not reach the runtime directory (see $Exclusions - each rule is justified).
   3. Scans the result for secrets / forbidden artifacts and FAILS the build if any are found.
-  4. Writes release-manifest.json (+ per-file SHA-256) and packs pems-<release>.tar.gz + .sha256.
+  4. Writes the list of the version (pems-list.unsigned.json, with the SHA-256 of every file) and packs pems-<release>.tar.gz + .sha256.
   -DryRun does steps 1-3 into a staging folder and prints what would be transferred, without creating the archive.
 
   Nothing here touches a server, a database or Git.
@@ -121,27 +121,17 @@ foreach ($required in 'PEMS.Web.dll', 'PEMS.Web.runtimeconfig.json', 'PEMS.Web.d
 }
 if ($problems.Count -gt 0) { Write-Host "PACKAGE VERIFICATION FAILED:" -ForegroundColor Red; $problems | ForEach-Object { Write-Host "  - $_" -ForegroundColor Red }; throw 'Package verification failed (nothing was archived).' }
 
-# ---- 4. manifest ---------------------------------------------------------------------------------------------------------
-$files = Get-ChildItem $stage -Recurse -File -Force | Sort-Object FullName
-$entries = foreach ($f in $files) { [pscustomobject]@{ path = $f.FullName.Substring($stage.Length).TrimStart('\').Replace('\', '/'); size = $f.Length; sha256 = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower() } }
-$tfm = ([regex]::Match((Get-Content (Join-Path $stage 'PEMS.Web.runtimeconfig.json') -Raw), '"tfm"\s*:\s*"([^"]+)"')).Groups[1].Value
-$fw  = ([regex]::Match((Get-Content (Join-Path $stage 'PEMS.Web.runtimeconfig.json') -Raw), '"version"\s*:\s*"([^"]+)"')).Groups[1].Value
-$manifest = [ordered]@{
-    releaseId = $releaseId; commit = $commit; workingTreeDirty = [bool]$dirty
-    builtUtc = (Get-Date).ToUniversalTime().ToString('o'); builtOn = $env:COMPUTERNAME
-    targetFramework = $tfm; requiredRuntime = "Microsoft.AspNetCore.App >= $fw"; rid = $Rid; selfContained = $false
-    fileCount = $entries.Count; totalBytes = ($files | Measure-Object Length -Sum).Sum
-    excluded = $removed
-    notes = @('appsettings.json carries a LOCAL dev connection string; production must set ConnectionStrings__PEMSConnection via /etc/pems/pems.env.',
-              'No database migration is performed by deployment.')
-    files = $entries
-}
-$manifestPath = Join-Path $stage 'release-manifest.json'
-($manifest | ConvertTo-Json -Depth 6) | Set-Content -Path $manifestPath -Encoding UTF8
+# ---- 4. the list: the form every version and package has (docs/guidelines/17) ------------------------------------------------
+& python (Join-Path $repo 'tools\release\release_list.py') $stage | Out-Host
+if ($LASTEXITCODE -ne 0) { throw "The list could not be made (exit $LASTEXITCODE)" }
+$files = Get-ChildItem $stage -Recurse -File -Force
+$config = Get-Content (Join-Path $stage 'PEMS.Web.runtimeconfig.json') -Raw
+$tfm = ([regex]::Match($config, '"tfm"\s*:\s*"([^"]+)"')).Groups[1].Value
+$runtime = 'Microsoft.AspNetCore.App >= ' + ([regex]::Match($config, '"version"\s*:\s*"([^"]+)"')).Groups[1].Value
 Write-Host ''
 Write-Host "Release:   $releaseId  (commit $commit$dirty)"
-Write-Host "Target:    $Rid, $tfm, framework-dependent ($($manifest.requiredRuntime))"
-Write-Host ("Package:   {0} files, {1:N1} MB (publish output only - no source, no tests, no .git)" -f $entries.Count, (($files | Measure-Object Length -Sum).Sum / 1MB))
+Write-Host "Target:    $Rid, $tfm, framework-dependent ($runtime)"
+Write-Host ("Package:   {0} files, {1:N1} MB (publish output only - no source, no tests, no .git)" -f $files.Count, (($files | Measure-Object Length -Sum).Sum / 1MB))
 Write-Host 'Excluded from the raw publish output:'
 $removed | Group-Object Path | ForEach-Object { Write-Host ("  - {0,-30} {1,5} file(s)  {2}" -f $_.Name, ($_.Group | Measure-Object Files -Sum).Sum, $_.Group[0].Reason) }
 if ($devConn) { Write-Host 'NOTE: appsettings.json still has the LOCAL dev connection string -> the server MUST override ConnectionStrings__PEMSConnection (env file).' -ForegroundColor Yellow }
