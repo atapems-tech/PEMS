@@ -220,7 +220,7 @@ public sealed class BackupStore(BackupPlaces places, DatabaseBackup database, IL
     {
         if (LastRestore is not { State: RestoreState.Running or RestoreState.NeedsHelp } record) return null;
         if (record.Fresh is null) return Keep(record with { State = RestoreState.NotStarted, Reason = Say("backup.cut") });
-        await database.WaitAsync(ct);
+        await database.WaitAsync(log, ct);
         return await GoBackAsync(record with { Reason = record.Reason ?? Say("backup.cut") });
     }
 
