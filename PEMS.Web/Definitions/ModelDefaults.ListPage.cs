@@ -25,7 +25,7 @@ public static partial class ModelDefaults
         var args = model.Places.ListOf(columns, !adds ? null : arrangement.NewLabel ?? DefaultTexts.Json(DefaultTexts.Text("new")));
         (args["id"], args["idField"], args["variant"], args["density"]) = (model.Key, "id", "default", "comfortable");
         if (adds) args["newPermission"] = model.CreatePermission;   // shown only to who may add
-        if (arrangement.Offers("export")) args["exportUrl"] = "/api" + model.Address + "/export";   // the export needs m.x.read, as the page itself
+        if (arrangement.Offers("export")) args["exportUrl"] = "/a/" + model.Key + ".export";   // the export needs m.x.read, as the page itself
         return new JsonObject
         {
             ["layout"] = "list-page",

@@ -352,11 +352,11 @@
       "kind": "slug",
       "target": "/f/workspace.notification/{id}"
     },
-    "GET /api/workspace/dashboard-widget": {
+    "GET /api/v1/workspace/dashboard-widget": {
       "kind": "api",
       "runs": "/d/workspace.dashboard-widget"
     },
-    "GET /api/workspace/dashboard-widget/{id}": {
+    "GET /api/v1/workspace/dashboard-widget/{id}": {
       "kind": "api",
       "runs": "/d/workspace.dashboard-widget"
     }
@@ -511,8 +511,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -535,8 +535,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -559,8 +559,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -583,8 +583,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -607,8 +607,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -631,8 +631,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -655,8 +655,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -679,8 +679,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -703,8 +703,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -727,8 +727,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -751,8 +751,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -775,8 +775,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -799,8 +799,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -823,8 +823,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -847,8 +847,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -871,8 +871,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -895,8 +895,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -919,8 +919,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -943,8 +943,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -967,8 +967,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -991,8 +991,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1015,8 +1015,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1039,8 +1039,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1063,8 +1063,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1087,8 +1087,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1111,8 +1111,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1135,8 +1135,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1159,8 +1159,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1183,8 +1183,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1207,8 +1207,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1231,8 +1231,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1255,8 +1255,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1279,8 +1279,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1303,8 +1303,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1327,8 +1327,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1351,8 +1351,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1375,8 +1375,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1399,8 +1399,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1423,8 +1423,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1447,8 +1447,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1471,8 +1471,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1495,8 +1495,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1519,8 +1519,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1543,8 +1543,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1567,8 +1567,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1591,8 +1591,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1615,8 +1615,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1639,8 +1639,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1663,8 +1663,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1687,8 +1687,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1711,8 +1711,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1735,8 +1735,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1759,8 +1759,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1783,8 +1783,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1807,8 +1807,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1831,8 +1831,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1855,8 +1855,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1879,8 +1879,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1903,8 +1903,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1927,8 +1927,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1951,8 +1951,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1975,8 +1975,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1999,8 +1999,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2023,8 +2023,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2047,8 +2047,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2071,8 +2071,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2095,8 +2095,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2119,8 +2119,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2143,8 +2143,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2167,8 +2167,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2191,8 +2191,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2215,8 +2215,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2239,8 +2239,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2263,8 +2263,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2287,8 +2287,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2311,8 +2311,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2335,8 +2335,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2359,8 +2359,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2383,8 +2383,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2407,8 +2407,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2431,8 +2431,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2455,8 +2455,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2479,8 +2479,8 @@
         "/p/workspace.dashboard-widget._detail": true,
         "/workspace/dashboard-widget": true,
         "/workspace/dashboard-widget/{id}": true,
-        "GET /api/workspace/dashboard-widget": true,
-        "GET /api/workspace/dashboard-widget/{id}": true
+        "GET /api/v1/workspace/dashboard-widget": true,
+        "GET /api/v1/workspace/dashboard-widget/{id}": true
       },
       "menu": {},
       "shows": {

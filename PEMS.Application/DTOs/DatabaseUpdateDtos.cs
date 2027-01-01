@@ -50,6 +50,10 @@ public class DatabaseUpdateStatusDto
 {
     public DatabaseSetupState State { get; set; }
     public string Summary { get; set; } = string.Empty;
+
+    /// <summary>The version of this program, and the date of its source.</summary>
+    public string? ProductVersion { get; set; }
+    public DateOnly? BuildDate { get; set; }
     public int KnownMigrationCount { get; set; }
     public int AppliedMigrationCount { get; set; }
     public string? LastAppliedMigration { get; set; }

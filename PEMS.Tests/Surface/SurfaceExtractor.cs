@@ -11,6 +11,8 @@ using PEMS.Application.Definitions;
 using PEMS.Persistence.Workflow;
 using PEMS.UI.Abstractions;
 using PEMS.UI.Components;
+using PEMS.Web.Api;
+using PEMS.Web.Api.V1;
 using PEMS.Web.Controllers;
 using PEMS.Web.Definitions;
 
@@ -23,7 +25,7 @@ namespace PEMS.Tests.Surface;
 /// <list type="bullet">
 /// <item><c>definitions</c>: the shipped definitions of the group by kind (the coverage list);</item>
 /// <item><c>addresses</c>: every address a user can reach, keyed by the address (<c>/p/k</c>, <c>/f/k</c>, <c>/f/k/{id}</c>, <c>/a/k</c>, <c>/d/k</c>, the slug addresses <c>/m/x...</c>,
-/// <c>GET /api/m/x...</c>), with its kind, key, permission, handler or provider, and for pages the parts and their whole grid columns, for forms the whole field
+/// <c>GET /api/v1/m/x...</c>), with its kind, key, permission, handler or provider, and for pages the parts and their whole grid columns, for forms the whole field
 /// descriptors (every public property of <see cref="FieldDescriptor"/>, the columns of repeating rows included);</item>
 /// <item><c>workflows</c>: statuses and transitions with roles; <c>menus</c>: the sidebar items with their rules;</item>
 /// <item><c>roles</c>: per role the system knows (<see cref="KnownRolesAsync"/>) that reaches anything of the group: the addresses it may open or run (<c>may</c>, the executors' and the
@@ -152,15 +154,15 @@ internal sealed partial class SurfaceExtractor(SurfaceWorld world)
     public static IReadOnlyList<string> Groups()
         => ModuleKeys.Value.Concat(SurfaceWorld.ShippedDefinitions().Select(d => GroupOf(d.Key))).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
 
-    /// <summary>The API routes of <see cref="ModelApiController"/>, read from its attributes; what each runs is the controller's own <see cref="ModelApiController.Runners"/>.</summary>
-    public static IReadOnlyList<(string Method, string Verb, string Template)> ApiRoutes()
+    /// <summary>The API routes of <see cref="ModelApiController"/> and what each runs, read from its attributes.</summary>
+    public static IReadOnlyList<(string Method, string Verb, string Template, string? Runs)> ApiRoutes()
     {
         var type = typeof(ModelApiController);
         var root = type.GetCustomAttribute<RouteAttribute>()!.Template;
-        var list = new List<(string, string, string)>();
+        var list = new List<(string, string, string, string?)>();
         foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
             foreach (var verb in method.GetCustomAttributes<HttpMethodAttribute>())
-                list.Add((method.Name, verb.HttpMethods.Single(), (root + "/" + verb.Template).TrimEnd('/')));
+                list.Add((method.Name, verb.HttpMethods.Single(), (root + "/" + verb.Template).TrimEnd('/'), method.GetCustomAttribute<ModelPermissionAttribute>()?.Runs));
         return list;
     }
 
@@ -205,8 +207,8 @@ internal sealed partial class SurfaceExtractor(SurfaceWorld world)
                 if (kind == "form") Add(HostOf(kind, derived) + "/" + ModelAddresses.IdSlot, false);
             }
             foreach (var (slug, host) in ModelAddresses.OfModel(m, x)) { slugHosts[slug] = host; Add(slug, false); }
-            foreach (var (method, verb, template) in ApiRoutes())
-                api.Add((ApiAddress(verb, template, m, x), ModelApiController.Runners.ContainsKey(method) ? ModelApiController.Runs(method, key) : "?" + method));
+            foreach (var (method, verb, template, runs) in ApiRoutes())
+                api.Add((ApiAddress(verb, template, m, x), runs is null ? "?" + method : ModelApi.Runs(runs, key)));
         }
         foreach (var screen in (await MembersAsync(SlugKinds.Screen)).OrderBy(d => d.Key, StringComparer.Ordinal))
         {

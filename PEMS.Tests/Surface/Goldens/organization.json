@@ -763,6 +763,7 @@
         "dataSource": "organization.settings",
         "fileName": "organization-settings",
         "format": "xlsx",
+        "get": true,
         "title": {
           "en": "Organization settings",
           "fa": "تنظیمات سازمان"
@@ -6694,7 +6695,7 @@
           },
           "component": "data-grid",
           "links": {
-            "exportUrl": "/api/organization/settings/export",
+            "exportUrl": "/a/organization.settings.export",
             "url": "/d/organization.settings"
           }
         },
@@ -6791,27 +6792,31 @@
       "found": false,
       "kind": "page"
     },
-    "DELETE /api/organization/settings/{id}": {
+    "DELETE /api/v1/organization/settings/{id}": {
       "kind": "api",
       "runs": "/a/organization.settings.delete"
     },
-    "GET /api/organization/settings": {
+    "GET /api/v1/organization/settings": {
       "kind": "api",
       "runs": "/d/organization.settings"
     },
-    "GET /api/organization/settings/export": {
+    "GET /api/v1/organization/settings/export": {
       "kind": "api",
       "runs": "/a/organization.settings.export"
     },
-    "GET /api/organization/settings/{id}": {
+    "GET /api/v1/organization/settings/{id}": {
       "kind": "api",
       "runs": "/d/organization.settings"
     },
-    "POST /api/organization/settings": {
+    "PATCH /api/v1/organization/settings/{id}": {
       "kind": "api",
       "runs": "/a/organization.settings.save"
     },
-    "PUT /api/organization/settings/{id}": {
+    "POST /api/v1/organization/settings": {
+      "kind": "api",
+      "runs": "/a/organization.settings.save"
+    },
+    "PUT /api/v1/organization/settings/{id}": {
       "kind": "api",
       "runs": "/a/organization.settings.save"
     }
@@ -15135,12 +15140,13 @@
         "/p/organization-positions": true,
         "/p/organization.settings": true,
         "/p/organization.settings._detail": true,
-        "DELETE /api/organization/settings/{id}": true,
-        "GET /api/organization/settings": true,
-        "GET /api/organization/settings/export": true,
-        "GET /api/organization/settings/{id}": true,
-        "POST /api/organization/settings": true,
-        "PUT /api/organization/settings/{id}": true
+        "DELETE /api/v1/organization/settings/{id}": true,
+        "GET /api/v1/organization/settings": true,
+        "GET /api/v1/organization/settings/export": true,
+        "GET /api/v1/organization/settings/{id}": true,
+        "PATCH /api/v1/organization/settings/{id}": true,
+        "POST /api/v1/organization/settings": true,
+        "PUT /api/v1/organization/settings/{id}": true
       },
       "menu": {
         "admin.org": true,

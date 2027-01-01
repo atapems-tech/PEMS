@@ -37,7 +37,7 @@ They stand in the modules `admin` and `workspace`, marked `program: true`: read-
 
 | Group | Views | Controllers (actions) | Why not a definition |
 |---|---|---|---|
-| Engine hosts | `PageHost/Index` | `PageHostController` (1), `FormHostController` (2), `ActionHostController` (2), `FormOptionsController` (1), `PageOptionsController` (1), `ModelApiController` (7), `DataHostController` (1), `FileHostController` (1), `FilesController` (3), `DefinitionPreviewHostController` (2), `SearchApiController` (4), `NavigationBadgeController` (1) | They are the engines: they render and serve the definitions. |
+| Engine hosts | `PageHost/Index` | `PageHostController` (1), `FormHostController` (2), `ActionHostController` (2), `FormOptionsController` (1), `PageOptionsController` (1), `DataHostController` (1), `FileHostController` (1), `FilesController` (3), `DefinitionPreviewHostController` (2), `SearchApiController` (4), `NavigationBadgeController` (1) | They are the engines: they render and serve the definitions. |
 | Shell | `Shared/_Layout`, `Shared/_AuthLayout` | `HomeController` (1, forwards to `/p/home`), `CultureController` (1), `ThemeController` (1) | The frame around every page, the language and theme switches, and the error page shown when anything else fails. |
 | Configuration | `Views/_ViewImports`, `Views/_ViewStart` | - | Razor configuration files, not pages. |
 | REST API | - | `DefinitionsApiController` (20), `DisciplinesApiController` (6) | Published addresses for other systems ([chapter 8](../guidelines/08-rest-api-standard.md)); no page is behind them. |

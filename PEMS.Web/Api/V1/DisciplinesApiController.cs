@@ -8,25 +8,23 @@ using PEMS.Web.Resources;
 namespace PEMS.Web.Api.V1;
 
 /// <summary>Pilot resource of the REST API (ADR-0009): discipline master data; the service does the work, this controller only maps HTTP to it. It names its
-/// model on purpose: the address is published (guideline 08). A new resource needs no controller, <c>ModelApiController</c> serves every model.</summary>
+/// model on purpose: the address is published (guideline 08). A new resource needs no controller: <see cref="ModelApiController"/> serves every model.</summary>
 [Route(Prefix + "/disciplines")]
 public sealed class DisciplinesApiController : ApiControllerBase
 {
     private const string Module = "DisciplineMaster";
-    private static readonly IReadOnlySet<string> SortFields = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "code", "name", "createdDate" };
-    private static readonly IReadOnlySet<string> FilterFields = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "isActive", "transmittalCode" };
+    private static readonly ApiListNames Names = new(DisciplineResource.FieldNames,
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "code", "name", "createdDate" },
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "isActive", "transmittalCode" });
 
     private readonly IDisciplineMasterService _service;
     private readonly IAuthorizationService _authorization;
-    private readonly ApiIdempotencyStore _idempotency;
     private readonly IStringLocalizer<SharedResource> _l;
 
-    public DisciplinesApiController(IDisciplineMasterService service, IAuthorizationService authorization, ApiIdempotencyStore idempotency,
-        IStringLocalizer<SharedResource> localizer)
+    public DisciplinesApiController(IDisciplineMasterService service, IAuthorizationService authorization, IStringLocalizer<SharedResource> localizer)
     {
         _service = service;
         _authorization = authorization;
-        _idempotency = idempotency;
         _l = localizer;
     }
 
@@ -39,27 +37,13 @@ public sealed class DisciplinesApiController : ApiControllerBase
         + "page and pageSize (offset paging, at most 10,000 rows).")]
     public async Task<IActionResult> List(CancellationToken ct)
     {
-        var errors = new List<ApiFieldError>();
-        ApiListQuery.TryParse(Request.Query, out var q, out var listErrors);
-        errors.AddRange(listErrors);
-        ApiFields.TryParse(Request.Query, DisciplineResource.FieldNames, out var fields, out var fieldErrors);
-        errors.AddRange(fieldErrors);
-        foreach (var (field, _) in q.Sort.Where(s => !SortFields.Contains(s.Field)))
-            errors.Add(new ApiFieldError("/sort", "unknown-field", "Api_Err_UnknownField", $"Cannot sort by '{field}'."));
-        foreach (var f in q.Filters.Keys.Where(k => !FilterFields.Contains(k)))
-            errors.Add(new ApiFieldError($"/filter/{f}", "unknown-field", "Api_Err_UnknownField", $"Cannot filter by '{f}'."));
-        bool? isActive = null;
-        if (q.Filters.TryGetValue("isActive", out var rawActive))
-        {
-            if (bool.TryParse(rawActive, out var b)) isActive = b;
-            else errors.Add(new ApiFieldError("/filter/isActive", "wrong-type", null, "Use true or false."));
-        }
+        var q = ApiListQuery.Read(Request.Query, Names, out var errors);
+        var isActive = q.Flag("isActive", errors);
         if (errors.Count > 0) return ApiProblem.Validation(errors);
 
-        q.Filters.TryGetValue("transmittalCode", out var transmittal);
-        var page = await _service.QueryAsync(new DisciplineQuery(q.Q, isActive, transmittal, q.Sort, q.Page, q.PageSize), ct);
+        var page = await _service.QueryAsync(new DisciplineQuery(q.Q, isActive, q.Filters.GetValueOrDefault("transmittalCode"), q.Sort, q.Page, q.PageSize), ct);
         var allowed = await AllowedActionsAsync();
-        var items = page.Items.Select(d => ApiFields.Project(DisciplineResource.From(d, allowed), fields)).ToList();
+        var items = page.Items.Select(d => ApiFields.Project(DisciplineResource.From(d, allowed), q.Fields)).ToList();
         return Ok(new ApiPage<object>(items, q.Page, q.PageSize, page.Total));
     }
 
@@ -73,9 +57,7 @@ public sealed class DisciplinesApiController : ApiControllerBase
     {
         var d = await _service.GetAsync(id, ct);
         if (d == null) return ApiProblem.NotFound();
-        var etag = ApiETag.Format(d.RowVersion);
-        if (Request.Headers.IfNoneMatch.ToString() == etag) return StatusCode(StatusCodes.Status304NotModified);
-        Response.Headers.ETag = etag;
+        Response.Headers.ETag = ApiETag.Format(d.RowVersion);
         return Ok(DisciplineResource.From(d, await AllowedActionsAsync()));
     }
 
@@ -89,28 +71,12 @@ public sealed class DisciplinesApiController : ApiControllerBase
         + "A repeated Idempotency-Key with the same body returns the first response.")]
     public async Task<IActionResult> Create([FromBody] DisciplineInput input, CancellationToken ct)
     {
-        var user = User.Identity?.Name ?? "";
-        var key = Request.Headers["Idempotency-Key"].ToString();
-        var fingerprint = ApiIdempotencyStore.Fingerprint(JsonSerializer.Serialize(input));
-        if (key.Length > 0 && _idempotency.TryGet(user, key, out var stored) && stored != null)
-        {
-            if (stored.Fingerprint != fingerprint)
-                return ApiProblem.Validation(new[] { new ApiFieldError("", "idempotency-key-reuse", "Api_Err_IdempotencyReuse",
-                    "This Idempotency-Key was already used with a different body.") });
-            Response.Headers.ETag = stored.ETag;
-            Response.Headers.Location = stored.Location;
-            return StatusCode(stored.Status, stored.Body);
-        }
-
         var result = await _service.CreateAsync(input.ToWrite(), ct);
         if (!result.Success) return Problem(result.ErrorKey);
 
         var resource = DisciplineResource.From(result.Detail!, await AllowedActionsAsync());
-        var location = $"/{Prefix}/disciplines/{resource.Id}";
-        var etag = ApiETag.Format(result.Detail!.RowVersion);
-        Response.Headers.ETag = etag;
-        if (key.Length > 0) _idempotency.Save(user, key, new IdempotentResponse(fingerprint, StatusCodes.Status201Created, location, etag, resource));
-        return Created(location, resource);
+        Response.Headers.ETag = ApiETag.Format(result.Detail!.RowVersion);
+        return Created($"/{Prefix}/disciplines/{resource.Id}", resource);
     }
 
     [HttpPut("{id:int}")]

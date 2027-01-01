@@ -3,6 +3,7 @@ using PEMS.Licensing.Crypto;
 using PEMS.Licensing.Fingerprint;
 using PEMS.Licensing.Seal;
 using PEMS.Persistence.Licensing;
+using PEMS.Shared.Configuration;
 using PEMS.Web.Configuration;
 
 namespace PEMS.Web.Licensing;
@@ -12,10 +13,7 @@ public static class LicensingExtensions
     /// <summary>Reads <c>Licensing:*</c> (all Required*, defined in every env/*.env) and registers the single licensing engine.</summary>
     public static IServiceCollection AddPemsLicensing(this IServiceCollection services, IConfiguration configuration)
     {
-        var assembly = typeof(LicensingExtensions).Assembly;
-        var buildDate = File.GetLastWriteTimeUtc(assembly.Location).ToString("yyyy-MM-dd");
-        var version = assembly.GetName().Version?.ToString(3) ?? "0.0.0";
-
+        var build = ProductBuild.Of(typeof(LicensingExtensions).Assembly);
         var settings = new LicensingSettings(
             configuration.RequiredBool("Licensing:Enforce"),
             configuration.Required("Licensing:SealDirectory"),
@@ -25,7 +23,7 @@ public static class LicensingExtensions
             configuration.RequiredInt("Licensing:WarningDays"),
             configuration.RequiredInt("Licensing:RestoreGraceHours"),
             configuration.Required("Licensing:HostMachineIdPath"),
-            version, buildDate);
+            build.Version.ToString(), $"{build.BuildDate:O}");
 
         services.AddSingleton(settings);
         services.AddSingleton(TrustedKeySet.LoadEmbedded());

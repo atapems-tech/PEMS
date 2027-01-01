@@ -27,6 +27,7 @@ public partial class PEMSDbContext
 
     public DbSet<AuditLog> AuditLogs { get; set; }
     public DbSet<DatabaseUpdateRun> DatabaseUpdateRuns { get; set; }
+    public DbSet<IdempotentRequest> IdempotentRequests { get; set; }
     public DbSet<LicenseSealRecord> LicenseSeals { get; set; }
     public DbSet<LicenseEventRecord> LicenseEvents { get; set; }
     public DbSet<Permission> Permissions { get; set; }

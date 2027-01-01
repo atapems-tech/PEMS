@@ -128,7 +128,7 @@ public sealed class RecordReadPermissionTests
     }
 
     /// <summary>
-    /// "everyone": ["read"] only lets the model's own sources and steps read, each with its right. Without a row rule it also opens the derived addresses (/api/m/..., /d/m....) to every signed-in user,
+    /// "everyone": ["read"] only lets the model's own sources and steps read, each with its right. Without a row rule it also opens the derived addresses (/api/v1/m/..., /d/m....) to every signed-in user,
     /// so such a model turns them off ("derived": "none"). SCRUM-1372 closed the last seven; there is no exception.
     /// </summary>
     [Fact]

@@ -5,7 +5,7 @@ namespace PEMS.Web.Api;
 /// <summary>Sparse fieldsets: <c>fields=code,name</c> keeps only those properties of a resource (chapter 08, rule 9).</summary>
 public static class ApiFields
 {
-    public static bool TryParse(IQueryCollection query, IReadOnlySet<string> allowed, out IReadOnlySet<string>? fields, out List<ApiFieldError> errors)
+    public static bool TryParse(IQueryCollection query, IReadOnlySet<string>? allowed, out IReadOnlySet<string>? fields, out List<ApiFieldError> errors)
     {
         errors = new List<ApiFieldError>();
         fields = null;
@@ -14,7 +14,7 @@ public static class ApiFields
         var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var f in raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            if (!allowed.Contains(f))
+            if (allowed?.Contains(f) == false)
                 errors.Add(new ApiFieldError("/fields", "unknown-field", "Api_Err_UnknownField", $"'{f}' is not a field of this resource."));
             else set.Add(f);
         }

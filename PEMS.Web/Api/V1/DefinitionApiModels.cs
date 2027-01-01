@@ -5,27 +5,18 @@ using PEMS.Domain.Entities.Definitions;
 namespace PEMS.Web.Api.V1;
 
 /// <summary>The query string of the definition list, read and checked; with errors the query is not to be used.</summary>
-public sealed record DefinitionListRequest(DefinitionListQuery Query, IReadOnlySet<string>? Fields, IReadOnlyList<ApiFieldError> Errors)
+public sealed record DefinitionListRequest(DefinitionListQuery Query, ApiListQuery Asked, IReadOnlyList<ApiFieldError> Errors)
 {
-    private static readonly IReadOnlySet<string> SortFields = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "kind", "key", "createdDate" };
-    private static readonly IReadOnlySet<string> FilterFields = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "kind", "appKey", "published" };
+    private static readonly ApiListNames Names = new(DefinitionResource.FieldNames,
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "kind", "key", "createdDate" },
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "kind", "appKey", "published" }, ByCursor: true);
 
     public static DefinitionListRequest Read(IQueryCollection query)
     {
-        ApiListQuery.TryParse(query, out var q, out var errors);
-        ApiFields.TryParse(query, DefinitionResource.FieldNames, out var fields, out var fieldErrors);
-        errors.AddRange(fieldErrors);
-        errors.AddRange(q.Sort.Where(s => !SortFields.Contains(s.Field))
-            .Select(s => new ApiFieldError("/sort", "unknown-field", "Api_Err_UnknownField", $"Cannot sort by '{s.Field}'.")));
-        errors.AddRange(q.Filters.Keys.Where(f => !FilterFields.Contains(f))
-            .Select(f => new ApiFieldError($"/filter/{f}", "unknown-field", "Api_Err_UnknownField", $"Cannot filter by '{f}'.")));
-        bool? published = null;
-        if (q.Filters.TryGetValue("published", out var asked))
-        {
-            if (bool.TryParse(asked, out var yes)) published = yes;
-            else errors.Add(new ApiFieldError("/filter/published", "wrong-type", null, "Use true or false."));
-        }
-        return new(new(q.Filters.GetValueOrDefault("kind"), q.Filters.GetValueOrDefault("appKey"), q.Q, published, q.Sort, q.Page, q.PageSize), fields, errors);
+        var q = ApiListQuery.Read(query, Names, out var errors);
+        var published = q.Flag("published", errors);
+        return new(new(q.Filters.GetValueOrDefault("kind"), q.Filters.GetValueOrDefault("appKey"), q.Q, published, q.Sort, q.Page, q.PageSize,
+            q.AfterId), q, errors);
     }
 }
 

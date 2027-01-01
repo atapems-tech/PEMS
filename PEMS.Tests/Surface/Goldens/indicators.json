@@ -4482,35 +4482,43 @@
         "fa": "مقادیر شاخص"
       }
     },
-    "GET /api/indicators/indicator": {
+    "GET /api/v1/indicators/indicator": {
       "kind": "api",
       "runs": "/d/indicators.indicator"
     },
-    "GET /api/indicators/indicator/{id}": {
+    "GET /api/v1/indicators/indicator/{id}": {
       "kind": "api",
       "runs": "/d/indicators.indicator"
     },
-    "GET /api/indicators/value": {
+    "GET /api/v1/indicators/value": {
       "kind": "api",
       "runs": "/d/indicators.value"
     },
-    "GET /api/indicators/value/{id}": {
+    "GET /api/v1/indicators/value/{id}": {
       "kind": "api",
       "runs": "/d/indicators.value"
     },
-    "POST /api/indicators/indicator": {
+    "PATCH /api/v1/indicators/indicator/{id}": {
       "kind": "api",
       "runs": "/a/indicators.indicator.save"
     },
-    "POST /api/indicators/value": {
+    "PATCH /api/v1/indicators/value/{id}": {
       "kind": "api",
       "runs": "/a/indicators.value.save"
     },
-    "PUT /api/indicators/indicator/{id}": {
+    "POST /api/v1/indicators/indicator": {
       "kind": "api",
       "runs": "/a/indicators.indicator.save"
     },
-    "PUT /api/indicators/value/{id}": {
+    "POST /api/v1/indicators/value": {
+      "kind": "api",
+      "runs": "/a/indicators.value.save"
+    },
+    "PUT /api/v1/indicators/indicator/{id}": {
+      "kind": "api",
+      "runs": "/a/indicators.indicator.save"
+    },
+    "PUT /api/v1/indicators/value/{id}": {
       "kind": "api",
       "runs": "/a/indicators.value.save"
     }
@@ -4769,14 +4777,16 @@
         "/p/indicators.value": true,
         "/p/indicators.value._detail": true,
         "/p/indicators.value.list": true,
-        "GET /api/indicators/indicator": true,
-        "GET /api/indicators/indicator/{id}": true,
-        "GET /api/indicators/value": true,
-        "GET /api/indicators/value/{id}": true,
-        "POST /api/indicators/indicator": true,
-        "POST /api/indicators/value": true,
-        "PUT /api/indicators/indicator/{id}": true,
-        "PUT /api/indicators/value/{id}": true
+        "GET /api/v1/indicators/indicator": true,
+        "GET /api/v1/indicators/indicator/{id}": true,
+        "GET /api/v1/indicators/value": true,
+        "GET /api/v1/indicators/value/{id}": true,
+        "PATCH /api/v1/indicators/indicator/{id}": true,
+        "PATCH /api/v1/indicators/value/{id}": true,
+        "POST /api/v1/indicators/indicator": true,
+        "POST /api/v1/indicators/value": true,
+        "PUT /api/v1/indicators/indicator/{id}": true,
+        "PUT /api/v1/indicators/value/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4891,14 +4901,16 @@
         "/p/indicators.value": true,
         "/p/indicators.value._detail": true,
         "/p/indicators.value.list": true,
-        "GET /api/indicators/indicator": true,
-        "GET /api/indicators/indicator/{id}": true,
-        "GET /api/indicators/value": true,
-        "GET /api/indicators/value/{id}": true,
-        "POST /api/indicators/indicator": true,
-        "POST /api/indicators/value": true,
-        "PUT /api/indicators/indicator/{id}": true,
-        "PUT /api/indicators/value/{id}": true
+        "GET /api/v1/indicators/indicator": true,
+        "GET /api/v1/indicators/indicator/{id}": true,
+        "GET /api/v1/indicators/value": true,
+        "GET /api/v1/indicators/value/{id}": true,
+        "PATCH /api/v1/indicators/indicator/{id}": true,
+        "PATCH /api/v1/indicators/value/{id}": true,
+        "POST /api/v1/indicators/indicator": true,
+        "POST /api/v1/indicators/value": true,
+        "PUT /api/v1/indicators/indicator/{id}": true,
+        "PUT /api/v1/indicators/value/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5013,14 +5025,16 @@
         "/p/indicators.value": true,
         "/p/indicators.value._detail": true,
         "/p/indicators.value.list": true,
-        "GET /api/indicators/indicator": true,
-        "GET /api/indicators/indicator/{id}": true,
-        "GET /api/indicators/value": true,
-        "GET /api/indicators/value/{id}": true,
-        "POST /api/indicators/indicator": true,
-        "POST /api/indicators/value": true,
-        "PUT /api/indicators/indicator/{id}": true,
-        "PUT /api/indicators/value/{id}": true
+        "GET /api/v1/indicators/indicator": true,
+        "GET /api/v1/indicators/indicator/{id}": true,
+        "GET /api/v1/indicators/value": true,
+        "GET /api/v1/indicators/value/{id}": true,
+        "PATCH /api/v1/indicators/indicator/{id}": true,
+        "PATCH /api/v1/indicators/value/{id}": true,
+        "POST /api/v1/indicators/indicator": true,
+        "POST /api/v1/indicators/value": true,
+        "PUT /api/v1/indicators/indicator/{id}": true,
+        "PUT /api/v1/indicators/value/{id}": true
       },
       "menu": {},
       "shows": {

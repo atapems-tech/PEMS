@@ -6,7 +6,7 @@ file with the screens, fields, permissions, workflow statuses and transitions, a
 
 * Old kinds (record-type, page, form, action, data-source, reference-data, permission-set, workflow, route) are read as they are.
 * New kinds (module, model, screen, workflow) are resolved the way the engine derives them (PEMS.Web/Definitions/ModelDefaults.cs: list, detail and form screens, the save, delete
-  and export actions, the grid, the options, the addresses /m/x, /m/x/new, /m/x/{id}, /m/x/{id}/edit, /api/m/x and the permissions m.x.read, m.x.write, m.x.delete, m.s.read).
+  and export actions, the grid, the options, the addresses /m/x, /m/x/new, /m/x/{id}, /m/x/{id}/edit, /api/v1/m/x and the permissions m.x.read, m.x.write, m.x.delete, m.s.read).
   A written screen wins: an arrangement (fields, sort) changes the derived screen, a whole page or form replaces it.
 
 Usage: python tools/definition-audit/redesign_snapshot.py --root <checkout> --module survey --out docs/audit-snapshots/SCRUM-1250/survey-before.json
@@ -234,7 +234,7 @@ def derived_list(model, screen, offer=None, detail_screen=None):
         out["newUrl"] = model["address"] + "/new"
         out["newPermission"] = model["key"] + ".write"
     if offers("export"):
-        out["exportUrl"] = "/api" + model["address"] + "/export"
+        out["exportUrl"] = "/a/" + model["key"] + ".export"
     out["sort"] = sort
     if offers("new") and sp.get("newLabel"):
         out["newLabel"] = text(sp["newLabel"])
@@ -409,7 +409,7 @@ def save_exposure(model, screens, forms):
 def offered(model, verb, own_screens, written):
     """SCRUM-1270: whether a screen offers the derived action m.x.delete or m.x.export (DerivedModelStore.OfferedAsync, the old engine's rule: a key no screen uses is not derived):
     a model with no screen of its own offers both; else a derived list of the model whose buttons name it (every button while no list screen arranges /m/x), or a written screen, page or
-    form that names /a/m.x.{verb} or "actionKey": "m.x.{verb}" (the export also /api/m/x/export)."""
+    form that names /a/m.x.{verb} or "actionKey": "m.x.{verb}"."""
     mine = [s for s in own_screens if s["key"].startswith(model["key"] + ".") and s["key"].count(".") == 2]
     if not mine:
         return True
@@ -425,8 +425,6 @@ def offered(model, verb, own_screens, written):
             return True
     action = model["key"] + "." + verb
     names = [r"/a/" + re.escape(action) + r"(?![a-z0-9._-])", r'"actionKey"\s*:\s*"' + re.escape(action) + '"']
-    if verb == "export":
-        names.append(r"/api" + re.escape(model["address"]) + r"/export(?![a-z0-9._-])")
     for d in written:
         text_ = json.dumps(d["payload"], ensure_ascii=False)
         if any(re.search(n, text_) for n in names):
@@ -544,10 +542,10 @@ def snapshot(root, module):
             next(d for d in out["data"] if d["key"] == m["key"])["permissions"]["delete"] = None
         out["addresses"].append({"address": "/d/" + m["key"], "method": "GET", "kind": "data-source (derived grid)", "permission": m["key"] + ".read"})
         out["addresses"].append({"address": "/d/" + m["key"] + ".options", "method": "GET", "kind": "data-source (derived options)", "label": p.get("titleField")})
-        methods = ["GET"] + (["POST"] if exposure["create"] is not None else []) + (["PUT"] if exposure["edit"] is not None else []) + (["DELETE"] if offers["delete"] else [])
-        out["addresses"].append({"address": "/api" + m["address"], "method": " ".join(methods), "kind": "api (derived)"})
+        methods = ["GET"] + (["POST"] if exposure["create"] is not None else []) + (["PUT", "PATCH"] if exposure["edit"] is not None else []) + (["DELETE"] if offers["delete"] else [])
+        out["addresses"].append({"address": "/api/v1" + m["address"], "method": " ".join(methods), "kind": "api (derived)"})
         if offers["export"]:
-            out["addresses"].append({"address": "/api" + m["address"] + "/export", "method": "GET", "kind": "api (derived export)", "permission": m["key"] + ".read"})
+            out["addresses"].append({"address": "/api/v1" + m["address"] + "/export", "method": "GET", "kind": "api (derived export)", "permission": m["key"] + ".read"})
         for f in m["fields"]:
             if f.get("choices"):
                 out["referenceData"].append({"choicesOf": m["key"] + "." + f["slug"], "choices": [c["slug"] for c in f["choices"]]})

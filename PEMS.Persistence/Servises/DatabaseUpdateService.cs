@@ -49,12 +49,18 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         {
             KnownMigrationCount = known.Count,
             LatestKnownMigration = known.LastOrDefault(),
-            BackupBeforeUpdate = _backupBeforeUpdate
+            BackupBeforeUpdate = _backupBeforeUpdate,
+            ProductVersion = _install?.Build?.Version.ToString(),
+            BuildDate = _install?.Build?.BuildDate
         };
 
         bool canConnect;
         try { canConnect = await _db.Database.CanConnectAsync(ct); }
-        catch { canConnect = false; }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "The database does not answer");
+            canConnect = false;
+        }
 
         if (!canConnect)
         {

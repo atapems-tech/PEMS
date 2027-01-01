@@ -30,7 +30,10 @@ RUN dotnet restore PEMS.Web/PEMS.Web.csproj
 COPY . .
 
 WORKDIR /src/PEMS.Web
-RUN dotnet publish PEMS.Web.csproj -c Release -o /app/publish --no-restore
+# .git is not in the build context: the release gives the commit and its date
+ARG SOURCE_COMMIT=
+ARG BUILD_DATE=
+RUN dotnet publish PEMS.Web.csproj -c Release -o /app/publish --no-restore -p:SourceCommit=$SOURCE_COMMIT -p:BuildDate=$BUILD_DATE
 
 # ---- مرحله ۲: Runtime ----
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime

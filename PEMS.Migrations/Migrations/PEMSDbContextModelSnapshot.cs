@@ -1479,6 +1479,61 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("GridSavedViews", (string)null);
                 });
 
+            modelBuilder.Entity("PEMS.Domain.Entities.IdempotentRequest", b =>
+                {
+                    b.Property<int>("IdempotentRequestId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdempotentRequestId"));
+
+                    b.Property<string>("Body")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ETag")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("IdempotentRequestId");
+
+                    b.HasIndex("ExpiresAtUtc")
+                        .HasDatabaseName("IX_IdempotentRequests_ExpiresAtUtc");
+
+                    b.HasIndex("UserName", "IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_IdempotentRequests_UserName_IdempotencyKey");
+
+                    b.ToTable("IdempotentRequests");
+                });
+
             modelBuilder.Entity("PEMS.Domain.Entities.KnowledgeBaseEntry", b =>
                 {
                     b.Property<int>("KnowledgeBaseEntryId")

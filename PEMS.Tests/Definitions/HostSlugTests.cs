@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
+using PEMS.Web.Api.V1;
 using PEMS.Web.Controllers;
 
 namespace PEMS.Tests.Definitions;

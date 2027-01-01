@@ -46,10 +46,12 @@ rules:
       function: truthy
 
   pems-write-needs-if-match:
-    description: "Rule 6: PUT, PATCH and DELETE take If-Match and answer 412 and 428."
-    message: "PUT/PATCH/DELETE must declare the If-Match header and the 412 and 428 responses."
+    description: "Rule 6: PUT, PATCH, DELETE and a step of a model take If-Match and answer 412 and 428."
+    message: "The write must declare the If-Match header and the 412 and 428 responses."
     severity: error
-    given: "$.paths[*][put,patch,delete]"
+    given:
+      - "$.paths[*][put,patch,delete]"
+      - "$.paths['/api/v1/{module}/{model}/{id}/actions/{step}'].post"
     then:
       - field: parameters
         function: schema

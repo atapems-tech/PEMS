@@ -49,7 +49,8 @@
             <pems-button plain="true" css="sidebar-toggle-btn" id="sidebarToggleBtn" type="button" aria-label="@T("shell.toggleMenu")">
                 <pems-icon name="bi-list" />
             </pems-button>
-            <pems-link class="brand text-decoration-none" asp-controller="Home" asp-action="Index" asp-area="">
+            <pems-link class="brand text-decoration-none" asp-controller="Home" asp-action="Index" asp-area=""
+                  title="@Localizer["PEMS"] @Words.Digits(PEMS.Web.Services.DefinitionPackages.ProductVersion)">
                 <span class="brand-icon"><pems-icon name="bi-diagram-3-fill" /></span>
                 <span class="d-none d-sm-inline">@Localizer["PEMS"]</span>
             </pems-link>

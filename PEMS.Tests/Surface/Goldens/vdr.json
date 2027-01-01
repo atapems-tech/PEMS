@@ -2086,6 +2086,7 @@
         "dataSource": "vdr.settings",
         "fileName": "vdr-settings",
         "format": "xlsx",
+        "get": true,
         "title": {
           "en": "Vendor document settings",
           "fa": "تنظیمات مدارک فروشندگان"
@@ -15174,7 +15175,7 @@
           },
           "component": "data-grid",
           "links": {
-            "exportUrl": "/api/vdr/settings/export",
+            "exportUrl": "/a/vdr.settings.export",
             "url": "/d/vdr.settings"
           }
         },
@@ -15911,67 +15912,71 @@
       "kind": "slug",
       "target": "/f/vdr.submission/{id}"
     },
-    "DELETE /api/vdr/settings/{id}": {
+    "DELETE /api/v1/vdr/settings/{id}": {
       "kind": "api",
       "runs": "/a/vdr.settings.delete"
     },
-    "GET /api/vdr/comment": {
+    "GET /api/v1/vdr/comment": {
       "kind": "api",
       "runs": "/d/vdr.comment"
     },
-    "GET /api/vdr/comment/{id}": {
+    "GET /api/v1/vdr/comment/{id}": {
       "kind": "api",
       "runs": "/d/vdr.comment"
     },
-    "GET /api/vdr/file": {
+    "GET /api/v1/vdr/file": {
       "kind": "api",
       "runs": "/d/vdr.file"
     },
-    "GET /api/vdr/file/{id}": {
+    "GET /api/v1/vdr/file/{id}": {
       "kind": "api",
       "runs": "/d/vdr.file"
     },
-    "GET /api/vdr/hold-cycle": {
+    "GET /api/v1/vdr/hold-cycle": {
       "kind": "api",
       "runs": "/d/vdr.hold-cycle"
     },
-    "GET /api/vdr/hold-cycle/{id}": {
+    "GET /api/v1/vdr/hold-cycle/{id}": {
       "kind": "api",
       "runs": "/d/vdr.hold-cycle"
     },
-    "GET /api/vdr/item": {
+    "GET /api/v1/vdr/item": {
       "kind": "api",
       "runs": "/d/vdr.item"
     },
-    "GET /api/vdr/item/{id}": {
+    "GET /api/v1/vdr/item/{id}": {
       "kind": "api",
       "runs": "/d/vdr.item"
     },
-    "GET /api/vdr/settings": {
+    "GET /api/v1/vdr/settings": {
       "kind": "api",
       "runs": "/d/vdr.settings"
     },
-    "GET /api/vdr/settings/export": {
+    "GET /api/v1/vdr/settings/export": {
       "kind": "api",
       "runs": "/a/vdr.settings.export"
     },
-    "GET /api/vdr/settings/{id}": {
+    "GET /api/v1/vdr/settings/{id}": {
       "kind": "api",
       "runs": "/d/vdr.settings"
     },
-    "GET /api/vdr/submission": {
+    "GET /api/v1/vdr/submission": {
       "kind": "api",
       "runs": "/d/vdr.submission"
     },
-    "GET /api/vdr/submission/{id}": {
+    "GET /api/v1/vdr/submission/{id}": {
       "kind": "api",
       "runs": "/d/vdr.submission"
     },
-    "POST /api/vdr/settings": {
+    "PATCH /api/v1/vdr/settings/{id}": {
       "kind": "api",
       "runs": "/a/vdr.settings.save"
     },
-    "PUT /api/vdr/settings/{id}": {
+    "POST /api/v1/vdr/settings": {
+      "kind": "api",
+      "runs": "/a/vdr.settings.save"
+    },
+    "PUT /api/v1/vdr/settings/{id}": {
       "kind": "api",
       "runs": "/a/vdr.settings.save"
     }
@@ -16699,10 +16704,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -16802,10 +16807,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -16906,10 +16911,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -17010,10 +17015,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -17114,10 +17119,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -17217,10 +17222,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -17320,10 +17325,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -17423,10 +17428,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -17526,10 +17531,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -17629,10 +17634,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -17732,10 +17737,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -17835,10 +17840,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -17938,10 +17943,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -18073,10 +18078,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {
         "eng.vdr": true
@@ -18319,10 +18324,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {
         "eng.vdr": true
@@ -18571,10 +18576,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {
         "eng.vdr": true
@@ -18808,10 +18813,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {
         "eng.vdr": true
@@ -19016,10 +19021,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -19119,10 +19124,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -19222,10 +19227,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -19325,10 +19330,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -19428,10 +19433,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -19531,10 +19536,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -19634,10 +19639,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -19737,10 +19742,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -19840,10 +19845,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -19943,10 +19948,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -20046,10 +20051,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -20149,10 +20154,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -20252,10 +20257,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -20355,10 +20360,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -20458,10 +20463,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -20561,10 +20566,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -20664,10 +20669,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -20767,10 +20772,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -20870,10 +20875,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -20973,10 +20978,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -21076,10 +21081,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -21179,10 +21184,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -21282,10 +21287,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -21385,10 +21390,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -21488,10 +21493,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -21592,10 +21597,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -21695,10 +21700,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -21798,10 +21803,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -21901,10 +21906,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -22004,10 +22009,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -22107,10 +22112,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -22210,10 +22215,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -22313,10 +22318,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -22416,10 +22421,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -22519,10 +22524,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -22622,10 +22627,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -22725,10 +22730,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -22828,10 +22833,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -22931,10 +22936,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -23034,10 +23039,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -23137,10 +23142,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -23240,10 +23245,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -23343,10 +23348,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -23446,10 +23451,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -23549,10 +23554,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -23652,10 +23657,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -23755,10 +23760,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -23858,10 +23863,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -23961,10 +23966,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -24064,10 +24069,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -24167,10 +24172,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -24270,10 +24275,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -24373,10 +24378,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -24476,10 +24481,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -24579,10 +24584,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -24682,10 +24687,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -24785,10 +24790,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -24888,10 +24893,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -24991,10 +24996,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -25094,10 +25099,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -25197,10 +25202,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -25300,10 +25305,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -25479,22 +25484,23 @@
         "/vdr/settings/{id}/edit": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "DELETE /api/vdr/settings/{id}": true,
-        "GET /api/vdr/comment": true,
-        "GET /api/vdr/comment/{id}": true,
-        "GET /api/vdr/file": true,
-        "GET /api/vdr/file/{id}": true,
-        "GET /api/vdr/hold-cycle": true,
-        "GET /api/vdr/hold-cycle/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/settings": true,
-        "GET /api/vdr/settings/export": true,
-        "GET /api/vdr/settings/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true,
-        "POST /api/vdr/settings": true,
-        "PUT /api/vdr/settings/{id}": true
+        "DELETE /api/v1/vdr/settings/{id}": true,
+        "GET /api/v1/vdr/comment": true,
+        "GET /api/v1/vdr/comment/{id}": true,
+        "GET /api/v1/vdr/file": true,
+        "GET /api/v1/vdr/file/{id}": true,
+        "GET /api/v1/vdr/hold-cycle": true,
+        "GET /api/v1/vdr/hold-cycle/{id}": true,
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/settings": true,
+        "GET /api/v1/vdr/settings/export": true,
+        "GET /api/v1/vdr/settings/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true,
+        "PATCH /api/v1/vdr/settings/{id}": true,
+        "POST /api/v1/vdr/settings": true,
+        "PUT /api/v1/vdr/settings/{id}": true
       },
       "menu": {
         "eng.vdr": true,
@@ -25768,10 +25774,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {
         "eng.vdr": true
@@ -25971,10 +25977,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {
@@ -26074,10 +26080,10 @@
         "/vdr/item/{id}": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
-        "GET /api/vdr/item": true,
-        "GET /api/vdr/item/{id}": true,
-        "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/v1/vdr/item": true,
+        "GET /api/v1/vdr/item/{id}": true,
+        "GET /api/v1/vdr/submission": true,
+        "GET /api/v1/vdr/submission/{id}": true
       },
       "menu": {},
       "shows": {

@@ -49,7 +49,8 @@ public sealed record GridRequest(int Page, int PageSize, IReadOnlyList<GridSort>
         return new GridRequest(page, size, sort, filters, map.TryGetValue("q", out var q) && !string.IsNullOrWhiteSpace(q) ? q.Trim() : null);
     }
 
-    private static bool IsOperator(string word)
+    /// <summary>Whether the word before the colon of a filter is an operator.</summary>
+    public static bool IsOperator(string word)
         => word is "eq" or "ne" or "contains" or "startsWith" or "endsWith" or "gt" or "gte" or "lt" or "lte" or "in" or "range";
 }
 

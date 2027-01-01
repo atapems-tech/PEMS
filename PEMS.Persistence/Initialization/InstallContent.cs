@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
+using PEMS.Shared.Configuration;
 
 namespace PEMS.Persistence.Initialization;
 
@@ -14,8 +15,8 @@ public sealed class InstallContent(string folder, IReadOnlyCollection<Assembly> 
 
     public string Hash => _hash.Value;
 
-    /// <summary>The version of the application, for the record.</summary>
-    public string? Version { get; } = programs.FirstOrDefault()?.GetName().Version?.ToString(3);
+    /// <summary>The version of the application, for the record; null without a program.</summary>
+    public ProductBuild? Build { get; } = programs.FirstOrDefault() is { } main ? ProductBuild.Of(main) : null;
 
     /// <summary>A program and the programs of the same product it is built from (<c>PEMS.*</c>).</summary>
     public static IReadOnlyCollection<Assembly> ProgramsOf(Assembly main)

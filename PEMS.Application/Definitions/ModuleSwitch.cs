@@ -137,7 +137,7 @@ public sealed class ModuleSwitch
 
     /// <summary>True when a link points at a definition of a switched-off module (/p/, /f/, /a/, /d/ followed by its key; query and fragment ignored). also a
     /// slug address of a module, <c>/m</c>, <c>/m/x</c>, <c>/m/x/new</c>, <c>/m/x/{id}</c>, <c>/m/x/&lt;screen&gt;</c>, <c>/m/&lt;screen&gt;</c>, and its API
-    /// <c>/api/m/x</c>. Slug addresses are lower case, so an old address such as <c>/Supply/Index</c> is not one.</summary>
+    /// <c>/api/v1/m/x</c>. Slug addresses are lower case, so an old address such as <c>/Supply/Index</c> is not one.</summary>
     public bool IsDisabledPath(string? path)
     {
         if (_disabled.Length == 0 || string.IsNullOrWhiteSpace(path)) return false;
@@ -153,7 +153,7 @@ public sealed class ModuleSwitch
     {
         if (KeyOfPath(path, out var isSlug)?.ToLowerInvariant() is not { } key) return null;
         var clean = path.Split('?', '#')[0];
-        if (isSlug) key = string.Join('.', clean.Split('/', StringSplitOptions.RemoveEmptyEntries).SkipWhile(s => s == "api")).ToLowerInvariant();
+        if (isSlug) key = string.Join('.', SlugsOf(clean)).ToLowerInvariant();
         else if (_opened.TryGetValue((RoutePrefixes.First(p => clean.Contains(p.Prefix, StringComparison.OrdinalIgnoreCase)).Kind, key), out var off))
             return off;
         for (; key.Contains('.'); key = key[..key.LastIndexOf('.')])   // m.x.s, then m.x
@@ -162,16 +162,18 @@ public sealed class ModuleSwitch
         return null;
     }
 
-    /// <summary>The module slug of a slug address (<c>/m/...</c> or <c>/api/m/...</c>), or null when the path is not one (a reserved prefix, an upper-case
+    /// <summary>The module slug of a slug address (<c>/m/...</c> or <c>/api/v1/m/...</c>), or null when the path is not one (a reserved prefix, an upper-case
     /// segment, no slug).</summary>
     public static string? ModuleOfAddress(string? path)
     {
         if (string.IsNullOrEmpty(path) || !path.StartsWith('/') || path.StartsWith("//", StringComparison.Ordinal)) return null;
-        var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        if (segments.Length == 0) return null;
-        var first = segments[0] == "api" ? (segments.Length > 1 ? segments[1] : null) : segments[0];
+        var first = SlugsOf(path).FirstOrDefault();
         return first is not null && Slug.IsValid(first) && !Slug.IsReserved(SlugKinds.Module, first) ? first : null;
     }
+
+    /// <summary>The slugs of an address, without the root of the API before them.</summary>
+    private static string[] SlugsOf(string path)
+        => path.Split('/', StringSplitOptions.RemoveEmptyEntries) is var segments && segments is ["api", "v1", ..] ? segments[2..] : segments;
 }
 
 /// <summary>The runtime read side without the switched-off modules. A definition of such a module is "not found" (pages, forms, actions and data sources answer

@@ -37,7 +37,31 @@ public sealed class PermissionRequirementHandler : AuthorizationHandler<Permissi
     }
 }
 
-/// <summary>Builds <c>perm:Module.Action</c> policies on demand; every other name falls back to the default provider.</summary>
+/// <summary>The right the definitions of a model give: may the user ask <see cref="Runs"/> (an address of <see cref="ModelApi"/>) of the model in the
+/// route.</summary>
+[AttributeUsage(AttributeTargets.Method)]
+public sealed class ModelPermissionAttribute(string runs) : AuthorizeAttribute(ApiPermissionAttribute.Prefix + runs)
+{
+    public string Runs { get; } = runs;
+}
+
+public sealed record ModelRequirement(string Runs) : IAuthorizationRequirement;
+
+/// <summary>Asks the definitions of the model. It takes <see cref="ModelApi"/> from the request, so no other address builds it.</summary>
+public sealed class ModelRequirementHandler : AuthorizationHandler<ModelRequirement>
+{
+    protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, ModelRequirement requirement)
+    {
+        if (context.User.Identity?.IsAuthenticated != true || context.Resource is not HttpContext http) return;
+        string? Part(string name) => http.Request.RouteValues[name] as string;
+        if (ModelApi.KeyOf(Part("module"), Part("model")) is not { } key   // the controller answers that it is not found
+            || await http.RequestServices.GetRequiredService<ModelApi>().MayAsync(requirement.Runs, key, Part("id"), http.RequestAborted))
+            context.Succeed(requirement);
+    }
+}
+
+/// <summary>Builds the <c>perm:</c> policies on demand, <c>perm:Module.Action</c> and <c>perm:/a/...</c> of a model; every other name falls back to the default
+/// provider.</summary>
 public sealed class PermissionPolicyProvider : DefaultAuthorizationPolicyProvider
 {
     public PermissionPolicyProvider(IOptions<AuthorizationOptions> options) : base(options) { }
@@ -47,6 +71,7 @@ public sealed class PermissionPolicyProvider : DefaultAuthorizationPolicyProvide
         if (policyName.StartsWith(ApiPermissionAttribute.Prefix, StringComparison.Ordinal))
         {
             var rest = policyName[ApiPermissionAttribute.Prefix.Length..];
+            if (rest.StartsWith('/')) return new AuthorizationPolicyBuilder().RequireAuthenticatedUser().AddRequirements(new ModelRequirement(rest)).Build();
             var dot = rest.LastIndexOf('.');
             if (dot > 0 && dot < rest.Length - 1)
                 return new AuthorizationPolicyBuilder().RequireAuthenticatedUser()

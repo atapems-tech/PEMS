@@ -61,8 +61,9 @@ public sealed record DefinitionSummary(int Id, string Kind, string Key, string A
 
 public sealed record DefinitionDetail(DefinitionSummary Summary, IReadOnlyList<DefinitionVersionInfo> Versions);
 
+/// <param name="AfterId">Only the definitions after this one in the order of the ids, backwards when <paramref name="Sort"/> starts with the id descending.</param>
 public sealed record DefinitionListQuery(string? Kind, string? AppKey, string? Q, bool? Published, IReadOnlyList<(string Field, bool Descending)> Sort,
-    int Page, int PageSize);
+    int Page, int PageSize, int? AfterId = null);
 
 public sealed record DefinitionPageResult(IReadOnlyList<DefinitionSummary> Items, int Total);
 

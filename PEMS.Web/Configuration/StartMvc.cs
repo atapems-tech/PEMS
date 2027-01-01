@@ -1,3 +1,4 @@
+using Hangfire;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc.Authorization;
@@ -15,13 +16,18 @@ namespace PEMS.Web.Configuration;
 public static class StartMvc
 {
     /// <summary>The REST API under /api/v1: permission policies, problem+json, and 401 or 403 in place of a redirect to the sign-in page.</summary>
-    public static void AddPemsRestApi(this IServiceCollection services)
+    public static void AddPemsRestApi(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddPemsApi();
         services.ConfigureApiAuthenticationResponses();
         services.AddExceptionHandler<PemsExceptionHandler>();
-        services.AddSingleton<ApiIdempotencyStore>();
+        services.AddSingleton(new IdempotencySettings(configuration.RequiredInt("Api:IdempotencyHours")));
     }
+
+    /// <summary>The job of the REST API: every hour the idempotency keys past their time go.</summary>
+    public static void UsePemsRestApi(this WebApplication app)
+        => app.Services.GetRequiredService<IRecurringJobManager>()
+            .AddOrUpdate<IdempotentRequests>("api-expired-idempotency-keys", requests => requests.RemoveExpiredAsync(), Cron.Hourly());
 
     /// <summary>Every page needs a signed-in user, except the actions marked [AllowAnonymous]. The filters run in the order of the lines.</summary>
     public static void AddPemsPages(this IServiceCollection services, IConfiguration configuration) => services

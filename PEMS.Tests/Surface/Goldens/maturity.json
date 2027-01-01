@@ -4337,55 +4337,67 @@
         "fa": "سطرهای ارزیابی بلوغ"
       }
     },
-    "GET /api/maturity/assessment": {
+    "GET /api/v1/maturity/assessment": {
       "kind": "api",
       "runs": "/d/maturity.assessment"
     },
-    "GET /api/maturity/assessment/{id}": {
+    "GET /api/v1/maturity/assessment/{id}": {
       "kind": "api",
       "runs": "/d/maturity.assessment"
     },
-    "GET /api/maturity/criterion": {
+    "GET /api/v1/maturity/criterion": {
       "kind": "api",
       "runs": "/d/maturity.criterion"
     },
-    "GET /api/maturity/criterion/{id}": {
+    "GET /api/v1/maturity/criterion/{id}": {
       "kind": "api",
       "runs": "/d/maturity.criterion"
     },
-    "GET /api/maturity/row": {
+    "GET /api/v1/maturity/row": {
       "kind": "api",
       "runs": "/d/maturity.row"
     },
-    "GET /api/maturity/row/{id}": {
+    "GET /api/v1/maturity/row/{id}": {
       "kind": "api",
       "runs": "/d/maturity.row"
     },
-    "POST /api/maturity/assessment": {
+    "PATCH /api/v1/maturity/assessment/{id}": {
       "kind": "api",
       "runs": "/a/maturity.assessment.save"
     },
-    "POST /api/maturity/assessment/{id}/{transition}": {
-      "kind": "api",
-      "runs": "/a/maturity.assessment.transition"
-    },
-    "POST /api/maturity/criterion": {
+    "PATCH /api/v1/maturity/criterion/{id}": {
       "kind": "api",
       "runs": "/a/maturity.criterion.save"
     },
-    "POST /api/maturity/row": {
+    "PATCH /api/v1/maturity/row/{id}": {
       "kind": "api",
       "runs": "/a/maturity.row.save"
     },
-    "PUT /api/maturity/assessment/{id}": {
+    "POST /api/v1/maturity/assessment": {
       "kind": "api",
       "runs": "/a/maturity.assessment.save"
     },
-    "PUT /api/maturity/criterion/{id}": {
+    "POST /api/v1/maturity/assessment/{id}/actions/{step}": {
+      "kind": "api",
+      "runs": "/a/maturity.assessment.transition"
+    },
+    "POST /api/v1/maturity/criterion": {
       "kind": "api",
       "runs": "/a/maturity.criterion.save"
     },
-    "PUT /api/maturity/row/{id}": {
+    "POST /api/v1/maturity/row": {
+      "kind": "api",
+      "runs": "/a/maturity.row.save"
+    },
+    "PUT /api/v1/maturity/assessment/{id}": {
+      "kind": "api",
+      "runs": "/a/maturity.assessment.save"
+    },
+    "PUT /api/v1/maturity/criterion/{id}": {
+      "kind": "api",
+      "runs": "/a/maturity.criterion.save"
+    },
+    "PUT /api/v1/maturity/row/{id}": {
       "kind": "api",
       "runs": "/a/maturity.row.save"
     }
@@ -4691,18 +4703,21 @@
         "/p/maturity.row": true,
         "/p/maturity.row._detail": true,
         "/p/maturity.row.list": true,
-        "GET /api/maturity/assessment": true,
-        "GET /api/maturity/assessment/{id}": true,
-        "GET /api/maturity/criterion": true,
-        "GET /api/maturity/criterion/{id}": true,
-        "GET /api/maturity/row": true,
-        "GET /api/maturity/row/{id}": true,
-        "POST /api/maturity/assessment": true,
-        "POST /api/maturity/criterion": true,
-        "POST /api/maturity/row": true,
-        "PUT /api/maturity/assessment/{id}": true,
-        "PUT /api/maturity/criterion/{id}": true,
-        "PUT /api/maturity/row/{id}": true
+        "GET /api/v1/maturity/assessment": true,
+        "GET /api/v1/maturity/assessment/{id}": true,
+        "GET /api/v1/maturity/criterion": true,
+        "GET /api/v1/maturity/criterion/{id}": true,
+        "GET /api/v1/maturity/row": true,
+        "GET /api/v1/maturity/row/{id}": true,
+        "PATCH /api/v1/maturity/assessment/{id}": true,
+        "PATCH /api/v1/maturity/criterion/{id}": true,
+        "PATCH /api/v1/maturity/row/{id}": true,
+        "POST /api/v1/maturity/assessment": true,
+        "POST /api/v1/maturity/criterion": true,
+        "POST /api/v1/maturity/row": true,
+        "PUT /api/v1/maturity/assessment/{id}": true,
+        "PUT /api/v1/maturity/criterion/{id}": true,
+        "PUT /api/v1/maturity/row/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4823,13 +4838,13 @@
         "/p/maturity.row": true,
         "/p/maturity.row._detail": true,
         "/p/maturity.row.list": true,
-        "GET /api/maturity/assessment": true,
-        "GET /api/maturity/assessment/{id}": true,
-        "GET /api/maturity/criterion": true,
-        "GET /api/maturity/criterion/{id}": true,
-        "GET /api/maturity/row": true,
-        "GET /api/maturity/row/{id}": true,
-        "POST /api/maturity/assessment/{id}/{transition}": true
+        "GET /api/v1/maturity/assessment": true,
+        "GET /api/v1/maturity/assessment/{id}": true,
+        "GET /api/v1/maturity/criterion": true,
+        "GET /api/v1/maturity/criterion/{id}": true,
+        "GET /api/v1/maturity/row": true,
+        "GET /api/v1/maturity/row/{id}": true,
+        "POST /api/v1/maturity/assessment/{id}/actions/{step}": true
       },
       "menu": {},
       "shows": {
@@ -4956,18 +4971,21 @@
         "/p/maturity.row": true,
         "/p/maturity.row._detail": true,
         "/p/maturity.row.list": true,
-        "GET /api/maturity/assessment": true,
-        "GET /api/maturity/assessment/{id}": true,
-        "GET /api/maturity/criterion": true,
-        "GET /api/maturity/criterion/{id}": true,
-        "GET /api/maturity/row": true,
-        "GET /api/maturity/row/{id}": true,
-        "POST /api/maturity/assessment": true,
-        "POST /api/maturity/criterion": true,
-        "POST /api/maturity/row": true,
-        "PUT /api/maturity/assessment/{id}": true,
-        "PUT /api/maturity/criterion/{id}": true,
-        "PUT /api/maturity/row/{id}": true
+        "GET /api/v1/maturity/assessment": true,
+        "GET /api/v1/maturity/assessment/{id}": true,
+        "GET /api/v1/maturity/criterion": true,
+        "GET /api/v1/maturity/criterion/{id}": true,
+        "GET /api/v1/maturity/row": true,
+        "GET /api/v1/maturity/row/{id}": true,
+        "PATCH /api/v1/maturity/assessment/{id}": true,
+        "PATCH /api/v1/maturity/criterion/{id}": true,
+        "PATCH /api/v1/maturity/row/{id}": true,
+        "POST /api/v1/maturity/assessment": true,
+        "POST /api/v1/maturity/criterion": true,
+        "POST /api/v1/maturity/row": true,
+        "PUT /api/v1/maturity/assessment/{id}": true,
+        "PUT /api/v1/maturity/criterion/{id}": true,
+        "PUT /api/v1/maturity/row/{id}": true
       },
       "menu": {},
       "shows": {

@@ -20,7 +20,7 @@ builder.Services.AddPemsLicensing(builder.Configuration);
 builder.Services.AddPemsUi();
 builder.Services.AddScoped<PEMS.UI.Abstractions.IStoredWords, PEMS.Web.Localization.StoredWords>();
 builder.Services.AddScoped<PEMS.UI.Abstractions.IStoredMarkup, PEMS.Web.Localization.StoredMarkup>();
-builder.Services.AddPemsRestApi();
+builder.Services.AddPemsRestApi(builder.Configuration);
 builder.AddPemsDefinitions();
 builder.Services.AddPemsPages(builder.Configuration);
 await builder.AddPemsDatabaseAsync();

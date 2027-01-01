@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using PEMS.Persistence.Context;
+using PEMS.Shared.Configuration;
 
 namespace PEMS.Persistence.Initialization;
 
@@ -36,6 +37,9 @@ public static class InstallNote
 public sealed class DefinitionInstall(IServiceScopeFactory scopes,
     IEnumerable<InstallPart> parts, InstallContent content, StartLockOptions wait, ILogger<DefinitionInstall> log)
 {
+    /// <summary>The version this program installs.</summary>
+    public ProductBuild? Build => content.Build;
+
     public const string Unchanged = "The definitions of this version are installed.";
 
     /// <summary>Installs the content of this version when it is not installed; returns what it did, for the report. Throws when a part throws: the record
@@ -50,7 +54,7 @@ public sealed class DefinitionInstall(IServiceScopeFactory scopes,
         if (await InstallRecord.IsInstalledAsync(db, content.Hash, ct)) return Unchanged;
 
         var first = !await db.Users.AnyAsync(ct);
-        var record = await InstallRecord.OpenAsync(db, content.Hash, content.Version, actor ?? "system", ct);
+        var record = await InstallRecord.OpenAsync(db, content.Hash, content.Build?.Version.ToString(), actor ?? "system", ct);
         var report = new StartReport(log, name: "Install");
         List<string> lines;
         try { lines = await RunPartsAsync(report, ct); }

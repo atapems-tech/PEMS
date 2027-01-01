@@ -19,17 +19,27 @@ public static class ApiOpenApi
         operation.Responses ??= new OpenApiResponses();
         AddProblem(operation, "401", "Not signed in.");
         AddProblem(operation, "403", "Not allowed.");
-        if (hasId) AddProblem(operation, "404", "Not found.");
+        var runs = context.Description.ActionDescriptor.EndpointMetadata.OfType<ModelPermissionAttribute>().FirstOrDefault()?.Runs;
+        if (hasId || runs is not null) AddProblem(operation, "404", "Not found.");
 
-        if (method is "PUT" or "PATCH" or "DELETE")
+        if (method is "PUT" or "PATCH" or "DELETE" || runs == ModelApi.Step)
         {
             AddHeader(operation, "If-Match", "The ETag from the last read; a missing header gives 428, a stale one 412.", required: true);
             AddProblem(operation, "412", "The resource changed since it was read.");
             AddProblem(operation, "428", "If-Match is required.");
         }
         if (context.Description.ActionDescriptor.EndpointMetadata.OfType<ReplaysFirstResponseAttribute>().Any())
-            AddHeader(operation, "Idempotency-Key", "Optional; a replay with the same key and body within 24 hours returns the first response. "
-                + "A restart of the server forgets the keys.", required: false);
+        {
+            AddHeader(operation, ReplaysFirstResponseAttribute.Header, "Optional; a request with the same key and body returns the first answer, for as long as "
+                + "the key is kept (setting Api:IdempotencyHours). With another body it gives 422, and while the first request runs 409.", required: false);
+            AddProblem(operation, "409", "The first request with this Idempotency-Key has no answer yet.");
+        }
+        if (method == "GET" && runs != ModelApi.Export)
+        {
+            AddHeader(operation, "If-None-Match", "Optional; the ETag of the last read. When the answer is still the same it is 304 without a body.",
+                required: false);
+            operation.Responses["304"] = new OpenApiResponse { Description = "The same as the last read." };
+        }
         return Task.CompletedTask;
     }
 

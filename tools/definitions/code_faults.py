@@ -147,7 +147,7 @@ ACCEPTED: dict[tuple[str, str], list[str]] = {
         "GridViewActions.cs QueryAsync", "ModelViewProvider.cs AttachmentsAsync", "ModelWorkflowProvider.cs QueryAsync"],
     ("a", "the best hits up to a limit, for a box that suggests"): ["MatchedRows.cs QueryAsync", "RowsUnionProvider.cs QueryAsync"],
     ("a", "a few made-up rows for the preview of the editor"): ["SampleData.cs QueryAsync"],
-    ("b", "the answer itself says it: not healthy, not reachable, not connected"): ["StartDatabase.cs MapPemsHealth", "DatabaseUpdateService.cs 57"],
+    ("b", "the answer itself says it: not healthy, not reachable, not connected"): ["StartDatabase.cs MapPemsHealth"],
     ("b", "an unknown answer counts as yes, so the statement itself reports its error"): ["ModelSchema.cs CanCreateSchemaAsync", "ModelSchema.cs MayAlterAsync"],
     ("b", "the caller refuses, as for a token or a row someone else took first"): ["BreakGlassService.cs ConsumeOnce", "DefinitionService.Versions.cs SaveAsync"],
     ("b", "the work is done; only a hint beside it is left out"): [

@@ -87,7 +87,7 @@ public sealed class ModelDefaultsTests
         var page = ModelDefaults.ListPage(Info());
         var args = page["args"]!.AsObject();
         Assert.Equal(("entity-list", "survey.question.read"), ((string?)page["template"], (string?)page["permission"]));
-        Assert.Equal(("/d/survey.question", "/survey/question/new", "/api/survey/question/export"), ((string?)args["url"], (string?)args["newUrl"], (string?)args["exportUrl"]));
+        Assert.Equal(("/d/survey.question", "/survey/question/new", "/a/survey.question.export"), ((string?)args["url"], (string?)args["newUrl"], (string?)args["exportUrl"]));
         var keys = args["columns"]!.AsArray().Select(c => (string?)c!["key"]).ToList();
         Assert.Equal(new[] { "title", "score", "kind_label", "project_label", "_actions" }, keys);   // a multiline text stays out of the list
         var actions = args["columns"]!.AsArray().Last()!["actions"]!.AsArray().Select(a => (string?)a!["url"]).ToList();
@@ -336,7 +336,7 @@ public sealed class ModelDefaultsTests
         Assert.Equal((true, false), await Derived(ListScreen("""["new", "edit", "delete"]""")));
         Assert.Equal((false, true), await Derived(ListScreen("""["export"]""")));
 
-        // a written page of another model that posts to the delete (the question delete of the questionnaire's detail), or a whole list that exports through the API
+        // a written page of another model that posts to the delete (the question delete of the questionnaire's detail), or a whole list that names the export
         var detail = new PublishedDefinition("screen", "survey.questionnaire.detail", "core", 1, """
             { "purpose": "detail", "page": { "layout": "detail-page", "regions": { "content": [ { "id": "q", "component": "data-grid", "inputs": { "columns": [ { "key": "_actions", "type": "actions",
               "actions": [ { "key": "delete", "url": "/a/survey.question.delete", "method": "post" } ] } ] } } ] } } }
@@ -344,11 +344,11 @@ public sealed class ModelDefaultsTests
         Assert.Equal((true, false), await Derived(ListScreen("[]"), detail));
         Assert.Equal((false, false), await Derived(ListScreen("[]"), new PublishedDefinition("screen", "survey.questionnaire.detail", "core", 1, """{ "purpose": "detail", "page": { "url": "/a/survey.question.delete-all" } }""", "d2")));
         var wholeList = new PublishedDefinition("screen", "survey.question.list", "core", 1, """
-            { "purpose": "list", "page": { "layout": "list-page", "template": "entity-list", "args": { "exportUrl": "/api/survey/question/export" } } }
+            { "purpose": "list", "page": { "layout": "list-page", "template": "entity-list", "args": { "exportUrl": "/a/survey.question.export" } } }
             """, "w");
         Assert.Equal((false, true), await Derived(wholeList));
 
-        // the API runs these actions, so DELETE /api/m/x/{id} and GET /api/m/x/export find none either
+        // the API runs these actions, so DELETE /api/v1/m/x/{id} and GET /api/v1/m/x/export find none either
         var store = new DerivedModelStore(new Store(Model(), ListScreen("""["new", "open"]""")));
         Assert.Null(await new ActionExecutor(store, new AllowAll(), [new RecordDeleteAction(null!)]).ResolveAsync("survey.question.delete"));
     }
@@ -509,7 +509,7 @@ public sealed class ModelDefaultsTests
 
     [Theory]
     [InlineData("/p/survey.question")]
-    [InlineData("/api/survey/question")]
+    [InlineData("/api/v1/survey/question")]
     [InlineData("/admin/model")]
     [InlineData("/account/login")]
     [InlineData("/Home/Index")]

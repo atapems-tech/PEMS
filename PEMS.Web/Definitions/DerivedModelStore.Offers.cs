@@ -15,13 +15,10 @@ public sealed partial class DerivedModelStore
         IReadOnlySet<string> Own,
         IReadOnlyDictionary<string, List<(string Key, ScreenArrangement Arrangement)>> Lists,
         IReadOnlyDictionary<string, Exception> Faults,
-        IReadOnlySet<string> Named,
-        IReadOnlySet<string> Exports)
+        IReadOnlySet<string> Named)
     {
         private static readonly Regex ActionAddress = new(@"(?<=/a/)[a-z0-9._-]+", RegexOptions.Compiled | RegexOptions.CultureInvariant);
         private static readonly Regex ActionKey = new("(?<=\"actionKey\"\\s*:\\s*\")[^\"]*(?=\")", RegexOptions.Compiled | RegexOptions.CultureInvariant);
-        private static readonly Regex ExportAddress = new(@"/api(?=(?<address>/[a-z0-9_-]+/[a-z0-9_-]+)/export(?![a-z0-9._-]))",
-            RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
         public static OfferIndex Build(string signature, IReadOnlyList<PublishedDefinition> screens, IReadOnlyList<PublishedDefinition> pages,
             IReadOnlyList<PublishedDefinition> forms)
@@ -47,7 +44,6 @@ public sealed partial class DerivedModelStore
             }
 
             var named = new HashSet<string>(StringComparer.Ordinal);
-            var exports = new HashSet<string>(StringComparer.Ordinal);
             foreach (var d in screens.Concat(pages).Concat(forms))
             {
                 var json = d.PayloadJson;
@@ -55,10 +51,8 @@ public sealed partial class DerivedModelStore
                     foreach (Match m in ActionAddress.Matches(json)) named.Add(m.Value);
                 if (json.Contains("\"actionKey\"", StringComparison.Ordinal))
                     foreach (Match m in ActionKey.Matches(json)) named.Add(m.Value);
-                if (json.Contains("/api/", StringComparison.Ordinal))
-                    foreach (Match m in ExportAddress.Matches(json)) exports.Add(m.Groups["address"].Value);
             }
-            return new OfferIndex(signature, own, lists, faults, named, exports);
+            return new OfferIndex(signature, own, lists, faults, named);
         }
 
         public static string SignatureOf(string appKey, IReadOnlyList<PublishedDefinition> screens, IReadOnlyList<PublishedDefinition> pages,

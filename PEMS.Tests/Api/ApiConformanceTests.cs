@@ -75,8 +75,9 @@ public class ApiConformanceTests : IAsyncLifetime
     [Fact]
     public async Task Signed_in_users_without_the_permission_get_403_problem_json()
     {
+        var operations = await OperationsAsync();
         _host.Permissions.AllowAll = false;
-        foreach (var op in await OperationsAsync())
+        foreach (var op in operations)
         {
             var res = await _host.SendAsync(op.Method, op.Url, csrf: false, body: op.Method is "GET" or "DELETE" ? null : "{}");
             await AssertProblemAsync(res, HttpStatusCode.Forbidden, op + " without permission");
@@ -106,19 +107,24 @@ public class ApiConformanceTests : IAsyncLifetime
     [Fact]
     public async Task Writes_on_an_existing_resource_need_if_match_428_and_a_stale_one_gives_412()
     {
-        var d = _host.Disciplines.Seed("ME", "Mechanical");
-        foreach (var op in new[] { ("PUT", """{"code":"ME","name":"M"}"""), ("PATCH", """{"name":"M"}"""), ("DELETE", null) })
+        var discipline = $"/api/v1/disciplines/{_host.Disciplines.Seed("ME", "Mechanical").DisciplineId}";
+        var item = $"/api/v1/shop/item/{_host.Shop.Add("shop.item", ("name", "Pen"))}";
+        var order = $"/api/v1/shop/order/{_host.Shop.Add("shop.order", ("name", "First"), ("status", "draft"))}";
+        foreach (var (method, url, sent) in new[]
         {
-            var url = $"/api/v1/disciplines/{d.DisciplineId}";
-            await AssertProblemAsync(await _host.SendAsync(op.Item1, url, body: op.Item2), HttpStatusCode.PreconditionRequired, op.Item1 + " without If-Match");
-            await AssertProblemAsync(await _host.SendAsync(op.Item1, url, body: op.Item2, ifMatch: "\"AAAA\""), HttpStatusCode.PreconditionFailed, op.Item1 + " stale");
+            ("PUT", discipline, """{"code":"ME","name":"M"}"""), ("PATCH", discipline, """{"name":"M"}"""), ("DELETE", discipline, null),
+            ("PUT", item, """{"name":"M"}"""), ("PATCH", item, """{"name":"M"}"""), ("DELETE", item, null), ("POST", order + "/actions/send", "{}"),
+        })
+        {
+            await AssertProblemAsync(await _host.SendAsync(method, url, body: sent), HttpStatusCode.PreconditionRequired, $"{method} {url} without If-Match");
+            await AssertProblemAsync(await _host.SendAsync(method, url, body: sent, ifMatch: "\"AAAA\""), HttpStatusCode.PreconditionFailed, $"{method} {url} stale");
         }
     }
 
     [Fact]
     public async Task Bad_list_queries_give_422_with_field_errors_on_every_collection()
     {
-        foreach (var path in new[] { "/api/v1/disciplines", "/api/v1/definitions" })
+        foreach (var path in new[] { "/api/v1/disciplines", "/api/v1/definitions", "/api/v1/shop/item", "/api/v1/shop/stock" })
         {
             var res = await _host.SendAsync("GET", path + "?pageSize=9999&sort=bogus&fields=nope");
             var body = await AssertProblemAsync(res, HttpStatusCode.UnprocessableEntity, path + " bad query");

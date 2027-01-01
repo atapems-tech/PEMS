@@ -40,6 +40,31 @@
     <ProjectReference Include="..\PEMS.UI\PEMS.UI.csproj" />
   </ItemGroup>
 
+  <!-- SCRUM-1579: the commit and its date go into this program only, so the other programs stay the same byte for byte from commit to commit. The date of
+       the commit, not of the run: the same source gives the same program on every computer. A build without git is given both (-p:SourceCommit=, -p:BuildDate=). -->
+  <Target Name="PemsBuildStamp" BeforeTargets="GetAssemblyAttributes">
+    <PropertyGroup>
+      <Percent>%25</Percent>
+      <Percent Condition="'$(OS)' == 'Windows_NT'">%25%25</Percent>
+    </PropertyGroup>
+    <Exec Command="git log -1 --date=short-local --format=$(Percent)H_$(Percent)cd" Condition="'$(BuildDate)' == ''" WorkingDirectory="$(MSBuildThisFileDirectory)"
+          EnvironmentVariables="TZ=UTC" ConsoleToMSBuild="true" StandardOutputImportance="low" StandardErrorImportance="low" IgnoreExitCode="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="LastCommit" />
+      <Output TaskParameter="ExitCode" PropertyName="LastCommitExit" />
+    </Exec>
+    <PropertyGroup Condition="'$(LastCommitExit)' == '0'">
+      <SourceCommit>$(LastCommit.Split('_')[0])</SourceCommit>
+      <BuildDate>$(LastCommit.Split('_')[1])</BuildDate>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(BuildDate)' == ''">
+      <BuildDate>$([System.DateTime]::UtcNow.ToString('yyyy-MM-dd'))</BuildDate>
+    </PropertyGroup>
+    <ItemGroup>
+      <AssemblyMetadata Include="BuildDate" Value="$(BuildDate)" />
+      <AssemblyMetadata Include="Commit" Value="$(SourceCommit)" />
+    </ItemGroup>
+  </Target>
+
   <!-- Smaller deployment package (env publishes only: dotnet publish -p:PemsEnv=<name>): no debug symbols, and only the UI languages' satellite resources
        (the self-contained build otherwise ships ~14 MB of zh/ja/ko/... resource folders of third-party libraries). -->
   <PropertyGroup Condition="'$(PemsEnv)' != ''">

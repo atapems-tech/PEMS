@@ -327,7 +327,7 @@ public sealed class ScreenViewsTests
         var toolbar = ((JsonArray)page["regions"]!["toolbar"]!).OfType<JsonObject>().ToList();
         var add = toolbar.Single(b => (string?)b["id"] == "new");
         Assert.Equal(("/desk/ticket/new", "desk.ticket.write"), ((string?)add["inputs"]!["href"], (string?)add["permission"]));
-        Assert.Equal("/api/desk/ticket/export", (string?)toolbar.Single(b => (string?)b["id"] == "export")["inputs"]!["href"]);
+        Assert.Equal("/a/desk.ticket.export", (string?)toolbar.Single(b => (string?)b["id"] == "export")["inputs"]!["href"]);
 
         // the buttons the list screen leaves out stay out
         var bare = ScreenViews.Expand(Info(), "desk.ticket.cards", View("""{ "kind": "cards" }"""), ModelDefaults.ListPage(Info(), ScreenArrangement.From(View("""{ "buttons": [ "open" ] }"""))));

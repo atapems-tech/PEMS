@@ -2,6 +2,11 @@
   <!-- Deployments upload only the files that changed (FTP sync state). By default the SDK appends the git commit hash to every
        assembly's informational version, which changes the bytes of ALL PEMS assemblies on every commit even when their source did
        not change, so each deploy would re-upload them all. Leaving the revision out keeps unchanged assemblies byte-identical. -->
+  <!-- The version of the product, YYYY.M.PATCH: the one place (plan/adr/0018). -->
+  <PropertyGroup>
+    <Version>2027.1.0</Version>
+  </PropertyGroup>
+
   <PropertyGroup>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>

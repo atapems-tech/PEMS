@@ -1,0 +1,125 @@
+# ADR-0018: A version is built once; installing and updating take built files, checked, tried on a copy and able to go back
+
+- **Status:** Accepted
+- **Date:** 2027-01-01
+- **Decided by:** Hamid Maleki (owner), 1 January 2027, in the plan of Sprint 3 (SCRUM-1573); the forms and names below follow from it
+- **Plan rows:** SCRUM-1585; used by SCRUM-1579, 276, 287, 278, 300, 1576, 1577, 1578, 1584, 189
+- **Sources:** SCRUM-1573 (decisions), SCRUM-1585 (tools), ADR-0003 (code-first database), ADR-0005 (licensing)
+
+## Context
+
+A client installs and updates PEMS without us, without a build and without internet. Today no version number exists, the release script signs nothing, and an update replaces files by hand. The data of the client must never be lost.
+
+## Decision
+
+We build a version **once**, at its release, and keep it unchanged in the **library**. An installer or an update file is only put together from the library. An update is **one signed file**, uploaded in the admin area, tried on a copy of the database first; it runs completely or not at all.
+
+### The flow
+
+```text
+ our side                                                 client, no internet
+ tag vYYYY.M.PATCH -> one build -> version + signed list  installer -> setup code -> administrator -> licence
+                         |                                      |
+                         v                                      v
+                      library --- origin + target ---> update file -> upload in the admin area
+                                  (no build)                    |
+   1 check the file   2 unpack beside   3 try on a copy of the database   4 backup   5 switch   6 check
+                         any fault in 1 to 3: nothing was changed            any fault in 4 to 6: the old
+                                                                              version and the backup come back
+```
+
+### Versions
+
+- **Product:** `YYYY.M.PATCH`, for example `2027.1.0`, without leading zeros, so that it compares as numbers. One place holds it, `Version` in `Directory.Build.props`; the tag is `v` and the same text.
+- **Commit and date** are written into the program by the build. The date is the date of the commit: the same source gives the same program, and a later build of an old source does not become newer. One class reads them, `ProductBuild`.
+- **Part:** name, kind, own version of three numbers, and the core versions it fits. Kinds are `core` and `module`; a separate front end (`front`), static files (`static`) or interface (`api`) is later one more kind, not a new form.
+
+### The signed list, one form for version, installer, update file and installed program
+
+`pems-list.json` is the envelope of the licence files (`SignedFile`: Ed25519, key name, prefix of its own `PEMS-LIST-V1`). Its content, form number 2:
+
+| Field | Meaning |
+|---|---|
+| `product`, `tag`, `commit`, `buildDate` | what it is and where it came from |
+| `parts` | name, kind, version, `fits` (core from, core to) |
+| `files` | path, size, SHA-256, part |
+| `migrations` | the ordered names |
+| `oldestOrigin` | the oldest version that may go to this one in one step |
+| `changes` | short text in fa and en; the Jira keys |
+| `from` | only in an update file: the origin version and the SHA-256 of its list |
+
+- The signature covers the whole list, never single files. A file that is missing, changed or not listed refuses the whole.
+- **The update file** `pems-<from>-<to>.pemsupdate` is a zip: the list of the target with `from`, and below `files/` only the files that are new or changed, whole. The list names **all** files of the target, so the new folder is checked completely.
+- A package that only brings rows or definitions is the same zip without program files.
+- Update key and licence key are two keys in two lists of trusted keys; each has its own prefix, so neither can stand in for the other. The trusted keys have names: an update signed with the old key may bring a new one.
+- An older version than the installed one is refused; only the way back goes back.
+
+### Folders
+
+```text
+program folder   versions\2027.1.0\...   versions\2027.2.0\...   (written by the updater only)
+data folder      settings  secrets  uploads  keys  seal  logs  backups  updates
+```
+
+One setting names the data folder (`Data__Directory`); the single paths follow from it. No file of the client stands in the program folder.
+
+### Who does what
+
+- **The program** (Windows service, own account without rights on the server) checks the upload, runs the trial, makes the backup and brings it back. It alone knows the database.
+- **The updater** (small second Windows service, allowed to write the program folder) checks the signature itself again, unpacks beside the old version, points the service to the other folder, waits for the answer and points back. It takes no command but the name of a file in `updates`, and knows no database.
+- They speak through one state file in `updates`, so a cut of the power is taken up where it stopped.
+
+### States of an update
+
+| State | Meaning | Next |
+|---|---|---|
+| `uploaded` | the file is there | `checked`, `refused` |
+| `checked` | signature, origin, licence, parts, room on the disk are right | `tried`, `refused` |
+| `tried` | the new version ran on a restored copy; rows and values compared, nothing lost | `saved`, `refused` |
+| `saved` | nobody works in the program, the backup was written and read back | `switched` |
+| `switched` | the service starts the new version, closed for users | `done`, `goingBack` |
+| `done` | tables, definitions, rows and version answer as expected; open for users | |
+| `goingBack` | old folder and backup together, never one of them alone | `wentBack`, `needsHelp` |
+| `refused`, `wentBack` | nothing of the update is left; the reason in plain words | |
+| `needsHelp` | the way back failed too: closed, with the steps to follow | |
+
+Users come in only after `done`, so a way back never loses their work. Without the right to restore a second database the trial is left out; the page says so before the start.
+
+### Safe database
+
+Migrations run at the start, once each, and never delete data: a table or column that goes is kept under another name or as a copy. A guard refuses a migration that deletes without that. An older program on a newer database changes nothing.
+
+### Tools, all free for commercial use
+
+| Purpose | Chosen | Licence | Not chosen |
+|---|---|---|---|
+| First installation, repair, removal | NSIS, tried first with Persian text | zlib | Inno Setup: its makers ask companies to buy. WiX: yearly fee for companies |
+| Update | own small updater | | Velopack: for desktop programs, no services |
+| Windows service | Microsoft.Extensions.Hosting.WindowsServices | MIT | |
+| Version in the program | one property and one build step | | Nerdbank.GitVersioning: works out the number from the history, needs the whole history in each build and does not fit `YYYY.M.PATCH` with one typed place |
+| Signature | BouncyCastle, Ed25519, as for licences | MIT | a second method beside it; the ECDSA key of today's packages goes |
+| Smaller files | only changed files, whole | | Octodiff (Apache 2.0): later, when a file gets too large |
+| Tables of the platform | EF Core migrations | MIT | |
+
+**Libraries in the product** (from their packages, 2027-01-01; the full list is SCRUM-141): MIT, Apache 2.0, BSD or MS-PL, all free. Two to know:
+
+- **QuestPDF** is free (MIT) only for a company with less than 1 million USD revenue in a year, by its makers' text; above that it has to be bought. The one place that uses it is the PDF engine.
+- **Hangfire** Core is LGPL 3: free also in a sold product; its notice ships and its files stay separate files.
+
+## Alternatives considered
+
+| Option | Why it was not chosen |
+|---|---|
+| A build for each client or each pair of versions | the same version would not be the same bytes twice |
+| Unpack over the running folder | a cut leaves half an installation; settings of the client are overwritten |
+| The program updates its own folder | its account could then write programs: one fault in the web part would own the server |
+| A way back of the files only | the older program does not fit the newer tables |
+| Down migrations as the way back | they are not tried with real data; the backup is |
+
+## Consequences
+
+- Good: what runs at a client is byte for byte what was tested; each state is known after a cut.
+- Cost: room for two versions and two copies of the database; the program is closed from `saved` to `done`.
+- A signature of the Windows kind is not bought now: Windows shows "unknown publisher" at the installer.
+- In Docker the image is the version; the same list, trial, backup and way back of the database apply (SCRUM-191).
+- It replaces the text about the form of packages in guideline 04 section 7 and the steps of the release in `deploy/Build-Package.ps1` as they are rebuilt by SCRUM-287, 279 and 16.

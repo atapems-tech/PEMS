@@ -83,7 +83,7 @@ public sealed class ModelOpenAccessTests
         Assert.NotNull(await Derived("action", "desk.change.delete", Closed));   // a model without derivedOff keeps the old rule (no screen: every button)
 
         var save = (await Derived("action", "desk.change.save", Open))!["parameters"]!;
-        Assert.False((bool)save["update"]!);   // PUT /api/m/x is refused
+        Assert.False((bool)save["update"]!);   // PUT /api/v1/m/x is not found
         Assert.NotNull(save["create"]!["map"]);
         Assert.False((bool)(await Derived("form", "desk.change", Open))!["modes"]!["edit"]!);
 

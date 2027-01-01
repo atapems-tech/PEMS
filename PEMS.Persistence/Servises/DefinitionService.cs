@@ -62,6 +62,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (!string.IsNullOrWhiteSpace(q.AppKey)) rows = rows.Where(d => d.AppKey == q.AppKey);
         if (!string.IsNullOrWhiteSpace(q.Q)) { var t = q.Q.Trim(); rows = rows.Where(d => d.Key.Contains(t) || d.TitleJson.Contains(t)); }
         if (q.Published is { } p) rows = rows.Where(d => (d.PublishedVersionId != null) == p);
+        if (q.AfterId is { } after) rows = q.Sort is [(_, true), ..] ? rows.Where(d => d.DefinitionId < after) : rows.Where(d => d.DefinitionId > after);
 
         var total = await rows.CountAsync(ct);
         IOrderedQueryable<Definition>? ordered = null;
@@ -71,6 +72,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         foreach (var (field, desc) in q.Sort)
             ordered = field.ToLowerInvariant() switch
             {
+                "id" => By(d => d.DefinitionId, desc),
                 "key" => By(d => d.Key, desc),
                 "kind" => By(d => d.Kind, desc),
                 "createddate" => By(d => d.CreatedAtUtc, desc),
