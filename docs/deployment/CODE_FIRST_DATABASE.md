@@ -22,6 +22,12 @@ decides what the next run is:
 
 Every attempt is written to `DatabaseUpdateRuns` (trigger, mode, from/to migration, result, error, who).
 
+## Before the first table
+
+An install and an update first read what the server and the login say about themselves (`DatabaseFacts`) and judge it (`DatabaseChecks`): the version, the
+collation, the compatibility level and each right. With a finding that stops, nothing is changed and the reason is told with what to do. What a client has to
+prepare: [INSTALL_GUIDE.md](INSTALL_GUIDE.md), "The database".
+
 ## Rights of the database login
 
 The login in the connection string must be allowed to create schemas and tables in its own database. The simplest way is to make it **db_owner** of that database, which is what Plesk does for a database user.

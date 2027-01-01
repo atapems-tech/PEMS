@@ -828,6 +828,114 @@
       "fa": "پایگاه داده مهاجرت‌هایی دارد که در این نسخه‌ی برنامه نیست. نسخه‌ی هماهنگ یا جدیدتر برنامه را نصب کنید."
     },
     "database.stateUnknown": { "en": "The state is unknown.", "fa": "وضعیت نامشخص است." },
+    "environment.database.version.good": {
+      "en": "Database server: {0}, version {1}.",
+      "fa": "سرور پایگاه داده: {0}، نسخهٔ {1}."
+    },
+    "environment.database.version.stop": {
+      "en": "The database server is {0}, version {1}; PEMS needs SQL Server 2019 (15) or newer.",
+      "fa": "سرور پایگاه داده {0} با نسخهٔ {1} است؛ PEMS به SQL Server 2019 (15) یا جدیدتر نیاز دارد."
+    },
+    "environment.database.version.stop.do": {
+      "en": "Install SQL Server 2019 or newer, or name another server.",
+      "fa": "SQL Server 2019 یا جدیدتر را نصب کنید، یا سرور دیگری را نام ببرید."
+    },
+    "environment.database.express.note": {
+      "en": "The free edition of SQL Server holds at most {1} MB in one database; this one has {0} MB.",
+      "fa": "نسخهٔ رایگان SQL Server در هر پایگاه داده حداکثر {1} مگابایت نگه می‌دارد؛ این یکی {0} مگابایت است."
+    },
+    "environment.database.express.note.do": {
+      "en": "Watch the size; take a paid edition before the limit is reached. Uploaded files do not count, they lie in the data folder.",
+      "fa": "اندازه را زیر نظر بگیرید و پیش از رسیدن به این مرز، نسخهٔ پولی بگیرید. فایل‌های بارگذاری‌شده حساب نمی‌شوند؛ آنها در پوشهٔ داده‌اند."
+    },
+    "environment.database.place.good": {
+      "en": "The database {0} answers.",
+      "fa": "پایگاه دادهٔ {0} پاسخ می‌دهد."
+    },
+    "environment.database.place.stop": {
+      "en": "The login {1} may not open the database {0}.",
+      "fa": "حساب {1} اجازهٔ باز کردن پایگاه دادهٔ {0} را ندارد."
+    },
+    "environment.database.place.stop.do": {
+      "en": "Make this login a user of the database and give it the role db_owner there.",
+      "fa": "این حساب را کاربر همان پایگاه داده کنید و نقش db_owner را در آن بدهید."
+    },
+    "environment.database.create.good": {
+      "en": "The database {0} does not exist yet; it will be made with the collation {1}.",
+      "fa": "پایگاه دادهٔ {0} هنوز وجود ندارد؛ با ترتیب حروف (collation) {1} ساخته می‌شود."
+    },
+    "environment.database.create.stop": {
+      "en": "The database {0} does not exist, and the login may not make one.",
+      "fa": "پایگاه دادهٔ {0} وجود ندارد و حساب اجازهٔ ساختن آن را ندارد."
+    },
+    "environment.database.create.stop.do": {
+      "en": "Make the empty database {0} with the collation {1} yourself and give the login the role db_owner there.",
+      "fa": "پایگاه دادهٔ خالی {0} را خودتان با ترتیب حروف (collation) {1} بسازید و در آن نقش db_owner را به حساب بدهید."
+    },
+    "environment.database.collation.good": {
+      "en": "The collation of the database is {0}.",
+      "fa": "ترتیب حروف (collation) پایگاه داده {0} است."
+    },
+    "environment.database.collation.note": {
+      "en": "The collation of the database is {0}: everything works, but lists do not sort Persian letters in their order.",
+      "fa": "ترتیب حروف (collation) پایگاه داده {0} است: همه چیز کار می‌کند، ولی فهرست‌ها حروف فارسی را به ترتیب الفبا مرتب نمی‌کنند."
+    },
+    "environment.database.collation.note.do": {
+      "en": "For a new installation make the database with {1}. Leave a database that holds data as it is.",
+      "fa": "برای نصب تازه، پایگاه داده را با {1} بسازید. پایگاه داده‌ای را که داده دارد تغییر ندهید."
+    },
+    "environment.database.collation.stop": {
+      "en": "The collation of the database is {0}; it takes capital and small letters for different ones.",
+      "fa": "ترتیب حروف (collation) پایگاه داده {0} است و حروف بزرگ و کوچک انگلیسی را متفاوت می‌داند."
+    },
+    "environment.database.collation.stop.do": {
+      "en": "Make the empty database again with {1}.",
+      "fa": "پایگاه دادهٔ خالی را دوباره با {1} بسازید."
+    },
+    "environment.database.compatibility.stop": {
+      "en": "The database works at compatibility level {0}; PEMS needs at least {1}.",
+      "fa": "سطح سازگاری پایگاه داده {0} است؛ PEMS دست‌کم {1} نیاز دارد."
+    },
+    "environment.database.compatibility.stop.do": {
+      "en": "Raise the compatibility level in the options of the database to that of its server.",
+      "fa": "سطح سازگاری را در تنظیمات پایگاه داده تا سطح سرور آن بالا ببرید."
+    },
+    "environment.database.rights.good": {
+      "en": "The login has every right it needs in the database {0}.",
+      "fa": "حساب همهٔ دسترسی‌های لازم را در پایگاه دادهٔ {0} دارد."
+    },
+    "environment.database.rights.stop": {
+      "en": "The login {1} misses these rights in the database {0}: {2}.",
+      "fa": "حساب {1} این دسترسی‌ها را در پایگاه دادهٔ {0} ندارد: {2}."
+    },
+    "environment.database.rights.stop.do": {
+      "en": "Give it the role db_owner in this database only.",
+      "fa": "نقش db_owner را فقط در همین پایگاه داده به آن بدهید."
+    },
+    "environment.database.login.good": {
+      "en": "The program signs in to the database server as {0}.",
+      "fa": "برنامه با حساب {0} به سرور پایگاه داده وارد می‌شود."
+    },
+    "environment.database.login.note": {
+      "en": "The login {0} may do everything on the database server.",
+      "fa": "حساب {0} روی سرور پایگاه داده هر کاری می‌تواند بکند."
+    },
+    "environment.database.login.note.do": {
+      "en": "Use a login that owns only its own database; best the Windows account of the service.",
+      "fa": "حسابی به کار ببرید که فقط مالک پایگاه دادهٔ خودش باشد؛ بهترین گزینه حساب ویندوز سرویس است."
+    },
+    "environment.database.trial.good": {
+      "en": "The login may make a second database, so an update can be tried on a copy first.",
+      "fa": "حساب می‌تواند پایگاه دادهٔ دوم بسازد، پس به‌روزرسانی را می‌توان نخست روی یک نسخهٔ کپی آزمود."
+    },
+    "environment.database.trial.note": {
+      "en": "The login may not make a second database, so an update is not tried on a copy first and a backup is only read back, not restored.",
+      "fa": "حساب نمی‌تواند پایگاه دادهٔ دوم بسازد، پس به‌روزرسانی نخست روی کپی آزموده نمی‌شود و نسخهٔ پشتیبان فقط بازخوانی می‌شود، نه بازیابی."
+    },
+    "environment.database.trial.note.do": {
+      "en": "If you want both, give the login the server right CREATE ANY DATABASE.",
+      "fa": "اگر هر دو را می‌خواهید، دسترسی CREATE ANY DATABASE سرور را به حساب بدهید."
+    },
     "migrator.refused": { "en": "The package is not run: {0}", "fa": "بسته اجرا نمی‌شود: {0}" },
     "migrator.action.install": { "en": "First install.", "fa": "نصب نخست." },
     "migrator.action.update": { "en": "Update.", "fa": "به‌روزرسانی." },

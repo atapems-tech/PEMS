@@ -13,6 +13,36 @@ The installer itself is not ready yet (SCRUM-186); until then the steps of [DEPL
 Nothing of the client stands in the program folder. Back up the data folder and the database together. Only the account of the program and the administrators of
 the server may read `secrets`, `keys` and `seal`.
 
+## The database
+
+| Point | Needed | Below it |
+|---|---|---|
+| Version | SQL Server 2019 (15.x) or newer, any edition | the install and the update are refused, nothing is changed |
+| Collation | `Persian_100_CI_AS` | another one without regard to case works, but does not sort Persian letters in their order; one that regards case is refused |
+| Compatibility level | 130 or higher | refused |
+| Login | owner (`db_owner`) of its own database, and nothing else on the server | each missing right is named before the first table |
+| A second database | the server right `CREATE ANY DATABASE`, only if you want it | without it an update is not tried on a copy first, and a backup is read back but not restored |
+
+**Why this collation.** It knows the order of the Persian letters, takes `Admin` and `admin` for one name as the program does, and sorts English as usual. The
+program uses it when it makes the database itself. The collation of a database that holds data is not changed.
+
+**The login.** Best is the Windows account of the service: no password stands in a file. Second is a login of the SQL Server, with its password in `secrets`.
+
+```sql
+CREATE DATABASE [pems] COLLATE Persian_100_CI_AS;
+CREATE LOGIN [NT SERVICE\PEMS] FROM WINDOWS;        -- or: CREATE LOGIN [pems] WITH PASSWORD = '...';
+USE [pems];
+CREATE USER [NT SERVICE\PEMS] FOR LOGIN [NT SERVICE\PEMS];
+ALTER ROLE db_owner ADD MEMBER [NT SERVICE\PEMS];
+-- only if an update shall be tried on a copy first:
+-- USE [master]; GRANT CREATE ANY DATABASE TO [NT SERVICE\PEMS];
+```
+
+**The free edition (Express)** is enough for a small installation. Its limits: one database of at most 10 GB up to SQL Server 2022 and 50 GB from SQL Server
+2025, about 1.4 GB of memory for data, 4 cores. Uploaded files are not in the database. Source: Microsoft, "Editions and supported features of SQL Server",
+[2022](https://learn.microsoft.com/sql/sql-server/editions-and-components-of-sql-server-2022) and
+[2025](https://learn.microsoft.com/sql/sql-server/editions-and-components-of-sql-server-2025), read on 2027-01-01.
+
 ## Moving an older installation into a data folder
 
 One step, with the program stopped. Put in your own three values; the old files stay where they are until you delete them yourself.

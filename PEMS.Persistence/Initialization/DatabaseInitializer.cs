@@ -33,9 +33,13 @@ public static class DatabaseInitializer
             await using var connection = new SqlConnection(target.ConnectionString);
             await connection.OpenAsync(ct);
             await using var command = connection.CreateCommand();
+            // a server that is too old gets no database: the checks before the first table name the reason
             command.CommandText =
-                "IF DB_ID(@name) IS NULL BEGIN DECLARE @sql nvarchar(400) = N'CREATE DATABASE ' + QUOTENAME(@name); EXEC (@sql); SELECT 1; END ELSE SELECT 0;";
+                "IF DB_ID(@name) IS NULL AND (CAST(SERVERPROPERTY('ProductMajorVersion') AS int) >= @lowest OR SERVERPROPERTY('EngineEdition') IN (5, 8)) "
+                + $"BEGIN DECLARE @sql nvarchar(400) = N'CREATE DATABASE ' + QUOTENAME(@name) + N' COLLATE {DatabaseChecks.Collation}'; EXEC (@sql); SELECT 1; END "
+                + "ELSE SELECT 0;";
             command.Parameters.Add(new SqlParameter("@name", SqlDbType.NVarChar, 128) { Value = database });
+            command.Parameters.Add(new SqlParameter("@lowest", SqlDbType.Int) { Value = DatabaseChecks.LowestVersion });
             var created = Convert.ToInt32(await command.ExecuteScalarAsync(ct)) == 1;
             if (created)
                 logger.LogInformation("Database '{Database}' did not exist and was created.", database);
