@@ -801,6 +801,20 @@
         "fa": "تغییرات ذخیره شد."
       }
     },
+    "/a/production-recipe-remove-item": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "production-recipe-remove-item",
+      "kind": "action",
+      "parameters": {
+        "gate": "create",
+        "model": "production.recipe-item"
+      },
+      "success": {
+        "en": "The component was removed.",
+        "fa": "قلم حذف شد."
+      }
+    },
     "/a/production-recipes-toggle": {
       "handler": "record.toggle",
       "handlerGate": true,
@@ -15288,6 +15302,23 @@
                   "tone": "secondary",
                   "url": "/f/production-recipe-item/{id}",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this record?",
+                    "fa": "این رکورد حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Production.Edit",
+                  "tone": "danger",
+                  "url": "/a/production-recipe-remove-item",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -15303,7 +15334,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 110
+              "width": 180
             },
             "isCritical": {
               "actions": [],
@@ -22456,6 +22487,7 @@
       "production-recipe-create",
       "production-recipe-edit",
       "production-recipe-item-edit",
+      "production-recipe-remove-item",
       "production-recipes-toggle",
       "production-run-cancel",
       "production-run-close-stop",
@@ -23661,9 +23693,7 @@
             "roles": []
           }
         ],
-        "write": {
-          "delete": "production.recipe-item.delete"
-        }
+        "write": {}
       },
       "production.run": {
         "fields": {
@@ -28268,6 +28298,7 @@
         "/a/production-recipe-create": true,
         "/a/production-recipe-edit": true,
         "/a/production-recipe-item-edit": true,
+        "/a/production-recipe-remove-item": true,
         "/a/production-recipes-toggle": true,
         "/a/production-run-cancel": true,
         "/a/production-run-close-stop": true,
@@ -28568,6 +28599,7 @@
           "actions": true,
           "items": true,
           "items.table": {
+            "delete": true,
             "edit": true
           },
           "record": true
@@ -36221,6 +36253,7 @@
         "/a/production-recipe-create": true,
         "/a/production-recipe-edit": true,
         "/a/production-recipe-item-edit": true,
+        "/a/production-recipe-remove-item": true,
         "/a/production-recipes-toggle": true,
         "/a/production-run-close-stop": true,
         "/a/production-run-complete": true,
@@ -36520,6 +36553,7 @@
           "actions": true,
           "items": true,
           "items.table": {
+            "delete": true,
             "edit": true
           },
           "record": true
@@ -47217,6 +47251,7 @@
         "/a/production-recipe-create": true,
         "/a/production-recipe-edit": true,
         "/a/production-recipe-item-edit": true,
+        "/a/production-recipe-remove-item": true,
         "/a/production-recipes-toggle": true,
         "/a/production-run-cancel": true,
         "/a/production-run-close-stop": true,
@@ -47537,6 +47572,7 @@
           "actions": true,
           "items": true,
           "items.table": {
+            "delete": true,
             "edit": true
           },
           "record": true

@@ -8323,7 +8323,7 @@
         "inspection-actions": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/inspection-create?equipmentId={{params.id}}"
+            "blocks[0].href": "/f/inspection?equipmentId={{params.id}}"
           }
         },
         "inspections": {

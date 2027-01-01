@@ -1710,6 +1710,20 @@
         "fa": "ذخیره شد."
       }
     },
+    "/a/erm.action-state.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "erm.action-state.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "erm.action-state"
+      },
+      "permission": "Erm.Configure",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
     "/a/erm.action-state.save": {
       "handler": "record.save",
       "key": "erm.action-state.save",
@@ -1754,6 +1768,20 @@
         "model": "erm.action"
       },
       "permission": "Erm.View"
+    },
+    "/a/erm.appetite-level.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "erm.appetite-level.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "erm.appetite-level"
+      },
+      "permission": "Erm.Configure",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
     },
     "/a/erm.appetite-level.save": {
       "handler": "record.save",
@@ -1804,6 +1832,20 @@
         "fa": "گام انجام شد."
       }
     },
+    "/a/erm.assessment-kind.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "erm.assessment-kind.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "erm.assessment-kind"
+      },
+      "permission": "Erm.Configure",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
     "/a/erm.assessment-kind.save": {
       "handler": "record.save",
       "key": "erm.assessment-kind.save",
@@ -1839,6 +1881,20 @@
         "fa": "وضعیت تغییر کرد."
       }
     },
+    "/a/erm.audit-kind.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "erm.audit-kind.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "erm.audit-kind"
+      },
+      "permission": "Erm.Configure",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
     "/a/erm.audit-kind.save": {
       "handler": "record.save",
       "key": "erm.audit-kind.save",
@@ -1872,6 +1928,20 @@
       "success": {
         "en": "Status changed.",
         "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/erm.audit-result.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "erm.audit-result.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "erm.audit-result"
+      },
+      "permission": "Erm.Configure",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
       }
     },
     "/a/erm.audit-result.save": {
@@ -1933,6 +2003,20 @@
         "fa": "گام انجام شد."
       }
     },
+    "/a/erm.control-type.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "erm.control-type.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "erm.control-type"
+      },
+      "permission": "Erm.Configure",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
     "/a/erm.control-type.save": {
       "handler": "record.save",
       "key": "erm.control-type.save",
@@ -1982,6 +2066,20 @@
         "fa": "گام انجام شد."
       }
     },
+    "/a/erm.declaration-result.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "erm.declaration-result.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "erm.declaration-result"
+      },
+      "permission": "Erm.Configure",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
     "/a/erm.declaration-result.save": {
       "handler": "record.save",
       "key": "erm.declaration-result.save",
@@ -2015,6 +2113,20 @@
       "success": {
         "en": "Status changed.",
         "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/erm.dimension.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "erm.dimension.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "erm.dimension"
+      },
+      "permission": "Erm.Configure",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
       }
     },
     "/a/erm.dimension.save": {
@@ -2052,6 +2164,20 @@
         "fa": "وضعیت تغییر کرد."
       }
     },
+    "/a/erm.direction.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "erm.direction.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "erm.direction"
+      },
+      "permission": "Erm.Configure",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
     "/a/erm.direction.save": {
       "handler": "record.save",
       "key": "erm.direction.save",
@@ -2085,6 +2211,20 @@
       "success": {
         "en": "Status changed.",
         "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/erm.entry-type.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "erm.entry-type.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "erm.entry-type"
+      },
+      "permission": "Erm.Configure",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
       }
     },
     "/a/erm.entry-type.save": {
@@ -2150,6 +2290,20 @@
         "fa": "گام انجام شد."
       }
     },
+    "/a/erm.finding-class.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "erm.finding-class.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "erm.finding-class"
+      },
+      "permission": "Erm.Configure",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
     "/a/erm.finding-class.save": {
       "handler": "record.save",
       "key": "erm.finding-class.save",
@@ -2185,6 +2339,20 @@
         "fa": "وضعیت تغییر کرد."
       }
     },
+    "/a/erm.kri-state.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "erm.kri-state.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "erm.kri-state"
+      },
+      "permission": "Erm.Configure",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
     "/a/erm.kri-state.save": {
       "handler": "record.save",
       "key": "erm.kri-state.save",
@@ -2218,6 +2386,20 @@
       "success": {
         "en": "Status changed.",
         "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/erm.level.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "erm.level.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "erm.level"
+      },
+      "permission": "Erm.Configure",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
       }
     },
     "/a/erm.level.save": {
@@ -2335,6 +2517,20 @@
         "fa": "حدهای ریسک سازمانی ذخیره شد."
       }
     },
+    "/a/erm.origin.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "erm.origin.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "erm.origin"
+      },
+      "permission": "Erm.Configure",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
     "/a/erm.origin.save": {
       "handler": "record.save",
       "key": "erm.origin.save",
@@ -2368,6 +2564,20 @@
       "success": {
         "en": "Status changed.",
         "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/erm.period.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "erm.period.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "erm.period"
+      },
+      "permission": "Erm.Configure",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
       }
     },
     "/a/erm.period.save": {
@@ -2419,6 +2629,20 @@
         "fa": "گام انجام شد."
       }
     },
+    "/a/erm.report-validity.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "erm.report-validity.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "erm.report-validity"
+      },
+      "permission": "Erm.Configure",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
     "/a/erm.report-validity.save": {
       "handler": "record.save",
       "key": "erm.report-validity.save",
@@ -2463,6 +2687,20 @@
         "model": "erm.report"
       },
       "permission": "Erm.View"
+    },
+    "/a/erm.strategy.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "erm.strategy.delete",
+      "kind": "action",
+      "parameters": {
+        "model": "erm.strategy"
+      },
+      "permission": "Erm.Configure",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
     },
     "/a/erm.strategy.save": {
       "handler": "record.save",
@@ -31466,6 +31704,23 @@
                   "tone": "secondary",
                   "url": "/a/erm.action-state.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Action states row?",
+                    "fa": "این ردیف «وضعیت اقدام» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.action-state.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -31727,6 +31982,23 @@
                   "permission": "Erm.Configure",
                   "tone": "secondary",
                   "url": "/a/erm.action-state.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Action states row?",
+                    "fa": "این ردیف «وضعیت اقدام» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.action-state.delete",
                   "values": {}
                 }
               ],
@@ -32235,6 +32507,23 @@
                   "tone": "secondary",
                   "url": "/a/erm.appetite-level.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Appetite levels row?",
+                    "fa": "این ردیف «سطح اشتها» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.appetite-level.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -32496,6 +32785,23 @@
                   "permission": "Erm.Configure",
                   "tone": "secondary",
                   "url": "/a/erm.appetite-level.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Appetite levels row?",
+                    "fa": "این ردیف «سطح اشتها» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.appetite-level.delete",
                   "values": {}
                 }
               ],
@@ -33026,6 +33332,23 @@
                   "tone": "secondary",
                   "url": "/a/erm.assessment-kind.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Assessment kinds row?",
+                    "fa": "این ردیف «نوع ارزیابی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.assessment-kind.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -33287,6 +33610,23 @@
                   "permission": "Erm.Configure",
                   "tone": "secondary",
                   "url": "/a/erm.assessment-kind.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Assessment kinds row?",
+                    "fa": "این ردیف «نوع ارزیابی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.assessment-kind.delete",
                   "values": {}
                 }
               ],
@@ -34214,6 +34554,23 @@
                   "tone": "secondary",
                   "url": "/a/erm.audit-kind.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Audit kinds row?",
+                    "fa": "این ردیف «نوع ممیزی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.audit-kind.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -34476,6 +34833,23 @@
                   "tone": "secondary",
                   "url": "/a/erm.audit-kind.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Audit kinds row?",
+                    "fa": "این ردیف «نوع ممیزی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.audit-kind.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -34652,6 +35026,23 @@
                   "permission": "Erm.Configure",
                   "tone": "secondary",
                   "url": "/a/erm.audit-result.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Audit result classes row?",
+                    "fa": "این ردیف «طبقه‌ی نتیجه‌ی ممیزی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.audit-result.delete",
                   "values": {}
                 }
               ],
@@ -34914,6 +35305,23 @@
                   "permission": "Erm.Configure",
                   "tone": "secondary",
                   "url": "/a/erm.audit-result.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Audit result classes row?",
+                    "fa": "این ردیف «طبقه‌ی نتیجه‌ی ممیزی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.audit-result.delete",
                   "values": {}
                 }
               ],
@@ -36265,6 +36673,23 @@
                   "tone": "secondary",
                   "url": "/a/erm.control-type.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Control types row?",
+                    "fa": "این ردیف «نوع کنترل» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.control-type.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -36526,6 +36951,23 @@
                   "permission": "Erm.Configure",
                   "tone": "secondary",
                   "url": "/a/erm.control-type.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Control types row?",
+                    "fa": "این ردیف «نوع کنترل» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.control-type.delete",
                   "values": {}
                 }
               ],
@@ -37091,6 +37533,23 @@
                   "tone": "secondary",
                   "url": "/a/erm.declaration-result.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Programme declaration result row?",
+                    "fa": "این ردیف «نتیجه‌ی اعلام برنامه» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.declaration-result.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -37353,6 +37812,23 @@
                   "tone": "secondary",
                   "url": "/a/erm.declaration-result.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Programme declaration result row?",
+                    "fa": "این ردیف «نتیجه‌ی اعلام برنامه» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.declaration-result.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -37529,6 +38005,23 @@
                   "permission": "Erm.Configure",
                   "tone": "secondary",
                   "url": "/a/erm.dimension.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Maturity dimensions row?",
+                    "fa": "این ردیف «ابعاد بلوغ» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.dimension.delete",
                   "values": {}
                 }
               ],
@@ -37792,6 +38285,23 @@
                   "tone": "secondary",
                   "url": "/a/erm.dimension.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Maturity dimensions row?",
+                    "fa": "این ردیف «ابعاد بلوغ» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.dimension.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -37968,6 +38478,23 @@
                   "permission": "Erm.Configure",
                   "tone": "secondary",
                   "url": "/a/erm.direction.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Indicator direction row?",
+                    "fa": "این ردیف «جهت شاخص» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.direction.delete",
                   "values": {}
                 }
               ],
@@ -38230,6 +38757,23 @@
                   "permission": "Erm.Configure",
                   "tone": "secondary",
                   "url": "/a/erm.direction.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Indicator direction row?",
+                    "fa": "این ردیف «جهت شاخص» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.direction.delete",
                   "values": {}
                 }
               ],
@@ -38790,6 +39334,23 @@
                   "tone": "secondary",
                   "url": "/a/erm.entry-type.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Entry types row?",
+                    "fa": "این ردیف «نوع ردیف» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.entry-type.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -39051,6 +39612,23 @@
                   "permission": "Erm.Configure",
                   "tone": "secondary",
                   "url": "/a/erm.entry-type.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Entry types row?",
+                    "fa": "این ردیف «نوع ردیف» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.entry-type.delete",
                   "values": {}
                 }
               ],
@@ -40045,6 +40623,23 @@
                   "tone": "secondary",
                   "url": "/a/erm.finding-class.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Finding classes row?",
+                    "fa": "این ردیف «طبقه‌ی یافته» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.finding-class.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -40306,6 +40901,23 @@
                   "permission": "Erm.Configure",
                   "tone": "secondary",
                   "url": "/a/erm.finding-class.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Finding classes row?",
+                    "fa": "این ردیف «طبقه‌ی یافته» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.finding-class.delete",
                   "values": {}
                 }
               ],
@@ -41322,6 +41934,23 @@
                   "tone": "secondary",
                   "url": "/a/erm.kri-state.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this KRI states row?",
+                    "fa": "این ردیف «وضعیت شاخص» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.kri-state.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -41583,6 +42212,23 @@
                   "permission": "Erm.Configure",
                   "tone": "secondary",
                   "url": "/a/erm.kri-state.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this KRI states row?",
+                    "fa": "این ردیف «وضعیت شاخص» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.kri-state.delete",
                   "values": {}
                 }
               ],
@@ -42136,6 +42782,23 @@
                   "tone": "secondary",
                   "url": "/a/erm.level.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Risk levels row?",
+                    "fa": "این ردیف «سطح ریسک» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.level.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -42397,6 +43060,23 @@
                   "permission": "Erm.Configure",
                   "tone": "secondary",
                   "url": "/a/erm.level.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Risk levels row?",
+                    "fa": "این ردیف «سطح ریسک» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.level.delete",
                   "values": {}
                 }
               ],
@@ -43036,6 +43716,23 @@
                   "tone": "secondary",
                   "url": "/a/erm.origin.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Risk origins row?",
+                    "fa": "این ردیف «منشأ ریسک» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.origin.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -43298,6 +43995,23 @@
                   "tone": "secondary",
                   "url": "/a/erm.origin.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Risk origins row?",
+                    "fa": "این ردیف «منشأ ریسک» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.origin.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -43474,6 +44188,23 @@
                   "permission": "Erm.Configure",
                   "tone": "secondary",
                   "url": "/a/erm.period.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Periods row?",
+                    "fa": "این ردیف «دوره» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.period.delete",
                   "values": {}
                 }
               ],
@@ -43736,6 +44467,23 @@
                   "permission": "Erm.Configure",
                   "tone": "secondary",
                   "url": "/a/erm.period.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Periods row?",
+                    "fa": "این ردیف «دوره» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.period.delete",
                   "values": {}
                 }
               ],
@@ -45375,6 +46123,23 @@
                   "tone": "secondary",
                   "url": "/a/erm.report-validity.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Report validity row?",
+                    "fa": "این ردیف «اعتبار گزارش» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.report-validity.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -45636,6 +46401,23 @@
                   "permission": "Erm.Configure",
                   "tone": "secondary",
                   "url": "/a/erm.report-validity.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Report validity row?",
+                    "fa": "این ردیف «اعتبار گزارش» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.report-validity.delete",
                   "values": {}
                 }
               ],
@@ -45952,6 +46734,23 @@
                   "tone": "secondary",
                   "url": "/a/erm.strategy.toggle",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Treatment strategies row?",
+                    "fa": "این ردیف «راهبرد تیمار» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.strategy.delete",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -46213,6 +47012,23 @@
                   "permission": "Erm.Configure",
                   "tone": "secondary",
                   "url": "/a/erm.strategy.toggle",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Treatment strategies row?",
+                    "fa": "این ردیف «راهبرد تیمار» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "Erm.Configure",
+                  "tone": "danger",
+                  "url": "/a/erm.strategy.delete",
                   "values": {}
                 }
               ],
@@ -46625,9 +47441,77 @@
         "fa": "واحدهای ثبت‌کننده"
       }
     },
+    "DELETE /api/erm/action-state/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.action-state.delete"
+    },
+    "DELETE /api/erm/appetite-level/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.appetite-level.delete"
+    },
+    "DELETE /api/erm/assessment-kind/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.assessment-kind.delete"
+    },
+    "DELETE /api/erm/audit-kind/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.audit-kind.delete"
+    },
+    "DELETE /api/erm/audit-result/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.audit-result.delete"
+    },
+    "DELETE /api/erm/control-type/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.control-type.delete"
+    },
+    "DELETE /api/erm/declaration-result/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.declaration-result.delete"
+    },
+    "DELETE /api/erm/dimension/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.dimension.delete"
+    },
+    "DELETE /api/erm/direction/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.direction.delete"
+    },
+    "DELETE /api/erm/entry-type/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.entry-type.delete"
+    },
+    "DELETE /api/erm/finding-class/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.finding-class.delete"
+    },
+    "DELETE /api/erm/kri-state/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.kri-state.delete"
+    },
+    "DELETE /api/erm/level/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.level.delete"
+    },
     "DELETE /api/erm/limits/{id}": {
       "kind": "api",
       "runs": "/a/erm.limits.delete"
+    },
+    "DELETE /api/erm/origin/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.origin.delete"
+    },
+    "DELETE /api/erm/period/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.period.delete"
+    },
+    "DELETE /api/erm/report-validity/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.report-validity.delete"
+    },
+    "DELETE /api/erm/strategy/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.strategy.delete"
     },
     "GET /api/erm/action": {
       "kind": "api",
@@ -59926,48 +60810,65 @@
         "/a/erm-unit-create": true,
         "/a/erm-unit-toggle": true,
         "/a/erm-unit-update": true,
+        "/a/erm.action-state.delete": true,
         "/a/erm.action-state.save": true,
         "/a/erm.action-state.toggle": true,
         "/a/erm.action.file": true,
+        "/a/erm.appetite-level.delete": true,
         "/a/erm.appetite-level.save": true,
         "/a/erm.appetite-level.toggle": true,
         "/a/erm.appetite.transition": true,
+        "/a/erm.assessment-kind.delete": true,
         "/a/erm.assessment-kind.save": true,
         "/a/erm.assessment-kind.toggle": true,
+        "/a/erm.audit-kind.delete": true,
         "/a/erm.audit-kind.save": true,
         "/a/erm.audit-kind.toggle": true,
+        "/a/erm.audit-result.delete": true,
         "/a/erm.audit-result.save": true,
         "/a/erm.audit-result.toggle": true,
         "/a/erm.audit.file": true,
         "/a/erm.audit.transition": true,
+        "/a/erm.control-type.delete": true,
         "/a/erm.control-type.save": true,
         "/a/erm.control-type.toggle": true,
         "/a/erm.criteria.transition": true,
+        "/a/erm.declaration-result.delete": true,
         "/a/erm.declaration-result.save": true,
         "/a/erm.declaration-result.toggle": true,
+        "/a/erm.dimension.delete": true,
         "/a/erm.dimension.save": true,
         "/a/erm.dimension.toggle": true,
+        "/a/erm.direction.delete": true,
         "/a/erm.direction.save": true,
         "/a/erm.direction.toggle": true,
+        "/a/erm.entry-type.delete": true,
         "/a/erm.entry-type.save": true,
         "/a/erm.entry-type.toggle": true,
+        "/a/erm.finding-class.delete": true,
         "/a/erm.finding-class.save": true,
         "/a/erm.finding-class.toggle": true,
+        "/a/erm.kri-state.delete": true,
         "/a/erm.kri-state.save": true,
         "/a/erm.kri-state.toggle": true,
+        "/a/erm.level.delete": true,
         "/a/erm.level.save": true,
         "/a/erm.level.toggle": true,
         "/a/erm.limits.delete": true,
         "/a/erm.limits.export": true,
         "/a/erm.limits.save": true,
+        "/a/erm.origin.delete": true,
         "/a/erm.origin.save": true,
         "/a/erm.origin.toggle": true,
+        "/a/erm.period.delete": true,
         "/a/erm.period.save": true,
         "/a/erm.period.toggle": true,
         "/a/erm.quarterly.transition": true,
+        "/a/erm.report-validity.delete": true,
         "/a/erm.report-validity.save": true,
         "/a/erm.report-validity.toggle": true,
         "/a/erm.report.file": true,
+        "/a/erm.strategy.delete": true,
         "/a/erm.strategy.save": true,
         "/a/erm.strategy.toggle": true,
         "/d/erm-action-grid": true,
@@ -60445,7 +61346,24 @@
         "/p/erm.strategy.list": true,
         "/p/erm.unit": true,
         "/p/erm.unit._detail": true,
+        "DELETE /api/erm/action-state/{id}": true,
+        "DELETE /api/erm/appetite-level/{id}": true,
+        "DELETE /api/erm/assessment-kind/{id}": true,
+        "DELETE /api/erm/audit-kind/{id}": true,
+        "DELETE /api/erm/audit-result/{id}": true,
+        "DELETE /api/erm/control-type/{id}": true,
+        "DELETE /api/erm/declaration-result/{id}": true,
+        "DELETE /api/erm/dimension/{id}": true,
+        "DELETE /api/erm/direction/{id}": true,
+        "DELETE /api/erm/entry-type/{id}": true,
+        "DELETE /api/erm/finding-class/{id}": true,
+        "DELETE /api/erm/kri-state/{id}": true,
+        "DELETE /api/erm/level/{id}": true,
         "DELETE /api/erm/limits/{id}": true,
+        "DELETE /api/erm/origin/{id}": true,
+        "DELETE /api/erm/period/{id}": true,
+        "DELETE /api/erm/report-validity/{id}": true,
+        "DELETE /api/erm/strategy/{id}": true,
         "GET /api/erm/action": true,
         "GET /api/erm/action-state": true,
         "GET /api/erm/action-state/{id}": true,
@@ -60879,6 +61797,7 @@
         },
         "/p/erm.action-state": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -60891,6 +61810,7 @@
         },
         "/p/erm.action-state.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -60907,6 +61827,7 @@
         },
         "/p/erm.appetite-level": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -60919,6 +61840,7 @@
         },
         "/p/erm.appetite-level.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -60939,6 +61861,7 @@
         },
         "/p/erm.assessment-kind": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -60951,6 +61874,7 @@
         },
         "/p/erm.assessment-kind.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -60976,6 +61900,7 @@
         },
         "/p/erm.audit-kind": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -60988,6 +61913,7 @@
         },
         "/p/erm.audit-kind.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -60995,6 +61921,7 @@
         },
         "/p/erm.audit-result": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61007,6 +61934,7 @@
         },
         "/p/erm.audit-result.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61054,6 +61982,7 @@
         },
         "/p/erm.control-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61066,6 +61995,7 @@
         },
         "/p/erm.control-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61090,6 +62020,7 @@
         },
         "/p/erm.declaration-result": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61102,6 +62033,7 @@
         },
         "/p/erm.declaration-result.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61109,6 +62041,7 @@
         },
         "/p/erm.dimension": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61121,6 +62054,7 @@
         },
         "/p/erm.dimension.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61128,6 +62062,7 @@
         },
         "/p/erm.direction": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61140,6 +62075,7 @@
         },
         "/p/erm.direction.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61152,6 +62088,7 @@
         },
         "/p/erm.entry-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61164,6 +62101,7 @@
         },
         "/p/erm.entry-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61197,6 +62135,7 @@
         },
         "/p/erm.finding-class": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61209,6 +62148,7 @@
         },
         "/p/erm.finding-class.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61234,6 +62174,7 @@
         },
         "/p/erm.kri-state": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61246,6 +62187,7 @@
         },
         "/p/erm.kri-state.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61266,6 +62208,7 @@
         },
         "/p/erm.level": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61278,6 +62221,7 @@
         },
         "/p/erm.level.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61307,6 +62251,7 @@
         },
         "/p/erm.origin": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61319,6 +62264,7 @@
         },
         "/p/erm.origin.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61326,6 +62272,7 @@
         },
         "/p/erm.period": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61338,6 +62285,7 @@
         },
         "/p/erm.period.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61390,6 +62338,7 @@
         },
         "/p/erm.report-validity": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61402,6 +62351,7 @@
         },
         "/p/erm.report-validity.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61413,6 +62363,7 @@
         },
         "/p/erm.strategy": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -61425,6 +62376,7 @@
         },
         "/p/erm.strategy.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -84451,44 +85403,61 @@
         "/a/erm-unit-create": true,
         "/a/erm-unit-toggle": true,
         "/a/erm-unit-update": true,
+        "/a/erm.action-state.delete": true,
         "/a/erm.action-state.save": true,
         "/a/erm.action-state.toggle": true,
         "/a/erm.action.file": true,
+        "/a/erm.appetite-level.delete": true,
         "/a/erm.appetite-level.save": true,
         "/a/erm.appetite-level.toggle": true,
+        "/a/erm.assessment-kind.delete": true,
         "/a/erm.assessment-kind.save": true,
         "/a/erm.assessment-kind.toggle": true,
+        "/a/erm.audit-kind.delete": true,
         "/a/erm.audit-kind.save": true,
         "/a/erm.audit-kind.toggle": true,
+        "/a/erm.audit-result.delete": true,
         "/a/erm.audit-result.save": true,
         "/a/erm.audit-result.toggle": true,
         "/a/erm.audit.file": true,
+        "/a/erm.control-type.delete": true,
         "/a/erm.control-type.save": true,
         "/a/erm.control-type.toggle": true,
+        "/a/erm.declaration-result.delete": true,
         "/a/erm.declaration-result.save": true,
         "/a/erm.declaration-result.toggle": true,
+        "/a/erm.dimension.delete": true,
         "/a/erm.dimension.save": true,
         "/a/erm.dimension.toggle": true,
+        "/a/erm.direction.delete": true,
         "/a/erm.direction.save": true,
         "/a/erm.direction.toggle": true,
+        "/a/erm.entry-type.delete": true,
         "/a/erm.entry-type.save": true,
         "/a/erm.entry-type.toggle": true,
+        "/a/erm.finding-class.delete": true,
         "/a/erm.finding-class.save": true,
         "/a/erm.finding-class.toggle": true,
+        "/a/erm.kri-state.delete": true,
         "/a/erm.kri-state.save": true,
         "/a/erm.kri-state.toggle": true,
+        "/a/erm.level.delete": true,
         "/a/erm.level.save": true,
         "/a/erm.level.toggle": true,
         "/a/erm.limits.delete": true,
         "/a/erm.limits.export": true,
         "/a/erm.limits.save": true,
+        "/a/erm.origin.delete": true,
         "/a/erm.origin.save": true,
         "/a/erm.origin.toggle": true,
+        "/a/erm.period.delete": true,
         "/a/erm.period.save": true,
         "/a/erm.period.toggle": true,
+        "/a/erm.report-validity.delete": true,
         "/a/erm.report-validity.save": true,
         "/a/erm.report-validity.toggle": true,
         "/a/erm.report.file": true,
+        "/a/erm.strategy.delete": true,
         "/a/erm.strategy.save": true,
         "/a/erm.strategy.toggle": true,
         "/d/erm-action-grid": true,
@@ -84966,7 +85935,24 @@
         "/p/erm.strategy.list": true,
         "/p/erm.unit": true,
         "/p/erm.unit._detail": true,
+        "DELETE /api/erm/action-state/{id}": true,
+        "DELETE /api/erm/appetite-level/{id}": true,
+        "DELETE /api/erm/assessment-kind/{id}": true,
+        "DELETE /api/erm/audit-kind/{id}": true,
+        "DELETE /api/erm/audit-result/{id}": true,
+        "DELETE /api/erm/control-type/{id}": true,
+        "DELETE /api/erm/declaration-result/{id}": true,
+        "DELETE /api/erm/dimension/{id}": true,
+        "DELETE /api/erm/direction/{id}": true,
+        "DELETE /api/erm/entry-type/{id}": true,
+        "DELETE /api/erm/finding-class/{id}": true,
+        "DELETE /api/erm/kri-state/{id}": true,
+        "DELETE /api/erm/level/{id}": true,
         "DELETE /api/erm/limits/{id}": true,
+        "DELETE /api/erm/origin/{id}": true,
+        "DELETE /api/erm/period/{id}": true,
+        "DELETE /api/erm/report-validity/{id}": true,
+        "DELETE /api/erm/strategy/{id}": true,
         "GET /api/erm/action": true,
         "GET /api/erm/action-state": true,
         "GET /api/erm/action-state/{id}": true,
@@ -85396,6 +86382,7 @@
         },
         "/p/erm.action-state": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85408,6 +86395,7 @@
         },
         "/p/erm.action-state.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85424,6 +86412,7 @@
         },
         "/p/erm.appetite-level": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85436,6 +86425,7 @@
         },
         "/p/erm.appetite-level.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85456,6 +86446,7 @@
         },
         "/p/erm.assessment-kind": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85468,6 +86459,7 @@
         },
         "/p/erm.assessment-kind.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85493,6 +86485,7 @@
         },
         "/p/erm.audit-kind": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85505,6 +86498,7 @@
         },
         "/p/erm.audit-kind.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85512,6 +86506,7 @@
         },
         "/p/erm.audit-result": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85524,6 +86519,7 @@
         },
         "/p/erm.audit-result.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85571,6 +86567,7 @@
         },
         "/p/erm.control-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85583,6 +86580,7 @@
         },
         "/p/erm.control-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85607,6 +86605,7 @@
         },
         "/p/erm.declaration-result": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85619,6 +86618,7 @@
         },
         "/p/erm.declaration-result.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85626,6 +86626,7 @@
         },
         "/p/erm.dimension": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85638,6 +86639,7 @@
         },
         "/p/erm.dimension.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85645,6 +86647,7 @@
         },
         "/p/erm.direction": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85657,6 +86660,7 @@
         },
         "/p/erm.direction.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85669,6 +86673,7 @@
         },
         "/p/erm.entry-type": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85681,6 +86686,7 @@
         },
         "/p/erm.entry-type.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85714,6 +86720,7 @@
         },
         "/p/erm.finding-class": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85726,6 +86733,7 @@
         },
         "/p/erm.finding-class.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85751,6 +86759,7 @@
         },
         "/p/erm.kri-state": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85763,6 +86772,7 @@
         },
         "/p/erm.kri-state.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85783,6 +86793,7 @@
         },
         "/p/erm.level": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85795,6 +86806,7 @@
         },
         "/p/erm.level.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85824,6 +86836,7 @@
         },
         "/p/erm.origin": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85836,6 +86849,7 @@
         },
         "/p/erm.origin.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85843,6 +86857,7 @@
         },
         "/p/erm.period": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85855,6 +86870,7 @@
         },
         "/p/erm.period.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85907,6 +86923,7 @@
         },
         "/p/erm.report-validity": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85919,6 +86936,7 @@
         },
         "/p/erm.report-validity.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85930,6 +86948,7 @@
         },
         "/p/erm.strategy": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },
@@ -85942,6 +86961,7 @@
         },
         "/p/erm.strategy.list": {
           "grid": {
+            "delete": true,
             "edit": true,
             "toggle": true
           },

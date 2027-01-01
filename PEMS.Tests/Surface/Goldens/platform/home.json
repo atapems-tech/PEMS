@@ -217,6 +217,7 @@
               "status": {
                 "in": [
                   "Submitted",
+                  "IDC Review",
                   "Checked"
                 ]
               }
@@ -259,6 +260,7 @@
               "status": {
                 "in": [
                   "Submitted",
+                  "IDC Review",
                   "Checked"
                 ]
               }
@@ -303,6 +305,7 @@
               "status": {
                 "in": [
                   "Submitted",
+                  "IDC Review",
                   "Checked"
                 ]
               }

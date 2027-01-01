@@ -21748,7 +21748,6 @@
           }
         ],
         "write": {
-          "delete": "reliability.criticality-evidence.delete",
           "edit": "reliability.criticality-evidence.write"
         }
       },
@@ -21934,9 +21933,7 @@
             "roles": []
           }
         ],
-        "write": {
-          "delete": "reliability.fmea-item.delete"
-        }
+        "write": {}
       },
       "reliability.functional-failure": {
         "fields": {
@@ -22119,9 +22116,7 @@
             "roles": []
           }
         ],
-        "write": {
-          "delete": "reliability.rcm-decision.delete"
-        }
+        "write": {}
       },
       "reliability.rcm-recommendation": {
         "fields": {

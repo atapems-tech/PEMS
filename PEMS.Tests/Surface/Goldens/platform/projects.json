@@ -33,6 +33,7 @@
           }
         ]
       },
+      "permission": "EngineeringDocuments.Edit",
       "redirect": "/p/projects",
       "success": {
         "en": "Project created.",
@@ -75,6 +76,7 @@
           }
         ]
       },
+      "permission": "EngineeringDocuments.Edit",
       "redirect": "/p/projects",
       "success": {
         "en": "Project saved.",
@@ -89,6 +91,7 @@
       "parameters": {
         "model": "core.project"
       },
+      "permission": "EngineeringDocuments.Edit",
       "redirect": "/p/projects",
       "success": {
         "en": "Status updated.",
@@ -1053,9 +1056,6 @@
   "roles": {
     "(nothing)": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1080,9 +1080,6 @@
     },
     "Admin": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1107,9 +1104,6 @@
     },
     "Avl.Manager": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1134,9 +1128,6 @@
     },
     "Avl.Specialist": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1161,9 +1152,6 @@
     },
     "Avl.Viewer": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1188,9 +1176,6 @@
     },
     "ContractManager": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1215,9 +1200,6 @@
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1242,9 +1224,6 @@
     },
     "CorpStrategy.Council": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1269,9 +1248,6 @@
     },
     "CorpStrategy.Office": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1296,9 +1272,6 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1323,9 +1296,6 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1350,9 +1320,6 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1377,9 +1344,6 @@
     },
     "Definitions.Editor": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1520,9 +1484,6 @@
     },
     "Erm.Auditor": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1547,9 +1508,6 @@
     },
     "Erm.Committee": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1574,9 +1532,6 @@
     },
     "Erm.RiskExpert": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1601,9 +1556,6 @@
     },
     "Erm.RiskManager": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1628,9 +1580,6 @@
     },
     "Erm.RiskOwner": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1655,9 +1604,6 @@
     },
     "Finance": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1682,9 +1628,6 @@
     },
     "HSE": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1709,9 +1652,6 @@
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1736,9 +1676,6 @@
     },
     "Indicators.Owner": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1763,9 +1700,6 @@
     },
     "Knowledge.Committee": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1790,9 +1724,6 @@
     },
     "Knowledge.Contributor": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1817,9 +1748,6 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1844,9 +1772,6 @@
     },
     "Knowledge.Hr": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1871,9 +1796,6 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1898,9 +1820,6 @@
     },
     "Knowledge.Specialist": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1925,9 +1844,6 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1952,9 +1868,6 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -1979,9 +1892,6 @@
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2006,9 +1916,6 @@
     },
     "Legal": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2033,9 +1940,6 @@
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2060,9 +1964,6 @@
     },
     "MNT.Expert": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2087,9 +1988,6 @@
     },
     "MNT.Manager": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2114,9 +2012,6 @@
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2141,9 +2036,6 @@
     },
     "MNT.PlanningHead": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2168,9 +2060,6 @@
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2195,9 +2084,6 @@
     },
     "MaintenanceEngineer": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2222,9 +2108,6 @@
     },
     "Maturity.Assessor": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2249,9 +2132,6 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2276,9 +2156,6 @@
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2303,9 +2180,6 @@
     },
     "PRC.Buyer": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2330,9 +2204,6 @@
     },
     "PRC.Manager": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2357,9 +2228,6 @@
     },
     "Productivity.Assessor": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2384,9 +2252,6 @@
     },
     "Productivity.Committee": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2411,9 +2276,6 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2438,9 +2300,6 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2465,9 +2324,6 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2492,9 +2348,6 @@
     },
     "Productivity.Specialist": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2519,9 +2372,6 @@
     },
     "Productivity.UnitManager": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2546,9 +2396,6 @@
     },
     "QAManager": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2573,9 +2420,6 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2600,9 +2444,6 @@
     },
     "Services.Analyst": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2627,9 +2468,6 @@
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2654,9 +2492,6 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2681,9 +2516,6 @@
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2708,9 +2540,6 @@
     },
     "Services.Manager": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2735,9 +2564,6 @@
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2762,9 +2588,6 @@
     },
     "Services.Requester": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2789,9 +2612,6 @@
     },
     "Services.Security": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2816,9 +2636,6 @@
     },
     "Services.SportOfficer": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2843,9 +2660,6 @@
     },
     "Services.TravelOfficer": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2870,9 +2684,6 @@
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2897,9 +2708,6 @@
     },
     "Supply.Buyer": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2924,9 +2732,6 @@
     },
     "Supply.Committee": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2951,9 +2756,6 @@
     },
     "Supply.Evaluator": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -2978,9 +2780,6 @@
     },
     "Supply.Expeditor": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -3005,9 +2804,6 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -3032,9 +2828,6 @@
     },
     "Supply.Manager": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -3059,9 +2852,6 @@
     },
     "Supply.Planner": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -3086,9 +2876,6 @@
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -3113,9 +2900,6 @@
     },
     "Survey.Analyst": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -3140,9 +2924,6 @@
     },
     "Survey.Manager": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -3167,9 +2948,6 @@
     },
     "Survey.Respondent": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -3223,9 +3001,6 @@
     },
     "Viewer": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -3252,9 +3027,6 @@
     },
     "WH.Manager": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,
@@ -3279,9 +3051,6 @@
     },
     "WH.Storekeeper": {
       "may": {
-        "/a/projects-create": true,
-        "/a/projects-edit": true,
-        "/a/projects-toggle": true,
         "/d/projects-grid": true,
         "/f/projects": true,
         "/f/projects/{id}": true,

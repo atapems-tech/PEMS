@@ -271,7 +271,6 @@
         "warnOnLeave": true,
         "create": {
           "title": { "en": "New inspection", "fa": "بازرسی جدید" },
-          "description": { "en": "Record a condition monitoring inspection of an equipment", "fa": "ثبت بازرسی پایش وضعیت یک تجهیز" },
           "save": {
             "title": { "en": "Record an inspection", "fa": "ثبت بازرسی" },
             "permission": "Inspection.Create",

@@ -698,8 +698,8 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "An approved decision is not changed. Add a new decision.",
-                    "fa": "تصمیم تأییدشده ویرایش نمی‌شود. تصمیم جدیدی بیفزایید."
+                    "en": "An approved decision is not changed or removed. Add a new decision.",
+                    "fa": "تصمیم تأییدشده ویرایش یا حذف نمی‌شود. تصمیم جدیدی بیفزایید."
                   },
                   "when": "values.state != 'draft'"
                 }
@@ -1207,6 +1207,80 @@
         "fa": "به پیش‌نویس بازگشت داده شد."
       }
     },
+    "/a/rcm-fmea-remove-item": {
+      "handler": "action.steps",
+      "handlerGate": true,
+      "key": "rcm-fmea-remove-item",
+      "kind": "action",
+      "parameters": {
+        "steps": [
+          {
+            "as": "item",
+            "handler": "record.read",
+            "parameters": {
+              "missing": {
+                "en": "The FMEA item was not found.",
+                "fa": "ردیف FMEA یافت نشد."
+              },
+              "model": "reliability.fmea-item",
+              "permission": "RCMFMEA.Edit"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "analysis",
+            "handler": "record.read",
+            "parameters": {
+              "missing": {
+                "en": "FMEA analysis not found.",
+                "fa": "تحلیل FMEA یافت نشد."
+              },
+              "model": "reliability.fmea-analysis",
+              "permission": "RCMFMEA.Edit"
+            },
+            "values": {
+              "id": "step:item.analysis"
+            }
+          },
+          {
+            "as": "draft",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Items are added and changed only while the FMEA is a draft. Return it to draft or make a new FMEA draft.",
+                    "fa": "مورد فقط تا وقتی FMEA پیش‌نویس است افزوده یا ویرایش می‌شود. آن را به پیش‌نویس بازگردانید یا پیش‌نویس FMEA جدید بسازید."
+                  },
+                  "when": "values.state != 'draft'"
+                }
+              ]
+            },
+            "values": {
+              "state": "step:analysis.state"
+            }
+          },
+          {
+            "handler": "record.delete",
+            "parameters": {
+              "gate": "edit",
+              "model": "reliability.fmea-item",
+              "permission": "RCMFMEA.Edit"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          }
+        ]
+      },
+      "permission": "RCMFMEA.Edit",
+      "success": {
+        "en": "FMEA item removed.",
+        "fa": "ردیف FMEA حذف شد."
+      }
+    },
     "/a/rcm-fmea-submit": {
       "handler": "action.steps",
       "handlerGate": true,
@@ -1506,6 +1580,98 @@
       "success": {
         "en": "Returned to DRAFT.",
         "fa": "به پیش‌نویس بازگشت داده شد."
+      }
+    },
+    "/a/rcm-remove-decision": {
+      "handler": "action.steps",
+      "handlerGate": true,
+      "key": "rcm-remove-decision",
+      "kind": "action",
+      "parameters": {
+        "steps": [
+          {
+            "as": "decision",
+            "handler": "record.read",
+            "parameters": {
+              "missing": {
+                "en": "The RCM decision was not found.",
+                "fa": "تصمیم RCM یافت نشد."
+              },
+              "model": "reliability.rcm-decision",
+              "permission": "RCMFMEA.Edit"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "open",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "An approved decision is not changed or removed. Add a new decision.",
+                    "fa": "تصمیم تأییدشده ویرایش یا حذف نمی‌شود. تصمیم جدیدی بیفزایید."
+                  },
+                  "when": "values.state != 'draft'"
+                }
+              ]
+            },
+            "values": {
+              "state": "step:decision.state"
+            }
+          },
+          {
+            "as": "analysis",
+            "handler": "record.read",
+            "parameters": {
+              "missing": {
+                "en": "RCM analysis not found.",
+                "fa": "تحلیل RCM یافت نشد."
+              },
+              "model": "reliability.rcm-analysis",
+              "permission": "RCMFMEA.Edit"
+            },
+            "values": {
+              "id": "step:decision.analysis"
+            }
+          },
+          {
+            "as": "draft",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Decisions are added and changed only while the RCM is a draft. Return it to draft or make a new RCM draft.",
+                    "fa": "تصمیم فقط تا وقتی RCM پیش‌نویس است افزوده یا ویرایش می‌شود. آن را به پیش‌نویس بازگردانید یا پیش‌نویس RCM جدید بسازید."
+                  },
+                  "when": "values.state != 'draft'"
+                }
+              ]
+            },
+            "values": {
+              "state": "step:analysis.state"
+            }
+          },
+          {
+            "handler": "record.delete",
+            "parameters": {
+              "gate": "edit",
+              "model": "reliability.rcm-decision",
+              "permission": "RCMFMEA.Edit"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          }
+        ]
+      },
+      "permission": "RCMFMEA.Edit",
+      "success": {
+        "en": "RCM decision removed.",
+        "fa": "تصمیم RCM حذف شد."
       }
     },
     "/a/rcm-submit": {
@@ -9151,6 +9317,20 @@
                 },
                 {
                   "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "get",
+                  "permission": "RCMFMEA.Edit",
+                  "showWhen": "row.status == 'DRAFT' and row.rcmStatus == 'DRAFT'",
+                  "tone": "secondary",
+                  "url": "/a/rcm-remove-decision",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
                   "key": "approve",
                   "label": {
                     "en": "Approve",
@@ -9189,7 +9369,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 260
+              "width": 330
             },
             "consequenceText": {
               "actions": [],
@@ -9367,6 +9547,20 @@
                 },
                 {
                   "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "get",
+                  "permission": "RCMFMEA.Edit",
+                  "showWhen": "row.status == 'DRAFT' and row.rcmStatus == 'DRAFT'",
+                  "tone": "secondary",
+                  "url": "/a/rcm-remove-decision",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
                   "key": "approve",
                   "label": {
                     "en": "Approve",
@@ -9405,7 +9599,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 260
+              "width": 330
             },
             "consequenceText": {
               "actions": [],
@@ -10430,6 +10624,20 @@
                   "tone": "secondary",
                   "url": "/f/rcm-fmea-edit-item?fmeaItemId={id}&equipmentClassId={{params.id}}",
                   "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "get",
+                  "permission": "RCMFMEA.Edit",
+                  "showWhen": "row.analysisStatus == 'DRAFT'",
+                  "tone": "secondary",
+                  "url": "/a/rcm-fmea-remove-item",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -10445,7 +10653,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 90
+              "width": 160
             },
             "analysisTitle": {
               "actions": [],
@@ -10728,6 +10936,20 @@
                   "tone": "secondary",
                   "url": "/f/rcm-fmea-edit-item?fmeaItemId={id}&equipmentClassId={{params.id}}",
                   "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "get",
+                  "permission": "RCMFMEA.Edit",
+                  "showWhen": "row.analysisStatus == 'DRAFT'",
+                  "tone": "secondary",
+                  "url": "/a/rcm-fmea-remove-item",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -10743,7 +10965,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 90
+              "width": 160
             },
             "analysisTitle": {
               "actions": [],
@@ -11544,12 +11766,14 @@
       "rcm-fmea-create-draft",
       "rcm-fmea-edit-item",
       "rcm-fmea-reject",
+      "rcm-fmea-remove-item",
       "rcm-fmea-submit",
       "rcm-functional-failure-create",
       "rcm-functional-failure-edit",
       "rcm-functional-requirement-create",
       "rcm-functional-requirement-edit",
       "rcm-reject",
+      "rcm-remove-decision",
       "rcm-submit"
     ],
     "component": [
@@ -12591,10 +12815,12 @@
         "/a/rcm-fmea-add-item": true,
         "/a/rcm-fmea-create-draft": true,
         "/a/rcm-fmea-edit-item": true,
+        "/a/rcm-fmea-remove-item": true,
         "/a/rcm-functional-failure-create": true,
         "/a/rcm-functional-failure-edit": true,
         "/a/rcm-functional-requirement-create": true,
         "/a/rcm-functional-requirement-edit": true,
+        "/a/rcm-remove-decision": true,
         "/d/rcm-activity-rows": true,
         "/d/rcm-analysis-rows": true,
         "/d/rcm-approved-fmea-item-options": true,
@@ -12701,11 +12927,13 @@
           "decisions": {
             "apply": true,
             "approve": true,
+            "delete": true,
             "edit": true
           },
           "decisions.grid": {
             "apply": true,
             "approve": true,
+            "delete": true,
             "edit": true
           },
           "decisions.title": true,
@@ -12739,9 +12967,11 @@
           "fr.table.title": true,
           "functional-actions": true,
           "items": {
+            "delete": true,
             "edit": true
           },
           "items.grid": {
+            "delete": true,
             "edit": true
           },
           "items.title": true,
@@ -12771,10 +13001,12 @@
         "/a/rcm-fmea-add-item": true,
         "/a/rcm-fmea-create-draft": true,
         "/a/rcm-fmea-edit-item": true,
+        "/a/rcm-fmea-remove-item": true,
         "/a/rcm-functional-failure-create": true,
         "/a/rcm-functional-failure-edit": true,
         "/a/rcm-functional-requirement-create": true,
         "/a/rcm-functional-requirement-edit": true,
+        "/a/rcm-remove-decision": true,
         "/d/rcm-activity-rows": true,
         "/d/rcm-analysis-rows": true,
         "/d/rcm-approved-fmea-item-options": true,
@@ -12881,11 +13113,13 @@
           "decisions": {
             "apply": true,
             "approve": true,
+            "delete": true,
             "edit": true
           },
           "decisions.grid": {
             "apply": true,
             "approve": true,
+            "delete": true,
             "edit": true
           },
           "decisions.title": true,
@@ -12919,9 +13153,11 @@
           "fr.table.title": true,
           "functional-actions": true,
           "items": {
+            "delete": true,
             "edit": true
           },
           "items.grid": {
+            "delete": true,
             "edit": true
           },
           "items.title": true,
@@ -14500,10 +14736,12 @@
         "/a/rcm-fmea-add-item": true,
         "/a/rcm-fmea-create-draft": true,
         "/a/rcm-fmea-edit-item": true,
+        "/a/rcm-fmea-remove-item": true,
         "/a/rcm-functional-failure-create": true,
         "/a/rcm-functional-failure-edit": true,
         "/a/rcm-functional-requirement-create": true,
         "/a/rcm-functional-requirement-edit": true,
+        "/a/rcm-remove-decision": true,
         "/d/rcm-activity-rows": true,
         "/d/rcm-analysis-rows": true,
         "/d/rcm-approved-fmea-item-options": true,
@@ -14610,11 +14848,13 @@
           "decisions": {
             "apply": true,
             "approve": true,
+            "delete": true,
             "edit": true
           },
           "decisions.grid": {
             "apply": true,
             "approve": true,
+            "delete": true,
             "edit": true
           },
           "decisions.title": true,
@@ -14648,9 +14888,11 @@
           "fr.table.title": true,
           "functional-actions": true,
           "items": {
+            "delete": true,
             "edit": true
           },
           "items.grid": {
+            "delete": true,
             "edit": true
           },
           "items.title": true,
@@ -16916,12 +17158,14 @@
         "/a/rcm-fmea-create-draft": true,
         "/a/rcm-fmea-edit-item": true,
         "/a/rcm-fmea-reject": true,
+        "/a/rcm-fmea-remove-item": true,
         "/a/rcm-fmea-submit": true,
         "/a/rcm-functional-failure-create": true,
         "/a/rcm-functional-failure-edit": true,
         "/a/rcm-functional-requirement-create": true,
         "/a/rcm-functional-requirement-edit": true,
         "/a/rcm-reject": true,
+        "/a/rcm-remove-decision": true,
         "/a/rcm-submit": true,
         "/d/rcm-activity-rows": true,
         "/d/rcm-analysis-rows": true,
@@ -17029,11 +17273,13 @@
           "decisions": {
             "apply": true,
             "approve": true,
+            "delete": true,
             "edit": true
           },
           "decisions.grid": {
             "apply": true,
             "approve": true,
+            "delete": true,
             "edit": true
           },
           "decisions.title": true,
@@ -17067,9 +17313,11 @@
           "fr.table.title": true,
           "functional-actions": true,
           "items": {
+            "delete": true,
             "edit": true
           },
           "items.grid": {
+            "delete": true,
             "edit": true
           },
           "items.title": true,
@@ -17194,6 +17442,7 @@
           "decisions": {
             "apply": true,
             "approve": true,
+            "delete": true,
             "edit": true
           },
           "decisions.grid": {
@@ -17232,6 +17481,7 @@
           "fr.table.title": true,
           "functional-actions": true,
           "items": {
+            "delete": true,
             "edit": true
           },
           "items.grid": {

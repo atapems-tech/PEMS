@@ -1,5 +1,51 @@
 {
   "addresses": {
+    "/a/maintenance-activity-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "maintenance-activity-create",
+      "kind": "action",
+      "parameters": {
+        "gate": "create",
+        "map": {
+          "code": "code",
+          "description": "description",
+          "groupId": "group",
+          "maintenanceTypeId": "maintenance-type",
+          "name": "name",
+          "nameFa": "name-fa"
+        },
+        "model": "maintenance.activity"
+      },
+      "redirect": "/p/maintenance-master-data",
+      "success": {
+        "en": "Maintenance activity created.",
+        "fa": "فعالیت تعمیراتی ساخته شد."
+      }
+    },
+    "/a/maintenance-activity-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "maintenance-activity-edit",
+      "kind": "action",
+      "parameters": {
+        "gate": "edit",
+        "map": {
+          "code": "code",
+          "description": "description",
+          "groupId": "group",
+          "maintenanceTypeId": "maintenance-type",
+          "name": "name",
+          "nameFa": "name-fa"
+        },
+        "model": "maintenance.activity"
+      },
+      "redirect": "/p/maintenance-master-data",
+      "success": {
+        "en": "Changes saved.",
+        "fa": "تغییرات ذخیره شد."
+      }
+    },
     "/a/maintenance-groups-create": {
       "handler": "record.create",
       "handlerGate": true,
@@ -2755,6 +2801,346 @@
       "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/f/maintenance-activity": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "nameFa",
+        "groupId",
+        "maintenanceTypeId",
+        "description"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "groupId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Group",
+            "fa": "گروه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "groupId",
+          "optionsFrom": "mmd-groups-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "maintenanceTypeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Maintenance type",
+            "fa": "نوع نگهداری"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "maintenanceTypeId",
+          "optionsFrom": "mmd-maintenance-types-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "nameFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Persian name",
+            "fa": "نام فارسی"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "nameFa",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "maintenance-activity",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/maintenance-activity-create",
+      "title": {
+        "en": "Create maintenance activity",
+        "fa": "ایجاد فعالیت تعمیراتی"
+      }
+    },
+    "/f/maintenance-activity/{id}": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "nameFa",
+        "groupId",
+        "maintenanceTypeId",
+        "description"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "groupId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Group",
+            "fa": "گروه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "groupId",
+          "optionsFrom": "mmd-groups-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "maintenanceTypeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Maintenance type",
+            "fa": "نوع نگهداری"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "maintenanceTypeId",
+          "optionsFrom": "mmd-maintenance-types-choices",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "nameFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Persian name",
+            "fa": "نام فارسی"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "nameFa",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "maintenance-activity",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/maintenance-activity-edit",
+      "title": {
+        "en": "Edit maintenance activity",
+        "fa": "ویرایش فعالیت تعمیراتی"
+      }
     },
     "/f/maintenance-groups": {
       "fieldOrder": [
@@ -6421,6 +6807,19 @@
               "actions": [
                 {
                   "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "MaintenanceMasterData.Edit",
+                  "tone": "secondary",
+                  "url": "/f/maintenance-activity/{maintenanceActivityId}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -6428,7 +6827,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-maintenance-activity-active?id={maintenanceActivityId}",
+                  "url": "/f/mmd-toggle-maintenance-activity-active?id={{id}}",
                   "values": {}
                 }
               ],
@@ -6445,7 +6844,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 160
+              "width": 240
             },
             "code": {
               "actions": [],
@@ -6560,7 +6959,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-certification-active?id={certificationId}",
+                  "url": "/f/mmd-toggle-certification-active?id={{id}}",
                   "values": {}
                 }
               ],
@@ -6658,7 +7057,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-condition-priority-mapping-active?id={conditionPriorityMappingId}",
+                  "url": "/f/mmd-toggle-condition-priority-mapping-active?id={{id}}",
                   "values": {}
                 }
               ],
@@ -6759,7 +7158,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-equipment-class-active?id={equipmentClassId}",
+                  "url": "/f/mmd-toggle-equipment-class-active?id={{id}}",
                   "values": {}
                 }
               ],
@@ -6871,6 +7270,19 @@
               "actions": [
                 {
                   "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "MaintenanceMasterData.Edit",
+                  "tone": "secondary",
+                  "url": "/f/evaluation-limit/{evaluationLimitId}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -6878,7 +7290,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-evaluation-limit-active?id={evaluationLimitId}",
+                  "url": "/f/mmd-toggle-evaluation-limit-active?id={{id}}",
                   "values": {}
                 }
               ],
@@ -6895,7 +7307,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 160
+              "width": 240
             },
             "evaluationProfile": {
               "actions": [],
@@ -7043,6 +7455,19 @@
               "actions": [
                 {
                   "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "MaintenanceMasterData.Edit",
+                  "tone": "secondary",
+                  "url": "/f/evaluation-profile/{evaluationProfileId}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -7050,7 +7475,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-evaluation-profile-active?id={evaluationProfileId}",
+                  "url": "/f/mmd-toggle-evaluation-profile-active?id={{id}}",
                   "values": {}
                 }
               ],
@@ -7067,7 +7492,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 160
+              "width": 240
             },
             "code": {
               "actions": [],
@@ -7236,7 +7661,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-failure-mode-active?id={failureModeId}",
+                  "url": "/f/mmd-toggle-failure-mode-active?id={{id}}",
                   "values": {}
                 }
               ],
@@ -7386,7 +7811,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-group-active?id={maintenanceGroupId}",
+                  "url": "/f/mmd-toggle-group-active?id={{id}}",
                   "values": {}
                 }
               ],
@@ -7502,7 +7927,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-maintenance-type-active?id={maintenanceTypeId}",
+                  "url": "/f/mmd-toggle-maintenance-type-active?id={{id}}",
                   "values": {}
                 }
               ],
@@ -7763,7 +8188,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-qualification-active?id={qualificationId}",
+                  "url": "/f/mmd-toggle-qualification-active?id={{id}}",
                   "values": {}
                 }
               ],
@@ -7861,7 +8286,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-skill-active?id={skillId}",
+                  "url": "/f/mmd-toggle-skill-active?id={{id}}",
                   "values": {}
                 }
               ],
@@ -7954,6 +8379,19 @@
               "actions": [
                 {
                   "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "MaintenanceMasterData.Edit",
+                  "tone": "secondary",
+                  "url": "/f/standard-reference/{standardReferenceId}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -7961,7 +8399,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-standard-reference-active?id={standardReferenceId}",
+                  "url": "/f/mmd-toggle-standard-reference-active?id={{id}}",
                   "values": {}
                 }
               ],
@@ -7978,7 +8416,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 160
+              "width": 240
             },
             "code": {
               "actions": [],
@@ -8094,7 +8532,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-maintenance-strategy-type-active?id={maintenanceStrategyTypeId}",
+                  "url": "/f/mmd-toggle-maintenance-strategy-type-active?id={{id}}",
                   "values": {}
                 }
               ],
@@ -8232,7 +8670,7 @@
         "new-activities": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/mmd-create-maintenance-activity"
+            "blocks[0].href": "/f/maintenance-activity"
           }
         },
         "new-certifications": {
@@ -8257,8 +8695,8 @@
         "new-evaluation-profiles": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/mmd-create-evaluation-profile",
-            "blocks[1].href": "/f/mmd-add-evaluation-limit"
+            "blocks[0].href": "/f/evaluation-profile",
+            "blocks[1].href": "/f/evaluation-limit"
           }
         },
         "new-groups": {
@@ -8297,7 +8735,7 @@
         "new-standards": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/mmd-create-standard-reference"
+            "blocks[0].href": "/f/standard-reference"
           }
         },
         "new-strategy-types": {
@@ -13352,6 +13790,8 @@
   "appliers": {},
   "definitions": {
     "action": [
+      "maintenance-activity-create",
+      "maintenance-activity-edit",
       "maintenance-groups-create",
       "maintenance-groups-edit",
       "maintenance-groups-toggle",
@@ -13383,6 +13823,7 @@
       "maintenance.strategy-approval"
     ],
     "form": [
+      "maintenance-activity",
       "maintenance-groups",
       "maintenance-plan-create",
       "maintenance-plan-generate-due",
@@ -13649,9 +14090,21 @@
               "fa": "این مقدار نباید از حد پایین‌تر ({= values['low-value']}) کمتر باشد."
             },
             "missing": false,
-            "on": "create",
             "show": {},
             "when": "values['high-value'] < values['low-value']"
+          },
+          {
+            "counts": [],
+            "field": "low-value",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "Enter at least one of the low or high values; an empty or assumed threshold is not saved.",
+              "fa": "حداقل یکی از مقدار پایین یا بالا باید وارد شود؛ آستانه‌ی خالی یا فرضی ثبت نمی‌شود."
+            },
+            "missing": false,
+            "show": {},
+            "when": "isEmpty(values['low-value']) and isEmpty(values['high-value'])"
           }
         ],
         "write": {
@@ -13680,6 +14133,21 @@
           {
             "permission": "MaintenanceMasterData.View",
             "roles": []
+          }
+        ],
+        "rules": [
+          {
+            "counts": [],
+            "field": "code",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "The code, name and variable type are required.",
+              "fa": "کد، نام و نوع متغیر الزامی هستند."
+            },
+            "missing": false,
+            "show": {},
+            "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name)) or isEmpty(trim(values['variable-type']))"
           }
         ],
         "unique": [
@@ -15181,6 +15649,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -15370,6 +15840,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -15559,6 +16031,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -15748,6 +16222,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -15937,6 +16413,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -16126,6 +16604,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -16315,6 +16795,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -16504,6 +16986,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -16693,6 +17177,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -16882,6 +17368,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -17071,6 +17559,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -17260,6 +17750,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -17449,6 +17941,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -17638,6 +18132,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -17846,6 +18342,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -18012,6 +18510,8 @@
     },
     "EngineeringManager": {
       "may": {
+        "/a/maintenance-activity-create": true,
+        "/a/maintenance-activity-edit": true,
         "/a/maintenance-groups-create": true,
         "/a/maintenance-groups-edit": true,
         "/a/maintenance-groups-toggle": true,
@@ -18055,6 +18555,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-create": true,
@@ -18161,6 +18663,7 @@
           "failure-lists": true,
           "g-activities": true,
           "g-activities.table": {
+            "edit": true,
             "toggle": true
           },
           "g-certifications": true,
@@ -18177,10 +18680,12 @@
           },
           "g-evaluation-limits": true,
           "g-evaluation-limits.table": {
+            "edit": true,
             "toggle": true
           },
           "g-evaluation-profiles": true,
           "g-evaluation-profiles.table": {
+            "edit": true,
             "toggle": true
           },
           "g-failure-modes": true,
@@ -18210,6 +18715,7 @@
           },
           "g-standards": true,
           "g-standards.table": {
+            "edit": true,
             "toggle": true
           },
           "g-strategy-types": true,
@@ -18349,6 +18855,8 @@
     },
     "EngineeringSupervisor": {
       "may": {
+        "/a/maintenance-activity-create": true,
+        "/a/maintenance-activity-edit": true,
         "/a/maintenance-groups-create": true,
         "/a/maintenance-groups-edit": true,
         "/a/maintenance-groups-toggle": true,
@@ -18392,6 +18900,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-create": true,
@@ -18498,6 +19008,7 @@
           "failure-lists": true,
           "g-activities": true,
           "g-activities.table": {
+            "edit": true,
             "toggle": true
           },
           "g-certifications": true,
@@ -18514,10 +19025,12 @@
           },
           "g-evaluation-limits": true,
           "g-evaluation-limits.table": {
+            "edit": true,
             "toggle": true
           },
           "g-evaluation-profiles": true,
           "g-evaluation-profiles.table": {
+            "edit": true,
             "toggle": true
           },
           "g-failure-modes": true,
@@ -18547,6 +19060,7 @@
           },
           "g-standards": true,
           "g-standards.table": {
+            "edit": true,
             "toggle": true
           },
           "g-strategy-types": true,
@@ -18709,6 +19223,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -18898,6 +19414,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -19087,6 +19605,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -19276,6 +19796,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -19465,6 +19987,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -19654,6 +20178,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -19843,6 +20369,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -20032,6 +20560,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -20221,6 +20751,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -20410,6 +20942,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -20599,6 +21133,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -20788,6 +21324,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -20977,6 +21515,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -21166,6 +21706,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -21355,6 +21897,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -21544,6 +22088,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -21733,6 +22279,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -21922,6 +22470,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -22111,6 +22661,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -22300,6 +22852,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -22508,6 +23062,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -22716,6 +23272,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -22924,6 +23482,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -23132,6 +23692,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -23340,6 +23902,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -23525,6 +24089,8 @@
     },
     "MaintenanceEngineer": {
       "may": {
+        "/a/maintenance-activity-create": true,
+        "/a/maintenance-activity-edit": true,
         "/a/maintenance-groups-create": true,
         "/a/maintenance-groups-edit": true,
         "/a/maintenance-groups-toggle": true,
@@ -23568,6 +24134,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-create": true,
@@ -23674,6 +24242,7 @@
           "failure-lists": true,
           "g-activities": true,
           "g-activities.table": {
+            "edit": true,
             "toggle": true
           },
           "g-certifications": true,
@@ -23690,10 +24259,12 @@
           },
           "g-evaluation-limits": true,
           "g-evaluation-limits.table": {
+            "edit": true,
             "toggle": true
           },
           "g-evaluation-profiles": true,
           "g-evaluation-profiles.table": {
+            "edit": true,
             "toggle": true
           },
           "g-failure-modes": true,
@@ -23723,6 +24294,7 @@
           },
           "g-standards": true,
           "g-standards.table": {
+            "edit": true,
             "toggle": true
           },
           "g-strategy-types": true,
@@ -23885,6 +24457,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -24074,6 +24648,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -24263,6 +24839,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -24471,6 +25049,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -24660,6 +25240,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -24849,6 +25431,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -25038,6 +25622,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -25227,6 +25813,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -25416,6 +26004,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -25605,6 +26195,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -25794,6 +26386,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -25983,6 +26577,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -26172,6 +26768,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -26361,6 +26959,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -26550,6 +27150,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -26739,6 +27341,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -26928,6 +27532,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -27117,6 +27723,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -27306,6 +27914,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -27495,6 +28105,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -27684,6 +28296,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -27873,6 +28487,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -28062,6 +28678,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -28251,6 +28869,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -28440,6 +29060,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -28629,6 +29251,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -28818,6 +29442,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -29007,6 +29633,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -29196,6 +29824,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -29385,6 +30015,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -29574,6 +30206,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -29763,6 +30397,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -29952,6 +30588,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -30141,6 +30779,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -30330,6 +30970,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -30519,6 +31161,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -30685,6 +31329,8 @@
     },
     "SystemAdmin": {
       "may": {
+        "/a/maintenance-activity-create": true,
+        "/a/maintenance-activity-edit": true,
         "/a/maintenance-groups-create": true,
         "/a/maintenance-groups-edit": true,
         "/a/maintenance-groups-toggle": true,
@@ -30733,6 +31379,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-create": true,
@@ -30854,6 +31502,7 @@
           "failure-lists": true,
           "g-activities": true,
           "g-activities.table": {
+            "edit": true,
             "toggle": true
           },
           "g-certifications": true,
@@ -30870,10 +31519,12 @@
           },
           "g-evaluation-limits": true,
           "g-evaluation-limits.table": {
+            "edit": true,
             "toggle": true
           },
           "g-evaluation-profiles": true,
           "g-evaluation-profiles.table": {
+            "edit": true,
             "toggle": true
           },
           "g-failure-modes": true,
@@ -30903,6 +31554,7 @@
           },
           "g-standards": true,
           "g-standards.table": {
+            "edit": true,
             "toggle": true
           },
           "g-strategy-types": true,
@@ -31081,6 +31733,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -31391,6 +32045,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,
@@ -31580,6 +32236,8 @@
         "/d/maintenance.strategy-type": true,
         "/d/maintenance.strategy-type.options": true,
         "/d/maintenance.strategy.options": true,
+        "/f/maintenance-activity": true,
+        "/f/maintenance-activity/{id}": true,
         "/f/maintenance-groups": true,
         "/f/maintenance-groups/{id}": true,
         "/f/maintenance-plan-generate-due": true,

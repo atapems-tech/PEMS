@@ -3465,25 +3465,21 @@
             "handler": "record.update",
             "parameters": {
               "defaults": {
+                "signed-by": "$userFullName",
                 "signed-date": "$now"
               },
-              "map": {
-                "signedByName": "signed-by"
-              },
-              "model": "correspondence.letter",
-              "required": [
-                "signed-by"
-              ]
+              "gate": "sign",
+              "map": {},
+              "model": "correspondence.letter"
             },
             "values": {
-              "id": "field:letterId",
-              "signedByName": "field:signedByName"
+              "id": "field:id"
             }
           }
         ]
       },
       "permission": "Correspondence.View",
-      "redirect": "/p/letter-details?id={letterId}",
+      "redirect": "/p/letter-details?id={id}",
       "success": {
         "en": "Letter signed.",
         "fa": "نامه امضا شد."
@@ -6260,7 +6256,7 @@
             "name": "canReplyRefer"
           },
           {
-            "expression": "isEmpty(row['signed-by'])",
+            "gate": "sign",
             "name": "canSign"
           },
           {
@@ -6512,7 +6508,7 @@
             "name": "canReplyRefer"
           },
           {
-            "expression": "isEmpty(row['signed-by'])",
+            "gate": "sign",
             "name": "canSign"
           },
           {
@@ -15431,134 +15427,6 @@
         "fa": "بازگشت برای اصلاح"
       }
     },
-    "/f/letter-sign": {
-      "fieldOrder": [
-        "letterId",
-        "signedByName"
-      ],
-      "fields": {
-        "letterId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "number",
-          "label": {
-            "en": "Record",
-            "fa": "رکورد"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "letterId",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "signedByName": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Type your full name to sign",
-            "fa": "نام کامل خود را برای امضا بنویسید"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "signedByName",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "letter-sign",
-      "kind": "form",
-      "mode": "create",
-      "submits": "/a/letter-sign",
-      "title": {
-        "en": "Sign / acknowledge",
-        "fa": "امضا / تأیید دریافت"
-      }
-    },
-    "/f/letter-sign/{id}": {
-      "fieldOrder": [
-        "letterId",
-        "signedByName"
-      ],
-      "fields": {
-        "letterId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "number",
-          "label": {
-            "en": "Record",
-            "fa": "رکورد"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "letterId",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "signedByName": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Type your full name to sign",
-            "fa": "نام کامل خود را برای امضا بنویسید"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "signedByName",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "letter-sign",
-      "kind": "form",
-      "mode": "edit",
-      "submits": "/a/letter-sign",
-      "title": {
-        "en": "Sign / acknowledge",
-        "fa": "امضا / تأیید دریافت"
-      }
-    },
     "/f/letter-template": {
       "fieldOrder": [
         "name",
@@ -17855,16 +17723,20 @@
                   "values": {}
                 },
                 {
+                  "confirm": {
+                    "en": "Sign this letter in your name?",
+                    "fa": "این نامه به نام شما امضا شود؟"
+                  },
                   "inDialog": false,
                   "key": "sign",
                   "label": {
                     "en": "Sign",
                     "fa": "امضا"
                   },
-                  "method": "get",
+                  "method": "post",
                   "showWhen": "row.canSign == true",
                   "tone": "secondary",
-                  "url": "/f/letter-sign?letterId={id}",
+                  "url": "/a/letter-sign",
                   "values": {}
                 },
                 {
@@ -22412,7 +22284,6 @@
       "letter-response-due",
       "letter-resubmit",
       "letter-return-revision",
-      "letter-sign",
       "letter-template",
       "letter-upload-attachment"
     ],
@@ -22485,8 +22356,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -22523,8 +22392,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -22561,8 +22428,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -22599,8 +22464,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -22637,8 +22500,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -22799,8 +22660,6 @@
         "/f/letter-resubmit/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true,
         "/p/letter-cartable-report": true,
@@ -23073,8 +22932,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -23111,8 +22968,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -23149,8 +23004,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -23187,8 +23040,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -23225,8 +23076,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -23263,8 +23112,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -23301,8 +23148,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -23463,8 +23308,6 @@
         "/f/letter-resubmit/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true,
         "/p/letter-cartable-report": true,
@@ -23869,8 +23712,6 @@
         "/f/letter-resubmit/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-template": true,
         "/f/letter-template/{id}": true,
         "/f/letter-upload-attachment": true,
@@ -24295,8 +24136,6 @@
         "/f/letter-resubmit/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-template": true,
         "/f/letter-template/{id}": true,
         "/f/letter-upload-attachment": true,
@@ -24713,8 +24552,6 @@
         "/f/letter-resubmit/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true,
         "/p/letter-cartable-report": true,
@@ -24987,8 +24824,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25025,8 +24860,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25063,8 +24896,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25101,8 +24932,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25139,8 +24968,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25177,8 +25004,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25215,8 +25040,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25253,8 +25076,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25291,8 +25112,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25329,8 +25148,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25367,8 +25184,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25405,8 +25220,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25443,8 +25256,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25481,8 +25292,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25519,8 +25328,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25557,8 +25364,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25595,8 +25400,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25633,8 +25436,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25671,8 +25472,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25709,8 +25508,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25747,8 +25544,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25785,8 +25580,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25823,8 +25616,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25861,8 +25652,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25899,8 +25688,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25937,8 +25724,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -25975,8 +25760,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26013,8 +25796,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26051,8 +25832,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26089,8 +25868,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26127,8 +25904,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26165,8 +25940,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26203,8 +25976,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26241,8 +26012,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26279,8 +26048,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26317,8 +26084,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26355,8 +26120,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26393,8 +26156,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26431,8 +26192,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26469,8 +26228,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26507,8 +26264,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26545,8 +26300,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26583,8 +26336,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26621,8 +26372,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26659,8 +26408,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26697,8 +26444,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26735,8 +26480,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26773,8 +26516,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26811,8 +26552,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26849,8 +26588,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26887,8 +26624,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26925,8 +26660,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -26963,8 +26696,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -27001,8 +26732,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -27039,8 +26768,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -27077,8 +26804,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -27115,8 +26840,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -27153,8 +26876,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -27191,8 +26912,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -27229,8 +26948,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -27267,8 +26984,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -27305,8 +27020,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -27478,8 +27191,6 @@
         "/f/letter-resubmit/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-template": true,
         "/f/letter-template/{id}": true,
         "/f/letter-upload-attachment": true,
@@ -27772,8 +27483,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -27810,8 +27519,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },
@@ -27848,8 +27555,6 @@
         "/f/letter-response-due/{id}": true,
         "/f/letter-return-revision": true,
         "/f/letter-return-revision/{id}": true,
-        "/f/letter-sign": true,
-        "/f/letter-sign/{id}": true,
         "/f/letter-upload-attachment": true,
         "/f/letter-upload-attachment/{id}": true
       },

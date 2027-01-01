@@ -1776,6 +1776,72 @@
         "fa": "پیشنهاد ثبت شد."
       }
     },
+    "/a/tender-take-back-invitation": {
+      "handler": "action.steps",
+      "handlerGate": true,
+      "key": "tender-take-back-invitation",
+      "kind": "action",
+      "parameters": {
+        "steps": [
+          {
+            "as": "invited",
+            "handler": "record.read",
+            "parameters": {
+              "model": "supply.tender-invited-vendor",
+              "permission": "Tender.Edit"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "tender",
+            "handler": "record.read",
+            "parameters": {
+              "model": "supply.tender",
+              "permission": "Tender.Edit"
+            },
+            "values": {
+              "id": "step:invited.tender"
+            }
+          },
+          {
+            "as": "draft",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "An invitation is taken back only while the tender is a draft.",
+                    "fa": "دعوت فقط تا وقتی مناقصه پیش‌نویس است پس گرفته می‌شود."
+                  },
+                  "when": "values.status != 'Draft'"
+                }
+              ]
+            },
+            "values": {
+              "status": "step:tender.tender-status"
+            }
+          },
+          {
+            "handler": "record.delete",
+            "parameters": {
+              "gate": "edit",
+              "model": "supply.tender-invited-vendor",
+              "permission": "Tender.Edit"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          }
+        ]
+      },
+      "permission": "Tender.Edit",
+      "success": {
+        "en": "The invitation was taken back.",
+        "fa": "دعوت پس گرفته شد."
+      }
+    },
     "/d/tender-bids": {
       "key": "tender-bids",
       "kind": "data-source",
@@ -2232,6 +2298,11 @@
             "field": "vendor",
             "label": "name",
             "name": "vendorText"
+          },
+          {
+            "field": "tender",
+            "label": "tender-status",
+            "name": "tenderStatus"
           }
         ],
         "model": "supply.tender-invited-vendor",
@@ -6359,9 +6430,46 @@
         "vendors.table": {
           "columnOrder": [
             "vendor",
-            "qualificationConfirmed"
+            "qualificationConfirmed",
+            "_actions"
           ],
           "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "confirm": {
+                    "en": "Take back the invitation of this vendor?",
+                    "fa": "دعوت این فروشنده پس گرفته شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Take back",
+                    "fa": "پس گرفتن"
+                  },
+                  "method": "post",
+                  "permission": "Tender.Edit",
+                  "showWhen": "row.tenderStatus == 'Draft'",
+                  "tone": "danger",
+                  "url": "/a/tender-take-back-invitation",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
             "qualificationConfirmed": {
               "actions": [],
               "filterable": false,
@@ -6409,9 +6517,46 @@
         "vendors.table.grid": {
           "columnOrder": [
             "vendor",
-            "qualificationConfirmed"
+            "qualificationConfirmed",
+            "_actions"
           ],
           "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "confirm": {
+                    "en": "Take back the invitation of this vendor?",
+                    "fa": "دعوت این فروشنده پس گرفته شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Take back",
+                    "fa": "پس گرفتن"
+                  },
+                  "method": "post",
+                  "permission": "Tender.Edit",
+                  "showWhen": "row.tenderStatus == 'Draft'",
+                  "tone": "danger",
+                  "url": "/a/tender-take-back-invitation",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
             "qualificationConfirmed": {
               "actions": [],
               "filterable": false,
@@ -6480,7 +6625,8 @@
       "tender-respond-clarification",
       "tender-select-winner",
       "tender-send-invitations",
-      "tender-submit-bid"
+      "tender-submit-bid",
+      "tender-take-back-invitation"
     ],
     "component": [
       "tender-bids",
@@ -6591,7 +6737,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -6663,7 +6811,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -6735,7 +6885,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -6807,7 +6959,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -6879,7 +7033,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -6900,6 +7056,7 @@
         "/a/tender-select-winner": true,
         "/a/tender-send-invitations": true,
         "/a/tender-submit-bid": true,
+        "/a/tender-take-back-invitation": true,
         "/d/tender-bids": true,
         "/d/tender-clarifications": true,
         "/d/tender-head": true,
@@ -6973,8 +7130,12 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
-          "vendors.table.grid": true,
+          "vendors.table": {
+            "delete": true
+          },
+          "vendors.table.grid": {
+            "delete": true
+          },
           "vendors.table.title": true
         }
       }
@@ -7045,7 +7206,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -7117,7 +7280,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -7189,7 +7354,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -7261,7 +7428,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -7333,7 +7502,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -7405,7 +7576,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -7477,7 +7650,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -7495,6 +7670,7 @@
         "/a/tender-respond-clarification": true,
         "/a/tender-send-invitations": true,
         "/a/tender-submit-bid": true,
+        "/a/tender-take-back-invitation": true,
         "/d/tender-bids": true,
         "/d/tender-clarifications": true,
         "/d/tender-head": true,
@@ -7568,8 +7744,12 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
-          "vendors.table.grid": true,
+          "vendors.table": {
+            "delete": true
+          },
+          "vendors.table.grid": {
+            "delete": true
+          },
           "vendors.table.title": true
         }
       }
@@ -7640,7 +7820,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -7657,6 +7839,7 @@
         "/a/tender-respond-clarification": true,
         "/a/tender-send-invitations": true,
         "/a/tender-submit-bid": true,
+        "/a/tender-take-back-invitation": true,
         "/d/tender-bids": true,
         "/d/tender-clarifications": true,
         "/d/tender-head": true,
@@ -7729,8 +7912,12 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
-          "vendors.table.grid": true,
+          "vendors.table": {
+            "delete": true
+          },
+          "vendors.table.grid": {
+            "delete": true
+          },
           "vendors.table.title": true
         }
       }
@@ -7801,7 +7988,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -7873,7 +8062,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -7945,7 +8136,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -8017,7 +8210,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -8089,7 +8284,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -8161,7 +8358,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -8178,6 +8377,7 @@
         "/a/tender-respond-clarification": true,
         "/a/tender-send-invitations": true,
         "/a/tender-submit-bid": true,
+        "/a/tender-take-back-invitation": true,
         "/d/tender-bids": true,
         "/d/tender-clarifications": true,
         "/d/tender-head": true,
@@ -8250,8 +8450,12 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
-          "vendors.table.grid": true,
+          "vendors.table": {
+            "delete": true
+          },
+          "vendors.table.grid": {
+            "delete": true
+          },
           "vendors.table.title": true
         }
       }
@@ -8322,7 +8526,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -8394,7 +8600,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -8466,7 +8674,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -8538,7 +8748,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -8610,7 +8822,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -8682,7 +8896,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -8754,7 +8970,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -8826,7 +9044,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -8898,7 +9118,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -8970,7 +9192,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -9042,7 +9266,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -9114,7 +9340,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -9186,7 +9414,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -9258,7 +9488,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -9330,7 +9562,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -9402,7 +9636,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -9474,7 +9710,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -9546,7 +9784,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -9618,7 +9858,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -9690,7 +9932,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -9762,7 +10006,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -9834,7 +10080,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -9906,7 +10154,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -9978,7 +10228,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -10050,7 +10302,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -10122,7 +10376,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -10194,7 +10450,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -10266,7 +10524,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -10338,7 +10598,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -10410,7 +10672,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -10482,7 +10746,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -10554,7 +10820,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -10571,6 +10839,7 @@
         "/a/tender-respond-clarification": true,
         "/a/tender-send-invitations": true,
         "/a/tender-submit-bid": true,
+        "/a/tender-take-back-invitation": true,
         "/d/tender-bids": true,
         "/d/tender-clarifications": true,
         "/d/tender-head": true,
@@ -10643,8 +10912,12 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
-          "vendors.table.grid": true,
+          "vendors.table": {
+            "delete": true
+          },
+          "vendors.table.grid": {
+            "delete": true
+          },
           "vendors.table.title": true
         }
       }
@@ -10715,7 +10988,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -10787,7 +11062,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -10859,7 +11136,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -10931,7 +11210,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -11003,7 +11284,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -11075,7 +11358,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -11147,7 +11432,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -11219,7 +11506,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -11291,7 +11580,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -11363,7 +11654,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -11435,7 +11728,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -11507,7 +11802,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -11579,7 +11876,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -11651,7 +11950,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -11723,7 +12024,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -11795,7 +12098,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -11867,7 +12172,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -11939,7 +12246,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -12011,7 +12320,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -12083,7 +12394,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -12155,7 +12468,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -12227,7 +12542,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -12299,7 +12616,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -12317,6 +12636,7 @@
         "/a/tender-respond-clarification": true,
         "/a/tender-send-invitations": true,
         "/a/tender-submit-bid": true,
+        "/a/tender-take-back-invitation": true,
         "/d/tender-bids": true,
         "/d/tender-clarifications": true,
         "/d/tender-head": true,
@@ -12390,8 +12710,12 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
-          "vendors.table.grid": true,
+          "vendors.table": {
+            "delete": true
+          },
+          "vendors.table.grid": {
+            "delete": true
+          },
           "vendors.table.title": true
         }
       }
@@ -12469,7 +12793,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -12541,7 +12867,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }
@@ -12613,7 +12941,9 @@
           },
           "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.table": true,
+          "vendors.table": {
+            "delete": true
+          },
           "vendors.table.grid": true,
           "vendors.table.title": true
         }

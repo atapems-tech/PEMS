@@ -11064,6 +11064,22 @@
           },
           {
             "counts": [],
+            "field": "irn",
+            "holds": [],
+            "lookups": {
+              "receipt": "irn"
+            },
+            "message": {
+              "en": "Lines can only be changed while the IRN is in Draft status.",
+              "fa": "قلم فقط در وضعیت پیش‌نویس IRN تغییر می‌کند."
+            },
+            "missing": false,
+            "set": "correct",
+            "show": {},
+            "when": "lookups.receipt.state != 'draft'"
+          },
+          {
+            "counts": [],
             "field": "accepted-quantity",
             "holds": [],
             "lookups": {},
@@ -11546,10 +11562,24 @@
             "roles": []
           }
         ],
+        "rules": [
+          {
+            "counts": [],
+            "field": "maximum-quantity",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This value must be at least the lower limit ({= values['minimum-quantity']}).",
+              "fa": "این مقدار نباید از حد پایین‌تر ({= values['minimum-quantity']}) کمتر باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['maximum-quantity'] < values['minimum-quantity']"
+          }
+        ],
         "write": {
           "create": "warehouse.stock.write",
-          "delete": "warehouse.stock.delete",
-          "edit": "warehouse.stock.write"
+          "delete": "warehouse.stock.delete"
         }
       },
       "warehouse.storage-location": {
@@ -11741,11 +11771,25 @@
             "on": "create",
             "show": {},
             "when": "lookups.requisition.state != 'draft'"
+          },
+          {
+            "counts": [],
+            "field": "store-requisition",
+            "holds": [],
+            "lookups": {
+              "requisition": "store-requisition"
+            },
+            "message": {
+              "en": "A line can only be changed while the requisition is a Draft.",
+              "fa": "ردیف فقط در وضعیت پیش‌نویس درخواست تغییر می‌کند."
+            },
+            "missing": false,
+            "set": "correct",
+            "show": {},
+            "when": "lookups.requisition.state != 'draft'"
           }
         ],
-        "write": {
-          "delete": "warehouse.store-requisition-line.delete"
-        }
+        "write": {}
       },
       "warehouse.unit": {
         "fields": {

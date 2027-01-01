@@ -1,0 +1,945 @@
+{
+  "addresses": {
+    "/a/stock-limits-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "stock-limits-edit",
+      "kind": "action",
+      "parameters": {
+        "gate": "edit",
+        "map": {
+          "maximumQuantity": "maximum-quantity",
+          "minimumQuantity": "minimum-quantity",
+          "reorderPoint": "reorder-point"
+        },
+        "model": "warehouse.stock"
+      },
+      "redirect": "/p/material-item-details?id={materialItemId}",
+      "success": {
+        "en": "The stock limits were saved.",
+        "fa": "حدهای موجودی ذخیره شد."
+      }
+    },
+    "/f/stock-limits": {
+      "fieldOrder": [
+        "materialItemId",
+        "minimumQuantity",
+        "maximumQuantity",
+        "reorderPoint"
+      ],
+      "fields": {
+        "materialItemId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Material",
+            "fa": "متریال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "materialItemId",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "maximumQuantity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Maximum",
+            "fa": "حداکثر"
+          },
+          "labelHidden": false,
+          "min": 0,
+          "multiple": false,
+          "name": "maximumQuantity",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "minimumQuantity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Minimum",
+            "fa": "حداقل"
+          },
+          "labelHidden": false,
+          "min": 0,
+          "multiple": false,
+          "name": "minimumQuantity",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "reorderPoint": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Reorder point",
+            "fa": "نقطه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "min": 0,
+          "multiple": false,
+          "name": "reorderPoint",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "stock-limits",
+      "kind": "form",
+      "mode": "create",
+      "title": {
+        "en": "Stock limits",
+        "fa": "حدهای موجودی"
+      }
+    },
+    "/f/stock-limits/{id}": {
+      "fieldOrder": [
+        "materialItemId",
+        "minimumQuantity",
+        "maximumQuantity",
+        "reorderPoint"
+      ],
+      "fields": {
+        "materialItemId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Material",
+            "fa": "متریال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "materialItemId",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "maximumQuantity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Maximum",
+            "fa": "حداکثر"
+          },
+          "labelHidden": false,
+          "min": 0,
+          "multiple": false,
+          "name": "maximumQuantity",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "minimumQuantity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Minimum",
+            "fa": "حداقل"
+          },
+          "labelHidden": false,
+          "min": 0,
+          "multiple": false,
+          "name": "minimumQuantity",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "reorderPoint": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Reorder point",
+            "fa": "نقطه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "min": 0,
+          "multiple": false,
+          "name": "reorderPoint",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "stock-limits",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/stock-limits-edit",
+      "title": {
+        "en": "Stock limits",
+        "fa": "حدهای موجودی"
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "stock-limits-edit"
+    ],
+    "form": [
+      "stock-limits"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/stock",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/stock-limits-edit": true,
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/stock-limits-edit": true,
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/stock-limits-edit": true,
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/stock-limits-edit": true,
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/stock-limits-edit": true,
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/stock-limits-edit": true,
+        "/f/stock-limits": true,
+        "/f/stock-limits/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

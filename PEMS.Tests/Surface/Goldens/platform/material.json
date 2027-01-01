@@ -3460,9 +3460,41 @@
             "minimum",
             "maximum",
             "reorderPoint",
-            "status"
+            "status",
+            "_actions"
           ],
           "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Limits",
+                    "fa": "حدها"
+                  },
+                  "method": "get",
+                  "permission": "InventoryMasterData.Edit",
+                  "tone": "secondary",
+                  "url": "/f/stock-limits/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 110
+            },
             "available": {
               "actions": [],
               "filterable": true,
@@ -3636,9 +3668,41 @@
             "minimum",
             "maximum",
             "reorderPoint",
-            "status"
+            "status",
+            "_actions"
           ],
           "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Limits",
+                    "fa": "حدها"
+                  },
+                  "method": "get",
+                  "permission": "InventoryMasterData.Edit",
+                  "tone": "secondary",
+                  "url": "/f/stock-limits/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 110
+            },
             "available": {
               "actions": [],
               "filterable": true,
@@ -5491,8 +5555,12 @@
           "imports.table.title": true,
           "record": true,
           "stocks": true,
-          "stocks.table": true,
-          "stocks.table.grid": true,
+          "stocks.table": {
+            "edit": true
+          },
+          "stocks.table.grid": {
+            "edit": true
+          },
           "stocks.table.title": true,
           "transactions": true,
           "transactions.table": true,
@@ -5579,8 +5647,12 @@
           "imports.table.title": true,
           "record": true,
           "stocks": true,
-          "stocks.table": true,
-          "stocks.table.grid": true,
+          "stocks.table": {
+            "edit": true
+          },
+          "stocks.table.grid": {
+            "edit": true
+          },
           "stocks.table.title": true,
           "transactions": true,
           "transactions.table": true,
@@ -6332,8 +6404,12 @@
           "imports.table.title": true,
           "record": true,
           "stocks": true,
-          "stocks.table": true,
-          "stocks.table.grid": true,
+          "stocks.table": {
+            "edit": true
+          },
+          "stocks.table.grid": {
+            "edit": true
+          },
           "stocks.table.title": true,
           "transactions": true,
           "transactions.table": true,
@@ -7410,8 +7486,12 @@
           "imports.table.title": true,
           "record": true,
           "stocks": true,
-          "stocks.table": true,
-          "stocks.table.grid": true,
+          "stocks.table": {
+            "edit": true
+          },
+          "stocks.table.grid": {
+            "edit": true
+          },
           "stocks.table.title": true,
           "transactions": true,
           "transactions.table": true,
@@ -7489,7 +7569,9 @@
           "imports.table.title": true,
           "record": true,
           "stocks": true,
-          "stocks.table": true,
+          "stocks.table": {
+            "edit": true
+          },
           "stocks.table.grid": true,
           "stocks.table.title": true,
           "transactions": true,
@@ -7564,8 +7646,12 @@
           "imports.table.title": true,
           "record": true,
           "stocks": true,
-          "stocks.table": true,
-          "stocks.table.grid": true,
+          "stocks.table": {
+            "edit": true
+          },
+          "stocks.table.grid": {
+            "edit": true
+          },
           "stocks.table.title": true,
           "transactions": true,
           "transactions.table": true,
@@ -7642,8 +7728,12 @@
           "imports.table.title": true,
           "record": true,
           "stocks": true,
-          "stocks.table": true,
-          "stocks.table.grid": true,
+          "stocks.table": {
+            "edit": true
+          },
+          "stocks.table.grid": {
+            "edit": true
+          },
           "stocks.table.title": true,
           "transactions": true,
           "transactions.table": true,
