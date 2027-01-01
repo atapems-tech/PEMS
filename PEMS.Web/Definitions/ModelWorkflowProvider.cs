@@ -208,7 +208,8 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         var actors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var names = history.Select(h => h.GetValueOrDefault("created-by") as string).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (names.Count == 0) return actors;
-        foreach (var u in await db.Users.AsNoTracking().Where(u => names.Contains(u.UserName!)).Select(u => new { u.UserName, u.FullName }).ToListAsync(ct))
+        var users = await db.Users.AsNoTracking().Where(u => names.Contains(u.UserName!)).Select(u => new { u.UserName, u.FullName }).ToListAsync(ct);
+        foreach (var u in users)
             if (u.UserName is not null && !string.IsNullOrWhiteSpace(u.FullName)) actors[u.UserName] = u.FullName.Trim();
         return actors;
     }

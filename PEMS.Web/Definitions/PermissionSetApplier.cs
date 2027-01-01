@@ -39,9 +39,9 @@ public static class PermissionSetApplier
         var permissions = await AddPermissionsAsync(db, sets, ct);
         // The grants of the old permissions a converted module replaces go to their replacements first, so the default grants below do not switch on what an
         // administrator switched off, and a custom role keeps its access
-        var carried = 0;
-        foreach (var set in sets) carried += await CarryAsync(db, set.Key, set.Module, set.Declared, set.Root["replaces"] as JsonArray, problems, ct);
         var ids = await IdsAsync(db.Permissions.Select(p => new KeyValuePair<string, int>(p.Name, p.PermissionId)), ct);
+        var carried = 0;
+        foreach (var set in sets) carried += await CarryAsync(db, set, ids, problems, ct);
         var (added, reactivated) = await GrantAsync(db, sets, ids, problems, ct);
         var policies = await SeparateAsync(db, sets, ids, problems, ct);
         log?.LogInformation("Permission sets: {Permissions} permissions, {Roles} roles and {Grants} grants added, {Reactivated} grants switched on again and "
@@ -136,29 +136,29 @@ public static class PermissionSetApplier
     /// <summary>Carries the grants of each replaced permission to the permissions that replace it, for every role that has a grant of it (custom roles and
     /// Admin too). A role with an active grant of one of the old permissions gets the new one switched on; a role whose grants of them are all switched off
     /// gets it switched off, so it stays off (the default grants keep any grant row).</summary>
-    public static async Task<int> CarryAsync(PEMSDbContext db, string setKey, string? module, IReadOnlySet<string> declared, JsonArray? replaces,
-        List<string> problems, CancellationToken ct)
+    private static async Task<int> CarryAsync(PEMSDbContext db, PermissionSet set, IReadOnlyDictionary<string, int> ids, List<string> problems,
+        CancellationToken ct)
     {
-        if (replaces is null || replaces.Count == 0) return 0;
+        var replaces = set.Of("replaces").ToList();
+        if (set.Module is not { } module || replaces.Count == 0) return 0;
+        var replaced = replaces.Select(r => ids.GetValueOrDefault(Str(r["permission"]) ?? "")).Distinct().ToList();
+        var grants = (await db.RolePermissionGrants.Where(g => replaced.Contains(g.PermissionId)).Select(g => new { g.PermissionId, g.RoleId, g.IsActive })
+            .ToListAsync(ct)).ToLookup(g => g.PermissionId);
         var wanted = new Dictionary<(int Role, int Permission), bool>();
-        foreach (var item in replaces.OfType<JsonObject>())
+        foreach (var item in replaces)
         {
             var old = Str(item["permission"]);
-            if (old is null || module is null || !PermissionSetPart.Name.IsMatch(old) || !old.StartsWith(module + ".", StringComparison.Ordinal)) continue;
-            var oldId = await db.Permissions.Where(x => x.Name == old).Select(x => (int?)x.PermissionId).FirstOrDefaultAsync(ct);
-            if (oldId is null) continue;   // a new install: nothing to carry
-            var holders = await db.RolePermissionGrants.Where(g => g.PermissionId == oldId).Select(g => new { g.RoleId, g.IsActive }).ToListAsync(ct);
-            if (holders.Count == 0) continue;
+            if (old is null || !PermissionSetPart.Name.IsMatch(old) || !old.StartsWith(module + ".", StringComparison.Ordinal)) continue;
+            if (!ids.TryGetValue(old, out var oldId) || !grants[oldId].Any()) continue;   // a new install: nothing to carry
             foreach (var name in EntityJson.Names(item["by"]))
             {
-                if (!declared.Contains(name) && !PermissionSetPart.IsDerived(module, name))
-                    { problems.Add($"permission-set {setKey}: '{name}' replaces '{old}' but is not declared by the set; not carried."); continue; }
-                var newId = await db.Permissions.Where(x => x.Name == name).Select(x => (int?)x.PermissionId).FirstOrDefaultAsync(ct);
-                if (newId is null)
-                    { problems.Add($"permission-set {setKey}: '{name}' is not a permission yet; the grants of '{old}' are carried to it at the next start.");
+                if (!set.Declared.Contains(name) && !PermissionSetPart.IsDerived(module, name))
+                    { problems.Add($"permission-set {set.Key}: '{name}' replaces '{old}' but is not declared by the set; not carried."); continue; }
+                if (!ids.TryGetValue(name, out var newId))
+                    { problems.Add($"permission-set {set.Key}: '{name}' is not a permission yet; the grants of '{old}' are carried to it at the next start.");
                         continue; }
-                foreach (var h in holders)
-                    wanted[(h.RoleId, newId.Value)] = (wanted.TryGetValue((h.RoleId, newId.Value), out var on) && on) || h.IsActive;
+                foreach (var h in grants[oldId])
+                    wanted[(h.RoleId, newId)] = wanted.GetValueOrDefault((h.RoleId, newId)) || h.IsActive;
             }
         }
         return await AddMissingAsync(db, wanted, ct);
