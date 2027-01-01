@@ -10,6 +10,7 @@
   },
   "payload": {
     "module": { "slug": "maturity", "enabled": true },
+    "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "menu": { "title": { "en": "Process maturity", "fa": "بلوغ فرآیند" }, "icon": "bi-bar-chart-steps", "order": 650, "hidden": true },
     "permissions": {
       "maturity-access": {

@@ -40,7 +40,7 @@ and leaves SQL Server and Caddy alone. The Azure UAT deployment (`.github/workfl
 | File | Purpose |
 |---|---|
 | `deploy/deploy.ps1` | the one Windows entry point (Preflight · Deploy · Status · Smoke · VerifyRuntime · Rollback · Backup · MigrationScript · Migrate · AdoptEnv · PrepareVolumes · SyncKit · Package) |
-| `deploy/Build-Package.ps1` | `dotnet publish` (linux-x64) → strips user data, dev/UAT settings, Windows-only DLLs → secret scan → `release-manifest.json` (SHA-256 per file) → archive + `.sha256` |
+| `deploy/Build-Package.ps1` | `dotnet publish` (linux-x64) → strips user data, dev/UAT settings, Windows-only DLLs → secret scan → `pems-list.unsigned.json` (SHA-256 per file) → archive + `.sha256` |
 | `deploy/Convert-EfScript.ps1` | makes EF-generated SQL runnable by `sqlcmd` (raw `UPDATE`/`CHECK` statements wrapped in `EXEC(N'…')`; see §5) |
 | `deploy/remote/pems-docker.sh` | VM-side controller (runs as the docker-group user, no root): preflight, adopt-env, prepare-volumes, build, deploy, rollback, db-backup, db-apply … |
 | `deploy/docker/Dockerfile.release` | **offline** release image: new publish output laid over the existing base image `pems-web:0fc34ab` (identity-checked by image ID), Linux OCR wiring |

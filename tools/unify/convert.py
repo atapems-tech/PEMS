@@ -43,7 +43,7 @@ SECTION_ORDER = {
               "defaults", "seed", "import", "palette", "pages", "forms", "sources", "actions", "components"],
     "flow": ["flow", "shared", "facts", "statuses", "transitions", "actors", "timers", "effects", "legacy", "rows"],
     "screen": ["screen", "shared", "menu", "pages", "forms", "sources", "actions", "components"],
-    "module": ["module", "shared", "contents", "access", "menu", "permissions", "settings",
+    "module": ["module", "release", "shared", "contents", "access", "menu", "permissions", "settings",
                "seed", "pages", "forms", "sources", "actions", "components", "layouts"],
 }
 

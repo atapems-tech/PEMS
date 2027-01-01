@@ -21,7 +21,6 @@ new_sandbox() {
   printf 'PATH=/usr/bin\nDOTNET_VERSION=10\nASPNETCORE_ENVIRONMENT=Production\nConnectionStrings__PEMSConnection=Server=sqlserver;Database=PEMSDB;User Id=sa;Password=TopSecretValue123\n' > "$FAKE_STATE/container_env.pems-web"
   PKG=$SB/pkg; mkdir -p "$PKG"; echo x > "$PKG/PEMS.Web.dll"
   h=$(sha256sum "$PKG/PEMS.Web.dll" | cut -d' ' -f1); printf '{
-  "fileCount": 1,
   "files": [
     {
       "path": "PEMS.Web.dll",
@@ -30,7 +29,7 @@ new_sandbox() {
     }
   ]
 }
-' "$h" > "$PKG/release-manifest.json"
+' "$h" > "$PKG/pems-list.unsigned.json"
   KEYS=$SB/keys; mkdir -p "$KEYS"; echo k1 > "$KEYS/key-aaaa.xml"; echo k2 > "$KEYS/key-bbbb.xml"
 }
 run() { bash "$SCRIPT" "$@" > "$SB/out.txt" 2>&1; RC=$?; }
@@ -93,7 +92,7 @@ check "refuses to build on a base image whose identity changed" "[ $RC -ne 0 ] &
 
 prepare_ready; echo tampered >> "$PKG/PEMS.Web.dll"; run build "$PKG" 20260101000007-ggggggggg abc
 check "build refuses a package whose files do not match the manifest" "[ $RC -ne 0 ] && grep -q 'not matching the manifest' '$SB/out.txt' && ! grep -q 'rel-20260101000007' '$FAKE_STATE/images'"
-prepare_ready; echo '{}' > "$PKG/release-manifest.json"; run build "$PKG" 20260101000008-hhhhhhhhh abc
+prepare_ready; echo '{}' > "$PKG/pems-list.unsigned.json"; run build "$PKG" 20260101000008-hhhhhhhhh abc
 check "build fails closed on an unparseable manifest" "[ $RC -ne 0 ] && grep -q 'inconclusive' '$SB/out.txt'"
 
 echo "== deploy: success path"

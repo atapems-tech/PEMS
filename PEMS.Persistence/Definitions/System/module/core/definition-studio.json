@@ -10,6 +10,7 @@
   },
   "payload": {
     "module": { "slug": "definition-studio", "enabled": true },
+    "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "contents": { "screens": ["core.definition-studio"] },
     "menu": { "title": { "en": "Definition studio", "fa": "استودیوی تعریف‌ها" }, "icon": "bi-sliders2", "order": 1010 },
     "permissions": {

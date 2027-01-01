@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Application.Migration;
 using PEMS.Domain.Entities;
+using PEMS.Licensing.Formats;
 using PEMS.Tests.TestSupport;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
@@ -39,12 +40,12 @@ public sealed class PackageFeedApplierTests
         return new PackageFeedApplier(services.BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(), catalog, new PassThrough());
     }
 
-    private static (PackageManifest Manifest, IReadOnlyDictionary<string, byte[]> Files) Package(string mode, string rowsJson, string keyFields = "[\"Code\"]")
-    {
-        var data = $"{{ \"keyFields\": {keyFields}, \"rows\": {rowsJson} }}";
-        var manifest = new PackageManifest(1, PackageKind.Feed, null, "1.1.0", null, [], [new PackageDataSet("Department", mode, "data/Department.json", 2)], new Dictionary<string, string>(), "vendor-1", "sig");
-        return (manifest, new Dictionary<string, byte[]> { ["data/Department.json"] = Encoding.UTF8.GetBytes(data) });
-    }
+    private static PackageContent Feed(string entity, string mode, string data) => new(
+        new ProductList { Kind = PackageKind.Feed, Product = "1.1.0", DataSets = [new PackageDataSet(entity, mode, $"data/{entity}.json", 2)] }, true, "hash",
+        new Dictionary<string, byte[]> { [$"data/{entity}.json"] = Encoding.UTF8.GetBytes(data) });
+
+    private static PackageContent Package(string mode, string rowsJson, string keyFields = "[\"Code\"]")
+        => Feed("Department", mode, $"{{ \"keyFields\": {keyFields}, \"rows\": {rowsJson} }}");
 
     private async Task<List<(string Code, string Name)>> Rows()
     {
@@ -52,8 +53,7 @@ public sealed class PackageFeedApplierTests
         return (await db.Set<Department>().OrderBy(d => d.Code).ToListAsync()).Select(d => (d.Code, d.Name)).ToList();
     }
 
-    private static Task<FeedApplyResult> Apply(PackageFeedApplier a, (PackageManifest Manifest, IReadOnlyDictionary<string, byte[]> Files) p, bool dryRun = false)
-        => a.ApplyAsync(p.Manifest, p.Files, ["SystemAdmin"], dryRun);
+    private static Task<FeedApplyResult> Apply(PackageFeedApplier a, PackageContent p, bool dryRun = false) => a.ApplyAsync(p, ["SystemAdmin"], dryRun);
 
     private static (string En, string Fa) InBoth(TranslatableText text) => (DefaultTexts.In(text, "en"), DefaultTexts.In(text, "fa"));
 
@@ -152,8 +152,7 @@ public sealed class PackageFeedApplierTests
     [Fact]
     public async Task An_entity_the_catalog_does_not_register_is_refused()
     {
-        var manifest = new PackageManifest(1, PackageKind.Feed, null, "1.1.0", null, [], [new PackageDataSet("Users", "append", "data/Users.json", 1)], new Dictionary<string, string>(), "vendor-1", "sig");
-        var result = await Applier().ApplyAsync(manifest, new Dictionary<string, byte[]> { ["data/Users.json"] = Encoding.UTF8.GetBytes("""{ "keyFields": ["Id"], "rows": [ { "Id": "1" } ] }""") }, ["SystemAdmin"]);
+        var result = await Apply(Applier(), Feed("Users", "append", """{ "keyFields": ["Id"], "rows": [ { "Id": "1" } ] }"""));
         Assert.False(result.Ok);
         Assert.Contains("not an entity a feed may write", result.Error!.ToString());
     }
@@ -187,9 +186,9 @@ public sealed class PackageFeedApplierTests
     public void A_bad_csv_is_refused_with_a_reason(string csv) => Assert.Throws<FormatException>(() => FeedRows.Parse(csv));
 
     [Fact]
-    public async Task The_preview_names_the_key_and_the_refused_rows_and_a_build_with_a_refused_row_signs_nothing()
+    public async Task The_preview_names_the_key_and_the_refused_rows_and_a_build_with_a_refused_row_makes_no_package()
     {
-        var builder = new PackageBuilder(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), null!, Microsoft.Extensions.Logging.Abstractions.NullLogger<PackageBuilder>.Instance,
+        var builder = new PackageBuilder(null!, Microsoft.Extensions.Logging.Abstractions.NullLogger<PackageBuilder>.Instance,
             new EntityCatalog([EntityRegistration.Of(typeof(Department))! with { Writable = new HashSet<string> { "Code", "Name" } }]));
         var tooMany = await builder.PreviewFeedAsync("1.1.0", "Department", "append", "Code,Name\nD1,One\nD3,Three,extra");
         Assert.False(tooMany.Succeeded);                                                          // the CSV line with too many cells
@@ -201,7 +200,7 @@ public sealed class PackageFeedApplierTests
         Assert.Contains("2 row(s)", ok.Message);
         Assert.Contains("key Code", ok.Message);
         var built = await builder.BuildFeedAsync("1.1.0", "Department", "append", "Code,Name,Secret\nD1,One,x");
-        Assert.False(built.Success);                                                              // refused before anything is signed (and there is no signing key here either)
+        Assert.False(built.Success);                                                              // refused before a package is made
         Assert.Null(built.Bytes);
     }
 }

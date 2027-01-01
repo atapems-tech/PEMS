@@ -3,10 +3,13 @@ using PEMS.Licensing.Formats;
 
 namespace PEMS.Licensing.Crypto;
 
-/// <summary>One vendor public key the product accepts. <see cref="RetiredAfter"/> ends trust in licences issued after that instant.</summary>
+/// <summary>One vendor public key the product accepts. <see cref="RetiredAfter"/> ends trust in what is issued after that instant.</summary>
 public sealed record TrustedKey(string KeyId, string PublicKey, DateTimeOffset? RetiredAfter = null);
 
-/// <summary>The embedded set of vendor public keys (design 5.3). Rotation adds a key through a signed update, never through a setting.</summary>
+/// <summary>An envelope whose signature one of the trusted keys made.</summary>
+public sealed record OpenedFile(ParsedFile File, TrustedKey Key);
+
+/// <summary>An embedded set of vendor public keys (design 5.3). Rotation adds a key through a signed update, never through a setting.</summary>
 public sealed class TrustedKeySet
 {
     private readonly Dictionary<string, TrustedKey> _keys;
@@ -16,16 +19,44 @@ public sealed class TrustedKeySet
 
     public IReadOnlyCollection<TrustedKey> Keys => _keys.Values;
 
-    public bool TryGet(string keyId, out TrustedKey key) => _keys.TryGetValue(keyId, out key!);
-
-    /// <summary>Keys compiled into this assembly (empty until the real public key exists, plan row #107).</summary>
-    public static TrustedKeySet LoadEmbedded()
+    /// <summary>Reads an envelope of one format and checks its signature with the key it names.</summary>
+    public LicenseResult<OpenedFile> Open(string? text, string format)
     {
-        using var stream = typeof(TrustedKeySet).Assembly.GetManifestResourceStream("PEMS.Licensing.trusted-keys.json")
-            ?? throw new InvalidOperationException("Embedded trusted-keys.json is missing.");
-        var doc = JsonSerializer.Deserialize<TrustedKeyFile>(stream, LicenseJson.Options);
-        return new TrustedKeySet(doc?.Keys ?? new List<TrustedKey>());
+        var parsed = SignedFileCodec.Parse(text, format);
+        if (!parsed.Ok) return LicenseResult<OpenedFile>.Fail(parsed.Failure, parsed.Detail);
+        var file = parsed.Value!;
+        var signature = file.Envelope.Signature;
+        if (signature.Alg != FileFormats.AlgVendor) return LicenseResult<OpenedFile>.Fail(LicenseFailure.UnknownAlgorithm, signature.Alg);
+        if (signature.KeyId is null || !_keys.TryGetValue(signature.KeyId, out var key))
+            return LicenseResult<OpenedFile>.Fail(LicenseFailure.UnknownKey, signature.KeyId);
+        return Base64Url.TryDecode(key.PublicKey, out var publicKey) && Ed25519.Verify(publicKey, file.SignedMessage, file.SignatureBytes)
+            ? LicenseResult<OpenedFile>.Success(new OpenedFile(file, key))
+            : LicenseResult<OpenedFile>.Fail(LicenseFailure.BadSignature);
+    }
+
+    /// <summary>The licence keys compiled into this assembly (empty until the real public key exists, plan row #107).</summary>
+    public static TrustedKeySet LoadEmbedded() => new(EmbeddedKeys("trusted-keys.json"));
+
+    internal static IReadOnlyList<TrustedKey> EmbeddedKeys(string name)
+    {
+        using var stream = typeof(TrustedKeySet).Assembly.GetManifestResourceStream("PEMS.Licensing." + name)
+            ?? throw new InvalidOperationException($"Embedded {name} is missing.");
+        return JsonSerializer.Deserialize<TrustedKeyFile>(stream, LicenseJson.Options)?.Keys ?? [];
     }
 
     private sealed record TrustedKeyFile(List<TrustedKey> Keys);
+}
+
+/// <summary>The keys that may sign versions and packages. It is a type and a list of its own, so a licence key never opens an update and an update key never
+/// a licence.</summary>
+public sealed class UpdateKeys(IEnumerable<TrustedKey> keys)
+{
+    private readonly TrustedKeySet _keys = new(keys);
+
+    /// <summary>The update keys compiled into this assembly (empty until the owner makes the first one).</summary>
+    public static UpdateKeys Embedded { get; } = new(TrustedKeySet.EmbeddedKeys("trusted-update-keys.json"));
+
+    public IReadOnlyCollection<TrustedKey> Keys => _keys.Keys;
+
+    public LicenseResult<OpenedFile> Open(string? text) => _keys.Open(text, FileFormats.List);
 }

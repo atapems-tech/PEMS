@@ -163,6 +163,7 @@ Sections: `screen` (purpose, route, permission, `openIn`), `shared`, `menu`, `pa
 | Section | What it is for |
 |---|---|
 | `module` | `slug`, `enabled`, `order`, icon, licence (switch: chapter 10 section 5a) |
+| `release` | its version, the product versions it fits, what is new ([chapter 17](17-versions-and-releases.md)) |
 | `contents` | only the models, workflows and screens whose key starts with another module |
 | `access`, `permissions` | who uses its models, by group; permissions, roles, grants, separation of duties |
 | `menu` | its submenus, each once, with `items` for headings and links. A menu row an administrator changed keeps winning |

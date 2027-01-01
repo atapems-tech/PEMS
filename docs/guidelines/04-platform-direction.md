@@ -21,7 +21,7 @@ The reasons stand in the ADR log: [plan/adr](../../plan/adr/README.md).
 | Settings | one env file for each environment, secrets apart ([chapter 01](01-engineering-standards.md) section 4) |
 | Settings, definitions, registry (2026-11-06) | Three boxes. **Settings:** env files. **Definitions:** versioned records in the database. **Registry:** the words the code owns (field types, validators, actions, permissions, components). Code says *how*, data says *what* |
 | Licensing | on the premises, bound to machine and install time; request file, then a signed licence; lifetime or a term; perpetual licence with yearly maintenance; **no user limit**; virtual machines and Docker allowed; never phones home; free pages only from one list |
-| Editions and versions | the core has its own version, every module its own, tracked for each customer; limits come from the Supportability Matrix. Open: the matrix of editions, the "times" licence |
+| Editions and versions | the core has its own version, every module its own ([chapter 17](17-versions-and-releases.md)), tracked for each customer; limits come from the Supportability Matrix. Open: the matrix of editions, the "times" licence |
 | Customers | no fork for a customer; only tagged releases; a registry of customers and an archive of releases |
 | Workflow engine | one engine (`ModelFlows`); a workflow stands in its model and is changed in the designer with draft, check and publish. No engine or component names a workflow |
 | Work in the UI | licensing, install, update and version reports can be completed on the screen; a command line is an extra [R20] |
@@ -117,7 +117,8 @@ Enforced by the permission matrix (module `Definitions`); `DefinitionPolicyTable
 
 One signed zip installs, updates or feeds a customer (`MigrationPackage`, `FeedPlanner`). Versions, the signed list, the one update file, its states and the way back: [ADR-0018](../../plan/adr/0018-versions-and-one-file-update.md).
 
-- It is refused when the signer is unknown, or a file is changed, missing or not listed. An install needs an empty database, an update its from-version.
+- It is the zip of ADR-0018: `pems-list.json` and below `files/` what the list names. It is refused when the signer is unknown, or a file is changed, missing or not listed. An install needs an empty database, an update its from-version.
 - Sending it twice changes nothing. A feed is shown as a dry run first and written by the entity write actions.
 - Definitions of a package wait as drafts and keep the parts the customer changed; an administrator publishes them. Send the whole model or module, not a part of it.
-- Trusted public keys are settings (`Migrator:TrustedKeys`). The private key exists only in the vendor's own deployment; without it nothing can be signed.
+- The program holds no signing key: a package from the panel is `*.unsigned.zip`, and `PemsVendorTool sign` signs it on the computer of the owner. The keys it accepts are compiled in (`PEMS.Licensing/Crypto/trusted-update-keys.json`), apart from the licence keys.
+- Only a package of definitions may come without a signature (from one site to another); its checksums are checked all the same.

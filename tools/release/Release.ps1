@@ -1,0 +1,99 @@
+<#
+.SYNOPSIS
+  Builds a version of PEMS, once (docs/guidelines/17). The same on an own computer and in GitHub.
+
+.DESCRIPTION
+  Checks that the version, the tag and the tree belong together, runs the light checks, publishes the program for Windows (64 bits, with its own .NET),
+  keeps only the files a release holds, and writes the list of the version. The result is a folder:
+    program\      the program with pems-list.unsigned.json
+    symbols\      the debug symbols, for the library only
+    changes.md    what is new, by issue
+    PEMS-Setup-<version>-unsigned.exe    when the installer can be built here; only to try it
+  Then the owner signs the program folder with the vendor tool, where the key is, and runs this script again with -SetupOnly for the installer that is
+  handed out. No key is read or asked for here. Nothing is uploaded, and no database is touched.
+
+.EXAMPLE
+  tools\release\Release.ps1 -Version 2027.1.0
+  tools\release\Release.ps1 -Version 2027.1.0 -SetupOnly
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)][string]$Version,
+    [string]$OutDir,        # default: deploy\artifacts
+    [switch]$SkipTests,     # without the tests in .NET; the checks of the sources always run
+    [switch]$SetupOnly      # only the installer, of a program folder that is signed
+)
+$ErrorActionPreference = 'Stop'
+$repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+if (-not $OutDir) { $OutDir = Join-Path $repo 'deploy\artifacts' }
+$release = Join-Path $OutDir "pems-$Version"
+$program = Join-Path $release 'program'
+
+function Invoke-Step([string]$What, [scriptblock]$Run) {
+    Write-Host "== $What"
+    & $Run | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw "$What failed (exit $LASTEXITCODE); there is no release." }
+}
+
+# The installer of the program folder as it is. It is left out with a word when the script or the free tool NSIS is not here.
+function New-Setup([string]$Name) {
+    $build = Join-Path $repo 'deploy\installer\Build-Installer.ps1'
+    $known = (Get-Command makensis -ErrorAction SilentlyContinue) -or (Test-Path (Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'))
+    if (-not (Test-Path $build) -or -not $known) {
+        Write-Warning 'No installer was made: NSIS (makensis) or deploy\installer\Build-Installer.ps1 is not here.'
+        return
+    }
+    Write-Host "== Installer $Name"
+    & $build -Version $Version -ProgramFolder $program -OutFile (Join-Path $release $Name) | Out-Host
+}
+
+if ($SetupOnly) {
+    if (-not (Test-Path (Join-Path $program 'pems-list.json'))) { throw "The program folder is not signed yet: $program" }
+    New-Setup "PEMS-Setup-$Version.exe"
+    return
+}
+
+# ---- the version, the tag and the tree belong together
+Push-Location $repo
+try {
+    $said = ([xml](Get-Content (Join-Path $repo 'Directory.Build.props') -Raw)).SelectSingleNode('/Project/PropertyGroup/Version').InnerText.Trim()
+    if ($said -ne $Version) { throw "Directory.Build.props says version $said, not $Version." }
+    if (git status --porcelain) { throw 'The tree has changes that are not committed. A release is built from a commit.' }
+    $tags = @(git tag --points-at HEAD --list 'v[0-9]*')
+    if ($tags.Count -gt 0 -and $tags -notcontains "v$Version") { throw "This commit has the tag $($tags -join ', '), not v$Version." }
+    if ($tags.Count -eq 0 -and (git tag --list "v$Version")) {
+        throw "v$Version is the tag of another commit. A version is never made again: take the next number."
+    }
+    if ($tags.Count -eq 0) { Write-Warning "This commit has no tag v$Version, so this is a trial: its list names no tag." }
+    if (Test-Path $release) { throw "$release is there already. A version is built once; remove the folder if it was a trial." }
+
+    # ---- the checks; a red one stops
+    Invoke-Step 'Definitions' { python tools/unify/convert.py --check }
+    Invoke-Step 'Versions of the modules' { python tools/definitions/module_versions.py }
+    Invoke-Step 'State of the whole system' { python tools/definitions/score.py --check }
+    Invoke-Step 'Tests of the release tools' { python -m unittest discover -s tools/release }
+    if (-not $SkipTests) {
+        $last = git tag --list 'v[0-9]*' --merged 'HEAD^' --sort=-v:refname | Select-Object -First 1
+        Invoke-Step 'Light tests of what changed' { python tools/test-gates/gates.py --run --base $(if ($last) { $last } else { 'origin/main' }) }
+    }
+
+    # ---- one build
+    Invoke-Step 'Program' {
+        dotnet publish PEMS.Web/PEMS.Web.csproj -c Release -r win-x64 --self-contained true '-p:SatelliteResourceLanguages=en%3Bfa' -p:DebugType=portable `
+            -o $program --nologo -v minimal
+    }
+    $notices = Join-Path $repo 'THIRD-PARTY-NOTICES.txt'
+    if (Test-Path $notices) { Copy-Item $notices $program } else { Write-Warning 'THIRD-PARTY-NOTICES.txt is not there yet, so the program goes without it.' }
+    Invoke-Step 'List' { python tools/release/release_list.py $program --symbols (Join-Path $release 'symbols') }
+    $changes = python -X utf8 tools/release/changes.py
+    if ($LASTEXITCODE -ne 0) { throw 'The list of changes could not be made.' }
+    [System.IO.File]::WriteAllLines((Join-Path $release 'changes.md'), [string[]]$changes)
+    New-Setup "PEMS-Setup-$Version-unsigned.exe"
+}
+finally { Pop-Location }
+
+Write-Host ''
+Write-Host "Version $Version is built and not signed yet: $release"
+Write-Host 'Next, on the computer that has the update key:'
+Write-Host "  1. dotnet run --project tools/PemsVendorTool -- sign `"$program`" --key <key file>"
+Write-Host "  2. tools\release\Release.ps1 -Version $Version -SetupOnly"

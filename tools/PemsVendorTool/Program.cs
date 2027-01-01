@@ -21,6 +21,8 @@ string Required(string key) => values.TryGetValue(key, out var v) && !string.IsN
 if (!bool.TryParse(Required("VendorTool:Mode"), out var mode) || !mode)
     throw new InvalidOperationException("VendorTool__Mode must be true. This tool only runs on an owner computer (design 9.1).");
 
+if (args is [SignCommand.Name, ..]) return SignCommand.Run(args[1..], SignCommand.AskPassphrase, Console.Out);
+
 var settings = new VendorSettings(
     Required("VendorTool:DataDirectory"),
     Required("VendorTool:OperatorName"),
@@ -45,6 +47,7 @@ app.UseStaticFiles();
 app.UseRouting();
 app.MapRazorPages();
 app.Run();
+return 0;
 
 public sealed record VendorSettings(string DataDirectory, string OperatorName, int TransferCap, string Urls);
 

@@ -5,7 +5,7 @@
 # system libraries + tessdata). The base is a fixed, immutable layer - each release is "base + new app", so image size does not
 # grow release after release.
 #
-# Build context = the extracted package (publish output + release-manifest.json). User data is never part of an image:
+# Build context = the extracted package (publish output + pems-list.unsigned.json). User data is never part of an image:
 # uploads, logs, filestore and the DataProtection key ring are Docker volumes mounted by the Compose file.
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}

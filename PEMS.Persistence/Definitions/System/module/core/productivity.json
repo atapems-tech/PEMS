@@ -10,6 +10,7 @@
   },
   "payload": {
     "module": { "slug": "productivity", "enabled": true },
+    "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "menu": { "title": { "en": "Productivity and transformation", "fa": "بهره‌وری و تحول" }, "icon": "bi-graph-up-arrow", "order": 640, "hidden": true },
     "permissions": {
       "productivity-access": {

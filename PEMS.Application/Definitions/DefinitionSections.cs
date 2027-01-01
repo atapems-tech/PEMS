@@ -93,7 +93,8 @@ public static partial class DefinitionSections
         foreach (var (name, _) in payload)
             if (name != "$schema" && !Sections[kind].Contains(name))
                 problems.Add(new("/" + name, "unknown-section", "Def_Err_UnknownProperty", $"'{name}' is not a section of a {kind}."));
-        if (kind == Module) problems.AddRange(ModulePieces.Problems(Word(payload[Module]?["slug"]) ?? key, payload));
+        if (kind == Module)
+            problems.AddRange(ModulePieces.Problems(Word(payload[Module]?["slug"]) ?? key, payload).Concat(ModuleRelease.Problems(payload[ModuleRelease.Section])));
         if (Head(kind, key, payload, problems) is { } own) found.Add(own);
         if (MenuSection.Read(kind, key, payload, problems) is { } menu) found.Add(menu);
         // the staged import's six actions

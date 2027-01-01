@@ -5,6 +5,7 @@
     "(migrations merged later with an older timestamp, which that release never had).",
     "DatabaseUpgradePathSqlTests upgrades a copy of each to head and compares it with a fresh install;",
     "MigrationCompatibilityRulesTests keeps the migrations of every listed release unchanged (released-migrations.sha256).",
+    "A numbered release also has \"version\"; the oldest of them is the oldestOrigin of the next list (docs/guidelines/17, tools/release/release_list.py).",
     "Add an entry when you ship (docs/deployment/CODE_FIRST_DATABASE.md, 'Supported releases'); keep at least the last three (N-2)."
   ],
   "releases": [

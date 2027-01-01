@@ -13,6 +13,17 @@ VENDOR_ENV_FILE=./vendor.env dotnet run --project tools/PemsVendorTool
 
 Two flags keep it out of customer builds: the `PEMS_VENDOR_TOOL` compile constant (set only in this project) and `VendorTool__Mode=true` at run time. `PEMS.Tests` fails if `PEMS.Web` or any product project references this tool.
 
+## Sign a release or a package
+
+The list of a release (`tools/release/Release.ps1`) and of a package from the panel of the product is signed here, never there:
+
+```bash
+VendorTool__Mode=true dotnet run --project tools/PemsVendorTool -- sign <release folder or package.unsigned.zip> --key <key file>
+```
+
+The passphrase is asked. Every file is compared with the list first; a folder or package that is not complete is not signed. The product accepts only keys of
+`PEMS.Licensing/Crypto/trusted-update-keys.json`; a licence key signs no version and no package.
+
 ## Pages (every vendor step is a UI step, rule 20)
 
 | Page | Does |

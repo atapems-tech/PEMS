@@ -283,7 +283,7 @@ public sealed class HeldMemberEditingTests
         Assert.True((await r.Designer.SetTextAsync(reference, pointer, "Exported", "خروجی", User)).Success);
         Assert.True((await r.Workbench.PublishAsync(reference, User)).Success);
         var reader = source.New();
-        var packages = new PEMS.Web.Services.DefinitionPackages(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), reader.Definitions, reader.Db);
+        var packages = new PEMS.Web.Services.DefinitionPackages(reader.Definitions, reader.Db);
         var exported = await packages.CollectAsync([new(reference, null), new($"core:{kind}:{key}", null)]);
         var item = Assert.Single(exported.Items);   // once, however many of its parts are named
         Assert.Equal((kind, key, "core", 2), (item.Kind, item.Key, item.AppKey, item.VersionNumber));
@@ -292,8 +292,8 @@ public sealed class HeldMemberEditingTests
         var t = target.New();
         var alone = new DefinitionPackage(DefinitionPackage.CurrentFormat, DateTime.UtcNow, [item with { Kind = partKind, Key = partKey }]);
         var problem = Assert.Single((await t.Definitions.ImportAsync(alone, User)).Errors!, e => (e.Pointer, e.Code) == ("/items/0/kind", "unknown-kind"));
-        var refused = await new PEMS.Web.Services.DefinitionPackages(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), t.Definitions, t.Db)
-            .ImportAsync(new PEMS.Application.Migration.DefinitionPackageFile(null, null, new Dictionary<string, byte[]>(), alone.Items, null), User);
+        var refused = await new PEMS.Web.Services.DefinitionPackages(t.Definitions, t.Db)
+            .ImportAsync(new PEMS.Application.Migration.DefinitionPackageFile(null, alone.Items, null), User);
         Assert.False(refused.Ok);
         Assert.Contains(problem.In(persian: false), refused.Message.En, StringComparison.Ordinal);   // the reason stands in each language
         Assert.Contains(problem.In(persian: true), refused.Message.Fa, StringComparison.Ordinal);

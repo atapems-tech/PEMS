@@ -88,13 +88,12 @@ public sealed class LicenseIssuer
     /// <summary>Imports a licence issued before the ledger existed (plan #341): signature verified with a vendor public key, owner confirms the customer.</summary>
     public (bool Ok, string Message) Import(string licenceText, string customerRef, TrustedKeySet keys, string operatorName)
     {
-        var parsed = SignedFileCodec.Parse(licenceText, FileFormats.Licence);
-        if (!parsed.Ok) return (false, $"Rejected: {parsed.Failure}");
-        var file = parsed.Value!;
-        if (!keys.TryGet(file.Envelope.Signature.KeyId, out var key) || !Base64Url.TryDecode(key.PublicKey, out var pub) ||
-            !Ed25519.Verify(pub, file.SignedMessage, file.SignatureBytes))
-            return (false, "Rejected: the signature does not verify with any vendor key.");
-        var p = LicenseJson.FromBytes<LicensePayload>(file.PayloadBytes);
+        var opened = keys.Open(licenceText, FileFormats.Licence);
+        if (!opened.Ok)
+            return (false, opened.Failure is LicenseFailure.UnknownKey or LicenseFailure.BadSignature or LicenseFailure.UnknownAlgorithm
+                ? "Rejected: the signature does not verify with any vendor key."
+                : $"Rejected: {opened.Failure}");
+        var p = LicenseJson.FromBytes<LicensePayload>(opened.Value!.File.PayloadBytes);
         if (p is null) return (false, "Rejected: payload unreadable.");
         if (_ledger.GetLicence(p.LicenceId) is not null) return (false, "This licence is already in the ledger.");
         if (_ledger.GetCustomer(customerRef) is null) return (false, "Unknown customer reference.");
