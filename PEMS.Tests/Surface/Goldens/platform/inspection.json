@@ -997,6 +997,7 @@
         "/a/inspection-create": true,
         "/a/inspection-edit": true,
         "/a/inspection-raise-work-request": true,
+        "/d/inspection-fleet": true,
         "/f/inspection": true,
         "/f/inspection/{id}": true
       },
@@ -1008,6 +1009,7 @@
         "/a/inspection-create": true,
         "/a/inspection-edit": true,
         "/a/inspection-raise-work-request": true,
+        "/d/inspection-fleet": true,
         "/f/inspection": true,
         "/f/inspection/{id}": true
       },
@@ -1219,6 +1221,7 @@
         "/a/inspection-create": true,
         "/a/inspection-edit": true,
         "/a/inspection-raise-work-request": true,
+        "/d/inspection-fleet": true,
         "/f/inspection": true,
         "/f/inspection/{id}": true
       },
@@ -1325,6 +1328,7 @@
       "may": {
         "/a/inspection-create": true,
         "/a/inspection-edit": true,
+        "/d/inspection-fleet": true,
         "/f/inspection": true,
         "/f/inspection/{id}": true
       },
@@ -1520,6 +1524,7 @@
         "/a/inspection-create": true,
         "/a/inspection-edit": true,
         "/a/inspection-raise-work-request": true,
+        "/d/inspection-fleet": true,
         "/f/inspection": true,
         "/f/inspection/{id}": true
       },
@@ -1528,6 +1533,7 @@
     },
     "Viewer": {
       "may": {
+        "/d/inspection-fleet": true,
         "/f/inspection": true,
         "/f/inspection/{id}": true
       },

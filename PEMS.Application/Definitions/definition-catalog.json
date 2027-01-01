@@ -1685,6 +1685,7 @@
       "fields": { "type": ["array", "object"], "description": { "en": "The input fields of the source.", "fa": "ورودی fields منبع." } },
       "search": { "type": "array", "description": { "en": "The input search of the source.", "fa": "ورودی search منبع." } },
       "sort": { "type": "array", "description": { "en": "The input sort of the source.", "fa": "ورودی sort منبع." } },
+      "orderBy": { "type": "array", "description": { "en": "The input orderBy of the source.", "fa": "ورودی orderBy منبع." } },
       "where": { "type": "object", "description": { "en": "The input where of the source.", "fa": "ورودی where منبع." } },
       "as": { "type": "object", "description": { "en": "The input as of the source.", "fa": "ورودی as منبع." } },
       "lookups": { "type": "array", "description": { "en": "The input lookups of the source.", "fa": "ورودی lookups منبع." } },

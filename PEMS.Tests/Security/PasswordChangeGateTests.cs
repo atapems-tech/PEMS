@@ -30,7 +30,7 @@ public class PasswordChangeGateTests
     [InlineData(true, "Home", "ManagePasskeys")]
     [InlineData(true, "WebAuthn", null)]     // the registration itself
     [InlineData(true, "Account", null)]
-    [InlineData(false, "Home", null)]        // the setting is off until an installation turns it on
+    [InlineData(false, "Home", null)]        // an installation without https turns it off
     public async Task A_recovered_account_registers_a_passkey_first(bool asked, string controller, string? page)
     {
         var http = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(PasswordChangeGateFilter.NeedsPasskey, "true")], "test")) };

@@ -28,7 +28,7 @@ public static class StartMvc
         .AddControllersWithViews(options =>
         {
             options.Filters.Add(new AuthorizeFilter(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build()));
-            options.Filters.Add(new PasswordChangeGateFilter(configuration["Fido2:RequireAfterRecovery"] == "true"));   // on every request, not only at the sign-in
+            options.Filters.Add(new PasswordChangeGateFilter(configuration["Fido2:RequireAfterRecovery"] != "false"));   // on every request, not only at the sign-in
             options.Filters.Add<ApiExceptionFilter>();
             options.Filters.Add<UploadGuardFilter>();   // every uploaded file of every action: type, size, content, malware scan
 
