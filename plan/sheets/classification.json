@@ -279,9 +279,9 @@
     },
     {
       "kind": "controller",
-      "type": "PEMS.Web.Controllers.ModelApiController",
+      "type": "PEMS.Web.Api.V1.ModelApiController",
       "status": "host",
-      "reason": "the generic slug REST API of every model (SCRUM-1258, design 3.4d: /api/{module}/{model}), an engine endpoint over the derived data sources and actions: code by decision"
+      "reason": "the generic slug REST API of every model (SCRUM-1586: /api/v1/{module}/{model}), an engine endpoint over the derived data sources and actions: code by decision"
     },
     {
       "kind": "controller",

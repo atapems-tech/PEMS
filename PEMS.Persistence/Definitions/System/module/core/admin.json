@@ -1654,8 +1654,7 @@
                   {
                     "id": "steps",
                     "component": "stepper",
-                    "settings": { "hideWhenEmpty": true },
-                    "inputs": { "label": { "en": "Steps of the start", "fa": "مرحله‌های راه‌اندازی" }, "steps": [] }
+                    "inputs": { "hideWhenEmpty": true, "label": { "en": "Steps of the start", "fa": "مرحله‌های راه‌اندازی" }, "steps": [] }
                   },
                   {
                     "id": "next",
