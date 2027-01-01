@@ -115,7 +115,7 @@ Enforced by the permission matrix (module `Definitions`); `DefinitionPolicyTable
 
 ### The migration package
 
-One signed zip installs, updates or feeds a customer (`MigrationPackage`, `FeedPlanner`).
+One signed zip installs, updates or feeds a customer (`MigrationPackage`, `FeedPlanner`). Versions, the signed list, the one update file, its states and the way back: [ADR-0018](../../plan/adr/0018-versions-and-one-file-update.md).
 
 - It is refused when the signer is unknown, or a file is changed, missing or not listed. An install needs an empty database, an update its from-version.
 - Sending it twice changes nothing. A feed is shown as a dry run first and written by the entity write actions.
