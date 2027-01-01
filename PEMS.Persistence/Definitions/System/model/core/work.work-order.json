@@ -1326,11 +1326,34 @@
             {
               "as": "gate",
               "handler": "values.compute",
-              "parameters": {
-                "values": {
-                  "en": "(values.permitneeded == 'true' and values.status != 'Active' ? '\\n• Permit is required for this Job Plan but no Active permit is linked to this Work Order.' : '') + (values.lotoneeded == 'true' and isEmpty(values.permit) ? '\\n• LOTO (Isolation) is required for this Job Plan but no permit is linked to this Work Order.' : '') + (values.lotoneeded == 'true' and values.points == '0' ? '\\n• LOTO (Isolation) is required but no Isolation Point on the linked permit has been Verified.' : '') + (values.lotoneeded == 'true' and not isEmpty(values.points) and values.points != '0' and values.points != values.verified ? '\\n• LOTO (Isolation) is required but not all Isolation Points are Verified (' + values.verified + '/' + values.points + ').' : '') + ((values.permitneeded == 'true' or values.lotoneeded == 'true') and not isEmpty(values.rules) and values.rules != '0' and values.gas == '0' ? '\\n• A valid (Passed, not expired) Gas Test is required for this permit type but none exists.' : '')",
-                  "fa": "(values.permitneeded == 'true' and values.status != 'Active' ? '\\n• این دستورالعمل کار پرمیت لازم دارد ولی پرمیت فعالی به این دستور کار متصل نیست.' : '') + (values.lotoneeded == 'true' and isEmpty(values.permit) ? '\\n• این دستورالعمل کار ایزولاسیون (LOTO) لازم دارد ولی پرمیتی به این دستور کار متصل نیست.' : '') + (values.lotoneeded == 'true' and values.points == '0' ? '\\n• ایزولاسیون (LOTO) لازم است ولی هیچ نقطه‌ی ایزوله‌ای روی پرمیت متصل تأیید نشده است.' : '') + (values.lotoneeded == 'true' and not isEmpty(values.points) and values.points != '0' and values.points != values.verified ? '\\n• ایزولاسیون (LOTO) لازم است ولی همه‌ی نقاط ایزوله تأیید نشده‌اند (' + values.verified + '/' + values.points + ').' : '') + ((values.permitneeded == 'true' or values.lotoneeded == 'true') and not isEmpty(values.rules) and values.rules != '0' and values.gas == '0' ? '\\n• این نوع پرمیت تست گاز معتبر (قبول و منقضی‌نشده) لازم دارد ولی چنین تستی ثبت نشده است.' : '')"
+              "texts": {
+                "noPermitText": {
+                  "en": "Permit is required for this Job Plan but no Active permit is linked to this Work Order.",
+                  "fa": "این دستورالعمل کار پرمیت لازم دارد ولی پرمیت فعالی به این دستور کار متصل نیست."
+                },
+                "noPermitToIsolateText": {
+                  "en": "LOTO (Isolation) is required for this Job Plan but no permit is linked to this Work Order.",
+                  "fa": "این دستورالعمل کار ایزولاسیون (LOTO) لازم دارد ولی پرمیتی به این دستور کار متصل نیست."
+                },
+                "noPointText": {
+                  "en": "LOTO (Isolation) is required but no Isolation Point on the linked permit has been Verified.",
+                  "fa": "ایزولاسیون (LOTO) لازم است ولی هیچ نقطه‌ی ایزوله‌ای روی پرمیت متصل تأیید نشده است."
+                },
+                "notVerifiedText": {
+                  "en": "LOTO (Isolation) is required but not all Isolation Points are Verified",
+                  "fa": "ایزولاسیون (LOTO) لازم است ولی همه‌ی نقاط ایزوله تأیید نشده‌اند"
+                },
+                "noGasTestText": {
+                  "en": "A valid (Passed, not expired) Gas Test is required for this permit type but none exists.",
+                  "fa": "این نوع پرمیت تست گاز معتبر (قبول و منقضی‌نشده) لازم دارد ولی چنین تستی ثبت نشده است."
                 }
+              },
+              "compute": {
+                "noPermit": "if(values.permitneeded == 'true' and values.status != 'Active', '\\n• ' + values.noPermitText, '')",
+                "noPermitToIsolate": "if(values.lotoneeded == 'true' and isEmpty(values.permit), '\\n• ' + values.noPermitToIsolateText, '')",
+                "noPoint": "if(values.lotoneeded == 'true' and values.points == '0', '\\n• ' + values.noPointText, '')",
+                "notVerified": "if(values.lotoneeded == 'true' and not isEmpty(values.points) and values.points != '0' and values.points != values.verified, '\\n• ' + values.notVerifiedText + ' (' + values.verified + '/' + values.points + ').', '')",
+                "noGasTest": "if((values.permitneeded == 'true' or values.lotoneeded == 'true') and not isEmpty(values.rules) and values.rules != '0' and values.gas == '0', '\\n• ' + values.noGasTestText, '')"
               },
               "values": {
                 "step:ready": ["points", "verified", "rules", "gas"],
@@ -1343,11 +1366,17 @@
             {
               "as": "pass",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [{ "when": "not isEmpty(values.reasonsen)", "message": { "en": "Cannot release:{reasonsen}", "fa": "آزادسازی ممکن نیست:{reasonsfa}" } }],
-                "values": { "ok": "'yes'" }
-              },
-              "values": { "reasonsen": "step:gate.en", "reasonsfa": "step:gate.fa" }
+              "refuse": [
+                {
+                  "when": "not (isEmpty(values.noPermit) and isEmpty(values.noPermitToIsolate) and isEmpty(values.noPoint) and isEmpty(values.notVerified) and isEmpty(values.noGasTest))",
+                  "message": {
+                    "en": "Cannot release:{noPermit}{noPermitToIsolate}{noPoint}{notVerified}{noGasTest}",
+                    "fa": "آزادسازی ممکن نیست:{noPermit}{noPermitToIsolate}{noPoint}{notVerified}{noGasTest}"
+                  }
+                }
+              ],
+              "compute": { "ok": "'yes'" },
+              "values": { "step:gate": ["noPermit", "noPermitToIsolate", "noPoint", "notVerified", "noGasTest"] }
             },
             { "use": "move" },
             {
@@ -2132,6 +2161,19 @@
               "start": { "permission": "WorkOrder.Edit" }
             },
             {
+              "as": "words",
+              "handler": "values.compute",
+              "texts": {
+                "suppliedText": { "en": "Already supplied / required:", "fa": "تأمین‌شده / لازم:" },
+                "purchaseText": { "en": "Direct purchase, already sent to procurement or without a quantity:", "fa": "خرید مستقیم، قبلاً به تدارکات ارسال شده یا بدون مقدار:" }
+              },
+              "compute": {
+                "supplied": "if(isEmpty(values.stockLines), '', '\\n' + values.suppliedText + '\\n' + values.stockLines)",
+                "purchase": "if(isEmpty(values.purchaseLines), '', '\\n' + values.purchaseText + '\\n' + values.purchaseLines)"
+              },
+              "values": { "step:stock": ["stockLines", "purchaseLines"] }
+            },
+            {
               "handler": "values.compute",
               "refuse": [
                 {
@@ -2147,13 +2189,10 @@
                 },
                 {
                   "when": "number(values.raised) == 0 and (number(values.lines) == 0 or values.refusal == 'Whi_Err_NothingToRequest')",
-                  "message": {
-                    "en": "There is no stock line left to request.{= isEmpty(values.stockLines) ? '' : '\\nAlready supplied / required:\\n' + values.stockLines}{= isEmpty(values.purchaseLines) ? '' : '\\nDirect purchase, already sent to procurement or without a quantity:\\n' + values.purchaseLines}",
-                    "fa": "ردیف انباریِ تأمین‌نشده‌ای باقی نمانده است.{= isEmpty(values.stockLines) ? '' : '\\nتأمین‌شده / لازم:\\n' + values.stockLines}{= isEmpty(values.purchaseLines) ? '' : '\\nخرید مستقیم، قبلاً به تدارکات ارسال شده یا بدون مقدار:\\n' + values.purchaseLines}"
-                  }
+                  "message": { "en": "There is no stock line left to request.{supplied}{purchase}", "fa": "ردیف انباریِ تأمین‌نشده‌ای باقی نمانده است.{supplied}{purchase}" }
                 }
               ],
-              "values": { "step:stock": ["refusal", "stockLines", "purchaseLines"], "raised": "step:purchase.count", "lines": "step:stock.count" }
+              "values": { "step:stock": ["refusal"], "step:words": ["supplied", "purchase"], "raised": "step:purchase.count", "lines": "step:stock.count" }
             },
             {
               "handler": "workflow.start",

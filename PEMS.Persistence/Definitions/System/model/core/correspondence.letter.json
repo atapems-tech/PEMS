@@ -1308,13 +1308,33 @@
                     { "format": "xlsx", "text": { "en": "Export to Excel", "fa": "خروجی Excel" } },
                     { "format": "csv", "text": { "en": "Export to CSV", "fa": "خروجی CSV" } }
                   ],
-                  "part": {
-                    "href": "/a/letter-export-{format}?f.letterType={{params.letterType|url}}&f.letterNumber={{params.letterNumber|url}}&f.subject={{params.subject|url}}&f.sender={{params.sender|url}}&f.receiver={{params.receiver|url}}&f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.status={{params.status|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.starred={{params.starred|url}}&f.priority={{params.priority|url}}&f.hasAttachments={{params.hasAttachments|url}}&f.hasReferrals={{params.hasReferrals|url}}&f.overdueReferral={{params.overdueReferral|url}}&f.overdueResponse={{params.overdueResponse|url}}&f.unread={{params.unread|url}}&f.q={{params.q|url}}&f.folder={{params.folder|url}}&f.tagId={{params.tagId|url}}&f.confidentiality={{params.confidentiality|url}}&f.view={{params.view|url}}",
-                    "text": "{text}"
-                  }
+                  "part": { "href": "/a/letter-export-{format}", "text": "{text}" }
                 }
               ],
-              "filtered": true
+              "filtered": [
+                "letterType",
+                "letterNumber",
+                "subject",
+                "sender",
+                "receiver",
+                "projectId",
+                "disciplineId",
+                "status",
+                "fromDate",
+                "toDate",
+                "starred",
+                "priority",
+                "hasAttachments",
+                "hasReferrals",
+                "overdueReferral",
+                "overdueResponse",
+                "unread",
+                "q",
+                "folder",
+                "tagId",
+                "confidentiality",
+                "view"
+              ]
             }
           ],
           "content": [{ "id": "list", "list": "def:entity-list" }]
@@ -5753,7 +5773,7 @@
               "label": { "en": "Total", "fa": "کل" },
               "icon": "bi-envelope",
               "bindings": { "record": { "source": "/d/report-correspondence-grid", "idField": "field", "id": "TotalLetters", "map": { "value": "value" } } },
-              "col": { "sm": 6, "md": 2 },
+              "col": { "xs": 6, "md": 4, "xl": 2 },
               "row": "new",
               "filtered": true
             },
@@ -5764,7 +5784,7 @@
               "label": { "en": "Incoming", "fa": "ورودی" },
               "icon": "bi-envelope-arrow-down",
               "bindings": { "record": { "source": "/d/report-correspondence-grid", "idField": "field", "id": "TotalIncoming", "map": { "value": "value" } } },
-              "col": { "sm": 6, "md": 2 },
+              "col": { "xs": 6, "md": 4, "xl": 2 },
               "filtered": true
             },
             {
@@ -5774,7 +5794,7 @@
               "label": { "en": "Outgoing", "fa": "خروجی" },
               "icon": "bi-envelope-arrow-up",
               "bindings": { "record": { "source": "/d/report-correspondence-grid", "idField": "field", "id": "TotalOutgoing", "map": { "value": "value" } } },
-              "col": { "sm": 6, "md": 2 },
+              "col": { "xs": 6, "md": 4, "xl": 2 },
               "filtered": true
             },
             {
@@ -5784,7 +5804,7 @@
               "label": { "en": "Internal", "fa": "داخلی" },
               "icon": "bi-envelope",
               "bindings": { "record": { "source": "/d/report-correspondence-grid", "idField": "field", "id": "TotalInternal", "map": { "value": "value" } } },
-              "col": { "sm": 6, "md": 2 },
+              "col": { "xs": 6, "md": 4, "xl": 2 },
               "filtered": true
             },
             {
@@ -5794,7 +5814,7 @@
               "label": { "en": "Overdue Referrals", "fa": "ارجاعات معوق" },
               "icon": "bi-exclamation-triangle",
               "bindings": { "record": { "source": "/d/report-correspondence-grid", "idField": "field", "id": "OverdueReferrals", "map": { "value": "value" } } },
-              "col": { "sm": 6, "md": 2 },
+              "col": { "xs": 6, "md": 4, "xl": 2 },
               "filtered": true
             },
             {
@@ -5804,7 +5824,7 @@
               "label": { "en": "Avg. Referral Time (days)", "fa": "میانگین زمان ارجاع (روز)" },
               "icon": "bi-stopwatch",
               "bindings": { "record": { "source": "/d/report-correspondence-grid", "idField": "field", "id": "AvgReferralCompletionDays", "map": { "value": "value" } } },
-              "col": { "sm": 6, "md": 2 },
+              "col": { "xs": 6, "md": 4, "xl": 2 },
               "filtered": true
             },
             {

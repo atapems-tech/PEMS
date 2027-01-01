@@ -4957,19 +4957,23 @@
                 "items": { "source": "setup-items", "column": "number", "else": 0 },
                 "grants": { "source": "setup-grants", "column": "number", "else": 0 },
                 "documents": { "source": "setup-documents", "column": "number", "else": 0 },
-                "organization": { "expr": "if(true, if(figures.projects > 0 and figures.departments > 0, 'Ready', 'NotStarted'), 'Blocked')" },
-                "disciplinesDone": { "expr": "if(true, if(figures.disciplines > 0, 'Ready', 'NotStarted'), 'Blocked')" },
+                "organization": { "expr": "if(figures.projects > 0 and figures.departments > 0, 'Ready', 'NotStarted')" },
+                "disciplinesDone": { "expr": "if(figures.disciplines > 0, 'Ready', 'NotStarted')" },
                 "employeesDone": { "expr": "if(figures.departments > 0 and figures.disciplines > 0, if(figures.employees > 0, 'Ready', 'NotStarted'), 'Blocked')" },
                 "teamsDone": { "expr": "if(figures.groups > 0, if(figures.teams > 0, 'Ready', 'NotStarted'), 'Blocked')" },
                 "equipmentDone": { "expr": "if(figures.projects > 0 and figures.disciplines > 0, if(figures.equipment > 0, 'Ready', 'NotStarted'), 'Blocked')" },
                 "materials": { "expr": "if(figures.categories > 0 and figures.units > 0, if(figures.items > 0, 'Ready', 'NotStarted'), 'Blocked')" },
                 "documentsDone": { "expr": "if(figures.projects > 0, if(figures.documents > 0, 'Ready', 'NotStarted'), 'Blocked')" },
-                "permissions": { "expr": "if(true, if(figures.grants > 0, 'Ready', 'NotStarted'), 'Blocked')" },
-                "ai": { "expr": "if(true, if(site.ai, 'Ready', 'NotStarted'), 'Blocked')" },
+                "permissions": { "expr": "if(figures.grants > 0, 'Ready', 'NotStarted')" },
+                "ai": { "expr": "if(site.ai, 'Ready', 'NotStarted')" },
                 "total": { "expr": "9" },
-                "done": {
-                  "expr": "(if(figures.organization == 'Ready', 1, 0) + if(figures.disciplinesDone == 'Ready', 1, 0) + if(figures.employeesDone == 'Ready', 1, 0) + if(figures.teamsDone == 'Ready', 1, 0)) + (if(figures.equipmentDone == 'Ready', 1, 0) + if(figures.materials == 'Ready', 1, 0) + if(figures.documentsDone == 'Ready', 1, 0)) + (if(figures.permissions == 'Ready', 1, 0) + if(figures.ai == 'Ready', 1, 0))"
+                "peopleDone": {
+                  "expr": "if(figures.organization == 'Ready', 1, 0) + if(figures.disciplinesDone == 'Ready', 1, 0) + if(figures.employeesDone == 'Ready', 1, 0) + if(figures.teamsDone == 'Ready', 1, 0)"
                 },
+                "workDone": {
+                  "expr": "if(figures.equipmentDone == 'Ready', 1, 0) + if(figures.materials == 'Ready', 1, 0) + if(figures.documentsDone == 'Ready', 1, 0) + if(figures.permissions == 'Ready', 1, 0) + if(figures.ai == 'Ready', 1, 0)"
+                },
+                "done": { "expr": "figures.peopleDone + figures.workDone" },
                 "percent": { "expr": "round(figures.done * 100 / figures.total, 0)" }
               }
             },

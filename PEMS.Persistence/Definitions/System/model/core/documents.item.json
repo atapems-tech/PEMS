@@ -843,7 +843,7 @@
             { "id": "filters", "filters": { "use": "core.report-filters" }, "inputId": "report-engineering-filters", "resetUrl": "/p/report-engineering" },
             {
               "source": "/d/report-engineering-totals",
-              "col": { "sm": 6, "md": 2 },
+              "col": { "xs": 6, "md": 4, "xl": 2 },
               "tiles": [
                 {
                   "id": "kpi-TotalDocuments",
@@ -891,7 +891,7 @@
               "label": { "en": "Avg. Approval Time (days)", "fa": "میانگین زمان تأیید (روز)" },
               "icon": "bi-stopwatch",
               "bindings": { "record": { "source": "/d/report-engineering-totals", "first": true, "map": { "value": "AvgDaysToApprove" }, "numbers": { "value": 1 } } },
-              "col": { "sm": 6, "md": 2 },
+              "col": { "xs": 6, "md": 4, "xl": 2 },
               "filtered": true
             },
             {

@@ -6,7 +6,7 @@
 
 `"filtered": true`: every address of rows (/d/key) in the part asks `f.{name}` for each filter of the page, with the value of the page. A list names the
 filters it follows; a filter the address asks already stays as it is written. The `exportUrl` of a list and what a table is `asked` (`"asked": "?"`)
-follow them too, and the `args` of a list page say `filtered` as a part does. A part is kept short only when it gives back the same part. Standard library only.
+follow them too, as does the link (`href`) of an export (`/a/key`) or a document (`/x/key`, which takes the plain names), and the `args` of a list page say `filtered` as a part does. A part is kept short only when it gives back the same part. Standard library only.
 """
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ import sys
 import section_words as ms
 
 ROWS = "/d/"
+DOCUMENT = "/x/"
 
 
 def whole_regions(regions):
@@ -50,7 +51,7 @@ def names_of(regions) -> list[str]:
 
 
 def is_address(node, key=None) -> bool:
-    return isinstance(node, str) and (node.startswith(ROWS) or key in ("exportUrl", "asked"))
+    return isinstance(node, str) and (node.startswith(ROWS) or key in ("exportUrl", "asked") or key == "href" and node.startswith((DOCUMENT, "/a/")))
 
 
 def ask(node, names: list[str], key=None):
@@ -60,14 +61,15 @@ def ask(node, names: list[str], key=None):
         return [ask(v, names) for v in node]
     if not is_address(node, key):
         return node
+    before = "" if node.startswith(DOCUMENT) else "f."
     for name in names:
-        if f"?f.{name}=" not in node and f"&f.{name}=" not in node:
-            node += f"{'' if node.endswith('?') else '&' if '?' in node else '?'}{asked(name)}"
+        if f"?{before}{name}=" not in node and f"&{before}{name}=" not in node:
+            node += f"{'' if node.endswith('?') else '&' if '?' in node else '?'}{asked(name, before)}"
     return node
 
 
-def asked(name: str) -> str:
-    return f"f.{name}={{{{params.{name}|url}}}}"
+def asked(name: str, before: str = "f.") -> str:
+    return f"{before}{name}={{{{params.{name}|url}}}}"
 
 
 def changed(regions, change):
