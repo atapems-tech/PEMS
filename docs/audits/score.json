@@ -5,7 +5,7 @@
     "engine-faults": 0,
     "fields-lost": 0,
     "closed-addresses": 0,
-    "exceptions": 1,
+    "exceptions": 0,
     "no-place": 0,
     "not-allowed": 0,
     "one-language": 0,
@@ -14,7 +14,7 @@
     "module-names": 0,
     "repeated-blocks": 0,
     "wrong-home": 0,
-    "idle-settings": 3,
+    "idle-settings": 0,
     "long-code": 0,
     "repeated-lines": 0,
     "reads-in-loops": 0,
@@ -318,16 +318,14 @@
       "what": "findings of a reader (SCRUM-1556)",
       "tokens": 15,
       "found": 5,
-      "open": [
-      ]
+      "open": []
     },
     "rights": {
       "category": "Safe",
       "what": "questions about rights that wait for a decision (SCRUM-1556)",
       "tokens": 5,
       "found": 2,
-      "open": [
-      ]
+      "open": []
     },
     "edits": {
       "category": "Editable",

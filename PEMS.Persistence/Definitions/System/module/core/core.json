@@ -1314,18 +1314,8 @@
               "inputId": "studio-problems",
               "idField": "rowId",
               "columns": [
-                { "key": "where", "header": { "en": "Where", "fa": "کجا" }, "width": 260, "sortable": false, "filterable": false },
-                { "key": "message", "header": { "en": "Problem", "fa": "مشکل" }, "width": 420, "sortable": false, "filterable": false },
-                {
-                  "width": 120,
-                  "actions": [
-                    {
-                      "key": "open",
-                      "url": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=inside&at={raw.place}",
-                      "icon": "bi-box-arrow-in-down-right"
-                    }
-                  ]
-                }
+                { "key": "where", "href": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=inside&at={raw.place}", "header": { "en": "Where", "fa": "کجا" }, "width": 260, "sortable": false, "filterable": false },
+                { "key": "message", "header": { "en": "Problem", "fa": "مشکل" }, "width": 420, "sortable": false, "filterable": false }
               ],
               "texts": { "empty": { "en": "No problems", "fa": "مشکلی نیست" } }
             },
@@ -1460,7 +1450,7 @@
                     "grid": "/d/designer-modules",
                     "idField": "module",
                     "columns": [
-                      { "key": "module", "header": { "en": "Slug", "fa": "شناسه" }, "width": 150, "sortable": false, "filterable": false },
+                      { "key": "module", "href": "/p/definition-studio?module={raw.module}", "header": { "en": "Slug", "fa": "شناسه" }, "width": 150, "sortable": false, "filterable": false },
                       { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 200, "sortable": false, "filterable": false },
                       { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 200, "sortable": false, "filterable": false },
                       { "key": "enabled", "header": { "en": "Enabled", "fa": "روشن" }, "width": 80, "sortable": false, "filterable": false, "type": "bool" },
@@ -1470,8 +1460,7 @@
                       { "key": "workflows", "header": { "en": "Workflows", "fa": "گردش‌کارها" }, "width": 90, "sortable": false, "filterable": false, "type": "number" },
                       { "key": "screens", "header": { "en": "Screens", "fa": "صفحه‌ها" }, "width": 80, "sortable": false, "filterable": false, "type": "number" },
                       { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
-                      { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
-                      { "width": 120, "actions": [{ "key": "open", "url": "/p/definition-studio?module={raw.module}", "icon": "bi-box-arrow-in-right" }] }
+                      { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" }
                     ],
                     "texts": { "empty": { "en": "No modules yet", "fa": "هنوز ماژولی نیست" } },
                     "visible": "isEmpty(params.module) && isEmpty(params.key)"
@@ -1590,23 +1579,13 @@
                     "inputId": "studio-screens",
                     "idField": "key",
                     "columns": [
-                      { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 200, "sortable": false, "filterable": false },
+                      { "key": "en", "href": "/p/definition-studio?module={{params.module|url}}&part=inside&at=%2Fscreens%2F{raw.key}", "header": { "en": "English", "fa": "انگلیسی" }, "width": 200, "sortable": false, "filterable": false },
                       { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 200, "sortable": false, "filterable": false },
                       { "key": "slug", "header": { "en": "Slug", "fa": "شناسه" }, "width": 150, "sortable": false, "filterable": false },
                       { "field": "model", "width": 130, "sortable": false, "filterable": false },
                       { "key": "key", "header": { "en": "Address", "fa": "نشانی" }, "width": 180, "sortable": false, "filterable": false },
                       { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
-                      { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
-                      {
-                        "width": 200,
-                        "actions": [
-                          {
-                            "key": "open",
-                            "url": "/p/definition-studio?module={{params.module|url}}&part=inside&at=%2Fscreens%2F{raw.key}",
-                            "icon": "bi-box-arrow-in-right"
-                          }
-                        ]
-                      }
+                      { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" }
                     ],
                     "texts": { "empty": { "en": "The module has no screens yet", "fa": "ماژول هنوز صفحه‌ای ندارد" } },
                     "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'screens'"
@@ -3905,9 +3884,8 @@
                     "settings": { "pageSize": 10, "height": 280 },
                     "idField": "name",
                     "columns": [
-                      { "key": "name", "header": { "en": "Item", "fa": "مورد" }, "width": 420 },
-                      { "key": "count", "width": 120 },
-                      { "width": 110, "actions": [{ "key": "open", "url": "{raw.url}" }] }
+                      { "key": "name", "href": "{raw.url}", "header": { "en": "Item", "fa": "مورد" }, "width": 420 },
+                      { "key": "count", "width": 120 }
                     ]
                   }
                 ],
@@ -4265,11 +4243,10 @@
                     "idField": "key",
                     "columns": [
                       { "field": "category", "width": 180 },
-                      { "key": "title", "header": { "en": "Import", "fa": "ایمپورت" }, "width": 260 },
+                      { "key": "title", "href": "{raw.url}", "header": { "en": "Import", "fa": "ایمپورت" }, "width": 260 },
                       { "key": "description", "header": { "en": "What it does", "fa": "توضیح" }, "width": 420 },
                       { "key": "fileTypes", "header": { "en": "File types", "fa": "نوع فایل" }, "width": 160 },
-                      { "key": "flow", "header": { "en": "Workflow", "fa": "گردش‌کار" }, "width": 360 },
-                      { "width": 110, "actions": [{ "key": "open", "url": "{raw.url}" }] }
+                      { "key": "flow", "header": { "en": "Workflow", "fa": "گردش‌کار" }, "width": 360 }
                     ]
                   }
                 ]
@@ -4900,12 +4877,11 @@
                     "settings": { "pageSize": 50, "height": 560 },
                     "idField": "key",
                     "columns": [
-                      { "key": "title", "header": { "en": "Step", "fa": "مرحله" }, "width": 240 },
+                      { "key": "title", "href": "{raw.url}", "header": { "en": "Step", "fa": "مرحله" }, "width": 240 },
                       { "key": "description", "header": { "en": "What it is", "fa": "توضیح" }, "width": 420 },
                       { "key": "status", "width": 200 },
                       { "key": "missing", "header": { "en": "Missing", "fa": "کمبودها" }, "width": 300 },
-                      { "key": "actionLabel", "header": { "en": "Next", "fa": "اقدام" }, "width": 200 },
-                      { "width": 110, "actions": [{ "key": "open", "url": "{raw.url}" }] }
+                      { "key": "actionLabel", "header": { "en": "Next", "fa": "اقدام" }, "width": 200 }
                     ]
                   },
                   { "id": "import", "blocks": [{ "href": "/p/import-center", "text": { "en": "Import Center", "fa": "مرکز ایمپورت" } }] }

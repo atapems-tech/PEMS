@@ -4806,9 +4806,8 @@
               "tab": { "key": "linked", "label": { "en": "Linked records", "fa": "سوابق مرتبط" }, "icon": "bi-link-45deg", "showCount": true, "hideWhenEmpty": true },
               "columns": [
                 { "key": "kind", "width": 160 },
-                { "key": "number", "width": 200 },
-                { "key": "title", "width": 360 },
-                { "width": 110, "actions": [{ "key": "open", "url": "/p/{page}?id={id}" }] }
+                { "key": "number", "href": "/p/{page}?id={id}", "width": 200 },
+                { "key": "title", "width": 360 }
               ]
             },
             {

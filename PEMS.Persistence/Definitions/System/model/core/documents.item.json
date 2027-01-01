@@ -130,14 +130,13 @@
       ],
       "status-tones": { "Draft": "info", "Submitted": "warning", "IDC Review": "warning", "Approved": "success", "Issued": "success", "Client Approved": "success", "Rejected": "danger" },
       "rejection-columns": [
-        { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
+        { "key": "documentNo", "href": "/p/eng-doc-details?id={id}", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
         { "key": "discipline", "width": 160 },
         { "key": "vendor", "width": 160 },
         { "key": "status", "width": 130 },
         { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
         { "key": "revisions", "header": { "en": "Revisions", "fa": "بازنگری‌ها" }, "width": 110, "type": "number" },
-        { "key": "firstPass", "header": { "en": "First pass", "fa": "تأیید در اولین بار" }, "width": 130 },
-        { "width": 110, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
+        { "key": "firstPass", "header": { "en": "First pass", "fa": "تأیید در اولین بار" }, "width": 130 }
       ],
       "rejection-fields": [
         {

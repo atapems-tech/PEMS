@@ -605,12 +605,11 @@
               "tab": { "key": "history", "label": { "en": "History", "fa": "تاریخچه" }, "icon": "bi-clock-history", "showCount": true },
               "title": { "en": "History (earlier versions are never deleted, only superseded)", "fa": "تاریخچه (نسخه‌های قبلی حذف نمی‌شوند)" },
               "columns": [
-                { "field": "statusText", "width": 130 },
+                { "field": "statusText", "href": "/p/criticality-assessment-details?id={id}", "width": 130 },
                 { "key": "proposedClass", "header": { "en": "Proposed", "fa": "پیشنهادی" }, "width": 110 },
                 { "field": "preparedBy", "width": 150 },
                 { "field": "approvedBy", "width": 150 },
-                { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 120, "type": "date" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/p/criticality-assessment-details?id={id}" }] }
+                { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 120, "type": "date" }
               ]
             }
           ]
