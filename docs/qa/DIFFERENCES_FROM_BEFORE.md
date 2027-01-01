@@ -1161,3 +1161,5 @@ Words that changed (page or form: before → now):
 | EE8 | Limitation | The upper value of an evaluation limit or inspection was compared with the lower one only when added | Also when changed | Evaluation limit, inspection |
 | EE9 | Improvement | The forms of a row of a vendor document opened as pages | They open in a dialog; the buttons of the row stand as icons with their names | Vendor document: submissions, files, comments |
 | EE10 | Improvement | Two statuses were joined with the mouse only | Also with the keyboard: C on the plus sign, Enter on the other box | Definition editor, workflow |
+| EE11 | Improvement | A notification was written in the language of the person who caused it | In the language its receiver reads the program in; until that is known, as before | Change the language, let another user send a task |
+| EE12 | Limitation | A rule, a line or an import check that could not be worked out (a text where a number belongs, a division by zero) was passed over | The save or the row is refused with a text, and the log names the rule | Forms and imports |

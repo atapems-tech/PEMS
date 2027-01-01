@@ -105,6 +105,7 @@ public class AccountController(
         if (!result.Succeeded) return await RefusedSignIn(result, user, posted);
 
         user.LastLoginDate = Clock.Now;
+        user.Language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         await userManager.UpdateAsync(user);
         logger.LogInformation("کاربر {UserName} وارد سیستم شد", user.UserName);
 

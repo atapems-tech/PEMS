@@ -135,13 +135,13 @@ public class RecoveryEventService : IRecoveryEventService
             return 0;
         }
 
-        var (sent, culture) = (0, CultureInfo.CurrentUICulture);   // a notification is stored in the language of the page that caused it
+        var (sent, culture) = (0, CultureInfo.CurrentUICulture);
         foreach (var admin in admins.Where(a => a.IsActive).DistinctBy(a => a.Id))
         {
             ct.ThrowIfCancellationRequested();
             try
             {
-                await _notifications.CreateAsync(admin.Id, title.Resolve(culture), message.Resolve(culture), url, NotificationRelatedType, ev.SecurityEventId);
+                await _notifications.TellAsync([admin.Id], own => (title.Resolve(own), message.Resolve(own)), culture, url, NotificationRelatedType, ev.SecurityEventId);
                 sent++;
             }
             catch (Exception ex)

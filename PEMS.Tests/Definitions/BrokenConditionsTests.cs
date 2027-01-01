@@ -118,7 +118,7 @@ public sealed class BrokenConditionsTests
         var row = new Dictionary<string, object?> { ["id"] = 7, ["title"] = "Pump" };
 
         var outcome = await RecordNotify.SendAsync(new ServiceCollection().AddSingleton<ILoggerFactory>(log).BuildServiceProvider(), db, Type, 7, null, row,
-            (JsonObject)JsonNode.Parse("""{ "kind": "notify", "to": [ { "roles": [ "Admin" ] } ], "when": "values.title > 1" }""")!, "Told", Invocation(), default);
+            (JsonObject)JsonNode.Parse("""{ "kind": "notify", "to": [ { "roles": [ "Admin" ] } ], "when": "values.title > 1" }""")!, _ => "Told", Invocation(), default);
 
         Assert.Equal(BrokenConditions.Text, outcome!.FormError);
         Told(log, "values.title > 1", "desk.request", "7");

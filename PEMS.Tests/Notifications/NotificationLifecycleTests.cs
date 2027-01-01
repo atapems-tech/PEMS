@@ -61,6 +61,19 @@ public class NotificationLifecycleTests
     }
 
     [Fact]
+    public async Task Each_reader_is_told_in_their_own_language_and_an_unknown_one_in_the_language_of_the_sender()   // SCRUM-1413
+    {
+        var (svc, ctx, bc) = Create(nameof(Each_reader_is_told_in_their_own_language_and_an_unknown_one_in_the_language_of_the_sender));
+        foreach (var (id, language) in new[] { (1, "fa"), (2, "en"), (3, null) })
+            ctx.Users.Add(new() { Id = id, UserName = "u" + id, FullName = "User " + id, Language = language });
+        await ctx.SaveChangesAsync();
+
+        await svc.TellAsync([1, 2, 3], culture => (culture.Name, "m"), System.Globalization.CultureInfo.GetCultureInfo("fa"));
+
+        Assert.Equal([(1, "fa"), (2, "en"), (3, "fa")], bc.Sent.Select(s => (s.UserId, s.N.Title)).Order());
+    }
+
+    [Fact]
     public async Task Create_PersistsUnread_AndBroadcastsOnlyToRecipientWithAuthoritativeCount()
     {
         var (svc, ctx, bc) = Create(nameof(Create_PersistsUnread_AndBroadcastsOnlyToRecipientWithAuthoritativeCount));

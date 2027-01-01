@@ -269,7 +269,7 @@ public static class ModelFlowRows
         if (rows["resolve"] is JsonArray && changes.Count > 0 && flow.Status(move.Step.To) is { Final: true } && flow.Status(move.From) is not { Final: true })
             await RecordNotify.ResolveAsync(services, id, EntityJson.Names(rows["resolve"]));
         foreach (var told in Objects(rows["notify"]))
-            if (await RecordNotify.SendAsync(services, db, type, id, before, row, told, type.Key, invocation, ct) is { } untold) return untold;
+            if (await RecordNotify.SendAsync(services, db, type, id, before, row, told, _ => type.Key, invocation, ct) is { } untold) return untold;
         return null;
     }
 }

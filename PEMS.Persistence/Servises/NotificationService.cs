@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using PEMS.Application.Common;
@@ -71,6 +72,20 @@ public class NotificationService : INotificationService
                 // the live message is optional: its failure must not undo the notification
                 _log?.LogWarning(ex, "The live message of a notification could not be sent.");
             }
+        }
+    }
+
+    public async Task TellAsync(IReadOnlyCollection<int> userIds, Func<CultureInfo, (string Title, string Message)> text, CultureInfo otherwise,
+        string? linkUrl = null, string? relatedType = null, int? relatedId = null)
+    {
+        var known = new Dictionary<int, string?>();
+        foreach (var some in userIds.Chunk(500))
+            foreach (var user in await _context.Users.Where(u => some.Contains(u.Id) && u.Language != null).Select(u => new { u.Id, u.Language }).ToListAsync())
+                known[user.Id] = user.Language;
+        foreach (var readers in userIds.GroupBy(id => known.GetValueOrDefault(id)))
+        {
+            var (title, message) = text(readers.Key is { } language ? CultureInfo.GetCultureInfo(language) : otherwise);
+            await CreateManyAsync([.. readers], title, message, linkUrl, relatedType, relatedId);
         }
     }
 

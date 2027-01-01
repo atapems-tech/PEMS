@@ -306,8 +306,7 @@ public static partial class RecordReminders
             if (reminder.At is null)
                 // yesterday's reminder of this row gives way to today's
                 foreach (var user in told) await notifications.ResolveRelatedAsync(user, related, id);
-            await notifications.CreateManyAsync(told, Fill(reminder.Title.Resolve(culture), row, culture),
-                Fill(reminder.Message.Resolve(culture), row, culture),
+            await notifications.TellAsync(told, own => (Fill(reminder.Title.Resolve(own), row, own), Fill(reminder.Message.Resolve(own), row, own)), culture,
                 Fill(reminder.Url, row, culture, escape: true), related, id);
             if (reminder.Stamp is { } stamp && reminder.At is not null)
                 await RecordAudit.UpdateAsync(db, type, $"{RecordSql.Column(type, stamp)} = @p0", $"{RecordSql.Column(type, "id")} = @p1", [now, id],

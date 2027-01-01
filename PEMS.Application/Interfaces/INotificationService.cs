@@ -1,3 +1,4 @@
+using System.Globalization;
 using PEMS.Application.DTOs;
 
 namespace PEMS.Application.Interfaces;
@@ -13,6 +14,15 @@ public interface INotificationService
         int? relatedId = null)
     {
         foreach (var userId in userIds) await CreateAsync(userId, title, message, linkUrl, relatedType, relatedId);
+    }
+
+    /// <summary>A notification to every user of <paramref name="userIds"/>, each in the language they read in; <paramref name="otherwise"/> is the language
+    /// of a user whose own is not known.</summary>
+    Task TellAsync(IReadOnlyCollection<int> userIds, Func<CultureInfo, (string Title, string Message)> text, CultureInfo otherwise, string? linkUrl = null,
+        string? relatedType = null, int? relatedId = null)
+    {
+        var (title, message) = text(otherwise);
+        return CreateManyAsync(userIds, title, message, linkUrl, relatedType, relatedId);
     }
 
     /// <summary>Filter: all (the active ones) | unread | read | dismissed.</summary>
