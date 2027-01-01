@@ -80,10 +80,11 @@ try {
     # ---- one build
     Invoke-Step 'Program' {
         dotnet publish PEMS.Web/PEMS.Web.csproj -c Release -r win-x64 --self-contained true '-p:SatelliteResourceLanguages=en%3Bfa' -p:DebugType=portable `
-            -o $program --nologo -v minimal
+            "-p:PathMap=$repo=/_/" -o $program --nologo -v minimal   # the folder of this computer stands in no library
     }
     $notices = Join-Path $repo 'THIRD-PARTY-NOTICES.txt'
     if (Test-Path $notices) { Copy-Item $notices $program } else { Write-Warning 'THIRD-PARTY-NOTICES.txt is not there yet, so the program goes without it.' }
+    Invoke-Step 'Scan' { python tools/release/scan.py $program }
     Invoke-Step 'List' { python tools/release/release_list.py $program --symbols (Join-Path $release 'symbols') }
     $changes = python -X utf8 tools/release/changes.py
     if ($LASTEXITCODE -ne 0) { throw 'The list of changes could not be made.' }

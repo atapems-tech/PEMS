@@ -2,10 +2,12 @@
 import json
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 import changes
 import release_list as rl
+import scan
 
 SAMPLE = Path(__file__).with_name("sample-list.json")
 RELEASE = {"version": "1.1.0", "fits": {"from": "2027.1.0", "to": "2027.9.9"}, "changes": {"en": "New.", "fa": "تازه."}}
@@ -68,6 +70,39 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual({"SCRUM-3": ["A list"], "SCRUM-12": ["Second thing", "More (of it) here"]}, changes.by_issue(lines))
         self.assertEqual(["SCRUM-3", "SCRUM-12"], changes.issues(lines))
         self.assertEqual("## 2027.1.0\n\n- SCRUM-3: A list\n- SCRUM-12: Second thing; More (of it) here\n", changes.text("2027.1.0", lines))
+
+
+
+class Scan(unittest.TestCase):
+    def finds(self, files: dict[str, bytes]) -> list[tuple[str, int, str]]:
+        with tempfile.TemporaryDirectory() as place:
+            for path, content in files.items():
+                (Path(place) / path).parent.mkdir(parents=True, exist_ok=True)
+                (Path(place) / path).write_bytes(content)
+            return scan.finds(Path(place), ["desk-computer"])
+
+    def test_each_find_is_named_by_file_line_and_rule(self):
+        secret = "Pass" + "word=" + "not-a-real-one"
+        found = self.finds({
+            "appsettings.json": ('{\n "a": "Server=x;' + secret + ';"\n}').encode(),
+            "web.config": b"<a>\n<b/>\nServer=10.1.2." + b"3/ C:\\Users\\somebody\\x</a>",
+            "PEMS.Web.dll": b"\x01\x02" + "on Desk-Computer".encode("utf-16le") + b"\x00\x00",
+            "wwwroot/js/site.js": b"-----BEGIN " + b"PRIVATE KEY-----"})
+        self.assertEqual([("PEMS.Web.dll", 1, "name of a computer, account or server"), ("appsettings.json", 2, "password"),
+                          ("web.config", 3, "folder of an account"), ("web.config", 3, "internal address"), ("wwwroot/js/site.js", 1, "private key")],
+                         sorted(found))
+
+    def test_code_versions_and_what_a_release_leaves_out_are_no_finds(self):
+        self.assertEqual([], self.finds({
+            "wwwroot/js/site.js": b"form.password=input.value",
+            "PEMS.Web.deps.json": b'{"assemblyVersion": "10.0.0.0"}', "PEMS.AI.dll": b"Some.Library, Version=10.0.0.0",
+            "env/demo.env": b"Host=desk-computer", "PEMS.Web.pdb": b"desk-computer",
+            "definitions-system/model/core/a.json": b'{"Password": "field:password"}'}))
+
+    def test_what_is_accepted_needs_its_rule_and_its_file(self):
+        found = [("a.json", 1, "password"), ("b.json", 1, "password")]
+        with unittest.mock.patch.dict(scan.ACCEPTED, {("password", r"a\.json"): "an example"}):
+            self.assertEqual(found[1:], scan.open_finds(found))
 
 
 if __name__ == "__main__":
