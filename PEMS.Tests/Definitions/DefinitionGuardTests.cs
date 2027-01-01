@@ -173,7 +173,7 @@ public class DefinitionGuardTests
         var load = form["load"]!;
         var read = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("data-source", (string)load["source"]!)["parameters"]!;
         var names = read["fields"]!.AsArray().Select(f => (string?)(f as JsonObject)?["name"] ?? f!.ToString()).Concat(read["as"]?.AsObject().Select(a => a.Key) ?? [])
-            .Concat(read["counts"]?.AsArray().Select(c => (string?)c!["name"]) ?? []).ToHashSet();
+            .Concat(new[] { "counts", "computed" }.SelectMany(k => read[k]?.AsArray().Select(c => (string?)c!["name"]) ?? [])).ToHashSet();
 
         Assert.Equal(address is null ? null : "param:" + address, (string?)load["args"]!["id"]);
         Assert.Equal(address is null ? null : "param:id", (string?)read["where"]?["id"]);

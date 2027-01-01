@@ -247,6 +247,7 @@
                 "accessibilityDescriptionFa": "accessibility-fa"
               }
             ],
+            "computed": [{ "name": "sourceWorkflowModule", "expression": "isEmpty(row['source-module']) ? '' : row['source-module'] + '|' + row['source-category']" }],
             "deny": { "use": "visual-checks" }
           }
         },
