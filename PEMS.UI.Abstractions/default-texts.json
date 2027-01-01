@@ -2167,7 +2167,7 @@
     "inputName.columns": "texts.ui.grid.columns",
     "inputName.column": { "en": "Column", "fa": "ستون" },
     "inputName.version": "columns.version",
-    "inputName.description": { "en": "Description", "fa": "شرح" },
+    "inputName.description": "columns.description",
     "inputName.payload": { "en": "Content", "fa": "محتوا" },
     "inputName.titleField": { "en": "Field of the title", "fa": "فیلد عنوان" },
     "inputName.system": { "en": "Part of the platform", "fa": "بخشی از سکو" },

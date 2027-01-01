@@ -143,9 +143,9 @@ public class WorkOrderSpareShippedTests
         var (ok, err, errFa) = await ReturnAsync(e.Db, usageId, e.Wo1, 1);
 
         Assert.False(ok);
-        Assert.Contains("several warehouses", err);
+        Assert.Contains("came from several places", err);
         Assert.Contains($"(warehouses {e.WhA}, {e.WhB}; locations {e.Loc})", err);   // SCRUM-1383: the places are named
-        Assert.Contains("چند انبار", errFa);
+        Assert.Contains("از چند جا خارج شده", errFa);
         e.Db.ChangeTracker.Clear();
         Assert.Equal(new[] { 10m, 10m }, (await e.Db.Set<MaterialStock>().OrderBy(s => s.MaterialStockId).Select(s => s.OnHandQuantity).ToListAsync()).ToArray());
         Assert.DoesNotContain(await e.Db.Set<InventoryTransaction>().ToListAsync(), t => t.TransactionType == "Return");

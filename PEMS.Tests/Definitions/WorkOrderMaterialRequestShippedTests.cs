@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using PEMS.Application.Expressions;
 using PEMS.Tests.TestSupport;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
@@ -42,19 +41,30 @@ public sealed class WorkOrderMaterialRequestShippedTests
     [InlineData("0", "", "0", "There is no stock line left to request.")]
     [InlineData("0", "", "2", null)]
     [InlineData("1", "Whi_Err_NothingToRequest", "2", null)]   // direct-purchase lines alone are enough
-    public void The_request_is_refused_only_when_nothing_was_sent(string raised, string refusal, string lines, string? message)
+    public async Task The_request_is_refused_only_when_nothing_was_sent(string raised, string refusal, string lines, string? message)
     {
-        var values = new Dictionary<string, object?> { ["raised"] = raised, ["refusal"] = refusal, ["lines"] = lines, ["stockLines"] = "• M-1 - Seal: 2 / 2", ["purchaseLines"] = "• M-2 - Bearing" };
-        var context = new ExpressionContext(new Dictionary<string, object?> { ["values"] = values }, DateTime.Now);
-        var refused = ((JsonArray)Step("work-order-request-materials", "values.compute")["parameters"]!["refuse"]!)
-            .FirstOrDefault(r => ExpressionCompiler.Compile((string)r!["when"]!, ["values"]).EvaluateCondition(context));
-        if (message is null) { Assert.Null(refused); return; }
-        Assert.StartsWith(message, (string)refused!["message"]!["en"]!);
-        // SCRUM-1383: nothing left to request says why for each line
-        if (!message.StartsWith("There is no stock line", StringComparison.Ordinal)) return;
-        var told = RefusalTexts.Fill(TranslatableText.Of(("en", (string)refused["message"]!["en"]!), ("fa", (string)refused["message"]!["fa"]!)), new Dictionary<string, object?> { ["values"] = values }, "values");
-        Assert.Equal(message + "\nAlready supplied / required:\n• M-1 - Seal: 2 / 2\nDirect purchase, already sent to procurement or without a quantity:\n• M-2 - Bearing", told.Texts["en"]);
-        Assert.Contains("• M-2 - Bearing", told.Texts["fa"]);
+        var steps = ((JsonArray)ShippedDefinitions.Payload("action", "work-order-request-materials")["parameters"]!["steps"]!).OfType<JsonObject>()
+            .Where(s => (string?)s["handler"] == ValuesComputeStep.HandlerKey).ToList();
+        foreach (var culture in new[] { "en", "fa" })
+        {
+            var values = new Dictionary<string, string?>
+                { ["raised"] = raised, ["refusal"] = refusal, ["lines"] = lines, ["stockLines"] = "• M-1 - Seal: 2 / 2", ["purchaseLines"] = "• M-2 - Bearing" };
+            TranslatableText? refused = null;
+            foreach (var step in steps)
+            {
+                var outcome = await new ValuesComputeStep().ExecuteAsync(new ActionInvocation(values, culture, [], "tester", (JsonObject)step["parameters"]!), default);
+                refused ??= outcome.Reason;
+                foreach (var (name, value) in outcome.Returned ?? new Dictionary<string, string?>()) values[name] = value;
+            }
+            if (message is null) { Assert.Null(refused); continue; }
+            Assert.StartsWith(message, refused!.Texts["en"]);
+            // nothing left to request says why for each line
+            if (!message.StartsWith("There is no stock line", StringComparison.Ordinal)) continue;
+            if (culture == "en")
+                Assert.Equal(message + "\nAlready supplied / required:\n• M-1 - Seal: 2 / 2\nDirect purchase, already sent to procurement or without a quantity:\n• M-2 - Bearing",
+                    refused.Texts["en"]);
+            else Assert.Matches("تأمین‌شده / لازم:\n• M-1 - Seal: 2 / 2\n.*:\n• M-2 - Bearing$", refused.Texts["fa"]);
+        }
     }
 
     [Fact]
