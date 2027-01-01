@@ -18,7 +18,7 @@ public static class StartDefinitions
     public static void AddPemsDefinitions(this WebApplicationBuilder builder)
     {
         var services = builder.Services;
-        services.AddDefinitionStore(builder.Configuration, builder.Environment.IsDevelopment());
+        services.AddDefinitionStore(builder.Configuration);
         services.AddDefinitionPipeline();
         services.AddDefinitionEditing(builder.Configuration);
         services.AddFormsAndOperations();
@@ -27,7 +27,7 @@ public static class StartDefinitions
         services.AddDefinitionPublishing();
     }
 
-    private static void AddDefinitionStore(this IServiceCollection services, IConfiguration configuration, bool development)
+    private static void AddDefinitionStore(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton(configuration.GetSection("Definitions").Get<DefinitionLimits>() ?? new DefinitionLimits());
         services.AddSingleton(configuration.GetSection("Definitions:Budgets").Get<PipelineBudgets>() ?? new PipelineBudgets());
@@ -35,25 +35,16 @@ public static class StartDefinitions
         services.AddSingleton<PermissionSetCache>();
         services.AddPemsDefinitionParts();
         services.AddScoped<DefinitionStore>();
-        var files = configuration.GetSection("Definitions:Files").Get<DefinitionFileOptions>() ?? new DefinitionFileOptions();
-        if (files.Serve && !development)
-        {
-            var (en, fa) = InBoth("definition.filesOnlyInDevelopment");
-            throw new InvalidOperationException($"{en} | {fa}");
-        }
-        services.AddSingleton(files);
-        services.AddSingleton<FileDefinitionStore>();
         // A module that is switched off in this installation is hidden from the runtime, with its definitions
         services.AddSingleton(new ModuleSwitch { Setting = name => configuration[name] });
         services.AddScoped<IDefinitionStore>(StoreOf);
     }
 
-    /// <summary>The definitions of the database (in development of the files, for the hot reload), without the modules that are switched off. What is not
+    /// <summary>The definitions of the database, without the modules that are switched off. What is not
     /// stored is derived: the list, detail, form, sources and actions of a model. A stored definition always wins.</summary>
     private static IDefinitionStore StoreOf(IServiceProvider sp)
     {
-        IDefinitionStore stored = sp.GetRequiredService<DefinitionFileOptions>().Serve ? sp.GetRequiredService<FileDefinitionStore>()
-            : sp.GetRequiredService<DefinitionStore>();
+        IDefinitionStore stored = sp.GetRequiredService<DefinitionStore>();
         var switched = new ModuleSwitchDefinitionStore(new PageDetailsStore(stored), sp.GetRequiredService<ModuleSwitch>());
         return new DerivedModelStore(
             switched, ModelTexts.FromLocalizer(sp.GetRequiredService<IStringLocalizer<SharedResource>>()));
@@ -72,7 +63,7 @@ public static class StartDefinitions
         services.AddSingleton<IActionTransaction, EfActionTransaction>();
         services.AddSingleton<IStepUpVerifier, WebAuthnStepUpVerifier>();
         // The tables a feed or an import may name, and who may write them
-        services.AddSingleton(EntityCatalog.Default());
+        services.AddSingleton(_ => EntityCatalog.Default());
     }
 
     private static void AddDefinitionEditing(this IServiceCollection services, IConfiguration configuration)

@@ -18,16 +18,17 @@ public static class SystemDefinitionSeeder
 
     public static async Task<DefinitionShipResult> SeedAsync(IServiceProvider services, string? folder = null, CancellationToken ct = default)
     {
+        var root = folder ?? Path.Combine(AppContext.BaseDirectory, FolderName);
+        InstalledSeeds.Take(() => ShippedDefinitionFiles.Held(root));   // first: the services of the install ask for them
         var kinds = services.GetServices<IDefinitionPart>().ToList();
         var limits = services.GetService<DefinitionLimits>() ?? new DefinitionLimits();
-        var root = folder ?? Path.Combine(AppContext.BaseDirectory, FolderName);
         CheckPackage(kinds, limits, root);   // a bad file stops the start
         var package = LoadContainers(root);
         var shipper = services.GetRequiredService<IDefinitionShipper>();
         var log = services.GetService<ILoggerFactory>()?.CreateLogger("SystemDefinitionSeeder");
         var db = services.GetService<PEMS.Persistence.Context.PEMSDbContext>();
         // what a database of an earlier version holds is converted once, before anything of this version reads it
-        ConversionStep[] steps = [new FourKindsStep(), .. MovedKeysStep.All(), .. MovedWordsStep.All(package), new ModelTablesStep()];
+        ConversionStep[] steps = [new FourKindsStep(), .. MovedKeysStep.All(), .. MovedWordsStep.All(package), new ModelTablesStep(), new SeedStateStep()];
         if (db is not null && await ConversionStep.RunAsync(db, steps, log, ct)) await shipper.ReadReferencesAsync(ct);
         var result = await shipper.ShipAsync(package, "system", ct);
         log?.LogInformation("System definitions: {Created} created, {Upgraded} upgraded, {Unchanged} unchanged, {Kept} kept as customized, "
@@ -120,7 +121,7 @@ public static class SystemDefinitionSeeder
     public static IReadOnlyList<PublishedDefinition> CheckPackage(IReadOnlyCollection<IDefinitionPart> kinds, DefinitionLimits limits, string folder)
     {
         if (!Directory.Exists(folder)) return [];
-        using var reader = new FileDefinitionStore(kinds, limits, new DefinitionFileOptions { Folder = folder, Watch = false, FailOnInvalid = true });
+        var reader = new FileDefinitionStore(kinds, limits, new DefinitionFileOptions { Folder = folder });
         return reader.All;
     }
 }

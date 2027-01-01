@@ -6,7 +6,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-572 (ADR-0014): the definition files are checked at load, texts need both languages, a change is picked up, a broken edit keeps the last good version.</summary>
+/// <summary>SCRUM-572 (ADR-0014): the definition files are checked at load, texts need both languages, a wrong file is refused.</summary>
 public sealed class FileDefinitionStoreTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "defs-" + Guid.NewGuid());
@@ -19,7 +19,7 @@ public sealed class FileDefinitionStoreTests : IDisposable
         return ShippedKinds.Build(registry, new ComponentManifestCatalog(registry));
     }
 
-    private FileDefinitionStore Store(bool failOnInvalid = true) => new(Kinds(), new DefinitionLimits(), new DefinitionFileOptions { Folder = _folder, FailOnInvalid = failOnInvalid, Watch = false });
+    private FileDefinitionStore Store(bool failOnInvalid = true) => new(Kinds(), new DefinitionLimits(), new DefinitionFileOptions { Folder = _folder, FailOnInvalid = failOnInvalid });
 
     private void Write(string kind, string key, string json, string appKey = "core")
     {
@@ -38,7 +38,7 @@ public sealed class FileDefinitionStoreTests : IDisposable
     public async Task A_valid_file_is_served_with_its_payload_version_and_hash()
     {
         Write("module", "demo", Layout());
-        using var store = Store();
+        var store = Store();
         var d = await store.GetPublishedAsync("layout", "demo");
         Assert.NotNull(d);
         Assert.Equal((1, "core"), (d!.VersionNumber, d.AppKey));
@@ -53,7 +53,7 @@ public sealed class FileDefinitionStoreTests : IDisposable
     {
         // SCRUM-1002: page instances carry "col": { "lg": 4 }; "lg" looks like a language code, but a text has string values only
         Write("screen", "kpi", $"{{\"kind\":\"screen\",\"key\":\"kpi\",\"title\":{{\"fa\":\"a\",\"en\":\"a\"}},\"payload\":{DefinitionTestWorld.Holding("page", "kpi", PEMS.Tests.TestSupport.ShippedDefinitions.Find("page", "kpi")!.PayloadJson)}}}");
-        using var store = Store(failOnInvalid: false);
+        var store = Store(failOnInvalid: false);
         Assert.DoesNotContain(store.Problems, p => p.Message.Contains("translation", StringComparison.Ordinal));
     }
 
@@ -68,7 +68,7 @@ public sealed class FileDefinitionStoreTests : IDisposable
     public void A_one_key_name_map_is_not_a_text(string name)
     {
         Write("module", "demo", Layout(root: "{\"tag\":\"div\",\"children\":[{\"region\":\"content\",\"required\":true}],\"steps\":[{\"" + name + "\":{\"id\":\"itemId\"}}]}"));
-        using var store = Store(failOnInvalid: false);
+        var store = Store(failOnInvalid: false);
         Assert.DoesNotContain(store.Problems, p => p.Message.Contains("translation", StringComparison.Ordinal));
     }
 
@@ -76,7 +76,7 @@ public sealed class FileDefinitionStoreTests : IDisposable
     public void A_one_language_text_beside_a_name_map_is_still_refused()   // SCRUM-1026: only the named maps are skipped
     {
         Write("module", "demo", Layout(root: "{\"tag\":\"div\",\"children\":[{\"region\":\"content\",\"required\":true}],\"steps\":[{\"map\":{\"id\":\"itemId\"},\"label\":{\"fa\":\"ب\"}}]}"));
-        using var store = Store(failOnInvalid: false);
+        var store = Store(failOnInvalid: false);
         Assert.Contains(store.Problems, p => p.Message.Contains("\"en\" translation", StringComparison.Ordinal));
     }
 
@@ -96,7 +96,7 @@ public sealed class FileDefinitionStoreTests : IDisposable
         Write("module", "other", Layout("demo"));                       // the name does not match the key
         Write("widget", "x", "{\"kind\":\"widget\",\"key\":\"x\",\"title\":{\"fa\":\"a\",\"en\":\"a\"},\"payload\":{}}");
         Write("module", "broken", "{ not json");
-        using var store = Store(failOnInvalid: false);
+        var store = Store(failOnInvalid: false);
         var all = string.Join("|", store.Problems.Select(p => p.File + p.Pointer + ":" + p.Message));
         Assert.Contains("module/core/other.json", all);
         Assert.Contains("must be module/core/demo.json", all);
@@ -109,42 +109,8 @@ public sealed class FileDefinitionStoreTests : IDisposable
     public void The_payload_is_checked_by_its_kind()
     {
         Write("module", "demo", Layout(root: "{\"tag\":\"script\",\"children\":[{\"region\":\"content\"}]}"));
-        using var store = Store(failOnInvalid: false);
+        var store = Store(failOnInvalid: false);
         Assert.Contains(store.Problems, p => p.File == "module/core/demo.json" && p.Pointer.StartsWith("/payload/layouts/demo/payload/root/tag"));
-    }
-
-    [Fact]
-    public async Task A_change_is_picked_up_and_a_broken_edit_keeps_the_last_good_version()
-    {
-        Write("module", "demo", Layout());
-        using var store = Store(failOnInvalid: false);
-        var generation = store.Generation;
-        Write("module", "demo", Layout(root: "{\"tag\":\"section\",\"children\":[{\"region\":\"content\"},{\"region\":\"side\"}]}"));
-        store.Reload();
-        var changed = await store.GetPublishedAsync("layout", "demo");
-        Assert.Contains("side", changed!.PayloadJson);
-        Assert.True(store.Generation > generation);
-
-        Write("module", "demo", Layout(en: ""));                         // a broken edit
-        store.Reload();
-        Assert.Single(store.Problems);
-        Assert.Contains("side", (await store.GetPublishedAsync("layout", "demo"))!.PayloadJson);   // still served
-
-        Write("module", "demo", Layout());                               // fixed
-        store.Reload();
-        Assert.Empty(store.Problems);
-    }
-
-    [Fact]
-    public async Task The_watcher_reloads_by_itself()
-    {
-        Write("module", "demo", Layout());
-        using var store = new FileDefinitionStore(Kinds(), new DefinitionLimits(), new DefinitionFileOptions { Folder = _folder, Watch = true });
-        var reloaded = new TaskCompletionSource();
-        store.Reloaded += () => reloaded.TrySetResult();
-        Write("module", "demo", Layout(root: "{\"tag\":\"div\",\"children\":[{\"region\":\"content\"},{\"region\":\"extra\"}]}"));
-        Assert.True(await Task.WhenAny(reloaded.Task, Task.Delay(5000)) == reloaded.Task, "the watcher did not reload within 5 seconds");
-        Assert.Contains("extra", (await store.GetPublishedAsync("layout", "demo"))!.PayloadJson);
     }
 
     [Fact]
@@ -152,9 +118,9 @@ public sealed class FileDefinitionStoreTests : IDisposable
     {
         var shipped = Path.Combine(AppContext.BaseDirectory, "definitions-system");
         Assert.True(Directory.Exists(shipped), "the definitions folder was not copied next to the application: " + shipped);
-        using var store = new FileDefinitionStore(Kinds(), new DefinitionLimits(), new DefinitionFileOptions { Folder = shipped, Watch = false });
+        var store = new FileDefinitionStore(Kinds(), new DefinitionLimits(), new DefinitionFileOptions { Folder = shipped });
         Assert.True(store.Problems.Count == 0, "invalid shipped definitions: " + string.Join(" || ", store.Problems.Select(p => $"{p.File}{p.Pointer}: {p.Message}")));
-        Assert.Equal(new[] { "dashboard-page", "detail-page", "list-page", "mailbox-page", "split-page" }, store.All.Where(d => d.Kind == "layout").Select(d => d.Key).Order(StringComparer.Ordinal));
+        Assert.Equal(new[] { "dashboard-page", "detail-page", "list-page", "mailbox-page", "split-page" }, store.All.Where(d => d.Kind == "layout" && !d.PayloadJson.Contains("\"program\":true")).Select(d => d.Key).Order(StringComparer.Ordinal));
         // SCRUM-437/578 pilot: the department create form, its data source and its action
         Assert.Contains(store.All, d => d.Kind == "form" && d.Key == "departments");   // SCRUM-1225: one form with a create and an edit mode
         Assert.Contains(store.All, d => d.Kind == "data-source" && d.Key == "departments-grid");

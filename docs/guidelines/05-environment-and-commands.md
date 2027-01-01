@@ -102,6 +102,22 @@ Rules for migrations: [chapter 01](01-engineering-standards.md) section 3.
 | definitions, rights, value lists, starting rows, menu | the shipped definition files | a C# seeder |
 | a retired screen or model | it is no longer shipped | a delete script |
 
+### Seeds and migrations (owner 2027-01-01, SCRUM-1562)
+
+The files in `PEMS.Persistence/Definitions/System` are **seeds**: the starting state the installer writes into an empty database. The running program reads only the database.
+
+1. **Nothing changes a database directly:** no agent, no SQL by hand, no script, a test copy included. Reading is free.
+2. **Once the seeds are final** (after the three batches of SCRUM-1560) they are not changed any more. Every later change is a migration: a table, a column, a definition, a row.
+3. **Migrations run at every restart of the server, by themselves.** The check is one look at the names that are applied already; a request never checks. No new build and no new database is needed.
+4. **A migration in main is never edited, renamed or removed.** A correction is a new migration. The database keeps the name of each one that ran; only names it does not have run.
+5. **Same result:** the seeds with all migrations give the same tables and definitions as a database that got the migrations one by one.
+
+| Change | Migration |
+|---|---|
+| a table, column or row of the platform | EF migration in `PEMS.Migrations` |
+| what stored definitions hold: a name, a form, a version | `ConversionStep` in `PEMS.Persistence/Definitions/Conversion`, recorded once per database, with its way back |
+| a definition itself, as a file without code | comes with SCRUM-1564; until the seeds are final a change of the file is brought in by the next start |
+
 **Order of a start** (`PEMS.Web/Program.cs`), under one lock for each database (`StartLock`):
 
 1. The definition files are read and checked; a bad file stops the start before the database is touched.

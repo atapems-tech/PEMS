@@ -19,6 +19,7 @@ description: Add or change a PEMS page, form, list, action, workflow, rule, menu
 4. The definition cannot say it: look for the closest input in guideline 15 and in the component's manifest, extend it generically with a default that changes nothing, and use it. The engine names no module.
 5. A must-fill column has a value or a default. A yes/no field over one says `"default": false`.
 6. Every list, form, action and step names its right; a link has a target; a text has two languages.
-7. Never lock a field. Only the basics an engine declares are read-only.
+7. The file is a seed: the installer writes it into the database. Later changes are migrations; never change a database directly (guideline 05, "Seeds and migrations").
+8. Never lock a field. Only the basics an engine declares are read-only.
 
 **Check:** `python tools/unify/readable.py --compare <revision>` shows that nothing else changed; the surface snapshot shows what did, and each changed line is meant. Then edit it once in the editor, publish and refresh the page: the change is there.

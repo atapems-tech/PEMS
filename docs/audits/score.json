@@ -54,7 +54,10 @@
         "barcode.identity.json/fields/1/choices/0/title",
         "core.definition.json/form/definition-create/fields/2/placeholder",
         "core.definition.json/form/designer-set-value/fields/1/placeholder",
-        "core.json/screens/core.settings/payload/pages/settings/parts/content/0/blocks/1/cards/1/links/0/label"
+        "core.json/screens/core.settings/payload/pages/settings/parts/content/0/blocks/1/cards/1/links/0/label",
+        "admin.json/screens/admin.account-recovery/payload/pages/account-recovery/regions/main/2/inputs/definition/fields/1/placeholder",
+        "workspace.json/screens/workspace.account/payload/pages/sign-in/regions/main/4/inputs/label",
+        "workspace.json/screens/workspace.account/payload/pages/forgot-password/regions/main/3/inputs/definition/fields/0/placeholder"
       ]
     }
   },

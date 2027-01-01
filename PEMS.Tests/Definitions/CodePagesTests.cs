@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using PEMS.Application.Definitions;
+using PEMS.Persistence.Definitions;
 using PEMS.Tests.TestSupport;
 using PEMS.UI.Manifest;
 using PEMS.UI.Rendering;
@@ -12,7 +13,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1370: the definitions of PEMS.Web/AcceptedPages: valid as every stored one, drawn without the store, filled only with data, and never sending a password or a secret back.</summary>
+/// <summary>SCRUM-1370: the pages the program shows itself: seeds like every other definition, drawn without the store, filled only with data, and never sending a password or a secret back.</summary>
 public sealed class CodePagesTests
 {
     private sealed class Any : Controller { }
@@ -22,27 +23,16 @@ public sealed class CodePagesTests
     public static TheoryData<string> Pages()
     {
         var pages = new TheoryData<string>();
-        foreach (var page in CodeDefinitions.Instance.All.Where(d => d.Kind == "page")) pages.Add(page.Key);
+        foreach (var page in InstalledSeeds.OfKind("page")) pages.Add(page.Key);
         return pages;
     }
 
     [Fact]
-    public void Every_file_of_the_folder_is_valid_for_its_kind()
+    public void The_pages_of_the_program_are_marked_and_have_no_address()
     {
-        var registry = new PemsComponentRegistry();
-        var kinds = new IDefinitionPart[] { new LayoutDefinitionPart(), new PageDefinitionPart(registry, new ComponentManifestCatalog(registry)), new ScreenDefinitionKind() };
-        var limits = new DefinitionLimits();
-        foreach (var (name, json) in CodeDefinitions.Files())
-        {
-            var file = JsonNode.Parse(json)!;
-            var errors = kinds.Single(k => k.Key == (string?)file["kind"]).Validate(file["payload"]!.ToJsonString(), limits);
-            Assert.True(errors.Count == 0, name + ": " + string.Join("; ", errors.Select(e => e.Pointer + " " + e.Message)));
-        }
-        foreach (var held in CodeDefinitions.Instance.All)
-        {
-            var errors = kinds.Single(k => k.Key == held.Kind).Validate(held.PayloadJson, limits);
-            Assert.True(errors.Count == 0, held.Key + ": " + string.Join("; ", errors.Select(e => e.Pointer + " " + e.Message)));
-        }
+        Assert.Equal(15, InstalledSeeds.OfKind("page").Count());
+        Assert.All(InstalledSeeds.OfKind("page"), p => Assert.True(p.Program && InstalledSeeds.IsProgramPage(p.Key)));
+        Assert.False(InstalledSeeds.IsProgramPage("departments"));
     }
 
     [Theory, MemberData(nameof(Pages))]
@@ -67,7 +57,7 @@ public sealed class CodePagesTests
     [Theory, MemberData(nameof(Pages))]
     public async Task A_password_or_secret_given_to_a_page_is_not_in_its_answer(string page)
     {
-        var fields = (JsonNode.Parse((await CodeDefinitions.Instance.GetPublishedAsync("page", page))!.PayloadJson)!["regions"]!.AsObject().SelectMany(r => r.Value!.AsArray())
+        var fields = (JsonNode.Parse((await new ProgramPages().GetPublishedAsync("page", page))!.PayloadJson)!["regions"]!.AsObject().SelectMany(r => r.Value!.AsArray())
             .SelectMany(p => p!["inputs"]?["definition"]?["fields"]?.AsArray() ?? [])).ToList();
         var hidden = fields.Where(f => (string?)f!["kind"] == "password" || f["secret"] is not null).Select(f => (string)f!["name"]!).ToList();
         var html = CodePagesRig.Html(await CodePagesRig.Pages().ShowAsync(Host(), page, new CodePageData { Fields = fields.ToDictionary(f => (string)f!["name"]!, f => (string?)("typed-" + f!["name"])) }));
@@ -107,16 +97,12 @@ public sealed class CodePagesTests
     }
 
     [Fact]
-    public async Task The_store_of_the_folder_holds_only_the_folder_and_an_unknown_page_is_an_error()
+    public async Task Only_a_page_of_the_program_is_found_and_another_one_is_an_error()
     {
-        Assert.Null(await CodeDefinitions.Instance.GetPublishedAsync("page", "../appsettings"));
-        Assert.Null(await CodeDefinitions.Instance.GetPublishedAsync("model", "core.employee"));
+        Assert.Null(await new ProgramPages().GetPublishedAsync("page", "departments"));
+        Assert.Null(await new ProgramPages().GetPublishedAsync("model", "core.employee"));
         await Assert.ThrowsAsync<InvalidOperationException>(() => CodePagesRig.Pages().ShowAsync(Host(), "admin-home"));
     }
-
-    [Fact]
-    public void A_broken_file_is_an_error_at_the_first_read()
-        => Assert.ThrowsAny<JsonException>(() => new CodeDefinitions(["""{"kind":"screen","key":"core.x","payload":{"screen":{"module":"core"},"nothing":{}}}"""]));
 
     [Theory]
     [InlineData("\"card\"", true)]

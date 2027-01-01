@@ -49,7 +49,7 @@ Database (definitions + records) -> Engines (page, form, data, action, workflow,
 ### 0.2b The rule for main: every code line is generic, nothing goes backward (owner 2026-12-24, SCRUM-1369)
 
 1. **Generic code** is an engine, component, controller or platform part that takes definitions or inputs and could serve another module as it is. Everything else is a definition.
-2. **Accepted pages** ([the list](../design/ACCEPTED_HAND_WRITTEN_VIEWS.md)) may keep only their definition in code, as JSON in `PEMS.Web/AcceptedPages/`. Their engines and components are generic and named for no such page. The hand-written views that are left only shrink.
+2. **Accepted pages** ([the list](../design/ACCEPTED_HAND_WRITTEN_VIEWS.md)) keep their controller; their definition is a seed like every other, marked `program: true`: read-only in the editor and without an address. Their engines and components are generic and named for no such page. The hand-written views that are left only shrink.
 3. **Each pull request leaves each module it touches equal or better.** Old code that is there does not stop a merge. Module code, calls from definitions to module C#, module names in engines and lines of accepted pages never go up, and one module's gain does not pay for another's growth.
 4. **Decide the pattern before the first edit** (`plan_check.py`) and check the direction after the first finished unit (`module_code.py --explain`), not at the end.
 5. **Working branches are free**; the rule binds what enters `main`. Section 4a checks points 2 and 3.
@@ -144,9 +144,8 @@ What the module says is **data** (the table of section 2). The rest:
 
 ### 0.6 The development loop
 
-- **Everywhere but in development the database is the only source.** An administrator uses the editor: draft, impact, publish, roll back.
-- **Hot reload, development only:** `Definitions__Files__Folder=<repo>/PEMS.Persistence/Definitions/System` and `Definitions__Files__Serve=true` in your own `env/local.secrets.env`. Save the JSON, reload the browser. A broken file keeps its last good version and is named. Outside development the start refuses it (`StartDefinitions.cs`).
-- **Before the pull request start once without these two settings**, so that the install path and the start check run on your files.
+- **The database is the only source, in development too.** How a change reaches it: [chapter 05](05-environment-and-commands.md), "Seeds and migrations".
+- **Before the pull request start the program once**, so that the install and the start check run on your files.
 
 ### 0.7 One line in every pull request
 

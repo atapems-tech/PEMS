@@ -3,23 +3,19 @@ using System.Text;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Definitions;
-using PEMS.Persistence.Seed;
 
 namespace PEMS.Web.Definitions;
 
 /// <summary><c>admin</c> is a module like any other. The tables of its own models (change sets, schema ledger, flow tasks) are
-/// made first, from the shipped files.</summary>
+/// made first, from the seeds.</summary>
 public static class AdminModule
 {
-    /// <summary>The admin module's own models from the shipped package (<c>definitions-system</c> next to the application); a file the model kind refuses is
-    /// left out (the seeder reports it).</summary>
-    public static IReadOnlyList<PublishedDefinition> ShippedModels(string? folder = null)
+    /// <summary>The admin module's own models as the installer has them; one the model kind refuses is left out (the seeder reports it).</summary>
+    public static IReadOnlyList<PublishedDefinition> ShippedModels()
     {
-        var package = folder ?? Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName);
-        if (!Directory.Exists(package)) return [];
         var kind = new ModelDefinitionKind();
         var found = new List<PublishedDefinition>();
-        foreach (var shipped in ShippedDefinitionFiles.OfKind(package, SlugKinds.Model).OrderBy(d => d.Key, StringComparer.Ordinal))
+        foreach (var shipped in InstalledSeeds.OfKind(SlugKinds.Model).OrderBy(d => d.Key, StringComparer.Ordinal))
         {
             var root = shipped.Envelope;
             if (root["payload"] is not JsonObject payload || shipped.Key is not { } key) continue;

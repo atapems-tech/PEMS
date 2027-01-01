@@ -65,10 +65,10 @@ internal sealed class SurfaceWorld : IDisposable
     {
         _ui = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
         var kinds = ShippedKinds.Build(_ui.GetRequiredService<IPemsComponentRegistry>(), _ui.GetRequiredService<ComponentManifestCatalog>());
-        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = PEMS.Tests.TestSupport.ShippedDefinitions.Copy, Watch = false });
+        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = PEMS.Tests.TestSupport.ShippedDefinitions.Copy });
         // a module switched off by the package is read switched on, as publishing enabled: true does; the surface says whether the package ships it on (ShippedOff). What a module that ships on loses
         // by that is not seen here: ModuleContentsShippedTests asks it (SCRUM-1417)
-        IDefinitionStore source = new PatchedStore(_files, d => (patch is null ? d : patch(d)) is { } p ? SwitchedOn(p) : null);
+        IDefinitionStore source = new PatchedStore(_files, d => !OfProgram(d.Kind, d.Key) && (patch is null ? d : patch(d)) is { } p ? SwitchedOn(p) : null);
         Modules = new ModuleSwitch();
         var localizer = new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions { ResourcesPath = "" }), NullLoggerFactory.Instance).Create(typeof(PEMS.Web.Resources.SharedResource));
         Store = new DerivedModelStore(new ModuleSwitchDefinitionStore(new PageDetailsStore(source), Modules),
@@ -161,11 +161,14 @@ internal sealed class SurfaceWorld : IDisposable
         // SCRUM-1313: every definition by its served kind and key, its own file or held in a container
         var root = PEMS.Tests.TestSupport.ShippedDefinitions.Copy;
         return PEMS.Tests.TestSupport.ShippedDefinitions.Kinds(root).SelectMany(kind => PEMS.Tests.TestSupport.ShippedDefinitions.All(kind, root).Select(d => (kind, d.Key)))
-            .OrderBy(d => d.kind, StringComparer.Ordinal).ThenBy(d => d.Key, StringComparer.Ordinal).ToList();
+            .Where(d => !OfProgram(d.kind, d.Key)).OrderBy(d => d.kind, StringComparer.Ordinal).ThenBy(d => d.Key, StringComparer.Ordinal).ToList();
     });
 
     /// <summary>Every definition the package ships (its kind and key, from the files), sorted: the list every golden together must cover once.</summary>
     public static IReadOnlyList<(string Kind, string Key)> ShippedDefinitions() => Shipped.Value;
+
+    /// <summary>What the program shows itself has no address and no right, so it is not part of a surface (CodePagesTests).</summary>
+    private static bool OfProgram(string kind, string key) => PEMS.Persistence.Definitions.InstalledSeeds.Find(kind, key)?.Program == true;
 
     /// <summary>The pipeline of the world: with the product's access and its open gates (SCRUM-1312: a page that names a row grant), or open (every definition, to read its parts).</summary>
     public DefinitionPipeline Pipeline(bool open = false)
@@ -189,7 +192,6 @@ internal sealed class SurfaceWorld : IDisposable
 
     public void Dispose()
     {
-        _files.Dispose();
         _scope.Dispose();
         Db.Dispose();
     }

@@ -48,6 +48,11 @@ class CodeFaultsTests(unittest.TestCase):
         self.assertEqual(["P.cshtml a.js"], page('<script src="~/js/a.js"></script><script src="~/js/b.js"></script>'))
         self.assertEqual([], page('<script src="~/js/a.js" defer></script>@section Scripts {<script src="~/js/a.js"></script>}'))
 
+    def test_h_only_the_installer_reads_the_seeds(self):
+        reads = method("var all = ShippedDefinitionFiles.Held(folder);")
+        self.assertEqual(1, len(found("h", reads)))
+        self.assertEqual([], found("h", reads, "x/SystemDefinitionSeeder.cs"))
+
     def test_the_code_has_no_hit_without_a_reason_and_no_reason_without_a_hit(self):
         self.assertEqual(0, code_faults.main(["--check"]))
 

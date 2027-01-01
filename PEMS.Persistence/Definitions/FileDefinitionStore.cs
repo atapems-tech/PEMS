@@ -8,11 +8,10 @@ namespace PEMS.Persistence.Definitions;
 
 /// <summary>The definitions of the product as JSON files in the data layer (ADR-0014): <c>{folder}/{kind}/{appKey}/{key}.json</c>, each file the envelope
 /// <c>{ kind, key, appKey, version, title: {fa, en}, payload }</c>. Every file is checked at load: the folder and the name agree with the envelope, every part
-/// is checked by its kind, and every translatable text carries both languages. A change to a file is picked up while the application runs; a
-/// file that became invalid keeps its last good version and is listed in <see cref="Problems"/>. A start-up with an invalid file fails when <see
-/// cref="DefinitionFileOptions.FailOnInvalid"/>. A file gives every part it holds and its head by kind and key (<see cref="DefinitionSections"/>). A part
+/// is checked by its kind, and every translatable text carries both languages. An invalid file stops the install (<see
+/// cref="DefinitionFileOptions.FailOnInvalid"/>) or is listed in <see cref="Problems"/>. Only the installer and the tests read through it. A file gives every part it holds and its head by kind and key (<see cref="DefinitionSections"/>). A part
 /// that two files hold is a problem.</summary>
-public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
+public sealed class FileDefinitionStore : IDefinitionStore
 {
     private static readonly string[] Languages = ["fa", "en"];
 
@@ -20,18 +19,9 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
     private readonly DefinitionLimits _limits;
     private readonly ILogger<FileDefinitionStore>? _log;
     private readonly string _folder;
-    private readonly object _gate = new();
     private ModulePieces _pieces = new();   // what the modules of the folder share; read again with the files
-    private FileSystemWatcher? _watcher;
-    private Timer? _debounce;
-    private volatile Snapshot _snapshot =
-        new(new Dictionary<string, PublishedDefinition>(), [], [], new Dictionary<string, IReadOnlyList<string>>());
-    private long _generation;
-
-    // FileKeys: the keys each file gave, so an invalid container keeps its last good definitions
-    private sealed record Snapshot(IReadOnlyDictionary<string, PublishedDefinition> ByKey, IReadOnlyList<PublishedDefinition> All,
-        IReadOnlyList<DefinitionFileProblem> Problems,
-        IReadOnlyDictionary<string, IReadOnlyList<string>> FileKeys);
+    private readonly Dictionary<string, PublishedDefinition> _found = new(StringComparer.Ordinal);
+    private readonly List<DefinitionFileProblem> _problems = [];
 
     public FileDefinitionStore(IEnumerable<IDefinitionPart> kinds, DefinitionLimits limits, DefinitionFileOptions options,
         ILogger<FileDefinitionStore>? log = null)
@@ -40,75 +30,50 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
         _limits = limits;
         _log = log;
         _folder = string.IsNullOrWhiteSpace(options.Folder) ? Path.Combine(AppContext.BaseDirectory, "definitions") : Path.GetFullPath(options.Folder);
-        Reload();
-        if (_snapshot.Problems.Count > 0 && options.FailOnInvalid)
+        Read();
+        if (_problems.Count > 0 && options.FailOnInvalid)
             throw new InvalidOperationException("Invalid definition files in " + _folder + ": "
-                + string.Join("; ", _snapshot.Problems.Take(500).Select(p => $"{p.File}{p.Pointer}: {p.Message}")));
-        if (options.Watch && Directory.Exists(_folder)) StartWatching();
+                + string.Join("; ", _problems.Take(500).Select(p => $"{p.File}{p.Pointer}: {p.Message}")));
     }
 
-    public IReadOnlyList<PublishedDefinition> All => _snapshot.All;
-    public IReadOnlyList<DefinitionFileProblem> Problems => _snapshot.Problems;
-    public long Generation => Interlocked.Read(ref _generation);
-    public event Action? Reloaded;
+    public IReadOnlyList<PublishedDefinition> All { get; private set; } = [];
+    public IReadOnlyList<DefinitionFileProblem> Problems => _problems;
 
     public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
-        => Task.FromResult(_snapshot.ByKey.GetValueOrDefault(KeyOf(appKey, kind, key)));
+        => Task.FromResult(_found.GetValueOrDefault(KeyOf(appKey, kind, key)));
 
     public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
-        => Task.FromResult<IReadOnlyList<PublishedDefinition>>(_snapshot.All.Where(d => d.Kind == kind && d.AppKey == appKey).ToList());
+        => Task.FromResult<IReadOnlyList<PublishedDefinition>>(All.Where(d => d.Kind == kind && d.AppKey == appKey).ToList());
 
     private static string KeyOf(string appKey, string kind, string key) => appKey + "|" + kind + "|" + key;
 
-    public void Reload()
+    private void Read()
     {
-        lock (_gate)
+        var fileKeys = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+        var owners = new Dictionary<(string Kind, string Key), string>();   // one file or container per (kind, key)
+        var modules = new ModuleContents();
+        _pieces = ShippedDefinitionFiles.Pieces(_folder);
+        _pieces.Ship();
+        var files = Directory.Exists(_folder) ? Directory.GetFiles(_folder, "*.json", SearchOption.AllDirectories) : [];
+        foreach (var file in files.OrderBy(f => f, StringComparer.Ordinal))
         {
-            var previous = _snapshot;
-            var found = new Dictionary<string, PublishedDefinition>(StringComparer.Ordinal);
-            var fileKeys = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
-            var owners = new Dictionary<(string Kind, string Key), string>();   // one file or container per (kind, key)
-            var problems = new List<DefinitionFileProblem>();
-            var modules = new ModuleContents();
-            _pieces = ShippedDefinitionFiles.Pieces(_folder);
-            _pieces.Ship();
-            if (Directory.Exists(_folder))
-            {
-                foreach (var file in Directory.EnumerateFiles(_folder, "*.json", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal))
-                {
-                    var rel = Path.GetRelativePath(_folder, file).Replace('\\', '/');
-                    var before = problems.Count;
-                    var defs = Load(file, rel, problems, modules);
-                    foreach (var def in defs)
-                        if (!DefinitionSections.Claim(owners, def.AppKey + "|" + def.Kind, def.Key, rel, out var other))
-                            problems.Add(new DefinitionFileProblem(rel, "",
-                                $"The {def.Kind} '{def.Key}' is also in {other}; a definition has one file or container."));
-                    if (problems.Count != before) continue;
-                    fileKeys[rel] = defs.Select(d => KeyOf(d.AppKey, d.Kind, d.Key)).ToList();
-                    foreach (var def in defs) found[KeyOf(def.AppKey, def.Kind, def.Key)] = def;
-                }
-            }
-            // a file that is invalid now keeps the last good version of the same key (of every key the file gave)
-            foreach (var p in problems)
-            {
-                foreach (var key in previous.FileKeys.GetValueOrDefault(p.File) ?? [])
-                    if (!found.ContainsKey(key) && previous.ByKey.TryGetValue(key, out var good))
-                    {
-                        found[key] = good;
-                        if (previous.FileKeys.TryGetValue(p.File, out var kept)) fileKeys[p.File] = kept;
-                    }
-            }
-            // What a file gives belongs to the module of the file; known once every module is read
-            foreach (var (file, keys) in fileKeys)
-                foreach (var key in keys.Where(found.ContainsKey))
-                    found[key] = found[key] with { Module = found[key].Kind == DefinitionSections.Flow ? modules.ModuleOf(DefinitionSections.Flow, found[key].Key)
-                        : modules.ModuleOf(KindOf(file), Path.GetFileNameWithoutExtension(file)) };
-            _snapshot = new Snapshot(found, found.Values.OrderBy(d => d.AppKey).ThenBy(d => d.Kind).ThenBy(d => d.Key).ToList(),
-                problems, fileKeys);
-            Interlocked.Increment(ref _generation);
-            foreach (var p in problems) _log?.LogWarning("Definition file {File}{Pointer}: {Message}", p.File, p.Pointer, p.Message);
+            var rel = Path.GetRelativePath(_folder, file).Replace('\\', '/');
+            var before = _problems.Count;
+            var defs = Load(file, rel, _problems, modules);
+            foreach (var def in defs)
+                if (!DefinitionSections.Claim(owners, def.AppKey + "|" + def.Kind, def.Key, rel, out var other))
+                    _problems.Add(new DefinitionFileProblem(rel, "", $"The {def.Kind} '{def.Key}' is also in {other}; a definition has one file or container."));
+            if (_problems.Count != before) continue;
+            fileKeys[rel] = defs.Select(d => KeyOf(d.AppKey, d.Kind, d.Key)).ToList();
+            foreach (var def in defs) _found[KeyOf(def.AppKey, def.Kind, def.Key)] = def;
         }
-        Reloaded?.Invoke();
+        // What a file gives belongs to the module of the file; known once every module is read
+        foreach (var (file, keys) in fileKeys)
+            foreach (var key in keys)
+                _found[key] = _found[key] with { Module = _found[key].Kind == DefinitionSections.Flow ? modules.ModuleOf(DefinitionSections.Flow, _found[key].Key)
+                    : modules.ModuleOf(KindOf(file), Path.GetFileNameWithoutExtension(file)) };
+        All = _found.Values.OrderBy(d => d.AppKey).ThenBy(d => d.Kind).ThenBy(d => d.Key).ToList();
+        foreach (var p in _problems) _log?.LogWarning("Definition file {File}{Pointer}: {Message}", p.File, p.Pointer, p.Message);
     }
 
     private IReadOnlyList<PublishedDefinition> Load(string path, string rel, List<DefinitionFileProblem> problems,
@@ -188,17 +153,4 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
                 break;
         }
     }
-
-    private void StartWatching()
-    {
-        _watcher = new FileSystemWatcher(_folder, "*.json") { IncludeSubdirectories = true,
-            NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.CreationTime | NotifyFilters.DirectoryName };
-        _debounce = new Timer(_ => { try { Reload(); } catch (Exception ex) { _log?.LogError(ex, "Reloading the definition files failed."); } }, null,
-            Timeout.Infinite, Timeout.Infinite);
-        void Changed(object? s, FileSystemEventArgs e) => _debounce?.Change(300, Timeout.Infinite);
-        _watcher.Changed += Changed; _watcher.Created += Changed; _watcher.Deleted += Changed; _watcher.Renamed += (s, e) => Changed(s, e);
-        _watcher.EnableRaisingEvents = true;
-    }
-
-    public void Dispose() { _watcher?.Dispose(); _debounce?.Dispose(); }
 }

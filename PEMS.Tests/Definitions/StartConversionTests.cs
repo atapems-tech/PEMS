@@ -48,6 +48,31 @@ public class StartConversionTests
 
     private static JsonObject Served(Definition? row) => O(row!.Versions.Single(v => v.DefinitionVersionId == row.PublishedVersionId).PayloadJson);
 
+    [Fact]   // SCRUM-1562
+    public async Task A_changed_definition_of_the_product_is_served_as_shipped_once_and_the_change_stays_in_the_history()
+    {
+        await ModuleAsync();
+        await PutAsync("model", "desk.task", """{"model":{"slug":"own"}}""");
+        await using (var db = Db())
+        {
+            var def = await db.Definitions.Include(d => d.Versions).SingleAsync(d => d.Key == "desk.task");
+            (def.Origin, def.IsCustomized) = (DefinitionOrigin.System, true);
+            var shipped = new DefinitionVersion { VersionNumber = 2, Status = DefinitionStatus.Retired, PayloadJson = """{"model":{"slug":"seed"}}""", ContentHash = "x" };
+            def.Versions.Add(shipped);
+            await db.SaveChangesAsync();
+            def.ShippedVersionId = shipped.DefinitionVersionId;
+            await db.SaveChangesAsync();
+        }
+
+        Assert.True(await RunAsync(new SeedStateStep()));
+
+        var row = await RowAsync("model", "desk.task");
+        Assert.Equal("seed", (string?)Served(row)["model"]!["slug"]);
+        Assert.False(row!.IsCustomized);
+        Assert.Equal([DefinitionStatus.Retired, DefinitionStatus.Published], row.Versions.OrderBy(v => v.VersionNumber).Select(v => v.Status));
+        Assert.False(await RunAsync(new SeedStateStep()));   // recorded: a later change stays
+    }
+
     [Fact]
     public async Task A_page_of_a_customer_becomes_a_screen_that_holds_it_with_its_draft()
     {

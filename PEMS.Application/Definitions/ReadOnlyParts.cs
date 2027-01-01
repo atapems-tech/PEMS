@@ -4,8 +4,8 @@ using System.Text.Json.Nodes;
 namespace PEMS.Application.Definitions;
 
 /// <summary>A place of a definition that is read-only: a pointer into the container, where <c>*</c> is every entry of a list (by its slug) or of an object (by
-/// its name).</summary>
-public sealed record ReadOnlyPart(string Kind, string At, bool Platform, string En, string Fa)
+/// its name). <c>When</c> is a flag inside the place: only the entries that carry it are read-only, as a whole.</summary>
+public sealed record ReadOnlyPart(string Kind, string At, bool Platform, string En, string Fa, string? When = null)
 {
     /// <summary>What a change of the part is refused with, and what the editor shows beside it.</summary>
     public string Reason(bool? persian = null)
@@ -21,7 +21,19 @@ public static class ReadOnlyParts
     private const string Every = "*", Slug = "slug";
 
     public static IReadOnlyList<ReadOnlyPart> All { get; } = (DefinitionCatalog.Root["readOnly"] as JsonArray ?? []).OfType<JsonObject>()
-        .Select(p => new ReadOnlyPart(Str(p["kind"])!, Str(p["at"])!, p["platform"] is not null, Str(p["reason"]?["en"])!, Str(p["reason"]?["fa"])!)).ToList();
+        .Select(p => new ReadOnlyPart(Str(p["kind"])!, Str(p["at"])!, p["platform"] is not null, Str(p["reason"]?["en"])!, Str(p["reason"]?["fa"])!,
+            Str(p["when"]))).ToList();
+
+    /// <summary>Where the definition holds what the program shows itself: the entries that carry the flag of their part.</summary>
+    public static IEnumerable<string> OfProgram(string kind, JsonObject payload)
+        => from part in All
+           where part.Kind == kind && part.When is not null
+           from place in Entries(payload, part.At.Split('/')[1..])
+           where Holds(part, payload, place)
+           select JsonPointer.Of(place);
+
+    private static bool Holds(ReadOnlyPart part, JsonObject document, string[] place)
+        => part.When is null || At(document, [.. place, .. part.When.Split('/')]) is JsonValue flag && flag.TryGetValue<bool>(out var on) && on;
 
     /// <summary>The same between two versions of one row, with the definitions it holds.</summary>
     public static IEnumerable<DefinitionFieldError> Changed(string kind, string publishedJson, string draftJson)
@@ -55,7 +67,7 @@ public static class ReadOnlyParts
            where part.Kind == kind && part.Platform == platform
            from at in Places(part, sectioned: !platform)
            from place in platform ? Entries(given, at) : Entries(given, at).Concat(Entries(draft, at)).DistinctBy(p => string.Join('/', p))
-           where !JsonNode.DeepEquals(At(given, place), At(draft, place))
+           where Holds(part, given, place) && !JsonNode.DeepEquals(At(given, place), At(draft, place))
            select new DefinitionFieldError(Pointer(draft, place), "read-only", "Def_Err_Type", part.Reason(persian: false), part.Reason(persian: true));
 
     /// <summary>Where the read-only parts stand in <paramref name="document"/> (pointers as the editor has them), also those it leaves out.
@@ -65,7 +77,7 @@ public static class ReadOnlyParts
            where part.Kind == kind && (platform is not null || !part.Platform)
            from at in Places(part, sectioned)
            from place in Entries(part.Platform ? platform! : document, at)
-           where place.Length == 1 || At(document, place[..^1]) is not null
+           where (place.Length == 1 || At(document, place[..^1]) is not null) && Holds(part, part.Platform ? platform! : document, place)
            select (Pointer(document, place), part);
 
     /// <summary>The stored head with every read-only part of a platform definition as <paramref name="given"/> has it.</summary>

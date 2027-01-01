@@ -41,7 +41,7 @@ public static partial class EngineRegistrations
     /// <summary>What a definition is held to at publish, besides the check of its kind.</summary>
     private static void AddChecks(IServiceCollection services)
     {
-        services.AddSingleton(FixedModels.Shipped);   // the models with fixed access, and what a draft may not say about them
+        services.AddTransient(_ => FixedModels.Shipped);   // the models with fixed access, and what a draft may not say about them
         services.AddScoped<IDefinitionKeyedCheck, ModelFlowCutoverCheck>();
         services.AddScoped<IDefinitionKeyedCheck, ModelFlowKeyedCheck>();
         services.AddScoped<IDefinitionKeyedCheck, EntityFlowCheck>();

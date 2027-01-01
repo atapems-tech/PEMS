@@ -189,17 +189,13 @@ public interface IDefinitionStore
     ModuleSwitch? Switch => null;
 }
 
-/// <summary>Where the definition files live and how they are read (settings Definitions:Files:* in env/*.env).</summary>
+/// <summary>Where the definition files (the seeds) are and how the installer reads them.</summary>
 public sealed class DefinitionFileOptions
 {
     /// <summary>The folder with {kind}/{appKey}/{key}.json; empty means "definitions" next to the application.</summary>
     public string? Folder { get; init; }
     /// <summary>True: an invalid file stops the start-up (the default); false: it is skipped and listed in the problems.</summary>
     public bool FailOnInvalid { get; init; } = true;
-    /// <summary>Watch the folder and reload on change (hot reload).</summary>
-    public bool Watch { get; init; } = true;
-    /// <summary>Development only: the program reads the definitions from the folder, not from the database.</summary>
-    public bool Serve { get; init; }
 }
 
 public sealed record DefinitionFileProblem(string File, string Pointer, string Message);

@@ -20,7 +20,7 @@ public sealed record NamedTable(string Name, string Schema, string Table, string
     /// <summary>The value of a column of a new row that names none, as the field of the model says it.</summary>
     public IReadOnlyDictionary<string, string> Defaults { get; init; } = new Dictionary<string, string>();
 
-    private static readonly Lazy<IReadOnlyDictionary<string, NamedTable>> Held = new(Read);
+    private static readonly OfSeeds<IReadOnlyDictionary<string, NamedTable>> Held = new(Read);
 
     /// <summary>The tables of the shipped models and the ones no model holds, by their word; one with a class of the application is not among them.</summary>
     public static IReadOnlyDictionary<string, NamedTable> WithoutClass => Held.Value;
@@ -46,7 +46,7 @@ public sealed record NamedTable(string Name, string Schema, string Table, string
 
     private static Dictionary<string, NamedTable> Read()
     {
-        var models = ShippedDefinitionFiles.OfKind(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName), "model")
+        var models = InstalledSeeds.OfKind("model")
             .Where(d => d.Payload["adopt"]?["table"] is JsonObject).ToDictionary(d => d.Key, d => d.Payload, StringComparer.Ordinal);
         var words = models.Where(m => Str(m.Value["adopt"]!["entity"]) is not null).OrderBy(m => m.Key, StringComparer.Ordinal)
             .Select(m => (Word: Str(m.Value["adopt"]!["entity"])!, Model: m.Key));

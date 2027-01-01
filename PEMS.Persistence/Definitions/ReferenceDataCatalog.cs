@@ -13,10 +13,10 @@ namespace PEMS.Persistence.Definitions;
 public static class ReferenceDataCatalog
 {
     public const string Folder = "reference-data";
-    private static readonly Lazy<IReadOnlyList<KeyValuePair<string, ReferenceTable>>> Shipped =
-        new(() => Tables(ShippedDefinitionFiles.OfKind(Path.Combine(AppContext.BaseDirectory, "definitions-system"), Folder)
+    private static readonly OfSeeds<IReadOnlyList<KeyValuePair<string, ReferenceTable>>> Shipped =
+        new(() => Tables(InstalledSeeds.OfKind(Folder)
             .SelectMany(d => ReferenceDataPart.Lists(d.Key, d.PayloadJson)).Select(l => (l.Key, l.PayloadJson))));
-    private static readonly Lazy<IReadOnlyList<string>> Lists = new(() => Ordered(new(Shipped.Value)));
+    private static readonly OfSeeds<IReadOnlyList<string>> Lists = new(() => Ordered(new(Shipped.Value)));
 
     /// <summary>The shipped lists that name their table, in the order they are applied: a list follows the lists of the tables it names.</summary>
     public static IReadOnlyList<string> ListKeys => Lists.Value;
@@ -40,19 +40,16 @@ public static class ReferenceDataCatalog
         return ordered;
     }
 
-    /// <summary>The payload of a shipped list: definitions-system/reference-data/core/{list}.json, or the inner list of that key in a bundle file of the
-    /// folder (platform.json). Or the same definition held in the <c>seed</c> section of a container (<see cref="ShippedDefinitionFiles"/>).</summary>
+    /// <summary>The payload of a list as it was installed: its own, or the inner list of that key in a bundle.</summary>
     public static string LoadPayload(string list)
     {
-        var root = Path.Combine(AppContext.BaseDirectory, "definitions-system");
-        var path = Path.Combine(root, Folder, "core", list + ".json");
-        var shipped = ShippedDefinitionFiles.OfKind(root, Folder).OrderBy(d => d.Key, StringComparer.Ordinal).ToList();
+        var shipped = InstalledSeeds.OfKind(Folder).OrderBy(d => d.Key, StringComparer.Ordinal).ToList();
         if (shipped.FirstOrDefault(d => d.Key == list) is { } own && !ReferenceDataPart.IsBundle(own.PayloadJson)) return own.PayloadJson;
         foreach (var definition in shipped)
             if (ReferenceDataPart.IsBundle(definition.PayloadJson) && ReferenceDataPart.Lists(definition.Key, definition.PayloadJson)
                 .FirstOrDefault(l => l.Key == list) is { PayloadJson: { } found })
                 return found;
-        throw new FileNotFoundException($"The reference data definition '{list}' is not shipped.", path);
+        throw new InvalidOperationException($"The reference data definition '{list}' is not installed.");
     }
 
     /// <summary>The published lists, one entry per list key. A bundle gives one entry per inner list under the inner key (the ListKey its rows are remembered

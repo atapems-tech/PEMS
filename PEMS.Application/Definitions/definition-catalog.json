@@ -2,6 +2,8 @@
   "about": "The one catalog of the four definition kinds (docs/guidelines/14-four-kinds-structure.md). The section names and their order are the engines' own (DefinitionSections.Sections reads them from here); the definition editor shows every section and declared input from here, with its description in fa and en, and adds what the published definitions use. A new section or a new input of a section is written here once. SCRUM-1455: readOnly lists the basics the engines rely on, which no draft changes (ReadOnlyParts): in every published definition, or with platform in a model with access.fixed or of the admin module only. SCRUM-1362: inputs is the one place an engine input is declared: each entry is the inputs of one engine part by its key, the engines check a name against it (CatalogInputs.Of) and the editor shows the same lines; documents is the schema of the old kinds (an action, a data source, a page), and a property with select { by, in } takes the entry of its own handler or provider.",
   "discriminators": ["handler", "provider", "component", "kind", "type"],
   "readOnly": [
+    { "kind": "module", "at": "/screens/*", "when": "payload/screen/program", "reason": { "en": "the program shows it itself (sign-in, recovery, errors), also before anybody is signed in. It comes with the product.", "fa": "خودِ برنامه آن را نشان می‌دهد (ورود، بازیابی، خطا)، حتی پیش از ورود کاربر. همراه محصول می‌آید." } },
+    { "kind": "module", "at": "/layouts/*", "when": "payload/program", "reason": { "en": "the program shows it itself (sign-in, recovery, errors), also before anybody is signed in. It comes with the product.", "fa": "خودِ برنامه آن را نشان می‌دهد (ورود، بازیابی، خطا)، حتی پیش از ورود کاربر. همراه محصول می‌آید." } },
     { "kind": "model", "at": "/model/module", "reason": { "en": "the engines find the definition by it, and pages, rights and records point to it.", "fa": "موتورها تعریف را با آن پیدا می‌کنند و صفحه‌ها، مجوزها و رکوردها به آن اشاره دارند." } },
     { "kind": "model", "at": "/model/slug", "reason": { "en": "the engines find the definition by it, and pages, rights and records point to it.", "fa": "موتورها تعریف را با آن پیدا می‌کنند و صفحه‌ها، مجوزها و رکوردها به آن اشاره دارند." } },
     { "kind": "model", "at": "/storage/adopt/entity", "reason": { "en": "the records are kept there; with another table or system column they would be lost from view.", "fa": "رکوردها آنجا نگه داشته می‌شوند؛ با جدول یا ستونِ سیستمیِ دیگر، دیده نمی‌شدند." } },
@@ -315,6 +317,7 @@
             "purpose": { "type": "string", "description": { "en": "What it is for: list, detail, form, dashboard or custom.", "fa": "کاربرد آن: list، detail، form، dashboard یا custom." } },
             "page": { "$ref": "#/inputs/screen.page", "description": { "en": "The page of the screen: the key of a page, or the page itself.", "fa": "صفحه‌ی صفحه‌نما: کلید یک صفحه، یا خود صفحه." } },
             "form": { "$ref": "#/inputs/screen.form", "description": { "en": "The form of the screen: the key of a form, or the form itself.", "fa": "فرم صفحه‌نما: کلید یک فرم، یا خود فرم." } },
+            "program": { "type": "boolean", "description": { "en": "True: the program shows it itself (sign-in, recovery, errors), so it is read-only and has no address of its own.", "fa": "true: خودِ برنامه آن را نشان می‌دهد (ورود، بازیابی، خطا)؛ پس فقط‌خواندنی است و نشانی جداگانه ندارد." } },
             "openIn": { "type": "string", "description": { "en": "Where its form opens: dialog or page.", "fa": "جایی که فرمش باز می‌شود: dialog یا page." } }
           }
         },
@@ -850,7 +853,8 @@
       "filter": { "type": "string", "description": { "en": "A filter: the field compared, or the condition on the options.", "fa": "پالایه: فیلدی که مقایسه می‌شود، یا شرط روی گزینه‌ها." } }
     } },
     "layout": { "type": "object", "description": { "en": "A layout: the containers of a page.", "fa": "یک چیدمان: ظرف‌های یک صفحه." }, "properties": {
-      "root": { "description": { "en": "The outermost container.", "fa": "بیرونی‌ترین ظرف." }, "$ref": "#/inputs/layout.node" }
+      "root": { "description": { "en": "The outermost container.", "fa": "بیرونی‌ترین ظرف." }, "$ref": "#/inputs/layout.node" },
+      "program": { "type": "boolean", "description": { "en": "True: the program shows it itself (sign-in, recovery, errors), so it is read-only and has no address of its own.", "fa": "true: خودِ برنامه آن را نشان می‌دهد (ورود، بازیابی، خطا)؛ پس فقط‌خواندنی است و نشانی جداگانه ندارد." } }
     } },
     "layout.node": { "type": "object", "description": { "en": "A container of a layout.", "fa": "یک ظرفِ چیدمان." }, "properties": {
       "tag": { "type": "string", "description": { "en": "The HTML tag of the container.", "fa": "برچسب HTML این ظرف." } },

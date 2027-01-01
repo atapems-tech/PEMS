@@ -19,7 +19,7 @@ public class AccountRecoveryController : Controller
 {
     private readonly IAdminRecoveryCodeService _codes;
     private readonly IStringLocalizer<SharedResource> _localizer;
-    private readonly CodePages _pages;   // AcceptedPages/account-recovery.json
+    private readonly CodePages _pages;   // the screen admin.account-recovery
 
     public AccountRecoveryController(IAdminRecoveryCodeService codes, IStringLocalizer<SharedResource> localizer, CodePages pages)
     {
