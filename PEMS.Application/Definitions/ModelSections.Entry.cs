@@ -41,8 +41,18 @@ public static partial class ModelSections
         /// <summary>The actions written in the entry, after what it has given.</summary>
         public List<SectionedDefinition> ActionsOf(JsonObject entry, JsonNode? title)
         {
-            foreach (var (name, action) in Entries(entry["actions"])) Add("action", name, action, Action(action), title);
+            foreach (var (name, action) in Entries(entry["actions"])) Add("action", name, action, Action(OfList(action, entry)), title);
             return _given;
+        }
+
+        // the file of a list that names no columns has those the list shows, so that a column added to the list stands in the file too
+        private JsonObject OfList(JsonObject action, JsonObject entry)
+        {
+            if (Word(action["handler"]) != "file.export" || action.ContainsKey("columns") || entry["columns"] is not JsonArray shown) return action;
+            var columns = shown.Where(c => c is JsonValue || c is JsonObject o && Word(o["type"]) != "actions" && !On(o["hidden"]))
+                .Select(c => c is JsonObject o ? Lines.Over(new() { ["field"] = (o["key"] ?? o["field"])?.DeepClone() }, o.Where(p => p.Key == "header" && p.Value is not null))
+                    : c!.DeepClone());
+            return Lines.Over(new() { ["dataSource"] = RowsKey(key, entry), ["columns"] = new JsonArray(columns.ToArray<JsonNode?>()) }, action);
         }
 
         /// <summary>What the list of the model is given at its slug address.</summary>

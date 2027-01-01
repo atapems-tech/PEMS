@@ -105,7 +105,7 @@
           { "key": "edit", "url": "/f/{toggle}/{{id}}", "method": "get", "permission": "MaintenanceMasterData.Edit" },
           { "use": "maintenance.tab-switch", "with": { "toggle": "{toggle}" } }
         ],
-        "buttonsWidth": 240
+        "buttonsWidth": 160
       },
       "names-list": {
         "title": { "en": "{en}s", "fa": "{fa}‌ها" },

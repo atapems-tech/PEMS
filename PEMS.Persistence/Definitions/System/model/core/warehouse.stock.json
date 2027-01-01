@@ -139,7 +139,7 @@
           "as": { "materialStockId": "id", "onHand": "on-hand-quantity", "reserved": "reserved-quantity", "minimum": "minimum-quantity", "maximum": "maximum-quantity" }
         },
         "buttons": [{ "key": "edit", "label": { "en": "Limits", "fa": "حدها" }, "url": "/f/stock-limits/{id}", "permission": "InventoryMasterData.Edit" }],
-        "buttonsWidth": 110
+        "buttonsWidth": 80
       }
     },
     "form": {

@@ -55,7 +55,7 @@
             "permission": "Tender.Edit"
           }
         ],
-        "buttonsWidth": 120,
+        "buttonsWidth": 80,
         "actions": {
           "tender-take-back-invitation": {
             "title": { "en": "Take back an invitation", "fa": "پس گرفتن دعوت" },

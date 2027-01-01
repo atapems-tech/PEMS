@@ -61,7 +61,7 @@
             "permission": "Equipment.Edit"
           }
         ],
-        "buttonsWidth": 320,
+        "buttonsWidth": 160,
         "args": { "id": "alarms", "idField": "alarmId" },
         "rows": {
           "title": { "en": "Instrument alarms", "fa": "آلارم‌های ابزار" },

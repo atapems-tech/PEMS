@@ -110,7 +110,7 @@
           { "key": "edit", "url": "/f/production-recipe-item/{id}", "permission": "Production.Edit" },
           { "key": "delete", "url": "/a/production-recipe-remove-item", "permission": "Production.Edit" }
         ],
-        "buttonsWidth": 180,
+        "buttonsWidth": 110,
         "actions": {
           "production-recipe-remove-item": {
             "title": { "en": "Remove a recipe component", "fa": "حذف قلم فرمول" },

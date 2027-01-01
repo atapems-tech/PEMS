@@ -55,7 +55,7 @@
             "permission": "Equipment.Edit"
           }
         ],
-        "buttonsWidth": 330,
+        "buttonsWidth": 180,
         "args": { "id": "cause-effects" },
         "rows": {
           "title": { "en": "Causes and effects of an instrument", "fa": "علت و معلول‌های ابزار" },

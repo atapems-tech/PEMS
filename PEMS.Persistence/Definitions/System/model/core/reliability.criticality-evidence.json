@@ -65,7 +65,7 @@
             "permission": "CriticalityAssessment.Edit"
           }
         ],
-        "buttonsWidth": 110,
+        "buttonsWidth": 80,
         "actions": {
           "criticality-assessment-remove-evidence": {
             "title": { "en": "Remove evidence", "fa": "حذف شاهد" },

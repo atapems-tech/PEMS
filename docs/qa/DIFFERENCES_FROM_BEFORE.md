@@ -1167,3 +1167,6 @@ Words that changed (page or form: before → now):
 | EE14 | Limitation | A manufacturer data book was changed with the right to see it | Changing it asks the right to edit engineering documents | Manufacturer data book |
 | EE15 | Improvement | The counts "pending" and "under review" of engineering documents left out the documents in the review between disciplines | They count them, so the numbers may be higher | Documents dashboard, discipline workspace, home |
 | EE16 | Improvement | A refusal of a purchase order or a contract showed the stored word of the status | It shows the title of the status in the language of the user | Purchase order lines, notice to proceed, contract value change |
+| EE17 | Improvement | The list of equipment had no file to download | It has an Export button; the file has the columns the list shows, also a field added in the editor | Equipment list |
+| EE18 | Improvement | A text field shown in a list by the editor was not found by the search box of that list | The search box finds it once it is published | Definition editor, Lists and forms |
+| EE19 | Improvement | In the editor the names of the lists, the forms and the workflows above their parts led to an empty page | Each opens its list, form or workflow | Definition editor |

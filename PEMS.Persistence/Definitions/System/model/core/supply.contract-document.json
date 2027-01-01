@@ -75,13 +75,13 @@
         "table": "def:related-table",
         "columns": [
           { "key": "documentNo", "header": { "en": "No", "fa": "شماره" }, "width": 140 },
-          { "key": "title", "width": 260 },
+          { "key": "title", "width": 240 },
           { "key": "documentType", "header": { "en": "Type", "fa": "نوع" } },
-          { "key": "clauseReference", "header": { "en": "Clause", "fa": "بند" }, "width": 110 },
+          { "key": "clauseReference", "header": { "en": "Clause", "fa": "بند" }, "width": 100 },
           { "key": "status", "width": 100 },
           { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "type": "date" }
         ],
-        "width": 120,
+        "width": 110,
         "args": { "id": "documents", "idField": "documentId" },
         "rows": {
           "title": { "en": "Contract: Documents", "fa": "قرارداد: اسناد" },
@@ -92,7 +92,7 @@
           "as": { "createdDate": "created-at", "documentId": "id" }
         },
         "buttons": [{ "key": "edit", "url": "/f/contract-document/{id}", "permission": "Contracts.Edit", "showWhen": "row.status == 'Draft'" }],
-        "buttonsWidth": 110
+        "buttonsWidth": 80
       }
     },
     "form": {

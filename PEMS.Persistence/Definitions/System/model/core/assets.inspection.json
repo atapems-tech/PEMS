@@ -145,7 +145,7 @@
           { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" }, "url": "/p/equipment-passport?id={raw.equipmentId}" },
           { "use": "raise-work-request", "label": { "en": "Raise Work Request", "fa": "ثبت درخواست کار" }, "tone": "danger", "icon": "bi-exclamation-triangle" }
         ],
-        "buttonsWidth": 250,
+        "buttonsWidth": 190,
         "args": { "idField": "inspectionRecordId" },
         "parts": { "content": [{ "id": "inspections", "list": "data-grid", "settings": { "pageSize": 25, "height": 520 } }] },
         "rows": {

@@ -2159,7 +2159,7 @@
                       { "key": "existingControl", "header": { "en": "Existing control", "fa": "کنترل موجود" }, "width": 200 },
                       { "key": "recommendedAction", "header": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "width": 220 },
                       {
-                        "width": 160,
+                        "width": 100,
                         "actions": [
                           { "key": "edit", "url": "/f/rcm-fmea-edit-item?fmeaItemId={id}&equipmentClassId={{params.id}}", "showWhen": "row.analysisStatus == 'DRAFT'" },
                           { "key": "delete", "url": "/a/rcm-fmea-remove-item", "permission": "RCMFMEA.Edit", "showWhen": "row.analysisStatus == 'DRAFT'" }
@@ -2231,7 +2231,7 @@
                       { "key": "rationale", "header": { "en": "Rationale", "fa": "دلیل" }, "width": 260 },
                       { "field": "statusText", "width": 110 },
                       {
-                        "width": 330,
+                        "width": 260,
                         "actions": [
                           {
                             "key": "edit",

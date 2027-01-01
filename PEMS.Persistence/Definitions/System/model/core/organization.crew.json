@@ -47,7 +47,7 @@
           { "key": "edit", "url": "/f/crew/{id}", "permission": "Crew.Edit" },
           { "key": "add", "label": { "en": "Add a member", "fa": "افزودن عضو" }, "url": "/f/crew-add-member?crewId={id}" }
         ],
-        "buttonsWidth": 240,
+        "buttonsWidth": 160,
         "args": { "id": "crews" },
         "rows": {
           "permission": "Crew.View",

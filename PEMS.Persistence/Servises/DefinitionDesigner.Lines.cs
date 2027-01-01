@@ -33,7 +33,13 @@ public sealed partial class DefinitionDesigner
             {
                 if (!table.ShowsRecordsOf(KeyIn(reference)) || !Gives(table.Rows!, field)) return Say("designer.rowsOfOther", field);
             }
-            else if (owner["rows"] is { } rows && !(rows is JsonObject own && Gives(own, field))) return Say("designer.ownWay");
+            else if (owner["rows"] is { } rows)
+            {
+                if (rows is not JsonObject own || !Gives(own, field)) return Say("designer.ownWay");
+                // the search box of the list finds a text the list shows
+                if (Str(FieldOf(root, field)!["type"]) is null or "text" && (own["parameters"] as JsonObject ?? own)["search"] is JsonArray searched
+                    && searched.All(s => Str(s) != field)) searched.Add(field);
+            }
             lines.Insert(lines.Count - (IsButtons(lines.LastOrDefault()) ? 1 : 0), line);   // the buttons of a row stay at its end
             return null;
         });

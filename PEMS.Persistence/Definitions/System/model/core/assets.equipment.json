@@ -296,7 +296,25 @@
           "facets": { "field": "disciplineName", "source": "/d/equipment-discipline-counts" },
           "density": "comfortable"
         },
-        "parts": { "content": [{ "id": "list", "list": "def:entity-list" }] },
+        "parts": {
+          "content": [
+            {
+              "id": "export",
+              "component": "action-button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "action": "equipment-export", "label": { "en": "Export", "fa": "خروجی" }, "icon": "bi-download" }
+            },
+            { "id": "list", "list": "def:entity-list" }
+          ]
+        },
+        "actions": {
+          "equipment-export": {
+            "title": { "en": "Export equipment", "fa": "خروجی تجهیزات" },
+            "handler": "file.export",
+            "format": "xlsx",
+            "fileName": "Equipment"
+          }
+        },
         "rows": {
           "use": "row",
           "key": "equipment-grid",
