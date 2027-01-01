@@ -10,17 +10,17 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>The first administrator of a new installation, for whoever can read the setup code on the server. As soon as there is a user the address is not
-/// found.</summary>
+/// <summary>The first step of a new installation: its administrator, for whoever can read the setup code on the server. As soon as there is a user the
+/// address is not found.</summary>
 [AllowAnonymous]
 [EnableRateLimiting(RecoveryRateLimiting.PolicyName)]
 [Route("setup")]
-public class SetupController(FirstAdministrator first, SignInManager<ApplicationUser> signIn, CodePages pages) : Controller
+public class SetupController(FirstAdministrator first, FirstRun run, SignInManager<ApplicationUser> signIn, CodePages pages) : Controller
 {
     private const string PageKey = "setup";   // of the screen admin.setup
 
     [HttpGet("")]
-    public async Task<IActionResult> Index(CancellationToken ct) => await first.IsMissingAsync(ct) ? await Page([]) : NotFound();
+    public async Task<IActionResult> Index(CancellationToken ct) => await first.IsMissingAsync(ct) ? await Page(new Dictionary<string, string?>()) : NotFound();
 
     [HttpPost("")]
     [ValidateAntiForgeryToken]
@@ -35,8 +35,9 @@ public class SetupController(FirstAdministrator first, SignInManager<Application
         if (made is null) return NotFound();
         if (made.User is { } user)
         {
+            run.Begins();
             await signIn.SignInAsync(user, isPersistent: false);
-            return Redirect("/");
+            return Redirect(SetupGate.Steps);
         }
         if (made.Code != CodeAnswer.Right)
             ModelState.AddModelError("Code", DefaultTexts.Text(made.Code == CodeAnswer.Wait ? "setup.code.wait" : "setup.code.wrong")
@@ -52,6 +53,10 @@ public class SetupController(FirstAdministrator first, SignInManager<Application
     private Task<ViewResult> Page(IReadOnlyDictionary<string, string?> posted)
     {
         Response.Headers.CacheControl = "no-store";
-        return pages.ShowAsync(this, PageKey, new CodePageData { Fields = posted });
+        return pages.ShowAsync(this, PageKey, new CodePageData
+        {
+            Fields = posted,
+            Parts = new Dictionary<string, object> { ["steps"] = new { steps = run.Shown(FirstRunStep.Administrator) } }
+        });
     }
 }

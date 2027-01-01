@@ -70,7 +70,7 @@ What no file says is derived from the model: lists, forms and pages by `ModelDef
 | A day, a time or a number in a script; copying a text; the focus after a part is drawn again | `day`, `moment`, `number`, `digits`, `copy`, `focusIn` and `focusAgain` of `pems-dom.js` |
 | What a server needs (the page `server-checks`, `PEMS.Web check`) | one class per group in `PEMS.Web/Checks`, shown by `ServerChecksProvider.cs`; the database in `DatabaseChecks.cs`; the texts `environment.*` in `default-texts.json` |
 | The start: what runs before the program opens, and the page shown until then | `StartWork.cs` (order), `DatabaseStart.cs` (the database), `StartGate.cs` (the page `admin.start`, `/health/ready`); a hosted service starts after the database |
-| The first administrator of a new installation | `SetupCode.cs` (the code and its file), `SetupGate.cs` (every page leads to `/setup`), `FirstAdministrator.cs` (the account); with `Seed__Admin__Password` `IdentitySeeder.cs` makes it instead |
+| The first administrator of a new installation | `SetupCode.cs` (the code and its file), `SetupGate.cs` (every page leads to `/setup`), `FirstAdministrator.cs` (the account), `FirstRun.cs` (the steps after it, `/first-run`); with `Seed__Admin__Password` `IdentitySeeder.cs` makes it instead |
 | The licence state every request is decided by | `LicenceChecker.cs` sets it (start, timed check, upload), `LicenseGateMiddleware.cs` reads it |
 | The path of a file of the installation (upload, log, key, seal, backup) | `DataFolders.cs`; no other class joins such a path |
 | A test of a script that needs elements | `tools/js-tests/small-dom.js`: a small page with the real script templates |

@@ -1684,6 +1684,12 @@
               "regions": {
                 "main": [
                   {
+                    "id": "steps",
+                    "component": "stepper",
+                    "settings": { "hideWhenEmpty": true },
+                    "inputs": { "label": { "en": "Steps of the setup", "fa": "مرحله‌های راه‌اندازی سامانه" }, "steps": [] }
+                  },
+                  {
                     "id": "title",
                     "component": "heading",
                     "settings": { "level": 2 },
@@ -1763,6 +1769,126 @@
                             "autoComplete": "new-password"
                           }
                         ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "admin.first-run": {
+        "title": { "en": "Setup of a new installation", "fa": "راه‌اندازی سامانه‌ی تازه" },
+        "description": { "en": "The steps after the first administrator; each can be left for later", "fa": "مرحله‌های پس از نخستین مدیر؛ هر کدام را می‌توان به بعد گذاشت" },
+        "payload": {
+          "screen": { "module": "admin", "slug": "first-run", "program": true },
+          "pages": {
+            "first-run-licence": {
+              "title": { "en": "Licence", "fa": "مجوز" },
+              "layout": "form-card",
+              "frame": "card",
+              "regions": {
+                "main": [
+                  {
+                    "id": "steps",
+                    "component": "stepper",
+                    "settings": { "hideWhenEmpty": true },
+                    "inputs": { "label": { "en": "Steps of the setup", "fa": "مرحله‌های راه‌اندازی سامانه" }, "steps": [] }
+                  },
+                  { "id": "title", "component": "heading", "settings": { "level": 2 }, "inputs": { "text": { "en": "Licence", "fa": "مجوز" } } },
+                  {
+                    "id": "missing",
+                    "component": "text",
+                    "settings": { "css": "subtitle" },
+                    "inputs": {
+                      "text": {
+                        "en": "Make a request file on the licence page, send it to your supplier and upload the licence you get back. The program opens at once. This can wait: the other steps work without a licence. Open the address of the program to come back here.",
+                        "fa": "در صفحه‌ی مجوز فایل درخواست بسازید، آن را برای فروشنده بفرستید و مجوزی را که می‌گیرید بارگذاری کنید؛ سامانه همان لحظه باز می‌شود. این کار می‌تواند بماند: مرحله‌های دیگر بدون مجوز هم کار می‌کنند. برای برگشتن به اینجا نشانی سامانه را باز کنید."
+                      }
+                    },
+                    "visible": "params.licensed != 'yes'"
+                  },
+                  {
+                    "id": "open",
+                    "component": "button",
+                    "settings": { "css": "w-100 mb-3" },
+                    "inputs": { "label": { "en": "Open the licence page", "fa": "باز کردن صفحه‌ی مجوز" }, "href": "/p/license" },
+                    "visible": "params.licensed != 'yes'"
+                  },
+                  {
+                    "id": "licensed",
+                    "component": "text",
+                    "settings": { "css": "subtitle" },
+                    "inputs": { "text": { "en": "This installation has a valid licence.", "fa": "این سامانه مجوز معتبر دارد." } },
+                    "visible": "params.licensed == 'yes'"
+                  },
+                  {
+                    "id": "next",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "next",
+                        "title": { "en": "Go on", "fa": "ادامه" },
+                        "titleHidden": true,
+                        "action": "/first-run/next/Licence",
+                        "submitLabel": { "en": "Go on", "fa": "ادامه" },
+                        "submit": { "css": "btn-pems" },
+                        "fields": []
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "first-run-finish": {
+              "title": { "en": "Ready", "fa": "آماده" },
+              "layout": "form-card",
+              "frame": "card",
+              "regions": {
+                "main": [
+                  {
+                    "id": "steps",
+                    "component": "stepper",
+                    "settings": { "hideWhenEmpty": true },
+                    "inputs": { "label": { "en": "Steps of the setup", "fa": "مرحله‌های راه‌اندازی سامانه" }, "steps": [] }
+                  },
+                  { "id": "title", "component": "heading", "settings": { "level": 2 }, "inputs": { "text": { "en": "PEMS is ready", "fa": "PEMS آماده است" } } },
+                  {
+                    "id": "told",
+                    "component": "text",
+                    "settings": { "css": "subtitle" },
+                    "inputs": {
+                      "text": {
+                        "en": "Two things make your own account safer: a passkey as the second step at sign-in, and printed recovery codes for the day the password is lost. Both are also in the menu of your account.",
+                        "fa": "دو کار حساب خود شما را امن‌تر می‌کند: کلید عبور به‌عنوان گام دوم ورود، و کدهای بازیابی چاپ‌شده برای روزی که رمز فراموش شود. هر دو در منوی حساب شما هم هستند."
+                      }
+                    }
+                  },
+                  {
+                    "id": "passkey",
+                    "component": "button",
+                    "settings": { "css": "w-100 mb-2" },
+                    "inputs": { "label": { "en": "Add a passkey", "fa": "افزودن کلید عبور" }, "href": "/Account/ManagePasskeys" }
+                  },
+                  {
+                    "id": "codes",
+                    "component": "button",
+                    "settings": { "css": "w-100 mb-3" },
+                    "inputs": { "label": { "en": "Make recovery codes", "fa": "ساخت کدهای بازیابی" }, "href": "/RecoveryCodes" }
+                  },
+                  {
+                    "id": "done",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "done",
+                        "title": { "en": "Finish", "fa": "پایان" },
+                        "titleHidden": true,
+                        "action": "/first-run/next/Finish",
+                        "submitLabel": { "en": "Finish", "fa": "پایان" },
+                        "submit": { "css": "btn-pems" },
+                        "fields": []
                       }
                     }
                   }

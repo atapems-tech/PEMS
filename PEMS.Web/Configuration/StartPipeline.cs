@@ -43,6 +43,7 @@ public static class StartPipeline
 
         app.UseAuthentication();
         app.UseAuthorization();
+        app.UseFirstRun();
         app.UsePemsLicensing();
         app.UseAuditUser();
         app.UseJobPages();

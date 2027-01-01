@@ -1357,6 +1357,9 @@
       "en": "Too many wrong codes. Wait ten minutes, then try again.",
       "fa": "کد چند بار نادرست وارد شد. ده دقیقه صبر کنید و دوباره امتحان کنید."
     },
+    "setup.step.Administrator": { "en": "Administrator", "fa": "مدیر" },
+    "setup.step.Licence": { "en": "Licence", "fa": "مجوز" },
+    "setup.step.Finish": { "en": "Finish", "fa": "پایان" },
     "migrator.refused": { "en": "The package is not run: {0}", "fa": "بسته اجرا نمی‌شود: {0}" },
     "migrator.action.install": { "en": "First install.", "fa": "نصب نخست." },
     "migrator.action.update": { "en": "Update.", "fa": "به‌روزرسانی." },
