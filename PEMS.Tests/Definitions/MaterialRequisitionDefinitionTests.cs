@@ -185,7 +185,7 @@ public sealed class MaterialRequisitionDefinitionTests
     {
         static IReadOnlyList<string> Told(DataResult result, string culture)
         {
-            var request = new GridDataRequest(new GridRequest(), culture, [], null, new Dictionary<string, string?>());
+            var request = new GridDataRequest(new GridRequest(1, 10, [], [], null), culture, [], null, new Dictionary<string, string?>());
             RowsUnionProvider.Tell(request, result);
             return request.Told;
         }

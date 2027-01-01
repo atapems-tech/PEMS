@@ -61,11 +61,25 @@ def ask(node, names: list[str], key=None):
         return [ask(v, names) for v in node]
     if not is_address(node, key):
         return node
-    before = "" if node.startswith(DOCUMENT) else "f."
+    before = before_of(node)
     for name in names:
         if f"?{before}{name}=" not in node and f"&{before}{name}=" not in node:
             node += f"{'' if node.endswith('?') else '&' if '?' in node else '?'}{asked(name, before)}"
     return node
+
+
+def before_of(address: str) -> str:
+    """A document takes the plain names, every other address the filters (`f.`)."""
+    return "" if address.startswith(DOCUMENT) else "f."
+
+
+def asked_in(node, every: list[str], key=None) -> set[str]:
+    """The filters the addresses of a part ask."""
+    if isinstance(node, dict):
+        return set().union(*(asked_in(v, every, k) for k, v in node.items()))
+    if isinstance(node, list):
+        return set().union(*(asked_in(v, every) for v in node))
+    return {n for n in every if asked(n, before_of(node)) in node.partition("?")[2].split("&")} if is_address(node, key) else set()
 
 
 def asked(name: str, before: str = "f.") -> str:
@@ -82,7 +96,7 @@ def short_part(part: dict, every: list[str]) -> dict:
     """The part without the filters its addresses ask."""
     if ms.FILTERED in part or not every:
         return part
-    asks = {n for n in every if asked(n) in ms.norm(part)}
+    asks = asked_in(part, every)
     names = [n for n in every if n in asks]
 
     def without(node, key=None):
@@ -93,7 +107,7 @@ def short_part(part: dict, every: list[str]) -> dict:
         if not is_address(node, key) or "?" not in node:
             return node
         address, query = node.split("?", 1)
-        rest = [q for q in query.split("&") if q not in {asked(n) for n in names}]
+        rest = [q for q in query.split("&") if q not in {asked(n, before_of(address)) for n in names}]
         return address + ("?" + "&".join(rest) if rest or not address else "")
     new = {**without(part), ms.FILTERED: True if names == every else names}
     return new if names and ask({k: v for k, v in new.items() if k != ms.FILTERED}, names) == part else part

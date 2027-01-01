@@ -93,10 +93,10 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionH
     }
 
     /// <summary>Says beside the rows that a source could not be read, or what that source itself tells.</summary>
-    internal static void Tell(GridDataRequest request, DataResult result)
+    public static void Tell(GridDataRequest request, DataResult result)
     {
         if (result.Told is { } told) request.Told.Add(told);
-        else if (result.Status is DataStatus.NotFound or DataStatus.Invalid) request.Told.Add(EngineText("grid.partNotRead").Resolve(request.Culture));
+        else if (result.Status is DataStatus.NotFound or DataStatus.Invalid) request.Told.Add(EngineText("grid.partNotRead").Resolve(CultureInfo.GetCultureInfo(request.Culture)));
     }
 
     private async Task<(IReadOnlyList<object> Items, int Total)> WholeAsync(GridDataRequest request, IReadOnlyList<KeyValuePair<string, string?>> passed,

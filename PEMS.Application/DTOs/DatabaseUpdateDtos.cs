@@ -61,7 +61,7 @@ public class DatabaseUpdateStatusDto
 
     /// <summary>The database came from another branch: it has migrations this version does not know, and this version has some it never got.</summary>
     public bool IsMixed => UnknownMigrations.Count > 0 && PendingMigrations.Count > 0;
-    public List<DatabaseUpdateRunDto> RecentRuns { get; set; } = new();
+    public List<DatabaseUpdateRun> RecentRuns { get; set; } = new();
 
     /// <summary>Setting Database:BackupBeforeUpdate - an update first takes a COPY_ONLY backup and stops if it fails.</summary>
     public bool BackupBeforeUpdate { get; set; }

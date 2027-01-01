@@ -284,7 +284,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         }
     }
 
-    private async Task<List<DatabaseUpdateRunDto>> LoadRecentRunsAsync(CancellationToken ct)
+    private async Task<List<DatabaseUpdateRun>> LoadRecentRunsAsync(CancellationToken ct)
     {
         try
         {

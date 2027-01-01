@@ -34,9 +34,9 @@ public class NavigationMenuService : INavigationMenuService
 
     public static bool IsValidIcon(string? icon) => string.IsNullOrEmpty(icon) || IconPattern.IsMatch(icon);
 
-    public async Task<IReadOnlyList<NavigationMenuItemDto>> GetMenuAsync(CancellationToken ct = default)
+    public async Task<IReadOnlyList<NavigationMenuItem>> GetMenuAsync(CancellationToken ct = default)
     {
-        if (_cache.TryGetValue(CacheKey, out IReadOnlyList<NavigationMenuItemDto>? cached) && cached != null) return cached;
+        if (_cache.TryGetValue(CacheKey, out IReadOnlyList<NavigationMenuItem>? cached) && cached != null) return cached;
 
         IReadOnlyList<NavigationMenuItem> items = await _ctx.NavigationMenuItems.AsNoTracking()
             .Where(x => x.IsActive)
@@ -46,7 +46,7 @@ public class NavigationMenuService : INavigationMenuService
         return items;
     }
 
-    public async Task<IReadOnlyList<NavigationMenuItemDto>> GetAllForAdminAsync(CancellationToken ct = default)
+    public async Task<IReadOnlyList<NavigationMenuItem>> GetAllForAdminAsync(CancellationToken ct = default)
         => await _ctx.NavigationMenuItems.AsNoTracking().OrderBy(x => x.SortOrder).ThenBy(x => x.NavigationMenuItemId).ToListAsync(ct);
 
     public async Task<int> SyncDefaultsAsync(IReadOnlyList<NavigationMenuItemDefinition> definitions, CancellationToken ct = default, bool whole = false,

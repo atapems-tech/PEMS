@@ -121,6 +121,8 @@ class ShortForms(unittest.TestCase):
             ({"table": "/d/orders", "filtered": True}, {"table": "/d/orders?f.state={{params.state|url}}&f.site={{params.site|url}}"}),
             ({"tiles": [], "source": "/d/count", "filtered": ["site"]}, {"tiles": [], "source": "/d/count?f.site={{params.site|url}}"}),
             ({"table": "/d/orders?f.site=1", "filtered": ["state"]}, {"table": "/d/orders?f.site=1&f.state={{params.state|url}}"}),
+            ({"href": "/a/orders-export", "filtered": ["site"]}, {"href": "/a/orders-export?f.site={{params.site|url}}"}),
+            ({"href": "/x/orders-book?sheet=a", "filtered": ["site"]}, {"href": "/x/orders-book?sheet=a&site={{params.site|url}}"}),
         ]:
             with self.subTest(part=part):
                 self.assertEqual({"content": [find, expected]}, fp.whole_regions({"content": [find, part]}))

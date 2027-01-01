@@ -16,7 +16,7 @@ public sealed class NavigationVisibilityPageService(INavigationMenuService menu,
     RoleManager<ApplicationRole> roles,
     UserManager<ApplicationUser> users, IStringLocalizer<SharedResource> l) : INavigationVisibilityPageService
 {
-    private sealed record Node(NavigationMenuItemDto Item, string Section, string Title);
+    private sealed record Node(NavigationMenuItem Item, string Section, string Title);
 
     private async Task<List<Node>> TreeAsync()
     {

@@ -172,7 +172,7 @@ public class DynamicSidebarTests
         var (notifications, ns) = Stub<INotificationService>.New();
         ns.On["GetUnreadCountAsync"] = _ => Task.FromResult(4);
         var (menu, ms) = Stub<INavigationMenuService>.New();
-        ms.On["GetMenuAsync"] = _ => Task.FromResult<IReadOnlyList<NavigationMenuItemDto>>(new[] { new NavigationMenuItemDto { Key = "example.item", BadgeKey = OpenCountBadge } });
+        ms.On["GetMenuAsync"] = _ => Task.FromResult<IReadOnlyList<NavigationMenuItem>>(new[] { new NavigationMenuItem { Key = "example.item", BadgeKey = OpenCountBadge } });
         var svc = new NavigationBadgeService(myWork, notifications, new FakeReads(5), menu);
         var result = await svc.GetCountsAsync([NavigationBadges.MyWorkPending, NavigationBadges.MyWorkOverdue, "mywork.module.Desk", "mywork.module.Other", NavigationBadges.NotificationsUnread, OpenCountBadge,
             "sql:select 1", "source:not-in-the-menu"], userId: 1, employeeId: 10, roles: ["X"]);

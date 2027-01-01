@@ -44,7 +44,7 @@ public class DynamicSidebarBuilder(INavigationMenuService menu, MenuVisibility v
     public const int MenuCacheSeconds = 60;
 
     public async Task<List<SidebarNode>> BuildAsync(IReadOnlyList<string> roles, SidebarRouteContext route,
-        Func<NavigationMenuItemDto, string?> href, Func<string, string> localize)
+        Func<NavigationMenuItem, string?> href, Func<string, string> localize)
     {
         var items = await menu.GetMenuAsync();
         // What is visible is worked out once per permission set (roles) and shared; the structure, the titles, the links and the active item are still made
@@ -98,13 +98,13 @@ public class DynamicSidebarBuilder(INavigationMenuService menu, MenuVisibility v
     }
 
     /// <summary>The title: the administrator's own in the current language, else the default localization key.</summary>
-    public static string Title(NavigationMenuItemDto item, bool isFa, Func<string, string> localize)
+    public static string Title(NavigationMenuItem item, bool isFa, Func<string, string> localize)
     {
         var custom = isFa ? item.TitleFa : item.TitleEn;
         return !string.IsNullOrWhiteSpace(custom) ? custom! : localize(item.TitleKey);
     }
 
-    private static void MarkActive(List<SidebarNode> roots, IReadOnlyList<NavigationMenuItemDto> items, SidebarRouteContext route)
+    private static void MarkActive(List<SidebarNode> roots, IReadOnlyList<NavigationMenuItem> items, SidebarRouteContext route)
     {
         var visible = roots.SelectMany(r => new[] { r }.Concat(r.Descendants())).Where(n => n.Kind == NavigationMenuItemKinds.Link)
             .Select(n => n.Key).ToHashSet();
@@ -115,7 +115,7 @@ public class DynamicSidebarBuilder(INavigationMenuService menu, MenuVisibility v
 
     /// <summary>The open entry is found by its page: the link whose path is the longest beginning of the request's path. A link an administrator added to a
     /// route (controller and action) is active on that route.</summary>
-    public static HashSet<string> ActiveLinkKeys(IReadOnlyList<NavigationMenuItemDto> links, SidebarRouteContext route)
+    public static HashSet<string> ActiveLinkKeys(IReadOnlyList<NavigationMenuItem> links, SidebarRouteContext route)
     {
         var keys = links.Where(l => l.Controller != null && Eq(l.Controller, route.Controller) && Eq(l.Area, route.Area)
             && Eq(l.Action ?? "Index", route.Action)).Select(l => l.Key).ToHashSet();

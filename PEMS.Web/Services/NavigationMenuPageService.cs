@@ -12,7 +12,7 @@ namespace PEMS.Web.Services;
 public sealed class NavigationMenuPageService(INavigationMenuService menu, IActionDescriptorCollectionProvider actions, IStringLocalizer<SharedResource> l,
     IServiceProvider services) : INavigationMenuPageService
 {
-    private string TitleOf(NavigationMenuItemDto i, string? culture)
+    private string TitleOf(NavigationMenuItem i, string? culture)
         => DynamicSidebarBuilder.Title(i, string.Equals(culture, "fa", StringComparison.OrdinalIgnoreCase), k => l[k]);
 
     public async Task<List<NavigationMenuRowDto>> RowsAsync(string? culture)
