@@ -53,20 +53,23 @@ public static class StagedImportUse
     /// <summary>Whether the profile commits a line against the record that is already there (<c>existing</c> mode <c>use</c>).</summary>
     public static bool Uses(JsonObject p) => (p["existing"] is JsonObject o ? Str(o["mode"]) : Str(p["existing"])) == Mode;
 
-    /// <summary>The existing records of a profile's <c>existing.match</c>, prepared once: each rule's text of every record, in the order of the record
-    /// ids.</summary>
+    /// <summary>The existing records of a profile's <c>existing.match</c>, prepared once: the records by each rule's text, so a line is
+    /// looked up and not compared with every record; of several with one text the lowest id counts.</summary>
     public sealed class Pool
     {
         private sealed record Entry(StagedImportClassifier.ExistingTarget Target, string Text);
-        private readonly List<(string Field, bool Near, List<Entry> Entries)> rules = [];
+        private readonly List<(string Field, bool Near, Entry[] Entries, string[] Texts)> rules = [];   // in the order of the texts, then of the ids
 
         public Pool(JsonNode? existing, IEnumerable<StagedImportClassifier.ExistingTarget>? targets)
         {
-            var ordered = (targets ?? []).OrderBy(t => t.Id).ToList();
+            var all = (targets ?? []).ToList();
             foreach (var rule in Objects((existing as JsonObject)?["match"]))
                 if (Str(rule["field"]) is { } field)
-                    rules.Add((field, Str(rule["how"]) == "near",
-                        ordered.Select(t => new Entry(t, Key(t.Values.GetValueOrDefault(field)))).Where(e => e.Text.Length > 0).ToList()));
+                {
+                    var entries = all.Select(t => new Entry(t, Key(t.Values.GetValueOrDefault(field)))).Where(e => e.Text.Length > 0)
+                        .OrderBy(e => e.Text, StringComparer.Ordinal).ThenBy(e => e.Target.Id).ToArray();
+                    rules.Add((field, Str(rule["how"]) == "near", entries, entries.Select(e => e.Text).ToArray()));
+                }
         }
 
         public bool Any => rules.Count > 0;
@@ -74,14 +77,38 @@ public static class StagedImportUse
         /// <summary>The record a line stands for: the first rule that finds one decides.</summary>
         public StagedImportClassifier.ExistingTarget? Find(IReadOnlyDictionary<string, object?> row)
         {
-            foreach (var (field, near, entries) in rules)
+            foreach (var (field, near, entries, texts) in rules)
             {
                 var text = Key(row.GetValueOrDefault(field));
                 if (text.Length == 0) continue;
-                var hit = near ? DocumentNumberMatcher.FindBestMatch(entries, text, e => e.Text) : entries.FirstOrDefault(e => e.Text == text);
+                var first = First(texts, text);
+                var hit = first < texts.Length && texts[first] == text ? entries[first] : near ? Near(entries, texts, text) : null;
                 if (hit is not null) return hit.Target;
             }
             return null;
+        }
+
+        /// <summary>The best record whose text begins with the number, a revision left out, or whose whole text the number begins with: no other can match.</summary>
+        private static Entry? Near(Entry[] entries, string[] texts, string text)
+        {
+            var start = DocumentNumberMatcher.StripRevisionKeyword(text);
+            var some = Enumerable.Range(1, text.Length - 1).Select(n => text[..n]).Where(t => !t.StartsWith(start, StringComparison.Ordinal))
+                .Select(t => (Text: t, At: First(texts, t))).Where(x => x.At < texts.Length && texts[x.At] == x.Text).Select(x => entries[x.At]).ToList();
+            for (var at = First(texts, start); at < texts.Length && texts[at].StartsWith(start, StringComparison.Ordinal); at++) some.Add(entries[at]);
+            return DocumentNumberMatcher.FindBestMatch(some.OrderBy(e => e.Target.Id).ToList(), text, e => e.Text);
+        }
+
+        /// <summary>The place of the first text that does not stand before <paramref name="text"/>.</summary>
+        private static int First(string[] texts, string text)
+        {
+            var (low, high) = (0, texts.Length);
+            while (low < high)
+            {
+                var middle = (low + high) / 2;
+                if (string.CompareOrdinal(texts[middle], text) < 0) low = middle + 1;
+                else high = middle;
+            }
+            return low;
         }
     }
 
