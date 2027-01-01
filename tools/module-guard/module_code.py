@@ -1067,7 +1067,7 @@ WHY = {   # key: (headline, why it is bad manners)
     "targets": ("a definition calls new module C#",
                 "definitions call engines, not module code (owner 2026-12-16): the call keeps the module in C#"),
     "files": ("a new file of module code in the module home",
-              "PEMS.Web/Functions is closed to new code; it is emptied module by module (guideline 10 section 4a)"),
+              "PEMS.Web/Functions is deleted and closed to new code (guideline 10 section 4a)"),
     "misplaced": ("module code (namespace PEMS.Web.Functions.<M>) outside PEMS.Web/Functions/<M>/",
                   "module code outside its home hides from the lock"),
     "build-items": ("a new Compile item or default-item switch in a project file",
