@@ -135,9 +135,13 @@ def packages() -> list[Part]:
     missing = [f"{name} {version}" for name, version in found.values() if not nuspec(name, version).exists() and not name.startswith("System.")]
     if missing:
         raise SystemExit("These packages are not in the local NuGet folder, so restore first: " + ", ".join(missing))
-    left_out = {r.get("Include") for r in xml(ROOT / "PEMS.Web/PEMS.Web.csproj").iter("PackageReference") if r.get("ExcludeAssets") == "all"}   # does not ship
     return [part_of(name, version) for name, version in found.values()
-            if nuspec(name, version).exists() and name not in left_out]   # a System.* that is missing is part of .NET
+            if nuspec(name, version).exists() and name not in left_out()]   # a System.* that is missing is part of .NET
+
+
+def left_out() -> set[str]:
+    """What comes with another package and does not ship."""
+    return {r.get("Include") for r in xml(ROOT / "PEMS.Web/PEMS.Web.csproj").iter("PackageReference") if r.get("ExcludeAssets") == "all"}
 
 
 def part_of(name: str, version: str) -> Part:
@@ -202,7 +206,7 @@ def write() -> None:
 def missing() -> list[str]:
     """What the notices do not name yet. It needs no packages on this computer."""
     said = {row.split(" | ")[0] for row in NOTICES.read_text(encoding="utf-8").splitlines() if row.count(" | ") == 3}
-    wanted = [f"{name} {version}" for name, version in direct_packages().items()] + [f"{part.name} {part.version}" for part in browser()]
+    wanted = [f"{name} {version}" for name, version in direct_packages().items() if name not in left_out()] + [f"{part.name} {part.version}" for part in browser()]
     return sorted(set(wanted) - said)
 
 

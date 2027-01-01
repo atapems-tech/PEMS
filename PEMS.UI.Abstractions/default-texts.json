@@ -1345,10 +1345,7 @@
       "en": "PEMS could not start: the database holds tables of another program. Nothing was changed.",
       "fa": "PEMS راه‌اندازی نشد: در پایگاه داده جدول‌های برنامهٔ دیگری هست. هیچ چیزی تغییر نکرد."
     },
-    "start.step.database": {
-      "en": "Database",
-      "fa": "پایگاه داده"
-    },
+    "start.step.database": "texts.environment.group.database",
     "start.step.update": {
       "en": "Tables and definitions",
       "fa": "جدول‌ها و تعریف‌ها"
@@ -2759,7 +2756,7 @@
     "inputName.program": { "en": "Shown by the program itself", "fa": "نمایش توسط خودِ برنامه" },
     "inputName.openIn": { "en": "Opens in", "fa": "محل بازشدن" },
     "inputName.enabled": { "en": "In use", "fa": "فعال" },
-    "inputName.release": { "en": "Version", "fa": "نسخه" },
+    "inputName.release": "columns.version",
     "inputName.fits": { "en": "Fits the product versions", "fa": "سازگار با نسخه‌های محصول" },
     "inputName.enabledFrom": { "en": "In use when", "fa": "شرط فعال‌بودن" },
     "inputName.license": { "en": "Licence", "fa": "مجوز نرم‌افزار" },

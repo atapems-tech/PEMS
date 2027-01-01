@@ -3791,7 +3791,8 @@
   "appliers": {},
   "definitions": {
     "menu": [
-      "admin.change-set-model-menu"
+      "admin.change-set-model-menu",
+      "admin.server-checks-screen-menu"
     ],
     "model": [
       "admin.change-set",

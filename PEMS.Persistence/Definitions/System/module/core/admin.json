@@ -1599,11 +1599,11 @@
         },
         "payload": {
           "screen": { "module": "admin", "slug": "server-checks" },
-          "menu": { "in": "admin.sub.monitoring", "order": 26, "key": "admin.server-checks", "icon": "bi-clipboard2-check", "permission": "Definitions.View" },
+          "menu": { "in": "admin.sub.monitoring", "order": 26, "key": "admin.server-checks", "icon": "bi-clipboard2-check", "permission": "core.database-update-run.read" },
           "pages": {
             "server-checks": {
               "layout": "detail-page",
-              "permission": "Definitions.View",
+              "permission": "core.database-update-run.read",
               "parts": {
                 "header": [{ "id": "actions", "blocks": [{ "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } }] }],
                 "content": [
