@@ -119,6 +119,9 @@ public sealed class Ledger
     public void SetStatus(SqliteConnection c, SqliteTransaction t, string licenceId, string status)
         => Exec(c, t, "UPDATE licences SET status=$s WHERE licence_id=$id", ("$s", status), ("$id", licenceId));
 
+    public void SetCustomerAndNote(SqliteConnection c, SqliteTransaction t, string licenceId, string customerRef, string? note)
+        => Exec(c, t, "UPDATE licences SET customer_ref=$c, note=$n WHERE licence_id=$id", ("$c", customerRef), ("$n", note), ("$id", licenceId));
+
     public LedgerRow? GetLicence(string licenceId) => Query("WHERE licence_id=$id", ("$id", licenceId)).FirstOrDefault();
 
     public string? GetLicenceText(string licenceId)

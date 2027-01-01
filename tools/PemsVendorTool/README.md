@@ -50,8 +50,8 @@ second copy is deleted there by hand and copied again.
 | Customers | register a customer reference after checking identity (SOP #123) |
 | Keys | generate a licence key (stored encrypted, passphrase typed per session, never exported); make the update key in a folder you name; show the public lines for `trusted-keys.json` and `trusted-update-keys.json` |
 | Issue | upload a `.pemsreq`, see the checks (signature, nonce, customer, witness counter, clone flags, transfer cap, virtualisation), choose edition / modules / type / Jalali dates / deployment, sign and download the `.pemslic` |
-| Ledger | list and filter issued licences, download, revoke, export CSV |
-| Import | add a licence issued before the ledger existed (signature must verify) |
+| Ledger | list and filter issued licences, download, change customer or note, revoke, export CSV and Excel |
+| Import | add licences issued before the ledger existed, one file or a zip of them (each signature must verify) |
 | Versions | take in a release and sign it, add its installer, see date, parts and changes, check all files, copy, take a version out |
 | Clients | what runs at each site of a client (version, modules, install id) and which file a client got: date, way, checksum and result |
 | Audit | hash-chained audit log and its integrity check |

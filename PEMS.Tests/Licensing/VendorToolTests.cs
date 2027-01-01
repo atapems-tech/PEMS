@@ -1,4 +1,5 @@
 extern alias VendorTool;
+using System.IO.Compression;
 using PEMS.Licensing;
 using PEMS.Licensing.Formats;
 using VendorTool::PemsVendorTool.Core;
@@ -219,14 +220,47 @@ public class VendorToolTests
     }
 
     [Fact]
-    public async Task Csv_export_lists_the_ledger()
+    public async Task The_exports_list_the_ledger_and_a_text_that_looks_like_a_formula_stays_text()
     {
         using var vendor = new VendorSide();
         using var install = new CustomerInstall(vendor.Trusted);
         vendor.Issue(await RequestText(install));
-        var csv = LicenseIssuer.ToCsv(vendor.Ledger.Licences());
+        vendor.Issuer.Change("LIC-000001", "CUST-0001", "=1+1", "tester");
+        var csv = LedgerExport.ToCsv(vendor.Ledger.Licences());
         Assert.StartsWith("issue_seq,licence_id", csv);
         Assert.Contains("LIC-000001", csv);
+
+        using var book = new ClosedXML.Excel.XLWorkbook(new MemoryStream(LedgerExport.ToExcel(vendor.Ledger.Licences())));
+        var row = book.Worksheet(1).Row(2);
+        Assert.Equal(("LIC-000001", "=1+1"), (row.Cell(2).GetString(), row.LastCellUsed()!.GetString()));
+        Assert.False(row.LastCellUsed()!.HasFormula);
+    }
+
+    [Fact]
+    public async Task A_zip_brings_each_right_licence_to_the_customer_it_names_and_an_entry_is_changed_with_its_audit_line()
+    {
+        using var vendor = new VendorSide();
+        using var fresh = new VendorSide();
+        using var zip = new MemoryStream();
+        using (var archive = new ZipArchive(zip, ZipArchiveMode.Create, leaveOpen: true))
+            for (var n = 0; n < 3; n++)
+            {
+                using var install = new CustomerInstall(vendor.Trusted) { Signals = SignalsFor(n) };
+                var licence = vendor.Issue(await RequestText(install));
+                using var writer = new StreamWriter(archive.CreateEntry($"old/{n}.pemslic").Open());
+                writer.Write(n == 1 ? ActivationFlowTests.FlipSignature(licence) : licence);
+            }
+        zip.Position = 0;
+        var results = fresh.Issuer.ImportFile("licences.zip", zip, null, vendor.Trusted, "tester");
+        Assert.Equal([true, false, true], results.Select(r => r.Ok));
+        Assert.Equal(["LIC-000001", "LIC-000003"], fresh.Ledger.Licences("CUST-0001").Select(l => l.LicenceId));
+
+        fresh.AddCustomer("CUST-0002", "Another Example Co");
+        fresh.Issuer.Change("LIC-000003", "CUST-0002", "moved", "tester");
+        Assert.Equal("moved", fresh.Ledger.Licences("CUST-0002").Single().Note);
+        Assert.Contains("before=customer CUST-0001", fresh.Ledger.AuditLog().Last().Detail);
+        Assert.Throws<InvalidOperationException>(() => fresh.Issuer.Change("LIC-000003", "CUST-9999", null, "tester"));
+        Assert.True(fresh.Ledger.VerifyAuditChain());
     }
 
     private static FakeSignals SignalsFor(int n)
