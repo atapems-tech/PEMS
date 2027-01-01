@@ -78,7 +78,8 @@ ACCEPTED = {
         "pages/users-details regions/content/audit/inputs/resourceId"],
     (3, "a record of any kind may be meant, so no one list can offer it"): [
         "pages/users-details regions/content/simulator-filters/inputs/resourceId", "pages/authorization-simulate regions/content/list/inputs/resourceId",
-        "pages/authorization-simulate regions/content/filters/inputs/resourceId", "forms/barcode-generate targetId"],
+        "pages/authorization-simulate regions/content/filters/inputs/resourceId"],
+    (3, "the page of the record opens the form with its number filled in"): ["forms/barcode-generate targetId"],
     (4, "the name and version of a method, the same in every language"): [
         "pages/criticality-assessment-dashboard regions/content/counts/inputs/frameworkVersion",
         "pages/reliability-ram regions/content/weibull/inputs/methodologyVersion"],
@@ -91,7 +92,7 @@ ACCEPTED = {
     (14, "the steps of a process that is fixed; the rows only give each step its name and who may be added to it"): ["seed/part-catalogue-reference-data"],
     (17, "read documents and imports store words of their own here; the choices only give the usual ones a title"): [
         "forms/eng-doc-issue issuePurpose", "forms/intake-route issuePurpose", "forms/eng-doc-edit documentType"],
-    (19, "a record of any kind may be meant, so no one list can offer it"): ["forms/barcode-generate targetId"],
+    (19, "the page of the record opens the form with its number filled in"): ["forms/barcode-generate targetId"],
     (19, "only the vendor's own installation signs a package, every other one refuses"): [
         "forms/packager-definitions", "forms/packager-feed", "forms/packager-feed-preview", "forms/packager-install", "forms/packager-update"],
     (19, "a new name that is made up here, or handed over by the vendor"): [
@@ -102,18 +103,14 @@ ACCEPTED = {
     (19, "the names of the roles are not shown to everyone who writes a help text"): ["forms/help-article relevantRoles"],
     (19, "still to do: the list depends on the kind chosen in the same form, and no source can follow it yet"): [
         "forms/pc-admin-save-responsibility scopeValue"],
-    (22, "the level of a risk goes down by the action, so the later one is the lower"): ["fields/to-level"],
     (24, "the letter is new when it is registered, so nothing stands under it yet"): ["fields/parent-letter"],
     (24, "the same risk in the register of another unit; nothing walks from one to the next"): ["fields/same-as"],
-    (25, "each name may be shown only to who may see that record: a question to the owner"): [
-        "forms/dcc-register-incoming linked-documents", "forms/dcc-register-incoming linked-requisitions",
-        "forms/dcc-register-incoming linked-transmittals", "forms/dcc-register-incoming linked-vdr-items"],
-    (25, "no page lists the parties of letters yet: a question to the owner"): ["forms/dcc-register-incoming party-type"],
     (27, "read by the AI engine, not by a person"): [
         *(f"actions/chat-ask parameters/steps/focused/parameters/values/{n}" for n in ("data", "documentsTitle", "equipmentTitle", "ordersTitle",
             "quotationsTitle", "requisitionsTitle", "vendorDocumentsTitle", "workOrdersTitle")),
-        "actions/chat-ask parameters/steps/general/parameters/values/data", "actions/reliability-ai-insights-generate parameters/steps/c/parameters/values/facts",
-        "actions/reliability-ai-insights-generate parameters/steps/made/parameters/values/model-name"],
+        "actions/chat-ask parameters/steps/general/parameters/values/data"],
+    (27, "the text the AI engine was given; the list shows it word for word as the source of the answer"): [
+        "actions/reliability-ai-insights-generate parameters/steps/c/parameters/values/facts"],
     (27, "the marks of the long text of a part, read again by the same action"): [
         "actions/pc-request-edit parameters/steps/w/parameters/values/code", "actions/pc-request-edit parameters/steps/w/parameters/values/vendor",
         "actions/pc-request-load-part parameters/steps/w/parameters/values/line"],

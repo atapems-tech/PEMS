@@ -14,6 +14,12 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
     protected override bool StoresFiles => true;
     protected override bool Changes => true;
 
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
+    {
+        base.Check(parameters, errors);
+        if (parameters?["computed"] is { } computed) RecordReadColumns.Check(new JsonObject { ["computed"] = computed.DeepClone() }, [], errors);
+    }
+
     /// <summary>The change, its rollups and its effects together, over a row no other change touches meanwhile: what the gate and the refusals read is still so
     /// when the row is written.</summary>
     protected override Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p,
@@ -247,7 +253,8 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
     }
 }
 
-/// <summary>The current values of one record for an edit form: the form's action names the model and maps form fields to record fields.</summary>
+/// <summary>The current values of one record for an edit form: the form's action names the model and maps form fields to record fields; <c>computed</c> gives a
+/// form field that the record holds in another form.</summary>
 public sealed class RecordFormLoader(IServiceScopeFactory scopes, IHttpContextAccessor? http = null)
 {
     public async Task<IReadOnlyDictionary<string, string?>?> LoadAsync(JsonObject source, string id, IReadOnlyCollection<string> roles, CancellationToken ct)
@@ -261,9 +268,19 @@ public sealed class RecordFormLoader(IServiceScopeFactory scopes, IHttpContextAc
         var row = await RecordFields.RowAsync(db, type, rowId, ct);
         if (row is null || !await RecordRowAccess.CanSeeAsync(db, type, rowId, roles, http?.HttpContext?.User.Identity?.Name, ct)) return null;
         var hidden = type.HiddenFrom(roles);   // a field the user may not read loads empty (the form hides it)
+        foreach (var name in hidden) row.Remove(name);
         // a field with a codec loads as the text the user edits
-        return map.ToDictionary(m => m.Key, m => hidden.Contains(Str(m.Value) ?? "") ? null
-            : FieldCodecs.Decode(scope.ServiceProvider, type.Field(Str(m.Value)),
-                (string?)EntityJson.Show(RecordValues.Shown(row.GetValueOrDefault(Str(m.Value) ?? "")))), StringComparer.Ordinal);
+        var values = map.ToDictionary(m => m.Key, m => FieldCodecs.Decode(scope.ServiceProvider, type.Field(Str(m.Value)),
+            (string?)EntityJson.Show(RecordValues.Shown(row.GetValueOrDefault(Str(m.Value) ?? "")))), StringComparer.Ordinal);
+        foreach (var (name, value) in Computed(row, source["computed"] as JsonArray)) values[name] = value;
+        return values;
+    }
+
+    /// <summary>The form fields of <paramref name="computed"/> (<c>[{ "name", "expression" }]</c>, over <c>row</c>) for a saved row. Pure.</summary>
+    public static IReadOnlyDictionary<string, string?> Computed(Dictionary<string, object?> row, JsonArray? computed)
+    {
+        RecordReadColumns.FillComputed([row], computed, new Dictionary<string, object?>(), [], Clock.Now);
+        return (computed ?? []).Select(c => Str(c?["name"])).OfType<string>()
+            .ToDictionary(name => name, name => (string?)EntityJson.Show(row.GetValueOrDefault(name)), StringComparer.Ordinal);
     }
 }

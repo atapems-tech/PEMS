@@ -93,10 +93,13 @@ public static class RecordRuleHolds
         IReadOnlyDictionary<string, object?> row, CancellationToken ct)
     {
         var answers = new Dictionary<string, object?>(StringComparer.Ordinal);
-        foreach (var h in holds)
+        if (holds.Count == 0) return answers;
+        var named = holds.Select(h => Convert.ToString(row.GetValueOrDefault(h.RoleField), CultureInfo.InvariantCulture)?.Trim()).ToList();
+        var known = (await db.Roles.AsNoTracking().Where(r => named.Contains(r.Name)).Select(r => r.Name).ToListAsync(ct))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var (h, role) in holds.Zip(named))
         {
-            var role = Convert.ToString(row.GetValueOrDefault(h.RoleField), CultureInfo.InvariantCulture)?.Trim();
-            var held = !string.IsNullOrEmpty(role) && await db.Roles.AsNoTracking().AnyAsync(r => r.Name == role, ct);
+            var held = !string.IsNullOrEmpty(role) && known.Contains(role);
             if (held && Split(h.Permission) is { } permission)
                 held = await services.GetRequiredService<IPermissionService>().HasPermissionAsync([role!], permission.Module, permission.Action);
             answers[h.Name] = held;

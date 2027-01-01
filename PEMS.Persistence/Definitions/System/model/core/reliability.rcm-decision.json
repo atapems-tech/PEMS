@@ -630,6 +630,25 @@
         "model": "reliability.fmea-item"
       }
     },
+    "actions": {
+      "rcm-remove-decision": {
+        "title": { "en": "Remove an RCM decision", "fa": "حذف تصمیم RCM" },
+        "permission": "RCMFMEA.Edit",
+        "success": { "en": "RCM decision removed.", "fa": "تصمیم RCM حذف شد." },
+        "redirectBack": true,
+        "steps": [
+          {
+            "as": "decision",
+            "handler": "record.read",
+            "missing": { "en": "The RCM decision was not found.", "fa": "تصمیم RCM یافت نشد." },
+            "permission": "RCMFMEA.Edit"
+          },
+          { "use": "not-approved" },
+          { "use": "in-a-draft", "with": { "analysis": "step:decision.analysis" } },
+          { "handler": "record.delete", "gate": "edit", "permission": "RCMFMEA.Edit" }
+        ]
+      }
+    },
     "workflows": {
       "reliability.rcm-decision": {
         "title": { "en": "RCM decision lifecycle", "fa": "چرخه‌ی تصمیم RCM" },
@@ -650,25 +669,6 @@
             }
           ]
         }
-      }
-    },
-    "actions": {
-      "rcm-remove-decision": {
-        "title": { "en": "Remove an RCM decision", "fa": "حذف تصمیم RCM" },
-        "permission": "RCMFMEA.Edit",
-        "success": { "en": "RCM decision removed.", "fa": "تصمیم RCM حذف شد." },
-        "redirectBack": true,
-        "steps": [
-          {
-            "as": "decision",
-            "handler": "record.read",
-            "missing": { "en": "The RCM decision was not found.", "fa": "تصمیم RCM یافت نشد." },
-            "permission": "RCMFMEA.Edit"
-          },
-          { "use": "not-approved" },
-          { "use": "in-a-draft", "with": { "analysis": "step:decision.analysis" } },
-          { "handler": "record.delete", "id": "field:id", "gate": "edit", "permission": "RCMFMEA.Edit" }
-        ]
       }
     }
   }

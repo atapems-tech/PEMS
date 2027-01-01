@@ -1163,7 +1163,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "رشته"
+            "fa": "دیسیپلین"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1916,7 +1916,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "رشته"
+            "fa": "دیسیپلین"
           },
           "labelHidden": false,
           "multiple": false,

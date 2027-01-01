@@ -213,7 +213,9 @@
               "id": "export",
               "component": "action-button",
               "settings": { "tone": "neutral" },
-              "inputs": { "action": "employee-export", "label": { "en": "Export to Excel", "fa": "خروجی اکسل" }, "icon": "bi-download" }
+              "action": "employee-export",
+              "label": { "en": "Export to Excel", "fa": "خروجی اکسل" },
+              "icon": "bi-download"
             },
             { "id": "employees", "list": "data-grid", "settings": { "pageSize": 25, "height": 560 } }
           ]
@@ -551,25 +553,25 @@
             },
             { "id": "h-skills", "blocks": [{ "level": 6, "text": { "en": "Skills", "fa": "مهارت‌ها" } }] },
             { "id": "add-skill", "blocks": [{ "href": "/f/employee-skill-add?employeeId={{params.id|url}}", "text": { "en": "Add a skill", "fa": "افزودن مهارت" } }] },
-            { "id": "skills", "component": "def:employee-skills", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "skills", "component": "def:employee-skills", "asked": "?f.id={{params.id|url}}" },
             { "id": "h-quals", "blocks": [{ "level": 6, "text": { "en": "Qualifications", "fa": "صلاحیت‌ها" } }] },
             {
               "id": "add-qual",
               "blocks": [{ "href": "/f/employee-qualification-add?employeeId={{params.id|url}}", "text": { "en": "Add a qualification", "fa": "افزودن صلاحیت" } }]
             },
-            { "id": "qualifications", "component": "def:employee-qualifications", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "qualifications", "component": "def:employee-qualifications", "asked": "?f.id={{params.id|url}}" },
             { "id": "h-certs", "blocks": [{ "level": 6, "text": { "en": "Certifications", "fa": "گواهینامه‌ها" } }] },
             {
               "id": "add-cert",
               "blocks": [{ "href": "/f/employee-certification-add?employeeId={{params.id|url}}", "text": { "en": "Add a certification", "fa": "افزودن گواهینامه" } }]
             },
-            { "id": "certifications", "component": "def:employee-certifications", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "certifications", "component": "def:employee-certifications", "asked": "?f.id={{params.id|url}}" },
             { "id": "h-rates", "blocks": [{ "level": 6, "text": { "en": "Labor rates", "fa": "نرخ دستمزد" } }] },
             {
               "id": "add-rate",
               "blocks": [{ "href": "/f/employee-labor-rate?employeeId={{params.id|url}}", "text": { "en": "Set a new labor rate", "fa": "ثبت نرخ دستمزد جدید" } }]
             },
-            { "id": "rates", "component": "def:employee-labor-rates", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "rates", "component": "def:employee-labor-rates", "asked": "?f.id={{params.id|url}}" },
             { "id": "h-team", "blocks": [{ "level": 6, "text": { "en": "Team history", "fa": "تاریخچه تیم" } }] },
             {
               "id": "team-history",
@@ -625,31 +627,30 @@
               },
               { "texts": { "accountStatus": { "of": "accountStatus", "texts": { "use": "organization.employment-words" } } } },
               {
-                "select": {
-                  "id": "id",
-                  "fullName": "fullName",
-                  "status": "status",
-                  "personnelCode": "personnelCode",
-                  "position": "position",
-                  "organizationalPosition": "organizationalPosition",
-                  "teamSupervisor": "teamSupervisor",
-                  "directManager": "directManager",
-                  "hireDate": "hireDate",
-                  "personnelType": "personnelType",
-                  "location": "location",
-                  "shift": "shift",
-                  "email": "email",
-                  "phone": "phone",
-                  "homeAddress": "homeAddress",
-                  "currentTeam": "currentTeam",
-                  "teamRole": "teamRole",
-                  "memberSince": "memberSince",
-                  "accountUser": "accountUser",
-                  "accountStatus": "accountStatus",
-                  "accountRoles": "accountRoles",
-                  "department": "departmentName",
-                  "discipline": "disciplineName"
-                }
+                "select": [
+                  "id",
+                  "fullName",
+                  "status",
+                  "personnelCode",
+                  "position",
+                  "organizationalPosition",
+                  "teamSupervisor",
+                  "directManager",
+                  "hireDate",
+                  "personnelType",
+                  "location",
+                  "shift",
+                  "email",
+                  "phone",
+                  "homeAddress",
+                  "currentTeam",
+                  "teamRole",
+                  "memberSince",
+                  "accountUser",
+                  "accountStatus",
+                  "accountRoles",
+                  { "department": "departmentName", "discipline": "disciplineName" }
+                ]
               }
             ]
           },

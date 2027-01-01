@@ -1,8 +1,10 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Mvc;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Controllers;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -102,8 +104,10 @@ public sealed class LostLinksShippedTests
     [Fact]
     public void No_definition_sends_to_an_address_nothing_serves()
     {
-        // a page address of the product is /p, /f, /d, /a, /x or /module/model; a word with a capital is a controller, and these are the ones there are
-        var controller = new Regex(@"(?:^|['""(=])(/(?!(?:Account|Culture|Files|Home|RecoveryCodes|Theme)\b)[A-Z][A-Za-z]+(?:/[A-Za-z0-9.]+)*)");
+        // a page address of the product is /p, /f, /d, /a, /x or /module/model; a word with a capital is a controller of the program
+        var served = string.Join('|', typeof(PageHostController).Assembly.GetTypes().Where(t => typeof(ControllerBase).IsAssignableFrom(t) && !t.IsAbstract)
+            .Select(t => t.Name.Replace("Controller", "", StringComparison.Ordinal)));
+        var controller = new Regex($@"(?:^|['""(=])(/(?!(?:{served})\b)[A-Z][A-Za-z]+(?:/[A-Za-z0-9.]+)*)");
         var texts = Package().Where(t => t.Property is not ("pattern" or "description" or "fa" or "en")).ToList();
         var lost = texts.SelectMany(t => controller.Matches(t.Text).Select(m => $"{t.Who}: {m.Groups[1].Value}"));
         var files = texts.SelectMany(t => Address.Matches(t.Text).Where(m => m.Groups[1].Value == "x" && !ShippedDefinitions.Exists("data-source", m.Groups[2].Value.TrimEnd('.'))).Select(m => $"{t.Who}: /x/{m.Groups[2].Value}"));

@@ -180,6 +180,22 @@ public sealed class MaterialRequisitionDefinitionTests
         Assert.True(RowsUnionProvider.Given([], 1, null));
     }
 
+    [Fact]
+    public void A_joined_list_says_that_a_source_could_not_be_read()
+    {
+        static IReadOnlyList<string> Told(DataResult result, string culture)
+        {
+            var request = new GridDataRequest(new GridRequest(1, 10, [], [], null), culture, [], null, new Dictionary<string, string?>());
+            RowsUnionProvider.Tell(request, result);
+            return request.Told;
+        }
+
+        Assert.NotEqual(Assert.Single(Told(new(DataStatus.Invalid), "fa")), Assert.Single(Told(new(DataStatus.NotFound), "en")));
+        Assert.Equal(["why"], Told(new(DataStatus.Ok, [], Told: "why"), "en"));
+        Assert.Empty(Told(new(DataStatus.Ok, []), "en"));
+        Assert.Empty(Told(new(DataStatus.Forbidden), "en"));   // what the user may not read is not told
+    }
+
     // ---------------------------------------------------------------- codeEq / codeHas
 
     [Fact]

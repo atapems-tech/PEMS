@@ -149,7 +149,7 @@
           "success": { "en": "The stop was closed.", "fa": "پایان توقف ثبت شد." },
           "redirect": "/p/production-run-details?id={productionRunId}",
           "permission": "Production.Create",
-          "steps": [{ "as": "closed", "handler": "record.update", "id": "field:id", "gate": "create", "map": { "endTime": "end-time" } }]
+          "steps": [{ "as": "closed", "handler": "record.update", "gate": "create", "map": ["endTime"] }]
         },
         "columns": 1,
         "record": ["id", "productionRunId"],

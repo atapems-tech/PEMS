@@ -30,7 +30,7 @@ public class TesseractOcrService : IOcrService, IDisposable
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "OCR روی یک تصویر با شکست مواجه شد");
+                _logger.LogWarning(ex, "OCR of an image failed");
                 return string.Empty;
             }
         });
@@ -49,7 +49,7 @@ public class TesseractOcrService : IOcrService, IDisposable
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "OCR روی فایل {ImagePath} با شکست مواجه شد", imagePath);
+                _logger.LogWarning(ex, "OCR of the file {ImagePath} failed", imagePath);
                 return string.Empty;
             }
         });

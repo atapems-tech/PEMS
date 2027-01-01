@@ -1834,7 +1834,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 500,
@@ -2012,7 +2012,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 500,
@@ -4754,7 +4754,7 @@
               "filterable": true,
               "header": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "hidden": false,
               "hideZero": false,
@@ -5070,7 +5070,7 @@
           "component": "def:related-table",
           "label": {
             "en": "Documents",
-            "fa": "اسناد"
+            "fa": "مدارک"
           },
           "links": {
             "url": "/d/contract-documents?f.contractId=eq:{{params.id|url}}"

@@ -673,7 +673,8 @@
               "id": "back",
               "component": "button",
               "settings": { "tone": "neutral", "variant": "floating" },
-              "inputs": { "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" }, "href": "/p/contracts" }
+              "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
+              "href": "/p/contracts"
             },
             {
               "id": "record",
@@ -709,37 +710,37 @@
               "id": "reviews",
               "tab": { "key": "reviews", "label": { "en": "Discipline reviews", "fa": "بررسی دیسیپلین‌ها" }, "icon": "bi-ui-checks", "showCount": true },
               "component": "def:contract-reviews",
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "asked": "?f.id={{params.id|url}}"
             },
             {
               "id": "revisions",
               "tab": { "key": "revisions", "label": { "en": "Revisions", "fa": "بازنگری‌ها" }, "icon": "bi-clock-history", "showCount": true },
               "component": "def:contract-revisions",
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "asked": "?f.id={{params.id|url}}"
             },
             {
               "id": "documents",
-              "tab": { "key": "documents", "label": { "en": "Documents", "fa": "اسناد" }, "icon": "bi-paperclip", "showCount": true },
+              "tab": { "key": "documents", "label": { "en": "Documents", "fa": "مدارک" }, "icon": "bi-paperclip", "showCount": true },
               "component": "def:contract-documents",
-              "inputs": { "asked": "?f.contractId=eq:{{params.id|url}}" }
+              "asked": "?f.contractId=eq:{{params.id|url}}"
             },
             {
               "id": "ntps",
               "tab": { "key": "ntps", "label": { "en": "NTPs", "fa": "NTPها" }, "icon": "bi-megaphone", "showCount": true },
               "component": "def:contract-ntps",
-              "inputs": { "asked": "?f.contractId=eq:{{params.id|url}}" }
+              "asked": "?f.contractId=eq:{{params.id|url}}"
             },
             {
               "id": "kickoffs",
               "tab": { "key": "kickoffs", "label": { "en": "Kick-off meetings", "fa": "جلسات آغاز به کار" }, "icon": "bi-calendar-event", "showCount": true },
               "component": "def:contract-kickoffs",
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "asked": "?f.id={{params.id|url}}"
             },
             {
               "id": "itps",
               "tab": { "key": "itps", "label": { "en": "Related ITPs", "fa": "ITPهای مرتبط" }, "icon": "bi-clipboard-check", "showCount": true },
               "component": "def:contract-itps",
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "asked": "?f.id={{params.id|url}}"
             }
           ]
         },

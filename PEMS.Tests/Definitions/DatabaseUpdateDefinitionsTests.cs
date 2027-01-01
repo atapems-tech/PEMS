@@ -4,6 +4,7 @@ using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
+using PEMS.Domain.Entities;
 using PEMS.Persistence.Seed;
 using PEMS.Tests.TestSupport;
 using PEMS.UI.Abstractions;
@@ -27,7 +28,7 @@ public sealed class DatabaseUpdateDefinitionsTests
         public int Applied;
         public string? ReinstalledBy;
         public Task<DatabaseUpdateStatusDto> GetStatusAsync(CancellationToken ct = default)
-            => Task.FromResult(new DatabaseUpdateStatusDto { PendingMigrations = ["20261101_A", "20261102_B"], RecentRuns = [new DatabaseUpdateRunDto { Trigger = "Admin", Succeeded = true }] });
+            => Task.FromResult(new DatabaseUpdateStatusDto { PendingMigrations = ["20261101_A", "20261102_B"], RecentRuns = [new DatabaseUpdateRun { Trigger = "Admin", Succeeded = true }] });
         public Task<DatabaseUpdateResultDto> ApplyAsync(string trigger, string? performedBy, CancellationToken ct = default)
         { Applied++; return Task.FromResult(new DatabaseUpdateResultDto { Succeeded = true, Message = "Applied 2 migrations." }); }
         public Task<OperationAnswer> ReinstallAsync(string? performedBy, CancellationToken ct = default)

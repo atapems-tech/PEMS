@@ -74,11 +74,7 @@
         "title": { "fa": "پاسخ نظرسنجی: پاسخ‌ها", "en": "Survey response: answers" },
         "parts": {
           "content": [
-            {
-              "id": "actions",
-              "component": "content-blocks",
-              "inputs": { "id": "actions", "blocks": [{ "href": "/survey/response", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
-            },
+            { "id": "actions", "blocks": [{ "href": "/survey/response", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] },
             {
               "id": "score",
               "table": "/d/survey.answer.response-score?f.response={{params.id|url}}",

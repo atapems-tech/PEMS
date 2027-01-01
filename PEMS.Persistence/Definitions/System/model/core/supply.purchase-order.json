@@ -861,8 +861,8 @@
                 ]
               }
             },
-            { "id": "lines", "component": "def:purchase-order-lines", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "receiving", "component": "def:purchase-order-receiving", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "lines", "component": "def:purchase-order-lines", "asked": "?f.id={{params.id|url}}" },
+            { "id": "receiving", "component": "def:purchase-order-receiving", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {

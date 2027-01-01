@@ -34,24 +34,20 @@ public class NavigationMenuService : INavigationMenuService
 
     public static bool IsValidIcon(string? icon) => string.IsNullOrEmpty(icon) || IconPattern.IsMatch(icon);
 
-    public async Task<IReadOnlyList<NavigationMenuItemDto>> GetMenuAsync(CancellationToken ct = default)
+    public async Task<IReadOnlyList<NavigationMenuItem>> GetMenuAsync(CancellationToken ct = default)
     {
-        if (_cache.TryGetValue(CacheKey, out IReadOnlyList<NavigationMenuItemDto>? cached) && cached != null) return cached;
+        if (_cache.TryGetValue(CacheKey, out IReadOnlyList<NavigationMenuItem>? cached) && cached != null) return cached;
 
-        var items = await _ctx.NavigationMenuItems.AsNoTracking()
+        IReadOnlyList<NavigationMenuItem> items = await _ctx.NavigationMenuItems.AsNoTracking()
             .Where(x => x.IsActive)
             .OrderBy(x => x.SortOrder).ThenBy(x => x.NavigationMenuItemId)
             .ToListAsync(ct);
-        var result = items.Select(Map).ToList();
-        _cache.Set(CacheKey, (IReadOnlyList<NavigationMenuItemDto>)result, TimeSpan.FromMinutes(10));
-        return result;
+        _cache.Set(CacheKey, items, TimeSpan.FromMinutes(10));
+        return items;
     }
 
-    public async Task<IReadOnlyList<NavigationMenuItemDto>> GetAllForAdminAsync(CancellationToken ct = default)
-        => (await _ctx.NavigationMenuItems.AsNoTracking()
-                .OrderBy(x => x.SortOrder).ThenBy(x => x.NavigationMenuItemId)
-                .ToListAsync(ct))
-            .Select(Map).ToList();
+    public async Task<IReadOnlyList<NavigationMenuItem>> GetAllForAdminAsync(CancellationToken ct = default)
+        => await _ctx.NavigationMenuItems.AsNoTracking().OrderBy(x => x.SortOrder).ThenBy(x => x.NavigationMenuItemId).ToListAsync(ct);
 
     public async Task<int> SyncDefaultsAsync(IReadOnlyList<NavigationMenuItemDefinition> definitions, CancellationToken ct = default, bool whole = false,
         IReadOnlyList<NavigationMenuItemDefinition>? before = null)
@@ -291,14 +287,4 @@ public class NavigationMenuService : INavigationMenuService
     }
 
     private static string? Trim(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
-
-    private static NavigationMenuItemDto Map(NavigationMenuItem x) => new()
-    {
-        Id = x.NavigationMenuItemId, Key = x.Key, ParentKey = x.ParentKey, Kind = x.Kind, SortOrder = x.SortOrder, TitleKey = x.TitleKey,
-        TitleEn = x.TitleEn, TitleFa = x.TitleFa, Icon = x.Icon, Area = x.Area, Controller = x.Controller, Action = x.Action,
-        ExternalPath = x.ExternalPath, OpenInNewTab = x.OpenInNewTab, VisibilityRule = x.VisibilityRule,
-        IsDefaultForController = x.IsDefaultForController, ExtraActiveControllers = x.ExtraActiveControllers, ActiveArea = x.ActiveArea,
-        BadgeKey = x.BadgeKey, IsActive = x.IsActive, IsSystem = x.IsSystem,
-        RowVersion = x.RowVersion is { Length: > 0 } ? Convert.ToBase64String(x.RowVersion) : null
-    };
 }

@@ -114,6 +114,13 @@ internal static class DefinitionChecks
 
     public static void Overlap(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "overlap", "Def_Err_Overlap", message));
 
+    /// <summary>Refuses values that read each other in a circle under <paramref name="root"/>: none of them could be worked out first.</summary>
+    public static void ExpectNoCircle(this List<DefinitionFieldError> errors, JsonObject values, string root, string at)
+    {
+        RecordSets.InOrder(values, root, out var circle);
+        if (circle.Count > 0) errors.WrongType(at, $"These values read each other in a circle: {string.Join(", ", circle)}.");
+    }
+
     /// <summary>Refuses every property of <paramref name="node"/> that the catalog does not declare; <paramref name="what"/> names what it is not ("a property
     /// of a page").</summary>
     public static void ExpectOnly(this List<DefinitionFieldError> errors, JsonObject? node, CatalogInputs declared, string at,

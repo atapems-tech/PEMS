@@ -6,7 +6,8 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 // The rows of several grid data sources as one list (a lookup that finds a thing kept in more than one model). The rows come in the order of the sources.
-// distinct: a column; a later row whose value of it (case and outer spaces left out) was already given is left out. limit.
+// distinct: a column; a later row whose value of it (case and outer spaces left out) was already given is left out. limit. A source that could not be
+// read is left out and the list says so; one the user may not read is left out in silence.
 public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider
 {
     public const int MaxSources = 16, MaxPass = 10, DefaultLimit = 50, MaxLimit = 500;
@@ -84,10 +85,18 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionH
         foreach (var source in Names(request.Parameters.GetValueOrDefault("sources")).Take(MaxSources))
         {
             var result = await executor.QueryAsync(source, query, request.Culture, request.Roles, request.UserName, "core", ct);
+            Tell(request, result);
             if (result.Status == DataStatus.Ok && result.Items is { } items) parts.Add(items);
         }
         var rows = Merge(parts, request.Parameters.GetValueOrDefault("distinct"), limit);
         return (rows, rows.Count);
+    }
+
+    /// <summary>Says beside the rows that a source could not be read, or what that source itself tells.</summary>
+    public static void Tell(GridDataRequest request, DataResult result)
+    {
+        if (result.Told is { } told) request.Told.Add(told);
+        else if (result.Status is DataStatus.NotFound or DataStatus.Invalid) request.Told.Add(EngineText("grid.partNotRead").Resolve(CultureInfo.GetCultureInfo(request.Culture)));
     }
 
     private async Task<(IReadOnlyList<object> Items, int Total)> WholeAsync(GridDataRequest request, IReadOnlyList<KeyValuePair<string, string?>> passed,
@@ -97,7 +106,8 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionH
         var executor = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
         var parts = new List<IReadOnlyList<object>>();
         foreach (var source in Names(request.Parameters.GetValueOrDefault("sources")).Take(MaxSources))
-            parts.Add(await RowsUnionList.AllAsync(executor, source, passed, request.Culture, request.Roles, request.UserName, ct));
+            parts.Add(await RowsUnionList.AllAsync(executor, source, passed, request.Culture, request.Roles, request.UserName, ct,
+                result => Tell(request, result)));
         var merged = Merge(parts, request.Parameters.GetValueOrDefault("distinct"), int.MaxValue);
         var rows = RowsUnionList.Where(merged, request.Parameters.GetValueOrDefault(RowsUnionList.WhereProperty), Clock.Now).ToList();
         return RowsUnionList.Page(rows, RowsUnionList.SortOf(sort), Names(request.Parameters.GetValueOrDefault("pass")).ToHashSet(StringComparer.Ordinal),

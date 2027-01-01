@@ -278,12 +278,13 @@
                 ]
               }
             },
-            { "id": "vdr-counts", "component": "def:vdr-dashboard", "inputs": { "asked": "?f.projectId={{params.projectId|url}}" }, "filtered": ["projectId"] },
+            { "id": "vdr-counts", "component": "def:vdr-dashboard", "asked": "?f.projectId={{params.projectId|url}}", "filtered": ["projectId"] },
             {
               "id": "vdr-vendor-risk",
               "component": "kpi-tile",
               "settings": { "tone": "danger", "variant": "floating" },
-              "inputs": { "label": { "en": "Vendor delay risk", "fa": "ریسک تأخیر فروشنده" }, "icon": "bi-shield-exclamation" },
+              "label": { "en": "Vendor delay risk", "fa": "ریسک تأخیر فروشنده" },
+              "icon": "bi-shield-exclamation",
               "bindings": {
                 "record": { "source": "/d/vdr-dashboard", "first": true, "map": { "value": "vendorsAtRisk" } },
                 "navItems": { "source": "/d/vdr-vendors-at-risk", "labelField": "vendorName", "href": "/p/vendor-details?id={vendor}", "countField": "overdue" }
@@ -382,7 +383,7 @@
             { "id": "filters", "filters": { "use": "core.report-filters" }, "inputId": "report-vdr-filters", "resetUrl": "/p/report-vdr" },
             {
               "source": "/d/report-vdr-totals",
-              "col": { "sm": 6, "md": 2 },
+              "col": { "xs": 6, "md": 4, "xl": 2 },
               "tiles": [
                 {
                   "id": "kpi-TotalItems",
@@ -395,7 +396,7 @@
                 {
                   "id": "kpi-ClosedCount",
                   "value": "ClosedCount",
-                  "label": { "en": "Closed", "fa": "بسته" },
+                  "label": { "en": "Closed", "fa": "بسته‌شده" },
                   "icon": "bi-check-circle",
                   "settings": { "iconClass": "bg-icon-green" }
                 },
@@ -426,21 +427,18 @@
             {
               "source": "/d/report-vdr-submission-totals",
               "settings": { "iconClass": "bg-icon-purple" },
-              "col": { "sm": 6, "md": 2 },
+              "col": { "xs": 6, "md": 4, "xl": 2 },
               "tiles": [{ "id": "kpi-TotalSubmissions", "value": "TotalSubmissions", "label": { "en": "Total Submissions", "fa": "کل ارسال‌ها" }, "icon": "bi-send" }],
               "filtered": true
             },
             {
               "id": "chart-submissions-by-month",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/report-vdr-chart-submissions-by-month",
-                "labelField": "vendor-issued-date",
-                "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
-                "ariaLabel": { "en": "Submissions by month", "fa": "ارسال‌ها به تفکیک ماه" },
-                "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
-                "monthly": true
-              },
+              "chart": "/d/report-vdr-chart-submissions-by-month",
+              "labelField": "vendor-issued-date",
+              "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
+              "ariaLabel": { "en": "Submissions by month", "fa": "ارسال‌ها به تفکیک ماه" },
+              "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+              "monthly": true,
               "col": { "lg": 8 },
               "row": "new",
               "card": { "title": { "en": "Submissions (last 12 months)", "fa": "ارسال‌ها (۱۲ ماه اخیر)" } },
@@ -448,16 +446,13 @@
             },
             {
               "id": "chart-by-workflow-status",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/report-vdr-chart-by-workflow-status",
-                "labelField": "statusName",
-                "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
-                "kind": "donut",
-                "ariaLabel": { "en": "By workflow status", "fa": "بر اساس وضعیت گردش" },
-                "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
-                "centerLabel": { "en": "Total", "fa": "مجموع" }
-              },
+              "chart": "/d/report-vdr-chart-by-workflow-status",
+              "labelField": "statusName",
+              "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
+              "kind": "donut",
+              "ariaLabel": { "en": "By workflow status", "fa": "بر اساس وضعیت گردش" },
+              "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+              "centerLabel": { "en": "Total", "fa": "مجموع" },
               "col": { "lg": 4 },
               "card": { "title": { "en": "By Workflow Status", "fa": "بر اساس وضعیت گردش کار" } },
               "filtered": true
@@ -471,18 +466,15 @@
             },
             {
               "id": "chart-by-review-category",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/report-vdr-chart-by-review-category",
-                "labelField": "categoryName",
-                "series": [{ "field": "number", "name": { "en": "Submissions", "fa": "ارسال‌ها" } }],
-                "kind": "hbar",
-                "ariaLabel": { "en": "Submissions by review category", "fa": "ارسال‌ها به تفکیک دسته بازبینی" },
-                "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
-                "top": 10,
-                "sort": "-number",
-                "othersLabel": { "en": "Other", "fa": "سایر" }
-              },
+              "chart": "/d/report-vdr-chart-by-review-category",
+              "labelField": "categoryName",
+              "series": [{ "field": "number", "name": { "en": "Submissions", "fa": "ارسال‌ها" } }],
+              "kind": "hbar",
+              "ariaLabel": { "en": "Submissions by review category", "fa": "ارسال‌ها به تفکیک دسته بازبینی" },
+              "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+              "top": 10,
+              "sort": "-number",
+              "othersLabel": { "en": "Other", "fa": "سایر" },
               "col": { "lg": 6 },
               "card": { "title": { "en": "By Review Category", "fa": "بر اساس دسته بازبینی" } },
               "filtered": true
@@ -824,8 +816,6 @@
             "header": null
           }
         ],
-        "buttons": [{ "key": "open", "url": "/p/vdr-details?id={id}", "method": null }],
-        "buttonsWidth": 110,
         "args": { "id": "vdr", "idField": "vdrItemId" },
         "rows": {
           "permission": "DisciplineWorkspace.View",
@@ -1013,12 +1003,7 @@
             "label": { "en": "Discipline code", "fa": "کد دیسیپلین" },
             "placeholder": { "en": "ME / EL / IN / PI / PM / HV / HS", "fa": "ME / EL / IN / PI / PM / HV / HS" }
           },
-          {
-            "field": "equipment",
-            "label": { "en": "Related equipment (optional)", "fa": "تجهیز مرتبط (اختیاری)" },
-            "optionsFrom": "equipment-options",
-            "searched": true
-          },
+          { "field": "equipment", "label": { "en": "Related equipment (optional)", "fa": "تجهیز مرتبط (اختیاری)" }, "optionsFrom": "equipment-options", "searched": true },
           { "field": "document-type-code", "placeholder": { "en": "DWG / DSH / PRC ...", "fa": "DWG / DSH / PRC ..." } },
           { "field": "document-number", "span": 2 },
           { "field": "mr-number" },
@@ -1362,14 +1347,12 @@
             {
               "id": "breadcrumb",
               "component": "breadcrumb",
-              "inputs": {
-                "label": { "en": "Breadcrumb", "fa": "مسیر صفحه" },
-                "items": [
-                  { "label": { "en": "Vendor Document Register (VDR)", "fa": "رجیستر مدارک فروشنده (VDR)" }, "href": "/p/vdr" },
-                  { "label": "-", "href": "/p/vendors" },
-                  { "label": "-" }
-                ]
-              },
+              "label": { "en": "Breadcrumb", "fa": "مسیر صفحه" },
+              "items": [
+                { "label": { "en": "Vendor Document Register (VDR)", "fa": "رجیستر مدارک فروشنده (VDR)" }, "href": "/p/vdr" },
+                { "label": "-", "href": "/p/vendors" },
+                { "label": "-" }
+              ],
               "bindings": { "record": { "source": "/d/vdr-head", "map": { "items.1.label": "vendor", "items.1.href": "vendorHref", "items.2.label": "documentNumber" } } }
             },
             {
@@ -1394,13 +1377,14 @@
               "id": "back",
               "component": "button",
               "settings": { "tone": "neutral", "variant": "floating" },
-              "inputs": { "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" }, "href": "/p/vdr" }
+              "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
+              "href": "/p/vdr"
             },
             {
               "id": "stepper",
               "component": "stepper",
               "settings": { "variant": "floating" },
-              "inputs": { "label": { "en": "Review stages", "fa": "مراحل بازبینی" } },
+              "label": { "en": "Review stages", "fa": "مراحل بازبینی" },
               "bindings": { "steps": { "source": "/d/vdr.item.workflow?f.id={{params.id|url}}&f.part=stages", "labelField": "label", "stateField": "state" } }
             },
             {
@@ -1423,10 +1407,10 @@
                 { "key": "description", "label": { "en": "Description", "fa": "شرح" }, "wide": true }
               ]
             },
-            { "id": "actions", "component": "def:vdr-head", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "actions", "component": "def:vdr-head", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "h-review",
-              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-signpost-split", "default": true },
+              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش‌کار" }, "icon": "bi-signpost-split", "default": true },
               "blocks": [{ "level": 6, "text": { "en": "Parallel discipline review", "fa": "بازبینی موازی دیسیپلین‌ها" } }]
             },
             {
@@ -1445,13 +1429,13 @@
               "tab": { "key": "submissions", "label": { "en": "Submissions", "fa": "ارسال‌ها" }, "icon": "bi-clock-history", "showCount": true },
               "blocks": [{ "level": 6, "text": { "en": "Submission history", "fa": "تاریخچه ارسال‌ها" } }]
             },
-            { "id": "submissions", "tab": { "key": "submissions" }, "component": "def:vdr-submissions", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "submissions", "tab": { "key": "submissions" }, "component": "def:vdr-submissions", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "h-files",
               "tab": { "key": "files", "label": { "en": "Files", "fa": "فایل‌ها" }, "icon": "bi-paperclip", "showCount": true },
               "blocks": [{ "level": 6, "text": { "en": "Files", "fa": "فایل‌ها" } }]
             },
-            { "id": "files", "tab": { "key": "files" }, "component": "def:vdr-files", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "files", "tab": { "key": "files" }, "component": "def:vdr-files", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "viewer",
               "component": "file-preview",
@@ -1465,7 +1449,7 @@
               "tab": { "key": "comments", "label": { "en": "Comments", "fa": "کامنت‌ها" }, "icon": "bi-chat-square-text" },
               "blocks": [{ "level": 6, "text": { "en": "Comment management", "fa": "مدیریت نظرات" } }]
             },
-            { "id": "comments", "tab": { "key": "comments" }, "component": "def:vdr-comments", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "comments", "tab": { "key": "comments" }, "component": "def:vdr-comments", "asked": "?f.id={{params.id|url}}" },
             { "id": "h-history", "tab": { "key": "workflow" }, "blocks": [{ "level": 6, "text": { "en": "Workflow history", "fa": "تاریخچه گردش‌کار" } }] },
             {
               "id": "workflow-timeline",
@@ -1491,7 +1475,7 @@
               "tab": { "key": "letters", "label": { "en": "Correspondence", "fa": "مکاتبات" }, "icon": "bi-envelope-paper", "showCount": true },
               "blocks": [{ "level": 6, "text": { "en": "Related correspondence", "fa": "مکاتبات مرتبط" } }]
             },
-            { "id": "letters", "tab": { "key": "letters" }, "component": "def:vdr-letters", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "letters", "tab": { "key": "letters" }, "component": "def:vdr-letters", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "actions": {}

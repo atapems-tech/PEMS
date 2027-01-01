@@ -181,12 +181,12 @@
                 { "href": "/p/erm-audit", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            { "id": "audit-check", "component": "def:erm-audit-check-grid", "inputs": { "asked": "?f.auditId={{params.id|url}}" } },
+            { "id": "audit-check", "component": "def:erm-audit-check-grid", "asked": "?f.auditId={{params.id|url}}" },
             {
               "id": "audit-check-new",
               "blocks": [{ "href": "/f/erm-audit-check?audit={{params.id|url}}", "text": { "fa": "جدید: ردیف چک‌لیست ممیزی", "en": "New: Audit checklist row" } }]
             },
-            { "id": "finding", "component": "def:erm-finding-grid", "inputs": { "asked": "?f.auditId={{params.id|url}}" } },
+            { "id": "finding", "component": "def:erm-finding-grid", "asked": "?f.auditId={{params.id|url}}" },
             { "id": "finding-new", "blocks": [{ "href": "/f/erm-finding?audit={{params.id|url}}", "text": { "fa": "جدید: یافته‌ی ممیزی", "en": "New: Audit finding" } }] }
           ]
         }

@@ -272,7 +272,7 @@
                 "equipment-class": "values.classId",
                 "facts": "values.facts",
                 "generated-date": "now()",
-                "model-name": "coalesce(values.model, 'ollama (unspecified model)')",
+                "model-name": "coalesce(values.model, 'ollama')",
                 "status": "'Draft'",
                 "suggestion": "row.text",
                 "type": "'InvestigationSuggestion'"
@@ -13239,7 +13239,7 @@
               "filterable": true,
               "header": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "hidden": false,
               "hideZero": false,
@@ -18102,7 +18102,7 @@
               "key": "description",
               "label": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "type": "text",
               "wide": true

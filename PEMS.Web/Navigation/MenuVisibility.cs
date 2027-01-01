@@ -26,7 +26,7 @@ public sealed class MenuVisibility(DefinitionPipeline pipeline, DataSourceExecut
 
     /// <summary>The keys of the entries <paramref name="roles"/> see.</summary>
     /// <param name="withOverrides">False: as if no administrator had set anything for a role (the default the visibility page shows).</param>
-    public async Task<HashSet<string>> KeysAsync(IReadOnlyList<NavigationMenuItemDto> items, IReadOnlyCollection<string> roles, bool withOverrides = true,
+    public async Task<HashSet<string>> KeysAsync(IReadOnlyList<NavigationMenuItem> items, IReadOnlyCollection<string> roles, bool withOverrides = true,
         CancellationToken ct = default)
     {
         var set = (withOverrides ? await overrides.GetOverridesForRoleNamesAsync(roles) : []).Where(o => o.ItemKey is null)
@@ -56,7 +56,7 @@ public sealed class MenuVisibility(DefinitionPipeline pipeline, DataSourceExecut
         return keys;
     }
 
-    private async Task<bool> ShowsAsync(NavigationMenuItemDto item, IReadOnlyCollection<string> roles, bool lifted, CancellationToken ct)
+    private async Task<bool> ShowsAsync(NavigationMenuItem item, IReadOnlyCollection<string> roles, bool lifted, CancellationToken ct)
     {
         var opens = await OpensAsync(item, ct);
         if (!(lifted && opens is not null) && !await ConditionAsync(item.VisibilityRule, roles, ct)) return false;
@@ -105,7 +105,7 @@ public sealed class MenuVisibility(DefinitionPipeline pipeline, DataSourceExecut
     }
 
     /// <summary>What the address of a link opens, asked for nobody; null when it is no page or form of a definition.</summary>
-    private async Task<PipelineRequest?> OpensAsync(NavigationMenuItemDto item, CancellationToken ct)
+    private async Task<PipelineRequest?> OpensAsync(NavigationMenuItem item, CancellationToken ct)
     {
         var path = item.ExternalPath?.Split('?')[0];
         var parts = (await ModelAddresses.HostOfAsync(services, path, ct: ct) ?? path)?.Split('?')[0].Split('/', StringSplitOptions.RemoveEmptyEntries);

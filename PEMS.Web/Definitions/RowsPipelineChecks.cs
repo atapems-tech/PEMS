@@ -42,7 +42,10 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
             case "select": Renames(node, at); return;
             case "stages": errors.Expect(node, n => IsSlug(n), at, "stages is the key of another rows-pipeline data source."); return;
             case "texts": foreach (var (name, value) in Named(node, at)) Text(value, $"{at}/{name}"); return;
-            case "compute": foreach (var (name, value) in Named(node, at)) Compute(value, $"{at}/{name}"); return;
+            case "compute":
+                foreach (var (name, value) in Named(node, at)) Compute(value, $"{at}/{name}");
+                if (node is JsonObject columns) errors.ExpectNoCircle(columns, "row", at);
+                return;
         }
         if (node is not JsonObject body) { errors.WrongType(at, $"{kind} is an object."); return; }
         switch (kind)

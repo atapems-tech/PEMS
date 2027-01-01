@@ -66,8 +66,8 @@ public sealed class ConditionReadingImportShippedTests
     {
         ["point"] =
         [
-            new(1, "VIB-DE", "VIB-DE", null, true, 7, "P-101"), new(2, "VIB-DE", "VIB-DE", null, true, 8, "P-102"),
-            new(3, "TEMP", "TEMP", null, true, 7, "P-101"), new(4, "temp", "temp", null, true, 7, "P-101"), new(5, "OLD", "OLD", null, false, 7, "P-101"),
+            new(1, "VIB-DE", "VIB-DE", null, true, "P-101"), new(2, "VIB-DE", "VIB-DE", null, true, "P-102"),
+            new(3, "TEMP", "TEMP", null, true, "P-101"), new(4, "temp", "temp", null, true, "P-101"), new(5, "OLD", "OLD", null, false, "P-101"),
         ],
     };
 

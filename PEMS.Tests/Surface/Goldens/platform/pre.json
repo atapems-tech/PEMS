@@ -1794,40 +1794,9 @@
             "status",
             "raisedAt",
             "raisedBy",
-            "requisition",
-            "_actions"
+            "requisition"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/pre-procurement-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "item": {
               "actions": [],
               "filterable": true,
@@ -1837,6 +1806,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/pre-procurement-details?id={id}",
               "inlineActions": 1,
               "key": "item",
               "revealOnHover": false,
@@ -2020,40 +1990,9 @@
             "status",
             "raisedAt",
             "raisedBy",
-            "requisition",
-            "_actions"
+            "requisition"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/pre-procurement-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "item": {
               "actions": [],
               "filterable": true,
@@ -2063,6 +2002,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/pre-procurement-details?id={id}",
               "inlineActions": 1,
               "key": "item",
               "revealOnHover": false,
@@ -3215,12 +3155,8 @@
       "shows": {
         "/p/pre-procurement": {
           "filters": true,
-          "queue": {
-            "open": true
-          },
-          "queue.grid": {
-            "open": true
-          }
+          "queue": true,
+          "queue.grid": true
         },
         "/p/pre-procurement-details": {
           "record": true
@@ -3256,12 +3192,8 @@
       "shows": {
         "/p/pre-procurement": {
           "filters": true,
-          "queue": {
-            "open": true
-          },
-          "queue.grid": {
-            "open": true
-          }
+          "queue": true,
+          "queue.grid": true
         },
         "/p/pre-procurement-details": {
           "record": true
@@ -3791,12 +3723,8 @@
       "shows": {
         "/p/pre-procurement": {
           "filters": true,
-          "queue": {
-            "open": true
-          },
-          "queue.grid": {
-            "open": true
-          }
+          "queue": true,
+          "queue.grid": true
         },
         "/p/pre-procurement-details": {
           "record": true

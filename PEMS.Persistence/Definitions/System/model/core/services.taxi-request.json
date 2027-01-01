@@ -85,18 +85,14 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  {
-                    "href": "/services/taxi-leg/new?taxi-request={{params.id}}",
-                    "permission": "services.taxi-leg.write",
-                    "text": { "fa": "افزودن مسیر", "en": "Add a route leg" }
-                  },
-                  { "href": "/services/taxi-request", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                {
+                  "href": "/services/taxi-leg/new?taxi-request={{params.id}}",
+                  "permission": "services.taxi-leg.write",
+                  "text": { "fa": "افزودن مسیر", "en": "Add a route leg" }
+                },
+                { "href": "/services/taxi-request", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "legs",

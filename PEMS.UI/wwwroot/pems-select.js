@@ -132,6 +132,11 @@
                 no_results: function () { return messageDiv('no-results', selectText(this.pemsFailed ? 'error' : 'no-results')); },
                 loading: function () { return messageDiv('spinner-text', selectText('loading')); }
             },
+            onItemAdd: function () {   // the searched words go once a choice is taken, so that the next one can be looked for
+                if (!select.multiple) return;
+                this.setTextboxValue('');
+                this.refreshOptions(this.isOpen);
+            },
             onInitialize: function () {
                 // keep the accessible name of the original control on the typing box
                 var label = select.id && document.querySelector('label[for="' + select.id + '"]');

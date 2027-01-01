@@ -39,10 +39,7 @@
       "in-order": {
         "when": "values['{high}'] < values['{low}']",
         "field": "{high}",
-        "message": {
-          "en": "This value must be at least the lower limit ({= values['{low}']}).",
-          "fa": "این مقدار نباید از حد پایین‌تر ({= values['{low}']}) کمتر باشد."
-        }
+        "message": { "en": "This value must be at least the lower limit ({= values['{low}']}).", "fa": "این مقدار نباید از حد پایین‌تر ({= values['{low}']}) کمتر باشد." }
       },
       "ends-after-start": {
         "when": "values['{last}'] < values['{first}']",
@@ -284,19 +281,15 @@
                       "id": "preview-fa",
                       "component": "button",
                       "settings": {},
-                      "inputs": {
-                        "label": { "en": "Live preview (fa, RTL)", "fa": "پیش‌نمایش زنده (فارسی، راست‌به‌چپ)" },
-                        "href": "/preview/component/{{params.id|url}}?culture=fa&dir=rtl&theme=light"
-                      }
+                      "label": { "en": "Live preview (fa, RTL)", "fa": "پیش‌نمایش زنده (فارسی، راست‌به‌چپ)" },
+                      "href": "/preview/component/{{params.id|url}}?culture=fa&dir=rtl&theme=light"
                     },
                     {
                       "id": "preview-en",
                       "component": "button",
                       "settings": {},
-                      "inputs": {
-                        "label": { "en": "Live preview (en, LTR)", "fa": "پیش‌نمایش زنده (انگلیسی، چپ‌به‌راست)" },
-                        "href": "/preview/component/{{params.id|url}}?culture=en&dir=ltr&theme=light"
-                      }
+                      "label": { "en": "Live preview (en, LTR)", "fa": "پیش‌نمایش زنده (انگلیسی، چپ‌به‌راست)" },
+                      "href": "/preview/component/{{params.id|url}}?culture=en&dir=ltr&theme=light"
                     }
                   ]
                 },
@@ -339,7 +332,9 @@
                     "id": "reset",
                     "component": "action-button",
                     "settings": { "tone": "danger" },
-                    "inputs": { "action": "dashboard-reset", "label": { "en": "Reset to default", "fa": "بازگشت به پیش‌فرض" }, "icon": "bi-arrow-counterclockwise" }
+                    "action": "dashboard-reset",
+                    "label": { "en": "Reset to default", "fa": "بازگشت به پیش‌فرض" },
+                    "icon": "bi-arrow-counterclockwise"
                   },
                   {
                     "id": "layout",
@@ -480,7 +475,7 @@
                 },
                 { "compute": { "visible": "if(row.isVisible, row.yes, row.no)" } },
                 { "sort": ["displayOrder"] },
-                { "select": { "widgetKey": "widgetKey", "name": "name", "visible": "visible", "isVisible": "isVisible", "displayOrder": "displayOrder", "size": "size" } }
+                { "select": ["widgetKey", "name", "visible", "isVisible", "displayOrder", "size"] }
               ]
             }
           },
@@ -566,13 +561,15 @@
                     "id": "edit",
                     "component": "button",
                     "settings": {},
-                    "inputs": { "label": { "en": "Edit", "fa": "ویرایش" }, "href": "/p/definition-editor?ref={{params.id|url}}&pointer=%2F" }
+                    "label": { "en": "Edit", "fa": "ویرایش" },
+                    "href": "/p/definition-editor?ref={{params.id|url}}&pointer=%2F"
                   },
                   {
                     "id": "history",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "label": { "en": "History and export", "fa": "تاریخچه و خروجی" }, "href": "/p/definition-history?ref={{params.id|url}}" }
+                    "label": { "en": "History and export", "fa": "تاریخچه و خروجی" },
+                    "href": "/p/definition-history?ref={{params.id|url}}"
                   }
                 ]
               },
@@ -614,109 +611,103 @@
                     "id": "add",
                     "component": "button",
                     "settings": {},
-                    "inputs": {
-                      "label": { "en": "Add a part here", "fa": "افزودن بخش در اینجا" },
-                      "href": "/f/designer-part?ref={{params.ref|url}}&pointer={{params.pointer|url}}&back={{params.pointer|url}}&add=yes"
-                    }
+                    "label": { "en": "Add a part here", "fa": "افزودن بخش در اینجا" },
+                    "href": "/f/designer-part?ref={{params.ref|url}}&pointer={{params.pointer|url}}&back={{params.pointer|url}}&add=yes"
                   },
                   {
                     "id": "validate",
                     "component": "action-button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "action": "definition-editor-validate", "label": { "en": "Validate", "fa": "اعتبارسنجی" }, "values": { "id": "{{params.ref}}" } }
+                    "action": "definition-editor-validate",
+                    "label": { "en": "Validate", "fa": "اعتبارسنجی" },
+                    "values": { "id": "{{params.ref}}" }
                   },
                   {
                     "id": "undo",
                     "component": "action-button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "action": "definition-editor-undo", "label": { "en": "Undo", "fa": "واگرد" }, "values": { "id": "{{params.ref}}" } }
+                    "action": "definition-editor-undo",
+                    "label": { "en": "Undo", "fa": "واگرد" },
+                    "values": { "id": "{{params.ref}}" }
                   },
                   {
                     "id": "preview-fa",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": {
-                      "label": { "en": "Preview (Persian)", "fa": "پیش‌نمایش (فارسی)" },
-                      "href": "/preview/definition?ref={{params.ref|url}}&culture=fa&dir=rtl&theme=light"
-                    }
+                    "label": { "en": "Preview (Persian)", "fa": "پیش‌نمایش (فارسی)" },
+                    "href": "/preview/definition?ref={{params.ref|url}}&culture=fa&dir=rtl&theme=light"
                   },
                   {
                     "id": "preview-en",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": {
-                      "label": { "en": "Preview (English)", "fa": "پیش‌نمایش (انگلیسی)" },
-                      "href": "/preview/definition?ref={{params.ref|url}}&culture=en&dir=ltr&theme=light"
-                    }
+                    "label": { "en": "Preview (English)", "fa": "پیش‌نمایش (انگلیسی)" },
+                    "href": "/preview/definition?ref={{params.ref|url}}&culture=en&dir=ltr&theme=light"
                   },
                   {
                     "id": "publish",
                     "component": "action-button",
                     "settings": {},
-                    "inputs": {
-                      "action": "definition-editor-publish",
-                      "label": { "en": "Publish", "fa": "انتشار" },
-                      "values": { "id": "{{params.ref}}" },
-                      "confirm": { "en": "Publish the draft?", "fa": "پیش‌نویس منتشر شود؟" }
-                    }
+                    "action": "definition-editor-publish",
+                    "label": { "en": "Publish", "fa": "انتشار" },
+                    "values": { "id": "{{params.ref}}" },
+                    "confirm": { "en": "Publish the draft?", "fa": "پیش‌نویس منتشر شود؟" }
                   },
                   {
                     "id": "discard",
                     "component": "action-button",
                     "settings": { "tone": "danger" },
-                    "inputs": {
-                      "action": "definition-editor-discard",
-                      "label": { "en": "Discard draft", "fa": "حذف پیش‌نویس" },
-                      "values": { "id": "{{params.ref}}" },
-                      "confirm": { "en": "Discard the draft?", "fa": "پیش‌نویس حذف شود؟" }
-                    }
+                    "action": "definition-editor-discard",
+                    "label": { "en": "Discard draft", "fa": "حذف پیش‌نویس" },
+                    "values": { "id": "{{params.ref}}" },
+                    "confirm": { "en": "Discard the draft?", "fa": "پیش‌نویس حذف شود؟" }
                   },
                   {
                     "id": "reset",
                     "component": "action-button",
                     "settings": { "tone": "warning" },
-                    "inputs": {
-                      "action": "definition-reset-shipped",
-                      "label": { "en": "Reset to shipped", "fa": "بازگشت به نسخه عرضه‌شده" },
-                      "values": { "id": "{{params.ref}}" },
-                      "confirm": {
-                        "en": "Replace your changes, with those of the open draft, by the version the product ships?",
-                        "fa": "تغییرات شما، همراه پیش‌نویس باز، با نسخه عرضه‌شده محصول جایگزین شود؟"
-                      }
+                    "action": "definition-reset-shipped",
+                    "label": { "en": "Reset to shipped", "fa": "بازگشت به نسخه عرضه‌شده" },
+                    "values": { "id": "{{params.ref}}" },
+                    "confirm": {
+                      "en": "Replace your changes, with those of the open draft, by the version the product ships?",
+                      "fa": "تغییرات شما، همراه پیش‌نویس باز، با نسخه عرضه‌شده محصول جایگزین شود؟"
                     }
                   },
                   {
                     "id": "json",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "label": { "en": "Edit as JSON", "fa": "ویرایش JSON" }, "href": "/f/definition-edit-json?ref={{params.ref|url}}" }
+                    "label": { "en": "Edit as JSON", "fa": "ویرایش JSON" },
+                    "href": "/f/definition-edit-json?ref={{params.ref|url}}"
                   },
                   {
                     "id": "top",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "label": { "en": "Top level", "fa": "سطح بالا" }, "href": "/p/definition-editor?ref={{params.ref|url}}&pointer=%2F" }
+                    "label": { "en": "Top level", "fa": "سطح بالا" },
+                    "href": "/p/definition-editor?ref={{params.ref|url}}&pointer=%2F"
                   },
                   {
                     "id": "stored",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": {
-                      "label": { "en": "Sections as stored", "fa": "بخش‌ها به شکل ذخیره‌شده" },
-                      "href": "/p/definition-editor?ref={{params.ref|url}}%40stored&pointer=%2F"
-                    }
+                    "label": { "en": "Sections as stored", "fa": "بخش‌ها به شکل ذخیره‌شده" },
+                    "href": "/p/definition-editor?ref={{params.ref|url}}%40stored&pointer=%2F"
                   },
                   {
                     "id": "history",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "label": { "en": "History and diff", "fa": "تاریخچه و تفاوت" }, "href": "/p/definition-history?ref={{params.ref|url}}" }
+                    "label": { "en": "History and diff", "fa": "تاریخچه و تفاوت" },
+                    "href": "/p/definition-history?ref={{params.ref|url}}"
                   },
                   {
                     "id": "details",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "label": { "en": "Details and usages", "fa": "جزئیات و محل استفاده" }, "href": "/p/definition-details?id={{params.ref|url}}" }
+                    "label": { "en": "Details and usages", "fa": "جزئیات و محل استفاده" },
+                    "href": "/p/definition-details?id={{params.ref|url}}"
                   }
                 ],
                 "content": [
@@ -804,7 +795,7 @@
                       { "key": "present", "header": { "en": "Present", "fa": "موجود" }, "width": 90, "type": "bool" },
                       { "key": "seen", "header": { "en": "Seen in", "fa": "دیده‌شده در" }, "width": 90, "type": "number" },
                       { "key": "examples", "header": { "en": "Examples", "fa": "نمونه‌ها" }, "width": 240 },
-                      { "key": "description", "header": { "en": "Description", "fa": "توضیح" }, "width": 280 },
+                      { "key": "description", "width": 280 },
                       { "field": "source", "width": 110 },
                       { "width": 160, "actions": [{ "use": "core.open-problem" }, { "key": "edit", "url": "{raw.editUrl}", "showWhen": "row.editUrl != ''" }] }
                     ],
@@ -1055,11 +1046,7 @@
                         "key": "change",
                         "header": { "en": "Change", "fa": "تغییر" },
                         "width": 100,
-                        "labels": {
-                          "added": { "en": "Added", "fa": "افزوده" },
-                          "removed": { "en": "Removed", "fa": "حذف‌شده" },
-                          "changed": { "en": "Changed", "fa": "تغییرکرده" }
-                        }
+                        "labels": { "added": { "en": "Added", "fa": "افزوده" }, "removed": { "en": "Removed", "fa": "حذف‌شده" }, "changed": { "en": "Changed", "fa": "تغییرکرده" } }
                       },
                       { "key": "from", "header": { "en": "Before", "fa": "قبل" }, "width": 320, "filterable": false },
                       { "key": "to", "header": { "en": "After", "fa": "بعد" }, "width": 320, "filterable": false }
@@ -1124,15 +1111,12 @@
                 "kpis": [
                   {
                     "id": "size",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/definition-kinds-grid",
-                      "labelField": "kind",
-                      "series": [{ "field": "payloadBytes", "name": { "en": "Published bytes", "fa": "حجم منتشرشده" } }],
-                      "kind": "hbar",
-                      "sort": "-payloadBytes",
-                      "ariaLabel": { "en": "Published definition size by kind", "fa": "حجم تعریف‌ها بر اساس نوع" }
-                    }
+                    "chart": "/d/definition-kinds-grid",
+                    "labelField": "kind",
+                    "series": [{ "field": "payloadBytes", "name": { "en": "Published bytes", "fa": "حجم منتشرشده" } }],
+                    "kind": "hbar",
+                    "sort": "-payloadBytes",
+                    "ariaLabel": { "en": "Published definition size by kind", "fa": "حجم تعریف‌ها بر اساس نوع" }
                   }
                 ],
                 "content": [
@@ -1365,7 +1349,12 @@
                   ]
                 }
               ],
-              "texts": { "empty": { "en": "No right to give here. A model that names its own rights has them on the Access tab of its module.", "fa": "اینجا حقی برای دادن نیست. مدلی که حق‌هایش را خودش نام می‌برد، آن‌ها را در زبانه‌ی دسترسی ماژولش دارد." } }
+              "texts": {
+                "empty": {
+                  "en": "No right to give here. A model that names its own rights has them on the Access tab of its module.",
+                  "fa": "اینجا حقی برای دادن نیست. مدلی که حق‌هایش را خودش نام می‌برد، آن‌ها را در زبانه‌ی دسترسی ماژولش دارد."
+                }
+              }
             }
           },
           "menu": { "in": "definition-studio", "order": 10, "key": "definition-studio.home", "icon": "bi-boxes" },
@@ -1377,14 +1366,18 @@
                     "id": "new-model",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "label": { "en": "New model", "fa": "مدل تازه" }, "icon": "bi-plus-lg", "href": "/f/designer-module-model?module={{params.module|url}}" },
+                    "label": { "en": "New model", "fa": "مدل تازه" },
+                    "icon": "bi-plus-lg",
+                    "href": "/f/designer-module-model?module={{params.module|url}}",
                     "visible": "!isEmpty(params.module)"
                   },
                   {
                     "id": "new-module",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "label": { "en": "New module", "fa": "ماژول تازه" }, "icon": "bi-plus-lg", "href": "/f/designer-module-create" },
+                    "label": { "en": "New module", "fa": "ماژول تازه" },
+                    "icon": "bi-plus-lg",
+                    "href": "/f/designer-module-create",
                     "visible": "isEmpty(params.module)"
                   },
                   {
@@ -1505,11 +1498,9 @@
                     "id": "settings-edit",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": {
-                      "label": { "en": "Change the settings", "fa": "تغییر تنظیمات" },
-                      "icon": "bi-pencil",
-                      "href": "/f/designer-module-settings?module={{params.module|url}}"
-                    },
+                    "label": { "en": "Change the settings", "fa": "تغییر تنظیمات" },
+                    "icon": "bi-pencil",
+                    "href": "/f/designer-module-settings?module={{params.module|url}}",
                     "visible": "isEmpty(params.key) && !isEmpty(params.module) && (isEmpty(params.part) || params.part == 'settings')"
                   },
                   {
@@ -1547,11 +1538,9 @@
                     "id": "menu-heading-edit",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": {
-                      "label": { "en": "Set the heading of the module", "fa": "تعیین سرتیتر ماژول" },
-                      "icon": "bi-plus-lg",
-                      "href": "/f/designer-part?ref=core:module:{{params.module|url}}@stored&pointer=/menu&back=%2F"
-                    },
+                    "label": { "en": "Set the heading of the module", "fa": "تعیین سرتیتر ماژول" },
+                    "icon": "bi-plus-lg",
+                    "href": "/f/designer-part?ref=core:module:{{params.module|url}}@stored&pointer=/menu&back=%2F",
                     "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'menu'"
                   },
                   {
@@ -1571,11 +1560,9 @@
                     "id": "menu-items-add",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": {
-                      "label": { "en": "Add a link", "fa": "افزودن پیوند" },
-                      "icon": "bi-plus-lg",
-                      "href": "/f/designer-part?ref=core:module:{{params.module|url}}@stored&pointer=/menu/items&add=yes&back=%2F"
-                    },
+                    "label": { "en": "Add a link", "fa": "افزودن پیوند" },
+                    "icon": "bi-plus-lg",
+                    "href": "/f/designer-part?ref=core:module:{{params.module|url}}@stored&pointer=/menu/items&add=yes&back=%2F",
                     "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'menu'"
                   },
                   {
@@ -1728,7 +1715,9 @@
                     "id": "add-field",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "label": { "en": "Add a field", "fa": "افزودن فیلد" }, "icon": "bi-plus-lg", "href": "/f/designer-model-field?ref=core:model:{{params.key|url}}" },
+                    "label": { "en": "Add a field", "fa": "افزودن فیلد" },
+                    "icon": "bi-plus-lg",
+                    "href": "/f/designer-model-field?ref=core:model:{{params.key|url}}",
                     "visible": "!isEmpty(params.key) && (isEmpty(params.part) || params.part == 'fields')"
                   },
                   {
@@ -1777,7 +1766,7 @@
                     "id": "list-views",
                     "component": "side-panel-nav",
                     "settings": { "variant": "toolbar-strip" },
-                    "inputs": { "label": { "en": "Lists of the model", "fa": "فهرست‌های مدل" } },
+                    "label": { "en": "Lists of the model", "fa": "فهرست‌های مدل" },
                     "visible": "!isEmpty(params.key) && params.part == 'views'",
                     "bindings": {
                       "navItems": {
@@ -1859,7 +1848,7 @@
                     "id": "form-views",
                     "component": "side-panel-nav",
                     "settings": { "variant": "toolbar-strip" },
-                    "inputs": { "label": { "en": "Forms of the model", "fa": "فرم‌های مدل" } },
+                    "label": { "en": "Forms of the model", "fa": "فرم‌های مدل" },
                     "visible": "!isEmpty(params.key) && params.part == 'views'",
                     "bindings": {
                       "navItems": {
@@ -1975,22 +1964,18 @@
                     "id": "add-effect",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": {
-                      "label": { "en": "Add an effect", "fa": "افزودن اثر" },
-                      "icon": "bi-plus-lg",
-                      "href": "/f/designer-workflow-effect?ref={{params.flow|url}}&item={{params.step|url}}"
-                    },
+                    "label": { "en": "Add an effect", "fa": "افزودن اثر" },
+                    "icon": "bi-plus-lg",
+                    "href": "/f/designer-workflow-effect?ref={{params.flow|url}}&item={{params.step|url}}",
                     "visible": "!isEmpty(params.key) && params.part == 'workflow' && !isEmpty(params.step)"
                   },
                   {
                     "id": "effects-close",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": {
-                      "label": { "en": "Close the effects", "fa": "بستن اثرها" },
-                      "icon": "bi-x-lg",
-                      "href": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=workflow&flow={{params.flow|url}}"
-                    },
+                    "label": { "en": "Close the effects", "fa": "بستن اثرها" },
+                    "icon": "bi-x-lg",
+                    "href": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=workflow&flow={{params.flow|url}}",
                     "visible": "!isEmpty(params.key) && params.part == 'workflow' && !isEmpty(params.step)"
                   },
                   {
@@ -2050,18 +2035,21 @@
                       "empty": { "en": "No rule yet: only required fields and types are checked.", "fa": "هنوز قاعده‌ای نیست: فقط فیلدهای الزامی و نوع‌ها بررسی می‌شوند." },
                       "moveUrl": "/a/designer-move-to"
                     },
-                    "bindings": { "fill": { "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.module=eq:{{params.module|url}}&f.model=eq:{{params.key|url}}&f.pointer=eq:/rules/validation", "into": "items" } },
+                    "bindings": {
+                      "fill": {
+                        "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.module=eq:{{params.module|url}}&f.model=eq:{{params.key|url}}&f.pointer=eq:/rules/validation",
+                        "into": "items"
+                      }
+                    },
                     "visible": "!isEmpty(params.key) && params.part == 'rules'"
                   },
                   {
                     "id": "rules-add",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": {
-                      "label": { "en": "Add a rule", "fa": "افزودن قاعده" },
-                      "icon": "bi-plus-lg",
-                      "href": "/f/designer-part?ref=core:model:{{params.key|url}}@stored&pointer=/rules/validation&add=yes&back=%2Frules"
-                    },
+                    "label": { "en": "Add a rule", "fa": "افزودن قاعده" },
+                    "icon": "bi-plus-lg",
+                    "href": "/f/designer-part?ref=core:model:{{params.key|url}}@stored&pointer=/rules/validation&add=yes&back=%2Frules",
                     "visible": "!isEmpty(params.key) && params.part == 'rules'"
                   },
                   {
@@ -2074,18 +2062,21 @@
                       "empty": { "en": "Every value may repeat.", "fa": "هر مقداری می‌تواند تکرار شود." },
                       "moveUrl": "/a/designer-move-to"
                     },
-                    "bindings": { "fill": { "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.module=eq:{{params.module|url}}&f.model=eq:{{params.key|url}}&f.pointer=eq:/rules/unique", "into": "items" } },
+                    "bindings": {
+                      "fill": {
+                        "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.module=eq:{{params.module|url}}&f.model=eq:{{params.key|url}}&f.pointer=eq:/rules/unique",
+                        "into": "items"
+                      }
+                    },
                     "visible": "!isEmpty(params.key) && params.part == 'rules'"
                   },
                   {
                     "id": "unique-rules-add",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": {
-                      "label": { "en": "Add fields that may not repeat", "fa": "افزودن فیلدهای بدون تکرار" },
-                      "icon": "bi-plus-lg",
-                      "href": "/f/designer-part?ref=core:model:{{params.key|url}}@stored&pointer=/rules/unique&add=yes&back=%2Frules"
-                    },
+                    "label": { "en": "Add fields that may not repeat", "fa": "افزودن فیلدهای بدون تکرار" },
+                    "icon": "bi-plus-lg",
+                    "href": "/f/designer-part?ref=core:model:{{params.key|url}}@stored&pointer=/rules/unique&add=yes&back=%2Frules",
                     "visible": "!isEmpty(params.key) && params.part == 'rules'"
                   },
                   {
@@ -2105,7 +2096,9 @@
                     "id": "access-of",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "label": { "en": "Access of another model", "fa": "دسترسی مدلی دیگر" }, "icon": "bi-link-45deg", "href": "/p/definition-studio" },
+                    "label": { "en": "Access of another model", "fa": "دسترسی مدلی دیگر" },
+                    "icon": "bi-link-45deg",
+                    "href": "/p/definition-studio",
                     "bindings": {
                       "each": {
                         "source": "/d/designer-access-of?f.ref=eq:core:model:{{params.key|url}}@stored",
@@ -2130,12 +2123,10 @@
                     "id": "rights-undo",
                     "component": "action-button",
                     "settings": { "tone": "neutral" },
-                    "inputs": {
-                      "action": "designer-undo",
-                      "label": { "en": "Undo the last change of the module", "fa": "واگرد آخرین تغییر ماژول" },
-                      "icon": "bi-arrow-counterclockwise",
-                      "values": { "id": "core:module:{{params.module}}", "module": "{{params.module}}", "key": "{{params.key}}", "part": "rules" }
-                    },
+                    "action": "designer-undo",
+                    "label": { "en": "Undo the last change of the module", "fa": "واگرد آخرین تغییر ماژول" },
+                    "icon": "bi-arrow-counterclockwise",
+                    "values": { "id": "core:module:{{params.module}}", "module": "{{params.module}}", "key": "{{params.key}}", "part": "rules" },
                     "visible": "!isEmpty(params.key) && params.part == 'rules'"
                   },
                   { "use": "rights", "id": "model-rights", "visible": "!isEmpty(params.key) && params.part == 'rules'" },
@@ -2161,7 +2152,9 @@
                     "id": "name-edit",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "label": { "en": "Change the name", "fa": "تغییر نام" }, "icon": "bi-pencil", "href": "/f/designer-name?ref=core:model:{{params.key|url}}@stored" },
+                    "label": { "en": "Change the name", "fa": "تغییر نام" },
+                    "icon": "bi-pencil",
+                    "href": "/f/designer-name?ref=core:model:{{params.key|url}}@stored",
                     "visible": "!isEmpty(params.key) && params.part == 'texts'"
                   },
                   {
@@ -2180,11 +2173,9 @@
                     "id": "place-edit",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": {
-                      "label": { "en": "Set the place in the menu", "fa": "تعیین جا در منو" },
-                      "icon": "bi-plus-lg",
-                      "href": "/f/designer-part?ref=core:model:{{params.key|url}}@stored&pointer=/menu&back=%2F"
-                    },
+                    "label": { "en": "Set the place in the menu", "fa": "تعیین جا در منو" },
+                    "icon": "bi-plus-lg",
+                    "href": "/f/designer-part?ref=core:model:{{params.key|url}}@stored&pointer=/menu&back=%2F",
                     "visible": "!isEmpty(params.key) && params.part == 'texts'"
                   },
                   {
@@ -2609,7 +2600,10 @@
             },
             "designer-flows": {
               "title": { "en": "Designer: workflows of a model", "fa": "طراح: گردش‌کارهای یک مدل" },
-              "description": { "en": "The workflows of a model, its own first (f.ref: the model, f.flow: the open one, else the first).", "fa": "گردش‌کارهای یک مدل، نخست آنِ خودش (f.ref: مدل)." },
+              "description": {
+                "en": "The workflows of a model, its own first (f.ref: the model, f.flow: the open one, else the first).",
+                "fa": "گردش‌کارهای یک مدل، نخست آنِ خودش (f.ref: مدل)."
+              },
               "permission": "Definitions.View",
               "provider": "operation",
               "service": "Designer",
@@ -2849,7 +2843,8 @@
                     "id": "back",
                     "component": "button",
                     "settings": { "tone": "neutral", "css": "pems-btn--floating" },
-                    "inputs": { "label": { "en": "Workspaces", "fa": "فضاهای کاری" }, "href": "/p/discipline-workspaces" }
+                    "label": { "en": "Workspaces", "fa": "فضاهای کاری" },
+                    "href": "/p/discipline-workspaces"
                   }
                 ],
                 "kpis": [
@@ -2887,31 +2882,31 @@
                     "id": "tasks",
                     "component": "def:dw-tasks",
                     "tab": { "key": "tasks" },
-                    "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" }
+                    "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
                   },
                   {
                     "id": "documents",
                     "tab": { "key": "documents", "label": { "en": "Documents", "fa": "مدارک مهندسی" }, "icon": "bi-file-earmark-text", "showCount": true },
                     "component": "def:dw-documents",
-                    "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" }
+                    "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
                   },
                   {
                     "id": "equipment",
                     "component": "def:dw-equipment",
                     "tab": { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیزات" }, "icon": "bi-gear", "showCount": true },
-                    "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" }
+                    "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
                   },
                   {
                     "id": "vdr",
                     "tab": { "key": "vdr", "label": { "en": "VDR items", "fa": "اقلام VDR" }, "icon": "bi-journal-check", "showCount": true },
                     "component": "def:dw-vdr-items",
-                    "inputs": { "asked": "?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}" }
+                    "asked": "?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}"
                   },
                   {
                     "id": "mrs",
                     "component": "def:dw-mrs",
                     "tab": { "key": "mrs", "label": { "en": "MR / MRQ", "fa": "MR / MRQ" }, "icon": "bi-cart-check", "showCount": true },
-                    "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" }
+                    "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
                   }
                 ]
               },
@@ -2959,7 +2954,7 @@
               "columns": [
                 "code",
                 { "key": "name", "width": 260, "header": { "en": "Discipline", "fa": "دیسیپلین" } },
-                { "key": "documentsCount", "header": { "en": "Documents", "fa": "اسناد" }, "type": "number" },
+                { "key": "documentsCount", "header": { "en": "Documents", "fa": "مدارک" }, "type": "number" },
                 { "key": "pendingDocumentsCount", "header": { "en": "Pending", "fa": "در انتظار" }, "type": "number" },
                 { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیزات" }, "type": "number" },
                 { "key": "vDRItemsCount", "width": 90, "header": { "en": "VDR", "fa": "رجیستر مدارک فروشنده (VDR)" }, "type": "number" },
@@ -3220,7 +3215,7 @@
                         "Exec_VdrOverdue": { "en": "Overdue vendor documents", "fa": "مدارک فروشنده معوق" },
                         "Exec_VdrSub": { "en": "{total} items · {submissions} submissions", "fa": "{total} آیتم · {submissions} ارسال" },
                         "Exec_VdrTitle": { "en": "Vendor documents (VDR)", "fa": "مدارک فروشندگان (VDR)" },
-                        "Exec_Wf_Closed": { "en": "Closed", "fa": "بسته" },
+                        "Exec_Wf_Closed": { "en": "Closed", "fa": "بسته‌شده" },
                         "Exec_Wf_PendingResubmission": { "en": "Pending resubmission", "fa": "منتظر ارسال مجدد" },
                         "Exec_Wf_Submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
                         "Exec_Wf_UnderReview": { "en": "Under review", "fa": "در حال بازبینی" },
@@ -3229,7 +3224,7 @@
                         "Exec_Mr_technical-review": { "en": "Under technical review", "fa": "در حال بررسی فنی" },
                         "Exec_Mr_approved": { "en": "Approved", "fa": "تأییدشده" },
                         "Exec_Mr_issued": { "en": "Issued to procurement", "fa": "صادرشده برای خرید" },
-                        "Exec_Mr_closed": { "en": "Closed", "fa": "بسته" },
+                        "Exec_Mr_closed": { "en": "Closed", "fa": "بسته‌شده" },
                         "Exec_Mr_cancelled": { "en": "Cancelled", "fa": "لغوشده" }
                       },
                       "note": { "en": "Executive Dashboard", "fa": "داشبورد مدیریتی" }
@@ -3755,11 +3750,9 @@
           "screen": { "module": "core", "slug": "global-search" },
           "pages": {
             "global-search": {
-              "buttons": [{ "key": "open", "url": "{raw.url}" }],
-              "buttonsWidth": 110,
               "columns": [
                 { "key": "type", "width": 200 },
-                { "key": "label", "header": { "en": "Result", "fa": "نتیجه" }, "width": 420 },
+                { "key": "label", "href": "{raw.url}", "header": { "en": "Result", "fa": "نتیجه" }, "width": 420 },
                 { "key": "sub", "header": { "en": "Details", "fa": "جزئیات" }, "width": 360 }
               ],
               "args": { "url": "/d/global-search-grid?q={{params.q|url}}", "idField": "url", "viewsKey": null },
@@ -3922,15 +3915,12 @@
                   { "id": "h-status", "blocks": [{ "level": 6, "text": { "en": "Documents by Status", "fa": "مدارک بر اساس وضعیت" } }] },
                   {
                     "id": "chart-status",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/home-documents-by-status",
-                      "labelField": "name",
-                      "series": [{ "field": "number", "name": { "en": "Documents", "fa": "مدارک" } }],
-                      "kind": "donut",
-                      "ariaLabel": { "en": "Documents by status", "fa": "مدارک بر اساس وضعیت" },
-                      "emptyText": { "en": "No documents to chart yet.", "fa": "هنوز مدرکی برای نمودار نیست." }
-                    }
+                    "chart": "/d/home-documents-by-status",
+                    "labelField": "name",
+                    "series": [{ "field": "number", "name": { "en": "Documents", "fa": "مدارک" } }],
+                    "kind": "donut",
+                    "ariaLabel": { "en": "Documents by status", "fa": "مدارک بر اساس وضعیت" },
+                    "emptyText": { "en": "No documents to chart yet.", "fa": "هنوز مدرکی برای نمودار نیست." }
                   }
                 ],
                 "side": [
@@ -4119,7 +4109,7 @@
               "stages": [
                 { "join": { "source": "home-status-names", "match": { "status": "status" }, "columns": { "label": "name" } } },
                 { "compute": { "name": "coalesce(row.label, row.status)" } },
-                { "select": { "name": "name", "number": "number" } }
+                { "select": ["name", "number"] }
               ]
             },
             "home-attention": {
@@ -4222,7 +4212,7 @@
               "source": "dashboard-layout-grid",
               "stages": [
                 { "where": "row.isVisible" },
-                { "join": { "source": "home-widget-values", "match": { "widgetKey": "widgetKey" }, "columns": { "value": "value" }, "default": 0 } },
+                { "join": { "source": "home-widget-values", "match": { "widgetKey": "widgetKey" }, "columns": ["value"], "default": 0 } },
                 { "sort": ["displayOrder"] },
                 { "select": { "title": "name", "value": "value" } }
               ]
@@ -4278,7 +4268,7 @@
                       { "key": "title", "header": { "en": "Import", "fa": "ایمپورت" }, "width": 260 },
                       { "key": "description", "header": { "en": "What it does", "fa": "توضیح" }, "width": 420 },
                       { "key": "fileTypes", "header": { "en": "File types", "fa": "نوع فایل" }, "width": 160 },
-                      { "key": "flow", "header": { "en": "Workflow", "fa": "گردش کار" }, "width": 360 },
+                      { "key": "flow", "header": { "en": "Workflow", "fa": "گردش‌کار" }, "width": 360 },
                       { "width": 110, "actions": [{ "key": "open", "url": "{raw.url}" }] }
                     ]
                   }
@@ -4600,14 +4590,12 @@
           "menu": { "order": 20, "key": "mywork", "title": { "en": "My Work", "fa": "کارهای من" }, "icon": "bi-list-check", "badge": "mywork.pending" },
           "pages": {
             "my-work": {
-              "buttons": [{ "key": "open", "url": "{raw.recordPath}", "showWhen": "row.recordPath != ''" }],
-              "buttonsWidth": 120,
               "width": 100,
               "columns": [
                 { "key": "moduleLabel", "width": 180, "header": { "en": "Module", "fa": "ماژول" } },
                 { "key": "stage", "width": 240 },
                 { "key": "isPersonal", "width": 120, "header": { "en": "Assigned to me", "fa": "ارجاع شخصی" }, "type": "bool" },
-                { "key": "record", "header": { "en": "Record", "fa": "رکورد" }, "width": 240 },
+                { "key": "record", "href": "{raw.recordPath}", "header": { "en": "Record", "fa": "رکورد" }, "width": 240 },
                 { "key": "assignedDate", "width": 170, "header": { "en": "Assigned", "fa": "تاریخ ارجاع" }, "type": "datetime" },
                 { "key": "dueDate", "width": 170, "header": { "en": "Due", "fa": "سررسید" }, "type": "datetime" },
                 { "key": "isOverdue", "header": { "en": "Overdue", "fa": "معوق" }, "type": "bool" }
@@ -4690,7 +4678,8 @@
                     "id": "kpi-overdue",
                     "component": "kpi-tile",
                     "settings": { "iconClass": "bg-icon-red", "compact": true },
-                    "inputs": { "label": { "en": "Overdue", "fa": "معوق" }, "icon": "bi-exclamation-triangle" },
+                    "label": { "en": "Overdue", "fa": "معوق" },
+                    "icon": "bi-exclamation-triangle",
                     "bindings": { "record": { "source": "/d/my-work-summary", "first": true, "map": { "value": "overdue" }, "showWhen": "record.withSla > 0" } }
                   },
                   {
@@ -4781,13 +4770,17 @@
                     "id": "mark-all",
                     "component": "action-button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "action": "notification-mark-all-read", "label": { "en": "Mark all read", "fa": "همه خوانده شد" }, "icon": "bi-check2-all" }
+                    "action": "notification-mark-all-read",
+                    "label": { "en": "Mark all read", "fa": "همه خوانده شد" },
+                    "icon": "bi-check2-all"
                   },
                   {
                     "id": "dismiss-all",
                     "component": "action-button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "action": "notification-dismiss-all", "label": { "en": "Dismiss all", "fa": "رد کردن همه" }, "icon": "bi-x-lg" }
+                    "action": "notification-dismiss-all",
+                    "label": { "en": "Dismiss all", "fa": "رد کردن همه" },
+                    "icon": "bi-x-lg"
                   }
                 ],
                 "content": [
@@ -4795,17 +4788,15 @@
                     "id": "filter-pills",
                     "component": "side-panel-nav",
                     "settings": { "variant": "toolbar-strip" },
-                    "inputs": {
-                      "label": { "en": "Filter notifications", "fa": "فیلتر اعلان‌ها" },
-                      "current": "{{params.filter}}",
-                      "defaultKey": "all",
-                      "items": [
-                        { "key": "all", "href": "/p/notifications?filter=all", "label": { "en": "All", "fa": "همه" } },
-                        { "key": "unread", "href": "/p/notifications?filter=unread", "label": { "en": "Unread", "fa": "خوانده‌نشده" } },
-                        { "key": "read", "href": "/p/notifications?filter=read", "label": { "en": "Read", "fa": "خوانده‌شده" } },
-                        { "key": "dismissed", "href": "/p/notifications?filter=dismissed", "label": { "en": "Dismissed", "fa": "ردشده" } }
-                      ]
-                    }
+                    "label": { "en": "Filter notifications", "fa": "فیلتر اعلان‌ها" },
+                    "current": "{{params.filter}}",
+                    "defaultKey": "all",
+                    "items": [
+                      { "key": "all", "href": "/p/notifications?filter=all", "label": { "en": "All", "fa": "همه" } },
+                      { "key": "unread", "href": "/p/notifications?filter=unread", "label": { "en": "Unread", "fa": "خوانده‌نشده" } },
+                      { "key": "read", "href": "/p/notifications?filter=read", "label": { "en": "Read", "fa": "خوانده‌شده" } },
+                      { "key": "dismissed", "href": "/p/notifications?filter=dismissed", "label": { "en": "Dismissed", "fa": "ردشده" } }
+                    ]
                   },
                   {
                     "id": "inbox",
@@ -4962,19 +4953,23 @@
                 "items": { "source": "setup-items", "column": "number", "else": 0 },
                 "grants": { "source": "setup-grants", "column": "number", "else": 0 },
                 "documents": { "source": "setup-documents", "column": "number", "else": 0 },
-                "organization": { "expr": "if(true, if(figures.projects > 0 and figures.departments > 0, 'Ready', 'NotStarted'), 'Blocked')" },
-                "disciplinesDone": { "expr": "if(true, if(figures.disciplines > 0, 'Ready', 'NotStarted'), 'Blocked')" },
+                "organization": { "expr": "if(figures.projects > 0 and figures.departments > 0, 'Ready', 'NotStarted')" },
+                "disciplinesDone": { "expr": "if(figures.disciplines > 0, 'Ready', 'NotStarted')" },
                 "employeesDone": { "expr": "if(figures.departments > 0 and figures.disciplines > 0, if(figures.employees > 0, 'Ready', 'NotStarted'), 'Blocked')" },
                 "teamsDone": { "expr": "if(figures.groups > 0, if(figures.teams > 0, 'Ready', 'NotStarted'), 'Blocked')" },
                 "equipmentDone": { "expr": "if(figures.projects > 0 and figures.disciplines > 0, if(figures.equipment > 0, 'Ready', 'NotStarted'), 'Blocked')" },
                 "materials": { "expr": "if(figures.categories > 0 and figures.units > 0, if(figures.items > 0, 'Ready', 'NotStarted'), 'Blocked')" },
                 "documentsDone": { "expr": "if(figures.projects > 0, if(figures.documents > 0, 'Ready', 'NotStarted'), 'Blocked')" },
-                "permissions": { "expr": "if(true, if(figures.grants > 0, 'Ready', 'NotStarted'), 'Blocked')" },
-                "ai": { "expr": "if(true, if(site.ai, 'Ready', 'NotStarted'), 'Blocked')" },
+                "permissions": { "expr": "if(figures.grants > 0, 'Ready', 'NotStarted')" },
+                "ai": { "expr": "if(site.ai, 'Ready', 'NotStarted')" },
                 "total": { "expr": "9" },
-                "done": {
-                  "expr": "(if(figures.organization == 'Ready', 1, 0) + if(figures.disciplinesDone == 'Ready', 1, 0) + if(figures.employeesDone == 'Ready', 1, 0) + if(figures.teamsDone == 'Ready', 1, 0)) + (if(figures.equipmentDone == 'Ready', 1, 0) + if(figures.materials == 'Ready', 1, 0) + if(figures.documentsDone == 'Ready', 1, 0)) + (if(figures.permissions == 'Ready', 1, 0) + if(figures.ai == 'Ready', 1, 0))"
+                "peopleDone": {
+                  "expr": "if(figures.organization == 'Ready', 1, 0) + if(figures.disciplinesDone == 'Ready', 1, 0) + if(figures.employeesDone == 'Ready', 1, 0) + if(figures.teamsDone == 'Ready', 1, 0)"
                 },
+                "workDone": {
+                  "expr": "if(figures.equipmentDone == 'Ready', 1, 0) + if(figures.materials == 'Ready', 1, 0) + if(figures.documentsDone == 'Ready', 1, 0) + if(figures.permissions == 'Ready', 1, 0) + if(figures.ai == 'Ready', 1, 0)"
+                },
+                "done": { "expr": "figures.peopleDone + figures.workDone" },
                 "percent": { "expr": "round(figures.done * 100 / figures.total, 0)" }
               }
             },
@@ -5392,7 +5387,7 @@
                       }
                     ]
                   },
-                  { "id": "rows", "component": "def:staged-import-review-rows-table", "inputs": { "asked": "?f.batchId=eq:{{params.batchId|url}}" } }
+                  { "id": "rows", "component": "def:staged-import-review-rows-table", "asked": "?f.batchId=eq:{{params.batchId|url}}" }
                 ]
               },
               "layout": "detail-page",

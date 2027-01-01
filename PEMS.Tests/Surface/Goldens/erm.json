@@ -49550,6 +49550,19 @@
             "missing": false,
             "show": {},
             "when": "values['end-on'] < values['start-on']"
+          },
+          {
+            "counts": [],
+            "field": "to-level",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "The target level cannot be lower than the current level.",
+              "fa": "سطح هدف نمی‌تواند پایین‌تر از سطح فعلی باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "not isEmpty(values['from-level']) and not isEmpty(values['to-level']) and values['to-level'] < values['from-level']"
           }
         ],
         "unique": [

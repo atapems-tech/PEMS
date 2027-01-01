@@ -85,7 +85,12 @@
         ],
         "width": 200,
         "buttons": [
-          { "key": "start", "url": "/f/tm-start-sprint?sprintId={id}&key={{params.key|url}}", "showWhen": "row.canStart == true", "label": { "en": "Start", "fa": "شروع" } },
+          {
+            "key": "start",
+            "url": "/f/tm-start-sprint?sprintId={id}&key={{params.key|url}}",
+            "showWhen": "row.canStart == true",
+            "label": { "en": "Start", "fa": "شروع" }
+          },
           {
             "key": "complete",
             "url": "/f/tm-complete-sprint?sprintId={id}&key={{params.key|url}}",
@@ -238,11 +243,7 @@
         },
         "payload": {
           "flow": { "slug": "sprint" },
-          "statuses": [
-            { "slug": "future", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
-            { "slug": "active" },
-            { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" }, "final": true }
-          ],
+          "statuses": [{ "slug": "future", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true }, { "slug": "active" }, { "slug": "closed", "final": true }],
           "transitions": [
             {
               "slug": "start",

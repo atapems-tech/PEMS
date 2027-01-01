@@ -169,7 +169,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 1000,
@@ -384,7 +384,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 1000,
@@ -631,40 +631,9 @@
           "columnOrder": [
             "documentNo",
             "title",
-            "status",
-            "_actions"
+            "status"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/eng-doc-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 110
-            },
             "documentNo": {
               "actions": [],
               "filterable": true,
@@ -739,40 +708,9 @@
         "equipment.table": {
           "columnOrder": [
             "tagNumber",
-            "name",
-            "_actions"
+            "name"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/equipment-passport?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 110
-            },
             "name": {
               "actions": [],
               "filterable": true,
@@ -1000,7 +938,7 @@
                   "key": "done",
                   "label": {
                     "en": "Completed",
-                    "fa": "تکمیل"
+                    "fa": "تکمیل‌شده"
                   },
                   "method": "post",
                   "showWhen": "row.status != 'Completed'",
@@ -1163,40 +1101,9 @@
           "columnOrder": [
             "documentNumber",
             "vendor",
-            "status",
-            "_actions"
+            "status"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/vdr-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 110
-            },
             "documentNumber": {
               "actions": [],
               "filterable": true,
@@ -1352,7 +1259,7 @@
               "filterable": true,
               "header": {
                 "en": "Documents",
-                "fa": "اسناد"
+                "fa": "مدارک"
               },
               "hidden": false,
               "hideZero": false,
@@ -1645,13 +1552,9 @@
           "add-task": true,
           "back": true,
           "documents": true,
-          "documents.table": {
-            "open": true
-          },
+          "documents.table": true,
           "equipment": true,
-          "equipment.table": {
-            "open": true
-          },
+          "equipment.table": true,
           "filters": true,
           "hero": true,
           "mrs": true,
@@ -1669,9 +1572,7 @@
             "progress": true
           },
           "vdr": true,
-          "vdr.table": {
-            "open": true
-          }
+          "vdr.table": true
         },
         "/p/discipline-workspaces": {
           "grid": {
@@ -1696,13 +1597,9 @@
           "add-task": true,
           "back": true,
           "documents": true,
-          "documents.table": {
-            "open": true
-          },
+          "documents.table": true,
           "equipment": true,
-          "equipment.table": {
-            "open": true
-          },
+          "equipment.table": true,
           "filters": true,
           "hero": true,
           "mrs": true,
@@ -1720,9 +1617,7 @@
             "progress": true
           },
           "vdr": true,
-          "vdr.table": {
-            "open": true
-          }
+          "vdr.table": true
         },
         "/p/discipline-workspaces": {
           "grid": {
@@ -1752,13 +1647,9 @@
           "add-task": true,
           "back": true,
           "documents": true,
-          "documents.table": {
-            "open": true
-          },
+          "documents.table": true,
           "equipment": true,
-          "equipment.table": {
-            "open": true
-          },
+          "equipment.table": true,
           "filters": true,
           "hero": true,
           "mrs": true,
@@ -1776,9 +1667,7 @@
             "progress": true
           },
           "vdr": true,
-          "vdr.table": {
-            "open": true
-          }
+          "vdr.table": true
         },
         "/p/discipline-workspaces": {
           "grid": {
@@ -1808,13 +1697,9 @@
           "add-task": true,
           "back": true,
           "documents": true,
-          "documents.table": {
-            "open": true
-          },
+          "documents.table": true,
           "equipment": true,
-          "equipment.table": {
-            "open": true
-          },
+          "equipment.table": true,
           "filters": true,
           "hero": true,
           "mrs": true,
@@ -1832,9 +1717,7 @@
             "progress": true
           },
           "vdr": true,
-          "vdr.table": {
-            "open": true
-          }
+          "vdr.table": true
         },
         "/p/discipline-workspaces": {
           "grid": {
@@ -2361,13 +2244,9 @@
           "add-task": true,
           "back": true,
           "documents": true,
-          "documents.table": {
-            "open": true
-          },
+          "documents.table": true,
           "equipment": true,
-          "equipment.table": {
-            "open": true
-          },
+          "equipment.table": true,
           "filters": true,
           "hero": true,
           "mrs": true,
@@ -2385,9 +2264,7 @@
             "progress": true
           },
           "vdr": true,
-          "vdr.table": {
-            "open": true
-          }
+          "vdr.table": true
         },
         "/p/discipline-workspaces": {
           "grid": {
@@ -2413,13 +2290,9 @@
           "add-task": true,
           "back": true,
           "documents": true,
-          "documents.table": {
-            "open": true
-          },
+          "documents.table": true,
           "equipment": true,
-          "equipment.table": {
-            "open": true
-          },
+          "equipment.table": true,
           "filters": true,
           "hero": true,
           "mrs": true,
@@ -2437,9 +2310,7 @@
             "progress": true
           },
           "vdr": true,
-          "vdr.table": {
-            "open": true
-          }
+          "vdr.table": true
         },
         "/p/discipline-workspaces": {
           "grid": {

@@ -37,7 +37,7 @@
       { "slug": "icon", "maxLength": 60 },
       { "slug": "area", "title": { "en": "Area (blank = none)", "fa": "ناحیه (خالی = ندارد)" }, "maxLength": 100 },
       { "slug": "controller", "title": { "en": "Controller", "fa": "کنترلر" }, "maxLength": 100 },
-      { "slug": "action", "title": { "en": "Action", "fa": "کنش" }, "maxLength": 100 },
+      { "slug": "action", "title": { "en": "Action", "fa": "عملیات" }, "maxLength": 100 },
       { "slug": "visibility-rule", "title": { "en": "Visibility rule", "fa": "قاعده‌ی نمایش" }, "maxLength": 400 },
       { "slug": "badge-key", "title": { "en": "Counter badge", "fa": "شمارنده" }, "maxLength": 60 }
     ],

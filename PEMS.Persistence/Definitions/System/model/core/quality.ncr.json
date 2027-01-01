@@ -30,7 +30,7 @@
         { "name": "dispositionName", "field": "disposition" }
       ],
       "columns": [
-        { "key": "ncrNumber", "header": { "en": "NCR", "fa": "NCR" }, "width": 150 },
+        { "key": "ncrNumber", "href": "/p/qc-ncr-details?id={id}", "header": { "en": "NCR", "fa": "NCR" }, "width": 150 },
         { "key": "discipline", "width": 160 },
         { "key": "equipment", "width": 150 },
         { "key": "severity", "width": 100 },
@@ -64,7 +64,7 @@
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       { "slug": "itp-line", "type": "lookup", "title": { "fa": "ردیف ITP", "en": "ITP line item" }, "target": "quality.itp-line" },
       { "slug": "inspection-record", "type": "lookup", "title": { "fa": "رکورد بازرسی", "en": "Inspection record" }, "target": "quality.inspection-record" },
-      { "slug": "description", "title": { "en": "Description", "fa": "توضیحات" }, "maxLength": 2000, "required": true, "multiline": true },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "maxLength": 2000, "required": true, "multiline": true },
       {
         "slug": "severity",
         "type": "choice",
@@ -148,8 +148,6 @@
         "permission": "Inspection.View",
         "columns": { "use": "columns" },
         "width": 130,
-        "buttons": [{ "key": "open", "url": "/p/qc-ncr-details?id={id}" }],
-        "buttonsWidth": 100,
         "args": { "newUrl": "/f/qc-ncr-create", "newLabel": { "en": "Raise an NCR", "fa": "ثبت NCR" }, "newPermission": "Inspection.Create" },
         "rows": {
           "key": "qc-ncr-list",
@@ -250,8 +248,6 @@
         "settings": { "pageSize": 10, "height": 320 },
         "columns": { "use": "columns" },
         "width": 130,
-        "buttons": [{ "key": "open", "url": "/p/qc-ncr-details?id={id}" }],
-        "buttonsWidth": 100,
         "args": { "id": "recent-ncrs" },
         "rows": {
           "permission": "Inspection.View",
@@ -547,7 +543,7 @@
             { "slug": "open", "initial": true },
             { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید QA", "en": "Pending QA approval" } },
             { "slug": "dispositioned", "title": { "fa": "تعیین‌تکلیف‌شده", "en": "Dispositioned" } },
-            { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" } }
+            { "slug": "closed" }
           ],
           "transitions": [
             {

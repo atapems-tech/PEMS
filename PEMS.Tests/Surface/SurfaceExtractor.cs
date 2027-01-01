@@ -58,7 +58,7 @@ internal sealed partial class SurfaceExtractor(SurfaceWorld world)
     private IReadOnlyList<string>? _known;
     // what does not change between groups, read once (the world is fixed once built)
     private readonly Dictionary<string, IReadOnlyList<PublishedDefinition>> _lists = new(StringComparer.Ordinal);
-    private IReadOnlyList<PEMS.Application.DTOs.NavigationMenuItemDto>? _menuItems;
+    private IReadOnlyList<PEMS.Domain.Entities.NavigationMenuItem>? _menuItems;
     private readonly Dictionary<string, IReadOnlyList<string>> _visibleMenu = new(StringComparer.Ordinal);
     // SCRUM-1283 (time): an answer that depends only on the product's access is reused for a role that gets the same answers to the same questions (SurfaceWorld.Tracing)
     private readonly Dictionary<string, List<(List<SurfaceWorld.Asked> Asked, object Result)>> _memo = new(StringComparer.Ordinal);
@@ -531,7 +531,7 @@ internal sealed partial class SurfaceExtractor(SurfaceWorld world)
         return Obj(result);
     }
 
-    private static string? MenuUrl(PEMS.Application.DTOs.NavigationMenuItemDto item)
+    private static string? MenuUrl(PEMS.Domain.Entities.NavigationMenuItem item)
         => item.ExternalPath ?? (item.Controller is null ? null : "/" + string.Join('/', new[] { item.Area, item.Controller, item.Action }.Where(s => !string.IsNullOrEmpty(s))));
 
     private async Task<JsonObject> MenusAsync(string group)

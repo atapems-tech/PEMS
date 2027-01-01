@@ -131,15 +131,13 @@
         "description": { "en": "Change requests with their counts and filters", "fa": "درخواست‌های تغییر با شمارش و فیلتر" },
         "layout": "detail-page",
         "columns": [
-          "mocNumber",
+          { "key": "mocNumber", "href": "/moc/change/{id}" },
           { "key": "title", "width": 320 },
           { "key": "discipline", "width": 160 },
           { "key": "changeType", "header": { "en": "Type", "fa": "نوع" }, "width": 100 },
           { "key": "riskLevel", "header": { "en": "Risk", "fa": "ریسک" }, "width": 90 },
           "statusName"
         ],
-        "buttons": [{ "key": "open", "url": "/moc/change/{id}", "method": null }],
-        "buttonsWidth": 120,
         "args": { "url": "/d/moc-list?f.risk-level={{params.riskLevel|url}}&f.status={{params.status|url}}&f.project={{params.projectId|url}}", "idField": "mocId" },
         "parts": {
           "content": [
@@ -536,7 +534,7 @@
                 "showCount": true
               },
               "component": "def:moc-attachments",
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "asked": "?f.id={{params.id|url}}"
             }
           ]
         },
@@ -685,7 +683,7 @@
             { "slug": "approved" },
             { "slug": "implementing", "title": { "fa": "در حال اجرا", "en": "Implementing" } },
             { "slug": "pending-closure", "title": { "fa": "در انتظار بستن", "en": "Pending closure" } },
-            { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" }, "final": true },
+            { "slug": "closed", "final": true },
             { "slug": "rejected", "final": true }
           ],
           "transitions": [
@@ -725,8 +723,20 @@
               "inbox": false,
               "effects": [{ "kind": "set-field", "field": "implemented-by", "value": "user.employee" }, { "kind": "set-field", "field": "implemented-date", "value": "now()" }]
             },
-            { "slug": "close", "use": "closing", "from": ["approved", "implementing", "pending-closure"], "roles": ["SystemAdmin", "EngineeringManager", "QAManager"], "condition": "record['risk-level'] != 'high'" },
-            { "slug": "close-high", "use": "closing", "from": ["senior-approved", "approved", "implementing", "pending-closure"], "roles": ["SystemAdmin", "EngineeringManager"], "condition": "record['risk-level'] == 'high'" }
+            {
+              "slug": "close",
+              "use": "closing",
+              "from": ["approved", "implementing", "pending-closure"],
+              "roles": ["SystemAdmin", "EngineeringManager", "QAManager"],
+              "condition": "record['risk-level'] != 'high'"
+            },
+            {
+              "slug": "close-high",
+              "use": "closing",
+              "from": ["senior-approved", "approved", "implementing", "pending-closure"],
+              "roles": ["SystemAdmin", "EngineeringManager"],
+              "condition": "record['risk-level'] == 'high'"
+            }
           ],
           "legacy": {
             "entity": "MOC",

@@ -155,6 +155,10 @@ public class ShortFormsTests
         { "component": "chart", "bindings": { "rows": { "source": "/d/orders?f.state={{params.state|url}}&f.site={{params.site|url}}" } }, "inputs": { "href": "/p/orders" } }
         """)]
     [InlineData("""{ "table": "/d/orders" }""", """{ "table": "/d/orders" }""")]
+    [InlineData("""{ "component": "link", "inputs": { "href": "/a/orders-export" }, "filtered": [ "site" ] }""",
+        """{ "component": "link", "inputs": { "href": "/a/orders-export?f.site={{params.site|url}}" } }""")]
+    [InlineData("""{ "component": "link", "inputs": { "href": "/x/orders-book?sheet=a" }, "filtered": [ "site" ] }""",
+        """{ "component": "link", "inputs": { "href": "/x/orders-book?sheet=a&site={{params.site|url}}" } }""")]
     public void A_part_follows_the_filters_of_its_page(string part, string expected)
     {
         var regions = O($$"""{ "content": [ {{Filters}}, {{part}} ] }""");

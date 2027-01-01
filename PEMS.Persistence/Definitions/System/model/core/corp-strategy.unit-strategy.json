@@ -146,12 +146,12 @@
                 { "href": "/p/corp-strategy-unit-strategy", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            { "id": "micro-objective", "component": "def:corp-strategy-micro-objective-grid", "inputs": { "asked": "?f.unitStrategyId={{params.id|url}}" } },
+            { "id": "micro-objective", "component": "def:corp-strategy-micro-objective-grid", "asked": "?f.unitStrategyId={{params.id|url}}" },
             {
               "id": "micro-objective-new",
               "blocks": [{ "href": "/f/corp-strategy-micro-objective?unit-strategy={{params.id|url}}", "text": { "fa": "جدید: هدف خرد", "en": "New: Micro objective" } }]
             },
-            { "id": "risk-notice", "component": "def:corp-strategy-risk-notice-grid", "inputs": { "asked": "?f.unitStrategyId={{params.id|url}}" } },
+            { "id": "risk-notice", "component": "def:corp-strategy-risk-notice-grid", "asked": "?f.unitStrategyId={{params.id|url}}" },
             {
               "id": "risk-notice-new",
               "blocks": [

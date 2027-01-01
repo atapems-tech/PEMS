@@ -1015,7 +1015,7 @@
               "filterable": true,
               "header": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "hidden": false,
               "hideZero": false,
@@ -1182,7 +1182,7 @@
               "filterable": true,
               "header": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "hidden": false,
               "hideZero": false,
@@ -1314,7 +1314,7 @@
               "filterable": true,
               "header": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "hidden": false,
               "hideZero": false,

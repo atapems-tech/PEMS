@@ -88,7 +88,7 @@
                 { "href": "/p/km-transfer-plans", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            { "id": "km-transfer-step", "component": "def:km-transfer-step-grid", "inputs": { "asked": "?f.planId=eq:{{params.id|url}}" } }
+            { "id": "km-transfer-step", "component": "def:km-transfer-step-grid", "asked": "?f.planId=eq:{{params.id|url}}" }
           ]
         }
       }

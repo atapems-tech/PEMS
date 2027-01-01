@@ -271,7 +271,7 @@ public sealed class MenuVisibilityTests
     [InlineData("/", null)]
     public void The_open_entry_is_found_by_its_page(string path, string? key)
     {
-        NavigationMenuItemDto Link(string k, string at) => new() { Key = k, Kind = NavigationMenuItemKinds.Link, ExternalPath = at };
+        NavigationMenuItem Link(string k, string at) => new() { Key = k, Kind = NavigationMenuItemKinds.Link, ExternalPath = at };
         var links = new[] { Link("list", "/shop/order"), Link("board", "/p/shop.order.board"), Link("home", "/p/home") };
         Assert.Equal(key ?? "", string.Join(' ', DynamicSidebarBuilder.ActiveLinkKeys(links, new SidebarRouteContext(null, "PageHost", "Index", path))));
     }

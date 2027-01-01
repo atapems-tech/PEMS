@@ -217,19 +217,15 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "href": "/productivity/saving/{{params.id}}/edit", "permission": "productivity.saving.write", "text": { "en": "Edit", "fa": "ویرایش" } },
-                  {
-                    "href": "/f/productivity.saving.finance/{{params.id}}",
-                    "permission": "productivity.saving.write",
-                    "text": { "en": "Finance result", "fa": "نتیجه‌ی مالی" }
-                  },
-                  { "href": "/productivity/saving", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
-                ]
-              }
+              "blocks": [
+                { "href": "/productivity/saving/{{params.id}}/edit", "permission": "productivity.saving.write", "text": { "en": "Edit", "fa": "ویرایش" } },
+                {
+                  "href": "/f/productivity.saving.finance/{{params.id}}",
+                  "permission": "productivity.saving.write",
+                  "text": { "en": "Finance result", "fa": "نتیجه‌ی مالی" }
+                },
+                { "href": "/productivity/saving", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
             },
             {
               "id": "workflow",

@@ -328,7 +328,6 @@ public static partial class FormEngine
             if (rows.Columns is not { Count: > 0 and <= 8 }) errors.OutOfRange(at + "/columns", "itemRows has 1 to 8 columns.");
             Text(rows.Add, at + "/add");
             Text(rows.Remove, at + "/remove");
-            Text(rows.NotCatalogued, at + "/notCatalogued");
             var keys = new HashSet<string>(StringComparer.Ordinal);
             foreach (var (column, c) in Each(rows.Columns, at + "/columns"))
             {

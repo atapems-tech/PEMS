@@ -676,7 +676,9 @@
               "id": "k-pm",
               "component": "kpi-tile",
               "settings": { "format": "percent" },
-              "inputs": { "label": { "en": "PM Compliance", "fa": "انطباق PM" }, "icon": "bi-calendar-check", "emptyText": { "en": "N/A", "fa": "نامشخص" } },
+              "label": { "en": "PM Compliance", "fa": "انطباق PM" },
+              "icon": "bi-calendar-check",
+              "emptyText": { "en": "N/A", "fa": "نامشخص" },
               "bindings": { "record": { "source": "/d/rel-pm-compliance", "first": true, "map": { "value": "compliancePercent", "sub": "dataStatus" } } },
               "filtered": true
             },

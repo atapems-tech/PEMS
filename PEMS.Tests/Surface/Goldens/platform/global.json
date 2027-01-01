@@ -19,40 +19,9 @@
           "columnOrder": [
             "type",
             "label",
-            "sub",
-            "_actions"
+            "sub"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "{raw.url}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 110
-            },
             "label": {
               "actions": [],
               "filterable": true,
@@ -62,6 +31,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "{raw.url}",
               "inlineActions": 1,
               "key": "label",
               "revealOnHover": false,
@@ -145,9 +115,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -160,9 +128,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -175,9 +141,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -190,9 +154,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -205,9 +167,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -220,9 +180,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -235,9 +193,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -250,9 +206,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -265,9 +219,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -280,9 +232,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -295,9 +245,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -310,9 +258,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -325,9 +271,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -340,9 +284,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -355,9 +297,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -370,9 +310,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -385,9 +323,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -400,9 +336,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -415,9 +349,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -430,9 +362,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -445,9 +375,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -460,9 +388,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -475,9 +401,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -490,9 +414,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -505,9 +427,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -520,9 +440,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -535,9 +453,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -550,9 +466,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -565,9 +479,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -580,9 +492,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -595,9 +505,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -610,9 +518,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -625,9 +531,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -640,9 +544,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -655,9 +557,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -670,9 +570,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -685,9 +583,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -700,9 +596,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -715,9 +609,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -730,9 +622,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -745,9 +635,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -760,9 +648,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -775,9 +661,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -790,9 +674,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -805,9 +687,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -820,9 +700,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -835,9 +713,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -850,9 +726,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -865,9 +739,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -880,9 +752,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -895,9 +765,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -910,9 +778,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -925,9 +791,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -940,9 +804,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -955,9 +817,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -970,9 +830,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -985,9 +843,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1000,9 +856,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1015,9 +869,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1030,9 +882,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1045,9 +895,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1060,9 +908,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1075,9 +921,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1090,9 +934,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1105,9 +947,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1120,9 +960,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1135,9 +973,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1150,9 +986,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1165,9 +999,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1180,9 +1012,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1195,9 +1025,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1210,9 +1038,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1225,9 +1051,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1240,9 +1064,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1255,9 +1077,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1270,9 +1090,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1285,9 +1103,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1300,9 +1116,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1315,9 +1129,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1330,9 +1142,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1345,9 +1155,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1360,9 +1168,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }
@@ -1375,9 +1181,7 @@
       "menu": {},
       "shows": {
         "/p/global-search": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "tip": true
         }
       }

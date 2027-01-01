@@ -4741,7 +4741,7 @@
                 "field": "completedDate",
                 "header": {
                   "en": "Completed",
-                  "fa": "تکمیل"
+                  "fa": "تکمیل‌شده"
                 }
               }
             ],
@@ -5827,7 +5827,7 @@
                   },
                   "completed": {
                     "en": "Completed",
-                    "fa": "تکمیل"
+                    "fa": "تکمیل‌شده"
                   },
                   "created": {
                     "en": "Created",
@@ -7623,8 +7623,8 @@
         },
         "computed": [
           {
-            "gate": "edit",
-            "name": "canEdit"
+            "expression": "coalesce(row['request-number'], '#' + text(row.id))",
+            "name": "request"
           }
         ],
         "fields": [
@@ -18593,11 +18593,11 @@
           "component": "content-blocks",
           "links": {
             "blocks[0].href": "/x/pc-report-export?period={{params.period|url}}&from={{params.from|url}}&to={{params.to|url}}&sectionId={{params.sectionId|url}}&requestType={{params.requestType|url}}&status={{params.status|url}}&employeeId={{params.employeeId|url}}&equipmentId={{params.equipmentId|url}}",
-            "blocks[1].href": "/x/pc-report-export?period={{params.period|url}}&from={{params.from|url}}&to={{params.to|url}}&sectionId={{params.sectionId|url}}&requestType={{params.requestType|url}}&status={{params.status|url}}&employeeId={{params.employeeId|url}}&equipmentId={{params.equipmentId|url}}&sheet=people",
-            "blocks[2].href": "/x/pc-report-export?period={{params.period|url}}&from={{params.from|url}}&to={{params.to|url}}&sectionId={{params.sectionId|url}}&requestType={{params.requestType|url}}&status={{params.status|url}}&employeeId={{params.employeeId|url}}&equipmentId={{params.equipmentId|url}}&sheet=activity",
-            "blocks[3].href": "/x/pc-report-export?period={{params.period|url}}&from={{params.from|url}}&to={{params.to|url}}&sectionId={{params.sectionId|url}}&requestType={{params.requestType|url}}&status={{params.status|url}}&employeeId={{params.employeeId|url}}&equipmentId={{params.equipmentId|url}}&sheet=equipment",
-            "blocks[4].href": "/x/pc-report-export?period={{params.period|url}}&from={{params.from|url}}&to={{params.to|url}}&sectionId={{params.sectionId|url}}&requestType={{params.requestType|url}}&status={{params.status|url}}&employeeId={{params.employeeId|url}}&equipmentId={{params.equipmentId|url}}&sheet=parts",
-            "blocks[5].href": "/x/pc-report-export?period={{params.period|url}}&from={{params.from|url}}&to={{params.to|url}}&sectionId={{params.sectionId|url}}&requestType={{params.requestType|url}}&status={{params.status|url}}&employeeId={{params.employeeId|url}}&equipmentId={{params.equipmentId|url}}&sheet=stages"
+            "blocks[1].href": "/x/pc-report-export?sheet=people&period={{params.period|url}}&from={{params.from|url}}&to={{params.to|url}}&sectionId={{params.sectionId|url}}&requestType={{params.requestType|url}}&status={{params.status|url}}&employeeId={{params.employeeId|url}}&equipmentId={{params.equipmentId|url}}",
+            "blocks[2].href": "/x/pc-report-export?sheet=activity&period={{params.period|url}}&from={{params.from|url}}&to={{params.to|url}}&sectionId={{params.sectionId|url}}&requestType={{params.requestType|url}}&status={{params.status|url}}&employeeId={{params.employeeId|url}}&equipmentId={{params.equipmentId|url}}",
+            "blocks[3].href": "/x/pc-report-export?sheet=equipment&period={{params.period|url}}&from={{params.from|url}}&to={{params.to|url}}&sectionId={{params.sectionId|url}}&requestType={{params.requestType|url}}&status={{params.status|url}}&employeeId={{params.employeeId|url}}&equipmentId={{params.equipmentId|url}}",
+            "blocks[4].href": "/x/pc-report-export?sheet=parts&period={{params.period|url}}&from={{params.from|url}}&to={{params.to|url}}&sectionId={{params.sectionId|url}}&requestType={{params.requestType|url}}&status={{params.status|url}}&employeeId={{params.employeeId|url}}&equipmentId={{params.equipmentId|url}}",
+            "blocks[5].href": "/x/pc-report-export?sheet=stages&period={{params.period|url}}&from={{params.from|url}}&to={{params.to|url}}&sectionId={{params.sectionId|url}}&requestType={{params.requestType|url}}&status={{params.status|url}}&employeeId={{params.employeeId|url}}&equipmentId={{params.equipmentId|url}}"
           }
         },
         "filters": {
@@ -18786,7 +18786,7 @@
               "filterable": true,
               "header": {
                 "en": "Completed",
-                "fa": "تکمیل"
+                "fa": "تکمیل‌شده"
               },
               "hidden": false,
               "hideZero": false,
@@ -20924,7 +20924,7 @@
         },
         "requests": {
           "columnOrder": [
-            "requestNumber",
+            "request",
             "requestType",
             "status",
             "urgent",
@@ -20935,53 +20935,9 @@
             "requester",
             "assignedPartNumber",
             "createdDate",
-            "submittedDate",
-            "_actions"
+            "submittedDate"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/pc-request-details?id={id}",
-                  "values": {}
-                },
-                {
-                  "inDialog": false,
-                  "key": "edit",
-                  "label": {
-                    "en": "Edit",
-                    "fa": "ویرایش"
-                  },
-                  "method": "get",
-                  "showWhen": "row.canEdit == true",
-                  "tone": "secondary",
-                  "url": "/f/pc-request-edit?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 200
-            },
             "assignedPartNumber": {
               "actions": [],
               "filterable": true,
@@ -21067,7 +21023,7 @@
               "type": "text",
               "width": 140
             },
-            "requestNumber": {
+            "request": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -21076,8 +21032,9 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/pc-request-details?id={id}",
               "inlineActions": 1,
-              "key": "requestNumber",
+              "key": "request",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -21695,10 +21652,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -21884,10 +21838,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -22073,10 +22024,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -22262,10 +22210,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -22451,10 +22396,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -22747,10 +22689,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -22936,10 +22875,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -23125,10 +23061,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -23314,10 +23247,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -23503,10 +23433,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -23692,10 +23619,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -23881,10 +23805,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -24070,10 +23991,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -24366,10 +24284,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -24662,10 +24577,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -24958,10 +24870,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -25254,10 +25163,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -25443,10 +25349,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -25632,10 +25535,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -25821,10 +25721,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -26010,10 +25907,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -26199,10 +26093,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -26495,10 +26386,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -26791,10 +26679,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -26980,10 +26865,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -27169,10 +27051,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -27358,10 +27237,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -27547,10 +27423,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -27736,10 +27609,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -27925,10 +27795,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -28114,10 +27981,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -28303,10 +28167,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -28492,10 +28353,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -28681,10 +28539,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -28870,10 +28725,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -29166,10 +29018,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -29462,10 +29311,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -29758,10 +29604,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -30054,10 +29897,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -30350,10 +30190,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -30646,10 +30483,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -30942,10 +30776,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -31238,10 +31069,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -31427,10 +31255,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -31616,10 +31441,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -31912,10 +31734,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -32101,10 +31920,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -32290,10 +32106,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -32479,10 +32292,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -32668,10 +32478,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -32857,10 +32664,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -33046,10 +32850,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -33235,10 +33036,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -33424,10 +33222,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -33613,10 +33408,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -33909,10 +33701,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -34098,10 +33887,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -34287,10 +34073,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -34476,10 +34259,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -34665,10 +34445,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -34854,10 +34631,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -35043,10 +34817,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -35232,10 +35003,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -35421,10 +35189,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -35610,10 +35375,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -35799,10 +35561,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -35988,10 +35747,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -36177,10 +35933,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -36366,10 +36119,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -36555,10 +36305,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -36744,10 +36491,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -36933,10 +36677,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -37122,10 +36863,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -37311,10 +37049,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -37500,10 +37235,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -37689,10 +37421,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -37878,10 +37607,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -38067,10 +37793,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -38256,10 +37979,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -38699,10 +38419,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -38985,10 +38702,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -39428,10 +39142,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     },
@@ -39724,10 +39435,7 @@
           "k-total": true,
           "k-urg": true,
           "new": true,
-          "requests": {
-            "edit": true,
-            "open": true
-          }
+          "requests": true
         }
       }
     }

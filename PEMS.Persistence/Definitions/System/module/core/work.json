@@ -79,19 +79,21 @@
       "part-note": {
         "handler": "record.create",
         "model": "work.order-change",
-        "map": {
-          "order": "work-order",
-          "part": "section",
-          "action": "action",
-          "row": "record-ref",
-          "status": "work-order-status",
-          "stage": "workflow-stage",
-          "user": "changed-by-user-id",
-          "ip": "ip-address",
-          "reason": "reason",
-          "before": "before-value",
-          "after": "after-value"
-        },
+        "map": [
+          "action",
+          "reason",
+          {
+            "order": "work-order",
+            "part": "section",
+            "row": "record-ref",
+            "status": "work-order-status",
+            "stage": "workflow-stage",
+            "user": "changed-by-user-id",
+            "ip": "ip-address",
+            "before": "before-value",
+            "after": "after-value"
+          }
+        ],
         "values": {
           "order": "step:phase.id",
           "part": "literal:{part}",
@@ -291,7 +293,9 @@
                     "id": "btn-backlog",
                     "component": "button",
                     "settings": {},
-                    "inputs": { "label": { "en": "Maintenance Backlog", "fa": "بک‌لاگ نگهداری" }, "icon": "bi-list-task", "href": "/p/maintenance-backlog" }
+                    "label": { "en": "Maintenance Backlog", "fa": "بک‌لاگ نگهداری" },
+                    "icon": "bi-list-task",
+                    "href": "/p/maintenance-backlog"
                   }
                 ],
                 "kpis": [
@@ -606,17 +610,17 @@
                       },
                       { "sort": ["-basis", "-equipmentCount", "name"] },
                       {
-                        "select": {
-                          "equipmentClassId": "equipmentClassId",
-                          "code": "code",
-                          "name": "name",
-                          "equipmentCount": "equipmentCount",
-                          "criticalityReadyCount": "criticalityReadyCount",
-                          "strategyReadyCount": "strategyReadyCount",
-                          "pmPlanReadyCount": "pmPlanReadyCount",
-                          "executionReadyCount": "executionReadyCount",
-                          "missing": "missing"
-                        }
+                        "select": [
+                          "equipmentClassId",
+                          "code",
+                          "name",
+                          "equipmentCount",
+                          "criticalityReadyCount",
+                          "strategyReadyCount",
+                          "pmPlanReadyCount",
+                          "executionReadyCount",
+                          "missing"
+                        ]
                       }
                     ]
                   }
@@ -720,16 +724,13 @@
                   { "id": "h-cost", "blocks": [{ "level": 6, "text": { "en": "Cost KPIs", "fa": "شاخص‌های هزینه" } }] },
                   {
                     "id": "chart-cost-split",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/kpi-cost-split",
-                      "labelField": "name",
-                      "series": [{ "field": "number", "name": { "en": "Cost", "fa": "هزینه" } }],
-                      "kind": "donut",
-                      "ariaLabel": { "en": "Maintenance cost by cost type", "fa": "هزینه نگهداری به تفکیک نوع هزینه" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
-                      "colors": { "Labor Cost": "primary", "هزینه نیروی کار": "primary", "Material Cost": "warning", "Contractor Cost": "secondary", "هزینه پیمانکار": "secondary" }
-                    },
+                    "chart": "/d/kpi-cost-split",
+                    "labelField": "name",
+                    "series": [{ "field": "number", "name": { "en": "Cost", "fa": "هزینه" } }],
+                    "kind": "donut",
+                    "ariaLabel": { "en": "Maintenance cost by cost type", "fa": "هزینه نگهداری به تفکیک نوع هزینه" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                    "colors": { "Labor Cost": "primary", "هزینه نیروی کار": "primary", "Material Cost": "warning", "Contractor Cost": "secondary", "هزینه پیمانکار": "secondary" },
                     "col": { "lg": 4 },
                     "card": { "title": { "en": "Cost by Cost Type", "fa": "هزینه به تفکیک نوع هزینه" } },
                     "filtered": true
@@ -738,7 +739,8 @@
                     "id": "kpi-TotalCost",
                     "component": "kpi-tile",
                     "settings": { "iconClass": "bg-icon-slate" },
-                    "inputs": { "label": { "en": "Total Maintenance Cost", "fa": "کل هزینه نگهداری" }, "icon": "bi-cash-coin" },
+                    "label": { "en": "Total Maintenance Cost", "fa": "کل هزینه نگهداری" },
+                    "icon": "bi-cash-coin",
                     "bindings": { "use": "figure", "with": { "field": "TotalCost" } },
                     "col": { "sm": 6, "lg": 2 },
                     "filtered": true
@@ -747,7 +749,8 @@
                     "id": "kpi-LaborCost",
                     "component": "kpi-tile",
                     "settings": { "iconClass": "bg-icon-blue" },
-                    "inputs": { "label": { "en": "Labor Cost", "fa": "هزینه نیروی کار" }, "icon": "bi-person-gear" },
+                    "label": { "en": "Labor Cost", "fa": "هزینه نیروی کار" },
+                    "icon": "bi-person-gear",
                     "bindings": { "use": "figure", "with": { "field": "LaborCost" } },
                     "col": { "sm": 6, "lg": 2 },
                     "filtered": true
@@ -756,7 +759,8 @@
                     "id": "kpi-MaterialCost",
                     "component": "kpi-tile",
                     "settings": { "iconClass": "bg-icon-amber" },
-                    "inputs": { "label": { "en": "Material Cost", "fa": "هزینه مواد" }, "icon": "bi-box-seam" },
+                    "label": { "en": "Material Cost", "fa": "هزینه مواد" },
+                    "icon": "bi-box-seam",
                     "bindings": { "use": "figure", "with": { "field": "MaterialCost" } },
                     "col": { "sm": 6, "lg": 2 },
                     "filtered": true
@@ -765,24 +769,22 @@
                     "id": "kpi-ContractorCost",
                     "component": "kpi-tile",
                     "settings": { "iconClass": "bg-icon-purple" },
-                    "inputs": { "label": { "en": "Contractor Cost", "fa": "هزینه پیمانکار" }, "icon": "bi-briefcase" },
+                    "label": { "en": "Contractor Cost", "fa": "هزینه پیمانکار" },
+                    "icon": "bi-briefcase",
                     "bindings": { "use": "figure", "with": { "field": "ContractorCost" } },
                     "col": { "sm": 6, "lg": 2 },
                     "filtered": true
                   },
                   {
                     "id": "chart-top-equipment",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/kpi-dashboard-top-equipment",
-                      "labelField": "name",
-                      "series": [{ "field": "number", "name": { "en": "Cost", "fa": "هزینه" } }],
-                      "kind": "hbar",
-                      "ariaLabel": { "en": "Top equipment by maintenance cost", "fa": "تجهیزات پرهزینه" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
-                      "top": 10,
-                      "sort": "-number"
-                    },
+                    "chart": "/d/kpi-dashboard-top-equipment",
+                    "labelField": "name",
+                    "series": [{ "field": "number", "name": { "en": "Cost", "fa": "هزینه" } }],
+                    "kind": "hbar",
+                    "ariaLabel": { "en": "Top equipment by maintenance cost", "fa": "تجهیزات پرهزینه" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                    "top": 10,
+                    "sort": "-number",
                     "col": { "lg": 4 },
                     "card": { "title": { "en": "Top Equipment by Cost", "fa": "تجهیزات پرهزینه" } },
                     "row": "new",
@@ -790,32 +792,26 @@
                   },
                   {
                     "id": "chart-cost-by-location",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/kpi-cost-by-location",
-                      "labelField": "name",
-                      "series": [{ "field": "number", "name": { "en": "Cost", "fa": "هزینه" } }],
-                      "kind": "hbar",
-                      "ariaLabel": { "en": "Maintenance cost by functional location", "fa": "هزینه نگهداری به تفکیک محل عملکردی" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
-                      "top": 10,
-                      "sort": "-number"
-                    },
+                    "chart": "/d/kpi-cost-by-location",
+                    "labelField": "name",
+                    "series": [{ "field": "number", "name": { "en": "Cost", "fa": "هزینه" } }],
+                    "kind": "hbar",
+                    "ariaLabel": { "en": "Maintenance cost by functional location", "fa": "هزینه نگهداری به تفکیک محل عملکردی" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                    "top": 10,
+                    "sort": "-number",
                     "col": { "lg": 4 },
                     "card": { "title": { "en": "Cost by Functional Location", "fa": "هزینه به تفکیک محل عملکردی" } },
                     "filtered": true
                   },
                   {
                     "id": "chart-cost-by-type",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/kpi-cost-by-type",
-                      "labelField": "name",
-                      "series": [{ "field": "number", "name": { "en": "Cost", "fa": "هزینه" } }],
-                      "kind": "donut",
-                      "ariaLabel": { "en": "Maintenance cost by maintenance type", "fa": "هزینه نگهداری به تفکیک نوع نگهداری" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" }
-                    },
+                    "chart": "/d/kpi-cost-by-type",
+                    "labelField": "name",
+                    "series": [{ "field": "number", "name": { "en": "Cost", "fa": "هزینه" } }],
+                    "kind": "donut",
+                    "ariaLabel": { "en": "Maintenance cost by maintenance type", "fa": "هزینه نگهداری به تفکیک نوع نگهداری" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
                     "col": { "lg": 4 },
                     "card": { "title": { "en": "Cost by Maintenance Type", "fa": "هزینه به تفکیک نوع نگهداری" } },
                     "filtered": true
@@ -823,49 +819,40 @@
                   { "id": "h-maintenance", "blocks": [{ "level": 6, "text": { "en": "Maintenance KPIs", "fa": "شاخص‌های نگهداری" } }] },
                   {
                     "id": "gauge-pm-compliance",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.field=PmCompliancePercent",
-                      "kind": "gauge",
-                      "valueField": "number",
-                      "unit": "%",
-                      "decimals": 1,
-                      "centerLabel": { "en": "PM Compliance", "fa": "پایبندی به PM" },
-                      "ariaLabel": { "en": "PM Compliance", "fa": "پایبندی به PM" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" }
-                    },
+                    "chart": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.field=PmCompliancePercent",
+                    "kind": "gauge",
+                    "valueField": "number",
+                    "unit": "%",
+                    "decimals": 1,
+                    "centerLabel": { "en": "PM Compliance", "fa": "پایبندی به PM" },
+                    "ariaLabel": { "en": "PM Compliance", "fa": "پایبندی به PM" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
                     "col": { "sm": 6, "lg": 3 },
                     "card": { "title": { "en": "PM Compliance", "fa": "پایبندی به PM" } }
                   },
                   {
                     "id": "gauge-completion-rate",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.field=WorkOrderCompletionRatePercent",
-                      "kind": "gauge",
-                      "valueField": "number",
-                      "unit": "%",
-                      "decimals": 1,
-                      "centerLabel": { "en": "Completion Rate", "fa": "نرخ تکمیل" },
-                      "ariaLabel": { "en": "Completion Rate", "fa": "نرخ تکمیل" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" }
-                    },
+                    "chart": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.field=WorkOrderCompletionRatePercent",
+                    "kind": "gauge",
+                    "valueField": "number",
+                    "unit": "%",
+                    "decimals": 1,
+                    "centerLabel": { "en": "Completion Rate", "fa": "نرخ تکمیل" },
+                    "ariaLabel": { "en": "Completion Rate", "fa": "نرخ تکمیل" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
                     "col": { "sm": 6, "lg": 3 },
                     "card": { "title": { "en": "Completion Rate", "fa": "نرخ تکمیل" } }
                   },
                   {
                     "id": "chart-work-mix",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/kpi-work-mix",
-                      "labelField": "name",
-                      "series": [{ "field": "number", "name": { "en": "%", "fa": "%" } }],
-                      "kind": "donut",
-                      "ariaLabel": { "en": "Work mix: planned, unplanned and emergency", "fa": "ترکیب کار: برنامه‌ریزی‌شده، اصلاحی و اضطراری" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
-                      "colors": { "Planned (Preventive)": "positive", "Unplanned (Corrective)": "warning", "Emergency": "negative", "اضطراری": "negative" },
-                      "centerLabel": "%"
-                    },
+                    "chart": "/d/kpi-work-mix",
+                    "labelField": "name",
+                    "series": [{ "field": "number", "name": { "en": "%", "fa": "%" } }],
+                    "kind": "donut",
+                    "ariaLabel": { "en": "Work mix: planned, unplanned and emergency", "fa": "ترکیب کار: برنامه‌ریزی‌شده، اصلاحی و اضطراری" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                    "colors": { "Planned (Preventive)": "positive", "Unplanned (Corrective)": "warning", "Emergency": "negative", "اضطراری": "negative" },
+                    "centerLabel": "%",
                     "col": { "sm": 6, "lg": 3 },
                     "card": { "title": { "en": "Work Mix", "fa": "ترکیب کار" } },
                     "filtered": true
@@ -874,7 +861,8 @@
                     "id": "kpi-BacklogCount",
                     "component": "kpi-tile",
                     "settings": { "iconClass": "bg-icon-purple" },
-                    "inputs": { "label": { "en": "Backlog", "fa": "کار عقب‌افتاده" }, "icon": "bi-inboxes" },
+                    "label": { "en": "Backlog", "fa": "کار عقب‌افتاده" },
+                    "icon": "bi-inboxes",
                     "bindings": { "use": "figure", "with": { "field": "BacklogCount" } },
                     "col": { "sm": 6, "lg": 3 },
                     "filtered": true
@@ -883,7 +871,8 @@
                     "id": "kpi-BacklogHours",
                     "component": "kpi-tile",
                     "settings": { "iconClass": "bg-icon-teal" },
-                    "inputs": { "label": { "en": "Backlog Hours", "fa": "ساعات کار عقب‌افتاده" }, "icon": "bi-clock-history" },
+                    "label": { "en": "Backlog Hours", "fa": "ساعات کار عقب‌افتاده" },
+                    "icon": "bi-clock-history",
                     "bindings": { "use": "figure", "with": { "field": "BacklogHours" } },
                     "col": { "sm": 6, "lg": 3 },
                     "row": "new",
@@ -893,7 +882,8 @@
                     "id": "kpi-PmOverdueCount",
                     "component": "kpi-tile",
                     "settings": { "iconClass": "bg-icon-red" },
-                    "inputs": { "label": { "en": "PM Overdue", "fa": "PM معوق" }, "icon": "bi-exclamation-triangle" },
+                    "label": { "en": "PM Overdue", "fa": "PM معوق" },
+                    "icon": "bi-exclamation-triangle",
                     "bindings": { "use": "figure", "with": { "field": "PmOverdueCount" } },
                     "col": { "sm": 6, "lg": 3 },
                     "filtered": true
@@ -902,7 +892,8 @@
                     "id": "kpi-PmActivePlanCount",
                     "component": "kpi-tile",
                     "settings": { "iconClass": "bg-icon-slate" },
-                    "inputs": { "label": { "en": "Active PM plans", "fa": "برنامه‌های PM فعال" }, "icon": "bi-list-check" },
+                    "label": { "en": "Active PM plans", "fa": "برنامه‌های PM فعال" },
+                    "icon": "bi-list-check",
                     "bindings": { "use": "figure", "with": { "field": "PmActivePlanCount" } },
                     "col": { "sm": 6, "lg": 3 },
                     "filtered": true
@@ -911,7 +902,8 @@
                     "id": "kpi-WorkOrderAgingDays",
                     "component": "kpi-tile",
                     "settings": { "iconClass": "bg-icon-amber" },
-                    "inputs": { "label": { "en": "WO Aging (avg days)", "fa": "عمر دستور کار (میانگین روز)" }, "icon": "bi-hourglass-split" },
+                    "label": { "en": "WO Aging (avg days)", "fa": "عمر دستور کار (میانگین روز)" },
+                    "icon": "bi-hourglass-split",
                     "bindings": { "use": "figure", "with": { "field": "WorkOrderAgingDays" } },
                     "col": { "sm": 6, "lg": 3 },
                     "filtered": true
@@ -920,7 +912,8 @@
                     "id": "kpi-TotalWorkOrdersInPeriod",
                     "component": "kpi-tile",
                     "settings": { "iconClass": "bg-icon-slate" },
-                    "inputs": { "label": { "en": "Work orders in the period", "fa": "دستور کارهای این بازه" }, "icon": "bi-clipboard-check" },
+                    "label": { "en": "Work orders in the period", "fa": "دستور کارهای این بازه" },
+                    "icon": "bi-clipboard-check",
                     "bindings": { "use": "figure", "with": { "field": "TotalWorkOrdersInPeriod" } },
                     "col": { "sm": 6, "lg": 3 },
                     "row": "new",
@@ -931,7 +924,8 @@
                     "id": "kpi-EquipmentWithFailuresCount",
                     "component": "kpi-tile",
                     "settings": { "iconClass": "bg-icon-red" },
-                    "inputs": { "label": { "en": "Equipment with Failures", "fa": "تجهیزات دارای خرابی" }, "icon": "bi-exclamation-octagon" },
+                    "label": { "en": "Equipment with Failures", "fa": "تجهیزات دارای خرابی" },
+                    "icon": "bi-exclamation-octagon",
                     "bindings": { "use": "figure", "with": { "field": "EquipmentWithFailuresCount" } },
                     "col": { "sm": 6, "lg": 3 },
                     "filtered": true
@@ -940,24 +934,22 @@
                     "id": "kpi-TotalFailureCount",
                     "component": "kpi-tile",
                     "settings": { "iconClass": "bg-icon-amber" },
-                    "inputs": { "label": { "en": "Total Failures", "fa": "کل خرابی‌ها" }, "icon": "bi-x-octagon" },
+                    "label": { "en": "Total Failures", "fa": "کل خرابی‌ها" },
+                    "icon": "bi-x-octagon",
                     "bindings": { "use": "figure", "with": { "field": "TotalFailureCount" } },
                     "col": { "sm": 6, "lg": 3 },
                     "filtered": true
                   },
                   {
                     "id": "gauge-availability",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.field=AverageAvailabilityPercent",
-                      "kind": "gauge",
-                      "valueField": "number",
-                      "unit": "%",
-                      "decimals": 1,
-                      "centerLabel": { "en": "Avg. Availability", "fa": "میانگین دسترس‌پذیری" },
-                      "ariaLabel": { "en": "Avg. Availability", "fa": "میانگین دسترس‌پذیری" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" }
-                    },
+                    "chart": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.field=AverageAvailabilityPercent",
+                    "kind": "gauge",
+                    "valueField": "number",
+                    "unit": "%",
+                    "decimals": 1,
+                    "centerLabel": { "en": "Avg. Availability", "fa": "میانگین دسترس‌پذیری" },
+                    "ariaLabel": { "en": "Avg. Availability", "fa": "میانگین دسترس‌پذیری" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
                     "col": { "lg": 6 },
                     "card": { "title": { "en": "Avg. Availability", "fa": "میانگین دسترس‌پذیری" } }
                   },
@@ -1316,7 +1308,7 @@
                     "permission": "Reliability.View",
                     "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
                     "maxRows": 50000,
-                    "stages": [{ "compute": { "value": "grouped(row.number, 0)" } }, { "select": { "name": "name", "value": "value", "number": "number" } }]
+                    "stages": [{ "compute": { "value": "grouped(row.number, 0)" } }, { "select": ["name", "value", "number"] }]
                   }
                 },
                 "kpi-labor-totals": {
@@ -1485,7 +1477,7 @@
                   },
                   {
                     "source": "/d/report-cmms-totals",
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "tiles": [
                       {
                         "id": "kpi-TotalWorkOrders",
@@ -1523,31 +1515,30 @@
                     "id": "kpi-AvgCompletionDays",
                     "component": "kpi-tile",
                     "settings": { "iconClass": "bg-icon-purple" },
-                    "inputs": { "label": { "en": "Avg. Completion (days)", "fa": "میانگین زمان تکمیل (روز)" }, "icon": "bi-stopwatch" },
+                    "label": { "en": "Avg. Completion (days)", "fa": "میانگین زمان تکمیل (روز)" },
+                    "icon": "bi-stopwatch",
                     "bindings": { "record": { "source": "/d/report-cmms-totals", "first": true, "map": { "value": "AvgCompletionDays" }, "numbers": { "value": 1 } } },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "filtered": true
                   },
                   {
                     "id": "kpi-TotalSpareCost",
                     "component": "kpi-tile",
                     "settings": { "iconClass": "bg-icon-teal" },
-                    "inputs": { "label": { "en": "Spare Parts Cost", "fa": "هزینه قطعات یدکی" }, "icon": "bi-currency-dollar" },
+                    "label": { "en": "Spare Parts Cost", "fa": "هزینه قطعات یدکی" },
+                    "icon": "bi-currency-dollar",
                     "bindings": { "record": { "source": "/d/report-cmms-spare-cost", "first": true, "map": { "value": "TotalSpareCost" }, "numbers": { "value": 1 } } },
-                    "col": { "sm": 6, "md": 2 },
+                    "col": { "xs": 6, "md": 4, "xl": 2 },
                     "filtered": true
                   },
                   {
                     "id": "chart-volume-by-month",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/report-cmms-chart-volume-by-month",
-                      "labelField": "created-at",
-                      "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
-                      "ariaLabel": { "en": "Volume by month", "fa": "حجم به تفکیک ماه" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
-                      "monthly": true
-                    },
+                    "chart": "/d/report-cmms-chart-volume-by-month",
+                    "labelField": "created-at",
+                    "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
+                    "ariaLabel": { "en": "Volume by month", "fa": "حجم به تفکیک ماه" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                    "monthly": true,
                     "col": { "lg": 8 },
                     "row": "new",
                     "card": { "title": { "en": "Work Orders (last 12 months)", "fa": "دستور کارها (۱۲ ماه اخیر)" } },
@@ -1555,35 +1546,29 @@
                   },
                   {
                     "id": "chart-by-priority",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/report-cmms-chart-by-priority",
-                      "labelField": "priority",
-                      "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
-                      "kind": "donut",
-                      "ariaLabel": { "en": "By priority", "fa": "بر اساس اولویت" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
-                      "centerLabel": { "en": "Total", "fa": "مجموع" },
-                      "colors": { "Low": "neutral", "Medium": "primary", "High": "warning", "Critical": "negative" }
-                    },
+                    "chart": "/d/report-cmms-chart-by-priority",
+                    "labelField": "priority",
+                    "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
+                    "kind": "donut",
+                    "ariaLabel": { "en": "By priority", "fa": "بر اساس اولویت" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                    "centerLabel": { "en": "Total", "fa": "مجموع" },
+                    "colors": { "Low": "neutral", "Medium": "primary", "High": "warning", "Critical": "negative" },
                     "col": { "lg": 4 },
                     "card": { "title": { "en": "By Priority", "fa": "بر اساس اولویت" } },
                     "filtered": true
                   },
                   {
                     "id": "chart-by-type",
-                    "component": "def:entity-chart",
-                    "inputs": {
-                      "url": "/d/report-cmms-chart-by-type",
-                      "labelField": "work-order-type",
-                      "series": [{ "field": "number", "name": { "en": "Work Orders", "fa": "دستور کارها" } }],
-                      "kind": "hbar",
-                      "ariaLabel": { "en": "Work orders by type", "fa": "دستور کارها به تفکیک نوع" },
-                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
-                      "top": 10,
-                      "sort": "-number",
-                      "othersLabel": { "en": "Other", "fa": "سایر" }
-                    },
+                    "chart": "/d/report-cmms-chart-by-type",
+                    "labelField": "work-order-type",
+                    "series": [{ "field": "number", "name": { "en": "Work Orders", "fa": "دستور کارها" } }],
+                    "kind": "hbar",
+                    "ariaLabel": { "en": "Work orders by type", "fa": "دستور کارها به تفکیک نوع" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                    "top": 10,
+                    "sort": "-number",
+                    "othersLabel": { "en": "Other", "fa": "سایر" },
                     "col": { "lg": 6 },
                     "card": { "title": { "en": "By Type", "fa": "بر اساس نوع" } },
                     "filtered": true
@@ -1593,7 +1578,7 @@
                     "component": "def:report-cmms-top-equipment",
                     "col": { "lg": 6 },
                     "card": { "title": { "en": "Top Equipment (by Work Order count)", "fa": "تجهیزات برتر (بر اساس تعداد دستور کار)" } },
-                    "inputs": { "asked": "?" },
+                    "asked": "?",
                     "filtered": true
                   }
                 ]

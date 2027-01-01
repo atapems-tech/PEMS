@@ -43,7 +43,7 @@
           "tagType",
           "area",
           { "key": "service", "width": null },
-          { "key": "description", "width": 240, "header": null },
+          { "key": "description", "width": 240 },
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 }
         ],
         "width": 120,

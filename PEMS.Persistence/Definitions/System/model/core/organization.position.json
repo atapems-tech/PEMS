@@ -431,7 +431,7 @@
       "team-position-create": {
         "openIn": "dialog",
         "title": { "en": "Create a position", "fa": "ساخت سمت" },
-        "submitLabel": { "en": "Create", "fa": "ساخت" },
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
         "save": {
           "permission": "Team.Edit",
           "success": { "en": "Position created.", "fa": "سمت ساخته شد." },

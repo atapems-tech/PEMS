@@ -267,6 +267,9 @@ public sealed class MrsImportShippedTests
         Assert.Equal(3, pool.Find(Of(null, "valve"))!.Id);
         Assert.NotNull(pool.Find(Of("zz", "pipe  2 INCH")));       // spaces and case do not count
         Assert.Null(pool.Find(Of("zz", "gasket")));
+        Assert.Equal(2, pool.Find(Of("zz", "Pipe 2 inch sch 40-Rev2"))!.Id);   // a written revision is left out
+        Assert.Equal(3, pool.Find(Of("zz", "Valve 3 inch"))!.Id);              // the line begins with the saved text
+        Assert.Equal(3, pool.Find(Of("zz", "val"))!.Id);                       // the saved text begins with the line
         Assert.False(new StagedImportUse.Pool(JsonNode.Parse("\"update\""), []).Any);
         Assert.True(StagedImportUse.Uses(Profile()));
         Assert.True(StagedImportUse.Matches(Profile()));

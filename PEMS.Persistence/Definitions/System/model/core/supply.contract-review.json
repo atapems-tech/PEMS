@@ -23,7 +23,7 @@
       { "slug": "contract", "type": "lookup", "target": "supply.contract", "required": true },
       {
         "slug": "discipline",
-        "title": { "en": "Discipline", "fa": "رشته" },
+        "title": { "en": "Discipline", "fa": "دیسیپلین" },
         "required": true,
         "maxLength": 100,
         "choices": [

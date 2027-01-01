@@ -75,8 +75,8 @@
     },
     "form": {
       "work-order-add-labor": {
-        "title": { "en": "Add a labor entry", "fa": "ثبت ساعت‌کار" },
-        "submitLabel": { "en": "Add a labor entry", "fa": "ثبت ساعت‌کار" },
+        "title": { "en": "Add a labor entry", "fa": "ثبت ساعت کار" },
+        "submitLabel": { "en": "Add a labor entry", "fa": "ثبت ساعت کار" },
         "save": {
           "title": { "en": "Add a labor entry", "fa": "ثبت ساعت کار" },
           "success": { "en": "The labor hours were recorded.", "fa": "ساعت کار ثبت شد." },

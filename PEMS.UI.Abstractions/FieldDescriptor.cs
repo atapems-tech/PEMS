@@ -208,7 +208,6 @@ public sealed record FieldTree
     public required string Source { get; init; }
     public TranslatableText? Search { get; init; }
     public TranslatableText? Loading { get; init; }
-    public TranslatableText? NoResults { get; init; }
     public TranslatableText? More { get; init; }
     public TranslatableText? Clear { get; init; }
 }
@@ -217,10 +216,7 @@ public sealed record FieldTree
 public sealed record FieldUpload
 {
     public int? MaxMb { get; init; }
-    public TranslatableText? Drop { get; init; }
     public TranslatableText? Choose { get; init; }
-    public TranslatableText? TooBig { get; init; }
-    public TranslatableText? WrongType { get; init; }
     public TranslatableText? Remove { get; init; }
 }
 
@@ -257,8 +253,6 @@ public sealed record FieldItemRows
     public bool Movable { get; init; }
     public TranslatableText? Add { get; init; }
     public TranslatableText? Remove { get; init; }
-    /// <summary>Shown under a lookup value that is not one of the source's items (the baseline "Use {0} (not catalogued)"); <c>{0}</c> is the value.</summary>
-    public TranslatableText? NotCatalogued { get; init; }
 }
 
 /// <summary>One column of an item-rows field.</summary>

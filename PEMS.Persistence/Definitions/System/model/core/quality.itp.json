@@ -12,7 +12,7 @@
     "model": { "module": "quality", "slug": "itp", "titleField": "itp-number" },
     "shared": {
       "columns": [
-        { "key": "itpNumber", "header": { "en": "ITP", "fa": "ITP" } },
+        { "key": "itpNumber", "href": "/p/qc-itp-details?id={id}", "header": { "en": "ITP", "fa": "ITP" } },
         { "key": "title", "width": 280 },
         { "key": "discipline", "width": 160 },
         { "key": "equipment" },
@@ -68,7 +68,7 @@
       { "slug": "status", "type": "status" },
       { "slug": "approved-date", "type": "datetime", "title": { "fa": "تاریخ تأیید", "en": "Approved" } },
       { "slug": "approved-by", "type": "lookup", "target": "organization.employee", "targetLabel": "last-name", "labelWith": "model" },
-      { "slug": "description", "title": { "en": "Description", "fa": "توضیحات" }, "maxLength": 2000, "multiline": true }
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "maxLength": 2000, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
@@ -91,8 +91,6 @@
         "permission": "Inspection.View",
         "columns": { "use": "columns" },
         "width": 150,
-        "buttons": [{ "key": "open", "url": "/p/qc-itp-details?id={id}" }],
-        "buttonsWidth": 100,
         "args": { "newUrl": "/f/qc-itp-create", "newLabel": { "en": "New ITP", "fa": "ITP جدید" }, "newPermission": "Inspection.Create" },
         "rows": { "use": "row", "key": "qc-itp-list", "description": { "fa": "برنامه‌های فعال، تازه‌ترین اول.", "en": "The active plans, newest first." } }
       },
@@ -128,8 +126,6 @@
         "settings": { "pageSize": 10, "height": 320 },
         "columns": { "use": "columns" },
         "width": 150,
-        "buttons": [{ "key": "open", "url": "/p/qc-itp-details?id={id}" }],
-        "buttonsWidth": 100,
         "args": { "id": "recent-itps" },
         "rows": { "use": "row", "description": { "fa": "ده برنامه‌ی فعال تازه.", "en": "The ten newest active plans." }, "limit": 10 }
       }
@@ -235,7 +231,7 @@
                 { "href": "/p/qc-itps", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
-            { "id": "lines", "component": "def:qc-itp-line-items", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "lines", "component": "def:qc-itp-line-items", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {
@@ -319,7 +315,7 @@
         },
         "payload": {
           "flow": { "slug": "itp" },
-          "statuses": [{ "slug": "draft", "initial": true }, { "slug": "active" }, { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" } }],
+          "statuses": [{ "slug": "draft", "initial": true }, { "slug": "active" }, { "slug": "closed" }],
           "transitions": [
             {
               "slug": "approve",

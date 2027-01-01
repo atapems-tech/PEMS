@@ -1,13 +1,14 @@
 using PEMS.Application.DTOs;
+using PEMS.Domain.Entities;
 
 namespace PEMS.Application.Interfaces;
 
 /// <summary>The sidebar, built from data.</summary>
 public interface INavigationMenuService
 {
-    Task<IReadOnlyList<NavigationMenuItemDto>> GetMenuAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<NavigationMenuItem>> GetMenuAsync(CancellationToken ct = default);
 
-    Task<IReadOnlyList<NavigationMenuItemDto>> GetAllForAdminAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<NavigationMenuItem>> GetAllForAdminAsync(CancellationToken ct = default);
 
     Task<int> SyncDefaultsAsync(IReadOnlyList<NavigationMenuItemDefinition> definitions, CancellationToken ct = default, bool whole = false,
         IReadOnlyList<NavigationMenuItemDefinition>? before = null);

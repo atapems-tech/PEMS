@@ -29,7 +29,7 @@
         "title": { "en": "Validation", "fa": "اعتبارسنجی" },
         "choices": [
           { "slug": "not-validated", "value": "NOT_VALIDATED", "title": { "en": "Not validated", "fa": "اعتبارسنجی نشده" } },
-          { "slug": "validated", "value": "VALIDATED", "title": { "en": "Validated", "fa": "اعتبارسنجی شده" } }
+          { "slug": "validated", "value": "VALIDATED", "title": { "en": "Validated", "fa": "اعتبارسنجی‌شده" } }
         ]
       }
     ],
@@ -109,7 +109,7 @@
         "columns": [
           { "key": "targetName", "width": 160 },
           "algorithm",
-          { "key": "description", "width": 260, "header": null },
+          { "key": "description", "width": 260 },
           "trainingDataStatus",
           { "key": "validationStatus", "width": 130 },
           { "key": "resultCount", "header": { "en": "Results", "fa": "نتایج" }, "width": 90, "type": "number" }

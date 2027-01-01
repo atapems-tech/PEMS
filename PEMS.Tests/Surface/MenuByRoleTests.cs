@@ -16,10 +16,10 @@ public sealed class MenuByRoleTests(SurfaceFixture fixture)
 {
     private SurfaceWorld World => fixture.World;
 
-    private async Task<IReadOnlyList<NavigationMenuItemDto>> MenuAsync()
+    private async Task<IReadOnlyList<NavigationMenuItem>> MenuAsync()
         => await World.Services.GetRequiredService<PEMS.Application.Interfaces.INavigationMenuService>().GetMenuAsync();
 
-    private async Task<bool?> OpensAsync(NavigationMenuItemDto link, IReadOnlyCollection<string> roles)
+    private async Task<bool?> OpensAsync(NavigationMenuItem link, IReadOnlyCollection<string> roles)
     {
         var path = await ModelAddresses.HostOfAsync(World.Services, link.ExternalPath) ?? link.ExternalPath ?? "";
         if (!path.StartsWith("/p/", StringComparison.Ordinal) && !path.StartsWith("/f/", StringComparison.Ordinal)) return null;
@@ -49,7 +49,7 @@ public sealed class MenuByRoleTests(SurfaceFixture fixture)
     }
 
     /// <summary>Every submenu above the link is switched on (a submenu shipped hidden waits for an administrator).</summary>
-    private static bool Reachable(IReadOnlyList<NavigationMenuItemDto> items, NavigationMenuItemDto link)
+    private static bool Reachable(IReadOnlyList<NavigationMenuItem> items, NavigationMenuItem link)
         => link.ParentKey is null || items.FirstOrDefault(i => i.Key == link.ParentKey) is { } parent && Reachable(items, parent);
 
     [Fact]

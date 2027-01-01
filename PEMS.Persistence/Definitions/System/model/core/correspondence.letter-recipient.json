@@ -131,7 +131,6 @@
           {
             "as": "mine",
             "handler": "record.read",
-            "model": "correspondence.letter-recipient",
             "match": { "id": "recipientId" },
             "where": { "employee": "$userEmployee" },
             "optional": true,
@@ -141,7 +140,6 @@
             "as": "read",
             "handler": "record.update",
             "when": "steps.mine.found == 'true'",
-            "model": "correspondence.letter-recipient",
             "id": "step:mine.id",
             "map": ["isRead"],
             "defaults": { "read-date": "$now" },

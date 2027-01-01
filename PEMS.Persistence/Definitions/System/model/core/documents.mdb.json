@@ -70,8 +70,6 @@
           { "key": "hardCopy", "width": 100, "header": { "en": "Hard copy", "fa": "نسخه‌ی کاغذی" }, "type": "badge" },
           { "key": "softCopy", "width": 100, "header": { "en": "Soft copy", "fa": "نسخه‌ی نرم" }, "type": "badge" }
         ],
-        "buttons": [{ "key": "open", "method": null }],
-        "buttonsWidth": 100,
         "args": { "id": "mdb", "url": "/d/mdb-list", "newUrl": "/f/mdb-create", "newLabel": { "en": "New data book", "fa": "کتاب اطلاعات جدید" }, "filtered": true },
         "parts": {
           "content": [
@@ -371,12 +369,7 @@
         "permission": "MDB.View",
         "parts": {
           "content": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" }, "href": "/p/mdb" }
-            },
+            { "id": "back", "component": "button", "settings": { "tone": "neutral" }, "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" }, "href": "/p/mdb" },
             {
               "id": "head",
               "record": "/d/mdb-head",
@@ -396,15 +389,15 @@
                 { "key": "softCopyDelivered", "label": { "en": "Soft copy delivered", "fa": "تحویل نسخه‌ی الکترونیک" }, "type": "date" }
               ]
             },
-            { "id": "actions", "component": "def:mdb-head", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "actions", "component": "def:mdb-head", "asked": "?f.id={{params.id|url}}" },
             { "id": "h-a", "blocks": [{ "level": 6, "text": { "en": "Part A - Engineering Dossier", "fa": "بخش A - پرونده مهندسی" } }] },
-            { "id": "part-a", "component": "def:mdb-documents", "inputs": { "asked": "?f.id={{params.id|url}}&f.part=a" } },
+            { "id": "part-a", "component": "def:mdb-documents", "asked": "?f.id={{params.id|url}}&f.part=a" },
             {
               "id": "add-a",
               "blocks": [{ "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=a", "text": { "en": "Add a document to part A", "fa": "افزودن مدرک به بخش A" } }]
             },
             { "id": "h-b", "blocks": [{ "level": 6, "text": { "en": "Part B - Manufacturer's Inspection Data Book", "fa": "بخش B - کتاب بازرسی سازنده" } }] },
-            { "id": "part-b", "component": "def:mdb-details-part-b", "inputs": { "asked": "?f.id={{params.id|url}}&f.part=b" } },
+            { "id": "part-b", "component": "def:mdb-details-part-b", "asked": "?f.id={{params.id|url}}&f.part=b" },
             {
               "id": "add-b",
               "blocks": [{ "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=b", "text": { "en": "Add a document to part B", "fa": "افزودن مدرک به بخش B" } }]
@@ -418,7 +411,7 @@
                 }
               ]
             },
-            { "id": "part-c", "component": "def:mdb-details-part-c", "inputs": { "asked": "?f.id={{params.id|url}}&f.part=c" } },
+            { "id": "part-c", "component": "def:mdb-details-part-c", "asked": "?f.id={{params.id|url}}&f.part=c" },
             {
               "id": "add-c",
               "blocks": [{ "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=c", "text": { "en": "Add a document to part C", "fa": "افزودن مدرک به بخش C" } }]

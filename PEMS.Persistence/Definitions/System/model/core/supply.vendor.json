@@ -408,7 +408,7 @@
                 ]
               }
             },
-            { "id": "history", "component": "def:vendor-qualification-history", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "history", "component": "def:vendor-qualification-history", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {

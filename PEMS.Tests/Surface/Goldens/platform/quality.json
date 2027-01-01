@@ -4285,7 +4285,7 @@
         "closed": {
           "title": {
             "en": "Closed",
-            "fa": "بسته"
+            "fa": "بسته‌شده"
           }
         },
         "draft": {
@@ -4400,7 +4400,7 @@
         "closed": {
           "title": {
             "en": "Closed",
-            "fa": "بسته"
+            "fa": "بسته‌شده"
           }
         },
         "dispositioned": {

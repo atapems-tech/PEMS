@@ -50,6 +50,11 @@
 .pems-ws-collapse-num { font-size: .78rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--pems-text-muted);
     flex-shrink: 0; }
 .pems-ws-collapse-badges { display: inline-flex; align-items: center; gap: .35rem; flex-shrink: 0; }
+@media (max-width: 575.98px) { /* on a phone the whole title stands first, the number and the badges under it */
+    .pems-ws-collapse-bar { flex-wrap: wrap; }
+    .pems-ws-collapse-main { flex: 1 1 100%; flex-wrap: wrap; }
+    .pems-ws-collapse-title { flex: 1 1 75%; white-space: normal; }
+}
 .pems-ws-collapse-body { padding: .75rem .9rem; border-block-start: 1px solid var(--pems-surface-border); display: flex; flex-direction: column;
     gap: .65rem; }
 /* Docked page-filters inside pems-grid toolbar & docked KPI summary bar in footer */

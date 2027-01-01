@@ -429,7 +429,7 @@
               },
               "raised": {
                 "model": "supply.demand",
-                "fields": ["id", { "source": "source-row" }],
+                "fields": { "id": "id", "source": "source-row" },
                 "where": { "source-type": "Replenishment", "status": { "in": ["Open", "Converted", "Accepted"] } },
                 "by": { "source-row": "heads" }
               },
@@ -503,8 +503,8 @@
                 { "href": "/p/replenishment", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
-            { "id": "sources", "component": "def:replenishment-sources", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "history", "component": "def:replenishment-history", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "sources", "component": "def:replenishment-sources", "asked": "?f.id={{params.id|url}}" },
+            { "id": "history", "component": "def:replenishment-history", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {
@@ -514,7 +514,7 @@
               "heads": { "where": { "id": "param:id" } },
               "runs": {
                 "model": "warehouse.replenishment-run",
-                "fields": ["id", { "started": "started-at", "completed": "completed-at" }],
+                "fields": { "id": "id", "started": "started-at", "completed": "completed-at" },
                 "by": { "field": "id", "set": "heads", "column": "lastRun" }
               },
               "rows": {
@@ -584,16 +584,16 @@
               "parts": { "use": "parts" },
               "lines": {
                 "model": "warehouse.store-requisition-line",
-                "fields": ["id", { "requisition": "store-requisition" }],
+                "fields": { "id": "id", "requisition": "store-requisition" },
                 "by": { "field": "id", "set": "parts", "column": "line" }
               },
               "requisitions": {
                 "model": "warehouse.store-requisition",
-                "fields": ["id", { "number": "requisition-number" }],
+                "fields": { "id": "id", "number": "requisition-number" },
                 "by": { "field": "id", "set": "lines", "column": "requisition" }
               },
-              "orderLines": { "model": "work.work-order-material", "fields": ["id", { "order": "work-order" }], "by": { "field": "id", "set": "parts", "column": "orderLine" } },
-              "orders": { "model": "work.work-order", "fields": ["id", { "number": "work-order-number" }], "by": { "field": "id", "set": "orderLines", "column": "order" } },
+              "orderLines": { "model": "work.work-order-material", "fields": { "id": "id", "order": "work-order" }, "by": { "field": "id", "set": "parts", "column": "orderLine" } },
+              "orders": { "model": "work.work-order", "fields": { "id": "id", "number": "work-order-number" }, "by": { "field": "id", "set": "orderLines", "column": "order" } },
               "rows": {
                 "from": "parts",
                 "join": {
@@ -638,7 +638,7 @@
               },
               "people": {
                 "model": "organization.employee",
-                "fields": ["id", { "first": "first-name", "last": "last-name" }],
+                "fields": { "id": "id", "first": "first-name", "last": "last-name" },
                 "by": { "field": "id", "set": "events", "column": "actor" }
               },
               "rows": {
@@ -713,7 +713,9 @@
               "id": "run",
               "component": "action-button",
               "settings": {},
-              "inputs": { "action": "replenishment-run", "label": { "en": "Run the calculation", "fa": "اجرای محاسبه" }, "icon": "bi-calculator" }
+              "action": "replenishment-run",
+              "label": { "en": "Run the calculation", "fa": "اجرای محاسبه" },
+              "icon": "bi-calculator"
             },
             {
               "source": "/d/replenishment-last-run-texts",
@@ -756,7 +758,7 @@
             { "id": "attribution", "component": "def:replenishment-notes-attribution" },
             { "id": "h-notrec", "blocks": [{ "text": { "en": "Not recommended in the last run", "fa": "توصیه‌نشده در آخرین اجرا" }, "level": 3 }] },
             { "id": "not-recommended", "component": "def:replenishment-notes-other" },
-            { "id": "recommendations", "component": "def:replenishment-list", "inputs": { "asked": "?" }, "filtered": true }
+            { "id": "recommendations", "component": "def:replenishment-list", "asked": "?", "filtered": true }
           ]
         },
         "reads": {
@@ -855,7 +857,7 @@
               "openLines": { "from": "requisitionLines", "when": "row.committed or row.state == 'submitted'", "sort": ["requisition", "id"] },
               "reservations": {
                 "model": "warehouse.reservation",
-                "fields": ["quantity", { "requisition": "store-requisition", "line": "store-requisition-line", "item": "material-item", "issued": "issued-quantity" }],
+                "fields": { "quantity": "quantity", "requisition": "store-requisition", "line": "store-requisition-line", "item": "material-item", "issued": "issued-quantity" },
                 "where": { "is-active": true, "status": { "in": ["Active", "PartiallyIssued"] }, "store-requisition": { "null": false } },
                 "add": { "outstanding": "max(0, row.quantity - row.issued)" }
               },
@@ -992,18 +994,16 @@
               "sites": { "model": "warehouse.warehouse", "fields": ["id", "code", { "active": "is-active" }] },
               "stockRows": {
                 "model": "warehouse.stock",
-                "fields": [
-                  "warehouse",
-                  {
-                    "item": "material-item",
-                    "location": "storage-location",
-                    "active": "is-active",
-                    "onHand": "on-hand-quantity",
-                    "reserved": "reserved-quantity",
-                    "reorder": "reorder-point",
-                    "updated": "last-updated"
-                  }
-                ],
+                "fields": {
+                  "warehouse": "warehouse",
+                  "item": "material-item",
+                  "location": "storage-location",
+                  "active": "is-active",
+                  "onHand": "on-hand-quantity",
+                  "reserved": "reserved-quantity",
+                  "reorder": "reorder-point",
+                  "updated": "last-updated"
+                },
                 "by": { "material-item": "demand.item" }
               },
               "stock": {
@@ -1109,7 +1109,7 @@
                 "from": "demands",
                 "join": { "request": { "set": "requests", "on": "row.request" }, "bought": { "set": "ordered", "on": { "demand": "row.id" } } },
                 "when": "row.status == 'Open' or (not isEmpty(request) and request.status != 'Closed' and request.status != 'Cancelled')",
-                "group": { "by": ["item", "warehouse"], "measures": { "quantity": { "fn": "sum", "expr": "max(0, row.quantity - coalesce(bought.quantity, 0))" } } }
+                "group": { "by": ["item", "warehouse"], "measures": { "quantity": { "expr": "max(0, row.quantity - coalesce(bought.quantity, 0))", "fn": "sum" } } }
               },
               "evaluated": {
                 "from": "demand",
@@ -1166,7 +1166,7 @@
               },
               "dismissedKeys": {
                 "model": "warehouse.replenishment",
-                "fields": ["warehouse", { "item": "material-item", "keys": "dismissed-source-keys" }],
+                "fields": { "warehouse": "warehouse", "item": "material-item", "keys": "dismissed-source-keys" },
                 "where": { "state": "dismissed" },
                 "split": { "field": "keys", "by": ",", "as": "key" },
                 "group": { "by": ["item", "warehouse"], "measures": { "keys": { "expr": "row.key", "fn": "list" } } }
@@ -1337,7 +1337,9 @@
                   { "use": "source-of-demand" },
                   {
                     "use": "run-history",
-                    "texts": { "why": { "en": "worked out again; the shortage did not grow, so it stays dismissed", "fa": "دوباره محاسبه شد؛ کمبود بیشتر نشده و کنارگذاشته می‌ماند" } },
+                    "texts": {
+                      "why": { "en": "worked out again; the shortage did not grow, so it stays dismissed", "fa": "دوباره محاسبه شد؛ کمبود بیشتر نشده و کنارگذاشته می‌ماند" }
+                    },
                     "values": {
                       "action": "current['is-definitive'] ? 'Updated' : 'DefinitiveAgain'",
                       "to-status": "'Dismissed'",
@@ -1438,7 +1440,7 @@
             { "slug": "dismissed", "title": { "fa": "ردشده", "en": "Dismissed" } },
             { "slug": "converted", "title": { "fa": "تبدیل‌شده", "en": "Converted" }, "final": true },
             { "slug": "superseded", "final": true },
-            { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" }, "final": true }
+            { "slug": "closed", "final": true }
           ],
           "transitions": [
             {

@@ -84,13 +84,7 @@
         "fields": ["name", { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" }, { "field": "description", "kind": "text", "maxLength": 500 }]
       },
       "master-rights": { "create": "MaintenanceMasterData.Create", "edit": "MaintenanceMasterData.Edit" },
-      "tab-switch": {
-        "key": "toggle",
-        "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-        "url": "/f/mmd-toggle-{toggle}-active?id={{id}}",
-        "method": "get",
-        "confirm": null
-      },
+      "tab-switch": { "key": "toggle", "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" }, "url": "/f/mmd-toggle-{toggle}-active?id={{id}}", "method": "get", "confirm": null },
       "tab-list": {
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 360 },
@@ -1928,12 +1922,9 @@
                       },
                       { "join": { "source": "class-all-rows", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClassName": "name" } } },
                       {
-                        "compute": {
-                          "covered": "not isEmpty(row.coveredBy)",
-                          "rated": "not isEmpty(row.criticalityClass)",
-                          "criticalityClass": "if(isEmpty(row.criticalityClass), 'Unrated', row.criticalityClass)"
-                        }
-                      }
+                        "compute": { "covered": "not isEmpty(row.coveredBy)", "rated": "not isEmpty(row.criticalityClass)" }
+                      },
+                      { "compute": { "criticalityClass": "if(row.rated, row.criticalityClass, 'Unrated')" } }
                     ]
                   }
                 },
@@ -1956,17 +1947,7 @@
                       },
                       { "compute": { "area": "if(isEmpty(row.placeArea), row.area, row.placeArea)" } },
                       { "sort": ["tagNumber"] },
-                      {
-                        "select": {
-                          "equipmentId": "equipmentId",
-                          "tag": "tagNumber",
-                          "name": "name",
-                          "equipmentClassName": "equipmentClassName",
-                          "area": "area",
-                          "unit": "unit",
-                          "criticalityClass": "criticalityClass"
-                        }
-                      }
+                      { "select": ["equipmentId", "name", "equipmentClassName", "area", "unit", "criticalityClass", { "tag": "tagNumber" }] }
                     ]
                   }
                 }

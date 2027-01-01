@@ -142,7 +142,7 @@
                 ],
                 "values": { "state": "step:requisition.state" }
               },
-              { "handler": "record.delete", "id": "field:id", "permission": "StoreRequisition.Create" }
+              { "handler": "record.delete", "permission": "StoreRequisition.Create" }
             ]
           }
         }

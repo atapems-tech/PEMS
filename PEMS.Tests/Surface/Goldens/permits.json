@@ -1145,6 +1145,7 @@
               "href": "/p/permit-details?id={id}",
               "inlineActions": 1,
               "key": "permitNumber",
+              "pinned": "start",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4700,7 +4701,7 @@
               "key": "description",
               "label": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "type": "text",
               "wide": true
@@ -32583,7 +32584,7 @@
           "final": true,
           "title": {
             "en": "Closed",
-            "fa": "بسته"
+            "fa": "بسته‌شده"
           }
         },
         "draft": {

@@ -11,8 +11,6 @@ public static partial class StagedImportClassifier
         List<Message> messages, string? userName, string sheet)
     {
         if (RecordFields.Of(target, Str(rule["field"])) is not { } field) return;
-        // the rule applies only to a row that has child rows
-        if (Str(rule["ifGroup"]) is { } onlyWith && (groups.GetValueOrDefault(onlyWith)?.Count ?? 0) == 0) return;
         // conditions of any rule: the sheet name holds a word, another field has a value, this field has none yet
         if (rule["whenSheet"] is JsonObject whenSheet
             && !EntityJson.Names(whenSheet["contains"]).Any(w => w.Length > 0 && sheet.Contains(w, StringComparison.OrdinalIgnoreCase))) return;

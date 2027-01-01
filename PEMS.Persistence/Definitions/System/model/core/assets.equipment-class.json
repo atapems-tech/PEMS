@@ -213,7 +213,7 @@
         "stages": [
           { "split": { "column": "classIds", "as": "classId" } },
           { "compute": { "itemId": "row.id" } },
-          { "select": { "classId": "classId", "itemId": "itemId" } },
+          { "select": ["classId", "itemId"] },
           { "compute": { "kind": "'activity'" } }
         ]
       },
@@ -224,7 +224,7 @@
         "stages": [
           { "split": { "column": "classIds", "as": "classId" } },
           { "split": { "column": "standardIds", "as": "itemId" } },
-          { "select": { "classId": "classId", "itemId": "itemId" } },
+          { "select": ["classId", "itemId"] },
           { "compute": { "kind": "'standard'" } }
         ]
       },
@@ -235,7 +235,7 @@
         "stages": [
           { "split": { "column": "classIds", "as": "classId" } },
           { "split": { "column": "strategyTypeIds", "as": "itemId" } },
-          { "select": { "classId": "classId", "itemId": "itemId" } },
+          { "select": ["classId", "itemId"] },
           { "compute": { "kind": "'strategyType'" } }
         ]
       },
@@ -390,7 +390,7 @@
         "stages": [
           { "join": { "source": "class-line", "many": true, "match": { "equipmentClassId": "id" }, "columns": ["overId", "level"] } },
           { "join": { "source": "class-all-rows", "match": { "overId": "id" }, "columns": { "overName": "name" } } },
-          { "select": { "overId": "overId", "level": "level", "overName": "overName" } }
+          { "select": ["overId", "level", "overName"] }
         ]
       },
       "activity-names": {
@@ -456,7 +456,7 @@
             { "compute": { "id": "row.itemId", "source": "'activities'" } },
             { "texts": { "source": { "of": "source", "texts": { "activities": { "en": "Derived from applicable Activities", "fa": "برگرفته از فعالیت‌های مربوط" } } } } },
             { "sort": ["name"] },
-            { "select": { "id": "id", "code": "code", "name": "name", "source": "source" } }
+            { "select": ["id", "code", "name", "source"] }
           ],
           "permission": "Equipment.View"
         }

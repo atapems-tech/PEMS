@@ -256,7 +256,7 @@
                 { "href": "/p/corp-strategy-measurement", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            { "id": "corrective-action", "component": "def:corp-strategy-corrective-action-grid", "inputs": { "asked": "?f.measurementId={{params.id|url}}" } },
+            { "id": "corrective-action", "component": "def:corp-strategy-corrective-action-grid", "asked": "?f.measurementId={{params.id|url}}" },
             {
               "id": "corrective-action-new",
               "blocks": [{ "href": "/f/corp-strategy-corrective-action?measurement={{params.id|url}}", "text": { "fa": "جدید: اقدام اصلاحی", "en": "New: Corrective action" } }]
@@ -292,14 +292,14 @@
             {
               "id": "by-objective",
               "component": "def:corp-strategy-scorecard-by-objective",
-              "inputs": { "asked": "?f.periodYear=opt:{{params.periodYear|url}}&f.quarter=opt:{{params.quarter|url}}" }
+              "asked": "?f.periodYear=opt:{{params.periodYear|url}}&f.quarter=opt:{{params.quarter|url}}"
             }
           ],
           "side": [
             {
               "id": "proposals",
               "component": "def:corp-strategy-action-proposals",
-              "inputs": { "asked": "?f.periodYear=opt:{{params.periodYear|url}}&f.quarter=opt:{{params.quarter|url}}" }
+              "asked": "?f.periodYear=opt:{{params.periodYear|url}}&f.quarter=opt:{{params.quarter|url}}"
             },
             {
               "id": "scorecard-guide",
@@ -334,7 +334,7 @@
             {
               "id": "by-unit",
               "component": "def:corp-strategy-scorecard-by-unit",
-              "inputs": { "asked": "?f.periodYear=opt:{{params.periodYear|url}}&f.quarter=opt:{{params.quarter|url}}" }
+              "asked": "?f.periodYear=opt:{{params.periodYear|url}}&f.quarter=opt:{{params.quarter|url}}"
             }
           ]
         }

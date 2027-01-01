@@ -45,7 +45,7 @@ public sealed class BarcodeShippedTests
     {
         var rows = Rows(Stored(1, "Equipment", 5, "Replaced"), Stored(2, "Equipment", 5), Stored(3, "MaterialItem", 5));
         var row = Assert.Single(rows.Read("barcode-active", ("targetType", "Equipment"), ("targetId", "5")));
-        Assert.Equal(new[] { "barcodeIdentityId", "code", "symbology", "targetType", "targetId", "label", "status", "createdDate", "printCount" }, row.Keys);
+        Assert.Equal(new[] { "barcodeIdentityId", "code", "symbology", "targetType", "targetId", "label", "status", "createdDate", "printCount" }.Order(), row.Keys.Order());
         Assert.Equal(2, row["barcodeIdentityId"]);
         Assert.Empty(rows.Read("barcode-active", ("targetType", "Warehouse"), ("targetId", "5")));
     }

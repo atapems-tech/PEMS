@@ -45,7 +45,7 @@ class Score(unittest.TestCase):
     def test_a_touched_file_is_finished_with_the_change(self):
         changed = subprocess.run(["git", "diff", "--name-only", "HEAD~1", "HEAD", "--", "*.cs"], cwd=score.ROOT, capture_output=True, text=True).stdout.split()
         name = Path(changed[0]).name if changed else None
-        places = {"reads-in-loops": [f"PEMS.Web/{name}:3: one query", "PEMS.Web/NotTouched.cs:3: one query"], "large-definitions": [f"{name}: 3000 lines"]}
+        places = {"reads-in-loops": [f"PEMS.Web/{name}:3: one query", "PEMS.Web/NotTouched.cs:3: one query"], "exceptions": [f"{name}: read once"]}
         self.assertEqual([f"TOUCHED reads-in-loops: PEMS.Web/{name}:3: one query"] if name else [], score.left_open(places, "HEAD~1"))
 
     def test_a_place_kept_with_a_reason_does_not_count_and_is_named_when_it_is_gone(self):
@@ -56,6 +56,12 @@ class Score(unittest.TestCase):
         found = {"engine-names": ["A.cs :: entity Letter #1"], "loose-names": ["B.cs :: slug organization.assignmentExpired #1", "B.cs :: slug shop.order #1"]}
         with mock.patch.object(score.module_code, "snapshot", return_value=found):
             self.assertEqual(["A.cs :: entity Letter #1", "B.cs :: slug shop.order #1"], score.module_names())
+
+    def test_the_name_of_an_entity_counts_only_where_the_file_reaches_the_entities(self):
+        found = {"engine-names": ["A.cs :: entity Letter #1", "B.cs :: entity Letter #1"], "loose-names": []}
+        files = {"A.cs": "using PEMS.Domain.Entities;\nvar one = new Letter();", "B.cs": "var size = PageSizes.Letter;"}
+        with mock.patch.object(score.module_code, "snapshot", return_value=found), mock.patch.object(score, "tree", return_value=files):
+            self.assertEqual(["A.cs :: entity Letter #1"], score.module_names())
 
 
 if __name__ == "__main__":

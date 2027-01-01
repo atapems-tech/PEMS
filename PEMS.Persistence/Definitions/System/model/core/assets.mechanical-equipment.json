@@ -243,8 +243,8 @@
                 { "href": "/p/mechanical-equipments", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
-            { "id": "rotating", "component": "def:mechanical-equipment-rotating", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "static", "component": "def:mechanical-equipment-static", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "rotating", "component": "def:mechanical-equipment-rotating", "asked": "?f.id={{params.id|url}}" },
+            { "id": "static", "component": "def:mechanical-equipment-static", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {

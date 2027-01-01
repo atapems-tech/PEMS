@@ -120,7 +120,9 @@
               "id": "generate",
               "component": "action-button",
               "settings": {},
-              "inputs": { "action": "reliability-ai-insights-generate", "label": { "en": "Generate insights", "fa": "تولید بینش" }, "icon": "bi-stars" }
+              "action": "reliability-ai-insights-generate",
+              "label": { "en": "Generate insights", "fa": "تولید بینش" },
+              "icon": "bi-stars"
             },
             { "use": "reliability.pages" },
             { "id": "insights", "list": "data-grid", "settings": { "pageSize": 50, "height": 520 } }
@@ -248,7 +250,7 @@
                   "type": "'InvestigationSuggestion'",
                   "suggestion": "row.text",
                   "facts": "values.facts",
-                  "model-name": "coalesce(values.model, 'ollama (unspecified model)')",
+                  "model-name": "coalesce(values.model, 'ollama')",
                   "status": "'Draft'",
                   "generated-date": "now()"
                 },

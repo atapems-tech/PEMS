@@ -33,7 +33,7 @@ public static class DevAdminPasswordReset
         if (admin == null)
         {
             logger.LogWarning(
-                "{EnvVar}=true بود ولی کاربر '{User}' در این پایگاه‌داده وجود ندارد - هیچ کاری انجام نشد.",
+                "{EnvVar}=true but the user '{User}' does not exist in this database - nothing done.",
                 EnableEnvironmentVariable, seed.UserName);
             return;
         }
@@ -47,7 +47,7 @@ public static class DevAdminPasswordReset
         if (!result.Succeeded)
         {
             logger.LogError(
-                "بازنشانی رمز Development-only کاربر '{User}' شکست خورد: {Errors}",
+                "The password of the user '{User}' could not be reset (Development only): {Errors}",
                 seed.UserName, string.Join(", ", result.Errors.Select(e => e.Description)));
             return;
         }
@@ -58,8 +58,8 @@ public static class DevAdminPasswordReset
         await userManager.UpdateAsync(admin);
 
         logger.LogWarning(
-            "توسعه/تست: رمز کاربر '{User}' به مقدار پیش‌فرض مستندشده بازنشانی شد چون {EnvVar}=true بود. " +
-            "این مکانیزم هرگز خارج از Development اجرا نمی‌شود و باید بلافاصله بعد از استفاده، رمز عوض شود.",
+            "Development/test: the password of the user '{User}' was set back to the documented seed value because {EnvVar}=true. " +
+            "This never runs outside Development; change the password right after use.",
             seed.UserName, EnableEnvironmentVariable);
     }
 }

@@ -30,7 +30,9 @@
               "id": "export",
               "component": "action-button",
               "settings": { "tone": "neutral" },
-              "inputs": { "action": "corp-strategy-stakeholder-review-export", "label": { "fa": "خروجی اکسل", "en": "Excel export" }, "icon": "bi-download" }
+              "action": "corp-strategy-stakeholder-review-export",
+              "label": { "fa": "خروجی اکسل", "en": "Excel export" },
+              "icon": "bi-download"
             }
           ]
         },

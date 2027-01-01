@@ -25,10 +25,7 @@
             { "name": "Maturity.ProcessOwner", "title": { "en": "Process owner", "fa": "متولی فرآیند" } }
           ],
           "grants": [
-            {
-              "roles": ["Maturity.ProcessOwner", "SystemAdmin"],
-              "permissions": ["maturity.assessment.approve"]
-            },
+            { "permission": "maturity.assessment.approve", "roles": ["Maturity.ProcessOwner", "SystemAdmin"] },
             {
               "roles": ["Maturity.Assessor", "Maturity.ProcessOwner", "SystemAdmin"],
               "permissions": ["maturity.assessment.read", "maturity.criterion.read", "maturity.row.read"]

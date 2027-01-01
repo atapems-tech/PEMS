@@ -71,7 +71,7 @@
     },
     "list": {
       "contract-documents": {
-        "title": { "en": "Documents", "fa": "اسناد" },
+        "title": { "en": "Documents", "fa": "مدارک" },
         "table": "def:related-table",
         "columns": [
           { "key": "documentNo", "header": { "en": "No", "fa": "شماره" }, "width": 140 },

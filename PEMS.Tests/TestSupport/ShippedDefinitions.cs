@@ -155,7 +155,15 @@ public static class ShippedDefinitions
         => folder is null || folder == Folder ? (JsonObject)JsonNode.Parse(Once(Payloads, (Kind: kind, Key: key), at => PayloadIn(Folder, at.Kind, at.Key).ToJsonString()))! : PayloadIn(folder, kind, key);
 
     private static JsonObject PayloadIn(string folder, string kind, string key)
-        => Lengthened(kind, key, WithWholeParts(SeedRows.Whole(GrantShapes.Whole(StepShapes.Whole(FilteredParts.WholeLists(SharedPieces.Whole((JsonObject)JsonNode.Parse(ContainerText(kind, key, folder))!["payload"]!, [], ShippedDefinitionFiles.Pieces(folder))))))));
+        => Lengthened(kind, key, WithWholeParts(SeedRows.Whole(GrantShapes.Whole(StepShapes.Whole(FilteredParts.WholeLists(SharedPieces.Whole((JsonObject)AsStored(JsonNode.Parse(ContainerText(kind, key, folder))!["payload"])!, [], ShippedDefinitionFiles.Pieces(folder))))))));
+
+    /// <summary>The node as the store keeps it: the names of every object sorted. So a test sees what the program reads, never the order of the file.</summary>
+    public static JsonNode? AsStored(JsonNode? node) => node switch
+    {
+        JsonObject o => new JsonObject(o.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => KeyValuePair.Create(p.Key, AsStored(p.Value)))),
+        JsonArray a => new JsonArray(a.Select(AsStored).ToArray()),
+        _ => node?.DeepClone(),
+    };
 
     // SCRUM-1446: every short part of the pages written out
     private static JsonObject WithWholeParts(JsonObject node)

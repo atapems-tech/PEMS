@@ -64,14 +64,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "href": "/productivity/program/{{params.id}}/edit", "permission": "productivity.program.write", "text": { "en": "Edit", "fa": "ویرایش" } },
-                  { "href": "/productivity/program", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
-                ]
-              }
+              "blocks": [
+                { "href": "/productivity/program/{{params.id}}/edit", "permission": "productivity.program.write", "text": { "en": "Edit", "fa": "ویرایش" } },
+                { "href": "/productivity/program", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
             },
             {
               "id": "workflow",
@@ -103,21 +99,18 @@
             },
             {
               "id": "adkar",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/productivity.readiness?f.program={{params.id|url}}",
-                "labelField": "code",
-                "series": [
-                  { "field": "awareness", "name": { "en": "Awareness", "fa": "آگاهی" } },
-                  { "field": "desire", "name": { "en": "Desire", "fa": "تمایل" } },
-                  { "field": "knowledge", "name": { "en": "Knowledge", "fa": "دانش" } },
-                  { "field": "ability", "name": { "en": "Ability", "fa": "توانایی" } },
-                  { "field": "reinforcement", "name": { "en": "Reinforcement", "fa": "تقویت" } }
-                ],
-                "ariaLabel": { "en": "ADKAR scores of this program's readiness assessments", "fa": "امتیازهای ADKAR ارزیابی‌های آمادگی این برنامه" },
-                "emptyText": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" },
-                "sort": "code"
-              }
+              "chart": "/d/productivity.readiness?f.program={{params.id|url}}",
+              "labelField": "code",
+              "series": [
+                { "field": "awareness", "name": { "en": "Awareness", "fa": "آگاهی" } },
+                { "field": "desire", "name": { "en": "Desire", "fa": "تمایل" } },
+                { "field": "knowledge", "name": { "en": "Knowledge", "fa": "دانش" } },
+                { "field": "ability", "name": { "en": "Ability", "fa": "توانایی" } },
+                { "field": "reinforcement", "name": { "en": "Reinforcement", "fa": "تقویت" } }
+              ],
+              "ariaLabel": { "en": "ADKAR scores of this program's readiness assessments", "fa": "امتیازهای ADKAR ارزیابی‌های آمادگی این برنامه" },
+              "emptyText": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" },
+              "sort": "code"
             },
             {
               "id": "productivity-readiness",

@@ -10,7 +10,16 @@
   },
   "payload": {
     "model": { "module": "maintenance", "slug": "failure-mode", "titleField": "name" },
-    "shared": { "columns": ["code", "name", "nameFa", "description", "isActive", { "equipmentClassId": "equipment-class", "causeIds": "causes", "effectId": "effect", "consequenceId": "consequence" }] },
+    "shared": {
+      "columns": [
+        "code",
+        "name",
+        "nameFa",
+        "description",
+        "isActive",
+        { "equipmentClassId": "equipment-class", "causeIds": "causes", "effectId": "effect", "consequenceId": "consequence" }
+      ]
+    },
     "storage": {
       "adopt": {
         "table": { "name": "FailureModes", "key": "FailureModeId" },
@@ -256,13 +265,13 @@
         "fields": [
           { "name": "equipment-class", "hidden": true },
           { "name": "causes", "hidden": true },
-          { "name": "effect", "hidden": true },
-          { "name": "consequence", "hidden": true },
+          { "name": "effectId", "hidden": true },
+          { "name": "consequenceId", "hidden": true },
           "id"
         ],
         "where": { "is-active": true, "equipment-class": { "null": false } },
         "sort": ["id"],
-        "as": { "classId": "equipment-class", "causeIds": "causes", "effectId": "effect", "consequenceId": "consequence" }
+        "as": { "classId": "equipment-class", "causeIds": "causes" }
       }
     }
   }

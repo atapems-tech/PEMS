@@ -206,7 +206,7 @@
       "parameters": {
         "figures": {
           "ai": {
-            "expr": "if(true, if(site.ai, 'Ready', 'NotStarted'), 'Blocked')"
+            "expr": "if(site.ai, 'Ready', 'NotStarted')"
           },
           "categories": {
             "column": "number",
@@ -224,7 +224,7 @@
             "source": "setup-disciplines"
           },
           "disciplinesDone": {
-            "expr": "if(true, if(figures.disciplines > 0, 'Ready', 'NotStarted'), 'Blocked')"
+            "expr": "if(figures.disciplines > 0, 'Ready', 'NotStarted')"
           },
           "documents": {
             "column": "number",
@@ -235,7 +235,7 @@
             "expr": "if(figures.projects > 0, if(figures.documents > 0, 'Ready', 'NotStarted'), 'Blocked')"
           },
           "done": {
-            "expr": "(if(figures.organization == 'Ready', 1, 0) + if(figures.disciplinesDone == 'Ready', 1, 0) + if(figures.employeesDone == 'Ready', 1, 0) + if(figures.teamsDone == 'Ready', 1, 0)) + (if(figures.equipmentDone == 'Ready', 1, 0) + if(figures.materials == 'Ready', 1, 0) + if(figures.documentsDone == 'Ready', 1, 0)) + (if(figures.permissions == 'Ready', 1, 0) + if(figures.ai == 'Ready', 1, 0))"
+            "expr": "figures.peopleDone + figures.workDone"
           },
           "employees": {
             "column": "number",
@@ -272,13 +272,16 @@
             "expr": "if(figures.categories > 0 and figures.units > 0, if(figures.items > 0, 'Ready', 'NotStarted'), 'Blocked')"
           },
           "organization": {
-            "expr": "if(true, if(figures.projects > 0 and figures.departments > 0, 'Ready', 'NotStarted'), 'Blocked')"
+            "expr": "if(figures.projects > 0 and figures.departments > 0, 'Ready', 'NotStarted')"
+          },
+          "peopleDone": {
+            "expr": "if(figures.organization == 'Ready', 1, 0) + if(figures.disciplinesDone == 'Ready', 1, 0) + if(figures.employeesDone == 'Ready', 1, 0) + if(figures.teamsDone == 'Ready', 1, 0)"
           },
           "percent": {
             "expr": "round(figures.done * 100 / figures.total, 0)"
           },
           "permissions": {
-            "expr": "if(true, if(figures.grants > 0, 'Ready', 'NotStarted'), 'Blocked')"
+            "expr": "if(figures.grants > 0, 'Ready', 'NotStarted')"
           },
           "projects": {
             "column": "number",
@@ -300,6 +303,9 @@
             "column": "number",
             "else": 0,
             "source": "setup-units"
+          },
+          "workDone": {
+            "expr": "if(figures.equipmentDone == 'Ready', 1, 0) + if(figures.materials == 'Ready', 1, 0) + if(figures.documentsDone == 'Ready', 1, 0) + if(figures.permissions == 'Ready', 1, 0) + if(figures.ai == 'Ready', 1, 0)"
           }
         }
       },

@@ -415,7 +415,9 @@
                 "as": "tile",
                 "component": "kpi-tile",
                 "settings": { "iconClass": "${tile.iconClass}", "tone": "${tile.tone}", "variant": "${variant}" },
-                "inputs": { "label": "${tile.label}", "icon": "${tile.icon}", "href": "${tile.href}" },
+                "label": "${tile.label}",
+                "icon": "${tile.icon}",
+                "href": "${tile.href}",
                 "bindings": { "record": { "source": "${url}", "idField": "${idField}", "id": "${rowId}", "map": { "value": "${tile.key}" } } }
               }
             ]
@@ -472,28 +474,26 @@
               },
               {
                 "id": "related",
+                "table": "${rel.url}",
                 "each": "${related}",
                 "as": "rel",
-                "component": "def:related-table",
-                "inputs": { "id": "${rel.id}", "title": "${rel.title}", "url": "${rel.url}", "idField": "${rel.idField}", "columns": "${rel.columns}" }
+                "inputId": "${rel.id}",
+                "inputs": { "columns": "${rel.columns}" },
+                "title": "${rel.title}",
+                "idField": "${rel.idField}"
               }
             ],
             "header": [
-              { "id": "back", "if": "${backUrl}", "component": "button", "settings": { "tone": "neutral" }, "inputs": { "label": "${backLabel}", "href": "${backUrl}" } },
+              { "id": "back", "if": "${backUrl}", "component": "button", "settings": { "tone": "neutral" }, "label": "${backLabel}", "href": "${backUrl}" },
               {
                 "id": "edit",
                 "if": "${editUrl}",
                 "permission": "${editPermission}",
                 "component": "button",
-                "inputs": { "label": "${editLabel}", "href": "${editUrl}/{{params.id|url}}" }
+                "label": "${editLabel}",
+                "href": "${editUrl}/{{params.id|url}}"
               },
-              {
-                "id": "edit-at",
-                "if": "${editHref}",
-                "permission": "${editPermission}",
-                "component": "button",
-                "inputs": { "label": "${editLabel}", "href": "${editHref}" }
-              }
+              { "id": "edit-at", "if": "${editHref}", "permission": "${editPermission}", "component": "button", "label": "${editLabel}", "href": "${editHref}" }
             ]
           }
         }
@@ -670,7 +670,8 @@
               },
               {
                 "id": "grid",
-                "component": "data-grid",
+                "grid": "${url}",
+                "inputId": "${id}",
                 "settings": {
                   "selectable": "${selectable}",
                   "density": "${density}",
@@ -680,26 +681,21 @@
                   "variant": "${variant}",
                   "fit": "${fit}"
                 },
-                "inputs": {
-                  "id": "${id}",
-                  "url": "${url}",
-                  "idField": "${idField}",
-                  "columns": "${columns}",
-                  "texts": "${texts}",
-                  "viewsKey": "${viewsKey}",
-                  "settings": "${settings}",
-                  "exportUrl": "${exportUrl}",
-                  "bulkActions": "${bulkActions}",
-                  "emphasisField": "${emphasisField}",
-                  "rowToneField": "${rowToneField}",
-                  "bulkPosition": "${bulkPosition}",
-                  "keys": "${keys}",
-                  "facets": "${facets}",
-                  "dockLinks": "${dockLinks}"
-                }
+                "inputs": { "columns": "${columns}", "settings": "${settings}" },
+                "idField": "${idField}",
+                "texts": "${texts}",
+                "viewsKey": "${viewsKey}",
+                "exportUrl": "${exportUrl}",
+                "bulkActions": "${bulkActions}",
+                "emphasisField": "${emphasisField}",
+                "rowToneField": "${rowToneField}",
+                "bulkPosition": "${bulkPosition}",
+                "keys": "${keys}",
+                "facets": "${facets}",
+                "dockLinks": "${dockLinks}"
               }
             ],
-            "toolbar": [{ "id": "new", "if": "${newUrl}", "permission": "${newPermission}", "component": "button", "inputs": { "label": "${newLabel}", "href": "${newUrl}" } }]
+            "toolbar": [{ "id": "new", "if": "${newUrl}", "permission": "${newPermission}", "component": "button", "label": "${newLabel}", "href": "${newUrl}" }]
           }
         }
       },
@@ -786,19 +782,17 @@
             {
               "id": "stages",
               "component": "stepper",
-              "inputs": { "label": { "en": "Stages", "fa": "مراحل" } },
+              "label": { "en": "Stages", "fa": "مراحل" },
               "bindings": { "steps": { "source": "${url}&f.part=stages", "labelField": "label", "stateField": "state" } }
             },
             {
               "if": "${action}",
               "id": "actions",
               "component": "workflow-action-bar",
-              "inputs": {
-                "action": "${action}",
-                "commentLabel": { "en": "Comment", "fa": "توضیح" },
-                "commentHint": { "en": "Required to reject, return, hold or cancel", "fa": "برای رد، برگشت، توقف یا لغو لازم است" },
-                "none": { "en": "No action is waiting for you on this record.", "fa": "اقدامی در این رکورد منتظر شما نیست." }
-              },
+              "action": "${action}",
+              "commentLabel": { "en": "Comment", "fa": "توضیح" },
+              "commentHint": { "en": "Required to reject, return, hold or cancel", "fa": "برای رد، برگشت، توقف یا لغو لازم است" },
+              "none": { "en": "No action is waiting for you on this record.", "fa": "اقدامی در این رکورد منتظر شما نیست." },
               "bindings": { "workflowActions": { "source": "${url}&f.part=actions" } }
             },
             {
@@ -839,9 +833,11 @@
             { "id": "title", "component": "content-blocks", "inputs": { "id": "${id}-title", "blocks": [{ "level": 6, "text": "${title}" }] }, "if": "${title}" },
             {
               "id": "grid",
-              "component": "data-grid",
+              "grid": "${url}",
+              "inputId": "${id}",
               "settings": { "pageSize": "${pageSize}", "height": "${height}", "density": "${density}", "variant": "${variant}", "size": "${size}", "showToolbar": "${showToolbar}" },
-              "inputs": { "id": "${id}", "url": "${url}", "idField": "${idField}", "columns": "${columns}" }
+              "inputs": { "columns": "${columns}" },
+              "idField": "${idField}"
             }
           ]
         }

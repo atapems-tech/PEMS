@@ -59,7 +59,7 @@ public class PdfTextExtractor : ITextExtractor
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogWarning(ex, "OCR روی تصویر صفحه {PageNumber} از فایل {FilePath} ناموفق بود", page.Number, filePath);
+                        _logger.LogWarning(ex, "OCR of an image on page {PageNumber} of the file {FilePath} failed", page.Number, filePath);
                         continue;
                     }
 

@@ -61,7 +61,7 @@ Six categories, in the order of repair: what users notice comes first. The goal 
 | `reads-in-loops` database calls inside a loop | one question for each row | slow pages with many rows | one question for all rows; where a loop over batches is right, keep it with that reason |
 | `long-conditions` very long conditions | several rules in one text | nobody dares to change it | rules with names |
 | `spare-values` definitions that repeat what the engine has anyway | a default written again | long definitions | `spare.py --write` |
-| `large-definitions` definitions over 2 000 lines | everything of one model written out | the editor shows too much at once | short forms, shared parts |
+| `other-forms` definitions that write the same thing another way than the rest | written by hand, or from an old example | each place has to be learned again | `tools/unify/shorten.py --write` |
 
 ## 2. How it is measured
 
@@ -74,7 +74,7 @@ Six categories, in the order of repair: what users notice comes first. The goal 
 
 ## 3. How we go forward
 
-1. **What a task touches it finishes, and then it is closed** (owner 2027-01-01). Every criterion is at 0 in the files of the change before it is merged (`score.py --ready`: `TOUCHED`); only splitting a definition over 2 000 lines is a job of its own. A closed file is not audited again. It opens again for two reasons only: somebody reports a fault, or a task changes it.
+1. **What a task touches it finishes, and then it is closed** (owner 2027-01-01). Every criterion is at 0 in the files of the change before it is merged (`score.py --ready`: `TOUCHED`). A closed file is not audited again. It opens again for two reasons only: somebody reports a fault, or a task changes it.
 1. **Nothing goes backward.** A pull request whose counts are above the stored ones is red (`tool-tests`). Lower counts are stored in the same pull request: `score.py --update`.
 2. **The order:** Works and Safe, then Editable and Clear, then Reusable and Simple. Inside a category first what closes a whole criterion.
 3. **A batch is a slice of the work list,** about 50 to 70 places that one build can carry. It ends with the table before and after.

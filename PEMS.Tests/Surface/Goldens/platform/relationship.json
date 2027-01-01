@@ -3256,9 +3256,13 @@
             "compute": {
               "equipmentId": "row.id",
               "equipmentTag": "row.tagNumber",
-              "id": "text(row.equipmentId) + '-vdr'",
               "nodeType": "'VDR'",
-              "rawValue": "row.pONumberRaw",
+              "rawValue": "row.pONumberRaw"
+            }
+          },
+          {
+            "compute": {
+              "id": "text(row.equipmentId) + '-vdr'",
               "subLabel": "'number'"
             }
           },
@@ -3345,9 +3349,13 @@
             "compute": {
               "equipmentId": "row.id",
               "equipmentTag": "row.tagNumber",
-              "id": "text(row.equipmentId) + '-mr'",
               "nodeType": "'MR'",
-              "rawValue": "row.mRNumberRaw",
+              "rawValue": "row.mRNumberRaw"
+            }
+          },
+          {
+            "compute": {
+              "id": "text(row.equipmentId) + '-mr'",
               "subLabel": "'number'"
             }
           },

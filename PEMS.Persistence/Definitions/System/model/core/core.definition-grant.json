@@ -87,9 +87,9 @@
           "description": { "en": "Which role may or may not open which definition", "fa": "کدام نقش کدام تعریف را باز کند" },
           "permission": "Definitions.View",
           "fields": ["kind", "definitionKey", "roleName", "effect", "reason", "granted-by", "created-at"],
-          "as": { "createdBy": "granted-by", "createdDate": "created-at", "definitionGrantId": "id" },
           "search": ["definition-key", "role-name"],
-          "sort": ["-created-at"]
+          "sort": ["-created-at"],
+          "as": { "createdBy": "granted-by", "createdDate": "created-at", "definitionGrantId": "id" }
         },
         "actions": {
           "definition-grant-delete": {
@@ -140,7 +140,7 @@
           "success": { "en": "The grant was saved.", "fa": "مجوز ذخیره شد." },
           "redirect": "/p/definition-grants",
           "handler": "record.create",
-          "map": { "kind": "kind", "definitionKey": "definition-key", "roleName": "role-name", "effect": "effect", "reason": "reason" },
+          "map": ["kind", "definitionKey", "roleName", "effect", "reason"],
           "required": ["kind", "definition-key", "role-name", "effect"],
           "unique": [
             {

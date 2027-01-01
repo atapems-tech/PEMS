@@ -28,7 +28,7 @@
         "slug": "category",
         "choices": [
           { "slug": "safety", "value": "SAFETY", "title": { "en": "Safety", "fa": "ایمنی" } },
-          { "slug": "environment", "value": "ENVIRONMENT", "title": { "en": "Environment", "fa": "محیط زیست" } },
+          { "slug": "environment", "value": "ENVIRONMENT", "title": { "en": "Environment", "fa": "محیط‌زیست" } },
           { "slug": "production", "value": "PRODUCTION", "title": { "en": "Production", "fa": "تولید" } },
           { "slug": "quality", "value": "QUALITY", "title": { "en": "Quality", "fa": "کیفیت" } },
           { "slug": "cost", "value": "COST", "title": { "en": "Cost", "fa": "هزینه" } },

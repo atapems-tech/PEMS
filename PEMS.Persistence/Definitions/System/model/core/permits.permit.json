@@ -378,7 +378,7 @@
         "layout": "detail-page",
         "permission": "Permit.View",
         "columns": [
-          { "key": "permitNumber", "header": { "en": "Permit no.", "fa": "شماره مجوز" }, "width": 145, "href": "/p/permit-details?id={id}" },
+          { "key": "permitNumber", "header": { "en": "Permit no.", "fa": "شماره مجوز" }, "width": 145, "pinned": "start", "href": "/p/permit-details?id={id}" },
           {
             "key": "permitTypeText",
             "header": { "en": "Type", "fa": "نوع" },
@@ -433,7 +433,9 @@
               "id": "btn-new-permit",
               "component": "button",
               "settings": {},
-              "inputs": { "label": { "en": "New permit", "fa": "مجوز جدید" }, "icon": "bi-plus-lg", "href": "/f/permit-create" }
+              "label": { "en": "New permit", "fa": "مجوز جدید" },
+              "icon": "bi-plus-lg",
+              "href": "/f/permit-create"
             }
           ],
           "content": [
@@ -845,19 +847,23 @@
               "id": "back",
               "component": "button",
               "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Back to list", "fa": "بازگشت به فهرست" }, "icon": "bi-arrow-left", "href": "/p/permits" }
+              "label": { "en": "Back to list", "fa": "بازگشت به فهرست" },
+              "icon": "bi-arrow-left",
+              "href": "/p/permits"
             },
             {
               "id": "add-isolation",
               "component": "button",
               "settings": {},
-              "inputs": { "label": { "en": "Add an isolation point", "fa": "افزودن نقطه‌ی ایزوله‌سازی" }, "href": "/f/isolation-create?permitId={{params.id}}" }
+              "label": { "en": "Add an isolation point", "fa": "افزودن نقطه‌ی ایزوله‌سازی" },
+              "href": "/f/isolation-create?permitId={{params.id}}"
             },
             {
               "id": "add-gas-test",
               "component": "button",
               "settings": {},
-              "inputs": { "label": { "en": "Record a gas test", "fa": "ثبت تست گاز" }, "href": "/f/gas-test-create?permitId={{params.id}}" }
+              "label": { "en": "Record a gas test", "fa": "ثبت تست گاز" },
+              "href": "/f/gas-test-create?permitId={{params.id}}"
             }
           ],
           "content": [
@@ -969,27 +975,27 @@
                 "showCount": true
               },
               "component": "def:permit-gate-checks",
-              "inputs": { "asked": "?f.id=eq:{{params.id|url}}" }
+              "asked": "?f.id=eq:{{params.id|url}}"
             },
-            { "id": "gate-decisions", "tab": { "key": "gates" }, "component": "def:permit-gate-decisions", "inputs": { "asked": "?f.id=eq:{{params.id|url}}" } },
+            { "id": "gate-decisions", "tab": { "key": "gates" }, "component": "def:permit-gate-decisions", "asked": "?f.id=eq:{{params.id|url}}" },
             {
               "id": "approval",
               "tab": { "key": "approvals", "label": { "en": "Approvals", "fa": "تأییدیه‌ها" }, "icon": "bi-check2-square", "showCount": true },
               "component": "def:permit-approval",
-              "inputs": { "asked": "?f.id=eq:{{params.id|url}}" }
+              "asked": "?f.id=eq:{{params.id|url}}"
             },
-            { "id": "approval-history", "tab": { "key": "approvals" }, "component": "def:permit-approval-history", "inputs": { "asked": "?f.id=eq:{{params.id|url}}" } },
+            { "id": "approval-history", "tab": { "key": "approvals" }, "component": "def:permit-approval-history", "asked": "?f.id=eq:{{params.id|url}}" },
             {
               "id": "isolation",
               "tab": { "key": "isolation", "label": { "en": "Isolation / LOTO", "fa": "ایزوله‌سازی / LOTO" }, "icon": "bi-lock", "showCount": true },
               "component": "def:permit-isolation",
-              "inputs": { "asked": "?f.id=eq:{{params.id|url}}" }
+              "asked": "?f.id=eq:{{params.id|url}}"
             },
             {
               "id": "gas-tests",
               "tab": { "key": "gas", "label": { "en": "Gas tests", "fa": "تست‌های گاز" }, "icon": "bi-wind", "showCount": true },
               "component": "def:permit-gas-tests",
-              "inputs": { "asked": "?f.id=eq:{{params.id|url}}" }
+              "asked": "?f.id=eq:{{params.id|url}}"
             },
             {
               "id": "simops-conflicts",
@@ -1052,9 +1058,9 @@
                 }
               ]
             },
-            { "id": "candidate-work-orders", "component": "def:permit-candidate-work-orders", "inputs": { "asked": "?f.id=eq:{{params.id|url}}" } },
-            { "id": "handovers", "component": "def:permit-handovers", "inputs": { "asked": "?f.id=eq:{{params.id|url}}" } },
-            { "id": "status-history", "component": "def:permit-status-history", "inputs": { "asked": "?f.permitId=eq:{{params.id|url}}" } }
+            { "id": "candidate-work-orders", "component": "def:permit-candidate-work-orders", "asked": "?f.id=eq:{{params.id|url}}" },
+            { "id": "handovers", "component": "def:permit-handovers", "asked": "?f.id=eq:{{params.id|url}}" },
+            { "id": "status-history", "component": "def:permit-status-history", "asked": "?f.permitId=eq:{{params.id|url}}" }
           ]
         },
         "reads": {
@@ -1681,7 +1687,7 @@
             { "slug": "issued" },
             { "slug": "active" },
             { "slug": "suspended", "title": { "fa": "معلق", "en": "Suspended" } },
-            { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" }, "final": true },
+            { "slug": "closed", "final": true },
             { "slug": "cancelled", "final": true },
             { "slug": "rejected", "final": true },
             { "slug": "revoked", "title": { "fa": "ابطال‌شده", "en": "Revoked" }, "final": true }

@@ -180,7 +180,7 @@ public sealed class EngineeringDocumentFlowShippedTests
     public void The_queue_shows_what_waits_for_a_check_or_an_approval_until_a_status_is_chosen()
     {
         var where = ShippedDefinitions.Payload("data-source", "document-pending")["parameters"]!["where"]!.AsObject();
-        Assert.Equal("""{"in":["Submitted","Checked"]}""", RecordWhereWhen.Apply(where, null)!["status"]!.ToJsonString());
+        Assert.Equal("""{"in":["Submitted","IDC Review","Checked"]}""", RecordWhereWhen.Apply(where, null)!["status"]!.ToJsonString());
         Assert.Equal("param:status", (string?)RecordWhereWhen.Apply(where, name => name == "status" ? "Approved" : null)!["status"]);
     }
 

@@ -358,7 +358,7 @@
               "filterable": true,
               "header": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "hidden": false,
               "hideZero": false,

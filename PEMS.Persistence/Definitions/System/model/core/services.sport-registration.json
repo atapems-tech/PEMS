@@ -10,7 +10,7 @@
       { "slug": "activity", "type": "lookup", "required": true, "target": "services.sport-activity-plan" },
       { "slug": "person-name", "title": { "fa": "شرکت‌کننده", "en": "Participant" }, "maxLength": 100, "required": true },
       { "slug": "unit", "maxLength": 100, "required": true },
-      { "slug": "discipline", "type": "choice", "title": { "fa": "رشته", "en": "Discipline" }, "choices": "services.sport-activity-plan.discipline" },
+      { "slug": "discipline", "type": "choice", "title": { "fa": "رشته", "en": "Sport" }, "choices": "services.sport-activity-plan.discipline" },
       { "slug": "contact", "title": { "fa": "شماره‌ی تماس", "en": "Contact number" }, "maxLength": 30 },
       { "slug": "companions", "type": "number", "title": { "fa": "همراهان خانواده", "en": "Family companions" }, "default": 0, "min": 0 },
       { "slug": "registered-by", "type": "user", "title": { "fa": "ثبت‌کننده", "en": "Registered by" }, "default": "$user" },

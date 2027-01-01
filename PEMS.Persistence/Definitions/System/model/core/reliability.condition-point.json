@@ -133,12 +133,7 @@
         "title": { "en": "Condition monitoring", "fa": "پایش وضعیت" },
         "layout": "detail-page",
         "permission": "Reliability.View",
-        "columns": [
-          { "key": "foundationStatus", "header": { "en": "Foundation", "fa": "زیرساخت" }, "labels": { "use": "reliability.data-words" } },
-          { "key": "liveTelemetryStatus", "header": { "en": "Live telemetry", "fa": "تله‌متری زنده" }, "width": 160, "labels": { "use": "reliability.data-words" } },
-          { "key": "monitoringPointCount", "header": { "en": "Points", "fa": "نقاط" }, "width": 90, "type": "number" },
-          { "key": "readingCount", "header": { "en": "Readings", "fa": "قرائت‌ها" }, "width": 100, "type": "number" }
-        ],
+        "columns": [{ "use": "reliability.columns-condition-summary" }],
         "args": { "idField": "foundationStatus" },
         "parts": {
           "content": [
@@ -166,7 +161,7 @@
               ]
             },
             { "id": "foundation", "list": "data-grid", "settings": { "pageSize": 5, "height": 130 } },
-            { "id": "points", "component": "def:rel-condition-points", "inputs": { "asked": "?" }, "filtered": true }
+            { "id": "points", "component": "def:rel-condition-points", "asked": "?", "filtered": true }
           ]
         },
         "rows": {
@@ -628,10 +623,9 @@
             "title": { "en": "The profile a point has", "fa": "پروفایلی که نقطه دارد" },
             "permission": "Reliability.Edit",
             "opensRows": true,
-            "fields": ["evaluation-profile"],
+            "fields": ["evaluationProfileId"],
             "where": { "id": "param:id" },
-            "limit": 1,
-            "as": { "evaluationProfileId": "evaluation-profile" }
+            "limit": 1
           }
         },
         "record": "pointId",
@@ -994,24 +988,19 @@
               "id": "export",
               "component": "action-button",
               "settings": { "tone": "neutral" },
-              "inputs": {
-                "action": "reliability-trend-export",
-                "label": { "en": "Export the readings", "fa": "خروجی قرائت‌ها" },
-                "icon": "bi-download",
-                "values": { "f.pointId": "{{params.pointId}}", "f.range": "{{params.range}}", "f.from": "{{params.from}}", "f.to": "{{params.to}}" }
-              }
+              "action": "reliability-trend-export",
+              "label": { "en": "Export the readings", "fa": "خروجی قرائت‌ها" },
+              "icon": "bi-download",
+              "values": { "f.pointId": "{{params.pointId}}", "f.range": "{{params.range}}", "f.from": "{{params.from}}", "f.to": "{{params.to}}" }
             },
             {
               "id": "trend-chart",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/rel-trend-points",
-                "labelField": "readingDate",
-                "series": [{ "field": "value", "name": { "en": "Value", "fa": "مقدار" } }],
-                "kind": "line",
-                "ariaLabel": { "en": "Trend of the readings", "fa": "روند قرائت‌ها" },
-                "emptyText": { "en": "No reading in this range.", "fa": "هیچ قرائتی در این بازه ثبت نشده." }
-              },
+              "chart": "/d/rel-trend-points",
+              "labelField": "readingDate",
+              "series": [{ "field": "value", "name": { "en": "Value", "fa": "مقدار" } }],
+              "kind": "line",
+              "ariaLabel": { "en": "Trend of the readings", "fa": "روند قرائت‌ها" },
+              "emptyText": { "en": "No reading in this range.", "fa": "هیچ قرائتی در این بازه ثبت نشده." },
               "filtered": true
             },
             {

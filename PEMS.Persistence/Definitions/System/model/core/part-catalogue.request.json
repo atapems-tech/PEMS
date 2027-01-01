@@ -386,7 +386,7 @@
         "description": { "en": "Requests to add or change a part number, with the counts and the three views", "fa": "درخواست‌های افزودن یا تغییر شماره‌ی قطعه، با شمارش‌ها و سه نما" },
         "layout": "detail-page",
         "columns": [
-          { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 140 },
+          { "key": "request", "href": "/p/pc-request-details?id={id}", "width": 140 },
           { "key": "requestType", "header": { "en": "Type", "fa": "نوع" }, "width": 90 },
           { "key": "status" },
           { "key": "urgent", "width": 80 },
@@ -400,8 +400,6 @@
           { "key": "submittedDate", "header": { "en": "Submitted", "fa": "ارسال" }, "width": 120, "type": "date" }
         ],
         "width": 130,
-        "buttons": [{ "key": "open", "url": "/p/pc-request-details?id={id}" }, { "key": "edit", "url": "/f/pc-request-edit?id={id}", "showWhen": "row.canEdit == true" }],
-        "buttonsWidth": 200,
         "args": { "url": "/d/pc-requests", "filtered": ["search", "status", "requestType", "sectionId", "view", "urgent"] },
         "parts": {
           "content": [
@@ -509,7 +507,7 @@
             "technicalClassDescription": "technical-class.description",
             "requesterName": "requester.{first-name} {last-name}"
           },
-          "computed": [{ "name": "canEdit", "gate": "edit" }],
+          "computed": [{ "name": "request", "expression": "coalesce(row['request-number'], '#' + text(row.id))" }],
           "as": { "currentStep": "current-step-key", "section": "sectionCode", "requester": "requesterName", "createdDate": "created-at" }
         },
         "reads": {
@@ -1693,7 +1691,7 @@
                 ]
               }
             },
-            { "id": "attributes", "component": "def:pc-request-attributes", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "attributes", "component": "def:pc-request-attributes", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "steps-heading",
               "component": "content-blocks",
@@ -1736,25 +1734,25 @@
               "component": "content-blocks",
               "inputs": { "id": "equipment-title", "blocks": [{ "level": 6, "text": { "en": "Equipment", "fa": "تجهیزات" } }] }
             },
-            { "id": "equipment", "component": "def:pc-request-equipment", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "equipment", "component": "def:pc-request-equipment", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "attachments-heading",
               "component": "content-blocks",
               "inputs": { "id": "attachments-title", "blocks": [{ "level": 6, "text": { "en": "Attachments", "fa": "پیوست‌ها" } }] }
             },
-            { "id": "attachments", "component": "def:pc-request-attachments", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "attachments", "component": "def:pc-request-attachments", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "approvals-heading",
               "component": "content-blocks",
               "inputs": { "id": "approvals-title", "blocks": [{ "level": 6, "text": { "en": "Approval history", "fa": "سابقه تأیید" } }] }
             },
-            { "id": "approvals", "component": "def:pc-request-approvals", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "approvals", "component": "def:pc-request-approvals", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "notes-heading",
               "component": "content-blocks",
               "inputs": { "id": "notes-title", "blocks": [{ "level": 6, "text": { "en": "Notes", "fa": "یادداشت‌ها" } }] }
             },
-            { "id": "notes", "component": "def:pc-request-notes", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "notes", "component": "def:pc-request-notes", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {

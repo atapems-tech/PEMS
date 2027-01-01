@@ -157,10 +157,10 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         return rows.Select(r =>
         {
             string? Text(string? name) => name is null ? null : EntityJson.Show(r[name]);
-            var parentId = parent is null ? null : RecordLookups.Id(r[parent]);
             return new StagedImportClassifier.LookupCandidate(RecordDb.IdOf(r), Text(code), Text(title),
                 Text(aliases)?.Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
-                r["is-active"] is not false, parentId, parentId is { } known ? parentCodes.GetValueOrDefault(known) : null,
+                r["is-active"] is not false,
+                parent is not null && RecordLookups.Id(r[parent]) is { } known ? parentCodes.GetValueOrDefault(known) : null,
                 StagedImportConfirm.AgreeValues(agree, r));
         }).ToList();
     }

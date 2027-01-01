@@ -408,17 +408,7 @@
               { "compute": { "willReceive": "isEmpty(row.conflict) or row.conflict == 'None'" } },
               { "sort": ["tagNumber"] },
               { "limit": 200 },
-              {
-                "select": {
-                  "id": "equipmentId",
-                  "tag": "tagNumber",
-                  "name": "name",
-                  "class": "className",
-                  "criticality": "criticality",
-                  "conflict": "conflict",
-                  "willReceive": "willReceive"
-                }
-              }
+              { "select": ["name", "criticality", "conflict", "willReceive", { "id": "equipmentId", "tag": "tagNumber", "class": "className" }] }
             ]
           }
         },
@@ -591,12 +581,22 @@
             },
             {
               "handler": "values.compute",
-              "parameters": {
-                "values": {
-                  "en": "values.receive + ' tag(s) assigned' + if(values.already == '0', '', ' · ' + values.already + ' already assigned') + if(values.conflict == '0', '', ' · ' + values.conflict + ' skipped for conflicting strategy') + if(values.critical == '0', '', ' · ' + values.critical + ' skipped by criticality rule') + if(values.missing == '0', '', ' · ' + values.missing + ' inactive or not found') + if(isEmpty(values.skipped), '', ' · ' + values.skipped)",
-                  "fa": "values.receive + ' تگ تخصیص یافت' + if(values.already == '0', '', ' · ' + values.already + ' مورد قبلاً تخصیص یافته بود') + if(values.conflict == '0', '', ' · ' + values.conflict + ' مورد به‌دلیل استراتژی متعارض رد شد') + if(values.critical == '0', '', ' · ' + values.critical + ' مورد به‌دلیل قاعده‌ی بحرانی‌بودن رد شد') + if(values.missing == '0', '', ' · ' + values.missing + ' مورد غیرفعال یا یافت‌نشدنی بود') + if(isEmpty(values.skipped), '', ' · ' + values.skipped)"
-                },
-                "message": { "en": "{en}", "fa": "{fa}" }
+              "texts": {
+                "beforeWords": { "en": " already assigned", "fa": " مورد قبلاً تخصیص یافته بود" },
+                "otherStrategyWords": { "en": " skipped for conflicting strategy", "fa": " مورد به‌دلیل استراتژی متعارض رد شد" },
+                "notCriticalWords": { "en": " skipped by criticality rule", "fa": " مورد به‌دلیل قاعده‌ی بحرانی‌بودن رد شد" },
+                "notFoundWords": { "en": " inactive or not found", "fa": " مورد غیرفعال یا یافت‌نشدنی بود" }
+              },
+              "compute": {
+                "before": "if(values.already == '0', '', ' · ' + values.already + values.beforeWords)",
+                "otherStrategy": "if(values.conflict == '0', '', ' · ' + values.conflict + values.otherStrategyWords)",
+                "notCritical": "if(values.critical == '0', '', ' · ' + values.critical + values.notCriticalWords)",
+                "notFound": "if(values.missing == '0', '', ' · ' + values.missing + values.notFoundWords)",
+                "tags": "if(isEmpty(values.skipped), '', ' · ' + values.skipped)"
+              },
+              "message": {
+                "en": "{receive} tag(s) assigned{before}{otherStrategy}{notCritical}{notFound}{tags}",
+                "fa": "{receive} تگ تخصیص یافت{before}{otherStrategy}{notCritical}{notFound}{tags}"
               },
               "values": { "step:r": ["receive", "already", "conflict", "critical", "missing", "skipped"] }
             }
@@ -636,7 +636,7 @@
                   }
                 },
                 { "sort": ["missing", "shown"] },
-                { "select": { "equipmentId": "equipmentId", "shown": "shown", "reason": "reason" } }
+                { "select": ["equipmentId", "shown", "reason"] }
               ]
             }
           }
@@ -673,9 +673,9 @@
                 { "key": "criticalityClass", "label": { "en": "Criticality", "fa": "بحرانیت" }, "labels": { "Unrated": { "en": "Unrated", "fa": "ارزیابی‌نشده" } } }
               ]
             },
-            { "id": "strategy-tag-assignments", "component": "def:strategy-tag-assignments", "inputs": { "asked": "?f.equipmentId={{params.equipmentId|url}}" } },
-            { "id": "strategy-tag-plans", "component": "def:strategy-tag-plans", "inputs": { "asked": "?f.equipmentId={{params.equipmentId|url}}" } },
-            { "id": "strategy-tag-work-orders", "component": "def:strategy-tag-work-orders", "inputs": { "asked": "?f.equipmentId={{params.equipmentId|url}}" } }
+            { "id": "strategy-tag-assignments", "component": "def:strategy-tag-assignments", "asked": "?f.equipmentId={{params.equipmentId|url}}" },
+            { "id": "strategy-tag-plans", "component": "def:strategy-tag-plans", "asked": "?f.equipmentId={{params.equipmentId|url}}" },
+            { "id": "strategy-tag-work-orders", "component": "def:strategy-tag-work-orders", "asked": "?f.equipmentId={{params.equipmentId|url}}" }
           ]
         },
         "reads": {
@@ -707,16 +707,7 @@
                     "criticalityClass": "if(isEmpty(row.criticalityClass), 'Unrated', row.criticalityClass)"
                   }
                 },
-                {
-                  "select": {
-                    "equipmentId": "equipmentId",
-                    "tag": "tagNumber",
-                    "name": "name",
-                    "equipmentClassName": "equipmentClassName",
-                    "areaUnit": "areaUnit",
-                    "criticalityClass": "criticalityClass"
-                  }
-                }
+                { "select": ["equipmentId", "name", "equipmentClassName", "areaUnit", "criticalityClass", { "tag": "tagNumber" }] }
               ]
             }
           },
@@ -937,18 +928,7 @@
               }
             },
             {
-              "select": {
-                "equipmentId": "equipmentId",
-                "tagNumber": "tagNumber",
-                "name": "name",
-                "equipmentType": "equipmentType",
-                "equipmentClassId": "equipmentClassId",
-                "disciplineId": "disciplineId",
-                "functionalLocationId": "functionalLocationId",
-                "criticality": "criticality",
-                "inScope": "inScope",
-                "conflict": "conflict"
-              }
+              "select": ["equipmentId", "tagNumber", "name", "equipmentType", "equipmentClassId", "disciplineId", "functionalLocationId", "criticality", "inScope", "conflict"]
             }
           ]
         }

@@ -34,7 +34,7 @@
       { "slug": "manufacturer-part-number", "title": { "en": "Manufacturer part number", "fa": "شماره‌ی سازنده" } },
       { "slug": "supplier-part-number", "title": { "en": "Supplier part number", "fa": "شماره‌ی تأمین‌کننده" } },
       { "slug": "old-manufacturer-part-number", "title": { "en": "Old manufacturer part number", "fa": "شماره‌ی قدیمی سازنده" } },
-      { "slug": "completed-date", "type": "datetime", "title": { "en": "Completed", "fa": "تکمیل" } },
+      { "slug": "completed-date", "type": "datetime", "title": { "en": "Completed", "fa": "تکمیل‌شده" } },
       { "slug": "uom", "type": "lookup", "title": { "en": "Unit", "fa": "واحد" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" } }
     ],

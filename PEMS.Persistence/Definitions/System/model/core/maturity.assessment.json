@@ -113,14 +113,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "href": "/maturity/assessment/{{params.id}}/edit", "permission": "maturity.assessment.write", "text": { "en": "Edit", "fa": "ویرایش" } },
-                  { "href": "/maturity/assessment", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
-                ]
-              }
+              "blocks": [
+                { "href": "/maturity/assessment/{{params.id}}/edit", "permission": "maturity.assessment.write", "text": { "en": "Edit", "fa": "ویرایش" } },
+                { "href": "/maturity/assessment", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
             },
             {
               "id": "workflow",
@@ -129,30 +125,24 @@
             },
             {
               "id": "levels",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/maturity.row?f.assessment={{params.id|url}}",
-                "labelField": "sub-process",
-                "series": [
-                  { "field": "current-level", "name": { "en": "Current level", "fa": "سطح فعلی" } },
-                  { "field": "target-level", "name": { "en": "Target level", "fa": "سطح هدف" } }
-                ],
-                "ariaLabel": { "en": "Current and target maturity level by sub-process", "fa": "سطح بلوغ فعلی و هدف به تفکیک زیرفرآیند" },
-                "emptyText": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" }
-              }
+              "chart": "/d/maturity.row?f.assessment={{params.id|url}}",
+              "labelField": "sub-process",
+              "series": [
+                { "field": "current-level", "name": { "en": "Current level", "fa": "سطح فعلی" } },
+                { "field": "target-level", "name": { "en": "Target level", "fa": "سطح هدف" } }
+              ],
+              "ariaLabel": { "en": "Current and target maturity level by sub-process", "fa": "سطح بلوغ فعلی و هدف به تفکیک زیرفرآیند" },
+              "emptyText": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" }
             },
             {
               "id": "level-mix",
-              "component": "def:entity-chart",
-              "inputs": {
-                "url": "/d/maturity.row.level-mix?f.assessment={{params.id|url}}",
-                "labelField": "current-level",
-                "series": [{ "field": "rows", "name": { "en": "Sub-processes", "fa": "زیرفرآیندها" } }],
-                "kind": "donut",
-                "ariaLabel": { "en": "Sub-processes of this assessment by current maturity level", "fa": "زیرفرآیندهای این ارزیابی به تفکیک سطح بلوغ فعلی" },
-                "emptyText": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" },
-                "sort": "current-level"
-              }
+              "chart": "/d/maturity.row.level-mix?f.assessment={{params.id|url}}",
+              "labelField": "current-level",
+              "series": [{ "field": "rows", "name": { "en": "Sub-processes", "fa": "زیرفرآیندها" } }],
+              "kind": "donut",
+              "ariaLabel": { "en": "Sub-processes of this assessment by current maturity level", "fa": "زیرفرآیندهای این ارزیابی به تفکیک سطح بلوغ فعلی" },
+              "emptyText": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" },
+              "sort": "current-level"
             },
             {
               "id": "maturity-row",

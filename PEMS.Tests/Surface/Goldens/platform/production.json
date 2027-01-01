@@ -13164,40 +13164,9 @@
             "material",
             "quantity",
             "qualityStatus",
-            "producedDate",
-            "_actions"
+            "producedDate"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/production-batch-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "batchNumber": {
               "actions": [],
               "filterable": true,
@@ -13207,6 +13176,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/production-batch-details?id={id}",
               "inlineActions": 1,
               "key": "batchNumber",
               "revealOnHover": false,
@@ -13522,40 +13492,9 @@
             "uom",
             "status",
             "workCenter",
-            "runCount",
-            "_actions"
+            "runCount"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/production-order-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "materialCode": {
               "actions": [],
               "filterable": true,
@@ -13599,6 +13538,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/production-order-details?id={id}",
               "inlineActions": 1,
               "key": "orderNumber",
               "revealOnHover": false,
@@ -18669,7 +18609,7 @@
               "filterable": true,
               "header": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "hidden": false,
               "hideZero": false,
@@ -28539,9 +28479,7 @@
         },
         "/p/production-dashboard": {
           "batches": true,
-          "batches.table": {
-            "open": true
-          },
+          "batches.table": true,
           "h-batches": true,
           "h-losses": true,
           "h-orders": true,
@@ -28555,9 +28493,7 @@
           "losses.table": true,
           "nav": true,
           "orders": true,
-          "orders.table": {
-            "open": true
-          }
+          "orders.table": true
         },
         "/p/production-oee": {
           "filters": true,
@@ -36493,9 +36429,7 @@
         },
         "/p/production-dashboard": {
           "batches": true,
-          "batches.table": {
-            "open": true
-          },
+          "batches.table": true,
           "h-batches": true,
           "h-losses": true,
           "h-orders": true,
@@ -36509,9 +36443,7 @@
           "losses.table": true,
           "nav": true,
           "orders": true,
-          "orders.table": {
-            "open": true
-          }
+          "orders.table": true
         },
         "/p/production-oee": {
           "filters": true,
@@ -40410,9 +40342,7 @@
         },
         "/p/production-dashboard": {
           "batches": true,
-          "batches.table": {
-            "open": true
-          },
+          "batches.table": true,
           "h-batches": true,
           "h-losses": true,
           "h-orders": true,
@@ -40426,9 +40356,7 @@
           "losses.table": true,
           "nav": true,
           "orders": true,
-          "orders.table": {
-            "open": true
-          }
+          "orders.table": true
         },
         "/p/production-oee": {
           "filters": true,
@@ -47512,9 +47440,7 @@
         },
         "/p/production-dashboard": {
           "batches": true,
-          "batches.table": {
-            "open": true
-          },
+          "batches.table": true,
           "h-batches": true,
           "h-losses": true,
           "h-orders": true,
@@ -47528,9 +47454,7 @@
           "losses.table": true,
           "nav": true,
           "orders": true,
-          "orders.table": {
-            "open": true
-          }
+          "orders.table": true
         },
         "/p/production-oee": {
           "filters": true,
@@ -48005,9 +47929,7 @@
         },
         "/p/production-dashboard": {
           "batches": true,
-          "batches.table": {
-            "open": true
-          },
+          "batches.table": true,
           "h-batches": true,
           "h-losses": true,
           "h-orders": true,
@@ -48021,9 +47943,7 @@
           "losses.table": true,
           "nav": true,
           "orders": true,
-          "orders.table": {
-            "open": true
-          }
+          "orders.table": true
         },
         "/p/production-oee": {
           "filters": true,

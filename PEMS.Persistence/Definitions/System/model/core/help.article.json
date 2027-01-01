@@ -50,15 +50,15 @@
         { "when": "isEmpty(values.identifier)", "message": { "fa": "شناسه‌ی استاندارد الزامی است.", "en": "The standard identifier is required." } },
         { "when": "isEmpty(values.issuingOrganization)", "message": { "fa": "سازمان صادرکننده الزامی است.", "en": "The issuing organization is required." } },
         {
-          "when": "values.applicabilityStatus != 'Applicable' and values.applicabilityStatus != 'PotentiallyApplicable' and values.applicabilityStatus != 'ContextDependent' and values.applicabilityStatus != 'ReferenceOnly' and values.applicabilityStatus != 'NotVerified' and values.applicabilityStatus != 'NotApplicable'",
+          "when": "not (values.applicabilityStatus in ['Applicable', 'PotentiallyApplicable', 'ContextDependent', 'ReferenceOnly', 'NotVerified', 'NotApplicable'])",
           "message": { "fa": "کاربردپذیری نامعتبر است.", "en": "The applicability is not valid." }
         },
         {
-          "when": "values.verificationStatus != 'OfficialSourceVerified' and values.verificationStatus != 'PublisherMetadataVerified' and values.verificationStatus != 'RepositoryMappingVerified' and values.verificationStatus != 'ExpertReviewRequired' and values.verificationStatus != 'NotVerified'",
+          "when": "not (values.verificationStatus in ['OfficialSourceVerified', 'PublisherMetadataVerified', 'RepositoryMappingVerified', 'ExpertReviewRequired', 'NotVerified'])",
           "message": { "fa": "راستی‌آزمایی نامعتبر است.", "en": "The verification is not valid." }
         },
         {
-          "when": "values.pEMSImplementationStatus != 'NotImplemented' and values.pEMSImplementationStatus != 'PartiallyRelated' and values.pEMSImplementationStatus != 'ConceptuallyMapped' and values.pEMSImplementationStatus != 'ImplementedButNotComplianceVerified' and values.pEMSImplementationStatus != 'ComplianceEvidenceAvailable' and values.pEMSImplementationStatus != 'NotApplicable' and values.pEMSImplementationStatus != 'NotVerified'",
+          "when": "not (values.pEMSImplementationStatus in ['NotImplemented', 'PartiallyRelated', 'ConceptuallyMapped', 'ImplementedButNotComplianceVerified', 'ComplianceEvidenceAvailable', 'NotApplicable', 'NotVerified'])",
           "message": { "fa": "پیاده‌سازی در PEMS نامعتبر است.", "en": "The PEMS implementation is not valid." }
         },
         {
@@ -291,13 +291,13 @@
             "title": { "en": "Publish an article", "fa": "انتشار مقاله" },
             "success": { "en": "Article published.", "fa": "مقاله منتشر شد." },
             "redirect": "/p/help-admin",
-            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:true" } }]
+            "steps": [{ "as": "set", "handler": "record.update", "map": ["isPublished"], "values": { "isPublished": "literal:true" } }]
           },
           "help-article-unpublish": {
             "title": { "en": "Unpublish an article", "fa": "لغو انتشار مقاله" },
             "success": { "en": "Article unpublished (moved back to draft).", "fa": "انتشار مقاله لغو شد." },
             "redirect": "/p/help-admin",
-            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:false" } }]
+            "steps": [{ "as": "set", "handler": "record.update", "map": ["isPublished"], "values": { "isPublished": "literal:false" } }]
           },
           "help-article-delete": {
             "title": { "en": "Delete an article", "fa": "حذف مقاله" },
@@ -322,7 +322,7 @@
         "columns": [
           { "key": "timestamp", "header": { "en": "When", "fa": "زمان" }, "width": 170, "type": "datetime" },
           { "key": "entityName", "header": { "en": "Entity", "fa": "موجودیت" }, "width": 200 },
-          { "key": "action", "header": { "en": "Action", "fa": "کنش" }, "width": 120 },
+          { "key": "action", "header": { "en": "Action", "fa": "عملیات" }, "width": 120 },
           { "key": "userName", "header": { "en": "By", "fa": "توسط" }, "width": 160 },
           { "key": "changesText", "header": { "en": "Changes", "fa": "تغییرات" }, "width": 420 }
         ],
@@ -412,13 +412,13 @@
             "title": { "en": "Publish a standard reference", "fa": "انتشار مرجع" },
             "success": { "en": "Standard reference published.", "fa": "مرجع منتشر شد." },
             "redirect": "/p/help-standards",
-            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:true" } }]
+            "steps": [{ "as": "set", "handler": "record.update", "map": ["isPublished"], "values": { "isPublished": "literal:true" } }]
           },
           "help-standard-unpublish": {
             "title": { "en": "Unpublish a standard reference", "fa": "لغو انتشار مرجع" },
             "success": { "en": "Standard reference unpublished.", "fa": "انتشار مرجع لغو شد." },
             "redirect": "/p/help-standards",
-            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:false" } }]
+            "steps": [{ "as": "set", "handler": "record.update", "map": ["isPublished"], "values": { "isPublished": "literal:false" } }]
           },
           "help-standard-delete": {
             "title": { "en": "Delete a standard reference", "fa": "حذف مرجع" },
@@ -735,12 +735,7 @@
               "inputId": "help-filters",
               "resetUrl": "/p/help"
             },
-            {
-              "id": "articles",
-              "component": "def:help-articles-grid",
-              "inputs": { "asked": "?f.categoryId={{params.categoryId|url}}&q={{params.q|url}}" },
-              "filtered": ["categoryId"]
-            }
+            { "id": "articles", "component": "def:help-articles-grid", "asked": "?f.categoryId={{params.categoryId|url}}&q={{params.q|url}}", "filtered": ["categoryId"] }
           ]
         },
         "reads": {
@@ -760,8 +755,8 @@
             "sort": ["display-order"],
             "counts": [{ "name": "articleCount", "model": "help.article", "parent": "category", "where": { "is-published": true } }],
             "labels": [{ "name": "label", "template": "{name} ({articleCount})" }],
-            "as": { "value": "id" },
-            "model": "help.category"
+            "model": "help.category",
+            "as": { "value": "id" }
           }
         }
       },
@@ -769,20 +764,13 @@
         "title": { "en": "Help article", "fa": "مقاله‌ی راهنما" },
         "parts": {
           "content": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Help Center", "fa": "مرکز راهنما" }, "href": "/p/help" }
-            },
+            { "id": "back", "component": "button", "settings": { "tone": "neutral" }, "label": { "en": "Help Center", "fa": "مرکز راهنما" }, "href": "/p/help" },
             {
               "id": "ask",
               "component": "button",
               "settings": {},
-              "inputs": {
-                "label": { "en": "Ask PEMS AI about this article", "fa": "پرسش از هوش مصنوعی PEMS درباره‌ی این مقاله" },
-                "href": "/f/help-ask?articleCode={{params.code|url}}"
-              }
+              "label": { "en": "Ask PEMS AI about this article", "fa": "پرسش از هوش مصنوعی PEMS درباره‌ی این مقاله" },
+              "href": "/f/help-ask?articleCode={{params.code|url}}"
             },
             {
               "id": "head",
@@ -799,7 +787,7 @@
               ]
             },
             { "id": "h-related", "blocks": [{ "level": 6, "text": { "en": "Related Help", "fa": "راهنمای مرتبط" } }] },
-            { "id": "related", "component": "def:help-article-related", "inputs": { "asked": "?f.code={{params.code|url}}" } }
+            { "id": "related", "component": "def:help-article-related", "asked": "?f.code={{params.code|url}}" }
           ]
         },
         "reads": {
@@ -824,11 +812,11 @@
     },
     "sources": {
       "help-article-row": {
-        "fields": ["code", "title", "summary", "content", "article-type", "category", "created-at", "updated-at"],
+        "fields": ["code", "title", "summary", "content", "article-type", "categoryId", "created-at", "updated-at"],
         "where": { "code": "param:code", "is-published": true },
         "lookups": { "categoryName": "category.name" },
         "computed": [{ "name": "modified", "expression": "coalesce(row['updated-at'], row['created-at'])" }],
-        "as": { "type": "article-type", "categoryId": "category", "category": "categoryName" }
+        "as": { "type": "article-type", "category": "categoryName" }
       }
     }
   }

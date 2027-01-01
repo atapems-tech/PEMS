@@ -893,17 +893,17 @@
               "id": "tpl-strategies",
               "component": "action-button",
               "settings": { "tone": "neutral" },
-              "inputs": { "action": "strategy-import-template", "label": { "en": "Download the strategies template", "fa": "دریافت الگوی استراتژی‌ها" }, "icon": "bi-download" }
+              "action": "strategy-import-template",
+              "label": { "en": "Download the strategies template", "fa": "دریافت الگوی استراتژی‌ها" },
+              "icon": "bi-download"
             },
             {
               "id": "tpl-assignments",
               "component": "action-button",
               "settings": { "tone": "neutral" },
-              "inputs": {
-                "action": "strategy-assignment-import-template",
-                "label": { "en": "Download the assignments template", "fa": "دریافت الگوی تخصیص‌ها" },
-                "icon": "bi-download"
-              }
+              "action": "strategy-assignment-import-template",
+              "label": { "en": "Download the assignments template", "fa": "دریافت الگوی تخصیص‌ها" },
+              "icon": "bi-download"
             },
             { "id": "h-strategy-batches", "blocks": [{ "level": 6, "text": { "en": "Recent imports of strategies", "fa": "ورودهای اخیر استراتژی‌ها" } }] },
             { "id": "strategy-batches", "component": "def:strategy-import-batches-grid" },

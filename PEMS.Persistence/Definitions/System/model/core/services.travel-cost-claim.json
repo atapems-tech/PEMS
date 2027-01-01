@@ -69,18 +69,14 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  {
-                    "href": "/services/travel-cost-line/new?claim={{params.id}}",
-                    "permission": "services.travel-cost-line.write",
-                    "text": { "fa": "افزودن ردیف", "en": "Add a row" }
-                  },
-                  { "href": "/services/travel-cost-claim", "text": { "fa": "بازگشت به فهرست", "en": "Back to the claims" } }
-                ]
-              }
+              "blocks": [
+                {
+                  "href": "/services/travel-cost-line/new?claim={{params.id}}",
+                  "permission": "services.travel-cost-line.write",
+                  "text": { "fa": "افزودن ردیف", "en": "Add a row" }
+                },
+                { "href": "/services/travel-cost-claim", "text": { "fa": "بازگشت به فهرست", "en": "Back to the claims" } }
+              ]
             },
             {
               "id": "total",

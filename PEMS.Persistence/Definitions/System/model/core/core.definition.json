@@ -80,7 +80,7 @@
         "choices": [
           { "slug": "model", "title": { "en": "Model", "fa": "مدل" } },
           { "slug": "module", "title": { "en": "Module", "fa": "ماژول" } },
-          { "slug": "flow", "title": { "en": "Workflow", "fa": "گردش کار" } },
+          { "slug": "flow", "title": { "en": "Workflow", "fa": "گردش‌کار" } },
           { "slug": "screen", "title": { "en": "Screen", "fa": "صفحه" } }
         ]
       },
@@ -139,13 +139,15 @@
               "id": "import",
               "component": "button",
               "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Import package", "fa": "ورود بسته" }, "href": "/f/definition-import" }
+              "label": { "en": "Import package", "fa": "ورود بسته" },
+              "href": "/f/definition-import"
             },
             {
               "id": "texts",
               "component": "button",
               "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Texts of the program", "fa": "متن‌های برنامه" }, "href": "/p/definition-texts" }
+              "label": { "en": "Texts of the program", "fa": "متن‌های برنامه" },
+              "href": "/p/definition-texts"
             }
           ]
         },
@@ -230,7 +232,7 @@
         "fields": [
           { "use": "reference" },
           { "name": "module", "hidden": true, "maxLength": 60 },
-          { "name": "key", "hidden": true, "maxLength": 180 },
+          { "name": "key", "hidden": true, "required": false, "maxLength": 180 },
           { "name": "count", "label": { "en": "Changes", "fa": "تغییرها" }, "hidden": true, "maxLength": 10 },
           {
             "name": "changes",
@@ -276,7 +278,7 @@
         "fields": [
           { "use": "reference" },
           { "name": "module", "hidden": true, "maxLength": 60 },
-          { "name": "key", "hidden": true, "maxLength": 180 },
+          { "name": "key", "hidden": true, "required": false, "maxLength": 180 },
           { "name": "count", "label": { "en": "Changes", "fa": "تغییرها" }, "hidden": true, "maxLength": 10 },
           {
             "name": "changes",
@@ -521,7 +523,20 @@
         "fieldsFrom": {
           "source": "definition-part",
           "rest": { "en": "More settings", "fa": "تنظیمات بیشتر" },
-          "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "designer-right-options", "roles": "designer-role-options", "menus": "designer-menu-options", "layouts": "designer-layout-options", "components": "designer-component-options", "rows": "designer-row-options", "pages": "designer-page-options", "forms": "designer-form-options", "screens": "designer-screen-options" },
+          "names": {
+            "fields": "designer-field-options",
+            "models": "designer-model-options",
+            "statuses": "designer-status-options",
+            "permissions": "designer-right-options",
+            "roles": "designer-role-options",
+            "menus": "designer-menu-options",
+            "layouts": "designer-layout-options",
+            "components": "designer-component-options",
+            "rows": "designer-row-options",
+            "pages": "designer-page-options",
+            "forms": "designer-form-options",
+            "screens": "designer-screen-options"
+          },
           "nameArgs": { "ref": "ref", "pointer": "pointer" }
         },
         "links": [{ "label": { "en": "As JSON", "fa": "به شکل JSON" }, "href": "/f/designer-set-value?ref={ref}&pointer={pointer}&back={back}" }],
@@ -559,7 +574,7 @@
       },
       "designer-module-create": {
         "title": { "en": "Create a module", "fa": "ساخت ماژول" },
-        "submitLabel": { "en": "Create", "fa": "ساختن" },
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
         "permission": "Definitions.Create",
         "warnOnLeave": true,
         "load": { "service": "Designer", "action": "ModuleValues", "args": { "module": "param:module" } },
@@ -607,7 +622,7 @@
       },
       "designer-module-model": {
         "title": { "en": "Create a model", "fa": "ساخت مدل" },
-        "submitLabel": { "en": "Create", "fa": "ساختن" },
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
         "permission": "Definitions.Create",
         "warnOnLeave": true,
         "load": { "service": "Designer", "action": "ModuleValues", "args": { "module": "param:module" } },
@@ -659,7 +674,7 @@
           "action": "SaveName",
           "args": { "reference": "field:ref", "titleEn": "field:titleEn", "titleFa": "field:titleFa", "actor": "context:userName" }
         },
-        "fields": [{ "use": "reference" }, { "name": "module", "hidden": true, "maxLength": 60 }, { "name": "key", "hidden": true, "maxLength": 180 }, { "use": "names" }]
+        "fields": [{ "use": "reference" }, { "name": "module", "hidden": true, "required": false, "maxLength": 60 }, { "name": "key", "hidden": true, "required": false, "maxLength": 180 }, { "use": "names" }]
       },
       "designer-module-settings": {
         "title": { "en": "Module settings", "fa": "تنظیمات ماژول" },
@@ -782,7 +797,11 @@
         ],
         "name": { "en": "Model field", "fa": "فیلد مدل" },
         "description": { "en": "Add or edit a field of a model (model designer)", "fa": "افزودن یا ویرایش فیلد یک مدل (طراح مدل)" },
-        "edit": { "title": { "en": "Field", "fa": "فیلد" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true' || values.named == 'true'" } }, "actionKey": null },
+        "edit": {
+          "title": { "en": "Field", "fa": "فیلد" },
+          "fields": { "slug": { "slugFrozenWhen": "values.published == 'true' || values.named == 'true'" } },
+          "actionKey": null
+        },
         "fields": [
           { "name": "ref", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 300 },
           { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
@@ -990,7 +1009,15 @@
           "handler": "operation.invoke",
           "service": "Designer",
           "action": "SaveLine",
-          "args": { "row": "field:row", "titleEn": "field:titleEn", "titleFa": "field:titleFa", "width": "field:width", "wide": "field:wide", "name": "field:name", "actor": "context:userName" }
+          "args": {
+            "row": "field:row",
+            "titleEn": "field:titleEn",
+            "titleFa": "field:titleFa",
+            "width": "field:width",
+            "wide": "field:wide",
+            "name": "field:name",
+            "actor": "context:userName"
+          }
         },
         "fields": [
           { "name": "row", "label": { "en": "Line", "fa": "خط" }, "hidden": true, "maxLength": 400 },
@@ -1183,7 +1210,7 @@
       },
       "designer-workflow-create": {
         "title": { "en": "Create the workflow of the model", "fa": "ساخت گردش‌کار مدل" },
-        "submitLabel": { "en": "Create", "fa": "ساختن" },
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
         "permission": "Definitions.Create",
         "warnOnLeave": true,
         "load": { "service": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:fields" } },
@@ -1654,7 +1681,10 @@
       },
       "designer-row-options": {
         "title": { "en": "Designer: rows a part can show", "fa": "طراح: ردیف‌هایی که یک بخش نشان می‌دهد" },
-        "description": { "en": "The rows of every model as a choice (value: their address /d/module.model).", "fa": "ردیف‌های هر مدل به‌عنوان گزینه (مقدار: نشانی آن‌ها /d/module.model)." },
+        "description": {
+          "en": "The rows of every model as a choice (value: their address /d/module.model).",
+          "fa": "ردیف‌های هر مدل به‌عنوان گزینه (مقدار: نشانی آن‌ها /d/module.model)."
+        },
         "permission": "Definitions.View",
         "kind": "provider",
         "provider": "operation-options",
@@ -1714,7 +1744,10 @@
       },
       "designer-screen-options": {
         "title": { "en": "Designer: screens to open", "fa": "طراح: صفحه‌نماها برای باز کردن" },
-        "description": { "en": "The screens of the open definition, then every published one (value: its key).", "fa": "صفحه‌نماهای تعریف باز و سپس همه‌ی منتشرشده‌ها (مقدار: کلید آن)." },
+        "description": {
+          "en": "The screens of the open definition, then every published one (value: its key).",
+          "fa": "صفحه‌نماهای تعریف باز و سپس همه‌ی منتشرشده‌ها (مقدار: کلید آن)."
+        },
         "permission": "Definitions.View",
         "kind": "provider",
         "provider": "operation-options",
@@ -1726,7 +1759,10 @@
       },
       "designer-component-options": {
         "title": { "en": "Designer: components", "fa": "طراح: مؤلفه‌ها" },
-        "description": { "en": "What a page can show, by its name, then the components that are definitions (value: its key).", "fa": "آنچه یک صفحه نشان می‌دهد با نامش، سپس مؤلفه‌هایی که خود تعریف‌اند (مقدار: کلید آن)." },
+        "description": {
+          "en": "What a page can show, by its name, then the components that are definitions (value: its key).",
+          "fa": "آنچه یک صفحه نشان می‌دهد با نامش، سپس مؤلفه‌هایی که خود تعریف‌اند (مقدار: کلید آن)."
+        },
         "permission": "Definitions.View",
         "kind": "provider",
         "provider": "operation-options",

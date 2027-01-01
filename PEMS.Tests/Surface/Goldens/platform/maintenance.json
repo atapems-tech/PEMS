@@ -3466,7 +3466,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 2000,
@@ -3857,7 +3857,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 2000,
@@ -6409,40 +6409,9 @@
             "equipment",
             "priority",
             "workOrderType",
-            "team",
-            "_actions"
+            "team"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/work-order-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "equipment": {
               "actions": [],
               "filterable": true,
@@ -6504,6 +6473,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/work-order-details?id={id}",
               "inlineActions": 1,
               "key": "workOrderNumber",
               "revealOnHover": false,
@@ -6633,7 +6603,7 @@
               "filterable": true,
               "header": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "hidden": false,
               "hideZero": false,
@@ -10849,7 +10819,7 @@
               "key": "description",
               "label": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "type": "text",
               "wide": true
@@ -18218,9 +18188,7 @@
           "h-unscheduled": true,
           "links": true,
           "month": true,
-          "unscheduled": {
-            "open": true
-          }
+          "unscheduled": true
         },
         "/p/maintenance-groups": {
           "grid": {
@@ -18648,9 +18616,7 @@
           "h-unscheduled": true,
           "links": true,
           "month": true,
-          "unscheduled": {
-            "open": true
-          }
+          "unscheduled": true
         },
         "/p/maintenance-groups": {
           "grid": {
@@ -18993,9 +18959,7 @@
           "h-unscheduled": true,
           "links": true,
           "month": true,
-          "unscheduled": {
-            "open": true
-          }
+          "unscheduled": true
         },
         "/p/maintenance-groups": {
           "grid": {
@@ -22938,9 +22902,7 @@
           "h-unscheduled": true,
           "links": true,
           "month": true,
-          "unscheduled": {
-            "open": true
-          }
+          "unscheduled": true
         },
         "/p/maintenance-groups": {
           "grid": {
@@ -23148,9 +23110,7 @@
           "h-unscheduled": true,
           "links": true,
           "month": true,
-          "unscheduled": {
-            "open": true
-          }
+          "unscheduled": true
         },
         "/p/maintenance-groups": {
           "grid": {
@@ -23358,9 +23318,7 @@
           "h-unscheduled": true,
           "links": true,
           "month": true,
-          "unscheduled": {
-            "open": true
-          }
+          "unscheduled": true
         },
         "/p/maintenance-groups": {
           "grid": {
@@ -23568,9 +23526,7 @@
           "h-unscheduled": true,
           "links": true,
           "month": true,
-          "unscheduled": {
-            "open": true
-          }
+          "unscheduled": true
         },
         "/p/maintenance-groups": {
           "grid": {
@@ -23778,9 +23734,7 @@
           "h-unscheduled": true,
           "links": true,
           "month": true,
-          "unscheduled": {
-            "open": true
-          }
+          "unscheduled": true
         },
         "/p/maintenance-groups": {
           "grid": {
@@ -23988,9 +23942,7 @@
           "h-unscheduled": true,
           "links": true,
           "month": true,
-          "unscheduled": {
-            "open": true
-          }
+          "unscheduled": true
         },
         "/p/maintenance-groups": {
           "grid": {
@@ -24227,9 +24179,7 @@
           "h-unscheduled": true,
           "links": true,
           "month": true,
-          "unscheduled": {
-            "open": true
-          }
+          "unscheduled": true
         },
         "/p/maintenance-groups": {
           "grid": {
@@ -24925,9 +24875,7 @@
           "h-unscheduled": true,
           "links": true,
           "month": true,
-          "unscheduled": {
-            "open": true
-          }
+          "unscheduled": true
         },
         "/p/maintenance-groups": {
           "grid": {
@@ -31487,9 +31435,7 @@
           "h-unscheduled": true,
           "links": true,
           "month": true,
-          "unscheduled": {
-            "open": true
-          }
+          "unscheduled": true
         },
         "/p/maintenance-groups": {
           "grid": {
@@ -31824,9 +31770,7 @@
           "h-unscheduled": true,
           "links": true,
           "month": true,
-          "unscheduled": {
-            "open": true
-          }
+          "unscheduled": true
         },
         "/p/maintenance-groups": {
           "grid": {

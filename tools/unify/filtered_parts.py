@@ -6,7 +6,7 @@
 
 `"filtered": true`: every address of rows (/d/key) in the part asks `f.{name}` for each filter of the page, with the value of the page. A list names the
 filters it follows; a filter the address asks already stays as it is written. The `exportUrl` of a list and what a table is `asked` (`"asked": "?"`)
-follow them too, and the `args` of a list page say `filtered` as a part does. A part is kept short only when it gives back the same part. Standard library only.
+follow them too, as does the link (`href`) of an export (`/a/key`) or a document (`/x/key`, which takes the plain names), and the `args` of a list page say `filtered` as a part does. A part is kept short only when it gives back the same part. Standard library only.
 """
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ import sys
 import section_words as ms
 
 ROWS = "/d/"
+DOWNLOAD = "/x/"
 
 
 def whole_regions(regions):
@@ -50,7 +51,7 @@ def names_of(regions) -> list[str]:
 
 
 def is_address(node, key=None) -> bool:
-    return isinstance(node, str) and (node.startswith(ROWS) or key in ("exportUrl", "asked"))
+    return isinstance(node, str) and (node.startswith(ROWS) or key in ("exportUrl", "asked") or key == "href" and node.startswith((DOWNLOAD, "/a/")))
 
 
 def ask(node, names: list[str], key=None):
@@ -60,14 +61,29 @@ def ask(node, names: list[str], key=None):
         return [ask(v, names) for v in node]
     if not is_address(node, key):
         return node
+    before = before_of(node)
     for name in names:
-        if f"?f.{name}=" not in node and f"&f.{name}=" not in node:
-            node += f"{'' if node.endswith('?') else '&' if '?' in node else '?'}{asked(name)}"
+        if f"?{before}{name}=" not in node and f"&{before}{name}=" not in node:
+            node += f"{'' if node.endswith('?') else '&' if '?' in node else '?'}{asked(name, before)}"
     return node
 
 
-def asked(name: str) -> str:
-    return f"f.{name}={{{{params.{name}|url}}}}"
+def before_of(address: str) -> str:
+    """A document takes the plain names, every other address the filters (`f.`)."""
+    return "" if address.startswith(DOWNLOAD) else "f."
+
+
+def asked_in(node, every: list[str], key=None) -> set[str]:
+    """The filters the addresses of a part ask."""
+    if isinstance(node, dict):
+        return set().union(*(asked_in(v, every, k) for k, v in node.items()))
+    if isinstance(node, list):
+        return set().union(*(asked_in(v, every) for v in node))
+    return {n for n in every if asked(n, before_of(node)) in node.partition("?")[2].split("&")} if is_address(node, key) else set()
+
+
+def asked(name: str, before: str = "f.") -> str:
+    return f"{before}{name}={{{{params.{name}|url}}}}"
 
 
 def changed(regions, change):
@@ -80,7 +96,7 @@ def short_part(part: dict, every: list[str]) -> dict:
     """The part without the filters its addresses ask."""
     if ms.FILTERED in part or not every:
         return part
-    asks = {n for n in every if asked(n) in ms.norm(part)}
+    asks = asked_in(part, every)
     names = [n for n in every if n in asks]
 
     def without(node, key=None):
@@ -91,7 +107,7 @@ def short_part(part: dict, every: list[str]) -> dict:
         if not is_address(node, key) or "?" not in node:
             return node
         address, query = node.split("?", 1)
-        rest = [q for q in query.split("&") if q not in {asked(n) for n in names}]
+        rest = [q for q in query.split("&") if q not in {asked(n, before_of(address)) for n in names}]
         return address + ("?" + "&".join(rest) if rest or not address else "")
     new = {**without(part), ms.FILTERED: True if names == every else names}
     return new if names and ask({k: v for k, v in new.items() if k != ms.FILTERED}, names) == part else part

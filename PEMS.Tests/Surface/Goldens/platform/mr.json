@@ -1345,7 +1345,7 @@
             {
               "label": {
                 "en": "Closed",
-                "fa": "بسته"
+                "fa": "بسته‌شده"
               },
               "value": "close"
             },
@@ -1453,7 +1453,7 @@
             {
               "label": {
                 "en": "Closed",
-                "fa": "بسته"
+                "fa": "بسته‌شده"
               },
               "value": "close"
             },

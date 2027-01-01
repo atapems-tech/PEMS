@@ -181,9 +181,9 @@
                 { "href": "/p/job-plans", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
-            { "id": "tasks", "component": "def:job-plan-tasks", "inputs": { "asked": "?f.jobPlanId=eq:{{params.id|url}}" } },
-            { "id": "skills", "component": "def:job-plan-required-skills", "inputs": { "asked": "?f.jobPlanId=eq:{{params.id|url}}" } },
-            { "id": "materials", "component": "def:job-plan-required-materials", "inputs": { "asked": "?f.jobPlanId=eq:{{params.id|url}}" } }
+            { "id": "tasks", "component": "def:job-plan-tasks", "asked": "?f.jobPlanId=eq:{{params.id|url}}" },
+            { "id": "skills", "component": "def:job-plan-required-skills", "asked": "?f.jobPlanId=eq:{{params.id|url}}" },
+            { "id": "materials", "component": "def:job-plan-required-materials", "asked": "?f.jobPlanId=eq:{{params.id|url}}" }
           ]
         },
         "reads": {

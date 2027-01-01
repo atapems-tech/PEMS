@@ -24,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT / "tools/module-guard"), str(ROOT / "tools/unify")]
 import code_faults  # noqa: E402
+import convert  # noqa: E402
 import editor_places  # noqa: E402
 import faults  # noqa: E402
 import file_audit  # noqa: E402
@@ -33,13 +34,15 @@ import lost_parts  # noqa: E402
 import module_code  # noqa: E402
 import readable  # noqa: E402
 import simple  # noqa: E402
+import shorten  # noqa: E402
 import spare  # noqa: E402
 
 STORE = ROOT / "docs/audits/score.json"
 SHIPPED, GOLDENS = "PEMS.Persistence/Definitions/System/", ROOT / "PEMS.Tests/Surface/Goldens"
 CATEGORIES = ("Works", "Safe", "Editable", "Clear", "Reusable", "Simple")   # in the order of repair: what users notice first
-BLOCK, CONDITION, LINES = 25, 240, 2000   # values of a repeated block; characters of a condition; lines of a definition
+BLOCK, CONDITION = 25, 240   # values of a repeated block; characters of a condition
 BULK = 50   # more places of one kind are repaired by a script, so they count as this many
+ENTITIES = "PEMS.Domain.Entities"
 SECONDS = 5   # of a thousand tokens, the waiting for tools with it: an estimate until a batch measured it
 NOBODY_ON_PURPOSE = {"/a/execution-gate-emergency-override", "/d/permit-gate-override"}   # the same two as in SurfaceParityTests
 
@@ -99,9 +102,12 @@ def idle_settings():
         for inner in node.values() if isinstance(node, dict) else node if isinstance(node, list) else ():
             names(inner, into, of)
     names(json_of(editor_places.CATALOG), allowed, lambda d: d["properties"] if isinstance(d.get("properties"), dict) else ())
-    for path, text in tree().items():
-        if path.endswith(".json") and path.startswith(SHIPPED):
-            names(json.loads(text), used)
+    for _, document in definitions():
+        payload = document["payload"]
+        names(payload, used)
+        # the engines ask for a setting of a head by another name than it is written with: list.page is listPage
+        used.update(name for name, (section, inner) in convert.HEAD_MAP.get(document["kind"], {}).items()
+            if inner and isinstance(payload.get(section), dict) and inner in payload[section])
     return sorted(allowed - used)
 
 
@@ -126,8 +132,8 @@ def spare_values():
     return [f"{path}: {sum(less.values())} values the engine has anyway" for path, doc in readable.files().items() if (less := spare.without_spare(doc)[1])]
 
 
-def large_definitions():
-    return [f"{path.rsplit('/', 1)[-1]}: {n} lines" for path, text in tree().items() if path.startswith(SHIPPED) and (n := text.count("\n") + 1) > LINES]
+def other_forms():
+    return [f"{path}: written another way than the rest" for path in shorten.other_forms()]
 
 
 def module_lines():
@@ -136,10 +142,15 @@ def module_lines():
 
 
 def module_names():
-    """Without the keys of texts: "organization.noPosition" is a message, no model."""
+    """Without the keys of texts ("organization.noPosition" is a message, no model) and the words of a C# file that cannot reach the entities: Letter is
+    a paper size there, and Document a class of the PDF library."""
     texts, found = editor_places.TEXTS.read_text(encoding="utf-8-sig"), module_code.snapshot(tree())
-    slug = re.compile(r":: slug (\S+)")
-    return [name for name in sorted({*found["engine-names"], *found["loose-names"]}) if not ((s := slug.search(name)) and f'"{s[1]}"' in texts)]
+
+    def only_a_word(name: str) -> bool:
+        path, _, what = name.partition(" :: ")
+        kind, word = what.split()[:2]
+        return f'"{word}"' in texts if kind == "slug" else kind == "entity" and path.endswith(".cs") and ENTITIES not in tree().get(path, ENTITIES)
+    return [name for name in sorted({*found["engine-names"], *found["loose-names"]}) if not only_a_word(name)]
 
 
 def repeated_blocks():
@@ -213,7 +224,7 @@ CRITERIA = {   # key: (category, what is counted, tokens in thousands to repair 
     "reads-in-loops": ("Simple", "database calls inside a loop", 8, lambda: not_simple("db-in-loop")),
     "long-conditions": ("Simple", f"conditions of more than {CONDITION} characters", 5, long_conditions),
     "spare-values": ("Simple", "definitions that repeat what the engine has anyway", 2, spare_values),
-    "large-definitions": ("Simple", f"definitions of more than {LINES} lines", 80, large_definitions),
+    "other-forms": ("Simple", "definitions that write the same thing another way than the rest", 2, other_forms),
 }
 GUARDS = ("guard.py --base {base}", "simple.py --check --base {base} --head HEAD", "file_audit.py --check", "g3_literals.py", "module_code.py --base {base} --head HEAD")
 
@@ -261,7 +272,7 @@ def backward(counts: dict[str, int], allowed: dict[str, int]) -> list[str]:
     return [f"BACKWARD {key}: {n} {CRITERIA[key][1]}, {allowed.get(key, 0)} allowed. Repair what the change added." for key, n in counts.items() if n > allowed.get(key, 0)]
 
 
-NOT_IN_PASSING = {"large-definitions", "exceptions"}   # a batch of its own; read once and closed with its reason
+NOT_IN_PASSING = {"exceptions"}   # read once and closed with its reason
 
 
 def left_open(places: dict[str, list[str]], base: str) -> list[str]:
@@ -275,7 +286,7 @@ def ready(base: str) -> int:
     def run(command: str):
         done = subprocess.run([sys.executable, *command.split()], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
         return command, done.returncode, (done.stdout + done.stderr).strip().splitlines()
-    commands = [f"tools/definitions/score.py --check --touched --base {base}", *(f"tools/module-guard/{g.format(base=base)}" for g in GUARDS)]
+    commands = [f"tools/definitions/score.py --check --touched --base {base}", "tools/unify/persian_words.py --check", *(f"tools/module-guard/{g.format(base=base)}" for g in GUARDS)]
     bad = 0
     with ThreadPoolExecutor(3) as pool:   # three at once: a build may run beside it
         for command, code, lines in pool.map(run, commands):

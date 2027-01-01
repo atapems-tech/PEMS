@@ -86,6 +86,7 @@
               "as": "used",
               "handler": "record.read",
               "model": "reliability.functional-failure",
+              "id": "field:functionalRequirementId",
               "match": { "functional-requirement": "id" },
               "where": {
                 "id": {
@@ -97,8 +98,7 @@
                 }
               },
               "optional": true,
-              "permission": "RCMFMEA.Edit",
-              "values": { "id": "field:functionalRequirementId" }
+              "permission": "RCMFMEA.Edit"
             },
             { "use": "reliability.not-in-a-closed-fmea" },
             { "as": "saved", "handler": "record.update", "id": "field:functionalRequirementId", "gate": "edit", "unique": { "use": "code-once" } }

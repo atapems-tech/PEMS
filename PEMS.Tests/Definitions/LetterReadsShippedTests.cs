@@ -51,6 +51,16 @@ public sealed class LetterReadsShippedTests
         }
     }
 
+    /// <summary>What a letter was linked to is shown only to who may open that record, and only for a letter the reader may open.</summary>
+    [Fact]
+    public void The_linked_records_of_a_letter_keep_the_rights_of_their_own_module()
+    {
+        var sources = Source("letter-linked-rows")["parameters"]!["sources"]!.AsArray().Select(s => Source((string)s!)).ToList();
+        Assert.Equal(["EngineeringDocuments.View", "VDR.View", "MaterialRequisition.View", "Transmittal.View"], sources.Select(s => (string?)s["permission"]));
+        Assert.All(sources, s => Assert.Null(s["parameters"]!["permission"]));   // the row access of the model holds
+        Assert.Equal("letter-history-head", (string?)Source("letter-linked")["parameters"]!["stages"]![0]!["join"]!["source"]);
+    }
+
     /// <summary>A letter is signed by a person its approval names, once, and the name is that of who signs.</summary>
     [Fact]
     public void Only_a_named_signer_signs_and_in_the_own_name()

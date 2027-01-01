@@ -326,7 +326,7 @@
                       ]
                     }
                   },
-                  { "id": "rows", "component": "def:staged-import-review-rows", "inputs": { "asked": "?f.batchId=eq:{{params.batchId|url}}" } }
+                  { "id": "rows", "component": "def:staged-import-review-rows", "asked": "?f.batchId=eq:{{params.batchId|url}}" }
                 ]
               },
               "layout": "detail-page",

@@ -38,7 +38,7 @@ public class DynamicSidebarSqlTests
         // an edit with an old RowVersion is refused and the first edit stays
         string stale;
         await using (var ctx = db.NewContext())
-            stale = (await new NavigationMenuService(ctx, new MemoryCache(new MemoryCacheOptions())).GetAllForAdminAsync()).Single(i => i.Key == "eng.transmittal").RowVersion!;
+            stale = Convert.ToBase64String((await new NavigationMenuService(ctx, new MemoryCache(new MemoryCacheOptions())).GetAllForAdminAsync()).Single(i => i.Key == "eng.transmittal").RowVersion!);
 
         await using (var ctx = db.NewContext())
         {

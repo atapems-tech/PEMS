@@ -766,12 +766,7 @@
         "permission": "TableExtraction.View",
         "parts": {
           "content": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Back", "fa": "بازگشت" }, "href": "/p/table-extraction" }
-            },
+            { "id": "back", "component": "button", "settings": { "tone": "neutral" }, "label": { "en": "Back", "fa": "بازگشت" }, "href": "/p/table-extraction" },
             {
               "id": "note",
               "blocks": [
@@ -855,7 +850,7 @@
               "table": "/d/table-extraction-rows",
               "columns": [
                 "tag",
-                { "key": "description", "width": 240, "header": { "en": "Description", "fa": "شرح" } },
+                { "key": "description", "width": 240 },
                 { "key": "signal", "header": { "en": "Signal", "fa": "سیگنال" } },
                 { "key": "junctionBoxTerminal", "width": 160, "header": { "en": "Junction Box Terminal", "fa": "ترمینال جانکشن باکس" } },
                 { "key": "cable", "width": 120, "header": { "en": "Cable", "fa": "کابل" } },
@@ -1166,13 +1161,7 @@
             "success": { "en": "Done.", "fa": "انجام شد." },
             "redirect": "/p/table-extraction-review?batchId={b.id}",
             "steps": [
-              {
-                "as": "f",
-                "handler": "record.read",
-                "id": "field:id",
-                "permission": "TableExtraction.Create",
-                "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." }
-              },
+              { "as": "f", "handler": "record.read", "permission": "TableExtraction.Create", "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." } },
               {
                 "as": "h",
                 "handler": "rows.read",
@@ -1258,9 +1247,9 @@
               "blocks": [{ "href": "/p/eng-docs", "text": { "en": "Back to Document", "fa": "بازگشت به سند" } }]
             },
             { "id": "h-tags", "blocks": [{ "level": 6, "text": { "en": "Extracted equipment tags", "fa": "تگ‌های تجهیز استخراج‌شده" } }] },
-            { "id": "tags", "component": "def:ai-extraction-tags", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "tags", "component": "def:ai-extraction-tags", "asked": "?f.id={{params.id|url}}" },
             { "id": "h-specs", "blocks": [{ "level": 6, "text": { "en": "Extracted specifications", "fa": "مشخصات استخراج‌شده" } }] },
-            { "id": "specs", "component": "def:ai-extraction-specs", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "specs", "component": "def:ai-extraction-specs", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {

@@ -174,12 +174,6 @@
                       }
                     ]
                   },
-                  "opensRow": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ]
-                  },
                   "inDialog": {
                     "type": "boolean"
                   },

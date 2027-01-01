@@ -138,15 +138,13 @@
               "id": "reinstall",
               "component": "action-button",
               "settings": { "tone": "neutral" },
-              "inputs": {
-                "action": "database-update-reinstall",
-                "label": { "en": "Install the definitions again", "fa": "نصب دوبارهٔ تعریف‌ها" },
-                "confirm": {
-                  "en": "Install the definitions of this version again? It can take a few minutes.",
-                  "fa": "تعریف‌های این نسخه دوباره نصب شوند؟ ممکن است چند دقیقه طول بکشد."
-                },
-                "icon": "bi-arrow-repeat"
-              }
+              "action": "database-update-reinstall",
+              "label": { "en": "Install the definitions again", "fa": "نصب دوبارهٔ تعریف‌ها" },
+              "confirm": {
+                "en": "Install the definitions of this version again? It can take a few minutes.",
+                "fa": "تعریف‌های این نسخه دوباره نصب شوند؟ ممکن است چند دقیقه طول بکشد."
+              },
+              "icon": "bi-arrow-repeat"
             },
             { "id": "list", "list": "def:entity-list" }
           ]

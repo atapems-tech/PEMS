@@ -425,12 +425,33 @@
             "handler": "values.compute",
             "parameters": {
               "message": {
-                "en": "{en}",
-                "fa": "{fa}"
+                "en": "{receive} tag(s) assigned{before}{otherStrategy}{notCritical}{notFound}{tags}",
+                "fa": "{receive} تگ تخصیص یافت{before}{otherStrategy}{notCritical}{notFound}{tags}"
+              },
+              "texts": {
+                "beforeWords": {
+                  "en": " already assigned",
+                  "fa": " مورد قبلاً تخصیص یافته بود"
+                },
+                "notCriticalWords": {
+                  "en": " skipped by criticality rule",
+                  "fa": " مورد به‌دلیل قاعده‌ی بحرانی‌بودن رد شد"
+                },
+                "notFoundWords": {
+                  "en": " inactive or not found",
+                  "fa": " مورد غیرفعال یا یافت‌نشدنی بود"
+                },
+                "otherStrategyWords": {
+                  "en": " skipped for conflicting strategy",
+                  "fa": " مورد به‌دلیل استراتژی متعارض رد شد"
+                }
               },
               "values": {
-                "en": "values.receive + ' tag(s) assigned' + if(values.already == '0', '', ' · ' + values.already + ' already assigned') + if(values.conflict == '0', '', ' · ' + values.conflict + ' skipped for conflicting strategy') + if(values.critical == '0', '', ' · ' + values.critical + ' skipped by criticality rule') + if(values.missing == '0', '', ' · ' + values.missing + ' inactive or not found') + if(isEmpty(values.skipped), '', ' · ' + values.skipped)",
-                "fa": "values.receive + ' تگ تخصیص یافت' + if(values.already == '0', '', ' · ' + values.already + ' مورد قبلاً تخصیص یافته بود') + if(values.conflict == '0', '', ' · ' + values.conflict + ' مورد به‌دلیل استراتژی متعارض رد شد') + if(values.critical == '0', '', ' · ' + values.critical + ' مورد به‌دلیل قاعده‌ی بحرانی‌بودن رد شد') + if(values.missing == '0', '', ' · ' + values.missing + ' مورد غیرفعال یا یافت‌نشدنی بود') + if(isEmpty(values.skipped), '', ' · ' + values.skipped)"
+                "before": "if(values.already == '0', '', ' · ' + values.already + values.beforeWords)",
+                "notCritical": "if(values.critical == '0', '', ' · ' + values.critical + values.notCriticalWords)",
+                "notFound": "if(values.missing == '0', '', ' · ' + values.missing + values.notFoundWords)",
+                "otherStrategy": "if(values.conflict == '0', '', ' · ' + values.conflict + values.otherStrategyWords)",
+                "tags": "if(isEmpty(values.skipped), '', ' · ' + values.skipped)"
               }
             },
             "values": {
@@ -3638,8 +3659,12 @@
           {
             "compute": {
               "covered": "not isEmpty(row.coveredBy)",
-              "criticalityClass": "if(isEmpty(row.criticalityClass), 'Unrated', row.criticalityClass)",
               "rated": "not isEmpty(row.criticalityClass)"
+            }
+          },
+          {
+            "compute": {
+              "criticalityClass": "if(row.rated, row.criticalityClass, 'Unrated')"
             }
           }
         ]
@@ -13427,40 +13452,9 @@
           "columnOrder": [
             "workOrderNumber",
             "status",
-            "priority",
-            "_actions"
+            "priority"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/work-order-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "priority": {
               "actions": [],
               "filterable": true,
@@ -13506,6 +13500,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/work-order-details?id={id}",
               "inlineActions": 1,
               "key": "workOrderNumber",
               "revealOnHover": false,
@@ -13524,40 +13519,9 @@
           "columnOrder": [
             "workOrderNumber",
             "status",
-            "priority",
-            "_actions"
+            "priority"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/work-order-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "priority": {
               "actions": [],
               "filterable": true,
@@ -13603,6 +13567,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/work-order-details?id={id}",
               "inlineActions": 1,
               "key": "workOrderNumber",
               "revealOnHover": false,
@@ -14973,12 +14938,8 @@
           "strategy-tag-plans.table": true,
           "strategy-tag-plans.table.grid": true,
           "strategy-tag-work-orders": true,
-          "strategy-tag-work-orders.table": {
-            "open": true
-          },
-          "strategy-tag-work-orders.table.grid": {
-            "open": true
-          }
+          "strategy-tag-work-orders.table": true,
+          "strategy-tag-work-orders.table.grid": true
         }
       }
     },
@@ -15214,12 +15175,8 @@
           "strategy-tag-plans.table": true,
           "strategy-tag-plans.table.grid": true,
           "strategy-tag-work-orders": true,
-          "strategy-tag-work-orders.table": {
-            "open": true
-          },
-          "strategy-tag-work-orders.table.grid": {
-            "open": true
-          }
+          "strategy-tag-work-orders.table": true,
+          "strategy-tag-work-orders.table.grid": true
         }
       }
     },
@@ -17018,12 +16975,8 @@
           "strategy-tag-plans.table": true,
           "strategy-tag-plans.table.grid": true,
           "strategy-tag-work-orders": true,
-          "strategy-tag-work-orders.table": {
-            "open": true
-          },
-          "strategy-tag-work-orders.table.grid": {
-            "open": true
-          }
+          "strategy-tag-work-orders.table": true,
+          "strategy-tag-work-orders.table.grid": true
         }
       }
     },
@@ -19563,12 +19516,8 @@
           "strategy-tag-plans.table": true,
           "strategy-tag-plans.table.grid": true,
           "strategy-tag-work-orders": true,
-          "strategy-tag-work-orders.table": {
-            "open": true
-          },
-          "strategy-tag-work-orders.table.grid": {
-            "open": true
-          }
+          "strategy-tag-work-orders.table": true,
+          "strategy-tag-work-orders.table.grid": true
         }
       }
     },
@@ -19756,12 +19705,8 @@
           "strategy-tag-plans.table": true,
           "strategy-tag-plans.table.grid": true,
           "strategy-tag-work-orders": true,
-          "strategy-tag-work-orders.table": {
-            "open": true
-          },
-          "strategy-tag-work-orders.table.grid": {
-            "open": true
-          }
+          "strategy-tag-work-orders.table": true,
+          "strategy-tag-work-orders.table.grid": true
         }
       }
     },

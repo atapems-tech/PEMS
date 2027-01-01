@@ -108,7 +108,7 @@
                 { "href": "/p/km-interviews", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            { "id": "km-interview-answer", "component": "def:km-interview-answer-grid", "inputs": { "asked": "?f.interviewId=eq:{{params.id|url}}" } }
+            { "id": "km-interview-answer", "component": "def:km-interview-answer-grid", "asked": "?f.interviewId=eq:{{params.id|url}}" }
           ]
         },
         "reads": { "km-interview-workflow": { "title": { "fa": "گردش‌کار مصاحبه", "en": "Workflow of the interview" }, "provider": "model-workflow", "model": "km.interview" } },

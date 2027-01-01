@@ -34,10 +34,7 @@
       "the-change": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" },
       "step-of-its-permit": { "warnOnLeave": true, "redirect": "/p/permit-details?id={permitId}" },
       "reason": { "name": "reason", "maxLength": 1000 },
-      "already-said": {
-        "fa": "برای این مورد ردیفی هست؛ همان را ویرایش یا فعال کنید.",
-        "en": "There is already a row for this; edit it or activate it."
-      },
+      "already-said": { "fa": "برای این مورد ردیفی هست؛ همان را ویرایش یا فعال کنید.", "en": "There is already a row for this; edit it or activate it." },
       "every-type": { "field": "permit-type", "helpText": { "fa": "خالی: برای همه‌ی نوع‌ها", "en": "Empty: for all types" } },
       "proof-choices": {
         "title": { "en": "{en}", "fa": "{fa}" },
@@ -54,10 +51,7 @@
         "permission": "Permit.Configure",
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 420 },
-        "buttons": [
-          { "key": "edit", "url": "/f/{page}/{id}" },
-          { "key": "toggle", "url": "/a/{page}-toggle" }
-        ],
+        "buttons": [{ "key": "edit", "url": "/f/{page}/{id}" }, { "key": "toggle", "url": "/a/{page}-toggle" }],
         "buttonsWidth": 280,
         "args": { "id": "{page}" },
         "rows": { "title": { "en": "{en}, all rows", "fa": "{fa}، همه‌ی ردیف‌ها" }, "permission": "Permit.Configure" },
@@ -93,11 +87,7 @@
     },
     "access": {
       "permit-readers": {
-        "models": [
-          "permits.gas-test-history",
-          "permits.isolation-history",
-          "permits.permit-history"
-        ],
+        "models": ["permits.gas-test-history", "permits.isolation-history", "permits.permit-history"],
         "everyone": ["read"],
         "derived": "read",
         "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] }
@@ -130,13 +120,13 @@
                 "Simops.Resolve"
               ]
             },
-            { "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager", "Viewer"], "permissions": ["Permit.View"] },
             {
               "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"],
               "permissions": ["GasTest.Create", "LOTO.Cancel", "LOTO.Create", "LOTO.Deisolate", "LOTO.Isolate", "Permit.Cancel", "Permit.Create", "Permit.Submit", "Simops.Create"]
             },
             { "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager"], "permissions": ["Permit.Approve", "Permit.Reject"] },
-            { "roles": ["EngineeringManager"], "permissions": ["Permit.Close", "Permit.Revoke"] }
+            { "roles": ["EngineeringManager"], "permissions": ["Permit.Close", "Permit.Revoke"] },
+            { "permission": "Permit.View", "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager", "Viewer"] }
           ]
         }
       },

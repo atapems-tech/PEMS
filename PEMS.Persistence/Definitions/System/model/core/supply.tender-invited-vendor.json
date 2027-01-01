@@ -76,7 +76,7 @@
                 ],
                 "values": { "status": "step:tender.tender-status" }
               },
-              { "handler": "record.delete", "id": "field:id", "gate": "edit", "permission": "Tender.Edit" }
+              { "handler": "record.delete", "gate": "edit", "permission": "Tender.Edit" }
             ]
           }
         }

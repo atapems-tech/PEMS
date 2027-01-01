@@ -93,11 +93,11 @@
               "as": "used",
               "handler": "record.read",
               "model": "reliability.fmea-item",
+              "id": "field:functionalFailureId",
               "match": { "functional-failure": "id" },
               "where": { "analysis.is-active": true, "analysis.state": { "in": ["under-review", "approved"] } },
               "optional": true,
-              "permission": "RCMFMEA.Edit",
-              "values": { "id": "field:functionalFailureId" }
+              "permission": "RCMFMEA.Edit"
             },
             { "use": "reliability.not-in-a-closed-fmea" },
             { "as": "saved", "handler": "record.update", "id": "field:functionalFailureId", "gate": "edit" }

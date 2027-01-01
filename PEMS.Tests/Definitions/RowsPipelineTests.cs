@@ -275,4 +275,19 @@ public sealed class RowsPipelineTests
         var result = Run(stages, [Row(("g", "a"), ("n", 9)), Row(("g", "a"), ("n", 1)), Row(("g", "a"), ("n", 2)), Row(("g", "b"), ("n", 4)), Row(("g", "b"), ("n", 1))]);
         Assert.Equal([2d, 2.5d], result.Select(r => Convert.ToDouble(r["m"])));
     }
+
+    /// <summary>The store sorts the names of an object, so a column is worked out after the ones it reads, wherever it stands.</summary>
+    [Fact]
+    public void A_computed_column_comes_after_the_ones_it_reads()
+    {
+        var row = Assert.Single(Run("""[{ "compute": { "a": "row.b + 1", "b": "row.z * 2", "z": "row.n + 1" } }]""", [new() { ["n"] = 4d }]));
+        Assert.Equal(11d, row["a"]);
+    }
+
+    [Fact]
+    public void Columns_that_read_each_other_in_a_circle_are_refused()
+    {
+        var errors = new RowsPipelineProvider(null!).ValidateParameters(Obj("""{ "source": "a", "stages": [{ "compute": { "a": "row.b", "b": "row.a", "c": "row.c" } }] }"""));
+        Assert.Contains("a, b.", Assert.Single(errors).Message);
+    }
 }

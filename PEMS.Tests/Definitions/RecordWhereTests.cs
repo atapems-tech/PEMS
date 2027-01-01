@@ -149,6 +149,13 @@ public sealed class RecordWhereTests
     }
 
     [Fact]
+    public async Task The_rows_a_record_links_are_not_given_when_nobody_may_open_that_record()
+    {
+        const string where = """{ "id": { "linkedFrom": { "model": "wq.item", "field": "related", "id": "param:id", "mayRead": true } } }""";
+        Assert.Equal(" WHERE 1 = 0", (await Bound(where, new() { ["id"] = "7" })).Sql);
+    }
+
+    [Fact]
     public async Task A_parameter_is_bound_from_the_request_a_missing_optional_one_drops_its_condition_a_missing_required_one_reads_no_row()
     {
         const string where = """{ "work-space": "param:id", "sprint": "param:sprintId?" }""";
@@ -191,8 +198,10 @@ public sealed class RecordWhereTests
         { """{ "work-space.space.exists": { "model": "wq.space", "match": { "key": "key" } } }""", false },
         { """{ "work-space.owner.department": 5 }""", false },                                                   // one level only
         { """{ "id": { "linkedFrom": { "model": "wq.item", "field": "related", "id": "param:id" } } }""", true },
-        { """{ "id": { "linkedTo": { "model": "wq.item", "field": "related", "id": { "match": { "code": "param:code" } } } } }""", true },
+        { """{ "id": { "linkedFrom": { "model": "wq.item", "field": "related", "id": { "match": { "code": "param:code" } } } } }""", true },
         { """{ "id": { "linkedFrom": { "model": "wq.item", "id": 1 } } }""", false },
+        { """{ "id": { "linkedFrom": { "model": "wq.item", "field": "related", "id": "param:id", "mayRead": true } } }""", true },
+        { """{ "id": { "linkedFrom": { "model": "wq.item", "field": "related", "id": { "match": { "code": "a" } }, "mayRead": true } } }""", false },
         { """{ "title": { "like": "x" } }""", false },
         { """{ "title": ["a"] }""", false },
     };

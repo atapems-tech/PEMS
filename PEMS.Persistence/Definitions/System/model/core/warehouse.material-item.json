@@ -422,19 +422,19 @@
               "id": "stocks",
               "component": "def:material-item-stocks",
               "tab": { "key": "stock", "label": { "en": "Stock", "fa": "موجودی" }, "icon": "bi-boxes", "default": true, "showCount": true },
-              "inputs": { "asked": "?f.materialItemId={{params.id|url}}" }
+              "asked": "?f.materialItemId={{params.id|url}}"
             },
             {
               "id": "transactions",
               "component": "def:material-item-transactions",
               "tab": { "key": "tx", "label": { "en": "Recent Transactions", "fa": "تراکنش‌های اخیر" }, "icon": "bi-list-ul" },
-              "inputs": { "asked": "?f.materialItemId={{params.id|url}}" }
+              "asked": "?f.materialItemId={{params.id|url}}"
             },
             {
               "id": "imports",
               "component": "def:material-item-imports",
               "tab": { "key": "source", "label": { "en": "Source Imports", "fa": "منابع ورود" }, "icon": "bi-file-earmark-excel", "showCount": true, "hideWhenEmpty": true },
-              "inputs": { "asked": "?f.materialItemId={{params.id|url}}" }
+              "asked": "?f.materialItemId={{params.id|url}}"
             },
             {
               "id": "barcode-record",

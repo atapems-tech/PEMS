@@ -154,16 +154,16 @@ public sealed class DataGridTests
     }
 
     [Fact]
-    public void A_row_action_says_its_group_whether_it_opens_the_row_and_whether_its_page_opens_in_a_dialog()
+    public void The_key_of_a_row_action_opens_the_row_and_the_action_says_its_group_and_its_dialog()
     {
         var actions = System.Text.Json.JsonSerializer.Deserialize<List<GridRowAction>>("""
-            [{ "key": "open", "url": "/p/x?id={id}" }, { "key": "open", "url": "/p/x?id={id}", "opensRow": false },
-             { "key": "sheet", "url": "/p/y?id={id}", "opensRow": true, "inDialog": true, "group": { "en": "Files", "fa": "فایل‌ها" } }]
+            [{ "key": "open", "url": "/p/x?id={id}" },
+             { "key": "sheet", "url": "/p/y?id={id}", "inDialog": true, "group": { "en": "Files", "fa": "فایل‌ها" } }]
             """, PEMS.UI.Abstractions.PemsJson.Options)!;
         var written = (JsonArray)Config(RenderIn(Sample() with { Columns = [new GridColumn { Key = "_actions", Type = "actions", Actions = actions }] }, "fa"))["columns"]![0]!["actions"]!;
-        Assert.Equal([true, null, true], written.Select(a => (bool?)a!["opensRow"]));
-        Assert.Equal([null, null, true], written.Select(a => (bool?)a!["inDialog"]));
-        Assert.Equal([null, null, "فایل‌ها"], written.Select(a => (string?)a!["group"]));
+        Assert.Equal([true, null], written.Select(a => (bool?)a!["opensRow"]));
+        Assert.Equal([null, true], written.Select(a => (bool?)a!["inDialog"]));
+        Assert.Equal([null, "فایل‌ها"], written.Select(a => (string?)a!["group"]));
     }
 
     [Fact]

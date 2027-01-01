@@ -57,11 +57,20 @@ public class PartShapesTests
     }
 
     [Theory]
-    [InlineData("""{ "id": "a", "component": "data-grid", "inputs": { "url": "/d/a" } }""")]
+    [InlineData("""{ "id": "a", "component": "data-grid", "if": "${url}", "inputs": { "url": "/d/a" } }""")]
     [InlineData("""{ "id": "a", "list": "def:entity-list" }""")]
     [InlineData("""{ "id": "a", "table": 1 }""")]
     [InlineData("""{ "id": "a", "table": "/d/a", "inputs": "x" }""")]
     public void Any_other_part_stays_as_it_is(string written) => Same(written, PartShapes.Whole(O(written)));
+
+    [Theory]
+    [InlineData("""{ "id": "a", "component": "button", "if": "${url}", "visible": "params.a", "href": "/p/a" }""",
+        """{ "id": "a", "component": "button", "if": "${url}", "visible": "params.a", "inputs": { "href": "/p/a" } }""")]
+    [InlineData("""{ "id": "a", "component": "button", "inputs": { "permission": "A.View" }, "href": "/p/a" }""",
+        """{ "id": "a", "component": "button", "inputs": { "permission": "A.View", "href": "/p/a" } }""")]
+    [InlineData("""{ "id": "a", "chart": "/d/a", "col": { "lg": 6 }, "kind": "donut" }""",
+        """{ "id": "a", "component": "def:entity-chart", "col": { "lg": 6 }, "inputs": { "url": "/d/a", "kind": "donut" } }""")]
+    public void What_a_part_says_beside_its_own_words_is_what_its_component_is_given(string written, string whole) => Same(whole, PartShapes.Whole(O(written)));
 
     [Theory]
     [InlineData("""{ "screen": { "page": { "regions": { "main": [ PART ] } } } }""")]

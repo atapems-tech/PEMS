@@ -249,14 +249,22 @@
               "id": "actions",
               "bindings": { "record": { "source": "/d/meeting-head" } },
               "blocks": [
-                { "href": "/f/meeting-update-minutes/{{params.id}}?meetingId={{params.id}}", "text": { "en": "Minutes and status", "fa": "صورتجلسه و وضعیت" }, "showWhen": "record.canChange == true" },
-                { "href": "/f/meeting-add-attendee?meeting={{params.id}}", "text": { "en": "Add an attendee", "fa": "افزودن شرکت‌کننده" }, "showWhen": "record.canChange == true" },
+                {
+                  "href": "/f/meeting-update-minutes/{{params.id}}?meetingId={{params.id}}",
+                  "text": { "en": "Minutes and status", "fa": "صورتجلسه و وضعیت" },
+                  "showWhen": "record.canChange == true"
+                },
+                {
+                  "href": "/f/meeting-add-attendee?meeting={{params.id}}",
+                  "text": { "en": "Add an attendee", "fa": "افزودن شرکت‌کننده" },
+                  "showWhen": "record.canChange == true"
+                },
                 { "href": "/f/meeting-add-action-item?relatedId={{params.id}}", "text": { "en": "Add an action item", "fa": "افزودن اقدام" } },
                 { "href": "/p/meetings", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
-            { "id": "attendees", "component": "def:meeting-attendees", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "items", "component": "def:meeting-action-items", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "attendees", "component": "def:meeting-attendees", "asked": "?f.id={{params.id|url}}" },
+            { "id": "items", "component": "def:meeting-action-items", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {

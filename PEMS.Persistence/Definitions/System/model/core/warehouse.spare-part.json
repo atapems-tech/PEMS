@@ -112,7 +112,8 @@
               "id": "low-stock",
               "component": "button",
               "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Low stock parts", "fa": "قطعات کم‌موجودی" }, "href": "/p/spare-parts-low-stock" }
+              "label": { "en": "Low stock parts", "fa": "قطعات کم‌موجودی" },
+              "href": "/p/spare-parts-low-stock"
             }
           ]
         },

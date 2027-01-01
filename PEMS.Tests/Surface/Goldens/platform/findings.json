@@ -146,7 +146,7 @@
               "filterable": true,
               "header": {
                 "en": "Description",
-                "fa": "توضیح"
+                "fa": "شرح"
               },
               "hidden": false,
               "hideZero": false,

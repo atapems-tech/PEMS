@@ -6299,6 +6299,11 @@
             "expression": "row.category",
             "name": "categoryText",
             "texts": "correspondence.letter.category"
+          },
+          {
+            "expression": "row.partyType",
+            "name": "partyTypeText",
+            "texts": "correspondence.party.party-type"
           }
         ],
         "counts": [
@@ -6373,6 +6378,7 @@
           "discipline",
           "sender",
           "receiver",
+          "party",
           "letter-date",
           "document-date",
           "receipt-channel",
@@ -6413,6 +6419,11 @@
             "field": "related-mr",
             "label": "{mr-number}",
             "name": "relatedMr"
+          },
+          {
+            "field": "party",
+            "label": "party-type",
+            "name": "partyType"
           },
           {
             "field": "returned-by",
@@ -6600,6 +6611,7 @@
           "discipline",
           "sender",
           "receiver",
+          "party",
           "letter-date",
           "document-date",
           "receipt-channel",
@@ -6640,6 +6652,11 @@
             "field": "related-mr",
             "label": "{mr-number}",
             "name": "relatedMr"
+          },
+          {
+            "field": "party",
+            "label": "party-type",
+            "name": "partyType"
           },
           {
             "field": "returned-by",
@@ -7129,6 +7146,229 @@
       },
       "permission": "Correspondence.Create",
       "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/letter-linked": {
+      "key": "letter-linked",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "letterId": "param:id"
+        },
+        "source": "letter-linked-rows",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "id": "param:id"
+              },
+              "columns": {
+                "letter": "id"
+              },
+              "source": "letter-history-head"
+            }
+          },
+          {
+            "where": "not isEmpty(row.letter)"
+          },
+          {
+            "texts": {
+              "kind": {
+                "of": "page",
+                "texts": {
+                  "eng-doc-details": {
+                    "en": "Engineering document",
+                    "fa": "مدرک مهندسی"
+                  },
+                  "mr-details": {
+                    "en": "Material requisition",
+                    "fa": "درخواست خرید"
+                  },
+                  "transmittal-details": {
+                    "en": "Transmittal",
+                    "fa": "ترنسمیتال"
+                  },
+                  "vdr-details": {
+                    "en": "VDR item",
+                    "fa": "قلم VDR"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "permission": "Correspondence.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/letter-linked-documents": {
+      "key": "letter-linked-documents",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "number": "document-no"
+        },
+        "computed": [
+          {
+            "expression": "'eng-doc-details'",
+            "name": "page"
+          }
+        ],
+        "fields": [
+          "id",
+          "document-no",
+          "title"
+        ],
+        "model": "documents.item",
+        "where": {
+          "id": {
+            "linkedFrom": {
+              "field": "linked-documents",
+              "id": "param:letterId",
+              "mayRead": true,
+              "model": "correspondence.letter"
+            }
+          },
+          "is-active": true
+        }
+      },
+      "permission": "EngineeringDocuments.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/letter-linked-requisitions": {
+      "key": "letter-linked-requisitions",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "number": "mr-number",
+          "title": "description"
+        },
+        "computed": [
+          {
+            "expression": "'mr-details'",
+            "name": "page"
+          }
+        ],
+        "fields": [
+          "id",
+          "mr-number",
+          "description"
+        ],
+        "model": "supply.material-requisition",
+        "where": {
+          "id": {
+            "linkedFrom": {
+              "field": "linked-requisitions",
+              "id": "param:letterId",
+              "mayRead": true,
+              "model": "correspondence.letter"
+            }
+          },
+          "is-active": true
+        }
+      },
+      "permission": "MaterialRequisition.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/letter-linked-rows": {
+      "key": "letter-linked-rows",
+      "kind": "data-source",
+      "parameters": {
+        "pass": [
+          "letterId"
+        ],
+        "sort": [
+          "page",
+          "number"
+        ],
+        "sources": [
+          "letter-linked-documents",
+          "letter-linked-vdr-items",
+          "letter-linked-requisitions",
+          "letter-linked-transmittals"
+        ]
+      },
+      "permission": "Correspondence.View",
+      "provider": "rows-union",
+      "serves": "grid"
+    },
+    "/d/letter-linked-transmittals": {
+      "key": "letter-linked-transmittals",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "number": "transmittal-no",
+          "title": "description"
+        },
+        "computed": [
+          {
+            "expression": "'transmittal-details'",
+            "name": "page"
+          }
+        ],
+        "fields": [
+          "id",
+          "transmittal-no",
+          "description"
+        ],
+        "model": "documents.transmittal",
+        "where": {
+          "id": {
+            "linkedFrom": {
+              "field": "linked-transmittals",
+              "id": "param:letterId",
+              "mayRead": true,
+              "model": "correspondence.letter"
+            }
+          },
+          "is-active": true
+        }
+      },
+      "permission": "Transmittal.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/letter-linked-vdr-items": {
+      "key": "letter-linked-vdr-items",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "number": "document-number"
+        },
+        "computed": [
+          {
+            "expression": "'vdr-details'",
+            "name": "page"
+          }
+        ],
+        "fields": [
+          "id",
+          "document-number",
+          "title"
+        ],
+        "model": "vdr.item",
+        "where": {
+          "id": {
+            "linkedFrom": {
+              "field": "linked-vdr-items",
+              "id": "param:letterId",
+              "mayRead": true,
+              "model": "correspondence.letter"
+            }
+          },
+          "is-active": true
+        }
+      },
+      "permission": "VDR.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -11193,7 +11433,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "رشته"
+            "fa": "دیسیپلین"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12461,7 +12701,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "رشته"
+            "fa": "دیسیپلین"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13971,7 +14211,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "رشته"
+            "fa": "دیسیپلین"
           },
           "labelHidden": false,
           "multiple": false,
@@ -14378,7 +14618,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "رشته"
+            "fa": "دیسیپلین"
           },
           "labelHidden": false,
           "multiple": false,
@@ -17508,6 +17748,8 @@
         "tags",
         "tags.table",
         "tags.table.grid",
+        "linked",
+        "linked.grid",
         "timeline-filters",
         "timeline",
         "timeline.grid"
@@ -18059,6 +18301,7 @@
             "type",
             "sender",
             "receiver",
+            "partyTypeText",
             "date",
             "reference",
             "project",
@@ -18103,7 +18346,7 @@
               "key": "discipline",
               "label": {
                 "en": "Discipline",
-                "fa": "رشته"
+                "fa": "دیسیپلین"
               },
               "section": {
                 "en": "Routing & metadata",
@@ -18122,6 +18365,17 @@
                 "fa": "اطلاعات و مسیریابی"
               },
               "sectionIcon": "bi-send"
+            },
+            "partyTypeText": {
+              "key": "partyTypeText",
+              "label": {
+                "en": "Type of the correspondent",
+                "fa": "نوع طرف مکاتبه"
+              },
+              "section": {
+                "en": "Routing & metadata",
+                "fa": "اطلاعات و مسیریابی"
+              }
             },
             "project": {
               "key": "project",
@@ -18374,6 +18628,196 @@
               "type": "html",
               "wide": true
             }
+          }
+        },
+        "linked": {
+          "columnOrder": [
+            "kind",
+            "number",
+            "title",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/{page}?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 110
+            },
+            "kind": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Kind",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "kind",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "number": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "number",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 360
+            }
+          },
+          "component": "def:related-table",
+          "links": {
+            "url": "/d/letter-linked?f.id={{params.id|url}}"
+          }
+        },
+        "linked.grid": {
+          "columnOrder": [
+            "kind",
+            "number",
+            "title",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/{page}?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 110
+            },
+            "kind": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Kind",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "kind",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "number": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "number",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 360
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/letter-linked?f.id={{params.id|url}}"
           }
         },
         "recipients": {
@@ -22241,6 +22685,12 @@
       "letter-history-versions",
       "letter-history-viewed",
       "letter-incoming-form",
+      "letter-linked",
+      "letter-linked-documents",
+      "letter-linked-requisitions",
+      "letter-linked-rows",
+      "letter-linked-transmittals",
+      "letter-linked-vdr-items",
       "letter-list",
       "letter-my-referrals",
       "letter-pdf",
@@ -22608,6 +23058,8 @@
         "/d/letter-history-versions": true,
         "/d/letter-history-viewed": true,
         "/d/letter-incoming-form": true,
+        "/d/letter-linked": true,
+        "/d/letter-linked-rows": true,
         "/d/letter-list": true,
         "/d/letter-my-referrals": true,
         "/d/letter-pdf": true,
@@ -22803,6 +23255,12 @@
           "head-details": true,
           "hero": true,
           "letter-body": true,
+          "linked": {
+            "open": true
+          },
+          "linked.grid": {
+            "open": true
+          },
           "recipients": true,
           "recipients.table": {
             "mark-read": true
@@ -23256,6 +23714,12 @@
         "/d/letter-history-versions": true,
         "/d/letter-history-viewed": true,
         "/d/letter-incoming-form": true,
+        "/d/letter-linked": true,
+        "/d/letter-linked-documents": true,
+        "/d/letter-linked-requisitions": true,
+        "/d/letter-linked-rows": true,
+        "/d/letter-linked-transmittals": true,
+        "/d/letter-linked-vdr-items": true,
         "/d/letter-list": true,
         "/d/letter-my-referrals": true,
         "/d/letter-pdf": true,
@@ -23451,6 +23915,12 @@
           "head-details": true,
           "hero": true,
           "letter-body": true,
+          "linked": {
+            "open": true
+          },
+          "linked.grid": {
+            "open": true
+          },
           "recipients": true,
           "recipients.table": {
             "mark-read": true
@@ -23658,6 +24128,11 @@
         "/d/letter-history-versions": true,
         "/d/letter-history-viewed": true,
         "/d/letter-incoming-form": true,
+        "/d/letter-linked": true,
+        "/d/letter-linked-documents": true,
+        "/d/letter-linked-rows": true,
+        "/d/letter-linked-transmittals": true,
+        "/d/letter-linked-vdr-items": true,
         "/d/letter-list": true,
         "/d/letter-my-referrals": true,
         "/d/letter-pdf": true,
@@ -23859,6 +24334,12 @@
           "head-details": true,
           "hero": true,
           "letter-body": true,
+          "linked": {
+            "open": true
+          },
+          "linked.grid": {
+            "open": true
+          },
           "recipients": true,
           "recipients.table": {
             "mark-read": true
@@ -24082,6 +24563,12 @@
         "/d/letter-history-versions": true,
         "/d/letter-history-viewed": true,
         "/d/letter-incoming-form": true,
+        "/d/letter-linked": true,
+        "/d/letter-linked-documents": true,
+        "/d/letter-linked-requisitions": true,
+        "/d/letter-linked-rows": true,
+        "/d/letter-linked-transmittals": true,
+        "/d/letter-linked-vdr-items": true,
         "/d/letter-list": true,
         "/d/letter-my-referrals": true,
         "/d/letter-pdf": true,
@@ -24283,6 +24770,12 @@
           "head-details": true,
           "hero": true,
           "letter-body": true,
+          "linked": {
+            "open": true
+          },
+          "linked.grid": {
+            "open": true
+          },
           "recipients": true,
           "recipients.table": {
             "mark-read": true
@@ -24500,6 +24993,11 @@
         "/d/letter-history-versions": true,
         "/d/letter-history-viewed": true,
         "/d/letter-incoming-form": true,
+        "/d/letter-linked": true,
+        "/d/letter-linked-documents": true,
+        "/d/letter-linked-rows": true,
+        "/d/letter-linked-transmittals": true,
+        "/d/letter-linked-vdr-items": true,
         "/d/letter-list": true,
         "/d/letter-my-referrals": true,
         "/d/letter-pdf": true,
@@ -24695,6 +25193,12 @@
           "head-details": true,
           "hero": true,
           "letter-body": true,
+          "linked": {
+            "open": true
+          },
+          "linked.grid": {
+            "open": true
+          },
           "recipients": true,
           "recipients.table": {
             "mark-read": true
@@ -25847,6 +26351,7 @@
         "/d/letter-compose-projects-opts": true,
         "/d/letter-compose-requisitions-opts": true,
         "/d/letter-departments-opts": true,
+        "/d/letter-linked-requisitions": true,
         "/d/letter-pdf": true,
         "/f/letter-add-recipient": true,
         "/f/letter-add-recipient/{id}": true,
@@ -25883,6 +26388,7 @@
         "/d/letter-compose-projects-opts": true,
         "/d/letter-compose-requisitions-opts": true,
         "/d/letter-departments-opts": true,
+        "/d/letter-linked-requisitions": true,
         "/d/letter-pdf": true,
         "/f/letter-add-recipient": true,
         "/f/letter-add-recipient/{id}": true,
@@ -27137,6 +27643,12 @@
         "/d/letter-history-versions": true,
         "/d/letter-history-viewed": true,
         "/d/letter-incoming-form": true,
+        "/d/letter-linked": true,
+        "/d/letter-linked-documents": true,
+        "/d/letter-linked-requisitions": true,
+        "/d/letter-linked-rows": true,
+        "/d/letter-linked-transmittals": true,
+        "/d/letter-linked-vdr-items": true,
         "/d/letter-list": true,
         "/d/letter-my-referrals": true,
         "/d/letter-pdf": true,
@@ -27338,6 +27850,12 @@
           "head-details": true,
           "hero": true,
           "letter-body": true,
+          "linked": {
+            "open": true
+          },
+          "linked.grid": {
+            "open": true
+          },
           "recipients": true,
           "recipients.table": {
             "mark-read": true
@@ -27462,6 +27980,9 @@
         "/d/letter-compose-projects-opts": true,
         "/d/letter-compose-requisitions-opts": true,
         "/d/letter-departments-opts": true,
+        "/d/letter-linked-documents": true,
+        "/d/letter-linked-transmittals": true,
+        "/d/letter-linked-vdr-items": true,
         "/d/letter-pdf": true,
         "/f/letter-add-recipient": true,
         "/f/letter-add-recipient/{id}": true,

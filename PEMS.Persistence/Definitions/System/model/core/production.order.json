@@ -240,7 +240,7 @@
         "table": "data-grid",
         "settings": { "pageSize": 10, "height": 320 },
         "columns": [
-          { "key": "orderNumber", "header": { "en": "Order", "fa": "سفارش" } },
+          { "key": "orderNumber", "href": "/p/production-order-details?id={id}", "header": { "en": "Order", "fa": "سفارش" } },
           { "key": "materialCode", "header": { "en": "Material", "fa": "ماده" } },
           { "key": "materialDescription", "header": { "en": "Description", "fa": "شرح" }, "width": 240 },
           { "key": "plannedQuantity", "header": { "en": "Planned", "fa": "برنامه" }, "width": 100 },
@@ -249,8 +249,6 @@
           { "key": "workCenter", "width": 120 },
           { "key": "runCount", "header": { "en": "Runs", "fa": "اجراها" }, "width": 80, "type": "number" }
         ],
-        "buttons": [{ "key": "open", "url": "/p/production-order-details?id={id}" }],
-        "buttonsWidth": 120,
         "args": { "id": "orders", "idField": "productionOrderId" },
         "rows": {
           "parameters": {
@@ -298,7 +296,7 @@
           "provider": "record-sets",
           "sets": {
             "order": { "model": "production.order", "fields": ["id", "material", { "quantity": "planned-quantity" }], "where": { "id": "param:id" } },
-            "product": { "model": "warehouse.material-item", "fields": ["id", { "code": "material-code" }], "by": { "field": "id", "set": "order", "column": "material" } },
+            "product": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "order", "column": "material" } },
             "recipe": { "use": "production.active-recipe" },
             "items": {
               "model": "production.recipe-item",
@@ -312,7 +310,7 @@
             },
             "materials": {
               "model": "warehouse.material-item",
-              "fields": ["id", { "code": "material-code" }],
+              "fields": { "id": "id", "code": "material-code" },
               "by": { "field": "material-code", "set": "items", "column": "material", "text": true }
             },
             "stocks": {
@@ -322,7 +320,7 @@
               "by": { "material-item": "materials" },
               "join": { "held": { "set": "materials", "on": "row.item" } },
               "add": { "code": "lower(held.code)" },
-              "group": { "by": ["code"], "measures": { "free": { "fn": "sum", "expr": "max(0, row.hand - coalesce(row.reserved, 0))" } } }
+              "group": { "by": ["code"], "measures": { "free": { "expr": "max(0, row.hand - coalesce(row.reserved, 0))", "fn": "sum" } } }
             },
             "rows": {
               "from": "items",
@@ -548,9 +546,9 @@
                 { "href": "/p/production-orders", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
-            { "id": "runs", "component": "def:production-order-runs", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "runs", "component": "def:production-order-runs", "asked": "?f.id={{params.id|url}}" },
             { "id": "h-shortage", "blocks": [{ "text": { "en": "Material availability & shortage check (ATP)", "fa": "کنترل موجودی و کمبود مواد (ATP)" }, "level": 3 }] },
-            { "id": "shortage", "component": "def:production-order-shortage", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "shortage", "component": "def:production-order-shortage", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {
@@ -628,9 +626,9 @@
               ]
             },
             { "id": "h-load", "blocks": [{ "text": { "en": "Work-center capacity & load", "fa": "ظرفیت و بار مراکز کار" }, "level": 3 }] },
-            { "id": "load", "component": "def:production-work-center-load", "inputs": { "asked": "?" }, "filtered": true },
+            { "id": "load", "component": "def:production-work-center-load", "asked": "?", "filtered": true },
             { "id": "h-mps", "blocks": [{ "text": { "en": "Master production schedule (MPS)", "fa": "برنامه زمان‌بندی اصلی تولید (MPS)" }, "level": 3 }] },
-            { "id": "schedule", "component": "def:production-schedule-schedule", "inputs": { "asked": "?" }, "filtered": ["from", "to", "workCenterId"] }
+            { "id": "schedule", "component": "def:production-schedule-schedule", "asked": "?", "filtered": ["from", "to", "workCenterId"] }
           ]
         },
         "reads": {

@@ -597,7 +597,7 @@
               "id": "evidence",
               "tab": { "key": "evidence", "label": { "en": "Evidence", "fa": "شواهد" }, "icon": "bi-paperclip", "showCount": true },
               "component": "def:criticality-assessment-evidence",
-              "inputs": { "asked": "?f.criticalityAssessmentId=eq:{{params.id|url}}" }
+              "asked": "?f.criticalityAssessmentId=eq:{{params.id|url}}"
             },
             {
               "id": "history",

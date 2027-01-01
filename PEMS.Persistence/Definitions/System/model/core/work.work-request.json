@@ -297,7 +297,9 @@
               "id": "new",
               "component": "button",
               "settings": {},
-              "inputs": { "label": { "en": "New work request", "fa": "درخواست کار جدید" }, "icon": "bi-plus-lg", "href": "/f/work-request-create" }
+              "label": { "en": "New work request", "fa": "درخواست کار جدید" },
+              "icon": "bi-plus-lg",
+              "href": "/f/work-request-create"
             },
             {
               "id": "filters",
@@ -471,14 +473,16 @@
         "fields": [{ "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "maxLength": 1000, "required": true }]
       },
       "work-request-convert": {
-        "columns": 1,
         "title": { "en": "Convert to a work order", "fa": "تبدیل به دستور کار" },
         "submitLabel": { "en": "Convert to work order", "fa": "تبدیل به دستور کار" },
         "warnOnLeave": true,
+        "step": {
+          "take": "convert",
+          "values": { "comment": "step:order.work-order-number", "linkedWorkOrder": "step:order.id", "equipment": "step:equipment.id", "workOrderType": null, "equipmentId": null }
+        },
+        "success": { "en": "The work order was created from the request; find it in the work orders.", "fa": "دستور کار ساخته شد؛ آن را در دستور کارها ببینید." },
         "save": {
           "permission": "WorkRequest.Approve",
-          "success": { "en": "The work order was created from the request; find it in the work orders.", "fa": "دستور کار ساخته شد؛ آن را در دستور کارها ببینید." },
-          "redirect": "/p/work-request-details?id={id}",
           "steps": [
             {
               "as": "request",
@@ -610,12 +614,7 @@
               }
             },
             { "use": "work.created" },
-            { "use": "work.first-status", "values": { "reason": "step:asked.reason" } },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "values": { "transition": "literal:convert", "comment": "step:order.work-order-number", "linkedWorkOrder": "step:order.id", "equipment": "step:equipment.id" }
-            }
+            { "use": "work.first-status", "values": { "reason": "step:asked.reason" } }
           ]
         },
         "record": "id",
@@ -656,7 +655,7 @@
       "work-request-details": {
         "description": { "en": "One work request with its workflow, actions and history", "fa": "یک درخواست کار با گردش‌کار، اقدام‌ها و تاریخچه" },
         "parts": {
-          "header": [{ "id": "back", "component": "button", "settings": { "tone": "neutral" }, "inputs": { "label": "Back to the list", "href": "/p/work-requests" } }],
+          "header": [{ "id": "back", "component": "button", "settings": { "tone": "neutral" }, "label": "Back to the list", "href": "/p/work-requests" }],
           "content": [
             {
               "id": "head",
@@ -760,7 +759,7 @@
                 { "key": "comment", "header": { "fa": "دلیل", "en": "Reason" }, "width": 320, "sortable": false, "filterable": false }
               ]
             },
-            { "id": "status-history", "component": "def:work-request-status-history", "inputs": { "asked": "?f.id=eq:{{params.id|url}}" } }
+            { "id": "status-history", "component": "def:work-request-status-history", "asked": "?f.id=eq:{{params.id|url}}" }
           ]
         },
         "reads": {

@@ -297,7 +297,7 @@ public sealed partial class PageDefinitionPart : IDefinitionPart
             if (col is not JsonObject { Count: > 0 } widths) errors.WrongType(at + "/col", "col is an object of widths: xs, sm, md, lg, xl, xxl.");
             else
                 foreach (var (size, width) in widths)
-                    if (!PageRenderer.ColWidths.Contains(size)) errors.Unknown(at + "/col/" + size, $"'{size}' is not a breakpoint (xs, sm, md, lg, xl, xxl).");
+                    if (!PageRenderer.ColWidths.Contains(size)) errors.Unknown(at + "/col/" + size, $"'{size}' is not a breakpoint (xs, sm, md, lg, xl).");
                     else if (WholeNumber(width) is not (>= 1 and <= 12) && Str(width) is not ("auto" or ""))
                         errors.Add(new(at + "/col/" + size, "invalid", "Def_Err_Type", "A width is 1 to 12, \"auto\" or \"\" (equal)."));
         }

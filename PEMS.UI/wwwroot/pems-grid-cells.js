@@ -129,7 +129,7 @@
             cell = tpl('dg-cell', { text: (counted ? ' ' : '') + text });
             if (counted) cell.insertBefore(icon(c.icon + ' pems-grid__num-icon'), cell.firstChild);
         }
-        if (text && isCode(c, text)) {
+        if (text && c.type !== 'number' && isCode(c, text)) {   // a number stands as its column, with and without decimals
             if (!c.pinned) cell.setAttribute('dir', 'ltr');
             cell.classList.add('is-code-bidi');
         }

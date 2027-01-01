@@ -100,7 +100,9 @@
               "id": "btn-assess",
               "component": "button",
               "settings": {},
-              "inputs": { "label": { "en": "Assess an equipment", "fa": "ارزیابی بحرانی‌بودن تجهیز" }, "icon": "bi-plus-lg", "href": "/f/equipment-criticality-assess" }
+              "label": { "en": "Assess an equipment", "fa": "ارزیابی بحرانی‌بودن تجهیز" },
+              "icon": "bi-plus-lg",
+              "href": "/f/equipment-criticality-assess"
             }
           ],
           "content": [
@@ -233,10 +235,9 @@
     "sources": {
       "equipment-published-criticality": {
         "title": { "en": "Published criticality per equipment", "fa": "بحرانیت منتشرشده‌ی هر تجهیز" },
-        "fields": ["id", { "name": "equipment", "hidden": true }, { "name": "criticalityClass", "hidden": true }, { "name": "riskLevel", "hidden": true }],
+        "fields": ["id", { "name": "equipmentId", "hidden": true }, { "name": "criticalityClass", "hidden": true }, { "name": "riskLevel", "hidden": true }],
         "where": { "is-active": true },
-        "sort": ["id"],
-        "as": { "equipmentId": "equipment" }
+        "sort": ["id"]
       }
     }
   }

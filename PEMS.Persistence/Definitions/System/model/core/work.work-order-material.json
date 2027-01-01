@@ -22,7 +22,7 @@
     "fields": [
       { "slug": "work-order", "type": "lookup", "required": true, "target": "work.work-order", "targetLabel": "work-order-number", "labelWith": "model" },
       { "slug": "material-item", "use": "warehouse.material" },
-      { "scale": 3, "slug": "required-quantity", "type": "decimal", "title": { "fa": "مقدار مورد نیاز", "en": "Required quantity" }, "required": true },
+      { "scale": 3, "slug": "required-quantity", "type": "decimal", "title": { "fa": "مقدار موردنیاز", "en": "Required quantity" }, "required": true },
       { "slug": "uom", "type": "number", "title": { "fa": "واحد", "en": "Unit of measure" } },
       {
         "slug": "supply-code",

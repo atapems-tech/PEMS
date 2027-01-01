@@ -62,7 +62,7 @@
           { "slug": "open", "value": "Open" },
           { "slug": "pending-confirmation", "value": "PendingConfirmation", "title": { "fa": "در انتظار تأیید", "en": "Pending confirmation" } },
           { "slug": "reopened", "value": "Reopened", "title": { "fa": "بازگشایی‌شده", "en": "Reopened" } },
-          { "slug": "closed", "value": "Closed", "title": { "fa": "بسته", "en": "Closed" } }
+          { "slug": "closed", "value": "Closed" }
         ]
       },
       { "slug": "priority", "maxLength": 20, "required": true, "default": "Normal", "choices": [{ "use": "tasks.priorities" }] },
@@ -116,7 +116,9 @@
               "id": "new",
               "component": "button",
               "settings": {},
-              "inputs": { "label": { "en": "New TQ / TSR / RFI", "fa": "ثبت استعلام فنی جدید" }, "icon": "bi-plus-lg", "href": "/f/tq-raise" }
+              "label": { "en": "New TQ / TSR / RFI", "fa": "ثبت استعلام فنی جدید" },
+              "icon": "bi-plus-lg",
+              "href": "/f/tq-raise"
             },
             {
               "source": "/d/tq-counts",
@@ -309,17 +311,17 @@
               "missing": { "en": "The query was not found.", "fa": "TQ/TSR/RFI یافت نشد." },
               "values": { "rowId": "field:technicalQueryId" }
             },
-            { "as": "asked", "handler": "values.compute", "compute": { "participants": "'Discipline:' + values.discipline" }, "values": { "discipline": "step:query.discipline" } },
+            {
+              "as": "asked",
+              "handler": "values.compute",
+              "compute": { "participants": "'Discipline:' + values.discipline" },
+              "values": { "discipline": "step:query.discipline" }
+            },
             {
               "handler": "workflow.transition",
               "flow": "documents.technical-query-response",
               "actAs": "Discipline:{discipline}",
-              "values": {
-                "recordId": "field:technicalQueryId",
-                "actionType": "literal:Reopen",
-                "comment": "field:reason",
-                "participants": "step:asked.participants"
-              }
+              "values": { "recordId": "field:technicalQueryId", "actionType": "literal:Reopen", "comment": "field:reason", "participants": "step:asked.participants" }
             },
             { "handler": "record.update", "id": "field:technicalQueryId", "values": { "status": "literal:Reopened" }, "map": ["status"] }
           ]
@@ -458,7 +460,7 @@
               "id": "attachments",
               "tab": { "key": "attachments", "label": { "en": "Attachments", "fa": "پیوست‌ها" }, "icon": "bi-paperclip", "showCount": true },
               "component": "def:tq-attachments",
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "asked": "?f.id={{params.id|url}}"
             }
           ]
         },
@@ -469,12 +471,7 @@
             "args": { "id": "param:id" },
             "stages": [
               {
-                "join": {
-                  "source": "tq-workflow",
-                  "args": { "id": "param:id" },
-                  "match": { "technicalQueryId": "recordId" },
-                  "columns": { "stage": "stage", "step": "step", "run": "status" }
-                }
+                "join": { "source": "tq-workflow", "args": { "id": "param:id" }, "match": { "technicalQueryId": "recordId" }, "columns": ["stage", "step", { "run": "status" }] }
               },
               {
                 "compute": {

@@ -933,9 +933,8 @@
             },
             "suggested-by-number": [
               { "where": "not isEmpty(row.targetId)" },
-              {
-                "compute": { "equipmentId": "row.id", "equipmentTag": "row.tagNumber", "nodeType": "'{type}'", "rawValue": "row.{raw}", "subLabel": "'number'", "id": "{id}" }
-              },
+              { "compute": { "equipmentId": "row.id", "equipmentTag": "row.tagNumber", "nodeType": "'{type}'", "rawValue": "row.{raw}" } },
+              { "compute": { "id": "{id}", "subLabel": "'number'" } },
               { "texts": { "subLabel": { "of": "subLabel", "texts": { "number": "{note}" } } } }
             ],
             "link": {
@@ -2073,7 +2072,9 @@
                     "id": "btn-back-explorer",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "label": { "en": "Back to Explorer", "fa": "بازگشت به کاوشگر" }, "icon": "bi-arrow-left", "href": "/p/relationship-explorer" }
+                    "label": { "en": "Back to Explorer", "fa": "بازگشت به کاوشگر" },
+                    "icon": "bi-arrow-left",
+                    "href": "/p/relationship-explorer"
                   }
                 ]
               },

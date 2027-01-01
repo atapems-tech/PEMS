@@ -10,6 +10,14 @@
   },
   "payload": {
     "module": { "slug": "survey", "enabled": true },
+    "shared": {
+      "columns-campaign-results": [
+        { "key": "campaignName", "header": { "fa": "دوره", "en": "Campaign" }, "width": 240 },
+        { "key": "answers", "width": 90, "type": "number" },
+        { "key": "avgPct", "header": { "fa": "میانگین ٪", "en": "Average %" }, "width": 110, "type": "number" },
+        { "key": "weightedPct", "header": { "fa": "درصد وزنی", "en": "Weighted %" }, "width": 110, "type": "number" }
+      ]
+    },
     "access": {
       "answers-of-a-person": {
         "models": ["survey.answer", "survey.response"],
@@ -33,10 +41,6 @@
           ],
           "grants": [
             {
-              "roles": ["Survey.Manager"],
-              "permissions": ["survey.campaign-question.write", "survey.campaign.write", "survey.question.delete", "survey.question.write", "survey.questionnaire.write"]
-            },
-            {
               "roles": ["Survey.Manager", "Survey.Analyst", "Survey.Respondent"],
               "permissions": [
                 "survey.answer.read",
@@ -48,6 +52,10 @@
                 "survey.response.read",
                 "survey.response.write"
               ]
+            },
+            {
+              "roles": ["Survey.Manager"],
+              "permissions": ["survey.campaign-question.write", "survey.campaign.write", "survey.question.delete", "survey.question.write", "survey.questionnaire.write"]
             },
             { "permission": "survey.results.read", "roles": ["Survey.Manager", "Survey.Analyst"] }
           ],
@@ -92,12 +100,7 @@
                     "table": "/d/survey.answer.results-by-campaign",
                     "title": { "fa": "نتایج به تفکیک دوره", "en": "Results by campaign" },
                     "idField": "campaign",
-                    "columns": [
-                      { "key": "campaignName", "header": { "fa": "دوره", "en": "Campaign" }, "width": 240 },
-                      { "key": "answers", "width": 90, "type": "number" },
-                      { "key": "avgPct", "header": { "fa": "میانگین ٪", "en": "Average %" }, "width": 110, "type": "number" },
-                      { "key": "weightedPct", "header": { "fa": "درصد وزنی", "en": "Weighted %" }, "width": 110, "type": "number" }
-                    ]
+                    "columns": [{ "use": "survey.columns-campaign-results" }]
                   },
                   {
                     "id": "responses",

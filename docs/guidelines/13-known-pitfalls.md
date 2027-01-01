@@ -111,5 +111,6 @@ Read it before every push. Each fault happened here. **The numbers stay**; a mis
 - **63.** The key of a definition as a literal in a service breaks when the module is switched off. The definition gives it as an input.
 - **116.** `ShippedDefinitions.Payload("model", key)` gives only the head. For another section read the container, for a generated action ask `Payload("action", key)`.
 - **122.** An assertion that compares other types (`int` with `long`, a bare `null`) is red or proves nothing. Compare the same types; `with` works on records only.
+- **131.** The store sorts the names of an object, so their order says nothing. Values that read each other (`figures`, `compute`, `add`) go through `RecordSets.InOrder`; a step that needs the old value of a column it also writes is two steps. Tests read the shipped files as the store keeps them (`ShippedDefinitions.AsStored`).
 
 How to run tests: [chapter 05](05-environment-and-commands.md), "Tests".

@@ -93,9 +93,6 @@ public sealed record GridRowAction
     /// <summary>The heading over the action in the menu of a one-row strip; actions of one group stand together. Empty: no
     /// heading.</summary>
     public TranslatableText? Group { get; init; }
-    /// <summary>Whether opening a row (a click, Enter) follows this link; the first shown one is followed. Empty: true for the keys view, details,
-    /// open and show.</summary>
-    public bool? OpensRow { get; init; }
     /// <summary>The page of the link opens in a dialog over the list. Empty: only the preview of a file does (the key <c>preview</c>).</summary>
     public bool InDialog { get; init; }
     /// <summary>More values a <c>post</c> action sends with the id, by field name (e.g. <c>{ "letterId": "{raw.letterId}",

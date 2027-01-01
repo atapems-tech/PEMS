@@ -315,21 +315,21 @@
               "en": "The applicability is not valid.",
               "fa": "کاربردپذیری نامعتبر است."
             },
-            "when": "values.applicabilityStatus != 'Applicable' and values.applicabilityStatus != 'PotentiallyApplicable' and values.applicabilityStatus != 'ContextDependent' and values.applicabilityStatus != 'ReferenceOnly' and values.applicabilityStatus != 'NotVerified' and values.applicabilityStatus != 'NotApplicable'"
+            "when": "not (values.applicabilityStatus in ['Applicable', 'PotentiallyApplicable', 'ContextDependent', 'ReferenceOnly', 'NotVerified', 'NotApplicable'])"
           },
           {
             "message": {
               "en": "The verification is not valid.",
               "fa": "راستی‌آزمایی نامعتبر است."
             },
-            "when": "values.verificationStatus != 'OfficialSourceVerified' and values.verificationStatus != 'PublisherMetadataVerified' and values.verificationStatus != 'RepositoryMappingVerified' and values.verificationStatus != 'ExpertReviewRequired' and values.verificationStatus != 'NotVerified'"
+            "when": "not (values.verificationStatus in ['OfficialSourceVerified', 'PublisherMetadataVerified', 'RepositoryMappingVerified', 'ExpertReviewRequired', 'NotVerified'])"
           },
           {
             "message": {
               "en": "The PEMS implementation is not valid.",
               "fa": "پیاده‌سازی در PEMS نامعتبر است."
             },
-            "when": "values.pEMSImplementationStatus != 'NotImplemented' and values.pEMSImplementationStatus != 'PartiallyRelated' and values.pEMSImplementationStatus != 'ConceptuallyMapped' and values.pEMSImplementationStatus != 'ImplementedButNotComplianceVerified' and values.pEMSImplementationStatus != 'ComplianceEvidenceAvailable' and values.pEMSImplementationStatus != 'NotApplicable' and values.pEMSImplementationStatus != 'NotVerified'"
+            "when": "not (values.pEMSImplementationStatus in ['NotImplemented', 'PartiallyRelated', 'ConceptuallyMapped', 'ImplementedButNotComplianceVerified', 'ComplianceEvidenceAvailable', 'NotApplicable', 'NotVerified'])"
           },
           {
             "message": {
@@ -469,21 +469,21 @@
               "en": "The applicability is not valid.",
               "fa": "کاربردپذیری نامعتبر است."
             },
-            "when": "values.applicabilityStatus != 'Applicable' and values.applicabilityStatus != 'PotentiallyApplicable' and values.applicabilityStatus != 'ContextDependent' and values.applicabilityStatus != 'ReferenceOnly' and values.applicabilityStatus != 'NotVerified' and values.applicabilityStatus != 'NotApplicable'"
+            "when": "not (values.applicabilityStatus in ['Applicable', 'PotentiallyApplicable', 'ContextDependent', 'ReferenceOnly', 'NotVerified', 'NotApplicable'])"
           },
           {
             "message": {
               "en": "The verification is not valid.",
               "fa": "راستی‌آزمایی نامعتبر است."
             },
-            "when": "values.verificationStatus != 'OfficialSourceVerified' and values.verificationStatus != 'PublisherMetadataVerified' and values.verificationStatus != 'RepositoryMappingVerified' and values.verificationStatus != 'ExpertReviewRequired' and values.verificationStatus != 'NotVerified'"
+            "when": "not (values.verificationStatus in ['OfficialSourceVerified', 'PublisherMetadataVerified', 'RepositoryMappingVerified', 'ExpertReviewRequired', 'NotVerified'])"
           },
           {
             "message": {
               "en": "The PEMS implementation is not valid.",
               "fa": "پیاده‌سازی در PEMS نامعتبر است."
             },
-            "when": "values.pEMSImplementationStatus != 'NotImplemented' and values.pEMSImplementationStatus != 'PartiallyRelated' and values.pEMSImplementationStatus != 'ConceptuallyMapped' and values.pEMSImplementationStatus != 'ImplementedButNotComplianceVerified' and values.pEMSImplementationStatus != 'ComplianceEvidenceAvailable' and values.pEMSImplementationStatus != 'NotApplicable' and values.pEMSImplementationStatus != 'NotVerified'"
+            "when": "not (values.pEMSImplementationStatus in ['NotImplemented', 'PartiallyRelated', 'ConceptuallyMapped', 'ImplementedButNotComplianceVerified', 'ComplianceEvidenceAvailable', 'NotApplicable', 'NotVerified'])"
           },
           {
             "message": {
@@ -702,6 +702,12 @@
       "key": "help-visual-edit",
       "kind": "action",
       "parameters": {
+        "computed": [
+          {
+            "expression": "isEmpty(row['source-module']) ? '' : row['source-module'] + '|' + row['source-category']",
+            "name": "sourceWorkflowModule"
+          }
+        ],
         "deny": [
           {
             "message": {
@@ -5447,7 +5453,7 @@
               "filterable": true,
               "header": {
                 "en": "Action",
-                "fa": "کنش"
+                "fa": "عملیات"
               },
               "hidden": false,
               "hideZero": false,

@@ -351,7 +351,7 @@ public sealed class ModelAdoptionWave2Tests
     }
 
     [Fact]
-    public void P4_linkedFrom_and_linkedTo_filter_by_the_link_rows_of_a_record()
+    public void P4_linkedFrom_filters_by_the_link_rows_of_a_record()
     {
         var (type, _) = Papers();
         var parameters = new List<object?>();
@@ -362,13 +362,13 @@ public sealed class ModelAdoptionWave2Tests
 
         parameters = [];
         filter = new RecordFilter(type, parameters);
-        filter.Fixed(JsonNode.Parse("""{ "id": { "linkedTo": { "model": "w2help.paper", "field": "related", "id": { "match": { "paper-no": "P-1" } } } } }""")!.AsObject(), "u");
-        Assert.Equal(" WHERE [W2PaperId] IN (SELECT l.[W2PaperId] FROM [dbo].[W2PaperLinks] l WHERE l.[OtherPaperId] = (SELECT TOP (1) [W2PaperId] FROM [dbo].[W2Papers] WHERE [PaperNo] = @p0))", filter.Sql);
+        filter.Fixed(JsonNode.Parse("""{ "id": { "linkedFrom": { "model": "w2help.paper", "field": "related", "id": { "match": { "paper-no": "P-1" } } } } }""")!.AsObject(), "u");
+        Assert.Equal(" WHERE [W2PaperId] IN (SELECT l.[OtherPaperId] FROM [dbo].[W2PaperLinks] l WHERE l.[W2PaperId] = (SELECT TOP (1) [W2PaperId] FROM [dbo].[W2Papers] WHERE [PaperNo] = @p0))", filter.Sql);
         Assert.Equal(new object?[] { "P-1" }, parameters);
 
         // a model without that link list, or an id that is no whole number, keeps no row
-        Assert.Equal("1 = 0", RecordWhere.LinkedSql("[X]", JsonNode.Parse("""{ "model": "w2help.paper", "field": "nope", "id": "9" }""")!.AsObject(), true, _ => "@p"));
-        Assert.Equal("1 = 0", RecordWhere.LinkedSql("[X]", JsonNode.Parse("""{ "model": "w2help.paper", "field": "related", "id": "nine" }""")!.AsObject(), true, _ => "@p"));
+        Assert.Equal("1 = 0", RecordWhere.LinkedSql("[X]", JsonNode.Parse("""{ "model": "w2help.paper", "field": "nope", "id": "9" }""")!.AsObject(), _ => "@p"));
+        Assert.Equal("1 = 0", RecordWhere.LinkedSql("[X]", JsonNode.Parse("""{ "model": "w2help.paper", "field": "related", "id": "nine" }""")!.AsObject(), _ => "@p"));
     }
 
     [Fact]

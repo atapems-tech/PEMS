@@ -35,7 +35,7 @@ def inputs(key: str) -> set[str]:
 
 
 FILTERED = "filtered"   # what a part says that follows the filters of its page
-PART = inputs("page.instance")   # what a part of a page says itself; the rest of a tile is what it is given
+PART = inputs("page.instance") | {"if", "each", "as"}   # what a part of a page says itself, the last three in a template; the rest is what it is given
 
 
 def standard(name: str | None) -> dict | None:

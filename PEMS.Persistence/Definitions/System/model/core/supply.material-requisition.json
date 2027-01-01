@@ -288,13 +288,11 @@
         "title": { "en": "Material requisitions", "fa": "درخواست‌های مواد" },
         "table": "def:related-table",
         "columns": [
-          { "key": "mrNumber", "formerKey": "mRNumber", "header": { "en": "MR", "fa": "MR" } },
+          { "key": "mrNumber", "href": "/p/mr-details?id={id}", "formerKey": "mRNumber", "header": { "en": "MR", "fa": "MR" } },
           { "key": "description", "width": 300 },
           "status",
           { "key": "requiredDate", "header": { "en": "Required", "fa": "تاریخ نیاز" }, "width": 120, "type": "date" }
         ],
-        "buttons": [{ "key": "open", "url": "/p/mr-details?id={id}" }],
-        "buttonsWidth": 120,
         "args": { "id": "pkgMrs", "idField": "mRId" }
       }
     },
@@ -510,7 +508,7 @@
               { "value": "review", "label": { "en": "Under Technical Review", "fa": "در بررسی فنی" } },
               { "value": "approve", "label": { "en": "Approved", "fa": "تأییدشده" } },
               { "value": "issue", "label": { "en": "Issued to Procurement", "fa": "ارسال به خرید" } },
-              { "value": "close", "label": { "en": "Closed", "fa": "بسته" } },
+              { "value": "close", "label": { "en": "Closed", "fa": "بسته‌شده" } },
               { "value": "cancel", "label": { "en": "Cancelled", "fa": "لغوشده" } }
             ]
           }
@@ -588,9 +586,9 @@
                 ]
               }
             },
-            { "id": "items", "component": "def:mr-items", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "quotations", "component": "def:mr-details-quotations", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            { "id": "letters", "component": "def:mr-letters", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "items", "component": "def:mr-items", "asked": "?f.id={{params.id|url}}" },
+            { "id": "quotations", "component": "def:mr-details-quotations", "asked": "?f.id={{params.id|url}}" },
+            { "id": "letters", "component": "def:mr-letters", "asked": "?f.id={{params.id|url}}" }
           ]
         },
         "reads": {
