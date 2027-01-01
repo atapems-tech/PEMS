@@ -77,6 +77,11 @@ class LogAndMainTests(unittest.TestCase):
             self.assertEqual(ck.main(args + ["--log-file", str(good)]), 0)
             self.assertEqual(ck.main(args + ["--log-file", str(bad)]), 1)
 
+    def test_without_a_title_the_last_own_commit_gives_it(self):
+        commits = ck.parse_log(self.log(("h1", "p1 p2", "Hamid", "Merge x"), ("h2", "p1", "Hamid", "SCRUM-2: b"), ("h3", "p1", "Hamid", "SCRUM-1: a")))
+        self.assertEqual(ck.last_subject(commits), "SCRUM-2: b")
+        self.assertEqual(ck.last_subject([]), "")
+
 
 if __name__ == "__main__":
     unittest.main()

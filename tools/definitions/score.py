@@ -286,7 +286,8 @@ def ready(base: str) -> int:
     def run(command: str):
         done = subprocess.run([sys.executable, *command.split()], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
         return command, done.returncode, (done.stdout + done.stderr).strip().splitlines()
-    commands = [f"tools/definitions/score.py --check --touched --base {base}", "tools/unify/persian_words.py --check", "tools/definitions/code_faults.py --check", *(f"tools/module-guard/{g.format(base=base)}" for g in GUARDS)]
+    commands = [f"tools/definitions/score.py --check --touched --base {base}", "tools/unify/persian_words.py --check", "tools/definitions/code_faults.py --check",
+                f"tools/commit-key-check/check_commit_keys.py --base {base}", *(f"tools/module-guard/{g.format(base=base)}" for g in GUARDS)]
     bad = 0
     with ThreadPoolExecutor(3) as pool:   # three at once: a build may run beside it
         for command, code, lines in pool.map(run, commands):

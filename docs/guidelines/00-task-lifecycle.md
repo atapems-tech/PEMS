@@ -153,7 +153,7 @@ Each one happened. Look at those your change can touch; numbered faults of the c
 ## 4a. Branches, merges and dependencies
 
 - **Merging into `main` needs no extra approval** (2026-10-29); a late merge is a defect. This covers working branches into `main`, not the list "ask before" in section 0.4.
-- **`module-guard` and `jira-key` are green at every merge** (2026-12-11). Only `module-code-lock` may be red, by the rule of [chapter 10](10-module-development-pattern.md) section 4a. The first two run on every pull request to `main` (`.github/workflows/module-guard.yml`, `.github/workflows/commit-key-check.yml`); GitHub does not block the merge, this rule does.
+- **`module-guard` and `jira-key` are green at every merge** (2026-12-11). Only `module-code-lock` may be red, by the rule of [chapter 10](10-module-development-pattern.md) section 4a. The first two run on every pull request to `main` (`.github/workflows/module-guard.yml`, `.github/workflows/commit-key-check.yml`); GitHub does not block the merge, this rule does. Both also run on your computer with `score.py --ready`: a red check on GitHub means that this was left out.
 - **Take in the newest `main` right before the shared build and again before the merge.** If what came in touches the code of the batch, build again.
 - **Conflicts go forward:** keep what both sides meant, never bring an older version back or drop the other side. A true conflict of intent goes to the owner.
 - Generated files, the model snapshot and the lists in `docs/audits/files` are made again, never merged by guess. Read the result of every joined shared file.

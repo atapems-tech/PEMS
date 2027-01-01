@@ -14,6 +14,7 @@ Read it before every push. Each fault happened here. **The numbers stay**; a mis
 - **119.** A required member left out, or a changed signature, breaks its callers. Set every required member, search code and tests for callers, and give a new parameter a default.
 - **120.** A second enum or constant for one meaning splits it. Search before you add one.
 - **121.** A dump or temporary file came into a commit. Stage only your paths after `git status`; in a worktree with other helpers write the names yourself, a list taken from `git status` holds their files too. A script with quotes or `$` is a file, not an inline text.
+- **132.** A new component came into `main` with a red check: its sample named a module. The pull requests after it failed on that one line too (29 December 2026). Read the first `FILE-AUDIT` or `MODULE-CODE` line of the log: it names the file. If you did not touch it, repair `main` first.
 
 ## Access and security
 
