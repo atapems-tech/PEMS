@@ -10,7 +10,7 @@
     <!-- Ed25519 (the BCL has no Ed25519 type). MIT-style licence, managed, runs offline. Recorded in plan row L_OSS. -->
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.6.2" />
     <!-- WMI signals on Windows only; never loaded on Linux. MIT. -->
-    <PackageReference Include="System.Management" Version="10.0.12" />
+    <PackageReference Include="System.Management" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
