@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 
 namespace PEMS.Web.Api;
@@ -79,7 +80,16 @@ public static class ApiProblem
 
     public static ObjectResult Unauthorized() => Build(401, "unauthorized", "Sign in is required.");
 
-    public static ObjectResult Forbidden() => Build(403, "forbidden", "You are not allowed to do this.");
+    public static ObjectResult Forbidden(string? detail = null) => Build(403, "forbidden", "You are not allowed to do this.", detail: detail);
+
+    /// <summary>The user is signed in and has the right, and must confirm the sign-in for this request: <paramref name="options"/> is the challenge of the
+    /// security key as JSON. The same request with the answer of the key in <c>webAuthnAssertionJson</c> goes on.</summary>
+    public static ObjectResult ConfirmSignIn(string? options, string? detail)
+    {
+        var problem = Build(403, "confirm-sign-in", "Confirm your sign-in with your security key and send the request again.", detail: detail);
+        if (options is not null) ((ApiProblemDetails)problem.Value!).Extensions["options"] = JsonSerializer.Deserialize<JsonElement>(options);
+        return problem;
+    }
 
     public static ObjectResult Server() => Build(500, "server-error", "The server could not complete the request.");
 

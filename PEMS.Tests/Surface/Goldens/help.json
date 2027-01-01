@@ -7106,19 +7106,19 @@
         "fa": "تصویر راهنما"
       }
     },
-    "GET /api/help/article": {
+    "GET /api/v1/help/article": {
       "kind": "api",
       "runs": "/d/help.article"
     },
-    "GET /api/help/article/{id}": {
+    "GET /api/v1/help/article/{id}": {
       "kind": "api",
       "runs": "/d/help.article"
     },
-    "GET /api/help/visual": {
+    "GET /api/v1/help/visual": {
       "kind": "api",
       "runs": "/d/help.visual"
     },
-    "GET /api/help/visual/{id}": {
+    "GET /api/v1/help/visual/{id}": {
       "kind": "api",
       "runs": "/d/help.visual"
     }
@@ -7451,10 +7451,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7559,10 +7559,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7667,10 +7667,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7775,10 +7775,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7883,10 +7883,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7991,10 +7991,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -8099,10 +8099,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -8207,10 +8207,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -8315,10 +8315,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -8423,10 +8423,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -8531,10 +8531,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -8639,10 +8639,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -8747,10 +8747,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -8855,10 +8855,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -8963,10 +8963,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -9097,10 +9097,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {
         "admin.help": true
@@ -9207,10 +9207,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -9315,10 +9315,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -9423,10 +9423,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -9531,10 +9531,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -9639,10 +9639,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -9747,10 +9747,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -9855,10 +9855,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -9963,10 +9963,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -10071,10 +10071,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -10179,10 +10179,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -10287,10 +10287,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -10395,10 +10395,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -10503,10 +10503,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -10611,10 +10611,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -10719,10 +10719,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -10827,10 +10827,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -10935,10 +10935,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -11043,10 +11043,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -11151,10 +11151,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -11259,10 +11259,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -11367,10 +11367,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -11475,10 +11475,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -11583,10 +11583,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -11691,10 +11691,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -11799,10 +11799,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -11907,10 +11907,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -12015,10 +12015,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -12123,10 +12123,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -12231,10 +12231,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -12339,10 +12339,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -12447,10 +12447,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -12555,10 +12555,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -12663,10 +12663,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -12771,10 +12771,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -12879,10 +12879,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -12987,10 +12987,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -13095,10 +13095,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -13203,10 +13203,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -13311,10 +13311,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -13419,10 +13419,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -13527,10 +13527,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -13635,10 +13635,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -13743,10 +13743,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -13851,10 +13851,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -13959,10 +13959,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -14067,10 +14067,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -14175,10 +14175,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -14283,10 +14283,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -14391,10 +14391,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -14499,10 +14499,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -14607,10 +14607,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -14715,10 +14715,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -14823,10 +14823,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -14931,10 +14931,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -15039,10 +15039,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -15147,10 +15147,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -15255,10 +15255,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -15363,10 +15363,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -15471,10 +15471,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -15579,10 +15579,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -15687,10 +15687,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -15795,10 +15795,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -15903,10 +15903,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -16037,10 +16037,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {
         "admin.help": true
@@ -16147,10 +16147,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -16255,10 +16255,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {
@@ -16363,10 +16363,10 @@
         "/p/help.article._detail": true,
         "/p/help.visual": true,
         "/p/help.visual._detail": true,
-        "GET /api/help/article": true,
-        "GET /api/help/article/{id}": true,
-        "GET /api/help/visual": true,
-        "GET /api/help/visual/{id}": true
+        "GET /api/v1/help/article": true,
+        "GET /api/v1/help/article/{id}": true,
+        "GET /api/v1/help/visual": true,
+        "GET /api/v1/help/visual/{id}": true
       },
       "menu": {},
       "shows": {

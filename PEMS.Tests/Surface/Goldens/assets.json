@@ -74,6 +74,7 @@
         "dataSource": "assets.classification-rule",
         "fileName": "assets-classification-rule",
         "format": "xlsx",
+        "get": true,
         "title": {
           "en": "Equipment classification rule",
           "fa": "قاعده‌ی طبقه‌بندی تجهیز"
@@ -143,6 +144,7 @@
         "dataSource": "assets.settings",
         "fileName": "assets-settings",
         "format": "xlsx",
+        "get": true,
         "title": {
           "en": "Asset settings",
           "fa": "تنظیمات دارایی‌ها"
@@ -1946,7 +1948,7 @@
           },
           "component": "data-grid",
           "links": {
-            "exportUrl": "/api/assets/classification-rule/export",
+            "exportUrl": "/a/assets.classification-rule.export",
             "url": "/d/assets.classification-rule"
           }
         },
@@ -2752,7 +2754,7 @@
           },
           "component": "data-grid",
           "links": {
-            "exportUrl": "/api/assets/settings/export",
+            "exportUrl": "/a/assets.settings.export",
             "url": "/d/assets.settings"
           }
         },
@@ -2850,67 +2852,75 @@
       "found": false,
       "kind": "page"
     },
-    "DELETE /api/assets/classification-rule/{id}": {
+    "DELETE /api/v1/assets/classification-rule/{id}": {
       "kind": "api",
       "runs": "/a/assets.classification-rule.delete"
     },
-    "DELETE /api/assets/settings/{id}": {
+    "DELETE /api/v1/assets/settings/{id}": {
       "kind": "api",
       "runs": "/a/assets.settings.delete"
     },
-    "GET /api/assets/classification-rule": {
+    "GET /api/v1/assets/classification-rule": {
       "kind": "api",
       "runs": "/d/assets.classification-rule"
     },
-    "GET /api/assets/classification-rule/export": {
+    "GET /api/v1/assets/classification-rule/export": {
       "kind": "api",
       "runs": "/a/assets.classification-rule.export"
     },
-    "GET /api/assets/classification-rule/{id}": {
+    "GET /api/v1/assets/classification-rule/{id}": {
       "kind": "api",
       "runs": "/d/assets.classification-rule"
     },
-    "GET /api/assets/equipment-class": {
+    "GET /api/v1/assets/equipment-class": {
       "kind": "api",
       "runs": "/d/assets.equipment-class"
     },
-    "GET /api/assets/equipment-class/{id}": {
+    "GET /api/v1/assets/equipment-class/{id}": {
       "kind": "api",
       "runs": "/d/assets.equipment-class"
     },
-    "GET /api/assets/equipment-criticality": {
+    "GET /api/v1/assets/equipment-criticality": {
       "kind": "api",
       "runs": "/d/assets.equipment-criticality"
     },
-    "GET /api/assets/equipment-criticality/{id}": {
+    "GET /api/v1/assets/equipment-criticality/{id}": {
       "kind": "api",
       "runs": "/d/assets.equipment-criticality"
     },
-    "GET /api/assets/settings": {
+    "GET /api/v1/assets/settings": {
       "kind": "api",
       "runs": "/d/assets.settings"
     },
-    "GET /api/assets/settings/export": {
+    "GET /api/v1/assets/settings/export": {
       "kind": "api",
       "runs": "/a/assets.settings.export"
     },
-    "GET /api/assets/settings/{id}": {
+    "GET /api/v1/assets/settings/{id}": {
       "kind": "api",
       "runs": "/d/assets.settings"
     },
-    "POST /api/assets/classification-rule": {
+    "PATCH /api/v1/assets/classification-rule/{id}": {
       "kind": "api",
       "runs": "/a/assets.classification-rule.save"
     },
-    "POST /api/assets/settings": {
+    "PATCH /api/v1/assets/settings/{id}": {
       "kind": "api",
       "runs": "/a/assets.settings.save"
     },
-    "PUT /api/assets/classification-rule/{id}": {
+    "POST /api/v1/assets/classification-rule": {
       "kind": "api",
       "runs": "/a/assets.classification-rule.save"
     },
-    "PUT /api/assets/settings/{id}": {
+    "POST /api/v1/assets/settings": {
+      "kind": "api",
+      "runs": "/a/assets.settings.save"
+    },
+    "PUT /api/v1/assets/classification-rule/{id}": {
+      "kind": "api",
+      "runs": "/a/assets.classification-rule.save"
+    },
+    "PUT /api/v1/assets/settings/{id}": {
       "kind": "api",
       "runs": "/a/assets.settings.save"
     }
@@ -3886,10 +3896,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3932,10 +3942,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3978,10 +3988,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4024,10 +4034,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4070,10 +4080,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4116,10 +4126,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4162,10 +4172,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4208,10 +4218,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4254,10 +4264,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4300,10 +4310,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4346,10 +4356,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4392,10 +4402,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4438,10 +4448,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4484,10 +4494,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4530,10 +4540,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4576,10 +4586,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {
         "cmms.asset": true
@@ -4624,10 +4634,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {
         "cmms.asset": true
@@ -4672,10 +4682,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4718,10 +4728,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4764,10 +4774,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4810,10 +4820,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4856,10 +4866,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4902,10 +4912,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4948,10 +4958,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4994,10 +5004,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5040,10 +5050,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5086,10 +5096,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5132,10 +5142,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5178,10 +5188,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5224,10 +5234,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5270,10 +5280,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5316,10 +5326,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5362,10 +5372,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5408,10 +5418,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5454,10 +5464,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5500,10 +5510,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5546,10 +5556,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5592,10 +5602,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5638,10 +5648,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5684,10 +5694,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5730,10 +5740,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5776,10 +5786,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5822,10 +5832,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {
         "cmms.asset": true
@@ -5874,10 +5884,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5920,10 +5930,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5966,10 +5976,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6012,10 +6022,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6058,10 +6068,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6104,10 +6114,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6150,10 +6160,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6196,10 +6206,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6242,10 +6252,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6288,10 +6298,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6334,10 +6344,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6380,10 +6390,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6426,10 +6436,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6472,10 +6482,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6518,10 +6528,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6564,10 +6574,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6610,10 +6620,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6656,10 +6666,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6702,10 +6712,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6748,10 +6758,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6794,10 +6804,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6840,10 +6850,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6886,10 +6896,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6932,10 +6942,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -6978,10 +6988,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7024,10 +7034,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7070,10 +7080,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7116,10 +7126,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7162,10 +7172,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7208,10 +7218,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7254,10 +7264,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7300,10 +7310,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7346,10 +7356,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7392,10 +7402,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7438,10 +7448,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7484,10 +7494,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7558,22 +7568,24 @@
         "/p/assets.equipment-criticality._detail": true,
         "/p/assets.settings": true,
         "/p/assets.settings._detail": true,
-        "DELETE /api/assets/classification-rule/{id}": true,
-        "DELETE /api/assets/settings/{id}": true,
-        "GET /api/assets/classification-rule": true,
-        "GET /api/assets/classification-rule/export": true,
-        "GET /api/assets/classification-rule/{id}": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true,
-        "GET /api/assets/settings": true,
-        "GET /api/assets/settings/export": true,
-        "GET /api/assets/settings/{id}": true,
-        "POST /api/assets/classification-rule": true,
-        "POST /api/assets/settings": true,
-        "PUT /api/assets/classification-rule/{id}": true,
-        "PUT /api/assets/settings/{id}": true
+        "DELETE /api/v1/assets/classification-rule/{id}": true,
+        "DELETE /api/v1/assets/settings/{id}": true,
+        "GET /api/v1/assets/classification-rule": true,
+        "GET /api/v1/assets/classification-rule/export": true,
+        "GET /api/v1/assets/classification-rule/{id}": true,
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true,
+        "GET /api/v1/assets/settings": true,
+        "GET /api/v1/assets/settings/export": true,
+        "GET /api/v1/assets/settings/{id}": true,
+        "PATCH /api/v1/assets/classification-rule/{id}": true,
+        "PATCH /api/v1/assets/settings/{id}": true,
+        "POST /api/v1/assets/classification-rule": true,
+        "POST /api/v1/assets/settings": true,
+        "PUT /api/v1/assets/classification-rule/{id}": true,
+        "PUT /api/v1/assets/settings/{id}": true
       },
       "menu": {
         "assets.classification-rule": true,
@@ -7650,10 +7662,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7696,10 +7708,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {
@@ -7742,10 +7754,10 @@
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
-        "GET /api/assets/equipment-class": true,
-        "GET /api/assets/equipment-class/{id}": true,
-        "GET /api/assets/equipment-criticality": true,
-        "GET /api/assets/equipment-criticality/{id}": true
+        "GET /api/v1/assets/equipment-class": true,
+        "GET /api/v1/assets/equipment-class/{id}": true,
+        "GET /api/v1/assets/equipment-criticality": true,
+        "GET /api/v1/assets/equipment-criticality/{id}": true
       },
       "menu": {},
       "shows": {

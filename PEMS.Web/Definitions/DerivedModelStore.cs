@@ -171,8 +171,8 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
                     return true;
         }
 
-        // a screen, page or form that names it: /a/m.x.{verb}, "actionKey": "m.x.{verb}", for the export also /api/m/x/export
-        return index.Named.Contains(model.Key + "." + verb) || verb == "export" && index.Exports.Contains(model.Address);
+        // a screen, page or form that names it: /a/m.x.{verb}, "actionKey": "m.x.{verb}"
+        return index.Named.Contains(model.Key + "." + verb);
     }
 
     private async Task<OfferIndex> OfferIndexAsync(ModelInfo model, string appKey, CancellationToken ct)

@@ -8,6 +8,7 @@
 //   add  --summary-export tools/loadtest/results/api_baseline_summary.json  to store the result.
 //
 // The account must hold the permissions DisciplineMaster:View and Definitions:View (the loadtest accounts are created by tools/LoadTestSeed).
+// -e MODEL=<module>/<model> also reads the rows of that model; the account then needs its read right.
 
 import http from 'k6/http';
 import { check, sleep } from 'k6';
@@ -20,6 +21,7 @@ if (!PASSWORD) {
 }
 const VUS = parseInt(__ENV.VUS || '5', 10);
 const DURATION = __ENV.DURATION || '60s';
+const MODEL = __ENV.MODEL;
 const USER_PREFIX = __ENV.USER_PREFIX || 'loadtest';
 
 export const apiErrorRate = new Rate('pems_api_error_rate');
@@ -44,6 +46,8 @@ export const options = {
         'http_req_duration{name:GET /api/v1/disciplines/{id}}': ['p(95)<200'],
         'http_req_duration{name:GET /api/v1/definitions}': ['p(95)<300'],
         'http_req_duration{name:GET /api/v1/definitions/{id}}': ['p(95)<200'],
+        'http_req_duration{name:GET /api/v1/{module}/{model}}': ['p(95)<300'],
+        'http_req_duration{name:GET /api/v1/{module}/{model}/{id}}': ['p(95)<300'],
         'http_req_duration{name:GET /api/v1/openapi.json}': ['p(95)<500'],
     },
 };
@@ -89,6 +93,13 @@ export default function () {
     let defId = null;
     try { defId = defs.json('items.0.id'); } catch (e) { defId = null; }
     if (defId) get(`/api/v1/definitions/${defId}`, 'GET /api/v1/definitions/{id}');
+
+    if (MODEL) {
+        const rows = get(`/api/v1/${MODEL}?pageSize=25`, 'GET /api/v1/{module}/{model}');
+        let rowId = null;
+        try { rowId = rows.json('items.0.id'); } catch (e) { rowId = null; }
+        if (rowId) get(`/api/v1/${MODEL}/${rowId}`, 'GET /api/v1/{module}/{model}/{id}');
+    }
 
     get('/api/v1/openapi.json', 'GET /api/v1/openapi.json');
     sleep(0.5 + Math.random());

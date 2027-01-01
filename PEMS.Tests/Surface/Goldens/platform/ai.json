@@ -878,6 +878,7 @@
         "dataSource": "ai.settings",
         "fileName": "ai-settings",
         "format": "xlsx",
+        "get": true,
         "title": {
           "en": "AI settings",
           "fa": "تنظیمات هوش مصنوعی"
@@ -5430,7 +5431,7 @@
           },
           "component": "data-grid",
           "links": {
-            "exportUrl": "/api/ai/settings/export",
+            "exportUrl": "/a/ai.settings.export",
             "url": "/d/ai.settings"
           }
         },
@@ -5662,27 +5663,31 @@
       "found": false,
       "kind": "page"
     },
-    "DELETE /api/ai/settings/{id}": {
+    "DELETE /api/v1/ai/settings/{id}": {
       "kind": "api",
       "runs": "/a/ai.settings.delete"
     },
-    "GET /api/ai/settings": {
+    "GET /api/v1/ai/settings": {
       "kind": "api",
       "runs": "/d/ai.settings"
     },
-    "GET /api/ai/settings/export": {
+    "GET /api/v1/ai/settings/export": {
       "kind": "api",
       "runs": "/a/ai.settings.export"
     },
-    "GET /api/ai/settings/{id}": {
+    "GET /api/v1/ai/settings/{id}": {
       "kind": "api",
       "runs": "/d/ai.settings"
     },
-    "POST /api/ai/settings": {
+    "PATCH /api/v1/ai/settings/{id}": {
       "kind": "api",
       "runs": "/a/ai.settings.save"
     },
-    "PUT /api/ai/settings/{id}": {
+    "POST /api/v1/ai/settings": {
+      "kind": "api",
+      "runs": "/a/ai.settings.save"
+    },
+    "PUT /api/v1/ai/settings/{id}": {
       "kind": "api",
       "runs": "/a/ai.settings.save"
     }
@@ -7574,12 +7579,13 @@
         "/p/ai-search": true,
         "/p/ai.settings": true,
         "/p/ai.settings._detail": true,
-        "DELETE /api/ai/settings/{id}": true,
-        "GET /api/ai/settings": true,
-        "GET /api/ai/settings/export": true,
-        "GET /api/ai/settings/{id}": true,
-        "POST /api/ai/settings": true,
-        "PUT /api/ai/settings/{id}": true
+        "DELETE /api/v1/ai/settings/{id}": true,
+        "GET /api/v1/ai/settings": true,
+        "GET /api/v1/ai/settings/export": true,
+        "GET /api/v1/ai/settings/{id}": true,
+        "PATCH /api/v1/ai/settings/{id}": true,
+        "POST /api/v1/ai/settings": true,
+        "PUT /api/v1/ai/settings/{id}": true
       },
       "menu": {
         "admin.aiextraction": true,

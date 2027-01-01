@@ -51,7 +51,7 @@ public class ApiPolicyGateTests
         {
             var template = c.GetCustomAttribute<RouteAttribute>()?.Template;
             Assert.True(template != null && template.StartsWith(ApiControllerBase.Prefix + "/", StringComparison.Ordinal), $"{c.Name} needs a [Route] under {ApiControllerBase.Prefix}");
-            Assert.Matches("^api/v1(/[a-z0-9]+(-[a-z0-9]+)*)+$", template!);
+            Assert.Matches(@"^api/v1(/[a-z0-9]+(-[a-z0-9]+)*|/\{[a-z]+\})+$", template!);   // {module}/{model}: the slugs of a model
         }
     }
 

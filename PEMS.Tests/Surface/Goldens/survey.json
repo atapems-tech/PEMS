@@ -10521,71 +10521,79 @@
       "kind": "slug",
       "target": "/p/survey.results"
     },
-    "DELETE /api/survey/question/{id}": {
+    "DELETE /api/v1/survey/question/{id}": {
       "kind": "api",
       "runs": "/a/survey.question.delete"
     },
-    "GET /api/survey/answer": {
+    "GET /api/v1/survey/answer": {
       "kind": "api",
       "runs": "/d/survey.answer"
     },
-    "GET /api/survey/answer/{id}": {
+    "GET /api/v1/survey/answer/{id}": {
       "kind": "api",
       "runs": "/d/survey.answer"
     },
-    "GET /api/survey/campaign": {
+    "GET /api/v1/survey/campaign": {
       "kind": "api",
       "runs": "/d/survey.campaign"
     },
-    "GET /api/survey/campaign-question": {
+    "GET /api/v1/survey/campaign-question": {
       "kind": "api",
       "runs": "/d/survey.campaign-question"
     },
-    "GET /api/survey/campaign-question/{id}": {
+    "GET /api/v1/survey/campaign-question/{id}": {
       "kind": "api",
       "runs": "/d/survey.campaign-question"
     },
-    "GET /api/survey/campaign/{id}": {
+    "GET /api/v1/survey/campaign/{id}": {
       "kind": "api",
       "runs": "/d/survey.campaign"
     },
-    "GET /api/survey/question": {
+    "GET /api/v1/survey/question": {
       "kind": "api",
       "runs": "/d/survey.question"
     },
-    "GET /api/survey/question/{id}": {
+    "GET /api/v1/survey/question/{id}": {
       "kind": "api",
       "runs": "/d/survey.question"
     },
-    "GET /api/survey/questionnaire": {
+    "GET /api/v1/survey/questionnaire": {
       "kind": "api",
       "runs": "/d/survey.questionnaire"
     },
-    "GET /api/survey/questionnaire/{id}": {
+    "GET /api/v1/survey/questionnaire/{id}": {
       "kind": "api",
       "runs": "/d/survey.questionnaire"
     },
-    "GET /api/survey/response": {
+    "GET /api/v1/survey/response": {
       "kind": "api",
       "runs": "/d/survey.response"
     },
-    "GET /api/survey/response/{id}": {
+    "GET /api/v1/survey/response/{id}": {
       "kind": "api",
       "runs": "/d/survey.response"
     },
-    "POST /api/survey/campaign": {
+    "PATCH /api/v1/survey/campaign/{id}": {
       "kind": "api",
       "runs": "/a/survey.campaign.save"
     },
-    "POST /api/survey/questionnaire": {
+    "PATCH /api/v1/survey/questionnaire/{id}": {
       "kind": "api",
       "runs": "/a/survey.questionnaire.save"
     },
-    "PUT /api/survey/campaign/{id}": {
+    "POST /api/v1/survey/campaign": {
       "kind": "api",
       "runs": "/a/survey.campaign.save"
     },
-    "PUT /api/survey/questionnaire/{id}": {
+    "POST /api/v1/survey/questionnaire": {
+      "kind": "api",
+      "runs": "/a/survey.questionnaire.save"
+    },
+    "PUT /api/v1/survey/campaign/{id}": {
+      "kind": "api",
+      "runs": "/a/survey.campaign.save"
+    },
+    "PUT /api/v1/survey/questionnaire/{id}": {
       "kind": "api",
       "runs": "/a/survey.questionnaire.save"
     }
@@ -11077,18 +11085,18 @@
         "/survey/response/new": true,
         "/survey/response/{id}": true,
         "/survey/results": true,
-        "GET /api/survey/answer": true,
-        "GET /api/survey/answer/{id}": true,
-        "GET /api/survey/campaign": true,
-        "GET /api/survey/campaign-question": true,
-        "GET /api/survey/campaign-question/{id}": true,
-        "GET /api/survey/campaign/{id}": true,
-        "GET /api/survey/question": true,
-        "GET /api/survey/question/{id}": true,
-        "GET /api/survey/questionnaire": true,
-        "GET /api/survey/questionnaire/{id}": true,
-        "GET /api/survey/response": true,
-        "GET /api/survey/response/{id}": true
+        "GET /api/v1/survey/answer": true,
+        "GET /api/v1/survey/answer/{id}": true,
+        "GET /api/v1/survey/campaign": true,
+        "GET /api/v1/survey/campaign-question": true,
+        "GET /api/v1/survey/campaign-question/{id}": true,
+        "GET /api/v1/survey/campaign/{id}": true,
+        "GET /api/v1/survey/question": true,
+        "GET /api/v1/survey/question/{id}": true,
+        "GET /api/v1/survey/questionnaire": true,
+        "GET /api/v1/survey/questionnaire/{id}": true,
+        "GET /api/v1/survey/response": true,
+        "GET /api/v1/survey/response/{id}": true
       },
       "menu": {
         "survey": true,
@@ -11335,23 +11343,25 @@
         "/survey/response/new": true,
         "/survey/response/{id}": true,
         "/survey/results": true,
-        "DELETE /api/survey/question/{id}": true,
-        "GET /api/survey/answer": true,
-        "GET /api/survey/answer/{id}": true,
-        "GET /api/survey/campaign": true,
-        "GET /api/survey/campaign-question": true,
-        "GET /api/survey/campaign-question/{id}": true,
-        "GET /api/survey/campaign/{id}": true,
-        "GET /api/survey/question": true,
-        "GET /api/survey/question/{id}": true,
-        "GET /api/survey/questionnaire": true,
-        "GET /api/survey/questionnaire/{id}": true,
-        "GET /api/survey/response": true,
-        "GET /api/survey/response/{id}": true,
-        "POST /api/survey/campaign": true,
-        "POST /api/survey/questionnaire": true,
-        "PUT /api/survey/campaign/{id}": true,
-        "PUT /api/survey/questionnaire/{id}": true
+        "DELETE /api/v1/survey/question/{id}": true,
+        "GET /api/v1/survey/answer": true,
+        "GET /api/v1/survey/answer/{id}": true,
+        "GET /api/v1/survey/campaign": true,
+        "GET /api/v1/survey/campaign-question": true,
+        "GET /api/v1/survey/campaign-question/{id}": true,
+        "GET /api/v1/survey/campaign/{id}": true,
+        "GET /api/v1/survey/question": true,
+        "GET /api/v1/survey/question/{id}": true,
+        "GET /api/v1/survey/questionnaire": true,
+        "GET /api/v1/survey/questionnaire/{id}": true,
+        "GET /api/v1/survey/response": true,
+        "GET /api/v1/survey/response/{id}": true,
+        "PATCH /api/v1/survey/campaign/{id}": true,
+        "PATCH /api/v1/survey/questionnaire/{id}": true,
+        "POST /api/v1/survey/campaign": true,
+        "POST /api/v1/survey/questionnaire": true,
+        "PUT /api/v1/survey/campaign/{id}": true,
+        "PUT /api/v1/survey/questionnaire/{id}": true
       },
       "menu": {
         "survey": true,
@@ -11613,18 +11623,18 @@
         "/survey/response/list": true,
         "/survey/response/new": true,
         "/survey/response/{id}": true,
-        "GET /api/survey/answer": true,
-        "GET /api/survey/answer/{id}": true,
-        "GET /api/survey/campaign": true,
-        "GET /api/survey/campaign-question": true,
-        "GET /api/survey/campaign-question/{id}": true,
-        "GET /api/survey/campaign/{id}": true,
-        "GET /api/survey/question": true,
-        "GET /api/survey/question/{id}": true,
-        "GET /api/survey/questionnaire": true,
-        "GET /api/survey/questionnaire/{id}": true,
-        "GET /api/survey/response": true,
-        "GET /api/survey/response/{id}": true
+        "GET /api/v1/survey/answer": true,
+        "GET /api/v1/survey/answer/{id}": true,
+        "GET /api/v1/survey/campaign": true,
+        "GET /api/v1/survey/campaign-question": true,
+        "GET /api/v1/survey/campaign-question/{id}": true,
+        "GET /api/v1/survey/campaign/{id}": true,
+        "GET /api/v1/survey/question": true,
+        "GET /api/v1/survey/question/{id}": true,
+        "GET /api/v1/survey/questionnaire": true,
+        "GET /api/v1/survey/questionnaire/{id}": true,
+        "GET /api/v1/survey/response": true,
+        "GET /api/v1/survey/response/{id}": true
       },
       "menu": {
         "survey": true,
@@ -11820,23 +11830,25 @@
         "/survey/response/new": true,
         "/survey/response/{id}": true,
         "/survey/results": true,
-        "DELETE /api/survey/question/{id}": true,
-        "GET /api/survey/answer": true,
-        "GET /api/survey/answer/{id}": true,
-        "GET /api/survey/campaign": true,
-        "GET /api/survey/campaign-question": true,
-        "GET /api/survey/campaign-question/{id}": true,
-        "GET /api/survey/campaign/{id}": true,
-        "GET /api/survey/question": true,
-        "GET /api/survey/question/{id}": true,
-        "GET /api/survey/questionnaire": true,
-        "GET /api/survey/questionnaire/{id}": true,
-        "GET /api/survey/response": true,
-        "GET /api/survey/response/{id}": true,
-        "POST /api/survey/campaign": true,
-        "POST /api/survey/questionnaire": true,
-        "PUT /api/survey/campaign/{id}": true,
-        "PUT /api/survey/questionnaire/{id}": true
+        "DELETE /api/v1/survey/question/{id}": true,
+        "GET /api/v1/survey/answer": true,
+        "GET /api/v1/survey/answer/{id}": true,
+        "GET /api/v1/survey/campaign": true,
+        "GET /api/v1/survey/campaign-question": true,
+        "GET /api/v1/survey/campaign-question/{id}": true,
+        "GET /api/v1/survey/campaign/{id}": true,
+        "GET /api/v1/survey/question": true,
+        "GET /api/v1/survey/question/{id}": true,
+        "GET /api/v1/survey/questionnaire": true,
+        "GET /api/v1/survey/questionnaire/{id}": true,
+        "GET /api/v1/survey/response": true,
+        "GET /api/v1/survey/response/{id}": true,
+        "PATCH /api/v1/survey/campaign/{id}": true,
+        "PATCH /api/v1/survey/questionnaire/{id}": true,
+        "POST /api/v1/survey/campaign": true,
+        "POST /api/v1/survey/questionnaire": true,
+        "PUT /api/v1/survey/campaign/{id}": true,
+        "PUT /api/v1/survey/questionnaire/{id}": true
       },
       "menu": {
         "survey": true,

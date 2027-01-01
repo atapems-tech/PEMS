@@ -214,6 +214,7 @@ public static partial class ModelDefaults
         {
             ["dataSource"] = model.Key,
             ["format"] = "xlsx",
+            ["get"] = true,   // the export button of the list is a link
             ["fileName"] = model.Module + "-" + model.Slug,
             ["title"] = model.Title.DeepClone(),
             ["columns"] = columns,

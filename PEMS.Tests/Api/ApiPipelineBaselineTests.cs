@@ -44,10 +44,12 @@ public class ApiPipelineBaselineTests : IAsyncLifetime
     [InlineData("/api/v1/disciplines?pageSize=25&sort=name")]
     [InlineData("/api/v1/disciplines/1")]
     [InlineData("/api/v1/definitions?pageSize=25&sort=key")]
+    [InlineData("/api/v1/shop/item?pageSize=25")]
+    [InlineData("/api/v1/shop/item/1")]
     [InlineData("/api/v1/openapi.json")]
     public async Task Read_endpoints_stay_inside_the_in_process_budget_without_errors(string path)
     {
-        for (var i = 0; i < 30; i++) _host.Disciplines.Seed("D" + i, "Discipline " + i);
+        for (var i = 0; i < 30; i++) { _host.Disciplines.Seed("D" + i, "Discipline " + i); _host.Shop.Add("shop.item", ("name", "Item " + i)); }
         var (p50, p95, failed) = await MeasureAsync(path);
         _output.WriteLine($"{path}: p50 {p50:F2} ms, p95 {p95:F2} ms, failed {failed}/{Requests}");
         Assert.Equal(0, failed);

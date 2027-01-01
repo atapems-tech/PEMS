@@ -59,7 +59,7 @@ public static class ModelDerivedOff
     /// <summary>The derived step action <c>m.x.transition</c> (and its API): the flow then moves only through the model's own actions (their writes and
     /// checks).</summary>
     public const string Transition = "transition";
-    /// <summary>The derived reads: no derived list or detail page, no derived rows (<c>GET /api/m/x</c>, <c>/d/m.x</c>) and no derived choices
+    /// <summary>The derived reads: no derived list or detail page, no derived rows (<c>GET /api/v1/m/x</c>, <c>/d/m.x</c>) and no derived choices
     /// (<c>m.x.options</c>, <c>m.x.f.options</c>), so the rows are read only through the model's own sources, each with its own right.</summary>
     public const string Read = "read";
     public static readonly IReadOnlyList<string> Verbs = [Create, Edit, Delete, Export, Toggle, Transition, Read];

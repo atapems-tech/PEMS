@@ -50,15 +50,17 @@ public sealed class ApiConformanceHost : IAsyncDisposable
     public HttpClient Client { get; }
     public FakePermissionService Permissions { get; }
     public FakeDisciplineService Disciplines { get; }
+    public ShopModels Shop { get; }
 
     private string? _csrfToken;
     private string? _csrfCookie;
 
-    private ApiConformanceHost(WebApplication app, FakePermissionService permissions, FakeDisciplineService disciplines)
+    private ApiConformanceHost(WebApplication app, FakePermissionService permissions, FakeDisciplineService disciplines, ShopModels shop)
     {
         _app = app;
         Permissions = permissions;
         Disciplines = disciplines;
+        Shop = shop;
         Client = app.GetTestClient();
     }
 
@@ -66,6 +68,7 @@ public sealed class ApiConformanceHost : IAsyncDisposable
     {
         var permissions = new FakePermissionService();
         var disciplines = new FakeDisciplineService();
+        var shop = new ShopModels();
         var database = "conformance-" + Guid.NewGuid();
 
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
@@ -97,7 +100,7 @@ public sealed class ApiConformanceHost : IAsyncDisposable
         builder.Services.AddSingleton(new DefinitionLimits());
         builder.Services.AddDbContext<PEMSDbContext>(o => o.UseInMemoryDatabase(database));
         builder.Services.AddScoped<DefinitionStore>();
-        builder.Services.AddScoped<IDefinitionStore>(sp => sp.GetRequiredService<DefinitionStore>());
+        ShopModels.Register(builder.Services, shop);
         builder.Services.AddScoped<IDefinitionService, DefinitionService>();
         builder.Services.AddScoped<IDefinitionImpact, DefinitionImpactService>();
         builder.Services.AddScoped<DefinitionPublishGuard>();
@@ -115,10 +118,15 @@ public sealed class ApiConformanceHost : IAsyncDisposable
         });
         app.MapGet("/test/page", () => "a page of the site").RequireAuthorization();
         await app.StartAsync();
-        return new ApiConformanceHost(app, permissions, disciplines);
+        return new ApiConformanceHost(app, permissions, disciplines, shop);
     }
 
-    public async Task<JsonDocument> OpenApiAsync() => JsonDocument.Parse(await Client.GetStringAsync("/api/v1/openapi.json"));
+    /// <summary>The document the signed-in user gets: it has the models the user may see.</summary>
+    public async Task<JsonDocument> OpenApiAsync()
+    {
+        var answer = await SendAsync("GET", "/api/v1/openapi.json", csrf: false);
+        return JsonDocument.Parse(await answer.Content.ReadAsStringAsync());
+    }
 
     private async Task EnsureCsrfAsync()
     {

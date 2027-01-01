@@ -8,13 +8,14 @@ using PEMS.Web.Resources;
 namespace PEMS.Web.Api.V1;
 
 /// <summary>Pilot resource of the REST API (ADR-0009): discipline master data; the service does the work, this controller only maps HTTP to it. It names its
-/// model on purpose: the address is published (guideline 08). A new resource needs no controller, <c>ModelApiController</c> serves every model.</summary>
+/// model on purpose: the address is published (guideline 08). A new resource needs no controller: <see cref="ModelApiController"/> serves every model.</summary>
 [Route(Prefix + "/disciplines")]
 public sealed class DisciplinesApiController : ApiControllerBase
 {
     private const string Module = "DisciplineMaster";
-    private static readonly IReadOnlySet<string> SortFields = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "code", "name", "createdDate" };
-    private static readonly IReadOnlySet<string> FilterFields = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "isActive", "transmittalCode" };
+    private static readonly ApiListNames Names = new(DisciplineResource.FieldNames,
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "code", "name", "createdDate" },
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "isActive", "transmittalCode" });
 
     private readonly IDisciplineMasterService _service;
     private readonly IAuthorizationService _authorization;
@@ -39,27 +40,13 @@ public sealed class DisciplinesApiController : ApiControllerBase
         + "page and pageSize (offset paging, at most 10,000 rows).")]
     public async Task<IActionResult> List(CancellationToken ct)
     {
-        var errors = new List<ApiFieldError>();
-        ApiListQuery.TryParse(Request.Query, out var q, out var listErrors);
-        errors.AddRange(listErrors);
-        ApiFields.TryParse(Request.Query, DisciplineResource.FieldNames, out var fields, out var fieldErrors);
-        errors.AddRange(fieldErrors);
-        foreach (var (field, _) in q.Sort.Where(s => !SortFields.Contains(s.Field)))
-            errors.Add(new ApiFieldError("/sort", "unknown-field", "Api_Err_UnknownField", $"Cannot sort by '{field}'."));
-        foreach (var f in q.Filters.Keys.Where(k => !FilterFields.Contains(k)))
-            errors.Add(new ApiFieldError($"/filter/{f}", "unknown-field", "Api_Err_UnknownField", $"Cannot filter by '{f}'."));
-        bool? isActive = null;
-        if (q.Filters.TryGetValue("isActive", out var rawActive))
-        {
-            if (bool.TryParse(rawActive, out var b)) isActive = b;
-            else errors.Add(new ApiFieldError("/filter/isActive", "wrong-type", null, "Use true or false."));
-        }
+        var q = ApiListQuery.Read(Request.Query, Names, out var errors);
+        var isActive = q.Flag("isActive", errors);
         if (errors.Count > 0) return ApiProblem.Validation(errors);
 
-        q.Filters.TryGetValue("transmittalCode", out var transmittal);
-        var page = await _service.QueryAsync(new DisciplineQuery(q.Q, isActive, transmittal, q.Sort, q.Page, q.PageSize), ct);
+        var page = await _service.QueryAsync(new DisciplineQuery(q.Q, isActive, q.Filters.GetValueOrDefault("transmittalCode"), q.Sort, q.Page, q.PageSize), ct);
         var allowed = await AllowedActionsAsync();
-        var items = page.Items.Select(d => ApiFields.Project(DisciplineResource.From(d, allowed), fields)).ToList();
+        var items = page.Items.Select(d => ApiFields.Project(DisciplineResource.From(d, allowed), q.Fields)).ToList();
         return Ok(new ApiPage<object>(items, q.Page, q.PageSize, page.Total));
     }
 

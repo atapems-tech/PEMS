@@ -49,7 +49,7 @@ one golden's `definitions`, that no address is in two goldens, and that every sh
 | Section | What it holds |
 |---|---|
 | `definitions` | The shipped definitions of the group, by kind (the coverage list). |
-| `addresses` | Every address of the group: `/p/k`, `/f/k` (create), `/f/k/{id}` (edit), `/a/k`, `/d/k`, slug addresses `/m/x...`, `GET /api/m/x...`, `redirect /Old/Path`. Each entry has its kind, key, title (fa/en) and permission, the handler or provider, its roles and whether it has an access gate. A page lists its parts and their whole grid columns (every public property of `GridColumn`, row actions included) and links. A form lists its whole fields (every public property of `FieldDescriptor`, the columns of repeating rows included, nulls left out) and the action it submits to. |
+| `addresses` | Every address of the group: `/p/k`, `/f/k` (create), `/f/k/{id}` (edit), `/a/k`, `/d/k`, slug addresses `/m/x...`, `GET /api/v1/m/x...`, `redirect /Old/Path`. Each entry has its kind, key, title (fa/en) and permission, the handler or provider, its roles and whether it has an access gate. A page lists its parts and their whole grid columns (every public property of `GridColumn`, row actions included) and links. A form lists its whole fields (every public property of `FieldDescriptor`, the columns of repeating rows included, nulls left out) and the action it submits to. |
 | `workflows` | Statuses and transitions: roles and permission for a model flow, stages and transitions for a platform workflow. |
 | `menus` | The sidebar items of the group (by where they lead, else by their key), with their visibility rules. |
 | `appliers` | What the product's appliers reported about the group when the world was built, such as a grant to a role that does not exist. A fix shows as a change. |
@@ -65,13 +65,13 @@ SQL Server compares role and permission names without case; the in-memory databa
 
 A group's addresses are its own definitions, the addresses the model store derives for its models (`DerivedModelStore.DerivedKeys`), their slug addresses (`ModelAddresses.OfModel`,
 `ModelAddresses.OfScreen`, the table the rewrite itself reads; the rewrite of each sample must agree, else the entry shows `rewrite`), the API routes of `ModelApiController` with what each
-runs (`ModelApiController.Runners`, which the controller's methods read), and every
+runs (its `[ModelPermission]`), and every
 address of the group that a resolved page, form or action names. A derived address that resolves to nothing is left out. A named address that resolves to nothing is kept as
 `"found": false`: it is a broken link or a slug whose form has no such mode.
 
 ### Not covered, and why
 
-- **Code controllers under `/api/v1`, MVC areas and Razor pages**: these are not definitions and have no resolution path to read.
+- **The other controllers under `/api/v1`, MVC areas and Razor pages**: these are not definitions and have no resolution path to read.
 - **Parts hidden by their data** (an empty record, a missing row) and **row-level scopes** (entity row scopes, grid view scopes, the owner of a change set, the stage of a workflow
   instance, the access-control guard of an operation): the world has no rows.
 - **Edit-form row loaders** (`FormLoader`, `RecordFormLoader`): they are hydrators that read a row, not handlers.

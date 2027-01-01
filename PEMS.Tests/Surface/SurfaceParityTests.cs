@@ -2,6 +2,8 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Api;
+using PEMS.Web.Api.V1;
 using PEMS.Web.Controllers;
 using PEMS.Web.Definitions;
 using Xunit.Abstractions;
@@ -152,18 +154,18 @@ public sealed class SurfaceParityTests(SurfaceFixture fixture, ITestOutputHelper
         {
             var rule = new ModuleSwitch(module);
             foreach (var key in keys) Assert.True(rule.IsDisabled(key) == (SurfaceExtractor.GroupOf(key) == module), $"{module} / {key}");
-            foreach (var path in new[] { "/p/" + module + "-x", "/f/" + module + ".x/7", "/a/x-" + module, "/" + module + "/x/new", "/api/" + module + "/x", "/" + module, "/other/" + module })
+            foreach (var path in new[] { "/p/" + module + "-x", "/f/" + module + ".x/7", "/a/x-" + module, "/" + module + "/x/new", "/api/v1/" + module + "/x", "/" + module, "/other/" + module })
                 Assert.True(rule.IsDisabledPath(path) == (SurfaceExtractor.GroupOfPath(path) == module), $"{module} / {path}");
         }
     }
 
     [Fact]
-    public void Every_api_method_of_the_model_controller_runs_what_the_controller_names()
+    public void Every_api_method_of_the_model_controller_names_what_it_runs()
     {
         var routes = SurfaceExtractor.ApiRoutes();
         Assert.NotEmpty(routes);
-        Assert.All(routes, r => Assert.True(ModelApiController.Runners.ContainsKey(r.Method), $"ModelApiController.{r.Method} ({r.Verb} {r.Template}) has no runner in ModelApiController.Runners"));
-        Assert.Equal("/a/survey.question.save", ModelApiController.Runs(nameof(ModelApiController.Create), "survey.question"));
+        Assert.All(routes, r => Assert.True(r.Runs is not null, $"ModelApiController.{r.Method} ({r.Verb} {r.Template}) has no [ModelPermission]"));
+        Assert.Equal("/a/survey.question.save", ModelApi.Runs(ModelApi.Save, "survey.question"));
     }
 
     [Fact]

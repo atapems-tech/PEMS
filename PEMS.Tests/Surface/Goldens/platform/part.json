@@ -32,6 +32,7 @@
         "dataSource": "part-catalogue.limits",
         "fileName": "part-catalogue-limits",
         "format": "xlsx",
+        "get": true,
         "title": {
           "en": "Part catalogue limits",
           "fa": "حدهای کاتالوگ قطعات"
@@ -517,7 +518,7 @@
           },
           "component": "data-grid",
           "links": {
-            "exportUrl": "/api/part-catalogue/limits/export",
+            "exportUrl": "/a/part-catalogue.limits.export",
             "url": "/d/part-catalogue.limits"
           }
         },
@@ -1198,27 +1199,31 @@
       "kind": "slug",
       "target": "/f/part-catalogue.type-designation/{id}"
     },
-    "DELETE /api/part-catalogue/limits/{id}": {
+    "DELETE /api/v1/part-catalogue/limits/{id}": {
       "kind": "api",
       "runs": "/a/part-catalogue.limits.delete"
     },
-    "GET /api/part-catalogue/limits": {
+    "GET /api/v1/part-catalogue/limits": {
       "kind": "api",
       "runs": "/d/part-catalogue.limits"
     },
-    "GET /api/part-catalogue/limits/export": {
+    "GET /api/v1/part-catalogue/limits/export": {
       "kind": "api",
       "runs": "/a/part-catalogue.limits.export"
     },
-    "GET /api/part-catalogue/limits/{id}": {
+    "GET /api/v1/part-catalogue/limits/{id}": {
       "kind": "api",
       "runs": "/d/part-catalogue.limits"
     },
-    "POST /api/part-catalogue/limits": {
+    "PATCH /api/v1/part-catalogue/limits/{id}": {
       "kind": "api",
       "runs": "/a/part-catalogue.limits.save"
     },
-    "PUT /api/part-catalogue/limits/{id}": {
+    "POST /api/v1/part-catalogue/limits": {
+      "kind": "api",
+      "runs": "/a/part-catalogue.limits.save"
+    },
+    "PUT /api/v1/part-catalogue/limits/{id}": {
       "kind": "api",
       "runs": "/a/part-catalogue.limits.save"
     }
@@ -5436,12 +5441,13 @@
         "/part-catalogue/limits/new": true,
         "/part-catalogue/limits/{id}": true,
         "/part-catalogue/limits/{id}/edit": true,
-        "DELETE /api/part-catalogue/limits/{id}": true,
-        "GET /api/part-catalogue/limits": true,
-        "GET /api/part-catalogue/limits/export": true,
-        "GET /api/part-catalogue/limits/{id}": true,
-        "POST /api/part-catalogue/limits": true,
-        "PUT /api/part-catalogue/limits/{id}": true
+        "DELETE /api/v1/part-catalogue/limits/{id}": true,
+        "GET /api/v1/part-catalogue/limits": true,
+        "GET /api/v1/part-catalogue/limits/export": true,
+        "GET /api/v1/part-catalogue/limits/{id}": true,
+        "PATCH /api/v1/part-catalogue/limits/{id}": true,
+        "POST /api/v1/part-catalogue/limits": true,
+        "PUT /api/v1/part-catalogue/limits/{id}": true
       },
       "menu": {},
       "shows": {
@@ -5530,12 +5536,13 @@
         "/part-catalogue/limits/new": true,
         "/part-catalogue/limits/{id}": true,
         "/part-catalogue/limits/{id}/edit": true,
-        "DELETE /api/part-catalogue/limits/{id}": true,
-        "GET /api/part-catalogue/limits": true,
-        "GET /api/part-catalogue/limits/export": true,
-        "GET /api/part-catalogue/limits/{id}": true,
-        "POST /api/part-catalogue/limits": true,
-        "PUT /api/part-catalogue/limits/{id}": true
+        "DELETE /api/v1/part-catalogue/limits/{id}": true,
+        "GET /api/v1/part-catalogue/limits": true,
+        "GET /api/v1/part-catalogue/limits/export": true,
+        "GET /api/v1/part-catalogue/limits/{id}": true,
+        "PATCH /api/v1/part-catalogue/limits/{id}": true,
+        "POST /api/v1/part-catalogue/limits": true,
+        "PUT /api/v1/part-catalogue/limits/{id}": true
       },
       "menu": {},
       "shows": {

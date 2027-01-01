@@ -10,7 +10,9 @@ Part of the performance suite of row #202. Applies to the REST API under `/api/v
 | `GET /api/v1/disciplines/{id}` | 200 ms | < 1 % | |
 | `GET /api/v1/definitions?pageSize=25` | 300 ms | < 1 % | list, offset paging |
 | `GET /api/v1/definitions/{id}` | 200 ms | < 1 % | envelope with its versions |
-| `GET /api/v1/openapi.json` | 500 ms | < 1 % | generated per request today (about 35 ms in process); cache it if it ever shows up |
+| `GET /api/v1/{module}/{model}?pageSize=25` | 300 ms | < 1 % | the rows of a model, as its list page reads them |
+| `GET /api/v1/{module}/{model}/{id}` | 300 ms | < 1 % | the row, its version and the actions the user may take |
+| `GET /api/v1/openapi.json` | 500 ms | < 1 % | generated per request, with every model the user may read; measured only without the models (about 35 ms in process) |
 
 The same numbers are the thresholds of `tools/loadtest/pems-api-baseline.js`. A new endpoint gets a row here and a threshold there in the PR that adds it. The budgets are starting values: measure on the target hardware, then tighten them.
 
@@ -44,4 +46,4 @@ k6 run -e BASE_URL=http://localhost:5089 -e PEMS_LOADTEST_PASSWORD=... -e VUS=5 
   --summary-export tools/loadtest/results/api_baseline_summary.json tools/loadtest/pems-api-baseline.js
 ```
 
-Store `api_baseline_summary.json` (p95 per endpoint, error rate, requests per second) next to the other stage results and copy the p95 figures into a table here with the date and the hardware. The accounts need the permissions `DisciplineMaster:View` and `Definitions:View`.
+Store `api_baseline_summary.json` (p95 per endpoint, error rate, requests per second) next to the other stage results and copy the p95 figures into a table here with the date and the hardware. The accounts need the permissions `DisciplineMaster:View` and `Definitions:View`. With `-e MODEL=<module>/<model>` the run also reads that model; the accounts then need its read right.

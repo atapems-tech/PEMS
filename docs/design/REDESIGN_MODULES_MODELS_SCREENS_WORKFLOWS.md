@@ -184,7 +184,7 @@ Every definition has a slug, and every name in the system is built from slugs on
 | List, new, detail and edit pages | `/m/x`, `/m/x/new`, `/m/x/{id}`, `/m/x/{id}/edit` |
 | A screen of a model | `/m/x/<screen>` |
 | A module screen or dashboard | `/m/<screen>` |
-| The API | `/api/m/x` |
+| The API | `/api/v1/m/x` |
 | Permissions | `m.x.read`, `m.x.write`, `m.x.<transition>` |
 | Text keys (fa/en) | `m.x.f` |
 | The address of any definition | its parent's address, then `.<slug>`, for example `m`, `m.x`, `m.x.f` |
@@ -262,7 +262,7 @@ It stays in its own table, `admin.Workflows`, keyed by (module, model), so it ca
   - the admin-only publish, and the "ready to publish" queue.
 - **W2-B, designers:** the model designer (a field list using the slug input), the workflow designer for one model, and the module page.
 - **W2-C, slug addresses and derivation:**
-  - the `/m/x...` routes and `/api/m/x`;
+  - the `/m/x...` routes and `/api/v1/m/x`;
   - the default list, detail and form screens, and the save, delete and export actions;
   - the permissions `m.x.*` and the text keys `m.x.f`.
 

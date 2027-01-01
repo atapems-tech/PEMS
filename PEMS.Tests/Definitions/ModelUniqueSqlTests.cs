@@ -251,6 +251,14 @@ internal sealed class ModelSqlHarness : IAsyncDisposable
     /// <summary>Publishes the redesign workflow of a model (key <c>m.x</c>).</summary>
     public void Workflow(string model, string payload) => _definitions.Add(new PublishedDefinition(SlugKinds.Flow, Key(model), "core", 1, Own(payload), "w-" + model));
 
+    /// <summary>Publishes a model over a table of the platform.</summary>
+    public void Adopted(string model, string payload)
+    {
+        using var scope = Scopes.CreateScope();
+        Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse(Module, model, payload), scope.ServiceProvider.GetRequiredService<PEMSDbContext>().Model));
+        _definitions.Add(new PublishedDefinition(SlugKinds.Model, Key(model), "core", 1, payload, "h-" + model, """{ "fa": "آزمون", "en": "Test" }"""));
+    }
+
     /// <summary>Publishes a value list whose rows are those of a model.</summary>
     public void List(string key, string model) => _definitions.Add(new PublishedDefinition("reference-data", key, "core", 1,
         new JsonObject { ["list"] = key, ["model"] = Key(model), ["keyField"] = "code", ["rows"] = new JsonArray() }.ToJsonString(), "r-" + key));

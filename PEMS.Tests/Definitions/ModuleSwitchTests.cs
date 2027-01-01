@@ -44,10 +44,10 @@ public sealed class ModuleSwitchTests
     [InlineData("/supply/vendor/new", true)]
     [InlineData("/supply/vendor/7/edit?tab=2", true)]
     [InlineData("/supply/home", true)]
-    [InlineData("/api/supply/vendor/7", true)]
+    [InlineData("/api/v1/supply/vendor/7", true)]
     [InlineData("/p/supply.vendor", true)]
     [InlineData("/services/vendor", false)]
-    [InlineData("/api/services/vendor", false)]
+    [InlineData("/api/v1/services/vendor", false)]
     [InlineData("/supplyx/vendor", false)]
     public void A_link_points_at_a_switched_off_module(string? path, bool hidden)
         => Assert.Equal(hidden, new ModuleSwitch("supply").IsDisabledPath(path));
@@ -174,7 +174,7 @@ public sealed class ModuleSwitchTests
         Assert.Equal(["letters-help"], (await store.ListPublishedAsync("page")).Select(d => d.Key));
         Assert.Null(await store.GetPublishedAsync("page", "inbox"));
         Assert.NotNull(await store.GetPublishedAsync("model", "letters.stamp"));
-        foreach (var hidden in new[] { "/p/inbox", "/fa/p/inbox?tab=1", "/core/outbox", "/core/letter/7/edit", "/api/core/letter/7", "/d/core.letter.list", "/p/letters-old" })
+        foreach (var hidden in new[] { "/p/inbox", "/fa/p/inbox?tab=1", "/core/outbox", "/core/letter/7/edit", "/api/v1/core/letter/7", "/d/core.letter.list", "/p/letters-old" })
             Assert.True(modules.IsDisabledPath(hidden), hidden);
         foreach (var open in new[] { "/p/letters-help", "/letters/stamp", "/letters/stamp/7", "/d/letters.stamp.list", "/core/other", "/Letters/Index" })
             Assert.False(modules.IsDisabledPath(open), open);

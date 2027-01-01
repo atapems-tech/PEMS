@@ -32,6 +32,7 @@
         "dataSource": "quality.settings",
         "fileName": "quality-settings",
         "format": "xlsx",
+        "get": true,
         "title": {
           "en": "Quality settings",
           "fa": "تنظیمات کنترل کیفیت"
@@ -694,7 +695,7 @@
           },
           "component": "data-grid",
           "links": {
-            "exportUrl": "/api/quality/settings/export",
+            "exportUrl": "/a/quality.settings.export",
             "url": "/d/quality.settings"
           }
         },
@@ -871,35 +872,39 @@
       "kind": "slug",
       "target": "/f/quality.settings/{id}"
     },
-    "DELETE /api/quality/settings/{id}": {
+    "DELETE /api/v1/quality/settings/{id}": {
       "kind": "api",
       "runs": "/a/quality.settings.delete"
     },
-    "GET /api/quality/inspection-record": {
+    "GET /api/v1/quality/inspection-record": {
       "kind": "api",
       "runs": "/d/quality.inspection-record"
     },
-    "GET /api/quality/inspection-record/{id}": {
+    "GET /api/v1/quality/inspection-record/{id}": {
       "kind": "api",
       "runs": "/d/quality.inspection-record"
     },
-    "GET /api/quality/settings": {
+    "GET /api/v1/quality/settings": {
       "kind": "api",
       "runs": "/d/quality.settings"
     },
-    "GET /api/quality/settings/export": {
+    "GET /api/v1/quality/settings/export": {
       "kind": "api",
       "runs": "/a/quality.settings.export"
     },
-    "GET /api/quality/settings/{id}": {
+    "GET /api/v1/quality/settings/{id}": {
       "kind": "api",
       "runs": "/d/quality.settings"
     },
-    "POST /api/quality/settings": {
+    "PATCH /api/v1/quality/settings/{id}": {
       "kind": "api",
       "runs": "/a/quality.settings.save"
     },
-    "PUT /api/quality/settings/{id}": {
+    "POST /api/v1/quality/settings": {
+      "kind": "api",
+      "runs": "/a/quality.settings.save"
+    },
+    "PUT /api/v1/quality/settings/{id}": {
       "kind": "api",
       "runs": "/a/quality.settings.save"
     }
@@ -1339,8 +1344,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1374,8 +1379,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1409,8 +1414,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1444,8 +1449,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1479,8 +1484,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1514,8 +1519,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1549,8 +1554,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1584,8 +1589,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1619,8 +1624,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1654,8 +1659,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1689,8 +1694,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1724,8 +1729,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1759,8 +1764,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1794,8 +1799,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1829,8 +1834,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1864,8 +1869,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1899,8 +1904,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1934,8 +1939,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -1969,8 +1974,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2004,8 +2009,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2039,8 +2044,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2074,8 +2079,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2109,8 +2114,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2144,8 +2149,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2179,8 +2184,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2214,8 +2219,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2249,8 +2254,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2284,8 +2289,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2319,8 +2324,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2354,8 +2359,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2389,8 +2394,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2424,8 +2429,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2459,8 +2464,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2494,8 +2499,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2529,8 +2534,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2564,8 +2569,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2599,8 +2604,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2634,8 +2639,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2669,8 +2674,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2704,8 +2709,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2739,8 +2744,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2774,8 +2779,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2809,8 +2814,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2844,8 +2849,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2879,8 +2884,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2914,8 +2919,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2949,8 +2954,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -2984,8 +2989,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3019,8 +3024,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3054,8 +3059,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3089,8 +3094,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3124,8 +3129,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3159,8 +3164,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3194,8 +3199,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3229,8 +3234,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3264,8 +3269,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3299,8 +3304,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3334,8 +3339,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3369,8 +3374,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3404,8 +3409,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3439,8 +3444,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3474,8 +3479,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3509,8 +3514,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3544,8 +3549,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3579,8 +3584,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3614,8 +3619,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3649,8 +3654,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3684,8 +3689,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3719,8 +3724,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3754,8 +3759,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3789,8 +3794,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3824,8 +3829,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3859,8 +3864,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3894,8 +3899,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3929,8 +3934,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3964,8 +3969,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -3999,8 +4004,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4034,8 +4039,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4069,8 +4074,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4117,14 +4122,15 @@
         "/quality/settings/new": true,
         "/quality/settings/{id}": true,
         "/quality/settings/{id}/edit": true,
-        "DELETE /api/quality/settings/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true,
-        "GET /api/quality/settings": true,
-        "GET /api/quality/settings/export": true,
-        "GET /api/quality/settings/{id}": true,
-        "POST /api/quality/settings": true,
-        "PUT /api/quality/settings/{id}": true
+        "DELETE /api/v1/quality/settings/{id}": true,
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true,
+        "GET /api/v1/quality/settings": true,
+        "GET /api/v1/quality/settings/export": true,
+        "GET /api/v1/quality/settings/{id}": true,
+        "PATCH /api/v1/quality/settings/{id}": true,
+        "POST /api/v1/quality/settings": true,
+        "PUT /api/v1/quality/settings/{id}": true
       },
       "menu": {
         "quality.settings": true
@@ -4173,8 +4179,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4208,8 +4214,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {
@@ -4243,8 +4249,8 @@
         "/p/quality.inspection-record._detail": true,
         "/quality/inspection-record": true,
         "/quality/inspection-record/{id}": true,
-        "GET /api/quality/inspection-record": true,
-        "GET /api/quality/inspection-record/{id}": true
+        "GET /api/v1/quality/inspection-record": true,
+        "GET /api/v1/quality/inspection-record/{id}": true
       },
       "menu": {},
       "shows": {

@@ -67,6 +67,7 @@
         "dataSource": "admin.change-set",
         "fileName": "admin-change-set",
         "format": "xlsx",
+        "get": true,
         "title": {
           "en": "Change sets",
           "fa": "بسته‌های تغییر"
@@ -170,6 +171,7 @@
         "dataSource": "admin.schema-ledger",
         "fileName": "admin-schema-ledger",
         "format": "xlsx",
+        "get": true,
         "title": {
           "en": "Schema ledger",
           "fa": "دفتر تغییرات شِما"
@@ -241,6 +243,7 @@
         "dataSource": "admin.workflow-candidate",
         "fileName": "admin-workflow-candidate",
         "format": "xlsx",
+        "get": true,
         "title": {
           "en": "Workflow task candidate",
           "fa": "نامزد کار گردش‌کار"
@@ -336,6 +339,7 @@
         "dataSource": "admin.workflow-history",
         "fileName": "admin-workflow-history",
         "format": "xlsx",
+        "get": true,
         "title": {
           "en": "Workflow history",
           "fa": "تاریخچهٔ گردش‌کار"
@@ -403,6 +407,7 @@
         "dataSource": "admin.workflow-task",
         "fileName": "admin-workflow-task",
         "format": "xlsx",
+        "get": true,
         "title": {
           "en": "Workflow task",
           "fa": "کار گردش‌کار"
@@ -484,6 +489,7 @@
         "dataSource": "admin.workflow-vote",
         "fileName": "admin-workflow-vote",
         "format": "xlsx",
+        "get": true,
         "title": {
           "en": "Workflow vote",
           "fa": "رأی گردش‌کار"
@@ -1951,7 +1957,7 @@
           },
           "component": "data-grid",
           "links": {
-            "exportUrl": "/api/admin/change-set/export",
+            "exportUrl": "/a/admin.change-set.export",
             "url": "/d/admin.change-set"
           }
         },
@@ -2281,7 +2287,7 @@
           },
           "component": "data-grid",
           "links": {
-            "exportUrl": "/api/admin/schema-ledger/export",
+            "exportUrl": "/a/admin.schema-ledger.export",
             "url": "/d/admin.schema-ledger"
           }
         },
@@ -2555,7 +2561,7 @@
           },
           "component": "data-grid",
           "links": {
-            "exportUrl": "/api/admin/workflow-candidate/export",
+            "exportUrl": "/a/admin.workflow-candidate.export",
             "url": "/d/admin.workflow-candidate"
           }
         }
@@ -2885,7 +2891,7 @@
           },
           "component": "data-grid",
           "links": {
-            "exportUrl": "/api/admin/workflow-history/export",
+            "exportUrl": "/a/admin.workflow-history.export",
             "url": "/d/admin.workflow-history"
           }
         }
@@ -3206,7 +3212,7 @@
           },
           "component": "data-grid",
           "links": {
-            "exportUrl": "/api/admin/workflow-task/export",
+            "exportUrl": "/a/admin.workflow-task.export",
             "url": "/d/admin.workflow-task"
           }
         }
@@ -3537,7 +3543,7 @@
           },
           "component": "data-grid",
           "links": {
-            "exportUrl": "/api/admin/workflow-vote/export",
+            "exportUrl": "/a/admin.workflow-vote.export",
             "url": "/d/admin.workflow-vote"
           }
         }
@@ -3677,99 +3683,107 @@
         "fa": "رأی گردش‌کار"
       }
     },
-    "DELETE /api/admin/change-set/{id}": {
+    "DELETE /api/v1/admin/change-set/{id}": {
       "kind": "api",
       "runs": "/a/admin.change-set.delete"
     },
-    "DELETE /api/admin/schema-ledger/{id}": {
+    "DELETE /api/v1/admin/schema-ledger/{id}": {
       "kind": "api",
       "runs": "/a/admin.schema-ledger.delete"
     },
-    "GET /api/admin/change-set": {
+    "GET /api/v1/admin/change-set": {
       "kind": "api",
       "runs": "/d/admin.change-set"
     },
-    "GET /api/admin/change-set/export": {
+    "GET /api/v1/admin/change-set/export": {
       "kind": "api",
       "runs": "/a/admin.change-set.export"
     },
-    "GET /api/admin/change-set/{id}": {
+    "GET /api/v1/admin/change-set/{id}": {
       "kind": "api",
       "runs": "/d/admin.change-set"
     },
-    "GET /api/admin/schema-ledger": {
+    "GET /api/v1/admin/schema-ledger": {
       "kind": "api",
       "runs": "/d/admin.schema-ledger"
     },
-    "GET /api/admin/schema-ledger/export": {
+    "GET /api/v1/admin/schema-ledger/export": {
       "kind": "api",
       "runs": "/a/admin.schema-ledger.export"
     },
-    "GET /api/admin/schema-ledger/{id}": {
+    "GET /api/v1/admin/schema-ledger/{id}": {
       "kind": "api",
       "runs": "/d/admin.schema-ledger"
     },
-    "GET /api/admin/workflow-candidate": {
+    "GET /api/v1/admin/workflow-candidate": {
       "kind": "api",
       "runs": "/d/admin.workflow-candidate"
     },
-    "GET /api/admin/workflow-candidate/export": {
+    "GET /api/v1/admin/workflow-candidate/export": {
       "kind": "api",
       "runs": "/a/admin.workflow-candidate.export"
     },
-    "GET /api/admin/workflow-candidate/{id}": {
+    "GET /api/v1/admin/workflow-candidate/{id}": {
       "kind": "api",
       "runs": "/d/admin.workflow-candidate"
     },
-    "GET /api/admin/workflow-history": {
+    "GET /api/v1/admin/workflow-history": {
       "kind": "api",
       "runs": "/d/admin.workflow-history"
     },
-    "GET /api/admin/workflow-history/export": {
+    "GET /api/v1/admin/workflow-history/export": {
       "kind": "api",
       "runs": "/a/admin.workflow-history.export"
     },
-    "GET /api/admin/workflow-history/{id}": {
+    "GET /api/v1/admin/workflow-history/{id}": {
       "kind": "api",
       "runs": "/d/admin.workflow-history"
     },
-    "GET /api/admin/workflow-task": {
+    "GET /api/v1/admin/workflow-task": {
       "kind": "api",
       "runs": "/d/admin.workflow-task"
     },
-    "GET /api/admin/workflow-task/export": {
+    "GET /api/v1/admin/workflow-task/export": {
       "kind": "api",
       "runs": "/a/admin.workflow-task.export"
     },
-    "GET /api/admin/workflow-task/{id}": {
+    "GET /api/v1/admin/workflow-task/{id}": {
       "kind": "api",
       "runs": "/d/admin.workflow-task"
     },
-    "GET /api/admin/workflow-vote": {
+    "GET /api/v1/admin/workflow-vote": {
       "kind": "api",
       "runs": "/d/admin.workflow-vote"
     },
-    "GET /api/admin/workflow-vote/export": {
+    "GET /api/v1/admin/workflow-vote/export": {
       "kind": "api",
       "runs": "/a/admin.workflow-vote.export"
     },
-    "GET /api/admin/workflow-vote/{id}": {
+    "GET /api/v1/admin/workflow-vote/{id}": {
       "kind": "api",
       "runs": "/d/admin.workflow-vote"
     },
-    "POST /api/admin/change-set": {
+    "PATCH /api/v1/admin/change-set/{id}": {
       "kind": "api",
       "runs": "/a/admin.change-set.save"
     },
-    "POST /api/admin/schema-ledger": {
+    "PATCH /api/v1/admin/schema-ledger/{id}": {
       "kind": "api",
       "runs": "/a/admin.schema-ledger.save"
     },
-    "PUT /api/admin/change-set/{id}": {
+    "POST /api/v1/admin/change-set": {
       "kind": "api",
       "runs": "/a/admin.change-set.save"
     },
-    "PUT /api/admin/schema-ledger/{id}": {
+    "POST /api/v1/admin/schema-ledger": {
+      "kind": "api",
+      "runs": "/a/admin.schema-ledger.save"
+    },
+    "PUT /api/v1/admin/change-set/{id}": {
+      "kind": "api",
+      "runs": "/a/admin.change-set.save"
+    },
+    "PUT /api/v1/admin/schema-ledger/{id}": {
       "kind": "api",
       "runs": "/a/admin.schema-ledger.save"
     }
@@ -4090,30 +4104,32 @@
         "/p/admin.workflow-task._detail": true,
         "/p/admin.workflow-vote": true,
         "/p/admin.workflow-vote._detail": true,
-        "DELETE /api/admin/change-set/{id}": true,
-        "DELETE /api/admin/schema-ledger/{id}": true,
-        "GET /api/admin/change-set": true,
-        "GET /api/admin/change-set/export": true,
-        "GET /api/admin/change-set/{id}": true,
-        "GET /api/admin/schema-ledger": true,
-        "GET /api/admin/schema-ledger/export": true,
-        "GET /api/admin/schema-ledger/{id}": true,
-        "GET /api/admin/workflow-candidate": true,
-        "GET /api/admin/workflow-candidate/export": true,
-        "GET /api/admin/workflow-candidate/{id}": true,
-        "GET /api/admin/workflow-history": true,
-        "GET /api/admin/workflow-history/export": true,
-        "GET /api/admin/workflow-history/{id}": true,
-        "GET /api/admin/workflow-task": true,
-        "GET /api/admin/workflow-task/export": true,
-        "GET /api/admin/workflow-task/{id}": true,
-        "GET /api/admin/workflow-vote": true,
-        "GET /api/admin/workflow-vote/export": true,
-        "GET /api/admin/workflow-vote/{id}": true,
-        "POST /api/admin/change-set": true,
-        "POST /api/admin/schema-ledger": true,
-        "PUT /api/admin/change-set/{id}": true,
-        "PUT /api/admin/schema-ledger/{id}": true
+        "DELETE /api/v1/admin/change-set/{id}": true,
+        "DELETE /api/v1/admin/schema-ledger/{id}": true,
+        "GET /api/v1/admin/change-set": true,
+        "GET /api/v1/admin/change-set/export": true,
+        "GET /api/v1/admin/change-set/{id}": true,
+        "GET /api/v1/admin/schema-ledger": true,
+        "GET /api/v1/admin/schema-ledger/export": true,
+        "GET /api/v1/admin/schema-ledger/{id}": true,
+        "GET /api/v1/admin/workflow-candidate": true,
+        "GET /api/v1/admin/workflow-candidate/export": true,
+        "GET /api/v1/admin/workflow-candidate/{id}": true,
+        "GET /api/v1/admin/workflow-history": true,
+        "GET /api/v1/admin/workflow-history/export": true,
+        "GET /api/v1/admin/workflow-history/{id}": true,
+        "GET /api/v1/admin/workflow-task": true,
+        "GET /api/v1/admin/workflow-task/export": true,
+        "GET /api/v1/admin/workflow-task/{id}": true,
+        "GET /api/v1/admin/workflow-vote": true,
+        "GET /api/v1/admin/workflow-vote/export": true,
+        "GET /api/v1/admin/workflow-vote/{id}": true,
+        "PATCH /api/v1/admin/change-set/{id}": true,
+        "PATCH /api/v1/admin/schema-ledger/{id}": true,
+        "POST /api/v1/admin/change-set": true,
+        "POST /api/v1/admin/schema-ledger": true,
+        "PUT /api/v1/admin/change-set/{id}": true,
+        "PUT /api/v1/admin/schema-ledger/{id}": true
       },
       "menu": {
         "admin.sub.access": true,

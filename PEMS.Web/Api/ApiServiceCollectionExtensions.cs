@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Api;
 
@@ -18,6 +19,9 @@ public static class ApiServiceCollectionExtensions
         services.Configure<MvcOptions>(o => o.Filters.Add<PEMS.Web.Diagnostics.ProblemTraceIdFilter>());   // traceId in every problem body
         services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
         services.AddScoped<IAuthorizationHandler, PermissionRequirementHandler>();
+        services.AddSingleton<IAuthorizationHandler, ModelRequirementHandler>();
+        services.AddScoped<ModelApi>();
+        services.AddSingleton<IRowVersions, RowVersions>();
 
         services.Configure<ApiBehaviorOptions>(o =>
         {
@@ -60,6 +64,7 @@ public static class ApiServiceCollectionExtensions
                 };
                 return Task.CompletedTask;
             });
+            o.AddDocumentTransformer(ModelOpenApi.DescribeModels);
         });
         return services;
     }

@@ -19,9 +19,10 @@ public static class ApiOpenApi
         operation.Responses ??= new OpenApiResponses();
         AddProblem(operation, "401", "Not signed in.");
         AddProblem(operation, "403", "Not allowed.");
-        if (hasId) AddProblem(operation, "404", "Not found.");
+        var runs = context.Description.ActionDescriptor.EndpointMetadata.OfType<ModelPermissionAttribute>().FirstOrDefault()?.Runs;
+        if (hasId || runs is not null) AddProblem(operation, "404", "Not found.");
 
-        if (method is "PUT" or "PATCH" or "DELETE")
+        if (method is "PUT" or "PATCH" or "DELETE" || runs == ModelApi.Step)
         {
             AddHeader(operation, "If-Match", "The ETag from the last read; a missing header gives 428, a stale one 412.", required: true);
             AddProblem(operation, "412", "The resource changed since it was read.");

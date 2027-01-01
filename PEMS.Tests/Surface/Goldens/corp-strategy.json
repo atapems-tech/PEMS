@@ -2379,6 +2379,7 @@
         "dataSource": "corp-strategy.limits",
         "fileName": "corp-strategy-limits",
         "format": "xlsx",
+        "get": true,
         "title": {
           "en": "Strategic management limits",
           "fa": "حدهای مدیریت استراتژیک"
@@ -50673,7 +50674,7 @@
           },
           "component": "data-grid",
           "links": {
-            "exportUrl": "/api/corp-strategy/limits/export",
+            "exportUrl": "/a/corp-strategy.limits.export",
             "url": "/d/corp-strategy.limits"
           }
         },
@@ -60148,571 +60149,639 @@
         "fa": "استراتژی واحد"
       }
     },
-    "DELETE /api/corp-strategy/ca-level/{id}": {
+    "DELETE /api/v1/corp-strategy/ca-level/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.ca-level.delete"
     },
-    "DELETE /api/corp-strategy/change-status/{id}": {
+    "DELETE /api/v1/corp-strategy/change-status/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.change-status.delete"
     },
-    "DELETE /api/corp-strategy/component-type/{id}": {
+    "DELETE /api/v1/corp-strategy/component-type/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.component-type.delete"
     },
-    "DELETE /api/corp-strategy/cost-type/{id}": {
+    "DELETE /api/v1/corp-strategy/cost-type/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.cost-type.delete"
     },
-    "DELETE /api/corp-strategy/direction/{id}": {
+    "DELETE /api/v1/corp-strategy/direction/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.direction.delete"
     },
-    "DELETE /api/corp-strategy/factor-side/{id}": {
+    "DELETE /api/v1/corp-strategy/factor-side/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.factor-side.delete"
     },
-    "DELETE /api/corp-strategy/governance-body/{id}": {
+    "DELETE /api/v1/corp-strategy/governance-body/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.governance-body.delete"
     },
-    "DELETE /api/corp-strategy/horizon/{id}": {
+    "DELETE /api/v1/corp-strategy/horizon/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.horizon.delete"
     },
-    "DELETE /api/corp-strategy/limits/{id}": {
+    "DELETE /api/v1/corp-strategy/limits/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.limits.delete"
     },
-    "DELETE /api/corp-strategy/period/{id}": {
+    "DELETE /api/v1/corp-strategy/period/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.period.delete"
     },
-    "DELETE /api/corp-strategy/perspective/{id}": {
+    "DELETE /api/v1/corp-strategy/perspective/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.perspective.delete"
     },
-    "DELETE /api/corp-strategy/respondent-group/{id}": {
+    "DELETE /api/v1/corp-strategy/respondent-group/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.respondent-group.delete"
     },
-    "DELETE /api/corp-strategy/stakeholder-group/{id}": {
+    "DELETE /api/v1/corp-strategy/stakeholder-group/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.stakeholder-group.delete"
     },
-    "DELETE /api/corp-strategy/stakeholder-item-type/{id}": {
+    "DELETE /api/v1/corp-strategy/stakeholder-item-type/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.stakeholder-item-type.delete"
     },
-    "DELETE /api/corp-strategy/strategy-type/{id}": {
+    "DELETE /api/v1/corp-strategy/strategy-type/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.strategy-type.delete"
     },
-    "DELETE /api/corp-strategy/swot-type/{id}": {
+    "DELETE /api/v1/corp-strategy/swot-type/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.swot-type.delete"
     },
-    "DELETE /api/corp-strategy/trend/{id}": {
+    "DELETE /api/v1/corp-strategy/trend/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.trend.delete"
     },
-    "GET /api/corp-strategy/action": {
+    "GET /api/v1/corp-strategy/action": {
       "kind": "api",
       "runs": "/d/corp-strategy.action"
     },
-    "GET /api/corp-strategy/action-component": {
+    "GET /api/v1/corp-strategy/action-component": {
       "kind": "api",
       "runs": "/d/corp-strategy.action-component"
     },
-    "GET /api/corp-strategy/action-component/{id}": {
+    "GET /api/v1/corp-strategy/action-component/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.action-component"
     },
-    "GET /api/corp-strategy/action-cost": {
+    "GET /api/v1/corp-strategy/action-cost": {
       "kind": "api",
       "runs": "/d/corp-strategy.action-cost"
     },
-    "GET /api/corp-strategy/action-cost/{id}": {
+    "GET /api/v1/corp-strategy/action-cost/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.action-cost"
     },
-    "GET /api/corp-strategy/action-step": {
+    "GET /api/v1/corp-strategy/action-step": {
       "kind": "api",
       "runs": "/d/corp-strategy.action-step"
     },
-    "GET /api/corp-strategy/action-step/{id}": {
+    "GET /api/v1/corp-strategy/action-step/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.action-step"
     },
-    "GET /api/corp-strategy/action/{id}": {
+    "GET /api/v1/corp-strategy/action/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.action"
     },
-    "GET /api/corp-strategy/body-meeting": {
+    "GET /api/v1/corp-strategy/body-meeting": {
       "kind": "api",
       "runs": "/d/corp-strategy.body-meeting"
     },
-    "GET /api/corp-strategy/body-meeting/{id}": {
+    "GET /api/v1/corp-strategy/body-meeting/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.body-meeting"
     },
-    "GET /api/corp-strategy/body-member": {
+    "GET /api/v1/corp-strategy/body-member": {
       "kind": "api",
       "runs": "/d/corp-strategy.body-member"
     },
-    "GET /api/corp-strategy/body-member/{id}": {
+    "GET /api/v1/corp-strategy/body-member/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.body-member"
     },
-    "GET /api/corp-strategy/ca-level": {
+    "GET /api/v1/corp-strategy/ca-level": {
       "kind": "api",
       "runs": "/d/corp-strategy.ca-level"
     },
-    "GET /api/corp-strategy/ca-level/{id}": {
+    "GET /api/v1/corp-strategy/ca-level/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.ca-level"
     },
-    "GET /api/corp-strategy/change-status": {
+    "GET /api/v1/corp-strategy/change-status": {
       "kind": "api",
       "runs": "/d/corp-strategy.change-status"
     },
-    "GET /api/corp-strategy/change-status/{id}": {
+    "GET /api/v1/corp-strategy/change-status/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.change-status"
     },
-    "GET /api/corp-strategy/component-type": {
+    "GET /api/v1/corp-strategy/component-type": {
       "kind": "api",
       "runs": "/d/corp-strategy.component-type"
     },
-    "GET /api/corp-strategy/component-type/{id}": {
+    "GET /api/v1/corp-strategy/component-type/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.component-type"
     },
-    "GET /api/corp-strategy/corrective-action": {
+    "GET /api/v1/corp-strategy/corrective-action": {
       "kind": "api",
       "runs": "/d/corp-strategy.corrective-action"
     },
-    "GET /api/corp-strategy/corrective-action/{id}": {
+    "GET /api/v1/corp-strategy/corrective-action/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.corrective-action"
     },
-    "GET /api/corp-strategy/cost-type": {
+    "GET /api/v1/corp-strategy/cost-type": {
       "kind": "api",
       "runs": "/d/corp-strategy.cost-type"
     },
-    "GET /api/corp-strategy/cost-type/{id}": {
+    "GET /api/v1/corp-strategy/cost-type/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.cost-type"
     },
-    "GET /api/corp-strategy/cycle": {
+    "GET /api/v1/corp-strategy/cycle": {
       "kind": "api",
       "runs": "/d/corp-strategy.cycle"
     },
-    "GET /api/corp-strategy/cycle/{id}": {
+    "GET /api/v1/corp-strategy/cycle/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.cycle"
     },
-    "GET /api/corp-strategy/direction": {
+    "GET /api/v1/corp-strategy/direction": {
       "kind": "api",
       "runs": "/d/corp-strategy.direction"
     },
-    "GET /api/corp-strategy/direction/{id}": {
+    "GET /api/v1/corp-strategy/direction/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.direction"
     },
-    "GET /api/corp-strategy/factor": {
+    "GET /api/v1/corp-strategy/factor": {
       "kind": "api",
       "runs": "/d/corp-strategy.factor"
     },
-    "GET /api/corp-strategy/factor-side": {
+    "GET /api/v1/corp-strategy/factor-side": {
       "kind": "api",
       "runs": "/d/corp-strategy.factor-side"
     },
-    "GET /api/corp-strategy/factor-side/{id}": {
+    "GET /api/v1/corp-strategy/factor-side/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.factor-side"
     },
-    "GET /api/corp-strategy/factor/{id}": {
+    "GET /api/v1/corp-strategy/factor/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.factor"
     },
-    "GET /api/corp-strategy/governance-body": {
+    "GET /api/v1/corp-strategy/governance-body": {
       "kind": "api",
       "runs": "/d/corp-strategy.governance-body"
     },
-    "GET /api/corp-strategy/governance-body/{id}": {
+    "GET /api/v1/corp-strategy/governance-body/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.governance-body"
     },
-    "GET /api/corp-strategy/horizon": {
+    "GET /api/v1/corp-strategy/horizon": {
       "kind": "api",
       "runs": "/d/corp-strategy.horizon"
     },
-    "GET /api/corp-strategy/horizon/{id}": {
+    "GET /api/v1/corp-strategy/horizon/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.horizon"
     },
-    "GET /api/corp-strategy/limits": {
+    "GET /api/v1/corp-strategy/limits": {
       "kind": "api",
       "runs": "/d/corp-strategy.limits"
     },
-    "GET /api/corp-strategy/limits/export": {
+    "GET /api/v1/corp-strategy/limits/export": {
       "kind": "api",
       "runs": "/a/corp-strategy.limits.export"
     },
-    "GET /api/corp-strategy/limits/{id}": {
+    "GET /api/v1/corp-strategy/limits/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.limits"
     },
-    "GET /api/corp-strategy/macro-goal": {
+    "GET /api/v1/corp-strategy/macro-goal": {
       "kind": "api",
       "runs": "/d/corp-strategy.macro-goal"
     },
-    "GET /api/corp-strategy/macro-goal/{id}": {
+    "GET /api/v1/corp-strategy/macro-goal/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.macro-goal"
     },
-    "GET /api/corp-strategy/macro-strategy": {
+    "GET /api/v1/corp-strategy/macro-strategy": {
       "kind": "api",
       "runs": "/d/corp-strategy.macro-strategy"
     },
-    "GET /api/corp-strategy/macro-strategy-goal": {
+    "GET /api/v1/corp-strategy/macro-strategy-goal": {
       "kind": "api",
       "runs": "/d/corp-strategy.macro-strategy-goal"
     },
-    "GET /api/corp-strategy/macro-strategy-goal/{id}": {
+    "GET /api/v1/corp-strategy/macro-strategy-goal/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.macro-strategy-goal"
     },
-    "GET /api/corp-strategy/macro-strategy/{id}": {
+    "GET /api/v1/corp-strategy/macro-strategy/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.macro-strategy"
     },
-    "GET /api/corp-strategy/map-link": {
+    "GET /api/v1/corp-strategy/map-link": {
       "kind": "api",
       "runs": "/d/corp-strategy.map-link"
     },
-    "GET /api/corp-strategy/map-link/{id}": {
+    "GET /api/v1/corp-strategy/map-link/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.map-link"
     },
-    "GET /api/corp-strategy/measurement": {
+    "GET /api/v1/corp-strategy/measurement": {
       "kind": "api",
       "runs": "/d/corp-strategy.measurement"
     },
-    "GET /api/corp-strategy/measurement/{id}": {
+    "GET /api/v1/corp-strategy/measurement/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.measurement"
     },
-    "GET /api/corp-strategy/micro-objective": {
+    "GET /api/v1/corp-strategy/micro-objective": {
       "kind": "api",
       "runs": "/d/corp-strategy.micro-objective"
     },
-    "GET /api/corp-strategy/micro-objective/{id}": {
+    "GET /api/v1/corp-strategy/micro-objective/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.micro-objective"
     },
-    "GET /api/corp-strategy/objective": {
+    "GET /api/v1/corp-strategy/objective": {
       "kind": "api",
       "runs": "/d/corp-strategy.objective"
     },
-    "GET /api/corp-strategy/objective-goal": {
+    "GET /api/v1/corp-strategy/objective-goal": {
       "kind": "api",
       "runs": "/d/corp-strategy.objective-goal"
     },
-    "GET /api/corp-strategy/objective-goal/{id}": {
+    "GET /api/v1/corp-strategy/objective-goal/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.objective-goal"
     },
-    "GET /api/corp-strategy/objective-strategy": {
+    "GET /api/v1/corp-strategy/objective-strategy": {
       "kind": "api",
       "runs": "/d/corp-strategy.objective-strategy"
     },
-    "GET /api/corp-strategy/objective-strategy/{id}": {
+    "GET /api/v1/corp-strategy/objective-strategy/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.objective-strategy"
     },
-    "GET /api/corp-strategy/objective-target": {
+    "GET /api/v1/corp-strategy/objective-target": {
       "kind": "api",
       "runs": "/d/corp-strategy.objective-target"
     },
-    "GET /api/corp-strategy/objective-target/{id}": {
+    "GET /api/v1/corp-strategy/objective-target/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.objective-target"
     },
-    "GET /api/corp-strategy/objective/{id}": {
+    "GET /api/v1/corp-strategy/objective/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.objective"
     },
-    "GET /api/corp-strategy/period": {
+    "GET /api/v1/corp-strategy/period": {
       "kind": "api",
       "runs": "/d/corp-strategy.period"
     },
-    "GET /api/corp-strategy/period/{id}": {
+    "GET /api/v1/corp-strategy/period/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.period"
     },
-    "GET /api/corp-strategy/perspective": {
+    "GET /api/v1/corp-strategy/perspective": {
       "kind": "api",
       "runs": "/d/corp-strategy.perspective"
     },
-    "GET /api/corp-strategy/perspective/{id}": {
+    "GET /api/v1/corp-strategy/perspective/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.perspective"
     },
-    "GET /api/corp-strategy/respondent-group": {
+    "GET /api/v1/corp-strategy/respondent-group": {
       "kind": "api",
       "runs": "/d/corp-strategy.respondent-group"
     },
-    "GET /api/corp-strategy/respondent-group/{id}": {
+    "GET /api/v1/corp-strategy/respondent-group/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.respondent-group"
     },
-    "GET /api/corp-strategy/risk-notice": {
+    "GET /api/v1/corp-strategy/risk-notice": {
       "kind": "api",
       "runs": "/d/corp-strategy.risk-notice"
     },
-    "GET /api/corp-strategy/risk-notice/{id}": {
+    "GET /api/v1/corp-strategy/risk-notice/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.risk-notice"
     },
-    "GET /api/corp-strategy/settings": {
+    "GET /api/v1/corp-strategy/settings": {
       "kind": "api",
       "runs": "/d/corp-strategy.settings"
     },
-    "GET /api/corp-strategy/settings/{id}": {
+    "GET /api/v1/corp-strategy/settings/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.settings"
     },
-    "GET /api/corp-strategy/stakeholder": {
+    "GET /api/v1/corp-strategy/stakeholder": {
       "kind": "api",
       "runs": "/d/corp-strategy.stakeholder"
     },
-    "GET /api/corp-strategy/stakeholder-group": {
+    "GET /api/v1/corp-strategy/stakeholder-group": {
       "kind": "api",
       "runs": "/d/corp-strategy.stakeholder-group"
     },
-    "GET /api/corp-strategy/stakeholder-group/{id}": {
+    "GET /api/v1/corp-strategy/stakeholder-group/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.stakeholder-group"
     },
-    "GET /api/corp-strategy/stakeholder-item": {
+    "GET /api/v1/corp-strategy/stakeholder-item": {
       "kind": "api",
       "runs": "/d/corp-strategy.stakeholder-item"
     },
-    "GET /api/corp-strategy/stakeholder-item-type": {
+    "GET /api/v1/corp-strategy/stakeholder-item-type": {
       "kind": "api",
       "runs": "/d/corp-strategy.stakeholder-item-type"
     },
-    "GET /api/corp-strategy/stakeholder-item-type/{id}": {
+    "GET /api/v1/corp-strategy/stakeholder-item-type/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.stakeholder-item-type"
     },
-    "GET /api/corp-strategy/stakeholder-item/{id}": {
+    "GET /api/v1/corp-strategy/stakeholder-item/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.stakeholder-item"
     },
-    "GET /api/corp-strategy/stakeholder-review": {
+    "GET /api/v1/corp-strategy/stakeholder-review": {
       "kind": "api",
       "runs": "/d/corp-strategy.stakeholder-review"
     },
-    "GET /api/corp-strategy/stakeholder-review/{id}": {
+    "GET /api/v1/corp-strategy/stakeholder-review/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.stakeholder-review"
     },
-    "GET /api/corp-strategy/stakeholder/{id}": {
+    "GET /api/v1/corp-strategy/stakeholder/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.stakeholder"
     },
-    "GET /api/corp-strategy/statement": {
+    "GET /api/v1/corp-strategy/statement": {
       "kind": "api",
       "runs": "/d/corp-strategy.statement"
     },
-    "GET /api/corp-strategy/statement/{id}": {
+    "GET /api/v1/corp-strategy/statement/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.statement"
     },
-    "GET /api/corp-strategy/strategy-type": {
+    "GET /api/v1/corp-strategy/strategy-type": {
       "kind": "api",
       "runs": "/d/corp-strategy.strategy-type"
     },
-    "GET /api/corp-strategy/strategy-type/{id}": {
+    "GET /api/v1/corp-strategy/strategy-type/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.strategy-type"
     },
-    "GET /api/corp-strategy/survey-response": {
+    "GET /api/v1/corp-strategy/survey-response": {
       "kind": "api",
       "runs": "/d/corp-strategy.survey-response"
     },
-    "GET /api/corp-strategy/survey-response/{id}": {
+    "GET /api/v1/corp-strategy/survey-response/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.survey-response"
     },
-    "GET /api/corp-strategy/swot-type": {
+    "GET /api/v1/corp-strategy/swot-type": {
       "kind": "api",
       "runs": "/d/corp-strategy.swot-type"
     },
-    "GET /api/corp-strategy/swot-type/{id}": {
+    "GET /api/v1/corp-strategy/swot-type/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.swot-type"
     },
-    "GET /api/corp-strategy/trend": {
+    "GET /api/v1/corp-strategy/trend": {
       "kind": "api",
       "runs": "/d/corp-strategy.trend"
     },
-    "GET /api/corp-strategy/trend/{id}": {
+    "GET /api/v1/corp-strategy/trend/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.trend"
     },
-    "GET /api/corp-strategy/unit-importance": {
+    "GET /api/v1/corp-strategy/unit-importance": {
       "kind": "api",
       "runs": "/d/corp-strategy.unit-importance"
     },
-    "GET /api/corp-strategy/unit-importance/{id}": {
+    "GET /api/v1/corp-strategy/unit-importance/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.unit-importance"
     },
-    "GET /api/corp-strategy/unit-strategy": {
+    "GET /api/v1/corp-strategy/unit-strategy": {
       "kind": "api",
       "runs": "/d/corp-strategy.unit-strategy"
     },
-    "GET /api/corp-strategy/unit-strategy/{id}": {
+    "GET /api/v1/corp-strategy/unit-strategy/{id}": {
       "kind": "api",
       "runs": "/d/corp-strategy.unit-strategy"
     },
-    "POST /api/corp-strategy/ca-level": {
+    "PATCH /api/v1/corp-strategy/ca-level/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.ca-level.save"
     },
-    "POST /api/corp-strategy/change-status": {
+    "PATCH /api/v1/corp-strategy/change-status/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.change-status.save"
     },
-    "POST /api/corp-strategy/component-type": {
+    "PATCH /api/v1/corp-strategy/component-type/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.component-type.save"
     },
-    "POST /api/corp-strategy/cost-type": {
+    "PATCH /api/v1/corp-strategy/cost-type/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.cost-type.save"
     },
-    "POST /api/corp-strategy/direction": {
+    "PATCH /api/v1/corp-strategy/direction/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.direction.save"
     },
-    "POST /api/corp-strategy/factor-side": {
+    "PATCH /api/v1/corp-strategy/factor-side/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.factor-side.save"
     },
-    "POST /api/corp-strategy/governance-body": {
+    "PATCH /api/v1/corp-strategy/governance-body/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.governance-body.save"
     },
-    "POST /api/corp-strategy/horizon": {
+    "PATCH /api/v1/corp-strategy/horizon/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.horizon.save"
     },
-    "POST /api/corp-strategy/limits": {
+    "PATCH /api/v1/corp-strategy/limits/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.limits.save"
     },
-    "POST /api/corp-strategy/period": {
+    "PATCH /api/v1/corp-strategy/period/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.period.save"
     },
-    "POST /api/corp-strategy/perspective": {
+    "PATCH /api/v1/corp-strategy/perspective/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.perspective.save"
     },
-    "POST /api/corp-strategy/respondent-group": {
+    "PATCH /api/v1/corp-strategy/respondent-group/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.respondent-group.save"
     },
-    "POST /api/corp-strategy/stakeholder-group": {
+    "PATCH /api/v1/corp-strategy/stakeholder-group/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.stakeholder-group.save"
     },
-    "POST /api/corp-strategy/stakeholder-item-type": {
+    "PATCH /api/v1/corp-strategy/stakeholder-item-type/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.stakeholder-item-type.save"
     },
-    "POST /api/corp-strategy/strategy-type": {
+    "PATCH /api/v1/corp-strategy/strategy-type/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.strategy-type.save"
     },
-    "POST /api/corp-strategy/swot-type": {
+    "PATCH /api/v1/corp-strategy/swot-type/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.swot-type.save"
     },
-    "POST /api/corp-strategy/trend": {
+    "PATCH /api/v1/corp-strategy/trend/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.trend.save"
     },
-    "PUT /api/corp-strategy/ca-level/{id}": {
+    "POST /api/v1/corp-strategy/ca-level": {
       "kind": "api",
       "runs": "/a/corp-strategy.ca-level.save"
     },
-    "PUT /api/corp-strategy/change-status/{id}": {
+    "POST /api/v1/corp-strategy/change-status": {
       "kind": "api",
       "runs": "/a/corp-strategy.change-status.save"
     },
-    "PUT /api/corp-strategy/component-type/{id}": {
+    "POST /api/v1/corp-strategy/component-type": {
       "kind": "api",
       "runs": "/a/corp-strategy.component-type.save"
     },
-    "PUT /api/corp-strategy/cost-type/{id}": {
+    "POST /api/v1/corp-strategy/cost-type": {
       "kind": "api",
       "runs": "/a/corp-strategy.cost-type.save"
     },
-    "PUT /api/corp-strategy/direction/{id}": {
+    "POST /api/v1/corp-strategy/direction": {
       "kind": "api",
       "runs": "/a/corp-strategy.direction.save"
     },
-    "PUT /api/corp-strategy/factor-side/{id}": {
+    "POST /api/v1/corp-strategy/factor-side": {
       "kind": "api",
       "runs": "/a/corp-strategy.factor-side.save"
     },
-    "PUT /api/corp-strategy/governance-body/{id}": {
+    "POST /api/v1/corp-strategy/governance-body": {
       "kind": "api",
       "runs": "/a/corp-strategy.governance-body.save"
     },
-    "PUT /api/corp-strategy/horizon/{id}": {
+    "POST /api/v1/corp-strategy/horizon": {
       "kind": "api",
       "runs": "/a/corp-strategy.horizon.save"
     },
-    "PUT /api/corp-strategy/limits/{id}": {
+    "POST /api/v1/corp-strategy/limits": {
       "kind": "api",
       "runs": "/a/corp-strategy.limits.save"
     },
-    "PUT /api/corp-strategy/period/{id}": {
+    "POST /api/v1/corp-strategy/period": {
       "kind": "api",
       "runs": "/a/corp-strategy.period.save"
     },
-    "PUT /api/corp-strategy/perspective/{id}": {
+    "POST /api/v1/corp-strategy/perspective": {
       "kind": "api",
       "runs": "/a/corp-strategy.perspective.save"
     },
-    "PUT /api/corp-strategy/respondent-group/{id}": {
+    "POST /api/v1/corp-strategy/respondent-group": {
       "kind": "api",
       "runs": "/a/corp-strategy.respondent-group.save"
     },
-    "PUT /api/corp-strategy/stakeholder-group/{id}": {
+    "POST /api/v1/corp-strategy/stakeholder-group": {
       "kind": "api",
       "runs": "/a/corp-strategy.stakeholder-group.save"
     },
-    "PUT /api/corp-strategy/stakeholder-item-type/{id}": {
+    "POST /api/v1/corp-strategy/stakeholder-item-type": {
       "kind": "api",
       "runs": "/a/corp-strategy.stakeholder-item-type.save"
     },
-    "PUT /api/corp-strategy/strategy-type/{id}": {
+    "POST /api/v1/corp-strategy/strategy-type": {
       "kind": "api",
       "runs": "/a/corp-strategy.strategy-type.save"
     },
-    "PUT /api/corp-strategy/swot-type/{id}": {
+    "POST /api/v1/corp-strategy/swot-type": {
       "kind": "api",
       "runs": "/a/corp-strategy.swot-type.save"
     },
-    "PUT /api/corp-strategy/trend/{id}": {
+    "POST /api/v1/corp-strategy/trend": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.trend.save"
+    },
+    "PUT /api/v1/corp-strategy/ca-level/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.ca-level.save"
+    },
+    "PUT /api/v1/corp-strategy/change-status/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.change-status.save"
+    },
+    "PUT /api/v1/corp-strategy/component-type/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.component-type.save"
+    },
+    "PUT /api/v1/corp-strategy/cost-type/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.cost-type.save"
+    },
+    "PUT /api/v1/corp-strategy/direction/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.direction.save"
+    },
+    "PUT /api/v1/corp-strategy/factor-side/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.factor-side.save"
+    },
+    "PUT /api/v1/corp-strategy/governance-body/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.governance-body.save"
+    },
+    "PUT /api/v1/corp-strategy/horizon/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.horizon.save"
+    },
+    "PUT /api/v1/corp-strategy/limits/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.limits.save"
+    },
+    "PUT /api/v1/corp-strategy/period/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.period.save"
+    },
+    "PUT /api/v1/corp-strategy/perspective/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.perspective.save"
+    },
+    "PUT /api/v1/corp-strategy/respondent-group/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.respondent-group.save"
+    },
+    "PUT /api/v1/corp-strategy/stakeholder-group/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.stakeholder-group.save"
+    },
+    "PUT /api/v1/corp-strategy/stakeholder-item-type/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.stakeholder-item-type.save"
+    },
+    "PUT /api/v1/corp-strategy/strategy-type/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.strategy-type.save"
+    },
+    "PUT /api/v1/corp-strategy/swot-type/{id}": {
+      "kind": "api",
+      "runs": "/a/corp-strategy.swot-type.save"
+    },
+    "PUT /api/v1/corp-strategy/trend/{id}": {
       "kind": "api",
       "runs": "/a/corp-strategy.trend.save"
     }
@@ -68847,148 +68916,165 @@
         "/p/corp-strategy.unit-importance._detail": true,
         "/p/corp-strategy.unit-strategy": true,
         "/p/corp-strategy.unit-strategy._detail": true,
-        "DELETE /api/corp-strategy/ca-level/{id}": true,
-        "DELETE /api/corp-strategy/change-status/{id}": true,
-        "DELETE /api/corp-strategy/component-type/{id}": true,
-        "DELETE /api/corp-strategy/cost-type/{id}": true,
-        "DELETE /api/corp-strategy/direction/{id}": true,
-        "DELETE /api/corp-strategy/factor-side/{id}": true,
-        "DELETE /api/corp-strategy/governance-body/{id}": true,
-        "DELETE /api/corp-strategy/horizon/{id}": true,
-        "DELETE /api/corp-strategy/limits/{id}": true,
-        "DELETE /api/corp-strategy/period/{id}": true,
-        "DELETE /api/corp-strategy/perspective/{id}": true,
-        "DELETE /api/corp-strategy/respondent-group/{id}": true,
-        "DELETE /api/corp-strategy/stakeholder-group/{id}": true,
-        "DELETE /api/corp-strategy/stakeholder-item-type/{id}": true,
-        "DELETE /api/corp-strategy/strategy-type/{id}": true,
-        "DELETE /api/corp-strategy/swot-type/{id}": true,
-        "DELETE /api/corp-strategy/trend/{id}": true,
-        "GET /api/corp-strategy/action": true,
-        "GET /api/corp-strategy/action-component": true,
-        "GET /api/corp-strategy/action-component/{id}": true,
-        "GET /api/corp-strategy/action-cost": true,
-        "GET /api/corp-strategy/action-cost/{id}": true,
-        "GET /api/corp-strategy/action-step": true,
-        "GET /api/corp-strategy/action-step/{id}": true,
-        "GET /api/corp-strategy/action/{id}": true,
-        "GET /api/corp-strategy/body-meeting": true,
-        "GET /api/corp-strategy/body-meeting/{id}": true,
-        "GET /api/corp-strategy/body-member": true,
-        "GET /api/corp-strategy/body-member/{id}": true,
-        "GET /api/corp-strategy/ca-level": true,
-        "GET /api/corp-strategy/ca-level/{id}": true,
-        "GET /api/corp-strategy/change-status": true,
-        "GET /api/corp-strategy/change-status/{id}": true,
-        "GET /api/corp-strategy/component-type": true,
-        "GET /api/corp-strategy/component-type/{id}": true,
-        "GET /api/corp-strategy/corrective-action": true,
-        "GET /api/corp-strategy/corrective-action/{id}": true,
-        "GET /api/corp-strategy/cost-type": true,
-        "GET /api/corp-strategy/cost-type/{id}": true,
-        "GET /api/corp-strategy/cycle": true,
-        "GET /api/corp-strategy/cycle/{id}": true,
-        "GET /api/corp-strategy/direction": true,
-        "GET /api/corp-strategy/direction/{id}": true,
-        "GET /api/corp-strategy/factor": true,
-        "GET /api/corp-strategy/factor-side": true,
-        "GET /api/corp-strategy/factor-side/{id}": true,
-        "GET /api/corp-strategy/factor/{id}": true,
-        "GET /api/corp-strategy/governance-body": true,
-        "GET /api/corp-strategy/governance-body/{id}": true,
-        "GET /api/corp-strategy/horizon": true,
-        "GET /api/corp-strategy/horizon/{id}": true,
-        "GET /api/corp-strategy/limits": true,
-        "GET /api/corp-strategy/limits/export": true,
-        "GET /api/corp-strategy/limits/{id}": true,
-        "GET /api/corp-strategy/macro-goal": true,
-        "GET /api/corp-strategy/macro-goal/{id}": true,
-        "GET /api/corp-strategy/macro-strategy": true,
-        "GET /api/corp-strategy/macro-strategy-goal": true,
-        "GET /api/corp-strategy/macro-strategy-goal/{id}": true,
-        "GET /api/corp-strategy/macro-strategy/{id}": true,
-        "GET /api/corp-strategy/map-link": true,
-        "GET /api/corp-strategy/map-link/{id}": true,
-        "GET /api/corp-strategy/measurement": true,
-        "GET /api/corp-strategy/measurement/{id}": true,
-        "GET /api/corp-strategy/micro-objective": true,
-        "GET /api/corp-strategy/micro-objective/{id}": true,
-        "GET /api/corp-strategy/objective": true,
-        "GET /api/corp-strategy/objective-goal": true,
-        "GET /api/corp-strategy/objective-goal/{id}": true,
-        "GET /api/corp-strategy/objective-strategy": true,
-        "GET /api/corp-strategy/objective-strategy/{id}": true,
-        "GET /api/corp-strategy/objective-target": true,
-        "GET /api/corp-strategy/objective-target/{id}": true,
-        "GET /api/corp-strategy/objective/{id}": true,
-        "GET /api/corp-strategy/period": true,
-        "GET /api/corp-strategy/period/{id}": true,
-        "GET /api/corp-strategy/perspective": true,
-        "GET /api/corp-strategy/perspective/{id}": true,
-        "GET /api/corp-strategy/respondent-group": true,
-        "GET /api/corp-strategy/respondent-group/{id}": true,
-        "GET /api/corp-strategy/risk-notice": true,
-        "GET /api/corp-strategy/risk-notice/{id}": true,
-        "GET /api/corp-strategy/settings": true,
-        "GET /api/corp-strategy/settings/{id}": true,
-        "GET /api/corp-strategy/stakeholder": true,
-        "GET /api/corp-strategy/stakeholder-group": true,
-        "GET /api/corp-strategy/stakeholder-group/{id}": true,
-        "GET /api/corp-strategy/stakeholder-item": true,
-        "GET /api/corp-strategy/stakeholder-item-type": true,
-        "GET /api/corp-strategy/stakeholder-item-type/{id}": true,
-        "GET /api/corp-strategy/stakeholder-item/{id}": true,
-        "GET /api/corp-strategy/stakeholder-review": true,
-        "GET /api/corp-strategy/stakeholder-review/{id}": true,
-        "GET /api/corp-strategy/stakeholder/{id}": true,
-        "GET /api/corp-strategy/statement": true,
-        "GET /api/corp-strategy/statement/{id}": true,
-        "GET /api/corp-strategy/strategy-type": true,
-        "GET /api/corp-strategy/strategy-type/{id}": true,
-        "GET /api/corp-strategy/survey-response": true,
-        "GET /api/corp-strategy/survey-response/{id}": true,
-        "GET /api/corp-strategy/swot-type": true,
-        "GET /api/corp-strategy/swot-type/{id}": true,
-        "GET /api/corp-strategy/trend": true,
-        "GET /api/corp-strategy/trend/{id}": true,
-        "GET /api/corp-strategy/unit-importance": true,
-        "GET /api/corp-strategy/unit-importance/{id}": true,
-        "GET /api/corp-strategy/unit-strategy": true,
-        "GET /api/corp-strategy/unit-strategy/{id}": true,
-        "POST /api/corp-strategy/ca-level": true,
-        "POST /api/corp-strategy/change-status": true,
-        "POST /api/corp-strategy/component-type": true,
-        "POST /api/corp-strategy/cost-type": true,
-        "POST /api/corp-strategy/direction": true,
-        "POST /api/corp-strategy/factor-side": true,
-        "POST /api/corp-strategy/governance-body": true,
-        "POST /api/corp-strategy/horizon": true,
-        "POST /api/corp-strategy/limits": true,
-        "POST /api/corp-strategy/period": true,
-        "POST /api/corp-strategy/perspective": true,
-        "POST /api/corp-strategy/respondent-group": true,
-        "POST /api/corp-strategy/stakeholder-group": true,
-        "POST /api/corp-strategy/stakeholder-item-type": true,
-        "POST /api/corp-strategy/strategy-type": true,
-        "POST /api/corp-strategy/swot-type": true,
-        "POST /api/corp-strategy/trend": true,
-        "PUT /api/corp-strategy/ca-level/{id}": true,
-        "PUT /api/corp-strategy/change-status/{id}": true,
-        "PUT /api/corp-strategy/component-type/{id}": true,
-        "PUT /api/corp-strategy/cost-type/{id}": true,
-        "PUT /api/corp-strategy/direction/{id}": true,
-        "PUT /api/corp-strategy/factor-side/{id}": true,
-        "PUT /api/corp-strategy/governance-body/{id}": true,
-        "PUT /api/corp-strategy/horizon/{id}": true,
-        "PUT /api/corp-strategy/limits/{id}": true,
-        "PUT /api/corp-strategy/period/{id}": true,
-        "PUT /api/corp-strategy/perspective/{id}": true,
-        "PUT /api/corp-strategy/respondent-group/{id}": true,
-        "PUT /api/corp-strategy/stakeholder-group/{id}": true,
-        "PUT /api/corp-strategy/stakeholder-item-type/{id}": true,
-        "PUT /api/corp-strategy/strategy-type/{id}": true,
-        "PUT /api/corp-strategy/swot-type/{id}": true,
-        "PUT /api/corp-strategy/trend/{id}": true
+        "DELETE /api/v1/corp-strategy/ca-level/{id}": true,
+        "DELETE /api/v1/corp-strategy/change-status/{id}": true,
+        "DELETE /api/v1/corp-strategy/component-type/{id}": true,
+        "DELETE /api/v1/corp-strategy/cost-type/{id}": true,
+        "DELETE /api/v1/corp-strategy/direction/{id}": true,
+        "DELETE /api/v1/corp-strategy/factor-side/{id}": true,
+        "DELETE /api/v1/corp-strategy/governance-body/{id}": true,
+        "DELETE /api/v1/corp-strategy/horizon/{id}": true,
+        "DELETE /api/v1/corp-strategy/limits/{id}": true,
+        "DELETE /api/v1/corp-strategy/period/{id}": true,
+        "DELETE /api/v1/corp-strategy/perspective/{id}": true,
+        "DELETE /api/v1/corp-strategy/respondent-group/{id}": true,
+        "DELETE /api/v1/corp-strategy/stakeholder-group/{id}": true,
+        "DELETE /api/v1/corp-strategy/stakeholder-item-type/{id}": true,
+        "DELETE /api/v1/corp-strategy/strategy-type/{id}": true,
+        "DELETE /api/v1/corp-strategy/swot-type/{id}": true,
+        "DELETE /api/v1/corp-strategy/trend/{id}": true,
+        "GET /api/v1/corp-strategy/action": true,
+        "GET /api/v1/corp-strategy/action-component": true,
+        "GET /api/v1/corp-strategy/action-component/{id}": true,
+        "GET /api/v1/corp-strategy/action-cost": true,
+        "GET /api/v1/corp-strategy/action-cost/{id}": true,
+        "GET /api/v1/corp-strategy/action-step": true,
+        "GET /api/v1/corp-strategy/action-step/{id}": true,
+        "GET /api/v1/corp-strategy/action/{id}": true,
+        "GET /api/v1/corp-strategy/body-meeting": true,
+        "GET /api/v1/corp-strategy/body-meeting/{id}": true,
+        "GET /api/v1/corp-strategy/body-member": true,
+        "GET /api/v1/corp-strategy/body-member/{id}": true,
+        "GET /api/v1/corp-strategy/ca-level": true,
+        "GET /api/v1/corp-strategy/ca-level/{id}": true,
+        "GET /api/v1/corp-strategy/change-status": true,
+        "GET /api/v1/corp-strategy/change-status/{id}": true,
+        "GET /api/v1/corp-strategy/component-type": true,
+        "GET /api/v1/corp-strategy/component-type/{id}": true,
+        "GET /api/v1/corp-strategy/corrective-action": true,
+        "GET /api/v1/corp-strategy/corrective-action/{id}": true,
+        "GET /api/v1/corp-strategy/cost-type": true,
+        "GET /api/v1/corp-strategy/cost-type/{id}": true,
+        "GET /api/v1/corp-strategy/cycle": true,
+        "GET /api/v1/corp-strategy/cycle/{id}": true,
+        "GET /api/v1/corp-strategy/direction": true,
+        "GET /api/v1/corp-strategy/direction/{id}": true,
+        "GET /api/v1/corp-strategy/factor": true,
+        "GET /api/v1/corp-strategy/factor-side": true,
+        "GET /api/v1/corp-strategy/factor-side/{id}": true,
+        "GET /api/v1/corp-strategy/factor/{id}": true,
+        "GET /api/v1/corp-strategy/governance-body": true,
+        "GET /api/v1/corp-strategy/governance-body/{id}": true,
+        "GET /api/v1/corp-strategy/horizon": true,
+        "GET /api/v1/corp-strategy/horizon/{id}": true,
+        "GET /api/v1/corp-strategy/limits": true,
+        "GET /api/v1/corp-strategy/limits/export": true,
+        "GET /api/v1/corp-strategy/limits/{id}": true,
+        "GET /api/v1/corp-strategy/macro-goal": true,
+        "GET /api/v1/corp-strategy/macro-goal/{id}": true,
+        "GET /api/v1/corp-strategy/macro-strategy": true,
+        "GET /api/v1/corp-strategy/macro-strategy-goal": true,
+        "GET /api/v1/corp-strategy/macro-strategy-goal/{id}": true,
+        "GET /api/v1/corp-strategy/macro-strategy/{id}": true,
+        "GET /api/v1/corp-strategy/map-link": true,
+        "GET /api/v1/corp-strategy/map-link/{id}": true,
+        "GET /api/v1/corp-strategy/measurement": true,
+        "GET /api/v1/corp-strategy/measurement/{id}": true,
+        "GET /api/v1/corp-strategy/micro-objective": true,
+        "GET /api/v1/corp-strategy/micro-objective/{id}": true,
+        "GET /api/v1/corp-strategy/objective": true,
+        "GET /api/v1/corp-strategy/objective-goal": true,
+        "GET /api/v1/corp-strategy/objective-goal/{id}": true,
+        "GET /api/v1/corp-strategy/objective-strategy": true,
+        "GET /api/v1/corp-strategy/objective-strategy/{id}": true,
+        "GET /api/v1/corp-strategy/objective-target": true,
+        "GET /api/v1/corp-strategy/objective-target/{id}": true,
+        "GET /api/v1/corp-strategy/objective/{id}": true,
+        "GET /api/v1/corp-strategy/period": true,
+        "GET /api/v1/corp-strategy/period/{id}": true,
+        "GET /api/v1/corp-strategy/perspective": true,
+        "GET /api/v1/corp-strategy/perspective/{id}": true,
+        "GET /api/v1/corp-strategy/respondent-group": true,
+        "GET /api/v1/corp-strategy/respondent-group/{id}": true,
+        "GET /api/v1/corp-strategy/risk-notice": true,
+        "GET /api/v1/corp-strategy/risk-notice/{id}": true,
+        "GET /api/v1/corp-strategy/settings": true,
+        "GET /api/v1/corp-strategy/settings/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder": true,
+        "GET /api/v1/corp-strategy/stakeholder-group": true,
+        "GET /api/v1/corp-strategy/stakeholder-group/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-item": true,
+        "GET /api/v1/corp-strategy/stakeholder-item-type": true,
+        "GET /api/v1/corp-strategy/stakeholder-item-type/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-item/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-review": true,
+        "GET /api/v1/corp-strategy/stakeholder-review/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder/{id}": true,
+        "GET /api/v1/corp-strategy/statement": true,
+        "GET /api/v1/corp-strategy/statement/{id}": true,
+        "GET /api/v1/corp-strategy/strategy-type": true,
+        "GET /api/v1/corp-strategy/strategy-type/{id}": true,
+        "GET /api/v1/corp-strategy/survey-response": true,
+        "GET /api/v1/corp-strategy/survey-response/{id}": true,
+        "GET /api/v1/corp-strategy/swot-type": true,
+        "GET /api/v1/corp-strategy/swot-type/{id}": true,
+        "GET /api/v1/corp-strategy/trend": true,
+        "GET /api/v1/corp-strategy/trend/{id}": true,
+        "GET /api/v1/corp-strategy/unit-importance": true,
+        "GET /api/v1/corp-strategy/unit-importance/{id}": true,
+        "GET /api/v1/corp-strategy/unit-strategy": true,
+        "GET /api/v1/corp-strategy/unit-strategy/{id}": true,
+        "PATCH /api/v1/corp-strategy/ca-level/{id}": true,
+        "PATCH /api/v1/corp-strategy/change-status/{id}": true,
+        "PATCH /api/v1/corp-strategy/component-type/{id}": true,
+        "PATCH /api/v1/corp-strategy/cost-type/{id}": true,
+        "PATCH /api/v1/corp-strategy/direction/{id}": true,
+        "PATCH /api/v1/corp-strategy/factor-side/{id}": true,
+        "PATCH /api/v1/corp-strategy/governance-body/{id}": true,
+        "PATCH /api/v1/corp-strategy/horizon/{id}": true,
+        "PATCH /api/v1/corp-strategy/limits/{id}": true,
+        "PATCH /api/v1/corp-strategy/period/{id}": true,
+        "PATCH /api/v1/corp-strategy/perspective/{id}": true,
+        "PATCH /api/v1/corp-strategy/respondent-group/{id}": true,
+        "PATCH /api/v1/corp-strategy/stakeholder-group/{id}": true,
+        "PATCH /api/v1/corp-strategy/stakeholder-item-type/{id}": true,
+        "PATCH /api/v1/corp-strategy/strategy-type/{id}": true,
+        "PATCH /api/v1/corp-strategy/swot-type/{id}": true,
+        "PATCH /api/v1/corp-strategy/trend/{id}": true,
+        "POST /api/v1/corp-strategy/ca-level": true,
+        "POST /api/v1/corp-strategy/change-status": true,
+        "POST /api/v1/corp-strategy/component-type": true,
+        "POST /api/v1/corp-strategy/cost-type": true,
+        "POST /api/v1/corp-strategy/direction": true,
+        "POST /api/v1/corp-strategy/factor-side": true,
+        "POST /api/v1/corp-strategy/governance-body": true,
+        "POST /api/v1/corp-strategy/horizon": true,
+        "POST /api/v1/corp-strategy/limits": true,
+        "POST /api/v1/corp-strategy/period": true,
+        "POST /api/v1/corp-strategy/perspective": true,
+        "POST /api/v1/corp-strategy/respondent-group": true,
+        "POST /api/v1/corp-strategy/stakeholder-group": true,
+        "POST /api/v1/corp-strategy/stakeholder-item-type": true,
+        "POST /api/v1/corp-strategy/strategy-type": true,
+        "POST /api/v1/corp-strategy/swot-type": true,
+        "POST /api/v1/corp-strategy/trend": true,
+        "PUT /api/v1/corp-strategy/ca-level/{id}": true,
+        "PUT /api/v1/corp-strategy/change-status/{id}": true,
+        "PUT /api/v1/corp-strategy/component-type/{id}": true,
+        "PUT /api/v1/corp-strategy/cost-type/{id}": true,
+        "PUT /api/v1/corp-strategy/direction/{id}": true,
+        "PUT /api/v1/corp-strategy/factor-side/{id}": true,
+        "PUT /api/v1/corp-strategy/governance-body/{id}": true,
+        "PUT /api/v1/corp-strategy/horizon/{id}": true,
+        "PUT /api/v1/corp-strategy/limits/{id}": true,
+        "PUT /api/v1/corp-strategy/period/{id}": true,
+        "PUT /api/v1/corp-strategy/perspective/{id}": true,
+        "PUT /api/v1/corp-strategy/respondent-group/{id}": true,
+        "PUT /api/v1/corp-strategy/stakeholder-group/{id}": true,
+        "PUT /api/v1/corp-strategy/stakeholder-item-type/{id}": true,
+        "PUT /api/v1/corp-strategy/strategy-type/{id}": true,
+        "PUT /api/v1/corp-strategy/swot-type/{id}": true,
+        "PUT /api/v1/corp-strategy/trend/{id}": true
       },
       "menu": {},
       "shows": {
@@ -70704,97 +70790,97 @@
         "/p/corp-strategy.unit-importance._detail": true,
         "/p/corp-strategy.unit-strategy": true,
         "/p/corp-strategy.unit-strategy._detail": true,
-        "GET /api/corp-strategy/action": true,
-        "GET /api/corp-strategy/action-component": true,
-        "GET /api/corp-strategy/action-component/{id}": true,
-        "GET /api/corp-strategy/action-cost": true,
-        "GET /api/corp-strategy/action-cost/{id}": true,
-        "GET /api/corp-strategy/action-step": true,
-        "GET /api/corp-strategy/action-step/{id}": true,
-        "GET /api/corp-strategy/action/{id}": true,
-        "GET /api/corp-strategy/body-meeting": true,
-        "GET /api/corp-strategy/body-meeting/{id}": true,
-        "GET /api/corp-strategy/body-member": true,
-        "GET /api/corp-strategy/body-member/{id}": true,
-        "GET /api/corp-strategy/ca-level": true,
-        "GET /api/corp-strategy/ca-level/{id}": true,
-        "GET /api/corp-strategy/change-status": true,
-        "GET /api/corp-strategy/change-status/{id}": true,
-        "GET /api/corp-strategy/component-type": true,
-        "GET /api/corp-strategy/component-type/{id}": true,
-        "GET /api/corp-strategy/corrective-action": true,
-        "GET /api/corp-strategy/corrective-action/{id}": true,
-        "GET /api/corp-strategy/cost-type": true,
-        "GET /api/corp-strategy/cost-type/{id}": true,
-        "GET /api/corp-strategy/cycle": true,
-        "GET /api/corp-strategy/cycle/{id}": true,
-        "GET /api/corp-strategy/direction": true,
-        "GET /api/corp-strategy/direction/{id}": true,
-        "GET /api/corp-strategy/factor": true,
-        "GET /api/corp-strategy/factor-side": true,
-        "GET /api/corp-strategy/factor-side/{id}": true,
-        "GET /api/corp-strategy/factor/{id}": true,
-        "GET /api/corp-strategy/governance-body": true,
-        "GET /api/corp-strategy/governance-body/{id}": true,
-        "GET /api/corp-strategy/horizon": true,
-        "GET /api/corp-strategy/horizon/{id}": true,
-        "GET /api/corp-strategy/limits": true,
-        "GET /api/corp-strategy/limits/export": true,
-        "GET /api/corp-strategy/limits/{id}": true,
-        "GET /api/corp-strategy/macro-goal": true,
-        "GET /api/corp-strategy/macro-goal/{id}": true,
-        "GET /api/corp-strategy/macro-strategy": true,
-        "GET /api/corp-strategy/macro-strategy-goal": true,
-        "GET /api/corp-strategy/macro-strategy-goal/{id}": true,
-        "GET /api/corp-strategy/macro-strategy/{id}": true,
-        "GET /api/corp-strategy/map-link": true,
-        "GET /api/corp-strategy/map-link/{id}": true,
-        "GET /api/corp-strategy/measurement": true,
-        "GET /api/corp-strategy/measurement/{id}": true,
-        "GET /api/corp-strategy/micro-objective": true,
-        "GET /api/corp-strategy/micro-objective/{id}": true,
-        "GET /api/corp-strategy/objective": true,
-        "GET /api/corp-strategy/objective-goal": true,
-        "GET /api/corp-strategy/objective-goal/{id}": true,
-        "GET /api/corp-strategy/objective-strategy": true,
-        "GET /api/corp-strategy/objective-strategy/{id}": true,
-        "GET /api/corp-strategy/objective-target": true,
-        "GET /api/corp-strategy/objective-target/{id}": true,
-        "GET /api/corp-strategy/objective/{id}": true,
-        "GET /api/corp-strategy/period": true,
-        "GET /api/corp-strategy/period/{id}": true,
-        "GET /api/corp-strategy/perspective": true,
-        "GET /api/corp-strategy/perspective/{id}": true,
-        "GET /api/corp-strategy/respondent-group": true,
-        "GET /api/corp-strategy/respondent-group/{id}": true,
-        "GET /api/corp-strategy/risk-notice": true,
-        "GET /api/corp-strategy/risk-notice/{id}": true,
-        "GET /api/corp-strategy/settings": true,
-        "GET /api/corp-strategy/settings/{id}": true,
-        "GET /api/corp-strategy/stakeholder": true,
-        "GET /api/corp-strategy/stakeholder-group": true,
-        "GET /api/corp-strategy/stakeholder-group/{id}": true,
-        "GET /api/corp-strategy/stakeholder-item": true,
-        "GET /api/corp-strategy/stakeholder-item-type": true,
-        "GET /api/corp-strategy/stakeholder-item-type/{id}": true,
-        "GET /api/corp-strategy/stakeholder-item/{id}": true,
-        "GET /api/corp-strategy/stakeholder-review": true,
-        "GET /api/corp-strategy/stakeholder-review/{id}": true,
-        "GET /api/corp-strategy/stakeholder/{id}": true,
-        "GET /api/corp-strategy/statement": true,
-        "GET /api/corp-strategy/statement/{id}": true,
-        "GET /api/corp-strategy/strategy-type": true,
-        "GET /api/corp-strategy/strategy-type/{id}": true,
-        "GET /api/corp-strategy/survey-response": true,
-        "GET /api/corp-strategy/survey-response/{id}": true,
-        "GET /api/corp-strategy/swot-type": true,
-        "GET /api/corp-strategy/swot-type/{id}": true,
-        "GET /api/corp-strategy/trend": true,
-        "GET /api/corp-strategy/trend/{id}": true,
-        "GET /api/corp-strategy/unit-importance": true,
-        "GET /api/corp-strategy/unit-importance/{id}": true,
-        "GET /api/corp-strategy/unit-strategy": true,
-        "GET /api/corp-strategy/unit-strategy/{id}": true
+        "GET /api/v1/corp-strategy/action": true,
+        "GET /api/v1/corp-strategy/action-component": true,
+        "GET /api/v1/corp-strategy/action-component/{id}": true,
+        "GET /api/v1/corp-strategy/action-cost": true,
+        "GET /api/v1/corp-strategy/action-cost/{id}": true,
+        "GET /api/v1/corp-strategy/action-step": true,
+        "GET /api/v1/corp-strategy/action-step/{id}": true,
+        "GET /api/v1/corp-strategy/action/{id}": true,
+        "GET /api/v1/corp-strategy/body-meeting": true,
+        "GET /api/v1/corp-strategy/body-meeting/{id}": true,
+        "GET /api/v1/corp-strategy/body-member": true,
+        "GET /api/v1/corp-strategy/body-member/{id}": true,
+        "GET /api/v1/corp-strategy/ca-level": true,
+        "GET /api/v1/corp-strategy/ca-level/{id}": true,
+        "GET /api/v1/corp-strategy/change-status": true,
+        "GET /api/v1/corp-strategy/change-status/{id}": true,
+        "GET /api/v1/corp-strategy/component-type": true,
+        "GET /api/v1/corp-strategy/component-type/{id}": true,
+        "GET /api/v1/corp-strategy/corrective-action": true,
+        "GET /api/v1/corp-strategy/corrective-action/{id}": true,
+        "GET /api/v1/corp-strategy/cost-type": true,
+        "GET /api/v1/corp-strategy/cost-type/{id}": true,
+        "GET /api/v1/corp-strategy/cycle": true,
+        "GET /api/v1/corp-strategy/cycle/{id}": true,
+        "GET /api/v1/corp-strategy/direction": true,
+        "GET /api/v1/corp-strategy/direction/{id}": true,
+        "GET /api/v1/corp-strategy/factor": true,
+        "GET /api/v1/corp-strategy/factor-side": true,
+        "GET /api/v1/corp-strategy/factor-side/{id}": true,
+        "GET /api/v1/corp-strategy/factor/{id}": true,
+        "GET /api/v1/corp-strategy/governance-body": true,
+        "GET /api/v1/corp-strategy/governance-body/{id}": true,
+        "GET /api/v1/corp-strategy/horizon": true,
+        "GET /api/v1/corp-strategy/horizon/{id}": true,
+        "GET /api/v1/corp-strategy/limits": true,
+        "GET /api/v1/corp-strategy/limits/export": true,
+        "GET /api/v1/corp-strategy/limits/{id}": true,
+        "GET /api/v1/corp-strategy/macro-goal": true,
+        "GET /api/v1/corp-strategy/macro-goal/{id}": true,
+        "GET /api/v1/corp-strategy/macro-strategy": true,
+        "GET /api/v1/corp-strategy/macro-strategy-goal": true,
+        "GET /api/v1/corp-strategy/macro-strategy-goal/{id}": true,
+        "GET /api/v1/corp-strategy/macro-strategy/{id}": true,
+        "GET /api/v1/corp-strategy/map-link": true,
+        "GET /api/v1/corp-strategy/map-link/{id}": true,
+        "GET /api/v1/corp-strategy/measurement": true,
+        "GET /api/v1/corp-strategy/measurement/{id}": true,
+        "GET /api/v1/corp-strategy/micro-objective": true,
+        "GET /api/v1/corp-strategy/micro-objective/{id}": true,
+        "GET /api/v1/corp-strategy/objective": true,
+        "GET /api/v1/corp-strategy/objective-goal": true,
+        "GET /api/v1/corp-strategy/objective-goal/{id}": true,
+        "GET /api/v1/corp-strategy/objective-strategy": true,
+        "GET /api/v1/corp-strategy/objective-strategy/{id}": true,
+        "GET /api/v1/corp-strategy/objective-target": true,
+        "GET /api/v1/corp-strategy/objective-target/{id}": true,
+        "GET /api/v1/corp-strategy/objective/{id}": true,
+        "GET /api/v1/corp-strategy/period": true,
+        "GET /api/v1/corp-strategy/period/{id}": true,
+        "GET /api/v1/corp-strategy/perspective": true,
+        "GET /api/v1/corp-strategy/perspective/{id}": true,
+        "GET /api/v1/corp-strategy/respondent-group": true,
+        "GET /api/v1/corp-strategy/respondent-group/{id}": true,
+        "GET /api/v1/corp-strategy/risk-notice": true,
+        "GET /api/v1/corp-strategy/risk-notice/{id}": true,
+        "GET /api/v1/corp-strategy/settings": true,
+        "GET /api/v1/corp-strategy/settings/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder": true,
+        "GET /api/v1/corp-strategy/stakeholder-group": true,
+        "GET /api/v1/corp-strategy/stakeholder-group/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-item": true,
+        "GET /api/v1/corp-strategy/stakeholder-item-type": true,
+        "GET /api/v1/corp-strategy/stakeholder-item-type/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-item/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-review": true,
+        "GET /api/v1/corp-strategy/stakeholder-review/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder/{id}": true,
+        "GET /api/v1/corp-strategy/statement": true,
+        "GET /api/v1/corp-strategy/statement/{id}": true,
+        "GET /api/v1/corp-strategy/strategy-type": true,
+        "GET /api/v1/corp-strategy/strategy-type/{id}": true,
+        "GET /api/v1/corp-strategy/survey-response": true,
+        "GET /api/v1/corp-strategy/survey-response/{id}": true,
+        "GET /api/v1/corp-strategy/swot-type": true,
+        "GET /api/v1/corp-strategy/swot-type/{id}": true,
+        "GET /api/v1/corp-strategy/trend": true,
+        "GET /api/v1/corp-strategy/trend/{id}": true,
+        "GET /api/v1/corp-strategy/unit-importance": true,
+        "GET /api/v1/corp-strategy/unit-importance/{id}": true,
+        "GET /api/v1/corp-strategy/unit-strategy": true,
+        "GET /api/v1/corp-strategy/unit-strategy/{id}": true
       },
       "menu": {},
       "shows": {
@@ -72528,148 +72614,165 @@
         "/p/corp-strategy.unit-importance._detail": true,
         "/p/corp-strategy.unit-strategy": true,
         "/p/corp-strategy.unit-strategy._detail": true,
-        "DELETE /api/corp-strategy/ca-level/{id}": true,
-        "DELETE /api/corp-strategy/change-status/{id}": true,
-        "DELETE /api/corp-strategy/component-type/{id}": true,
-        "DELETE /api/corp-strategy/cost-type/{id}": true,
-        "DELETE /api/corp-strategy/direction/{id}": true,
-        "DELETE /api/corp-strategy/factor-side/{id}": true,
-        "DELETE /api/corp-strategy/governance-body/{id}": true,
-        "DELETE /api/corp-strategy/horizon/{id}": true,
-        "DELETE /api/corp-strategy/limits/{id}": true,
-        "DELETE /api/corp-strategy/period/{id}": true,
-        "DELETE /api/corp-strategy/perspective/{id}": true,
-        "DELETE /api/corp-strategy/respondent-group/{id}": true,
-        "DELETE /api/corp-strategy/stakeholder-group/{id}": true,
-        "DELETE /api/corp-strategy/stakeholder-item-type/{id}": true,
-        "DELETE /api/corp-strategy/strategy-type/{id}": true,
-        "DELETE /api/corp-strategy/swot-type/{id}": true,
-        "DELETE /api/corp-strategy/trend/{id}": true,
-        "GET /api/corp-strategy/action": true,
-        "GET /api/corp-strategy/action-component": true,
-        "GET /api/corp-strategy/action-component/{id}": true,
-        "GET /api/corp-strategy/action-cost": true,
-        "GET /api/corp-strategy/action-cost/{id}": true,
-        "GET /api/corp-strategy/action-step": true,
-        "GET /api/corp-strategy/action-step/{id}": true,
-        "GET /api/corp-strategy/action/{id}": true,
-        "GET /api/corp-strategy/body-meeting": true,
-        "GET /api/corp-strategy/body-meeting/{id}": true,
-        "GET /api/corp-strategy/body-member": true,
-        "GET /api/corp-strategy/body-member/{id}": true,
-        "GET /api/corp-strategy/ca-level": true,
-        "GET /api/corp-strategy/ca-level/{id}": true,
-        "GET /api/corp-strategy/change-status": true,
-        "GET /api/corp-strategy/change-status/{id}": true,
-        "GET /api/corp-strategy/component-type": true,
-        "GET /api/corp-strategy/component-type/{id}": true,
-        "GET /api/corp-strategy/corrective-action": true,
-        "GET /api/corp-strategy/corrective-action/{id}": true,
-        "GET /api/corp-strategy/cost-type": true,
-        "GET /api/corp-strategy/cost-type/{id}": true,
-        "GET /api/corp-strategy/cycle": true,
-        "GET /api/corp-strategy/cycle/{id}": true,
-        "GET /api/corp-strategy/direction": true,
-        "GET /api/corp-strategy/direction/{id}": true,
-        "GET /api/corp-strategy/factor": true,
-        "GET /api/corp-strategy/factor-side": true,
-        "GET /api/corp-strategy/factor-side/{id}": true,
-        "GET /api/corp-strategy/factor/{id}": true,
-        "GET /api/corp-strategy/governance-body": true,
-        "GET /api/corp-strategy/governance-body/{id}": true,
-        "GET /api/corp-strategy/horizon": true,
-        "GET /api/corp-strategy/horizon/{id}": true,
-        "GET /api/corp-strategy/limits": true,
-        "GET /api/corp-strategy/limits/export": true,
-        "GET /api/corp-strategy/limits/{id}": true,
-        "GET /api/corp-strategy/macro-goal": true,
-        "GET /api/corp-strategy/macro-goal/{id}": true,
-        "GET /api/corp-strategy/macro-strategy": true,
-        "GET /api/corp-strategy/macro-strategy-goal": true,
-        "GET /api/corp-strategy/macro-strategy-goal/{id}": true,
-        "GET /api/corp-strategy/macro-strategy/{id}": true,
-        "GET /api/corp-strategy/map-link": true,
-        "GET /api/corp-strategy/map-link/{id}": true,
-        "GET /api/corp-strategy/measurement": true,
-        "GET /api/corp-strategy/measurement/{id}": true,
-        "GET /api/corp-strategy/micro-objective": true,
-        "GET /api/corp-strategy/micro-objective/{id}": true,
-        "GET /api/corp-strategy/objective": true,
-        "GET /api/corp-strategy/objective-goal": true,
-        "GET /api/corp-strategy/objective-goal/{id}": true,
-        "GET /api/corp-strategy/objective-strategy": true,
-        "GET /api/corp-strategy/objective-strategy/{id}": true,
-        "GET /api/corp-strategy/objective-target": true,
-        "GET /api/corp-strategy/objective-target/{id}": true,
-        "GET /api/corp-strategy/objective/{id}": true,
-        "GET /api/corp-strategy/period": true,
-        "GET /api/corp-strategy/period/{id}": true,
-        "GET /api/corp-strategy/perspective": true,
-        "GET /api/corp-strategy/perspective/{id}": true,
-        "GET /api/corp-strategy/respondent-group": true,
-        "GET /api/corp-strategy/respondent-group/{id}": true,
-        "GET /api/corp-strategy/risk-notice": true,
-        "GET /api/corp-strategy/risk-notice/{id}": true,
-        "GET /api/corp-strategy/settings": true,
-        "GET /api/corp-strategy/settings/{id}": true,
-        "GET /api/corp-strategy/stakeholder": true,
-        "GET /api/corp-strategy/stakeholder-group": true,
-        "GET /api/corp-strategy/stakeholder-group/{id}": true,
-        "GET /api/corp-strategy/stakeholder-item": true,
-        "GET /api/corp-strategy/stakeholder-item-type": true,
-        "GET /api/corp-strategy/stakeholder-item-type/{id}": true,
-        "GET /api/corp-strategy/stakeholder-item/{id}": true,
-        "GET /api/corp-strategy/stakeholder-review": true,
-        "GET /api/corp-strategy/stakeholder-review/{id}": true,
-        "GET /api/corp-strategy/stakeholder/{id}": true,
-        "GET /api/corp-strategy/statement": true,
-        "GET /api/corp-strategy/statement/{id}": true,
-        "GET /api/corp-strategy/strategy-type": true,
-        "GET /api/corp-strategy/strategy-type/{id}": true,
-        "GET /api/corp-strategy/survey-response": true,
-        "GET /api/corp-strategy/survey-response/{id}": true,
-        "GET /api/corp-strategy/swot-type": true,
-        "GET /api/corp-strategy/swot-type/{id}": true,
-        "GET /api/corp-strategy/trend": true,
-        "GET /api/corp-strategy/trend/{id}": true,
-        "GET /api/corp-strategy/unit-importance": true,
-        "GET /api/corp-strategy/unit-importance/{id}": true,
-        "GET /api/corp-strategy/unit-strategy": true,
-        "GET /api/corp-strategy/unit-strategy/{id}": true,
-        "POST /api/corp-strategy/ca-level": true,
-        "POST /api/corp-strategy/change-status": true,
-        "POST /api/corp-strategy/component-type": true,
-        "POST /api/corp-strategy/cost-type": true,
-        "POST /api/corp-strategy/direction": true,
-        "POST /api/corp-strategy/factor-side": true,
-        "POST /api/corp-strategy/governance-body": true,
-        "POST /api/corp-strategy/horizon": true,
-        "POST /api/corp-strategy/limits": true,
-        "POST /api/corp-strategy/period": true,
-        "POST /api/corp-strategy/perspective": true,
-        "POST /api/corp-strategy/respondent-group": true,
-        "POST /api/corp-strategy/stakeholder-group": true,
-        "POST /api/corp-strategy/stakeholder-item-type": true,
-        "POST /api/corp-strategy/strategy-type": true,
-        "POST /api/corp-strategy/swot-type": true,
-        "POST /api/corp-strategy/trend": true,
-        "PUT /api/corp-strategy/ca-level/{id}": true,
-        "PUT /api/corp-strategy/change-status/{id}": true,
-        "PUT /api/corp-strategy/component-type/{id}": true,
-        "PUT /api/corp-strategy/cost-type/{id}": true,
-        "PUT /api/corp-strategy/direction/{id}": true,
-        "PUT /api/corp-strategy/factor-side/{id}": true,
-        "PUT /api/corp-strategy/governance-body/{id}": true,
-        "PUT /api/corp-strategy/horizon/{id}": true,
-        "PUT /api/corp-strategy/limits/{id}": true,
-        "PUT /api/corp-strategy/period/{id}": true,
-        "PUT /api/corp-strategy/perspective/{id}": true,
-        "PUT /api/corp-strategy/respondent-group/{id}": true,
-        "PUT /api/corp-strategy/stakeholder-group/{id}": true,
-        "PUT /api/corp-strategy/stakeholder-item-type/{id}": true,
-        "PUT /api/corp-strategy/strategy-type/{id}": true,
-        "PUT /api/corp-strategy/swot-type/{id}": true,
-        "PUT /api/corp-strategy/trend/{id}": true
+        "DELETE /api/v1/corp-strategy/ca-level/{id}": true,
+        "DELETE /api/v1/corp-strategy/change-status/{id}": true,
+        "DELETE /api/v1/corp-strategy/component-type/{id}": true,
+        "DELETE /api/v1/corp-strategy/cost-type/{id}": true,
+        "DELETE /api/v1/corp-strategy/direction/{id}": true,
+        "DELETE /api/v1/corp-strategy/factor-side/{id}": true,
+        "DELETE /api/v1/corp-strategy/governance-body/{id}": true,
+        "DELETE /api/v1/corp-strategy/horizon/{id}": true,
+        "DELETE /api/v1/corp-strategy/limits/{id}": true,
+        "DELETE /api/v1/corp-strategy/period/{id}": true,
+        "DELETE /api/v1/corp-strategy/perspective/{id}": true,
+        "DELETE /api/v1/corp-strategy/respondent-group/{id}": true,
+        "DELETE /api/v1/corp-strategy/stakeholder-group/{id}": true,
+        "DELETE /api/v1/corp-strategy/stakeholder-item-type/{id}": true,
+        "DELETE /api/v1/corp-strategy/strategy-type/{id}": true,
+        "DELETE /api/v1/corp-strategy/swot-type/{id}": true,
+        "DELETE /api/v1/corp-strategy/trend/{id}": true,
+        "GET /api/v1/corp-strategy/action": true,
+        "GET /api/v1/corp-strategy/action-component": true,
+        "GET /api/v1/corp-strategy/action-component/{id}": true,
+        "GET /api/v1/corp-strategy/action-cost": true,
+        "GET /api/v1/corp-strategy/action-cost/{id}": true,
+        "GET /api/v1/corp-strategy/action-step": true,
+        "GET /api/v1/corp-strategy/action-step/{id}": true,
+        "GET /api/v1/corp-strategy/action/{id}": true,
+        "GET /api/v1/corp-strategy/body-meeting": true,
+        "GET /api/v1/corp-strategy/body-meeting/{id}": true,
+        "GET /api/v1/corp-strategy/body-member": true,
+        "GET /api/v1/corp-strategy/body-member/{id}": true,
+        "GET /api/v1/corp-strategy/ca-level": true,
+        "GET /api/v1/corp-strategy/ca-level/{id}": true,
+        "GET /api/v1/corp-strategy/change-status": true,
+        "GET /api/v1/corp-strategy/change-status/{id}": true,
+        "GET /api/v1/corp-strategy/component-type": true,
+        "GET /api/v1/corp-strategy/component-type/{id}": true,
+        "GET /api/v1/corp-strategy/corrective-action": true,
+        "GET /api/v1/corp-strategy/corrective-action/{id}": true,
+        "GET /api/v1/corp-strategy/cost-type": true,
+        "GET /api/v1/corp-strategy/cost-type/{id}": true,
+        "GET /api/v1/corp-strategy/cycle": true,
+        "GET /api/v1/corp-strategy/cycle/{id}": true,
+        "GET /api/v1/corp-strategy/direction": true,
+        "GET /api/v1/corp-strategy/direction/{id}": true,
+        "GET /api/v1/corp-strategy/factor": true,
+        "GET /api/v1/corp-strategy/factor-side": true,
+        "GET /api/v1/corp-strategy/factor-side/{id}": true,
+        "GET /api/v1/corp-strategy/factor/{id}": true,
+        "GET /api/v1/corp-strategy/governance-body": true,
+        "GET /api/v1/corp-strategy/governance-body/{id}": true,
+        "GET /api/v1/corp-strategy/horizon": true,
+        "GET /api/v1/corp-strategy/horizon/{id}": true,
+        "GET /api/v1/corp-strategy/limits": true,
+        "GET /api/v1/corp-strategy/limits/export": true,
+        "GET /api/v1/corp-strategy/limits/{id}": true,
+        "GET /api/v1/corp-strategy/macro-goal": true,
+        "GET /api/v1/corp-strategy/macro-goal/{id}": true,
+        "GET /api/v1/corp-strategy/macro-strategy": true,
+        "GET /api/v1/corp-strategy/macro-strategy-goal": true,
+        "GET /api/v1/corp-strategy/macro-strategy-goal/{id}": true,
+        "GET /api/v1/corp-strategy/macro-strategy/{id}": true,
+        "GET /api/v1/corp-strategy/map-link": true,
+        "GET /api/v1/corp-strategy/map-link/{id}": true,
+        "GET /api/v1/corp-strategy/measurement": true,
+        "GET /api/v1/corp-strategy/measurement/{id}": true,
+        "GET /api/v1/corp-strategy/micro-objective": true,
+        "GET /api/v1/corp-strategy/micro-objective/{id}": true,
+        "GET /api/v1/corp-strategy/objective": true,
+        "GET /api/v1/corp-strategy/objective-goal": true,
+        "GET /api/v1/corp-strategy/objective-goal/{id}": true,
+        "GET /api/v1/corp-strategy/objective-strategy": true,
+        "GET /api/v1/corp-strategy/objective-strategy/{id}": true,
+        "GET /api/v1/corp-strategy/objective-target": true,
+        "GET /api/v1/corp-strategy/objective-target/{id}": true,
+        "GET /api/v1/corp-strategy/objective/{id}": true,
+        "GET /api/v1/corp-strategy/period": true,
+        "GET /api/v1/corp-strategy/period/{id}": true,
+        "GET /api/v1/corp-strategy/perspective": true,
+        "GET /api/v1/corp-strategy/perspective/{id}": true,
+        "GET /api/v1/corp-strategy/respondent-group": true,
+        "GET /api/v1/corp-strategy/respondent-group/{id}": true,
+        "GET /api/v1/corp-strategy/risk-notice": true,
+        "GET /api/v1/corp-strategy/risk-notice/{id}": true,
+        "GET /api/v1/corp-strategy/settings": true,
+        "GET /api/v1/corp-strategy/settings/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder": true,
+        "GET /api/v1/corp-strategy/stakeholder-group": true,
+        "GET /api/v1/corp-strategy/stakeholder-group/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-item": true,
+        "GET /api/v1/corp-strategy/stakeholder-item-type": true,
+        "GET /api/v1/corp-strategy/stakeholder-item-type/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-item/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-review": true,
+        "GET /api/v1/corp-strategy/stakeholder-review/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder/{id}": true,
+        "GET /api/v1/corp-strategy/statement": true,
+        "GET /api/v1/corp-strategy/statement/{id}": true,
+        "GET /api/v1/corp-strategy/strategy-type": true,
+        "GET /api/v1/corp-strategy/strategy-type/{id}": true,
+        "GET /api/v1/corp-strategy/survey-response": true,
+        "GET /api/v1/corp-strategy/survey-response/{id}": true,
+        "GET /api/v1/corp-strategy/swot-type": true,
+        "GET /api/v1/corp-strategy/swot-type/{id}": true,
+        "GET /api/v1/corp-strategy/trend": true,
+        "GET /api/v1/corp-strategy/trend/{id}": true,
+        "GET /api/v1/corp-strategy/unit-importance": true,
+        "GET /api/v1/corp-strategy/unit-importance/{id}": true,
+        "GET /api/v1/corp-strategy/unit-strategy": true,
+        "GET /api/v1/corp-strategy/unit-strategy/{id}": true,
+        "PATCH /api/v1/corp-strategy/ca-level/{id}": true,
+        "PATCH /api/v1/corp-strategy/change-status/{id}": true,
+        "PATCH /api/v1/corp-strategy/component-type/{id}": true,
+        "PATCH /api/v1/corp-strategy/cost-type/{id}": true,
+        "PATCH /api/v1/corp-strategy/direction/{id}": true,
+        "PATCH /api/v1/corp-strategy/factor-side/{id}": true,
+        "PATCH /api/v1/corp-strategy/governance-body/{id}": true,
+        "PATCH /api/v1/corp-strategy/horizon/{id}": true,
+        "PATCH /api/v1/corp-strategy/limits/{id}": true,
+        "PATCH /api/v1/corp-strategy/period/{id}": true,
+        "PATCH /api/v1/corp-strategy/perspective/{id}": true,
+        "PATCH /api/v1/corp-strategy/respondent-group/{id}": true,
+        "PATCH /api/v1/corp-strategy/stakeholder-group/{id}": true,
+        "PATCH /api/v1/corp-strategy/stakeholder-item-type/{id}": true,
+        "PATCH /api/v1/corp-strategy/strategy-type/{id}": true,
+        "PATCH /api/v1/corp-strategy/swot-type/{id}": true,
+        "PATCH /api/v1/corp-strategy/trend/{id}": true,
+        "POST /api/v1/corp-strategy/ca-level": true,
+        "POST /api/v1/corp-strategy/change-status": true,
+        "POST /api/v1/corp-strategy/component-type": true,
+        "POST /api/v1/corp-strategy/cost-type": true,
+        "POST /api/v1/corp-strategy/direction": true,
+        "POST /api/v1/corp-strategy/factor-side": true,
+        "POST /api/v1/corp-strategy/governance-body": true,
+        "POST /api/v1/corp-strategy/horizon": true,
+        "POST /api/v1/corp-strategy/limits": true,
+        "POST /api/v1/corp-strategy/period": true,
+        "POST /api/v1/corp-strategy/perspective": true,
+        "POST /api/v1/corp-strategy/respondent-group": true,
+        "POST /api/v1/corp-strategy/stakeholder-group": true,
+        "POST /api/v1/corp-strategy/stakeholder-item-type": true,
+        "POST /api/v1/corp-strategy/strategy-type": true,
+        "POST /api/v1/corp-strategy/swot-type": true,
+        "POST /api/v1/corp-strategy/trend": true,
+        "PUT /api/v1/corp-strategy/ca-level/{id}": true,
+        "PUT /api/v1/corp-strategy/change-status/{id}": true,
+        "PUT /api/v1/corp-strategy/component-type/{id}": true,
+        "PUT /api/v1/corp-strategy/cost-type/{id}": true,
+        "PUT /api/v1/corp-strategy/direction/{id}": true,
+        "PUT /api/v1/corp-strategy/factor-side/{id}": true,
+        "PUT /api/v1/corp-strategy/governance-body/{id}": true,
+        "PUT /api/v1/corp-strategy/horizon/{id}": true,
+        "PUT /api/v1/corp-strategy/limits/{id}": true,
+        "PUT /api/v1/corp-strategy/period/{id}": true,
+        "PUT /api/v1/corp-strategy/perspective/{id}": true,
+        "PUT /api/v1/corp-strategy/respondent-group/{id}": true,
+        "PUT /api/v1/corp-strategy/stakeholder-group/{id}": true,
+        "PUT /api/v1/corp-strategy/stakeholder-item-type/{id}": true,
+        "PUT /api/v1/corp-strategy/strategy-type/{id}": true,
+        "PUT /api/v1/corp-strategy/swot-type/{id}": true,
+        "PUT /api/v1/corp-strategy/trend/{id}": true
       },
       "menu": {},
       "shows": {
@@ -74406,97 +74509,97 @@
         "/p/corp-strategy.unit-importance._detail": true,
         "/p/corp-strategy.unit-strategy": true,
         "/p/corp-strategy.unit-strategy._detail": true,
-        "GET /api/corp-strategy/action": true,
-        "GET /api/corp-strategy/action-component": true,
-        "GET /api/corp-strategy/action-component/{id}": true,
-        "GET /api/corp-strategy/action-cost": true,
-        "GET /api/corp-strategy/action-cost/{id}": true,
-        "GET /api/corp-strategy/action-step": true,
-        "GET /api/corp-strategy/action-step/{id}": true,
-        "GET /api/corp-strategy/action/{id}": true,
-        "GET /api/corp-strategy/body-meeting": true,
-        "GET /api/corp-strategy/body-meeting/{id}": true,
-        "GET /api/corp-strategy/body-member": true,
-        "GET /api/corp-strategy/body-member/{id}": true,
-        "GET /api/corp-strategy/ca-level": true,
-        "GET /api/corp-strategy/ca-level/{id}": true,
-        "GET /api/corp-strategy/change-status": true,
-        "GET /api/corp-strategy/change-status/{id}": true,
-        "GET /api/corp-strategy/component-type": true,
-        "GET /api/corp-strategy/component-type/{id}": true,
-        "GET /api/corp-strategy/corrective-action": true,
-        "GET /api/corp-strategy/corrective-action/{id}": true,
-        "GET /api/corp-strategy/cost-type": true,
-        "GET /api/corp-strategy/cost-type/{id}": true,
-        "GET /api/corp-strategy/cycle": true,
-        "GET /api/corp-strategy/cycle/{id}": true,
-        "GET /api/corp-strategy/direction": true,
-        "GET /api/corp-strategy/direction/{id}": true,
-        "GET /api/corp-strategy/factor": true,
-        "GET /api/corp-strategy/factor-side": true,
-        "GET /api/corp-strategy/factor-side/{id}": true,
-        "GET /api/corp-strategy/factor/{id}": true,
-        "GET /api/corp-strategy/governance-body": true,
-        "GET /api/corp-strategy/governance-body/{id}": true,
-        "GET /api/corp-strategy/horizon": true,
-        "GET /api/corp-strategy/horizon/{id}": true,
-        "GET /api/corp-strategy/limits": true,
-        "GET /api/corp-strategy/limits/export": true,
-        "GET /api/corp-strategy/limits/{id}": true,
-        "GET /api/corp-strategy/macro-goal": true,
-        "GET /api/corp-strategy/macro-goal/{id}": true,
-        "GET /api/corp-strategy/macro-strategy": true,
-        "GET /api/corp-strategy/macro-strategy-goal": true,
-        "GET /api/corp-strategy/macro-strategy-goal/{id}": true,
-        "GET /api/corp-strategy/macro-strategy/{id}": true,
-        "GET /api/corp-strategy/map-link": true,
-        "GET /api/corp-strategy/map-link/{id}": true,
-        "GET /api/corp-strategy/measurement": true,
-        "GET /api/corp-strategy/measurement/{id}": true,
-        "GET /api/corp-strategy/micro-objective": true,
-        "GET /api/corp-strategy/micro-objective/{id}": true,
-        "GET /api/corp-strategy/objective": true,
-        "GET /api/corp-strategy/objective-goal": true,
-        "GET /api/corp-strategy/objective-goal/{id}": true,
-        "GET /api/corp-strategy/objective-strategy": true,
-        "GET /api/corp-strategy/objective-strategy/{id}": true,
-        "GET /api/corp-strategy/objective-target": true,
-        "GET /api/corp-strategy/objective-target/{id}": true,
-        "GET /api/corp-strategy/objective/{id}": true,
-        "GET /api/corp-strategy/period": true,
-        "GET /api/corp-strategy/period/{id}": true,
-        "GET /api/corp-strategy/perspective": true,
-        "GET /api/corp-strategy/perspective/{id}": true,
-        "GET /api/corp-strategy/respondent-group": true,
-        "GET /api/corp-strategy/respondent-group/{id}": true,
-        "GET /api/corp-strategy/risk-notice": true,
-        "GET /api/corp-strategy/risk-notice/{id}": true,
-        "GET /api/corp-strategy/settings": true,
-        "GET /api/corp-strategy/settings/{id}": true,
-        "GET /api/corp-strategy/stakeholder": true,
-        "GET /api/corp-strategy/stakeholder-group": true,
-        "GET /api/corp-strategy/stakeholder-group/{id}": true,
-        "GET /api/corp-strategy/stakeholder-item": true,
-        "GET /api/corp-strategy/stakeholder-item-type": true,
-        "GET /api/corp-strategy/stakeholder-item-type/{id}": true,
-        "GET /api/corp-strategy/stakeholder-item/{id}": true,
-        "GET /api/corp-strategy/stakeholder-review": true,
-        "GET /api/corp-strategy/stakeholder-review/{id}": true,
-        "GET /api/corp-strategy/stakeholder/{id}": true,
-        "GET /api/corp-strategy/statement": true,
-        "GET /api/corp-strategy/statement/{id}": true,
-        "GET /api/corp-strategy/strategy-type": true,
-        "GET /api/corp-strategy/strategy-type/{id}": true,
-        "GET /api/corp-strategy/survey-response": true,
-        "GET /api/corp-strategy/survey-response/{id}": true,
-        "GET /api/corp-strategy/swot-type": true,
-        "GET /api/corp-strategy/swot-type/{id}": true,
-        "GET /api/corp-strategy/trend": true,
-        "GET /api/corp-strategy/trend/{id}": true,
-        "GET /api/corp-strategy/unit-importance": true,
-        "GET /api/corp-strategy/unit-importance/{id}": true,
-        "GET /api/corp-strategy/unit-strategy": true,
-        "GET /api/corp-strategy/unit-strategy/{id}": true
+        "GET /api/v1/corp-strategy/action": true,
+        "GET /api/v1/corp-strategy/action-component": true,
+        "GET /api/v1/corp-strategy/action-component/{id}": true,
+        "GET /api/v1/corp-strategy/action-cost": true,
+        "GET /api/v1/corp-strategy/action-cost/{id}": true,
+        "GET /api/v1/corp-strategy/action-step": true,
+        "GET /api/v1/corp-strategy/action-step/{id}": true,
+        "GET /api/v1/corp-strategy/action/{id}": true,
+        "GET /api/v1/corp-strategy/body-meeting": true,
+        "GET /api/v1/corp-strategy/body-meeting/{id}": true,
+        "GET /api/v1/corp-strategy/body-member": true,
+        "GET /api/v1/corp-strategy/body-member/{id}": true,
+        "GET /api/v1/corp-strategy/ca-level": true,
+        "GET /api/v1/corp-strategy/ca-level/{id}": true,
+        "GET /api/v1/corp-strategy/change-status": true,
+        "GET /api/v1/corp-strategy/change-status/{id}": true,
+        "GET /api/v1/corp-strategy/component-type": true,
+        "GET /api/v1/corp-strategy/component-type/{id}": true,
+        "GET /api/v1/corp-strategy/corrective-action": true,
+        "GET /api/v1/corp-strategy/corrective-action/{id}": true,
+        "GET /api/v1/corp-strategy/cost-type": true,
+        "GET /api/v1/corp-strategy/cost-type/{id}": true,
+        "GET /api/v1/corp-strategy/cycle": true,
+        "GET /api/v1/corp-strategy/cycle/{id}": true,
+        "GET /api/v1/corp-strategy/direction": true,
+        "GET /api/v1/corp-strategy/direction/{id}": true,
+        "GET /api/v1/corp-strategy/factor": true,
+        "GET /api/v1/corp-strategy/factor-side": true,
+        "GET /api/v1/corp-strategy/factor-side/{id}": true,
+        "GET /api/v1/corp-strategy/factor/{id}": true,
+        "GET /api/v1/corp-strategy/governance-body": true,
+        "GET /api/v1/corp-strategy/governance-body/{id}": true,
+        "GET /api/v1/corp-strategy/horizon": true,
+        "GET /api/v1/corp-strategy/horizon/{id}": true,
+        "GET /api/v1/corp-strategy/limits": true,
+        "GET /api/v1/corp-strategy/limits/export": true,
+        "GET /api/v1/corp-strategy/limits/{id}": true,
+        "GET /api/v1/corp-strategy/macro-goal": true,
+        "GET /api/v1/corp-strategy/macro-goal/{id}": true,
+        "GET /api/v1/corp-strategy/macro-strategy": true,
+        "GET /api/v1/corp-strategy/macro-strategy-goal": true,
+        "GET /api/v1/corp-strategy/macro-strategy-goal/{id}": true,
+        "GET /api/v1/corp-strategy/macro-strategy/{id}": true,
+        "GET /api/v1/corp-strategy/map-link": true,
+        "GET /api/v1/corp-strategy/map-link/{id}": true,
+        "GET /api/v1/corp-strategy/measurement": true,
+        "GET /api/v1/corp-strategy/measurement/{id}": true,
+        "GET /api/v1/corp-strategy/micro-objective": true,
+        "GET /api/v1/corp-strategy/micro-objective/{id}": true,
+        "GET /api/v1/corp-strategy/objective": true,
+        "GET /api/v1/corp-strategy/objective-goal": true,
+        "GET /api/v1/corp-strategy/objective-goal/{id}": true,
+        "GET /api/v1/corp-strategy/objective-strategy": true,
+        "GET /api/v1/corp-strategy/objective-strategy/{id}": true,
+        "GET /api/v1/corp-strategy/objective-target": true,
+        "GET /api/v1/corp-strategy/objective-target/{id}": true,
+        "GET /api/v1/corp-strategy/objective/{id}": true,
+        "GET /api/v1/corp-strategy/period": true,
+        "GET /api/v1/corp-strategy/period/{id}": true,
+        "GET /api/v1/corp-strategy/perspective": true,
+        "GET /api/v1/corp-strategy/perspective/{id}": true,
+        "GET /api/v1/corp-strategy/respondent-group": true,
+        "GET /api/v1/corp-strategy/respondent-group/{id}": true,
+        "GET /api/v1/corp-strategy/risk-notice": true,
+        "GET /api/v1/corp-strategy/risk-notice/{id}": true,
+        "GET /api/v1/corp-strategy/settings": true,
+        "GET /api/v1/corp-strategy/settings/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder": true,
+        "GET /api/v1/corp-strategy/stakeholder-group": true,
+        "GET /api/v1/corp-strategy/stakeholder-group/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-item": true,
+        "GET /api/v1/corp-strategy/stakeholder-item-type": true,
+        "GET /api/v1/corp-strategy/stakeholder-item-type/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-item/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-review": true,
+        "GET /api/v1/corp-strategy/stakeholder-review/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder/{id}": true,
+        "GET /api/v1/corp-strategy/statement": true,
+        "GET /api/v1/corp-strategy/statement/{id}": true,
+        "GET /api/v1/corp-strategy/strategy-type": true,
+        "GET /api/v1/corp-strategy/strategy-type/{id}": true,
+        "GET /api/v1/corp-strategy/survey-response": true,
+        "GET /api/v1/corp-strategy/survey-response/{id}": true,
+        "GET /api/v1/corp-strategy/swot-type": true,
+        "GET /api/v1/corp-strategy/swot-type/{id}": true,
+        "GET /api/v1/corp-strategy/trend": true,
+        "GET /api/v1/corp-strategy/trend/{id}": true,
+        "GET /api/v1/corp-strategy/unit-importance": true,
+        "GET /api/v1/corp-strategy/unit-importance/{id}": true,
+        "GET /api/v1/corp-strategy/unit-strategy": true,
+        "GET /api/v1/corp-strategy/unit-strategy/{id}": true
       },
       "menu": {},
       "shows": {
@@ -76050,97 +76153,97 @@
         "/p/corp-strategy.unit-importance._detail": true,
         "/p/corp-strategy.unit-strategy": true,
         "/p/corp-strategy.unit-strategy._detail": true,
-        "GET /api/corp-strategy/action": true,
-        "GET /api/corp-strategy/action-component": true,
-        "GET /api/corp-strategy/action-component/{id}": true,
-        "GET /api/corp-strategy/action-cost": true,
-        "GET /api/corp-strategy/action-cost/{id}": true,
-        "GET /api/corp-strategy/action-step": true,
-        "GET /api/corp-strategy/action-step/{id}": true,
-        "GET /api/corp-strategy/action/{id}": true,
-        "GET /api/corp-strategy/body-meeting": true,
-        "GET /api/corp-strategy/body-meeting/{id}": true,
-        "GET /api/corp-strategy/body-member": true,
-        "GET /api/corp-strategy/body-member/{id}": true,
-        "GET /api/corp-strategy/ca-level": true,
-        "GET /api/corp-strategy/ca-level/{id}": true,
-        "GET /api/corp-strategy/change-status": true,
-        "GET /api/corp-strategy/change-status/{id}": true,
-        "GET /api/corp-strategy/component-type": true,
-        "GET /api/corp-strategy/component-type/{id}": true,
-        "GET /api/corp-strategy/corrective-action": true,
-        "GET /api/corp-strategy/corrective-action/{id}": true,
-        "GET /api/corp-strategy/cost-type": true,
-        "GET /api/corp-strategy/cost-type/{id}": true,
-        "GET /api/corp-strategy/cycle": true,
-        "GET /api/corp-strategy/cycle/{id}": true,
-        "GET /api/corp-strategy/direction": true,
-        "GET /api/corp-strategy/direction/{id}": true,
-        "GET /api/corp-strategy/factor": true,
-        "GET /api/corp-strategy/factor-side": true,
-        "GET /api/corp-strategy/factor-side/{id}": true,
-        "GET /api/corp-strategy/factor/{id}": true,
-        "GET /api/corp-strategy/governance-body": true,
-        "GET /api/corp-strategy/governance-body/{id}": true,
-        "GET /api/corp-strategy/horizon": true,
-        "GET /api/corp-strategy/horizon/{id}": true,
-        "GET /api/corp-strategy/limits": true,
-        "GET /api/corp-strategy/limits/export": true,
-        "GET /api/corp-strategy/limits/{id}": true,
-        "GET /api/corp-strategy/macro-goal": true,
-        "GET /api/corp-strategy/macro-goal/{id}": true,
-        "GET /api/corp-strategy/macro-strategy": true,
-        "GET /api/corp-strategy/macro-strategy-goal": true,
-        "GET /api/corp-strategy/macro-strategy-goal/{id}": true,
-        "GET /api/corp-strategy/macro-strategy/{id}": true,
-        "GET /api/corp-strategy/map-link": true,
-        "GET /api/corp-strategy/map-link/{id}": true,
-        "GET /api/corp-strategy/measurement": true,
-        "GET /api/corp-strategy/measurement/{id}": true,
-        "GET /api/corp-strategy/micro-objective": true,
-        "GET /api/corp-strategy/micro-objective/{id}": true,
-        "GET /api/corp-strategy/objective": true,
-        "GET /api/corp-strategy/objective-goal": true,
-        "GET /api/corp-strategy/objective-goal/{id}": true,
-        "GET /api/corp-strategy/objective-strategy": true,
-        "GET /api/corp-strategy/objective-strategy/{id}": true,
-        "GET /api/corp-strategy/objective-target": true,
-        "GET /api/corp-strategy/objective-target/{id}": true,
-        "GET /api/corp-strategy/objective/{id}": true,
-        "GET /api/corp-strategy/period": true,
-        "GET /api/corp-strategy/period/{id}": true,
-        "GET /api/corp-strategy/perspective": true,
-        "GET /api/corp-strategy/perspective/{id}": true,
-        "GET /api/corp-strategy/respondent-group": true,
-        "GET /api/corp-strategy/respondent-group/{id}": true,
-        "GET /api/corp-strategy/risk-notice": true,
-        "GET /api/corp-strategy/risk-notice/{id}": true,
-        "GET /api/corp-strategy/settings": true,
-        "GET /api/corp-strategy/settings/{id}": true,
-        "GET /api/corp-strategy/stakeholder": true,
-        "GET /api/corp-strategy/stakeholder-group": true,
-        "GET /api/corp-strategy/stakeholder-group/{id}": true,
-        "GET /api/corp-strategy/stakeholder-item": true,
-        "GET /api/corp-strategy/stakeholder-item-type": true,
-        "GET /api/corp-strategy/stakeholder-item-type/{id}": true,
-        "GET /api/corp-strategy/stakeholder-item/{id}": true,
-        "GET /api/corp-strategy/stakeholder-review": true,
-        "GET /api/corp-strategy/stakeholder-review/{id}": true,
-        "GET /api/corp-strategy/stakeholder/{id}": true,
-        "GET /api/corp-strategy/statement": true,
-        "GET /api/corp-strategy/statement/{id}": true,
-        "GET /api/corp-strategy/strategy-type": true,
-        "GET /api/corp-strategy/strategy-type/{id}": true,
-        "GET /api/corp-strategy/survey-response": true,
-        "GET /api/corp-strategy/survey-response/{id}": true,
-        "GET /api/corp-strategy/swot-type": true,
-        "GET /api/corp-strategy/swot-type/{id}": true,
-        "GET /api/corp-strategy/trend": true,
-        "GET /api/corp-strategy/trend/{id}": true,
-        "GET /api/corp-strategy/unit-importance": true,
-        "GET /api/corp-strategy/unit-importance/{id}": true,
-        "GET /api/corp-strategy/unit-strategy": true,
-        "GET /api/corp-strategy/unit-strategy/{id}": true
+        "GET /api/v1/corp-strategy/action": true,
+        "GET /api/v1/corp-strategy/action-component": true,
+        "GET /api/v1/corp-strategy/action-component/{id}": true,
+        "GET /api/v1/corp-strategy/action-cost": true,
+        "GET /api/v1/corp-strategy/action-cost/{id}": true,
+        "GET /api/v1/corp-strategy/action-step": true,
+        "GET /api/v1/corp-strategy/action-step/{id}": true,
+        "GET /api/v1/corp-strategy/action/{id}": true,
+        "GET /api/v1/corp-strategy/body-meeting": true,
+        "GET /api/v1/corp-strategy/body-meeting/{id}": true,
+        "GET /api/v1/corp-strategy/body-member": true,
+        "GET /api/v1/corp-strategy/body-member/{id}": true,
+        "GET /api/v1/corp-strategy/ca-level": true,
+        "GET /api/v1/corp-strategy/ca-level/{id}": true,
+        "GET /api/v1/corp-strategy/change-status": true,
+        "GET /api/v1/corp-strategy/change-status/{id}": true,
+        "GET /api/v1/corp-strategy/component-type": true,
+        "GET /api/v1/corp-strategy/component-type/{id}": true,
+        "GET /api/v1/corp-strategy/corrective-action": true,
+        "GET /api/v1/corp-strategy/corrective-action/{id}": true,
+        "GET /api/v1/corp-strategy/cost-type": true,
+        "GET /api/v1/corp-strategy/cost-type/{id}": true,
+        "GET /api/v1/corp-strategy/cycle": true,
+        "GET /api/v1/corp-strategy/cycle/{id}": true,
+        "GET /api/v1/corp-strategy/direction": true,
+        "GET /api/v1/corp-strategy/direction/{id}": true,
+        "GET /api/v1/corp-strategy/factor": true,
+        "GET /api/v1/corp-strategy/factor-side": true,
+        "GET /api/v1/corp-strategy/factor-side/{id}": true,
+        "GET /api/v1/corp-strategy/factor/{id}": true,
+        "GET /api/v1/corp-strategy/governance-body": true,
+        "GET /api/v1/corp-strategy/governance-body/{id}": true,
+        "GET /api/v1/corp-strategy/horizon": true,
+        "GET /api/v1/corp-strategy/horizon/{id}": true,
+        "GET /api/v1/corp-strategy/limits": true,
+        "GET /api/v1/corp-strategy/limits/export": true,
+        "GET /api/v1/corp-strategy/limits/{id}": true,
+        "GET /api/v1/corp-strategy/macro-goal": true,
+        "GET /api/v1/corp-strategy/macro-goal/{id}": true,
+        "GET /api/v1/corp-strategy/macro-strategy": true,
+        "GET /api/v1/corp-strategy/macro-strategy-goal": true,
+        "GET /api/v1/corp-strategy/macro-strategy-goal/{id}": true,
+        "GET /api/v1/corp-strategy/macro-strategy/{id}": true,
+        "GET /api/v1/corp-strategy/map-link": true,
+        "GET /api/v1/corp-strategy/map-link/{id}": true,
+        "GET /api/v1/corp-strategy/measurement": true,
+        "GET /api/v1/corp-strategy/measurement/{id}": true,
+        "GET /api/v1/corp-strategy/micro-objective": true,
+        "GET /api/v1/corp-strategy/micro-objective/{id}": true,
+        "GET /api/v1/corp-strategy/objective": true,
+        "GET /api/v1/corp-strategy/objective-goal": true,
+        "GET /api/v1/corp-strategy/objective-goal/{id}": true,
+        "GET /api/v1/corp-strategy/objective-strategy": true,
+        "GET /api/v1/corp-strategy/objective-strategy/{id}": true,
+        "GET /api/v1/corp-strategy/objective-target": true,
+        "GET /api/v1/corp-strategy/objective-target/{id}": true,
+        "GET /api/v1/corp-strategy/objective/{id}": true,
+        "GET /api/v1/corp-strategy/period": true,
+        "GET /api/v1/corp-strategy/period/{id}": true,
+        "GET /api/v1/corp-strategy/perspective": true,
+        "GET /api/v1/corp-strategy/perspective/{id}": true,
+        "GET /api/v1/corp-strategy/respondent-group": true,
+        "GET /api/v1/corp-strategy/respondent-group/{id}": true,
+        "GET /api/v1/corp-strategy/risk-notice": true,
+        "GET /api/v1/corp-strategy/risk-notice/{id}": true,
+        "GET /api/v1/corp-strategy/settings": true,
+        "GET /api/v1/corp-strategy/settings/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder": true,
+        "GET /api/v1/corp-strategy/stakeholder-group": true,
+        "GET /api/v1/corp-strategy/stakeholder-group/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-item": true,
+        "GET /api/v1/corp-strategy/stakeholder-item-type": true,
+        "GET /api/v1/corp-strategy/stakeholder-item-type/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-item/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-review": true,
+        "GET /api/v1/corp-strategy/stakeholder-review/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder/{id}": true,
+        "GET /api/v1/corp-strategy/statement": true,
+        "GET /api/v1/corp-strategy/statement/{id}": true,
+        "GET /api/v1/corp-strategy/strategy-type": true,
+        "GET /api/v1/corp-strategy/strategy-type/{id}": true,
+        "GET /api/v1/corp-strategy/survey-response": true,
+        "GET /api/v1/corp-strategy/survey-response/{id}": true,
+        "GET /api/v1/corp-strategy/swot-type": true,
+        "GET /api/v1/corp-strategy/swot-type/{id}": true,
+        "GET /api/v1/corp-strategy/trend": true,
+        "GET /api/v1/corp-strategy/trend/{id}": true,
+        "GET /api/v1/corp-strategy/unit-importance": true,
+        "GET /api/v1/corp-strategy/unit-importance/{id}": true,
+        "GET /api/v1/corp-strategy/unit-strategy": true,
+        "GET /api/v1/corp-strategy/unit-strategy/{id}": true
       },
       "menu": {},
       "shows": {
@@ -77666,97 +77769,97 @@
         "/p/corp-strategy.unit-importance._detail": true,
         "/p/corp-strategy.unit-strategy": true,
         "/p/corp-strategy.unit-strategy._detail": true,
-        "GET /api/corp-strategy/action": true,
-        "GET /api/corp-strategy/action-component": true,
-        "GET /api/corp-strategy/action-component/{id}": true,
-        "GET /api/corp-strategy/action-cost": true,
-        "GET /api/corp-strategy/action-cost/{id}": true,
-        "GET /api/corp-strategy/action-step": true,
-        "GET /api/corp-strategy/action-step/{id}": true,
-        "GET /api/corp-strategy/action/{id}": true,
-        "GET /api/corp-strategy/body-meeting": true,
-        "GET /api/corp-strategy/body-meeting/{id}": true,
-        "GET /api/corp-strategy/body-member": true,
-        "GET /api/corp-strategy/body-member/{id}": true,
-        "GET /api/corp-strategy/ca-level": true,
-        "GET /api/corp-strategy/ca-level/{id}": true,
-        "GET /api/corp-strategy/change-status": true,
-        "GET /api/corp-strategy/change-status/{id}": true,
-        "GET /api/corp-strategy/component-type": true,
-        "GET /api/corp-strategy/component-type/{id}": true,
-        "GET /api/corp-strategy/corrective-action": true,
-        "GET /api/corp-strategy/corrective-action/{id}": true,
-        "GET /api/corp-strategy/cost-type": true,
-        "GET /api/corp-strategy/cost-type/{id}": true,
-        "GET /api/corp-strategy/cycle": true,
-        "GET /api/corp-strategy/cycle/{id}": true,
-        "GET /api/corp-strategy/direction": true,
-        "GET /api/corp-strategy/direction/{id}": true,
-        "GET /api/corp-strategy/factor": true,
-        "GET /api/corp-strategy/factor-side": true,
-        "GET /api/corp-strategy/factor-side/{id}": true,
-        "GET /api/corp-strategy/factor/{id}": true,
-        "GET /api/corp-strategy/governance-body": true,
-        "GET /api/corp-strategy/governance-body/{id}": true,
-        "GET /api/corp-strategy/horizon": true,
-        "GET /api/corp-strategy/horizon/{id}": true,
-        "GET /api/corp-strategy/limits": true,
-        "GET /api/corp-strategy/limits/export": true,
-        "GET /api/corp-strategy/limits/{id}": true,
-        "GET /api/corp-strategy/macro-goal": true,
-        "GET /api/corp-strategy/macro-goal/{id}": true,
-        "GET /api/corp-strategy/macro-strategy": true,
-        "GET /api/corp-strategy/macro-strategy-goal": true,
-        "GET /api/corp-strategy/macro-strategy-goal/{id}": true,
-        "GET /api/corp-strategy/macro-strategy/{id}": true,
-        "GET /api/corp-strategy/map-link": true,
-        "GET /api/corp-strategy/map-link/{id}": true,
-        "GET /api/corp-strategy/measurement": true,
-        "GET /api/corp-strategy/measurement/{id}": true,
-        "GET /api/corp-strategy/micro-objective": true,
-        "GET /api/corp-strategy/micro-objective/{id}": true,
-        "GET /api/corp-strategy/objective": true,
-        "GET /api/corp-strategy/objective-goal": true,
-        "GET /api/corp-strategy/objective-goal/{id}": true,
-        "GET /api/corp-strategy/objective-strategy": true,
-        "GET /api/corp-strategy/objective-strategy/{id}": true,
-        "GET /api/corp-strategy/objective-target": true,
-        "GET /api/corp-strategy/objective-target/{id}": true,
-        "GET /api/corp-strategy/objective/{id}": true,
-        "GET /api/corp-strategy/period": true,
-        "GET /api/corp-strategy/period/{id}": true,
-        "GET /api/corp-strategy/perspective": true,
-        "GET /api/corp-strategy/perspective/{id}": true,
-        "GET /api/corp-strategy/respondent-group": true,
-        "GET /api/corp-strategy/respondent-group/{id}": true,
-        "GET /api/corp-strategy/risk-notice": true,
-        "GET /api/corp-strategy/risk-notice/{id}": true,
-        "GET /api/corp-strategy/settings": true,
-        "GET /api/corp-strategy/settings/{id}": true,
-        "GET /api/corp-strategy/stakeholder": true,
-        "GET /api/corp-strategy/stakeholder-group": true,
-        "GET /api/corp-strategy/stakeholder-group/{id}": true,
-        "GET /api/corp-strategy/stakeholder-item": true,
-        "GET /api/corp-strategy/stakeholder-item-type": true,
-        "GET /api/corp-strategy/stakeholder-item-type/{id}": true,
-        "GET /api/corp-strategy/stakeholder-item/{id}": true,
-        "GET /api/corp-strategy/stakeholder-review": true,
-        "GET /api/corp-strategy/stakeholder-review/{id}": true,
-        "GET /api/corp-strategy/stakeholder/{id}": true,
-        "GET /api/corp-strategy/statement": true,
-        "GET /api/corp-strategy/statement/{id}": true,
-        "GET /api/corp-strategy/strategy-type": true,
-        "GET /api/corp-strategy/strategy-type/{id}": true,
-        "GET /api/corp-strategy/survey-response": true,
-        "GET /api/corp-strategy/survey-response/{id}": true,
-        "GET /api/corp-strategy/swot-type": true,
-        "GET /api/corp-strategy/swot-type/{id}": true,
-        "GET /api/corp-strategy/trend": true,
-        "GET /api/corp-strategy/trend/{id}": true,
-        "GET /api/corp-strategy/unit-importance": true,
-        "GET /api/corp-strategy/unit-importance/{id}": true,
-        "GET /api/corp-strategy/unit-strategy": true,
-        "GET /api/corp-strategy/unit-strategy/{id}": true
+        "GET /api/v1/corp-strategy/action": true,
+        "GET /api/v1/corp-strategy/action-component": true,
+        "GET /api/v1/corp-strategy/action-component/{id}": true,
+        "GET /api/v1/corp-strategy/action-cost": true,
+        "GET /api/v1/corp-strategy/action-cost/{id}": true,
+        "GET /api/v1/corp-strategy/action-step": true,
+        "GET /api/v1/corp-strategy/action-step/{id}": true,
+        "GET /api/v1/corp-strategy/action/{id}": true,
+        "GET /api/v1/corp-strategy/body-meeting": true,
+        "GET /api/v1/corp-strategy/body-meeting/{id}": true,
+        "GET /api/v1/corp-strategy/body-member": true,
+        "GET /api/v1/corp-strategy/body-member/{id}": true,
+        "GET /api/v1/corp-strategy/ca-level": true,
+        "GET /api/v1/corp-strategy/ca-level/{id}": true,
+        "GET /api/v1/corp-strategy/change-status": true,
+        "GET /api/v1/corp-strategy/change-status/{id}": true,
+        "GET /api/v1/corp-strategy/component-type": true,
+        "GET /api/v1/corp-strategy/component-type/{id}": true,
+        "GET /api/v1/corp-strategy/corrective-action": true,
+        "GET /api/v1/corp-strategy/corrective-action/{id}": true,
+        "GET /api/v1/corp-strategy/cost-type": true,
+        "GET /api/v1/corp-strategy/cost-type/{id}": true,
+        "GET /api/v1/corp-strategy/cycle": true,
+        "GET /api/v1/corp-strategy/cycle/{id}": true,
+        "GET /api/v1/corp-strategy/direction": true,
+        "GET /api/v1/corp-strategy/direction/{id}": true,
+        "GET /api/v1/corp-strategy/factor": true,
+        "GET /api/v1/corp-strategy/factor-side": true,
+        "GET /api/v1/corp-strategy/factor-side/{id}": true,
+        "GET /api/v1/corp-strategy/factor/{id}": true,
+        "GET /api/v1/corp-strategy/governance-body": true,
+        "GET /api/v1/corp-strategy/governance-body/{id}": true,
+        "GET /api/v1/corp-strategy/horizon": true,
+        "GET /api/v1/corp-strategy/horizon/{id}": true,
+        "GET /api/v1/corp-strategy/limits": true,
+        "GET /api/v1/corp-strategy/limits/export": true,
+        "GET /api/v1/corp-strategy/limits/{id}": true,
+        "GET /api/v1/corp-strategy/macro-goal": true,
+        "GET /api/v1/corp-strategy/macro-goal/{id}": true,
+        "GET /api/v1/corp-strategy/macro-strategy": true,
+        "GET /api/v1/corp-strategy/macro-strategy-goal": true,
+        "GET /api/v1/corp-strategy/macro-strategy-goal/{id}": true,
+        "GET /api/v1/corp-strategy/macro-strategy/{id}": true,
+        "GET /api/v1/corp-strategy/map-link": true,
+        "GET /api/v1/corp-strategy/map-link/{id}": true,
+        "GET /api/v1/corp-strategy/measurement": true,
+        "GET /api/v1/corp-strategy/measurement/{id}": true,
+        "GET /api/v1/corp-strategy/micro-objective": true,
+        "GET /api/v1/corp-strategy/micro-objective/{id}": true,
+        "GET /api/v1/corp-strategy/objective": true,
+        "GET /api/v1/corp-strategy/objective-goal": true,
+        "GET /api/v1/corp-strategy/objective-goal/{id}": true,
+        "GET /api/v1/corp-strategy/objective-strategy": true,
+        "GET /api/v1/corp-strategy/objective-strategy/{id}": true,
+        "GET /api/v1/corp-strategy/objective-target": true,
+        "GET /api/v1/corp-strategy/objective-target/{id}": true,
+        "GET /api/v1/corp-strategy/objective/{id}": true,
+        "GET /api/v1/corp-strategy/period": true,
+        "GET /api/v1/corp-strategy/period/{id}": true,
+        "GET /api/v1/corp-strategy/perspective": true,
+        "GET /api/v1/corp-strategy/perspective/{id}": true,
+        "GET /api/v1/corp-strategy/respondent-group": true,
+        "GET /api/v1/corp-strategy/respondent-group/{id}": true,
+        "GET /api/v1/corp-strategy/risk-notice": true,
+        "GET /api/v1/corp-strategy/risk-notice/{id}": true,
+        "GET /api/v1/corp-strategy/settings": true,
+        "GET /api/v1/corp-strategy/settings/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder": true,
+        "GET /api/v1/corp-strategy/stakeholder-group": true,
+        "GET /api/v1/corp-strategy/stakeholder-group/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-item": true,
+        "GET /api/v1/corp-strategy/stakeholder-item-type": true,
+        "GET /api/v1/corp-strategy/stakeholder-item-type/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-item/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-review": true,
+        "GET /api/v1/corp-strategy/stakeholder-review/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder/{id}": true,
+        "GET /api/v1/corp-strategy/statement": true,
+        "GET /api/v1/corp-strategy/statement/{id}": true,
+        "GET /api/v1/corp-strategy/strategy-type": true,
+        "GET /api/v1/corp-strategy/strategy-type/{id}": true,
+        "GET /api/v1/corp-strategy/survey-response": true,
+        "GET /api/v1/corp-strategy/survey-response/{id}": true,
+        "GET /api/v1/corp-strategy/swot-type": true,
+        "GET /api/v1/corp-strategy/swot-type/{id}": true,
+        "GET /api/v1/corp-strategy/trend": true,
+        "GET /api/v1/corp-strategy/trend/{id}": true,
+        "GET /api/v1/corp-strategy/unit-importance": true,
+        "GET /api/v1/corp-strategy/unit-importance/{id}": true,
+        "GET /api/v1/corp-strategy/unit-strategy": true,
+        "GET /api/v1/corp-strategy/unit-strategy/{id}": true
       },
       "menu": {},
       "shows": {
@@ -127989,148 +128092,165 @@
         "/p/corp-strategy.unit-importance._detail": true,
         "/p/corp-strategy.unit-strategy": true,
         "/p/corp-strategy.unit-strategy._detail": true,
-        "DELETE /api/corp-strategy/ca-level/{id}": true,
-        "DELETE /api/corp-strategy/change-status/{id}": true,
-        "DELETE /api/corp-strategy/component-type/{id}": true,
-        "DELETE /api/corp-strategy/cost-type/{id}": true,
-        "DELETE /api/corp-strategy/direction/{id}": true,
-        "DELETE /api/corp-strategy/factor-side/{id}": true,
-        "DELETE /api/corp-strategy/governance-body/{id}": true,
-        "DELETE /api/corp-strategy/horizon/{id}": true,
-        "DELETE /api/corp-strategy/limits/{id}": true,
-        "DELETE /api/corp-strategy/period/{id}": true,
-        "DELETE /api/corp-strategy/perspective/{id}": true,
-        "DELETE /api/corp-strategy/respondent-group/{id}": true,
-        "DELETE /api/corp-strategy/stakeholder-group/{id}": true,
-        "DELETE /api/corp-strategy/stakeholder-item-type/{id}": true,
-        "DELETE /api/corp-strategy/strategy-type/{id}": true,
-        "DELETE /api/corp-strategy/swot-type/{id}": true,
-        "DELETE /api/corp-strategy/trend/{id}": true,
-        "GET /api/corp-strategy/action": true,
-        "GET /api/corp-strategy/action-component": true,
-        "GET /api/corp-strategy/action-component/{id}": true,
-        "GET /api/corp-strategy/action-cost": true,
-        "GET /api/corp-strategy/action-cost/{id}": true,
-        "GET /api/corp-strategy/action-step": true,
-        "GET /api/corp-strategy/action-step/{id}": true,
-        "GET /api/corp-strategy/action/{id}": true,
-        "GET /api/corp-strategy/body-meeting": true,
-        "GET /api/corp-strategy/body-meeting/{id}": true,
-        "GET /api/corp-strategy/body-member": true,
-        "GET /api/corp-strategy/body-member/{id}": true,
-        "GET /api/corp-strategy/ca-level": true,
-        "GET /api/corp-strategy/ca-level/{id}": true,
-        "GET /api/corp-strategy/change-status": true,
-        "GET /api/corp-strategy/change-status/{id}": true,
-        "GET /api/corp-strategy/component-type": true,
-        "GET /api/corp-strategy/component-type/{id}": true,
-        "GET /api/corp-strategy/corrective-action": true,
-        "GET /api/corp-strategy/corrective-action/{id}": true,
-        "GET /api/corp-strategy/cost-type": true,
-        "GET /api/corp-strategy/cost-type/{id}": true,
-        "GET /api/corp-strategy/cycle": true,
-        "GET /api/corp-strategy/cycle/{id}": true,
-        "GET /api/corp-strategy/direction": true,
-        "GET /api/corp-strategy/direction/{id}": true,
-        "GET /api/corp-strategy/factor": true,
-        "GET /api/corp-strategy/factor-side": true,
-        "GET /api/corp-strategy/factor-side/{id}": true,
-        "GET /api/corp-strategy/factor/{id}": true,
-        "GET /api/corp-strategy/governance-body": true,
-        "GET /api/corp-strategy/governance-body/{id}": true,
-        "GET /api/corp-strategy/horizon": true,
-        "GET /api/corp-strategy/horizon/{id}": true,
-        "GET /api/corp-strategy/limits": true,
-        "GET /api/corp-strategy/limits/export": true,
-        "GET /api/corp-strategy/limits/{id}": true,
-        "GET /api/corp-strategy/macro-goal": true,
-        "GET /api/corp-strategy/macro-goal/{id}": true,
-        "GET /api/corp-strategy/macro-strategy": true,
-        "GET /api/corp-strategy/macro-strategy-goal": true,
-        "GET /api/corp-strategy/macro-strategy-goal/{id}": true,
-        "GET /api/corp-strategy/macro-strategy/{id}": true,
-        "GET /api/corp-strategy/map-link": true,
-        "GET /api/corp-strategy/map-link/{id}": true,
-        "GET /api/corp-strategy/measurement": true,
-        "GET /api/corp-strategy/measurement/{id}": true,
-        "GET /api/corp-strategy/micro-objective": true,
-        "GET /api/corp-strategy/micro-objective/{id}": true,
-        "GET /api/corp-strategy/objective": true,
-        "GET /api/corp-strategy/objective-goal": true,
-        "GET /api/corp-strategy/objective-goal/{id}": true,
-        "GET /api/corp-strategy/objective-strategy": true,
-        "GET /api/corp-strategy/objective-strategy/{id}": true,
-        "GET /api/corp-strategy/objective-target": true,
-        "GET /api/corp-strategy/objective-target/{id}": true,
-        "GET /api/corp-strategy/objective/{id}": true,
-        "GET /api/corp-strategy/period": true,
-        "GET /api/corp-strategy/period/{id}": true,
-        "GET /api/corp-strategy/perspective": true,
-        "GET /api/corp-strategy/perspective/{id}": true,
-        "GET /api/corp-strategy/respondent-group": true,
-        "GET /api/corp-strategy/respondent-group/{id}": true,
-        "GET /api/corp-strategy/risk-notice": true,
-        "GET /api/corp-strategy/risk-notice/{id}": true,
-        "GET /api/corp-strategy/settings": true,
-        "GET /api/corp-strategy/settings/{id}": true,
-        "GET /api/corp-strategy/stakeholder": true,
-        "GET /api/corp-strategy/stakeholder-group": true,
-        "GET /api/corp-strategy/stakeholder-group/{id}": true,
-        "GET /api/corp-strategy/stakeholder-item": true,
-        "GET /api/corp-strategy/stakeholder-item-type": true,
-        "GET /api/corp-strategy/stakeholder-item-type/{id}": true,
-        "GET /api/corp-strategy/stakeholder-item/{id}": true,
-        "GET /api/corp-strategy/stakeholder-review": true,
-        "GET /api/corp-strategy/stakeholder-review/{id}": true,
-        "GET /api/corp-strategy/stakeholder/{id}": true,
-        "GET /api/corp-strategy/statement": true,
-        "GET /api/corp-strategy/statement/{id}": true,
-        "GET /api/corp-strategy/strategy-type": true,
-        "GET /api/corp-strategy/strategy-type/{id}": true,
-        "GET /api/corp-strategy/survey-response": true,
-        "GET /api/corp-strategy/survey-response/{id}": true,
-        "GET /api/corp-strategy/swot-type": true,
-        "GET /api/corp-strategy/swot-type/{id}": true,
-        "GET /api/corp-strategy/trend": true,
-        "GET /api/corp-strategy/trend/{id}": true,
-        "GET /api/corp-strategy/unit-importance": true,
-        "GET /api/corp-strategy/unit-importance/{id}": true,
-        "GET /api/corp-strategy/unit-strategy": true,
-        "GET /api/corp-strategy/unit-strategy/{id}": true,
-        "POST /api/corp-strategy/ca-level": true,
-        "POST /api/corp-strategy/change-status": true,
-        "POST /api/corp-strategy/component-type": true,
-        "POST /api/corp-strategy/cost-type": true,
-        "POST /api/corp-strategy/direction": true,
-        "POST /api/corp-strategy/factor-side": true,
-        "POST /api/corp-strategy/governance-body": true,
-        "POST /api/corp-strategy/horizon": true,
-        "POST /api/corp-strategy/limits": true,
-        "POST /api/corp-strategy/period": true,
-        "POST /api/corp-strategy/perspective": true,
-        "POST /api/corp-strategy/respondent-group": true,
-        "POST /api/corp-strategy/stakeholder-group": true,
-        "POST /api/corp-strategy/stakeholder-item-type": true,
-        "POST /api/corp-strategy/strategy-type": true,
-        "POST /api/corp-strategy/swot-type": true,
-        "POST /api/corp-strategy/trend": true,
-        "PUT /api/corp-strategy/ca-level/{id}": true,
-        "PUT /api/corp-strategy/change-status/{id}": true,
-        "PUT /api/corp-strategy/component-type/{id}": true,
-        "PUT /api/corp-strategy/cost-type/{id}": true,
-        "PUT /api/corp-strategy/direction/{id}": true,
-        "PUT /api/corp-strategy/factor-side/{id}": true,
-        "PUT /api/corp-strategy/governance-body/{id}": true,
-        "PUT /api/corp-strategy/horizon/{id}": true,
-        "PUT /api/corp-strategy/limits/{id}": true,
-        "PUT /api/corp-strategy/period/{id}": true,
-        "PUT /api/corp-strategy/perspective/{id}": true,
-        "PUT /api/corp-strategy/respondent-group/{id}": true,
-        "PUT /api/corp-strategy/stakeholder-group/{id}": true,
-        "PUT /api/corp-strategy/stakeholder-item-type/{id}": true,
-        "PUT /api/corp-strategy/strategy-type/{id}": true,
-        "PUT /api/corp-strategy/swot-type/{id}": true,
-        "PUT /api/corp-strategy/trend/{id}": true
+        "DELETE /api/v1/corp-strategy/ca-level/{id}": true,
+        "DELETE /api/v1/corp-strategy/change-status/{id}": true,
+        "DELETE /api/v1/corp-strategy/component-type/{id}": true,
+        "DELETE /api/v1/corp-strategy/cost-type/{id}": true,
+        "DELETE /api/v1/corp-strategy/direction/{id}": true,
+        "DELETE /api/v1/corp-strategy/factor-side/{id}": true,
+        "DELETE /api/v1/corp-strategy/governance-body/{id}": true,
+        "DELETE /api/v1/corp-strategy/horizon/{id}": true,
+        "DELETE /api/v1/corp-strategy/limits/{id}": true,
+        "DELETE /api/v1/corp-strategy/period/{id}": true,
+        "DELETE /api/v1/corp-strategy/perspective/{id}": true,
+        "DELETE /api/v1/corp-strategy/respondent-group/{id}": true,
+        "DELETE /api/v1/corp-strategy/stakeholder-group/{id}": true,
+        "DELETE /api/v1/corp-strategy/stakeholder-item-type/{id}": true,
+        "DELETE /api/v1/corp-strategy/strategy-type/{id}": true,
+        "DELETE /api/v1/corp-strategy/swot-type/{id}": true,
+        "DELETE /api/v1/corp-strategy/trend/{id}": true,
+        "GET /api/v1/corp-strategy/action": true,
+        "GET /api/v1/corp-strategy/action-component": true,
+        "GET /api/v1/corp-strategy/action-component/{id}": true,
+        "GET /api/v1/corp-strategy/action-cost": true,
+        "GET /api/v1/corp-strategy/action-cost/{id}": true,
+        "GET /api/v1/corp-strategy/action-step": true,
+        "GET /api/v1/corp-strategy/action-step/{id}": true,
+        "GET /api/v1/corp-strategy/action/{id}": true,
+        "GET /api/v1/corp-strategy/body-meeting": true,
+        "GET /api/v1/corp-strategy/body-meeting/{id}": true,
+        "GET /api/v1/corp-strategy/body-member": true,
+        "GET /api/v1/corp-strategy/body-member/{id}": true,
+        "GET /api/v1/corp-strategy/ca-level": true,
+        "GET /api/v1/corp-strategy/ca-level/{id}": true,
+        "GET /api/v1/corp-strategy/change-status": true,
+        "GET /api/v1/corp-strategy/change-status/{id}": true,
+        "GET /api/v1/corp-strategy/component-type": true,
+        "GET /api/v1/corp-strategy/component-type/{id}": true,
+        "GET /api/v1/corp-strategy/corrective-action": true,
+        "GET /api/v1/corp-strategy/corrective-action/{id}": true,
+        "GET /api/v1/corp-strategy/cost-type": true,
+        "GET /api/v1/corp-strategy/cost-type/{id}": true,
+        "GET /api/v1/corp-strategy/cycle": true,
+        "GET /api/v1/corp-strategy/cycle/{id}": true,
+        "GET /api/v1/corp-strategy/direction": true,
+        "GET /api/v1/corp-strategy/direction/{id}": true,
+        "GET /api/v1/corp-strategy/factor": true,
+        "GET /api/v1/corp-strategy/factor-side": true,
+        "GET /api/v1/corp-strategy/factor-side/{id}": true,
+        "GET /api/v1/corp-strategy/factor/{id}": true,
+        "GET /api/v1/corp-strategy/governance-body": true,
+        "GET /api/v1/corp-strategy/governance-body/{id}": true,
+        "GET /api/v1/corp-strategy/horizon": true,
+        "GET /api/v1/corp-strategy/horizon/{id}": true,
+        "GET /api/v1/corp-strategy/limits": true,
+        "GET /api/v1/corp-strategy/limits/export": true,
+        "GET /api/v1/corp-strategy/limits/{id}": true,
+        "GET /api/v1/corp-strategy/macro-goal": true,
+        "GET /api/v1/corp-strategy/macro-goal/{id}": true,
+        "GET /api/v1/corp-strategy/macro-strategy": true,
+        "GET /api/v1/corp-strategy/macro-strategy-goal": true,
+        "GET /api/v1/corp-strategy/macro-strategy-goal/{id}": true,
+        "GET /api/v1/corp-strategy/macro-strategy/{id}": true,
+        "GET /api/v1/corp-strategy/map-link": true,
+        "GET /api/v1/corp-strategy/map-link/{id}": true,
+        "GET /api/v1/corp-strategy/measurement": true,
+        "GET /api/v1/corp-strategy/measurement/{id}": true,
+        "GET /api/v1/corp-strategy/micro-objective": true,
+        "GET /api/v1/corp-strategy/micro-objective/{id}": true,
+        "GET /api/v1/corp-strategy/objective": true,
+        "GET /api/v1/corp-strategy/objective-goal": true,
+        "GET /api/v1/corp-strategy/objective-goal/{id}": true,
+        "GET /api/v1/corp-strategy/objective-strategy": true,
+        "GET /api/v1/corp-strategy/objective-strategy/{id}": true,
+        "GET /api/v1/corp-strategy/objective-target": true,
+        "GET /api/v1/corp-strategy/objective-target/{id}": true,
+        "GET /api/v1/corp-strategy/objective/{id}": true,
+        "GET /api/v1/corp-strategy/period": true,
+        "GET /api/v1/corp-strategy/period/{id}": true,
+        "GET /api/v1/corp-strategy/perspective": true,
+        "GET /api/v1/corp-strategy/perspective/{id}": true,
+        "GET /api/v1/corp-strategy/respondent-group": true,
+        "GET /api/v1/corp-strategy/respondent-group/{id}": true,
+        "GET /api/v1/corp-strategy/risk-notice": true,
+        "GET /api/v1/corp-strategy/risk-notice/{id}": true,
+        "GET /api/v1/corp-strategy/settings": true,
+        "GET /api/v1/corp-strategy/settings/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder": true,
+        "GET /api/v1/corp-strategy/stakeholder-group": true,
+        "GET /api/v1/corp-strategy/stakeholder-group/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-item": true,
+        "GET /api/v1/corp-strategy/stakeholder-item-type": true,
+        "GET /api/v1/corp-strategy/stakeholder-item-type/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-item/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder-review": true,
+        "GET /api/v1/corp-strategy/stakeholder-review/{id}": true,
+        "GET /api/v1/corp-strategy/stakeholder/{id}": true,
+        "GET /api/v1/corp-strategy/statement": true,
+        "GET /api/v1/corp-strategy/statement/{id}": true,
+        "GET /api/v1/corp-strategy/strategy-type": true,
+        "GET /api/v1/corp-strategy/strategy-type/{id}": true,
+        "GET /api/v1/corp-strategy/survey-response": true,
+        "GET /api/v1/corp-strategy/survey-response/{id}": true,
+        "GET /api/v1/corp-strategy/swot-type": true,
+        "GET /api/v1/corp-strategy/swot-type/{id}": true,
+        "GET /api/v1/corp-strategy/trend": true,
+        "GET /api/v1/corp-strategy/trend/{id}": true,
+        "GET /api/v1/corp-strategy/unit-importance": true,
+        "GET /api/v1/corp-strategy/unit-importance/{id}": true,
+        "GET /api/v1/corp-strategy/unit-strategy": true,
+        "GET /api/v1/corp-strategy/unit-strategy/{id}": true,
+        "PATCH /api/v1/corp-strategy/ca-level/{id}": true,
+        "PATCH /api/v1/corp-strategy/change-status/{id}": true,
+        "PATCH /api/v1/corp-strategy/component-type/{id}": true,
+        "PATCH /api/v1/corp-strategy/cost-type/{id}": true,
+        "PATCH /api/v1/corp-strategy/direction/{id}": true,
+        "PATCH /api/v1/corp-strategy/factor-side/{id}": true,
+        "PATCH /api/v1/corp-strategy/governance-body/{id}": true,
+        "PATCH /api/v1/corp-strategy/horizon/{id}": true,
+        "PATCH /api/v1/corp-strategy/limits/{id}": true,
+        "PATCH /api/v1/corp-strategy/period/{id}": true,
+        "PATCH /api/v1/corp-strategy/perspective/{id}": true,
+        "PATCH /api/v1/corp-strategy/respondent-group/{id}": true,
+        "PATCH /api/v1/corp-strategy/stakeholder-group/{id}": true,
+        "PATCH /api/v1/corp-strategy/stakeholder-item-type/{id}": true,
+        "PATCH /api/v1/corp-strategy/strategy-type/{id}": true,
+        "PATCH /api/v1/corp-strategy/swot-type/{id}": true,
+        "PATCH /api/v1/corp-strategy/trend/{id}": true,
+        "POST /api/v1/corp-strategy/ca-level": true,
+        "POST /api/v1/corp-strategy/change-status": true,
+        "POST /api/v1/corp-strategy/component-type": true,
+        "POST /api/v1/corp-strategy/cost-type": true,
+        "POST /api/v1/corp-strategy/direction": true,
+        "POST /api/v1/corp-strategy/factor-side": true,
+        "POST /api/v1/corp-strategy/governance-body": true,
+        "POST /api/v1/corp-strategy/horizon": true,
+        "POST /api/v1/corp-strategy/limits": true,
+        "POST /api/v1/corp-strategy/period": true,
+        "POST /api/v1/corp-strategy/perspective": true,
+        "POST /api/v1/corp-strategy/respondent-group": true,
+        "POST /api/v1/corp-strategy/stakeholder-group": true,
+        "POST /api/v1/corp-strategy/stakeholder-item-type": true,
+        "POST /api/v1/corp-strategy/strategy-type": true,
+        "POST /api/v1/corp-strategy/swot-type": true,
+        "POST /api/v1/corp-strategy/trend": true,
+        "PUT /api/v1/corp-strategy/ca-level/{id}": true,
+        "PUT /api/v1/corp-strategy/change-status/{id}": true,
+        "PUT /api/v1/corp-strategy/component-type/{id}": true,
+        "PUT /api/v1/corp-strategy/cost-type/{id}": true,
+        "PUT /api/v1/corp-strategy/direction/{id}": true,
+        "PUT /api/v1/corp-strategy/factor-side/{id}": true,
+        "PUT /api/v1/corp-strategy/governance-body/{id}": true,
+        "PUT /api/v1/corp-strategy/horizon/{id}": true,
+        "PUT /api/v1/corp-strategy/limits/{id}": true,
+        "PUT /api/v1/corp-strategy/period/{id}": true,
+        "PUT /api/v1/corp-strategy/perspective/{id}": true,
+        "PUT /api/v1/corp-strategy/respondent-group/{id}": true,
+        "PUT /api/v1/corp-strategy/stakeholder-group/{id}": true,
+        "PUT /api/v1/corp-strategy/stakeholder-item-type/{id}": true,
+        "PUT /api/v1/corp-strategy/strategy-type/{id}": true,
+        "PUT /api/v1/corp-strategy/swot-type/{id}": true,
+        "PUT /api/v1/corp-strategy/trend/{id}": true
       },
       "menu": {},
       "shows": {

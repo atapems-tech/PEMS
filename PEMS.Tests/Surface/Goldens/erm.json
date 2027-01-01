@@ -2490,6 +2490,7 @@
         "dataSource": "erm.limits",
         "fileName": "erm-limits",
         "format": "xlsx",
+        "get": true,
         "title": {
           "en": "Enterprise risk limits",
           "fa": "حدهای ریسک سازمانی"
@@ -43355,7 +43356,7 @@
           },
           "component": "data-grid",
           "links": {
-            "exportUrl": "/api/erm/limits/export",
+            "exportUrl": "/a/erm.limits.export",
             "url": "/d/erm.limits"
           }
         },
@@ -47441,575 +47442,647 @@
         "fa": "واحدهای ثبت‌کننده"
       }
     },
-    "DELETE /api/erm/action-state/{id}": {
+    "DELETE /api/v1/erm/action-state/{id}": {
       "kind": "api",
       "runs": "/a/erm.action-state.delete"
     },
-    "DELETE /api/erm/appetite-level/{id}": {
+    "DELETE /api/v1/erm/appetite-level/{id}": {
       "kind": "api",
       "runs": "/a/erm.appetite-level.delete"
     },
-    "DELETE /api/erm/assessment-kind/{id}": {
+    "DELETE /api/v1/erm/assessment-kind/{id}": {
       "kind": "api",
       "runs": "/a/erm.assessment-kind.delete"
     },
-    "DELETE /api/erm/audit-kind/{id}": {
+    "DELETE /api/v1/erm/audit-kind/{id}": {
       "kind": "api",
       "runs": "/a/erm.audit-kind.delete"
     },
-    "DELETE /api/erm/audit-result/{id}": {
+    "DELETE /api/v1/erm/audit-result/{id}": {
       "kind": "api",
       "runs": "/a/erm.audit-result.delete"
     },
-    "DELETE /api/erm/control-type/{id}": {
+    "DELETE /api/v1/erm/control-type/{id}": {
       "kind": "api",
       "runs": "/a/erm.control-type.delete"
     },
-    "DELETE /api/erm/declaration-result/{id}": {
+    "DELETE /api/v1/erm/declaration-result/{id}": {
       "kind": "api",
       "runs": "/a/erm.declaration-result.delete"
     },
-    "DELETE /api/erm/dimension/{id}": {
+    "DELETE /api/v1/erm/dimension/{id}": {
       "kind": "api",
       "runs": "/a/erm.dimension.delete"
     },
-    "DELETE /api/erm/direction/{id}": {
+    "DELETE /api/v1/erm/direction/{id}": {
       "kind": "api",
       "runs": "/a/erm.direction.delete"
     },
-    "DELETE /api/erm/entry-type/{id}": {
+    "DELETE /api/v1/erm/entry-type/{id}": {
       "kind": "api",
       "runs": "/a/erm.entry-type.delete"
     },
-    "DELETE /api/erm/finding-class/{id}": {
+    "DELETE /api/v1/erm/finding-class/{id}": {
       "kind": "api",
       "runs": "/a/erm.finding-class.delete"
     },
-    "DELETE /api/erm/kri-state/{id}": {
+    "DELETE /api/v1/erm/kri-state/{id}": {
       "kind": "api",
       "runs": "/a/erm.kri-state.delete"
     },
-    "DELETE /api/erm/level/{id}": {
+    "DELETE /api/v1/erm/level/{id}": {
       "kind": "api",
       "runs": "/a/erm.level.delete"
     },
-    "DELETE /api/erm/limits/{id}": {
+    "DELETE /api/v1/erm/limits/{id}": {
       "kind": "api",
       "runs": "/a/erm.limits.delete"
     },
-    "DELETE /api/erm/origin/{id}": {
+    "DELETE /api/v1/erm/origin/{id}": {
       "kind": "api",
       "runs": "/a/erm.origin.delete"
     },
-    "DELETE /api/erm/period/{id}": {
+    "DELETE /api/v1/erm/period/{id}": {
       "kind": "api",
       "runs": "/a/erm.period.delete"
     },
-    "DELETE /api/erm/report-validity/{id}": {
+    "DELETE /api/v1/erm/report-validity/{id}": {
       "kind": "api",
       "runs": "/a/erm.report-validity.delete"
     },
-    "DELETE /api/erm/strategy/{id}": {
+    "DELETE /api/v1/erm/strategy/{id}": {
       "kind": "api",
       "runs": "/a/erm.strategy.delete"
     },
-    "GET /api/erm/action": {
+    "GET /api/v1/erm/action": {
       "kind": "api",
       "runs": "/d/erm.action"
     },
-    "GET /api/erm/action-state": {
+    "GET /api/v1/erm/action-state": {
       "kind": "api",
       "runs": "/d/erm.action-state"
     },
-    "GET /api/erm/action-state/{id}": {
+    "GET /api/v1/erm/action-state/{id}": {
       "kind": "api",
       "runs": "/d/erm.action-state"
     },
-    "GET /api/erm/action/{id}": {
+    "GET /api/v1/erm/action/{id}": {
       "kind": "api",
       "runs": "/d/erm.action"
     },
-    "GET /api/erm/appetite": {
+    "GET /api/v1/erm/appetite": {
       "kind": "api",
       "runs": "/d/erm.appetite"
     },
-    "GET /api/erm/appetite-level": {
+    "GET /api/v1/erm/appetite-level": {
       "kind": "api",
       "runs": "/d/erm.appetite-level"
     },
-    "GET /api/erm/appetite-level/{id}": {
+    "GET /api/v1/erm/appetite-level/{id}": {
       "kind": "api",
       "runs": "/d/erm.appetite-level"
     },
-    "GET /api/erm/appetite/{id}": {
+    "GET /api/v1/erm/appetite/{id}": {
       "kind": "api",
       "runs": "/d/erm.appetite"
     },
-    "GET /api/erm/assessment": {
+    "GET /api/v1/erm/assessment": {
       "kind": "api",
       "runs": "/d/erm.assessment"
     },
-    "GET /api/erm/assessment-kind": {
+    "GET /api/v1/erm/assessment-kind": {
       "kind": "api",
       "runs": "/d/erm.assessment-kind"
     },
-    "GET /api/erm/assessment-kind/{id}": {
+    "GET /api/v1/erm/assessment-kind/{id}": {
       "kind": "api",
       "runs": "/d/erm.assessment-kind"
     },
-    "GET /api/erm/assessment/{id}": {
+    "GET /api/v1/erm/assessment/{id}": {
       "kind": "api",
       "runs": "/d/erm.assessment"
     },
-    "GET /api/erm/audit": {
+    "GET /api/v1/erm/audit": {
       "kind": "api",
       "runs": "/d/erm.audit"
     },
-    "GET /api/erm/audit-check": {
+    "GET /api/v1/erm/audit-check": {
       "kind": "api",
       "runs": "/d/erm.audit-check"
     },
-    "GET /api/erm/audit-check/{id}": {
+    "GET /api/v1/erm/audit-check/{id}": {
       "kind": "api",
       "runs": "/d/erm.audit-check"
     },
-    "GET /api/erm/audit-kind": {
+    "GET /api/v1/erm/audit-kind": {
       "kind": "api",
       "runs": "/d/erm.audit-kind"
     },
-    "GET /api/erm/audit-kind/{id}": {
+    "GET /api/v1/erm/audit-kind/{id}": {
       "kind": "api",
       "runs": "/d/erm.audit-kind"
     },
-    "GET /api/erm/audit-result": {
+    "GET /api/v1/erm/audit-result": {
       "kind": "api",
       "runs": "/d/erm.audit-result"
     },
-    "GET /api/erm/audit-result/{id}": {
+    "GET /api/v1/erm/audit-result/{id}": {
       "kind": "api",
       "runs": "/d/erm.audit-result"
     },
-    "GET /api/erm/audit/{id}": {
+    "GET /api/v1/erm/audit/{id}": {
       "kind": "api",
       "runs": "/d/erm.audit"
     },
-    "GET /api/erm/body": {
+    "GET /api/v1/erm/body": {
       "kind": "api",
       "runs": "/d/erm.body"
     },
-    "GET /api/erm/body-meeting": {
+    "GET /api/v1/erm/body-meeting": {
       "kind": "api",
       "runs": "/d/erm.body-meeting"
     },
-    "GET /api/erm/body-meeting/{id}": {
+    "GET /api/v1/erm/body-meeting/{id}": {
       "kind": "api",
       "runs": "/d/erm.body-meeting"
     },
-    "GET /api/erm/body/{id}": {
+    "GET /api/v1/erm/body/{id}": {
       "kind": "api",
       "runs": "/d/erm.body"
     },
-    "GET /api/erm/checklist-item": {
+    "GET /api/v1/erm/checklist-item": {
       "kind": "api",
       "runs": "/d/erm.checklist-item"
     },
-    "GET /api/erm/checklist-item/{id}": {
+    "GET /api/v1/erm/checklist-item/{id}": {
       "kind": "api",
       "runs": "/d/erm.checklist-item"
     },
-    "GET /api/erm/control": {
+    "GET /api/v1/erm/control": {
       "kind": "api",
       "runs": "/d/erm.control"
     },
-    "GET /api/erm/control-type": {
+    "GET /api/v1/erm/control-type": {
       "kind": "api",
       "runs": "/d/erm.control-type"
     },
-    "GET /api/erm/control-type/{id}": {
+    "GET /api/v1/erm/control-type/{id}": {
       "kind": "api",
       "runs": "/d/erm.control-type"
     },
-    "GET /api/erm/control/{id}": {
+    "GET /api/v1/erm/control/{id}": {
       "kind": "api",
       "runs": "/d/erm.control"
     },
-    "GET /api/erm/criteria": {
+    "GET /api/v1/erm/criteria": {
       "kind": "api",
       "runs": "/d/erm.criteria"
     },
-    "GET /api/erm/criteria/{id}": {
+    "GET /api/v1/erm/criteria/{id}": {
       "kind": "api",
       "runs": "/d/erm.criteria"
     },
-    "GET /api/erm/declaration-result": {
+    "GET /api/v1/erm/declaration-result": {
       "kind": "api",
       "runs": "/d/erm.declaration-result"
     },
-    "GET /api/erm/declaration-result/{id}": {
+    "GET /api/v1/erm/declaration-result/{id}": {
       "kind": "api",
       "runs": "/d/erm.declaration-result"
     },
-    "GET /api/erm/dimension": {
+    "GET /api/v1/erm/dimension": {
       "kind": "api",
       "runs": "/d/erm.dimension"
     },
-    "GET /api/erm/dimension/{id}": {
+    "GET /api/v1/erm/dimension/{id}": {
       "kind": "api",
       "runs": "/d/erm.dimension"
     },
-    "GET /api/erm/direction": {
+    "GET /api/v1/erm/direction": {
       "kind": "api",
       "runs": "/d/erm.direction"
     },
-    "GET /api/erm/direction/{id}": {
+    "GET /api/v1/erm/direction/{id}": {
       "kind": "api",
       "runs": "/d/erm.direction"
     },
-    "GET /api/erm/entry": {
+    "GET /api/v1/erm/entry": {
       "kind": "api",
       "runs": "/d/erm.entry"
     },
-    "GET /api/erm/entry-type": {
+    "GET /api/v1/erm/entry-type": {
       "kind": "api",
       "runs": "/d/erm.entry-type"
     },
-    "GET /api/erm/entry-type/{id}": {
+    "GET /api/v1/erm/entry-type/{id}": {
       "kind": "api",
       "runs": "/d/erm.entry-type"
     },
-    "GET /api/erm/entry/{id}": {
+    "GET /api/v1/erm/entry/{id}": {
       "kind": "api",
       "runs": "/d/erm.entry"
     },
-    "GET /api/erm/event": {
+    "GET /api/v1/erm/event": {
       "kind": "api",
       "runs": "/d/erm.event"
     },
-    "GET /api/erm/event/{id}": {
+    "GET /api/v1/erm/event/{id}": {
       "kind": "api",
       "runs": "/d/erm.event"
     },
-    "GET /api/erm/finding": {
+    "GET /api/v1/erm/finding": {
       "kind": "api",
       "runs": "/d/erm.finding"
     },
-    "GET /api/erm/finding-class": {
+    "GET /api/v1/erm/finding-class": {
       "kind": "api",
       "runs": "/d/erm.finding-class"
     },
-    "GET /api/erm/finding-class/{id}": {
+    "GET /api/v1/erm/finding-class/{id}": {
       "kind": "api",
       "runs": "/d/erm.finding-class"
     },
-    "GET /api/erm/finding/{id}": {
+    "GET /api/v1/erm/finding/{id}": {
       "kind": "api",
       "runs": "/d/erm.finding"
     },
-    "GET /api/erm/initiative": {
+    "GET /api/v1/erm/initiative": {
       "kind": "api",
       "runs": "/d/erm.initiative"
     },
-    "GET /api/erm/initiative/{id}": {
+    "GET /api/v1/erm/initiative/{id}": {
       "kind": "api",
       "runs": "/d/erm.initiative"
     },
-    "GET /api/erm/kri": {
+    "GET /api/v1/erm/kri": {
       "kind": "api",
       "runs": "/d/erm.kri"
     },
-    "GET /api/erm/kri-state": {
+    "GET /api/v1/erm/kri-state": {
       "kind": "api",
       "runs": "/d/erm.kri-state"
     },
-    "GET /api/erm/kri-state/{id}": {
+    "GET /api/v1/erm/kri-state/{id}": {
       "kind": "api",
       "runs": "/d/erm.kri-state"
     },
-    "GET /api/erm/kri-value": {
+    "GET /api/v1/erm/kri-value": {
       "kind": "api",
       "runs": "/d/erm.kri-value"
     },
-    "GET /api/erm/kri-value/{id}": {
+    "GET /api/v1/erm/kri-value/{id}": {
       "kind": "api",
       "runs": "/d/erm.kri-value"
     },
-    "GET /api/erm/kri/{id}": {
+    "GET /api/v1/erm/kri/{id}": {
       "kind": "api",
       "runs": "/d/erm.kri"
     },
-    "GET /api/erm/level": {
+    "GET /api/v1/erm/level": {
       "kind": "api",
       "runs": "/d/erm.level"
     },
-    "GET /api/erm/level/{id}": {
+    "GET /api/v1/erm/level/{id}": {
       "kind": "api",
       "runs": "/d/erm.level"
     },
-    "GET /api/erm/limits": {
+    "GET /api/v1/erm/limits": {
       "kind": "api",
       "runs": "/d/erm.limits"
     },
-    "GET /api/erm/limits/export": {
+    "GET /api/v1/erm/limits/export": {
       "kind": "api",
       "runs": "/a/erm.limits.export"
     },
-    "GET /api/erm/limits/{id}": {
+    "GET /api/v1/erm/limits/{id}": {
       "kind": "api",
       "runs": "/d/erm.limits"
     },
-    "GET /api/erm/objective": {
+    "GET /api/v1/erm/objective": {
       "kind": "api",
       "runs": "/d/erm.objective"
     },
-    "GET /api/erm/objective/{id}": {
+    "GET /api/v1/erm/objective/{id}": {
       "kind": "api",
       "runs": "/d/erm.objective"
     },
-    "GET /api/erm/origin": {
+    "GET /api/v1/erm/origin": {
       "kind": "api",
       "runs": "/d/erm.origin"
     },
-    "GET /api/erm/origin/{id}": {
+    "GET /api/v1/erm/origin/{id}": {
       "kind": "api",
       "runs": "/d/erm.origin"
     },
-    "GET /api/erm/period": {
+    "GET /api/v1/erm/period": {
       "kind": "api",
       "runs": "/d/erm.period"
     },
-    "GET /api/erm/period/{id}": {
+    "GET /api/v1/erm/period/{id}": {
       "kind": "api",
       "runs": "/d/erm.period"
     },
-    "GET /api/erm/programme": {
+    "GET /api/v1/erm/programme": {
       "kind": "api",
       "runs": "/d/erm.programme"
     },
-    "GET /api/erm/programme/{id}": {
+    "GET /api/v1/erm/programme/{id}": {
       "kind": "api",
       "runs": "/d/erm.programme"
     },
-    "GET /api/erm/quarterly": {
+    "GET /api/v1/erm/quarterly": {
       "kind": "api",
       "runs": "/d/erm.quarterly"
     },
-    "GET /api/erm/quarterly/{id}": {
+    "GET /api/v1/erm/quarterly/{id}": {
       "kind": "api",
       "runs": "/d/erm.quarterly"
     },
-    "GET /api/erm/rbs": {
+    "GET /api/v1/erm/rbs": {
       "kind": "api",
       "runs": "/d/erm.rbs"
     },
-    "GET /api/erm/rbs/{id}": {
+    "GET /api/v1/erm/rbs/{id}": {
       "kind": "api",
       "runs": "/d/erm.rbs"
     },
-    "GET /api/erm/report": {
+    "GET /api/v1/erm/report": {
       "kind": "api",
       "runs": "/d/erm.report"
     },
-    "GET /api/erm/report-line": {
+    "GET /api/v1/erm/report-line": {
       "kind": "api",
       "runs": "/d/erm.report-line"
     },
-    "GET /api/erm/report-line/{id}": {
+    "GET /api/v1/erm/report-line/{id}": {
       "kind": "api",
       "runs": "/d/erm.report-line"
     },
-    "GET /api/erm/report-validity": {
+    "GET /api/v1/erm/report-validity": {
       "kind": "api",
       "runs": "/d/erm.report-validity"
     },
-    "GET /api/erm/report-validity/{id}": {
+    "GET /api/v1/erm/report-validity/{id}": {
       "kind": "api",
       "runs": "/d/erm.report-validity"
     },
-    "GET /api/erm/report/{id}": {
+    "GET /api/v1/erm/report/{id}": {
       "kind": "api",
       "runs": "/d/erm.report"
     },
-    "GET /api/erm/strategy": {
+    "GET /api/v1/erm/strategy": {
       "kind": "api",
       "runs": "/d/erm.strategy"
     },
-    "GET /api/erm/strategy/{id}": {
+    "GET /api/v1/erm/strategy/{id}": {
       "kind": "api",
       "runs": "/d/erm.strategy"
     },
-    "GET /api/erm/unit": {
+    "GET /api/v1/erm/unit": {
       "kind": "api",
       "runs": "/d/erm.unit"
     },
-    "GET /api/erm/unit/{id}": {
+    "GET /api/v1/erm/unit/{id}": {
       "kind": "api",
       "runs": "/d/erm.unit"
     },
-    "POST /api/erm/action-state": {
+    "PATCH /api/v1/erm/action-state/{id}": {
       "kind": "api",
       "runs": "/a/erm.action-state.save"
     },
-    "POST /api/erm/appetite-level": {
+    "PATCH /api/v1/erm/appetite-level/{id}": {
       "kind": "api",
       "runs": "/a/erm.appetite-level.save"
     },
-    "POST /api/erm/appetite/{id}/{transition}": {
-      "kind": "api",
-      "runs": "/a/erm.appetite.transition"
-    },
-    "POST /api/erm/assessment-kind": {
+    "PATCH /api/v1/erm/assessment-kind/{id}": {
       "kind": "api",
       "runs": "/a/erm.assessment-kind.save"
     },
-    "POST /api/erm/audit-kind": {
+    "PATCH /api/v1/erm/audit-kind/{id}": {
       "kind": "api",
       "runs": "/a/erm.audit-kind.save"
     },
-    "POST /api/erm/audit-result": {
+    "PATCH /api/v1/erm/audit-result/{id}": {
       "kind": "api",
       "runs": "/a/erm.audit-result.save"
     },
-    "POST /api/erm/audit/{id}/{transition}": {
-      "kind": "api",
-      "runs": "/a/erm.audit.transition"
-    },
-    "POST /api/erm/control-type": {
+    "PATCH /api/v1/erm/control-type/{id}": {
       "kind": "api",
       "runs": "/a/erm.control-type.save"
     },
-    "POST /api/erm/criteria/{id}/{transition}": {
-      "kind": "api",
-      "runs": "/a/erm.criteria.transition"
-    },
-    "POST /api/erm/declaration-result": {
+    "PATCH /api/v1/erm/declaration-result/{id}": {
       "kind": "api",
       "runs": "/a/erm.declaration-result.save"
     },
-    "POST /api/erm/dimension": {
+    "PATCH /api/v1/erm/dimension/{id}": {
       "kind": "api",
       "runs": "/a/erm.dimension.save"
     },
-    "POST /api/erm/direction": {
+    "PATCH /api/v1/erm/direction/{id}": {
       "kind": "api",
       "runs": "/a/erm.direction.save"
     },
-    "POST /api/erm/entry-type": {
+    "PATCH /api/v1/erm/entry-type/{id}": {
       "kind": "api",
       "runs": "/a/erm.entry-type.save"
     },
-    "POST /api/erm/entry/{id}/{transition}": {
-      "kind": "api",
-      "runs": "/a/erm.entry.transition"
-    },
-    "POST /api/erm/event/{id}/{transition}": {
-      "kind": "api",
-      "runs": "/a/erm.event.transition"
-    },
-    "POST /api/erm/finding-class": {
+    "PATCH /api/v1/erm/finding-class/{id}": {
       "kind": "api",
       "runs": "/a/erm.finding-class.save"
     },
-    "POST /api/erm/kri-state": {
+    "PATCH /api/v1/erm/kri-state/{id}": {
       "kind": "api",
       "runs": "/a/erm.kri-state.save"
     },
-    "POST /api/erm/level": {
+    "PATCH /api/v1/erm/level/{id}": {
       "kind": "api",
       "runs": "/a/erm.level.save"
     },
-    "POST /api/erm/limits": {
+    "PATCH /api/v1/erm/limits/{id}": {
       "kind": "api",
       "runs": "/a/erm.limits.save"
     },
-    "POST /api/erm/origin": {
+    "PATCH /api/v1/erm/origin/{id}": {
       "kind": "api",
       "runs": "/a/erm.origin.save"
     },
-    "POST /api/erm/period": {
+    "PATCH /api/v1/erm/period/{id}": {
       "kind": "api",
       "runs": "/a/erm.period.save"
     },
-    "POST /api/erm/quarterly/{id}/{transition}": {
-      "kind": "api",
-      "runs": "/a/erm.quarterly.transition"
-    },
-    "POST /api/erm/report-validity": {
+    "PATCH /api/v1/erm/report-validity/{id}": {
       "kind": "api",
       "runs": "/a/erm.report-validity.save"
     },
-    "POST /api/erm/strategy": {
+    "PATCH /api/v1/erm/strategy/{id}": {
       "kind": "api",
       "runs": "/a/erm.strategy.save"
     },
-    "PUT /api/erm/action-state/{id}": {
+    "POST /api/v1/erm/action-state": {
       "kind": "api",
       "runs": "/a/erm.action-state.save"
     },
-    "PUT /api/erm/appetite-level/{id}": {
+    "POST /api/v1/erm/appetite-level": {
       "kind": "api",
       "runs": "/a/erm.appetite-level.save"
     },
-    "PUT /api/erm/assessment-kind/{id}": {
+    "POST /api/v1/erm/appetite/{id}/actions/{step}": {
+      "kind": "api",
+      "runs": "/a/erm.appetite.transition"
+    },
+    "POST /api/v1/erm/assessment-kind": {
       "kind": "api",
       "runs": "/a/erm.assessment-kind.save"
     },
-    "PUT /api/erm/audit-kind/{id}": {
+    "POST /api/v1/erm/audit-kind": {
       "kind": "api",
       "runs": "/a/erm.audit-kind.save"
     },
-    "PUT /api/erm/audit-result/{id}": {
+    "POST /api/v1/erm/audit-result": {
       "kind": "api",
       "runs": "/a/erm.audit-result.save"
     },
-    "PUT /api/erm/control-type/{id}": {
+    "POST /api/v1/erm/audit/{id}/actions/{step}": {
+      "kind": "api",
+      "runs": "/a/erm.audit.transition"
+    },
+    "POST /api/v1/erm/control-type": {
       "kind": "api",
       "runs": "/a/erm.control-type.save"
     },
-    "PUT /api/erm/declaration-result/{id}": {
+    "POST /api/v1/erm/criteria/{id}/actions/{step}": {
+      "kind": "api",
+      "runs": "/a/erm.criteria.transition"
+    },
+    "POST /api/v1/erm/declaration-result": {
       "kind": "api",
       "runs": "/a/erm.declaration-result.save"
     },
-    "PUT /api/erm/dimension/{id}": {
+    "POST /api/v1/erm/dimension": {
       "kind": "api",
       "runs": "/a/erm.dimension.save"
     },
-    "PUT /api/erm/direction/{id}": {
+    "POST /api/v1/erm/direction": {
       "kind": "api",
       "runs": "/a/erm.direction.save"
     },
-    "PUT /api/erm/entry-type/{id}": {
+    "POST /api/v1/erm/entry-type": {
       "kind": "api",
       "runs": "/a/erm.entry-type.save"
     },
-    "PUT /api/erm/finding-class/{id}": {
+    "POST /api/v1/erm/entry/{id}/actions/{step}": {
+      "kind": "api",
+      "runs": "/a/erm.entry.transition"
+    },
+    "POST /api/v1/erm/event/{id}/actions/{step}": {
+      "kind": "api",
+      "runs": "/a/erm.event.transition"
+    },
+    "POST /api/v1/erm/finding-class": {
       "kind": "api",
       "runs": "/a/erm.finding-class.save"
     },
-    "PUT /api/erm/kri-state/{id}": {
+    "POST /api/v1/erm/kri-state": {
       "kind": "api",
       "runs": "/a/erm.kri-state.save"
     },
-    "PUT /api/erm/level/{id}": {
+    "POST /api/v1/erm/level": {
       "kind": "api",
       "runs": "/a/erm.level.save"
     },
-    "PUT /api/erm/limits/{id}": {
+    "POST /api/v1/erm/limits": {
       "kind": "api",
       "runs": "/a/erm.limits.save"
     },
-    "PUT /api/erm/origin/{id}": {
+    "POST /api/v1/erm/origin": {
       "kind": "api",
       "runs": "/a/erm.origin.save"
     },
-    "PUT /api/erm/period/{id}": {
+    "POST /api/v1/erm/period": {
       "kind": "api",
       "runs": "/a/erm.period.save"
     },
-    "PUT /api/erm/report-validity/{id}": {
+    "POST /api/v1/erm/quarterly/{id}/actions/{step}": {
+      "kind": "api",
+      "runs": "/a/erm.quarterly.transition"
+    },
+    "POST /api/v1/erm/report-validity": {
       "kind": "api",
       "runs": "/a/erm.report-validity.save"
     },
-    "PUT /api/erm/strategy/{id}": {
+    "POST /api/v1/erm/strategy": {
+      "kind": "api",
+      "runs": "/a/erm.strategy.save"
+    },
+    "PUT /api/v1/erm/action-state/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.action-state.save"
+    },
+    "PUT /api/v1/erm/appetite-level/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.appetite-level.save"
+    },
+    "PUT /api/v1/erm/assessment-kind/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.assessment-kind.save"
+    },
+    "PUT /api/v1/erm/audit-kind/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.audit-kind.save"
+    },
+    "PUT /api/v1/erm/audit-result/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.audit-result.save"
+    },
+    "PUT /api/v1/erm/control-type/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.control-type.save"
+    },
+    "PUT /api/v1/erm/declaration-result/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.declaration-result.save"
+    },
+    "PUT /api/v1/erm/dimension/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.dimension.save"
+    },
+    "PUT /api/v1/erm/direction/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.direction.save"
+    },
+    "PUT /api/v1/erm/entry-type/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.entry-type.save"
+    },
+    "PUT /api/v1/erm/finding-class/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.finding-class.save"
+    },
+    "PUT /api/v1/erm/kri-state/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.kri-state.save"
+    },
+    "PUT /api/v1/erm/level/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.level.save"
+    },
+    "PUT /api/v1/erm/limits/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.limits.save"
+    },
+    "PUT /api/v1/erm/origin/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.origin.save"
+    },
+    "PUT /api/v1/erm/period/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.period.save"
+    },
+    "PUT /api/v1/erm/report-validity/{id}": {
+      "kind": "api",
+      "runs": "/a/erm.report-validity.save"
+    },
+    "PUT /api/v1/erm/strategy/{id}": {
       "kind": "api",
       "runs": "/a/erm.strategy.save"
     }
@@ -57476,90 +57549,90 @@
         "/p/erm.strategy.list": true,
         "/p/erm.unit": true,
         "/p/erm.unit._detail": true,
-        "GET /api/erm/action": true,
-        "GET /api/erm/action-state": true,
-        "GET /api/erm/action-state/{id}": true,
-        "GET /api/erm/action/{id}": true,
-        "GET /api/erm/appetite": true,
-        "GET /api/erm/appetite-level": true,
-        "GET /api/erm/appetite-level/{id}": true,
-        "GET /api/erm/appetite/{id}": true,
-        "GET /api/erm/assessment": true,
-        "GET /api/erm/assessment-kind": true,
-        "GET /api/erm/assessment-kind/{id}": true,
-        "GET /api/erm/assessment/{id}": true,
-        "GET /api/erm/audit": true,
-        "GET /api/erm/audit-check": true,
-        "GET /api/erm/audit-check/{id}": true,
-        "GET /api/erm/audit-kind": true,
-        "GET /api/erm/audit-kind/{id}": true,
-        "GET /api/erm/audit-result": true,
-        "GET /api/erm/audit-result/{id}": true,
-        "GET /api/erm/audit/{id}": true,
-        "GET /api/erm/body": true,
-        "GET /api/erm/body-meeting": true,
-        "GET /api/erm/body-meeting/{id}": true,
-        "GET /api/erm/body/{id}": true,
-        "GET /api/erm/checklist-item": true,
-        "GET /api/erm/checklist-item/{id}": true,
-        "GET /api/erm/control": true,
-        "GET /api/erm/control-type": true,
-        "GET /api/erm/control-type/{id}": true,
-        "GET /api/erm/control/{id}": true,
-        "GET /api/erm/criteria": true,
-        "GET /api/erm/criteria/{id}": true,
-        "GET /api/erm/declaration-result": true,
-        "GET /api/erm/declaration-result/{id}": true,
-        "GET /api/erm/dimension": true,
-        "GET /api/erm/dimension/{id}": true,
-        "GET /api/erm/direction": true,
-        "GET /api/erm/direction/{id}": true,
-        "GET /api/erm/entry": true,
-        "GET /api/erm/entry-type": true,
-        "GET /api/erm/entry-type/{id}": true,
-        "GET /api/erm/entry/{id}": true,
-        "GET /api/erm/event": true,
-        "GET /api/erm/event/{id}": true,
-        "GET /api/erm/finding": true,
-        "GET /api/erm/finding-class": true,
-        "GET /api/erm/finding-class/{id}": true,
-        "GET /api/erm/finding/{id}": true,
-        "GET /api/erm/initiative": true,
-        "GET /api/erm/initiative/{id}": true,
-        "GET /api/erm/kri": true,
-        "GET /api/erm/kri-state": true,
-        "GET /api/erm/kri-state/{id}": true,
-        "GET /api/erm/kri-value": true,
-        "GET /api/erm/kri-value/{id}": true,
-        "GET /api/erm/kri/{id}": true,
-        "GET /api/erm/level": true,
-        "GET /api/erm/level/{id}": true,
-        "GET /api/erm/limits": true,
-        "GET /api/erm/limits/export": true,
-        "GET /api/erm/limits/{id}": true,
-        "GET /api/erm/objective": true,
-        "GET /api/erm/objective/{id}": true,
-        "GET /api/erm/origin": true,
-        "GET /api/erm/origin/{id}": true,
-        "GET /api/erm/period": true,
-        "GET /api/erm/period/{id}": true,
-        "GET /api/erm/programme": true,
-        "GET /api/erm/programme/{id}": true,
-        "GET /api/erm/quarterly": true,
-        "GET /api/erm/quarterly/{id}": true,
-        "GET /api/erm/rbs": true,
-        "GET /api/erm/rbs/{id}": true,
-        "GET /api/erm/report": true,
-        "GET /api/erm/report-line": true,
-        "GET /api/erm/report-line/{id}": true,
-        "GET /api/erm/report-validity": true,
-        "GET /api/erm/report-validity/{id}": true,
-        "GET /api/erm/report/{id}": true,
-        "GET /api/erm/strategy": true,
-        "GET /api/erm/strategy/{id}": true,
-        "GET /api/erm/unit": true,
-        "GET /api/erm/unit/{id}": true,
-        "POST /api/erm/audit/{id}/{transition}": true
+        "GET /api/v1/erm/action": true,
+        "GET /api/v1/erm/action-state": true,
+        "GET /api/v1/erm/action-state/{id}": true,
+        "GET /api/v1/erm/action/{id}": true,
+        "GET /api/v1/erm/appetite": true,
+        "GET /api/v1/erm/appetite-level": true,
+        "GET /api/v1/erm/appetite-level/{id}": true,
+        "GET /api/v1/erm/appetite/{id}": true,
+        "GET /api/v1/erm/assessment": true,
+        "GET /api/v1/erm/assessment-kind": true,
+        "GET /api/v1/erm/assessment-kind/{id}": true,
+        "GET /api/v1/erm/assessment/{id}": true,
+        "GET /api/v1/erm/audit": true,
+        "GET /api/v1/erm/audit-check": true,
+        "GET /api/v1/erm/audit-check/{id}": true,
+        "GET /api/v1/erm/audit-kind": true,
+        "GET /api/v1/erm/audit-kind/{id}": true,
+        "GET /api/v1/erm/audit-result": true,
+        "GET /api/v1/erm/audit-result/{id}": true,
+        "GET /api/v1/erm/audit/{id}": true,
+        "GET /api/v1/erm/body": true,
+        "GET /api/v1/erm/body-meeting": true,
+        "GET /api/v1/erm/body-meeting/{id}": true,
+        "GET /api/v1/erm/body/{id}": true,
+        "GET /api/v1/erm/checklist-item": true,
+        "GET /api/v1/erm/checklist-item/{id}": true,
+        "GET /api/v1/erm/control": true,
+        "GET /api/v1/erm/control-type": true,
+        "GET /api/v1/erm/control-type/{id}": true,
+        "GET /api/v1/erm/control/{id}": true,
+        "GET /api/v1/erm/criteria": true,
+        "GET /api/v1/erm/criteria/{id}": true,
+        "GET /api/v1/erm/declaration-result": true,
+        "GET /api/v1/erm/declaration-result/{id}": true,
+        "GET /api/v1/erm/dimension": true,
+        "GET /api/v1/erm/dimension/{id}": true,
+        "GET /api/v1/erm/direction": true,
+        "GET /api/v1/erm/direction/{id}": true,
+        "GET /api/v1/erm/entry": true,
+        "GET /api/v1/erm/entry-type": true,
+        "GET /api/v1/erm/entry-type/{id}": true,
+        "GET /api/v1/erm/entry/{id}": true,
+        "GET /api/v1/erm/event": true,
+        "GET /api/v1/erm/event/{id}": true,
+        "GET /api/v1/erm/finding": true,
+        "GET /api/v1/erm/finding-class": true,
+        "GET /api/v1/erm/finding-class/{id}": true,
+        "GET /api/v1/erm/finding/{id}": true,
+        "GET /api/v1/erm/initiative": true,
+        "GET /api/v1/erm/initiative/{id}": true,
+        "GET /api/v1/erm/kri": true,
+        "GET /api/v1/erm/kri-state": true,
+        "GET /api/v1/erm/kri-state/{id}": true,
+        "GET /api/v1/erm/kri-value": true,
+        "GET /api/v1/erm/kri-value/{id}": true,
+        "GET /api/v1/erm/kri/{id}": true,
+        "GET /api/v1/erm/level": true,
+        "GET /api/v1/erm/level/{id}": true,
+        "GET /api/v1/erm/limits": true,
+        "GET /api/v1/erm/limits/export": true,
+        "GET /api/v1/erm/limits/{id}": true,
+        "GET /api/v1/erm/objective": true,
+        "GET /api/v1/erm/objective/{id}": true,
+        "GET /api/v1/erm/origin": true,
+        "GET /api/v1/erm/origin/{id}": true,
+        "GET /api/v1/erm/period": true,
+        "GET /api/v1/erm/period/{id}": true,
+        "GET /api/v1/erm/programme": true,
+        "GET /api/v1/erm/programme/{id}": true,
+        "GET /api/v1/erm/quarterly": true,
+        "GET /api/v1/erm/quarterly/{id}": true,
+        "GET /api/v1/erm/rbs": true,
+        "GET /api/v1/erm/rbs/{id}": true,
+        "GET /api/v1/erm/report": true,
+        "GET /api/v1/erm/report-line": true,
+        "GET /api/v1/erm/report-line/{id}": true,
+        "GET /api/v1/erm/report-validity": true,
+        "GET /api/v1/erm/report-validity/{id}": true,
+        "GET /api/v1/erm/report/{id}": true,
+        "GET /api/v1/erm/strategy": true,
+        "GET /api/v1/erm/strategy/{id}": true,
+        "GET /api/v1/erm/unit": true,
+        "GET /api/v1/erm/unit/{id}": true,
+        "POST /api/v1/erm/audit/{id}/actions/{step}": true
       },
       "menu": {},
       "shows": {
@@ -58690,92 +58763,92 @@
         "/p/erm.strategy.list": true,
         "/p/erm.unit": true,
         "/p/erm.unit._detail": true,
-        "GET /api/erm/action": true,
-        "GET /api/erm/action-state": true,
-        "GET /api/erm/action-state/{id}": true,
-        "GET /api/erm/action/{id}": true,
-        "GET /api/erm/appetite": true,
-        "GET /api/erm/appetite-level": true,
-        "GET /api/erm/appetite-level/{id}": true,
-        "GET /api/erm/appetite/{id}": true,
-        "GET /api/erm/assessment": true,
-        "GET /api/erm/assessment-kind": true,
-        "GET /api/erm/assessment-kind/{id}": true,
-        "GET /api/erm/assessment/{id}": true,
-        "GET /api/erm/audit": true,
-        "GET /api/erm/audit-check": true,
-        "GET /api/erm/audit-check/{id}": true,
-        "GET /api/erm/audit-kind": true,
-        "GET /api/erm/audit-kind/{id}": true,
-        "GET /api/erm/audit-result": true,
-        "GET /api/erm/audit-result/{id}": true,
-        "GET /api/erm/audit/{id}": true,
-        "GET /api/erm/body": true,
-        "GET /api/erm/body-meeting": true,
-        "GET /api/erm/body-meeting/{id}": true,
-        "GET /api/erm/body/{id}": true,
-        "GET /api/erm/checklist-item": true,
-        "GET /api/erm/checklist-item/{id}": true,
-        "GET /api/erm/control": true,
-        "GET /api/erm/control-type": true,
-        "GET /api/erm/control-type/{id}": true,
-        "GET /api/erm/control/{id}": true,
-        "GET /api/erm/criteria": true,
-        "GET /api/erm/criteria/{id}": true,
-        "GET /api/erm/declaration-result": true,
-        "GET /api/erm/declaration-result/{id}": true,
-        "GET /api/erm/dimension": true,
-        "GET /api/erm/dimension/{id}": true,
-        "GET /api/erm/direction": true,
-        "GET /api/erm/direction/{id}": true,
-        "GET /api/erm/entry": true,
-        "GET /api/erm/entry-type": true,
-        "GET /api/erm/entry-type/{id}": true,
-        "GET /api/erm/entry/{id}": true,
-        "GET /api/erm/event": true,
-        "GET /api/erm/event/{id}": true,
-        "GET /api/erm/finding": true,
-        "GET /api/erm/finding-class": true,
-        "GET /api/erm/finding-class/{id}": true,
-        "GET /api/erm/finding/{id}": true,
-        "GET /api/erm/initiative": true,
-        "GET /api/erm/initiative/{id}": true,
-        "GET /api/erm/kri": true,
-        "GET /api/erm/kri-state": true,
-        "GET /api/erm/kri-state/{id}": true,
-        "GET /api/erm/kri-value": true,
-        "GET /api/erm/kri-value/{id}": true,
-        "GET /api/erm/kri/{id}": true,
-        "GET /api/erm/level": true,
-        "GET /api/erm/level/{id}": true,
-        "GET /api/erm/limits": true,
-        "GET /api/erm/limits/export": true,
-        "GET /api/erm/limits/{id}": true,
-        "GET /api/erm/objective": true,
-        "GET /api/erm/objective/{id}": true,
-        "GET /api/erm/origin": true,
-        "GET /api/erm/origin/{id}": true,
-        "GET /api/erm/period": true,
-        "GET /api/erm/period/{id}": true,
-        "GET /api/erm/programme": true,
-        "GET /api/erm/programme/{id}": true,
-        "GET /api/erm/quarterly": true,
-        "GET /api/erm/quarterly/{id}": true,
-        "GET /api/erm/rbs": true,
-        "GET /api/erm/rbs/{id}": true,
-        "GET /api/erm/report": true,
-        "GET /api/erm/report-line": true,
-        "GET /api/erm/report-line/{id}": true,
-        "GET /api/erm/report-validity": true,
-        "GET /api/erm/report-validity/{id}": true,
-        "GET /api/erm/report/{id}": true,
-        "GET /api/erm/strategy": true,
-        "GET /api/erm/strategy/{id}": true,
-        "GET /api/erm/unit": true,
-        "GET /api/erm/unit/{id}": true,
-        "POST /api/erm/appetite/{id}/{transition}": true,
-        "POST /api/erm/criteria/{id}/{transition}": true,
-        "POST /api/erm/quarterly/{id}/{transition}": true
+        "GET /api/v1/erm/action": true,
+        "GET /api/v1/erm/action-state": true,
+        "GET /api/v1/erm/action-state/{id}": true,
+        "GET /api/v1/erm/action/{id}": true,
+        "GET /api/v1/erm/appetite": true,
+        "GET /api/v1/erm/appetite-level": true,
+        "GET /api/v1/erm/appetite-level/{id}": true,
+        "GET /api/v1/erm/appetite/{id}": true,
+        "GET /api/v1/erm/assessment": true,
+        "GET /api/v1/erm/assessment-kind": true,
+        "GET /api/v1/erm/assessment-kind/{id}": true,
+        "GET /api/v1/erm/assessment/{id}": true,
+        "GET /api/v1/erm/audit": true,
+        "GET /api/v1/erm/audit-check": true,
+        "GET /api/v1/erm/audit-check/{id}": true,
+        "GET /api/v1/erm/audit-kind": true,
+        "GET /api/v1/erm/audit-kind/{id}": true,
+        "GET /api/v1/erm/audit-result": true,
+        "GET /api/v1/erm/audit-result/{id}": true,
+        "GET /api/v1/erm/audit/{id}": true,
+        "GET /api/v1/erm/body": true,
+        "GET /api/v1/erm/body-meeting": true,
+        "GET /api/v1/erm/body-meeting/{id}": true,
+        "GET /api/v1/erm/body/{id}": true,
+        "GET /api/v1/erm/checklist-item": true,
+        "GET /api/v1/erm/checklist-item/{id}": true,
+        "GET /api/v1/erm/control": true,
+        "GET /api/v1/erm/control-type": true,
+        "GET /api/v1/erm/control-type/{id}": true,
+        "GET /api/v1/erm/control/{id}": true,
+        "GET /api/v1/erm/criteria": true,
+        "GET /api/v1/erm/criteria/{id}": true,
+        "GET /api/v1/erm/declaration-result": true,
+        "GET /api/v1/erm/declaration-result/{id}": true,
+        "GET /api/v1/erm/dimension": true,
+        "GET /api/v1/erm/dimension/{id}": true,
+        "GET /api/v1/erm/direction": true,
+        "GET /api/v1/erm/direction/{id}": true,
+        "GET /api/v1/erm/entry": true,
+        "GET /api/v1/erm/entry-type": true,
+        "GET /api/v1/erm/entry-type/{id}": true,
+        "GET /api/v1/erm/entry/{id}": true,
+        "GET /api/v1/erm/event": true,
+        "GET /api/v1/erm/event/{id}": true,
+        "GET /api/v1/erm/finding": true,
+        "GET /api/v1/erm/finding-class": true,
+        "GET /api/v1/erm/finding-class/{id}": true,
+        "GET /api/v1/erm/finding/{id}": true,
+        "GET /api/v1/erm/initiative": true,
+        "GET /api/v1/erm/initiative/{id}": true,
+        "GET /api/v1/erm/kri": true,
+        "GET /api/v1/erm/kri-state": true,
+        "GET /api/v1/erm/kri-state/{id}": true,
+        "GET /api/v1/erm/kri-value": true,
+        "GET /api/v1/erm/kri-value/{id}": true,
+        "GET /api/v1/erm/kri/{id}": true,
+        "GET /api/v1/erm/level": true,
+        "GET /api/v1/erm/level/{id}": true,
+        "GET /api/v1/erm/limits": true,
+        "GET /api/v1/erm/limits/export": true,
+        "GET /api/v1/erm/limits/{id}": true,
+        "GET /api/v1/erm/objective": true,
+        "GET /api/v1/erm/objective/{id}": true,
+        "GET /api/v1/erm/origin": true,
+        "GET /api/v1/erm/origin/{id}": true,
+        "GET /api/v1/erm/period": true,
+        "GET /api/v1/erm/period/{id}": true,
+        "GET /api/v1/erm/programme": true,
+        "GET /api/v1/erm/programme/{id}": true,
+        "GET /api/v1/erm/quarterly": true,
+        "GET /api/v1/erm/quarterly/{id}": true,
+        "GET /api/v1/erm/rbs": true,
+        "GET /api/v1/erm/rbs/{id}": true,
+        "GET /api/v1/erm/report": true,
+        "GET /api/v1/erm/report-line": true,
+        "GET /api/v1/erm/report-line/{id}": true,
+        "GET /api/v1/erm/report-validity": true,
+        "GET /api/v1/erm/report-validity/{id}": true,
+        "GET /api/v1/erm/report/{id}": true,
+        "GET /api/v1/erm/strategy": true,
+        "GET /api/v1/erm/strategy/{id}": true,
+        "GET /api/v1/erm/unit": true,
+        "GET /api/v1/erm/unit/{id}": true,
+        "POST /api/v1/erm/appetite/{id}/actions/{step}": true,
+        "POST /api/v1/erm/criteria/{id}/actions/{step}": true,
+        "POST /api/v1/erm/quarterly/{id}/actions/{step}": true
       },
       "menu": {},
       "shows": {
@@ -59956,91 +60029,91 @@
         "/p/erm.strategy.list": true,
         "/p/erm.unit": true,
         "/p/erm.unit._detail": true,
-        "GET /api/erm/action": true,
-        "GET /api/erm/action-state": true,
-        "GET /api/erm/action-state/{id}": true,
-        "GET /api/erm/action/{id}": true,
-        "GET /api/erm/appetite": true,
-        "GET /api/erm/appetite-level": true,
-        "GET /api/erm/appetite-level/{id}": true,
-        "GET /api/erm/appetite/{id}": true,
-        "GET /api/erm/assessment": true,
-        "GET /api/erm/assessment-kind": true,
-        "GET /api/erm/assessment-kind/{id}": true,
-        "GET /api/erm/assessment/{id}": true,
-        "GET /api/erm/audit": true,
-        "GET /api/erm/audit-check": true,
-        "GET /api/erm/audit-check/{id}": true,
-        "GET /api/erm/audit-kind": true,
-        "GET /api/erm/audit-kind/{id}": true,
-        "GET /api/erm/audit-result": true,
-        "GET /api/erm/audit-result/{id}": true,
-        "GET /api/erm/audit/{id}": true,
-        "GET /api/erm/body": true,
-        "GET /api/erm/body-meeting": true,
-        "GET /api/erm/body-meeting/{id}": true,
-        "GET /api/erm/body/{id}": true,
-        "GET /api/erm/checklist-item": true,
-        "GET /api/erm/checklist-item/{id}": true,
-        "GET /api/erm/control": true,
-        "GET /api/erm/control-type": true,
-        "GET /api/erm/control-type/{id}": true,
-        "GET /api/erm/control/{id}": true,
-        "GET /api/erm/criteria": true,
-        "GET /api/erm/criteria/{id}": true,
-        "GET /api/erm/declaration-result": true,
-        "GET /api/erm/declaration-result/{id}": true,
-        "GET /api/erm/dimension": true,
-        "GET /api/erm/dimension/{id}": true,
-        "GET /api/erm/direction": true,
-        "GET /api/erm/direction/{id}": true,
-        "GET /api/erm/entry": true,
-        "GET /api/erm/entry-type": true,
-        "GET /api/erm/entry-type/{id}": true,
-        "GET /api/erm/entry/{id}": true,
-        "GET /api/erm/event": true,
-        "GET /api/erm/event/{id}": true,
-        "GET /api/erm/finding": true,
-        "GET /api/erm/finding-class": true,
-        "GET /api/erm/finding-class/{id}": true,
-        "GET /api/erm/finding/{id}": true,
-        "GET /api/erm/initiative": true,
-        "GET /api/erm/initiative/{id}": true,
-        "GET /api/erm/kri": true,
-        "GET /api/erm/kri-state": true,
-        "GET /api/erm/kri-state/{id}": true,
-        "GET /api/erm/kri-value": true,
-        "GET /api/erm/kri-value/{id}": true,
-        "GET /api/erm/kri/{id}": true,
-        "GET /api/erm/level": true,
-        "GET /api/erm/level/{id}": true,
-        "GET /api/erm/limits": true,
-        "GET /api/erm/limits/export": true,
-        "GET /api/erm/limits/{id}": true,
-        "GET /api/erm/objective": true,
-        "GET /api/erm/objective/{id}": true,
-        "GET /api/erm/origin": true,
-        "GET /api/erm/origin/{id}": true,
-        "GET /api/erm/period": true,
-        "GET /api/erm/period/{id}": true,
-        "GET /api/erm/programme": true,
-        "GET /api/erm/programme/{id}": true,
-        "GET /api/erm/quarterly": true,
-        "GET /api/erm/quarterly/{id}": true,
-        "GET /api/erm/rbs": true,
-        "GET /api/erm/rbs/{id}": true,
-        "GET /api/erm/report": true,
-        "GET /api/erm/report-line": true,
-        "GET /api/erm/report-line/{id}": true,
-        "GET /api/erm/report-validity": true,
-        "GET /api/erm/report-validity/{id}": true,
-        "GET /api/erm/report/{id}": true,
-        "GET /api/erm/strategy": true,
-        "GET /api/erm/strategy/{id}": true,
-        "GET /api/erm/unit": true,
-        "GET /api/erm/unit/{id}": true,
-        "POST /api/erm/entry/{id}/{transition}": true,
-        "POST /api/erm/event/{id}/{transition}": true
+        "GET /api/v1/erm/action": true,
+        "GET /api/v1/erm/action-state": true,
+        "GET /api/v1/erm/action-state/{id}": true,
+        "GET /api/v1/erm/action/{id}": true,
+        "GET /api/v1/erm/appetite": true,
+        "GET /api/v1/erm/appetite-level": true,
+        "GET /api/v1/erm/appetite-level/{id}": true,
+        "GET /api/v1/erm/appetite/{id}": true,
+        "GET /api/v1/erm/assessment": true,
+        "GET /api/v1/erm/assessment-kind": true,
+        "GET /api/v1/erm/assessment-kind/{id}": true,
+        "GET /api/v1/erm/assessment/{id}": true,
+        "GET /api/v1/erm/audit": true,
+        "GET /api/v1/erm/audit-check": true,
+        "GET /api/v1/erm/audit-check/{id}": true,
+        "GET /api/v1/erm/audit-kind": true,
+        "GET /api/v1/erm/audit-kind/{id}": true,
+        "GET /api/v1/erm/audit-result": true,
+        "GET /api/v1/erm/audit-result/{id}": true,
+        "GET /api/v1/erm/audit/{id}": true,
+        "GET /api/v1/erm/body": true,
+        "GET /api/v1/erm/body-meeting": true,
+        "GET /api/v1/erm/body-meeting/{id}": true,
+        "GET /api/v1/erm/body/{id}": true,
+        "GET /api/v1/erm/checklist-item": true,
+        "GET /api/v1/erm/checklist-item/{id}": true,
+        "GET /api/v1/erm/control": true,
+        "GET /api/v1/erm/control-type": true,
+        "GET /api/v1/erm/control-type/{id}": true,
+        "GET /api/v1/erm/control/{id}": true,
+        "GET /api/v1/erm/criteria": true,
+        "GET /api/v1/erm/criteria/{id}": true,
+        "GET /api/v1/erm/declaration-result": true,
+        "GET /api/v1/erm/declaration-result/{id}": true,
+        "GET /api/v1/erm/dimension": true,
+        "GET /api/v1/erm/dimension/{id}": true,
+        "GET /api/v1/erm/direction": true,
+        "GET /api/v1/erm/direction/{id}": true,
+        "GET /api/v1/erm/entry": true,
+        "GET /api/v1/erm/entry-type": true,
+        "GET /api/v1/erm/entry-type/{id}": true,
+        "GET /api/v1/erm/entry/{id}": true,
+        "GET /api/v1/erm/event": true,
+        "GET /api/v1/erm/event/{id}": true,
+        "GET /api/v1/erm/finding": true,
+        "GET /api/v1/erm/finding-class": true,
+        "GET /api/v1/erm/finding-class/{id}": true,
+        "GET /api/v1/erm/finding/{id}": true,
+        "GET /api/v1/erm/initiative": true,
+        "GET /api/v1/erm/initiative/{id}": true,
+        "GET /api/v1/erm/kri": true,
+        "GET /api/v1/erm/kri-state": true,
+        "GET /api/v1/erm/kri-state/{id}": true,
+        "GET /api/v1/erm/kri-value": true,
+        "GET /api/v1/erm/kri-value/{id}": true,
+        "GET /api/v1/erm/kri/{id}": true,
+        "GET /api/v1/erm/level": true,
+        "GET /api/v1/erm/level/{id}": true,
+        "GET /api/v1/erm/limits": true,
+        "GET /api/v1/erm/limits/export": true,
+        "GET /api/v1/erm/limits/{id}": true,
+        "GET /api/v1/erm/objective": true,
+        "GET /api/v1/erm/objective/{id}": true,
+        "GET /api/v1/erm/origin": true,
+        "GET /api/v1/erm/origin/{id}": true,
+        "GET /api/v1/erm/period": true,
+        "GET /api/v1/erm/period/{id}": true,
+        "GET /api/v1/erm/programme": true,
+        "GET /api/v1/erm/programme/{id}": true,
+        "GET /api/v1/erm/quarterly": true,
+        "GET /api/v1/erm/quarterly/{id}": true,
+        "GET /api/v1/erm/rbs": true,
+        "GET /api/v1/erm/rbs/{id}": true,
+        "GET /api/v1/erm/report": true,
+        "GET /api/v1/erm/report-line": true,
+        "GET /api/v1/erm/report-line/{id}": true,
+        "GET /api/v1/erm/report-validity": true,
+        "GET /api/v1/erm/report-validity/{id}": true,
+        "GET /api/v1/erm/report/{id}": true,
+        "GET /api/v1/erm/strategy": true,
+        "GET /api/v1/erm/strategy/{id}": true,
+        "GET /api/v1/erm/unit": true,
+        "GET /api/v1/erm/unit/{id}": true,
+        "POST /api/v1/erm/entry/{id}/actions/{step}": true,
+        "POST /api/v1/erm/event/{id}/actions/{step}": true
       },
       "menu": {},
       "shows": {
@@ -61359,147 +61432,165 @@
         "/p/erm.strategy.list": true,
         "/p/erm.unit": true,
         "/p/erm.unit._detail": true,
-        "DELETE /api/erm/action-state/{id}": true,
-        "DELETE /api/erm/appetite-level/{id}": true,
-        "DELETE /api/erm/assessment-kind/{id}": true,
-        "DELETE /api/erm/audit-kind/{id}": true,
-        "DELETE /api/erm/audit-result/{id}": true,
-        "DELETE /api/erm/control-type/{id}": true,
-        "DELETE /api/erm/declaration-result/{id}": true,
-        "DELETE /api/erm/dimension/{id}": true,
-        "DELETE /api/erm/direction/{id}": true,
-        "DELETE /api/erm/entry-type/{id}": true,
-        "DELETE /api/erm/finding-class/{id}": true,
-        "DELETE /api/erm/kri-state/{id}": true,
-        "DELETE /api/erm/level/{id}": true,
-        "DELETE /api/erm/limits/{id}": true,
-        "DELETE /api/erm/origin/{id}": true,
-        "DELETE /api/erm/period/{id}": true,
-        "DELETE /api/erm/report-validity/{id}": true,
-        "DELETE /api/erm/strategy/{id}": true,
-        "GET /api/erm/action": true,
-        "GET /api/erm/action-state": true,
-        "GET /api/erm/action-state/{id}": true,
-        "GET /api/erm/action/{id}": true,
-        "GET /api/erm/appetite": true,
-        "GET /api/erm/appetite-level": true,
-        "GET /api/erm/appetite-level/{id}": true,
-        "GET /api/erm/appetite/{id}": true,
-        "GET /api/erm/assessment": true,
-        "GET /api/erm/assessment-kind": true,
-        "GET /api/erm/assessment-kind/{id}": true,
-        "GET /api/erm/assessment/{id}": true,
-        "GET /api/erm/audit": true,
-        "GET /api/erm/audit-check": true,
-        "GET /api/erm/audit-check/{id}": true,
-        "GET /api/erm/audit-kind": true,
-        "GET /api/erm/audit-kind/{id}": true,
-        "GET /api/erm/audit-result": true,
-        "GET /api/erm/audit-result/{id}": true,
-        "GET /api/erm/audit/{id}": true,
-        "GET /api/erm/body": true,
-        "GET /api/erm/body-meeting": true,
-        "GET /api/erm/body-meeting/{id}": true,
-        "GET /api/erm/body/{id}": true,
-        "GET /api/erm/checklist-item": true,
-        "GET /api/erm/checklist-item/{id}": true,
-        "GET /api/erm/control": true,
-        "GET /api/erm/control-type": true,
-        "GET /api/erm/control-type/{id}": true,
-        "GET /api/erm/control/{id}": true,
-        "GET /api/erm/criteria": true,
-        "GET /api/erm/criteria/{id}": true,
-        "GET /api/erm/declaration-result": true,
-        "GET /api/erm/declaration-result/{id}": true,
-        "GET /api/erm/dimension": true,
-        "GET /api/erm/dimension/{id}": true,
-        "GET /api/erm/direction": true,
-        "GET /api/erm/direction/{id}": true,
-        "GET /api/erm/entry": true,
-        "GET /api/erm/entry-type": true,
-        "GET /api/erm/entry-type/{id}": true,
-        "GET /api/erm/entry/{id}": true,
-        "GET /api/erm/event": true,
-        "GET /api/erm/event/{id}": true,
-        "GET /api/erm/finding": true,
-        "GET /api/erm/finding-class": true,
-        "GET /api/erm/finding-class/{id}": true,
-        "GET /api/erm/finding/{id}": true,
-        "GET /api/erm/initiative": true,
-        "GET /api/erm/initiative/{id}": true,
-        "GET /api/erm/kri": true,
-        "GET /api/erm/kri-state": true,
-        "GET /api/erm/kri-state/{id}": true,
-        "GET /api/erm/kri-value": true,
-        "GET /api/erm/kri-value/{id}": true,
-        "GET /api/erm/kri/{id}": true,
-        "GET /api/erm/level": true,
-        "GET /api/erm/level/{id}": true,
-        "GET /api/erm/limits": true,
-        "GET /api/erm/limits/export": true,
-        "GET /api/erm/limits/{id}": true,
-        "GET /api/erm/objective": true,
-        "GET /api/erm/objective/{id}": true,
-        "GET /api/erm/origin": true,
-        "GET /api/erm/origin/{id}": true,
-        "GET /api/erm/period": true,
-        "GET /api/erm/period/{id}": true,
-        "GET /api/erm/programme": true,
-        "GET /api/erm/programme/{id}": true,
-        "GET /api/erm/quarterly": true,
-        "GET /api/erm/quarterly/{id}": true,
-        "GET /api/erm/rbs": true,
-        "GET /api/erm/rbs/{id}": true,
-        "GET /api/erm/report": true,
-        "GET /api/erm/report-line": true,
-        "GET /api/erm/report-line/{id}": true,
-        "GET /api/erm/report-validity": true,
-        "GET /api/erm/report-validity/{id}": true,
-        "GET /api/erm/report/{id}": true,
-        "GET /api/erm/strategy": true,
-        "GET /api/erm/strategy/{id}": true,
-        "GET /api/erm/unit": true,
-        "GET /api/erm/unit/{id}": true,
-        "POST /api/erm/action-state": true,
-        "POST /api/erm/appetite-level": true,
-        "POST /api/erm/appetite/{id}/{transition}": true,
-        "POST /api/erm/assessment-kind": true,
-        "POST /api/erm/audit-kind": true,
-        "POST /api/erm/audit-result": true,
-        "POST /api/erm/audit/{id}/{transition}": true,
-        "POST /api/erm/control-type": true,
-        "POST /api/erm/criteria/{id}/{transition}": true,
-        "POST /api/erm/declaration-result": true,
-        "POST /api/erm/dimension": true,
-        "POST /api/erm/direction": true,
-        "POST /api/erm/entry-type": true,
-        "POST /api/erm/finding-class": true,
-        "POST /api/erm/kri-state": true,
-        "POST /api/erm/level": true,
-        "POST /api/erm/limits": true,
-        "POST /api/erm/origin": true,
-        "POST /api/erm/period": true,
-        "POST /api/erm/quarterly/{id}/{transition}": true,
-        "POST /api/erm/report-validity": true,
-        "POST /api/erm/strategy": true,
-        "PUT /api/erm/action-state/{id}": true,
-        "PUT /api/erm/appetite-level/{id}": true,
-        "PUT /api/erm/assessment-kind/{id}": true,
-        "PUT /api/erm/audit-kind/{id}": true,
-        "PUT /api/erm/audit-result/{id}": true,
-        "PUT /api/erm/control-type/{id}": true,
-        "PUT /api/erm/declaration-result/{id}": true,
-        "PUT /api/erm/dimension/{id}": true,
-        "PUT /api/erm/direction/{id}": true,
-        "PUT /api/erm/entry-type/{id}": true,
-        "PUT /api/erm/finding-class/{id}": true,
-        "PUT /api/erm/kri-state/{id}": true,
-        "PUT /api/erm/level/{id}": true,
-        "PUT /api/erm/limits/{id}": true,
-        "PUT /api/erm/origin/{id}": true,
-        "PUT /api/erm/period/{id}": true,
-        "PUT /api/erm/report-validity/{id}": true,
-        "PUT /api/erm/strategy/{id}": true
+        "DELETE /api/v1/erm/action-state/{id}": true,
+        "DELETE /api/v1/erm/appetite-level/{id}": true,
+        "DELETE /api/v1/erm/assessment-kind/{id}": true,
+        "DELETE /api/v1/erm/audit-kind/{id}": true,
+        "DELETE /api/v1/erm/audit-result/{id}": true,
+        "DELETE /api/v1/erm/control-type/{id}": true,
+        "DELETE /api/v1/erm/declaration-result/{id}": true,
+        "DELETE /api/v1/erm/dimension/{id}": true,
+        "DELETE /api/v1/erm/direction/{id}": true,
+        "DELETE /api/v1/erm/entry-type/{id}": true,
+        "DELETE /api/v1/erm/finding-class/{id}": true,
+        "DELETE /api/v1/erm/kri-state/{id}": true,
+        "DELETE /api/v1/erm/level/{id}": true,
+        "DELETE /api/v1/erm/limits/{id}": true,
+        "DELETE /api/v1/erm/origin/{id}": true,
+        "DELETE /api/v1/erm/period/{id}": true,
+        "DELETE /api/v1/erm/report-validity/{id}": true,
+        "DELETE /api/v1/erm/strategy/{id}": true,
+        "GET /api/v1/erm/action": true,
+        "GET /api/v1/erm/action-state": true,
+        "GET /api/v1/erm/action-state/{id}": true,
+        "GET /api/v1/erm/action/{id}": true,
+        "GET /api/v1/erm/appetite": true,
+        "GET /api/v1/erm/appetite-level": true,
+        "GET /api/v1/erm/appetite-level/{id}": true,
+        "GET /api/v1/erm/appetite/{id}": true,
+        "GET /api/v1/erm/assessment": true,
+        "GET /api/v1/erm/assessment-kind": true,
+        "GET /api/v1/erm/assessment-kind/{id}": true,
+        "GET /api/v1/erm/assessment/{id}": true,
+        "GET /api/v1/erm/audit": true,
+        "GET /api/v1/erm/audit-check": true,
+        "GET /api/v1/erm/audit-check/{id}": true,
+        "GET /api/v1/erm/audit-kind": true,
+        "GET /api/v1/erm/audit-kind/{id}": true,
+        "GET /api/v1/erm/audit-result": true,
+        "GET /api/v1/erm/audit-result/{id}": true,
+        "GET /api/v1/erm/audit/{id}": true,
+        "GET /api/v1/erm/body": true,
+        "GET /api/v1/erm/body-meeting": true,
+        "GET /api/v1/erm/body-meeting/{id}": true,
+        "GET /api/v1/erm/body/{id}": true,
+        "GET /api/v1/erm/checklist-item": true,
+        "GET /api/v1/erm/checklist-item/{id}": true,
+        "GET /api/v1/erm/control": true,
+        "GET /api/v1/erm/control-type": true,
+        "GET /api/v1/erm/control-type/{id}": true,
+        "GET /api/v1/erm/control/{id}": true,
+        "GET /api/v1/erm/criteria": true,
+        "GET /api/v1/erm/criteria/{id}": true,
+        "GET /api/v1/erm/declaration-result": true,
+        "GET /api/v1/erm/declaration-result/{id}": true,
+        "GET /api/v1/erm/dimension": true,
+        "GET /api/v1/erm/dimension/{id}": true,
+        "GET /api/v1/erm/direction": true,
+        "GET /api/v1/erm/direction/{id}": true,
+        "GET /api/v1/erm/entry": true,
+        "GET /api/v1/erm/entry-type": true,
+        "GET /api/v1/erm/entry-type/{id}": true,
+        "GET /api/v1/erm/entry/{id}": true,
+        "GET /api/v1/erm/event": true,
+        "GET /api/v1/erm/event/{id}": true,
+        "GET /api/v1/erm/finding": true,
+        "GET /api/v1/erm/finding-class": true,
+        "GET /api/v1/erm/finding-class/{id}": true,
+        "GET /api/v1/erm/finding/{id}": true,
+        "GET /api/v1/erm/initiative": true,
+        "GET /api/v1/erm/initiative/{id}": true,
+        "GET /api/v1/erm/kri": true,
+        "GET /api/v1/erm/kri-state": true,
+        "GET /api/v1/erm/kri-state/{id}": true,
+        "GET /api/v1/erm/kri-value": true,
+        "GET /api/v1/erm/kri-value/{id}": true,
+        "GET /api/v1/erm/kri/{id}": true,
+        "GET /api/v1/erm/level": true,
+        "GET /api/v1/erm/level/{id}": true,
+        "GET /api/v1/erm/limits": true,
+        "GET /api/v1/erm/limits/export": true,
+        "GET /api/v1/erm/limits/{id}": true,
+        "GET /api/v1/erm/objective": true,
+        "GET /api/v1/erm/objective/{id}": true,
+        "GET /api/v1/erm/origin": true,
+        "GET /api/v1/erm/origin/{id}": true,
+        "GET /api/v1/erm/period": true,
+        "GET /api/v1/erm/period/{id}": true,
+        "GET /api/v1/erm/programme": true,
+        "GET /api/v1/erm/programme/{id}": true,
+        "GET /api/v1/erm/quarterly": true,
+        "GET /api/v1/erm/quarterly/{id}": true,
+        "GET /api/v1/erm/rbs": true,
+        "GET /api/v1/erm/rbs/{id}": true,
+        "GET /api/v1/erm/report": true,
+        "GET /api/v1/erm/report-line": true,
+        "GET /api/v1/erm/report-line/{id}": true,
+        "GET /api/v1/erm/report-validity": true,
+        "GET /api/v1/erm/report-validity/{id}": true,
+        "GET /api/v1/erm/report/{id}": true,
+        "GET /api/v1/erm/strategy": true,
+        "GET /api/v1/erm/strategy/{id}": true,
+        "GET /api/v1/erm/unit": true,
+        "GET /api/v1/erm/unit/{id}": true,
+        "PATCH /api/v1/erm/action-state/{id}": true,
+        "PATCH /api/v1/erm/appetite-level/{id}": true,
+        "PATCH /api/v1/erm/assessment-kind/{id}": true,
+        "PATCH /api/v1/erm/audit-kind/{id}": true,
+        "PATCH /api/v1/erm/audit-result/{id}": true,
+        "PATCH /api/v1/erm/control-type/{id}": true,
+        "PATCH /api/v1/erm/declaration-result/{id}": true,
+        "PATCH /api/v1/erm/dimension/{id}": true,
+        "PATCH /api/v1/erm/direction/{id}": true,
+        "PATCH /api/v1/erm/entry-type/{id}": true,
+        "PATCH /api/v1/erm/finding-class/{id}": true,
+        "PATCH /api/v1/erm/kri-state/{id}": true,
+        "PATCH /api/v1/erm/level/{id}": true,
+        "PATCH /api/v1/erm/limits/{id}": true,
+        "PATCH /api/v1/erm/origin/{id}": true,
+        "PATCH /api/v1/erm/period/{id}": true,
+        "PATCH /api/v1/erm/report-validity/{id}": true,
+        "PATCH /api/v1/erm/strategy/{id}": true,
+        "POST /api/v1/erm/action-state": true,
+        "POST /api/v1/erm/appetite-level": true,
+        "POST /api/v1/erm/appetite/{id}/actions/{step}": true,
+        "POST /api/v1/erm/assessment-kind": true,
+        "POST /api/v1/erm/audit-kind": true,
+        "POST /api/v1/erm/audit-result": true,
+        "POST /api/v1/erm/audit/{id}/actions/{step}": true,
+        "POST /api/v1/erm/control-type": true,
+        "POST /api/v1/erm/criteria/{id}/actions/{step}": true,
+        "POST /api/v1/erm/declaration-result": true,
+        "POST /api/v1/erm/dimension": true,
+        "POST /api/v1/erm/direction": true,
+        "POST /api/v1/erm/entry-type": true,
+        "POST /api/v1/erm/finding-class": true,
+        "POST /api/v1/erm/kri-state": true,
+        "POST /api/v1/erm/level": true,
+        "POST /api/v1/erm/limits": true,
+        "POST /api/v1/erm/origin": true,
+        "POST /api/v1/erm/period": true,
+        "POST /api/v1/erm/quarterly/{id}/actions/{step}": true,
+        "POST /api/v1/erm/report-validity": true,
+        "POST /api/v1/erm/strategy": true,
+        "PUT /api/v1/erm/action-state/{id}": true,
+        "PUT /api/v1/erm/appetite-level/{id}": true,
+        "PUT /api/v1/erm/assessment-kind/{id}": true,
+        "PUT /api/v1/erm/audit-kind/{id}": true,
+        "PUT /api/v1/erm/audit-result/{id}": true,
+        "PUT /api/v1/erm/control-type/{id}": true,
+        "PUT /api/v1/erm/declaration-result/{id}": true,
+        "PUT /api/v1/erm/dimension/{id}": true,
+        "PUT /api/v1/erm/direction/{id}": true,
+        "PUT /api/v1/erm/entry-type/{id}": true,
+        "PUT /api/v1/erm/finding-class/{id}": true,
+        "PUT /api/v1/erm/kri-state/{id}": true,
+        "PUT /api/v1/erm/level/{id}": true,
+        "PUT /api/v1/erm/limits/{id}": true,
+        "PUT /api/v1/erm/origin/{id}": true,
+        "PUT /api/v1/erm/period/{id}": true,
+        "PUT /api/v1/erm/report-validity/{id}": true,
+        "PUT /api/v1/erm/strategy/{id}": true
       },
       "menu": {},
       "shows": {
@@ -62831,89 +62922,89 @@
         "/p/erm.strategy.list": true,
         "/p/erm.unit": true,
         "/p/erm.unit._detail": true,
-        "GET /api/erm/action": true,
-        "GET /api/erm/action-state": true,
-        "GET /api/erm/action-state/{id}": true,
-        "GET /api/erm/action/{id}": true,
-        "GET /api/erm/appetite": true,
-        "GET /api/erm/appetite-level": true,
-        "GET /api/erm/appetite-level/{id}": true,
-        "GET /api/erm/appetite/{id}": true,
-        "GET /api/erm/assessment": true,
-        "GET /api/erm/assessment-kind": true,
-        "GET /api/erm/assessment-kind/{id}": true,
-        "GET /api/erm/assessment/{id}": true,
-        "GET /api/erm/audit": true,
-        "GET /api/erm/audit-check": true,
-        "GET /api/erm/audit-check/{id}": true,
-        "GET /api/erm/audit-kind": true,
-        "GET /api/erm/audit-kind/{id}": true,
-        "GET /api/erm/audit-result": true,
-        "GET /api/erm/audit-result/{id}": true,
-        "GET /api/erm/audit/{id}": true,
-        "GET /api/erm/body": true,
-        "GET /api/erm/body-meeting": true,
-        "GET /api/erm/body-meeting/{id}": true,
-        "GET /api/erm/body/{id}": true,
-        "GET /api/erm/checklist-item": true,
-        "GET /api/erm/checklist-item/{id}": true,
-        "GET /api/erm/control": true,
-        "GET /api/erm/control-type": true,
-        "GET /api/erm/control-type/{id}": true,
-        "GET /api/erm/control/{id}": true,
-        "GET /api/erm/criteria": true,
-        "GET /api/erm/criteria/{id}": true,
-        "GET /api/erm/declaration-result": true,
-        "GET /api/erm/declaration-result/{id}": true,
-        "GET /api/erm/dimension": true,
-        "GET /api/erm/dimension/{id}": true,
-        "GET /api/erm/direction": true,
-        "GET /api/erm/direction/{id}": true,
-        "GET /api/erm/entry": true,
-        "GET /api/erm/entry-type": true,
-        "GET /api/erm/entry-type/{id}": true,
-        "GET /api/erm/entry/{id}": true,
-        "GET /api/erm/event": true,
-        "GET /api/erm/event/{id}": true,
-        "GET /api/erm/finding": true,
-        "GET /api/erm/finding-class": true,
-        "GET /api/erm/finding-class/{id}": true,
-        "GET /api/erm/finding/{id}": true,
-        "GET /api/erm/initiative": true,
-        "GET /api/erm/initiative/{id}": true,
-        "GET /api/erm/kri": true,
-        "GET /api/erm/kri-state": true,
-        "GET /api/erm/kri-state/{id}": true,
-        "GET /api/erm/kri-value": true,
-        "GET /api/erm/kri-value/{id}": true,
-        "GET /api/erm/kri/{id}": true,
-        "GET /api/erm/level": true,
-        "GET /api/erm/level/{id}": true,
-        "GET /api/erm/limits": true,
-        "GET /api/erm/limits/export": true,
-        "GET /api/erm/limits/{id}": true,
-        "GET /api/erm/objective": true,
-        "GET /api/erm/objective/{id}": true,
-        "GET /api/erm/origin": true,
-        "GET /api/erm/origin/{id}": true,
-        "GET /api/erm/period": true,
-        "GET /api/erm/period/{id}": true,
-        "GET /api/erm/programme": true,
-        "GET /api/erm/programme/{id}": true,
-        "GET /api/erm/quarterly": true,
-        "GET /api/erm/quarterly/{id}": true,
-        "GET /api/erm/rbs": true,
-        "GET /api/erm/rbs/{id}": true,
-        "GET /api/erm/report": true,
-        "GET /api/erm/report-line": true,
-        "GET /api/erm/report-line/{id}": true,
-        "GET /api/erm/report-validity": true,
-        "GET /api/erm/report-validity/{id}": true,
-        "GET /api/erm/report/{id}": true,
-        "GET /api/erm/strategy": true,
-        "GET /api/erm/strategy/{id}": true,
-        "GET /api/erm/unit": true,
-        "GET /api/erm/unit/{id}": true
+        "GET /api/v1/erm/action": true,
+        "GET /api/v1/erm/action-state": true,
+        "GET /api/v1/erm/action-state/{id}": true,
+        "GET /api/v1/erm/action/{id}": true,
+        "GET /api/v1/erm/appetite": true,
+        "GET /api/v1/erm/appetite-level": true,
+        "GET /api/v1/erm/appetite-level/{id}": true,
+        "GET /api/v1/erm/appetite/{id}": true,
+        "GET /api/v1/erm/assessment": true,
+        "GET /api/v1/erm/assessment-kind": true,
+        "GET /api/v1/erm/assessment-kind/{id}": true,
+        "GET /api/v1/erm/assessment/{id}": true,
+        "GET /api/v1/erm/audit": true,
+        "GET /api/v1/erm/audit-check": true,
+        "GET /api/v1/erm/audit-check/{id}": true,
+        "GET /api/v1/erm/audit-kind": true,
+        "GET /api/v1/erm/audit-kind/{id}": true,
+        "GET /api/v1/erm/audit-result": true,
+        "GET /api/v1/erm/audit-result/{id}": true,
+        "GET /api/v1/erm/audit/{id}": true,
+        "GET /api/v1/erm/body": true,
+        "GET /api/v1/erm/body-meeting": true,
+        "GET /api/v1/erm/body-meeting/{id}": true,
+        "GET /api/v1/erm/body/{id}": true,
+        "GET /api/v1/erm/checklist-item": true,
+        "GET /api/v1/erm/checklist-item/{id}": true,
+        "GET /api/v1/erm/control": true,
+        "GET /api/v1/erm/control-type": true,
+        "GET /api/v1/erm/control-type/{id}": true,
+        "GET /api/v1/erm/control/{id}": true,
+        "GET /api/v1/erm/criteria": true,
+        "GET /api/v1/erm/criteria/{id}": true,
+        "GET /api/v1/erm/declaration-result": true,
+        "GET /api/v1/erm/declaration-result/{id}": true,
+        "GET /api/v1/erm/dimension": true,
+        "GET /api/v1/erm/dimension/{id}": true,
+        "GET /api/v1/erm/direction": true,
+        "GET /api/v1/erm/direction/{id}": true,
+        "GET /api/v1/erm/entry": true,
+        "GET /api/v1/erm/entry-type": true,
+        "GET /api/v1/erm/entry-type/{id}": true,
+        "GET /api/v1/erm/entry/{id}": true,
+        "GET /api/v1/erm/event": true,
+        "GET /api/v1/erm/event/{id}": true,
+        "GET /api/v1/erm/finding": true,
+        "GET /api/v1/erm/finding-class": true,
+        "GET /api/v1/erm/finding-class/{id}": true,
+        "GET /api/v1/erm/finding/{id}": true,
+        "GET /api/v1/erm/initiative": true,
+        "GET /api/v1/erm/initiative/{id}": true,
+        "GET /api/v1/erm/kri": true,
+        "GET /api/v1/erm/kri-state": true,
+        "GET /api/v1/erm/kri-state/{id}": true,
+        "GET /api/v1/erm/kri-value": true,
+        "GET /api/v1/erm/kri-value/{id}": true,
+        "GET /api/v1/erm/kri/{id}": true,
+        "GET /api/v1/erm/level": true,
+        "GET /api/v1/erm/level/{id}": true,
+        "GET /api/v1/erm/limits": true,
+        "GET /api/v1/erm/limits/export": true,
+        "GET /api/v1/erm/limits/{id}": true,
+        "GET /api/v1/erm/objective": true,
+        "GET /api/v1/erm/objective/{id}": true,
+        "GET /api/v1/erm/origin": true,
+        "GET /api/v1/erm/origin/{id}": true,
+        "GET /api/v1/erm/period": true,
+        "GET /api/v1/erm/period/{id}": true,
+        "GET /api/v1/erm/programme": true,
+        "GET /api/v1/erm/programme/{id}": true,
+        "GET /api/v1/erm/quarterly": true,
+        "GET /api/v1/erm/quarterly/{id}": true,
+        "GET /api/v1/erm/rbs": true,
+        "GET /api/v1/erm/rbs/{id}": true,
+        "GET /api/v1/erm/report": true,
+        "GET /api/v1/erm/report-line": true,
+        "GET /api/v1/erm/report-line/{id}": true,
+        "GET /api/v1/erm/report-validity": true,
+        "GET /api/v1/erm/report-validity/{id}": true,
+        "GET /api/v1/erm/report/{id}": true,
+        "GET /api/v1/erm/strategy": true,
+        "GET /api/v1/erm/strategy/{id}": true,
+        "GET /api/v1/erm/unit": true,
+        "GET /api/v1/erm/unit/{id}": true
       },
       "menu": {},
       "shows": {
@@ -85948,143 +86039,161 @@
         "/p/erm.strategy.list": true,
         "/p/erm.unit": true,
         "/p/erm.unit._detail": true,
-        "DELETE /api/erm/action-state/{id}": true,
-        "DELETE /api/erm/appetite-level/{id}": true,
-        "DELETE /api/erm/assessment-kind/{id}": true,
-        "DELETE /api/erm/audit-kind/{id}": true,
-        "DELETE /api/erm/audit-result/{id}": true,
-        "DELETE /api/erm/control-type/{id}": true,
-        "DELETE /api/erm/declaration-result/{id}": true,
-        "DELETE /api/erm/dimension/{id}": true,
-        "DELETE /api/erm/direction/{id}": true,
-        "DELETE /api/erm/entry-type/{id}": true,
-        "DELETE /api/erm/finding-class/{id}": true,
-        "DELETE /api/erm/kri-state/{id}": true,
-        "DELETE /api/erm/level/{id}": true,
-        "DELETE /api/erm/limits/{id}": true,
-        "DELETE /api/erm/origin/{id}": true,
-        "DELETE /api/erm/period/{id}": true,
-        "DELETE /api/erm/report-validity/{id}": true,
-        "DELETE /api/erm/strategy/{id}": true,
-        "GET /api/erm/action": true,
-        "GET /api/erm/action-state": true,
-        "GET /api/erm/action-state/{id}": true,
-        "GET /api/erm/action/{id}": true,
-        "GET /api/erm/appetite": true,
-        "GET /api/erm/appetite-level": true,
-        "GET /api/erm/appetite-level/{id}": true,
-        "GET /api/erm/appetite/{id}": true,
-        "GET /api/erm/assessment": true,
-        "GET /api/erm/assessment-kind": true,
-        "GET /api/erm/assessment-kind/{id}": true,
-        "GET /api/erm/assessment/{id}": true,
-        "GET /api/erm/audit": true,
-        "GET /api/erm/audit-check": true,
-        "GET /api/erm/audit-check/{id}": true,
-        "GET /api/erm/audit-kind": true,
-        "GET /api/erm/audit-kind/{id}": true,
-        "GET /api/erm/audit-result": true,
-        "GET /api/erm/audit-result/{id}": true,
-        "GET /api/erm/audit/{id}": true,
-        "GET /api/erm/body": true,
-        "GET /api/erm/body-meeting": true,
-        "GET /api/erm/body-meeting/{id}": true,
-        "GET /api/erm/body/{id}": true,
-        "GET /api/erm/checklist-item": true,
-        "GET /api/erm/checklist-item/{id}": true,
-        "GET /api/erm/control": true,
-        "GET /api/erm/control-type": true,
-        "GET /api/erm/control-type/{id}": true,
-        "GET /api/erm/control/{id}": true,
-        "GET /api/erm/criteria": true,
-        "GET /api/erm/criteria/{id}": true,
-        "GET /api/erm/declaration-result": true,
-        "GET /api/erm/declaration-result/{id}": true,
-        "GET /api/erm/dimension": true,
-        "GET /api/erm/dimension/{id}": true,
-        "GET /api/erm/direction": true,
-        "GET /api/erm/direction/{id}": true,
-        "GET /api/erm/entry": true,
-        "GET /api/erm/entry-type": true,
-        "GET /api/erm/entry-type/{id}": true,
-        "GET /api/erm/entry/{id}": true,
-        "GET /api/erm/event": true,
-        "GET /api/erm/event/{id}": true,
-        "GET /api/erm/finding": true,
-        "GET /api/erm/finding-class": true,
-        "GET /api/erm/finding-class/{id}": true,
-        "GET /api/erm/finding/{id}": true,
-        "GET /api/erm/initiative": true,
-        "GET /api/erm/initiative/{id}": true,
-        "GET /api/erm/kri": true,
-        "GET /api/erm/kri-state": true,
-        "GET /api/erm/kri-state/{id}": true,
-        "GET /api/erm/kri-value": true,
-        "GET /api/erm/kri-value/{id}": true,
-        "GET /api/erm/kri/{id}": true,
-        "GET /api/erm/level": true,
-        "GET /api/erm/level/{id}": true,
-        "GET /api/erm/limits": true,
-        "GET /api/erm/limits/export": true,
-        "GET /api/erm/limits/{id}": true,
-        "GET /api/erm/objective": true,
-        "GET /api/erm/objective/{id}": true,
-        "GET /api/erm/origin": true,
-        "GET /api/erm/origin/{id}": true,
-        "GET /api/erm/period": true,
-        "GET /api/erm/period/{id}": true,
-        "GET /api/erm/programme": true,
-        "GET /api/erm/programme/{id}": true,
-        "GET /api/erm/quarterly": true,
-        "GET /api/erm/quarterly/{id}": true,
-        "GET /api/erm/rbs": true,
-        "GET /api/erm/rbs/{id}": true,
-        "GET /api/erm/report": true,
-        "GET /api/erm/report-line": true,
-        "GET /api/erm/report-line/{id}": true,
-        "GET /api/erm/report-validity": true,
-        "GET /api/erm/report-validity/{id}": true,
-        "GET /api/erm/report/{id}": true,
-        "GET /api/erm/strategy": true,
-        "GET /api/erm/strategy/{id}": true,
-        "GET /api/erm/unit": true,
-        "GET /api/erm/unit/{id}": true,
-        "POST /api/erm/action-state": true,
-        "POST /api/erm/appetite-level": true,
-        "POST /api/erm/assessment-kind": true,
-        "POST /api/erm/audit-kind": true,
-        "POST /api/erm/audit-result": true,
-        "POST /api/erm/control-type": true,
-        "POST /api/erm/declaration-result": true,
-        "POST /api/erm/dimension": true,
-        "POST /api/erm/direction": true,
-        "POST /api/erm/entry-type": true,
-        "POST /api/erm/finding-class": true,
-        "POST /api/erm/kri-state": true,
-        "POST /api/erm/level": true,
-        "POST /api/erm/limits": true,
-        "POST /api/erm/origin": true,
-        "POST /api/erm/period": true,
-        "POST /api/erm/report-validity": true,
-        "POST /api/erm/strategy": true,
-        "PUT /api/erm/action-state/{id}": true,
-        "PUT /api/erm/appetite-level/{id}": true,
-        "PUT /api/erm/assessment-kind/{id}": true,
-        "PUT /api/erm/audit-kind/{id}": true,
-        "PUT /api/erm/audit-result/{id}": true,
-        "PUT /api/erm/control-type/{id}": true,
-        "PUT /api/erm/declaration-result/{id}": true,
-        "PUT /api/erm/dimension/{id}": true,
-        "PUT /api/erm/direction/{id}": true,
-        "PUT /api/erm/entry-type/{id}": true,
-        "PUT /api/erm/finding-class/{id}": true,
-        "PUT /api/erm/kri-state/{id}": true,
-        "PUT /api/erm/level/{id}": true,
-        "PUT /api/erm/limits/{id}": true,
-        "PUT /api/erm/origin/{id}": true,
-        "PUT /api/erm/period/{id}": true,
-        "PUT /api/erm/report-validity/{id}": true,
-        "PUT /api/erm/strategy/{id}": true
+        "DELETE /api/v1/erm/action-state/{id}": true,
+        "DELETE /api/v1/erm/appetite-level/{id}": true,
+        "DELETE /api/v1/erm/assessment-kind/{id}": true,
+        "DELETE /api/v1/erm/audit-kind/{id}": true,
+        "DELETE /api/v1/erm/audit-result/{id}": true,
+        "DELETE /api/v1/erm/control-type/{id}": true,
+        "DELETE /api/v1/erm/declaration-result/{id}": true,
+        "DELETE /api/v1/erm/dimension/{id}": true,
+        "DELETE /api/v1/erm/direction/{id}": true,
+        "DELETE /api/v1/erm/entry-type/{id}": true,
+        "DELETE /api/v1/erm/finding-class/{id}": true,
+        "DELETE /api/v1/erm/kri-state/{id}": true,
+        "DELETE /api/v1/erm/level/{id}": true,
+        "DELETE /api/v1/erm/limits/{id}": true,
+        "DELETE /api/v1/erm/origin/{id}": true,
+        "DELETE /api/v1/erm/period/{id}": true,
+        "DELETE /api/v1/erm/report-validity/{id}": true,
+        "DELETE /api/v1/erm/strategy/{id}": true,
+        "GET /api/v1/erm/action": true,
+        "GET /api/v1/erm/action-state": true,
+        "GET /api/v1/erm/action-state/{id}": true,
+        "GET /api/v1/erm/action/{id}": true,
+        "GET /api/v1/erm/appetite": true,
+        "GET /api/v1/erm/appetite-level": true,
+        "GET /api/v1/erm/appetite-level/{id}": true,
+        "GET /api/v1/erm/appetite/{id}": true,
+        "GET /api/v1/erm/assessment": true,
+        "GET /api/v1/erm/assessment-kind": true,
+        "GET /api/v1/erm/assessment-kind/{id}": true,
+        "GET /api/v1/erm/assessment/{id}": true,
+        "GET /api/v1/erm/audit": true,
+        "GET /api/v1/erm/audit-check": true,
+        "GET /api/v1/erm/audit-check/{id}": true,
+        "GET /api/v1/erm/audit-kind": true,
+        "GET /api/v1/erm/audit-kind/{id}": true,
+        "GET /api/v1/erm/audit-result": true,
+        "GET /api/v1/erm/audit-result/{id}": true,
+        "GET /api/v1/erm/audit/{id}": true,
+        "GET /api/v1/erm/body": true,
+        "GET /api/v1/erm/body-meeting": true,
+        "GET /api/v1/erm/body-meeting/{id}": true,
+        "GET /api/v1/erm/body/{id}": true,
+        "GET /api/v1/erm/checklist-item": true,
+        "GET /api/v1/erm/checklist-item/{id}": true,
+        "GET /api/v1/erm/control": true,
+        "GET /api/v1/erm/control-type": true,
+        "GET /api/v1/erm/control-type/{id}": true,
+        "GET /api/v1/erm/control/{id}": true,
+        "GET /api/v1/erm/criteria": true,
+        "GET /api/v1/erm/criteria/{id}": true,
+        "GET /api/v1/erm/declaration-result": true,
+        "GET /api/v1/erm/declaration-result/{id}": true,
+        "GET /api/v1/erm/dimension": true,
+        "GET /api/v1/erm/dimension/{id}": true,
+        "GET /api/v1/erm/direction": true,
+        "GET /api/v1/erm/direction/{id}": true,
+        "GET /api/v1/erm/entry": true,
+        "GET /api/v1/erm/entry-type": true,
+        "GET /api/v1/erm/entry-type/{id}": true,
+        "GET /api/v1/erm/entry/{id}": true,
+        "GET /api/v1/erm/event": true,
+        "GET /api/v1/erm/event/{id}": true,
+        "GET /api/v1/erm/finding": true,
+        "GET /api/v1/erm/finding-class": true,
+        "GET /api/v1/erm/finding-class/{id}": true,
+        "GET /api/v1/erm/finding/{id}": true,
+        "GET /api/v1/erm/initiative": true,
+        "GET /api/v1/erm/initiative/{id}": true,
+        "GET /api/v1/erm/kri": true,
+        "GET /api/v1/erm/kri-state": true,
+        "GET /api/v1/erm/kri-state/{id}": true,
+        "GET /api/v1/erm/kri-value": true,
+        "GET /api/v1/erm/kri-value/{id}": true,
+        "GET /api/v1/erm/kri/{id}": true,
+        "GET /api/v1/erm/level": true,
+        "GET /api/v1/erm/level/{id}": true,
+        "GET /api/v1/erm/limits": true,
+        "GET /api/v1/erm/limits/export": true,
+        "GET /api/v1/erm/limits/{id}": true,
+        "GET /api/v1/erm/objective": true,
+        "GET /api/v1/erm/objective/{id}": true,
+        "GET /api/v1/erm/origin": true,
+        "GET /api/v1/erm/origin/{id}": true,
+        "GET /api/v1/erm/period": true,
+        "GET /api/v1/erm/period/{id}": true,
+        "GET /api/v1/erm/programme": true,
+        "GET /api/v1/erm/programme/{id}": true,
+        "GET /api/v1/erm/quarterly": true,
+        "GET /api/v1/erm/quarterly/{id}": true,
+        "GET /api/v1/erm/rbs": true,
+        "GET /api/v1/erm/rbs/{id}": true,
+        "GET /api/v1/erm/report": true,
+        "GET /api/v1/erm/report-line": true,
+        "GET /api/v1/erm/report-line/{id}": true,
+        "GET /api/v1/erm/report-validity": true,
+        "GET /api/v1/erm/report-validity/{id}": true,
+        "GET /api/v1/erm/report/{id}": true,
+        "GET /api/v1/erm/strategy": true,
+        "GET /api/v1/erm/strategy/{id}": true,
+        "GET /api/v1/erm/unit": true,
+        "GET /api/v1/erm/unit/{id}": true,
+        "PATCH /api/v1/erm/action-state/{id}": true,
+        "PATCH /api/v1/erm/appetite-level/{id}": true,
+        "PATCH /api/v1/erm/assessment-kind/{id}": true,
+        "PATCH /api/v1/erm/audit-kind/{id}": true,
+        "PATCH /api/v1/erm/audit-result/{id}": true,
+        "PATCH /api/v1/erm/control-type/{id}": true,
+        "PATCH /api/v1/erm/declaration-result/{id}": true,
+        "PATCH /api/v1/erm/dimension/{id}": true,
+        "PATCH /api/v1/erm/direction/{id}": true,
+        "PATCH /api/v1/erm/entry-type/{id}": true,
+        "PATCH /api/v1/erm/finding-class/{id}": true,
+        "PATCH /api/v1/erm/kri-state/{id}": true,
+        "PATCH /api/v1/erm/level/{id}": true,
+        "PATCH /api/v1/erm/limits/{id}": true,
+        "PATCH /api/v1/erm/origin/{id}": true,
+        "PATCH /api/v1/erm/period/{id}": true,
+        "PATCH /api/v1/erm/report-validity/{id}": true,
+        "PATCH /api/v1/erm/strategy/{id}": true,
+        "POST /api/v1/erm/action-state": true,
+        "POST /api/v1/erm/appetite-level": true,
+        "POST /api/v1/erm/assessment-kind": true,
+        "POST /api/v1/erm/audit-kind": true,
+        "POST /api/v1/erm/audit-result": true,
+        "POST /api/v1/erm/control-type": true,
+        "POST /api/v1/erm/declaration-result": true,
+        "POST /api/v1/erm/dimension": true,
+        "POST /api/v1/erm/direction": true,
+        "POST /api/v1/erm/entry-type": true,
+        "POST /api/v1/erm/finding-class": true,
+        "POST /api/v1/erm/kri-state": true,
+        "POST /api/v1/erm/level": true,
+        "POST /api/v1/erm/limits": true,
+        "POST /api/v1/erm/origin": true,
+        "POST /api/v1/erm/period": true,
+        "POST /api/v1/erm/report-validity": true,
+        "POST /api/v1/erm/strategy": true,
+        "PUT /api/v1/erm/action-state/{id}": true,
+        "PUT /api/v1/erm/appetite-level/{id}": true,
+        "PUT /api/v1/erm/assessment-kind/{id}": true,
+        "PUT /api/v1/erm/audit-kind/{id}": true,
+        "PUT /api/v1/erm/audit-result/{id}": true,
+        "PUT /api/v1/erm/control-type/{id}": true,
+        "PUT /api/v1/erm/declaration-result/{id}": true,
+        "PUT /api/v1/erm/dimension/{id}": true,
+        "PUT /api/v1/erm/direction/{id}": true,
+        "PUT /api/v1/erm/entry-type/{id}": true,
+        "PUT /api/v1/erm/finding-class/{id}": true,
+        "PUT /api/v1/erm/kri-state/{id}": true,
+        "PUT /api/v1/erm/level/{id}": true,
+        "PUT /api/v1/erm/limits/{id}": true,
+        "PUT /api/v1/erm/origin/{id}": true,
+        "PUT /api/v1/erm/period/{id}": true,
+        "PUT /api/v1/erm/report-validity/{id}": true,
+        "PUT /api/v1/erm/strategy/{id}": true
       },
       "menu": {},
       "shows": {

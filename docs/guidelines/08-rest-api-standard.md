@@ -2,7 +2,7 @@
 
 Accepted 2026-10-28; the reasons stand in [ADR-0009](../../plan/adr/0009-rest-api-standard.md). Read this chapter when you add or change anything under `/api` or any JSON endpoint.
 
-**Two APIs.** The data of a model is served by the one model API, `/api/{module}/{model}` (`ModelApiController`): list, one row, export, create, change, delete and the steps of the workflow, all from the definition. `/api/v1` is for the resources of the platform itself (definitions, disciplines). A resource of a module never gets a controller of its own. Rule 16 (the version in the path) is a rule of `/api/v1`.
+**One API.** Everything is under `/api/v1` and follows the same rules. The data of a model has the address `/api/v1/{module}/{model}`, served by one controller for every model (`ModelApiController`) from its definition; see "The API of a model". The resources of the platform itself (definitions, disciplines) have controllers of their own, and their address wins over a model of the same name. A resource of a module never gets a controller of its own.
 
 | # | Rule | Good | Bad |
 |---|---|---|---|
@@ -27,6 +27,30 @@ Accepted 2026-10-28; the reasons stand in [ADR-0009](../../plan/adr/0009-rest-ap
 Rule 7 today: only `POST /api/v1/disciplines` does it. An action that keeps its first response carries `[ReplaysFirstResponse]`, and only there the API document names the header. The store is in the memory of the server, so a restart forgets the keys. Any other create is judged by its own rules when it is sent twice.
 
 Display is not data: digits and calendars shown to a user are formatted by the page (ADR-0008, `IPemsLocale`); the API always sends canonical values.
+
+## The API of a model
+
+A published model has its API at once, without a line of code. It reads and runs what the screens of the model use (`ModelApi`), so the rights, the row access, the rules, the approvals and the history are the same.
+
+| Call | Answer |
+|---|---|
+| `GET /api/v1/{module}/{model}` | a page of the rows the user may see |
+| `GET /api/v1/{module}/{model}/{id}` | the row with its `ETag` and `allowedActions` (`edit`, `delete` and the steps open now) |
+| `GET /api/v1/{module}/{model}/export` | the rows as a file, with the `sort`, `filter[..]` and `q` of the list |
+| `POST /api/v1/{module}/{model}` | 201 with `Location`, `ETag` and the row |
+| `PUT /api/v1/{module}/{model}/{id}` | the row; a field the body does not name is emptied |
+| `PATCH /api/v1/{module}/{model}/{id}` | the row; a field the body does not name stays |
+| `DELETE /api/v1/{module}/{model}/{id}` | 204 |
+| `POST /api/v1/{module}/{model}/{id}/actions/{step}` | the row after the step of its workflow; the body may carry `comment` and the fields the step asks |
+
+- **Names.** A field is called by its slug (`due-date`), as in the definition; rule 11 (camelCase) is for the names the platform gives (`allowedActions`, `pageSize`).
+- **Filters.** `filter[status]=open` asks for the value, `filter[amount]=gte:100` for a comparison, with the operators of the lists.
+- **What is not offered is not found.** A model that is not published, a module that is switched off, a save, delete or export no screen of the model offers and a step its workflow does not have all give 404, and the API document leaves them out.
+- **Order of a refusal**: 401, 403, 400 (antiforgery), 404, 428, 412, then the body and the rules (422), or 409 when the stored row is the reason: another status (`other-status`), in use (`in-use`).
+- **If-Match** is checked again while the row is locked (`IRowVersions`), so of two changes that start from one version one is written. The version is the row version of the table; for a table without one it is the hash of the stored row.
+- **Confirm the sign-in.** An action that asks for the security key answers 403 with the type `urn:pems:problem:confirm-sign-in` and the challenge in `options`. Send the same request again with the answer of the key in `webAuthnAssertionJson`. 428 always means a missing `If-Match`.
+- **Two languages.** A text with a Persian twin is read in the language of the request. Change it with PATCH, or read it in English before a PUT.
+- **The document** (`/api/v1/openapi.json`) is made when it is asked: it has the published models the user may read, with the operations the user may use. The approved snapshot holds the one general set of paths, so a new model does not change it.
 
 When a rule does not fit, change the ADR first (a new ADR if it reverses a decision), then this chapter, then the code.
 
@@ -67,10 +91,10 @@ What fails, and where. A batch that changes the API runs all of it ([chapter 05]
 
 | Gate | What it checks | Rules | Where |
 | --- | --- | --- | --- |
-| Spectral ruleset | the OpenAPI document: path form, no GET actions, 401/403 and the problem+json error bodies on every operation, If-Match + 412/428 on PUT/PATCH/DELETE, 201 on collection POST, camelCase names, declared security, summary and description | 1, 2, 4, 5, 6, 8, 11, 13, 14 | `tools/api-lint/.spectral.yaml`, run by `tools/api-lint/lint.sh` on the approved snapshot; `lint.sh selftest` proves each rule fires on `samples-bad-api.json` |
+| Spectral ruleset | the OpenAPI document: path form, no GET actions, 401/403 and the problem+json error bodies on every operation, If-Match + 412/428 on PUT/PATCH/DELETE and the steps of a model, 201 on collection POST, camelCase names, declared security, summary and description | 1, 2, 4, 5, 6, 8, 11, 13, 14 | `tools/api-lint/.spectral.yaml`, run by `tools/api-lint/lint.sh` on the approved snapshot; `lint.sh selftest` proves each rule fires on `samples-bad-api.json` |
 | OpenAPI snapshot | the document is exactly the approved one | 17 | `OpenApiDocumentTests` against `PEMS.Tests/Api/Snapshots/openapi-v1.json` |
-| Policy gate | every API action has `[ApiPermission]`, none is anonymous, none opts out of the antiforgery check, routes are lower-case kebab-case | 1, 2, 13, 14 | `ApiPolicyGateTests` |
-| Conformance suite | the real pipeline, for every operation of the document: anonymous gives 401, no permission gives 403, an unsafe verb without `X-CSRF-TOKEN` gives 400, an unknown id gives 404, a missing or stale `If-Match` gives 428 or 412, bad list queries give 422 with pointers, an exception gives a 500 without a stack trace; every error is `application/problem+json` with `status`, a `urn:pems:problem:` type, a title and an `errors` list | 1, 5, 6, 8, 9, 13, 14 | `ApiConformanceTests` (cases come from the document, so a new endpoint cannot skip them) |
+| Policy gate | every API action has `[ApiPermission]` or `[ModelPermission]`, none is anonymous, none opts out of the antiforgery check, routes are lower-case kebab-case | 1, 2, 13, 14 | `ApiPolicyGateTests` |
+| Conformance suite | the real pipeline, for every operation of the document: anonymous gives 401, no permission gives 403, an unsafe verb without `X-CSRF-TOKEN` gives 400, an unknown id gives 404, a missing or stale `If-Match` gives 428 or 412, bad list queries give 422 with pointers, an exception gives a 500 without a stack trace; every error is `application/problem+json` with `status`, a `urn:pems:problem:` type, a title and an `errors` list | 1, 5, 6, 8, 9, 13, 14 | `ApiConformanceTests` (cases come from the document, so a new endpoint cannot skip them; the document has made-up models, `ShopModels`), `ModelApiTests` for what the API of a model answers |
 | Performance | the in-process pipeline stays far under its budget; the k6 scenarios hold the per-endpoint p95 and error rate | - | `ApiPipelineBaselineTests`, `tools/loadtest/pems-api-baseline.js`, [budgets](../performance/API_PERFORMANCE_BASELINE.md) |
 
 **Changing the API on purpose.** Change the code, run `PEMS_GOLDEN_RECORD=1 dotnet test PEMS.Tests --filter OpenApiDocumentTests`, read the diff of `openapi-v1.json`, run `tools/api-lint/lint.sh`, and commit the new snapshot in the same pull request. A snapshot diff that nobody can explain is a bug. Add the endpoint's budget to the performance document and the k6 script.
