@@ -131,15 +131,13 @@
         "description": { "en": "Change requests with their counts and filters", "fa": "درخواست‌های تغییر با شمارش و فیلتر" },
         "layout": "detail-page",
         "columns": [
-          "mocNumber",
+          { "key": "mocNumber", "href": "/moc/change/{id}" },
           { "key": "title", "width": 320 },
           { "key": "discipline", "width": 160 },
           { "key": "changeType", "header": { "en": "Type", "fa": "نوع" }, "width": 100 },
           { "key": "riskLevel", "header": { "en": "Risk", "fa": "ریسک" }, "width": 90 },
           "statusName"
         ],
-        "buttons": [{ "key": "open", "url": "/moc/change/{id}", "method": null }],
-        "buttonsWidth": 120,
         "args": { "url": "/d/moc-list?f.risk-level={{params.riskLevel|url}}&f.status={{params.status|url}}&f.project={{params.projectId|url}}", "idField": "mocId" },
         "parts": {
           "content": [

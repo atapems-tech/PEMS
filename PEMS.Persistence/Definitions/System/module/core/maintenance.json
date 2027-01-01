@@ -1922,12 +1922,9 @@
                       },
                       { "join": { "source": "class-all-rows", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClassName": "name" } } },
                       {
-                        "compute": {
-                          "covered": "not isEmpty(row.coveredBy)",
-                          "rated": "not isEmpty(row.criticalityClass)",
-                          "criticalityClass": "if(isEmpty(row.criticalityClass), 'Unrated', row.criticalityClass)"
-                        }
-                      }
+                        "compute": { "covered": "not isEmpty(row.coveredBy)", "rated": "not isEmpty(row.criticalityClass)" }
+                      },
+                      { "compute": { "criticalityClass": "if(row.rated, row.criticalityClass, 'Unrated')" } }
                     ]
                   }
                 },

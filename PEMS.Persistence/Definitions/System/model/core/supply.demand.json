@@ -177,7 +177,7 @@
         "columns": [
           { "key": "source", "width": 190 },
           { "key": "sourceNumber", "header": { "en": "Source no", "fa": "شماره منبع" }, "width": 140 },
-          { "key": "item", "header": { "en": "Item", "fa": "قلم" }, "width": 320 },
+          { "key": "item", "href": "/p/pre-procurement-details?id={id}", "header": { "en": "Item", "fa": "قلم" }, "width": 320 },
           { "key": "quantity", "width": 100 },
           { "key": "unit", "width": 80 },
           { "key": "warehouse", "width": 110 },
@@ -187,8 +187,6 @@
           "requisition"
         ],
         "width": 130,
-        "buttons": ["open"],
-        "buttonsWidth": 120,
         "args": {
           "url": "/d/pre-procurement-queue",
           "idField": "procurementDemandId",

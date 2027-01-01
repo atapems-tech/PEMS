@@ -344,8 +344,6 @@
         "table": "data-grid",
         "settings": { "variant": "minimal", "pageSize": 25 },
         "columns": [{ "key": "tagNumber", "width": 180, "href": "/p/equipment-passport?id={id}", "header": null }, { "key": "name", "width": 320 }],
-        "buttons": [{ "key": "open", "url": "/p/equipment-passport?id={id}" }],
-        "buttonsWidth": 110,
         "args": { "id": "equipment", "idField": "equipmentId" },
         "rows": {
           "byGrant": true,

@@ -482,7 +482,7 @@
         "columns": [
           { "key": "plannedStart", "header": { "en": "Start", "fa": "شروع" } },
           { "key": "plannedFinish", "header": { "en": "Finish", "fa": "پایان" } },
-          { "key": "workOrderNumber", "header": { "en": "Work order", "fa": "دستور کار" }, "width": 140 },
+          { "key": "workOrderNumber", "href": "/p/work-order-details?id={id}", "header": { "en": "Work order", "fa": "دستور کار" }, "width": 140 },
           { "key": "equipment", "width": 140 },
           { "key": "description", "width": 240 },
           { "key": "workOrderType", "width": 110 },
@@ -491,8 +491,6 @@
           { "key": "conflict", "header": { "en": "Conflict", "fa": "تداخل" }, "width": 80 }
         ],
         "width": 150,
-        "buttons": [{ "key": "open", "url": "/p/work-order-details?id={id}" }],
-        "buttonsWidth": 110,
         "args": { "url": "/d/calendar-my-work", "idField": "workOrderId", "filtered": true },
         "parts": {
           "content": [
@@ -576,15 +574,13 @@
         "layout": "detail-page",
         "permission": "WorkOrder.View",
         "columns": [
-          { "key": "workOrderNumber", "width": 150 },
+          { "key": "workOrderNumber", "href": "/p/work-order-details?id={id}", "width": 150 },
           { "key": "equipment" },
           { "key": "priority", "width": 110 },
           { "key": "workOrderType", "width": 130, "header": { "en": "Work order type", "fa": "نوع دستور کار" } },
           "team"
         ],
         "width": 160,
-        "buttons": [{ "key": "open", "url": "/p/work-order-details?id={id}" }],
-        "buttonsWidth": 120,
         "args": {
           "id": "maintenance-calendar-unscheduled",
           "url": "/d/maintenance-calendar-unscheduled",
@@ -893,9 +889,7 @@
       "strategy-tag-work-orders": {
         "title": { "en": "Open work orders of a tag", "fa": "دستور کارهای باز تگ" },
         "table": "def:related-table",
-        "columns": [{ "key": "workOrderNumber", "width": 150 }, { "key": "status", "width": 130 }, { "key": "priority", "width": 110 }],
-        "buttons": [{ "key": "open", "url": "/p/work-order-details?id={id}" }],
-        "buttonsWidth": 120,
+        "columns": [{ "key": "workOrderNumber", "href": "/p/work-order-details?id={id}", "width": 150 }, { "key": "status", "width": 130 }, { "key": "priority", "width": 110 }],
         "args": { "id": "strategy-tag-work-orders", "title": null },
         "rows": {
           "permission": "MaintenanceStrategy.View",

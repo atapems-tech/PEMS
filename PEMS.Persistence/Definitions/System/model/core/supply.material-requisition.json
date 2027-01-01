@@ -288,13 +288,11 @@
         "title": { "en": "Material requisitions", "fa": "درخواست‌های مواد" },
         "table": "def:related-table",
         "columns": [
-          { "key": "mrNumber", "formerKey": "mRNumber", "header": { "en": "MR", "fa": "MR" } },
+          { "key": "mrNumber", "href": "/p/mr-details?id={id}", "formerKey": "mRNumber", "header": { "en": "MR", "fa": "MR" } },
           { "key": "description", "width": 300 },
           "status",
           { "key": "requiredDate", "header": { "en": "Required", "fa": "تاریخ نیاز" }, "width": 120, "type": "date" }
         ],
-        "buttons": [{ "key": "open", "url": "/p/mr-details?id={id}" }],
-        "buttonsWidth": 120,
         "args": { "id": "pkgMrs", "idField": "mRId" }
       }
     },

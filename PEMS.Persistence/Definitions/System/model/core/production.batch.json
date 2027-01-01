@@ -63,7 +63,7 @@
         "table": "data-grid",
         "settings": { "pageSize": 10, "height": 320 },
         "columns": [
-          { "key": "batchNumber", "header": { "en": "Batch", "fa": "بچ" }, "width": 140 },
+          { "key": "batchNumber", "href": "/p/production-batch-details?id={id}", "header": { "en": "Batch", "fa": "بچ" }, "width": 140 },
           { "key": "orderNumber", "header": { "en": "Order", "fa": "سفارش" } },
           { "key": "runNumber", "header": { "en": "Run", "fa": "اجرا" }, "width": 120 },
           { "key": "material", "width": 240 },
@@ -72,8 +72,6 @@
           { "key": "producedDate", "type": "date" }
         ],
         "width": 130,
-        "buttons": [{ "key": "open", "url": "/p/production-batch-details?id={id}" }],
-        "buttonsWidth": 120,
         "args": { "id": "batches", "idField": "productionBatchId" },
         "rows": {
           "parameters": {

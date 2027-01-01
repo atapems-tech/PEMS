@@ -1463,8 +1463,6 @@
           { "key": "title", "width": 320 },
           { "key": "status", "type": "badge", "tones": { "use": "status-tones" } }
         ],
-        "buttons": [{ "key": "open", "url": "/p/eng-doc-details?id={id}", "method": null }],
-        "buttonsWidth": 110,
         "args": { "id": "documents", "idField": "documentId" },
         "rows": {
           "fields": ["documentNo", "title", "status", "created-at"],

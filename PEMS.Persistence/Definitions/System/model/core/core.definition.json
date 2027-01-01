@@ -232,7 +232,7 @@
         "fields": [
           { "use": "reference" },
           { "name": "module", "hidden": true, "maxLength": 60 },
-          { "name": "key", "hidden": true, "maxLength": 180 },
+          { "name": "key", "hidden": true, "required": false, "maxLength": 180 },
           { "name": "count", "label": { "en": "Changes", "fa": "تغییرها" }, "hidden": true, "maxLength": 10 },
           {
             "name": "changes",
@@ -278,7 +278,7 @@
         "fields": [
           { "use": "reference" },
           { "name": "module", "hidden": true, "maxLength": 60 },
-          { "name": "key", "hidden": true, "maxLength": 180 },
+          { "name": "key", "hidden": true, "required": false, "maxLength": 180 },
           { "name": "count", "label": { "en": "Changes", "fa": "تغییرها" }, "hidden": true, "maxLength": 10 },
           {
             "name": "changes",
@@ -674,7 +674,7 @@
           "action": "SaveName",
           "args": { "reference": "field:ref", "titleEn": "field:titleEn", "titleFa": "field:titleFa", "actor": "context:userName" }
         },
-        "fields": [{ "use": "reference" }, { "name": "module", "hidden": true, "maxLength": 60 }, { "name": "key", "hidden": true, "maxLength": 180 }, { "use": "names" }]
+        "fields": [{ "use": "reference" }, { "name": "module", "hidden": true, "required": false, "maxLength": 60 }, { "name": "key", "hidden": true, "required": false, "maxLength": 180 }, { "use": "names" }]
       },
       "designer-module-settings": {
         "title": { "en": "Module settings", "fa": "تنظیمات ماژول" },

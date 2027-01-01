@@ -30,7 +30,7 @@
         { "name": "dispositionName", "field": "disposition" }
       ],
       "columns": [
-        { "key": "ncrNumber", "header": { "en": "NCR", "fa": "NCR" }, "width": 150 },
+        { "key": "ncrNumber", "href": "/p/qc-ncr-details?id={id}", "header": { "en": "NCR", "fa": "NCR" }, "width": 150 },
         { "key": "discipline", "width": 160 },
         { "key": "equipment", "width": 150 },
         { "key": "severity", "width": 100 },
@@ -148,8 +148,6 @@
         "permission": "Inspection.View",
         "columns": { "use": "columns" },
         "width": 130,
-        "buttons": [{ "key": "open", "url": "/p/qc-ncr-details?id={id}" }],
-        "buttonsWidth": 100,
         "args": { "newUrl": "/f/qc-ncr-create", "newLabel": { "en": "Raise an NCR", "fa": "ثبت NCR" }, "newPermission": "Inspection.Create" },
         "rows": {
           "key": "qc-ncr-list",
@@ -250,8 +248,6 @@
         "settings": { "pageSize": 10, "height": 320 },
         "columns": { "use": "columns" },
         "width": 130,
-        "buttons": [{ "key": "open", "url": "/p/qc-ncr-details?id={id}" }],
-        "buttonsWidth": 100,
         "args": { "id": "recent-ncrs" },
         "rows": {
           "permission": "Inspection.View",

@@ -816,8 +816,6 @@
             "header": null
           }
         ],
-        "buttons": [{ "key": "open", "url": "/p/vdr-details?id={id}", "method": null }],
-        "buttonsWidth": 110,
         "args": { "id": "vdr", "idField": "vdrItemId" },
         "rows": {
           "permission": "DisciplineWorkspace.View",

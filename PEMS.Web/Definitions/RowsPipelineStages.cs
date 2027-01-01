@@ -67,8 +67,9 @@ public static class RowsPipelineStages
     private static List<Dictionary<string, object?>> Compute(List<Dictionary<string, object?>> rows, JsonObject columns,
         IReadOnlyDictionary<string, object?> param, DateTime now)
     {
-        foreach (var (name, node) in columns)
+        foreach (var name in RecordSets.InOrder(columns, "row", out _))
         {
+            var node = columns[name];
             if (node is JsonObject call) { foreach (var row in rows) row[name] = Call(call, row); continue; }
             var compiled = ExpressionCompiler.Compile(Str(node)!, Roots);
             foreach (var row in rows)

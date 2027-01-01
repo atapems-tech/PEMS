@@ -262,4 +262,15 @@ public sealed class DesignerStudioPagesTests
         var found = _pages.Validate(page, new DefinitionLimits()).Select(e => e.Pointer).Where(p => p.Contains("/bindings/")).ToList();
         if (wrong is null) Assert.Empty(found); else Assert.Contains(found, p => p.EndsWith(wrong));
     }
+
+    /// <summary>A module has no model key: the forms that serve both let it be empty, so a module can be named, published and reset too.</summary>
+    [Theory]
+    [InlineData("designer-name")]
+    [InlineData("designer-publish")]
+    [InlineData("designer-reset")]
+    public void A_form_of_the_editor_serves_a_module_too(string form)
+    {
+        var key = ((JsonArray)ShippedDefinitions.Payload("form", form)["fields"]!).OfType<JsonObject>().Single(f => (string?)f["name"] == "key");
+        Assert.False((bool?)key["required"] ?? false);
+    }
 }

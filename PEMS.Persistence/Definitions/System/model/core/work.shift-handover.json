@@ -73,7 +73,7 @@
         "layout": "detail-page",
         "permission": "ShiftHandover.View",
         "columns": [
-          { "key": "handoverDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 140, "type": "date" },
+          { "key": "handoverDate", "href": "/p/shift-handover-details?id={id}", "header": { "en": "Date", "fa": "تاریخ" }, "width": 140, "type": "date" },
           "shiftLabel",
           { "key": "outgoing", "width": 180 },
           { "key": "incoming", "width": 180 },
@@ -81,8 +81,6 @@
           { "key": "itemCount", "header": { "en": "Items", "fa": "اقلام" }, "width": 80, "type": "number" }
         ],
         "width": 120,
-        "buttons": [{ "key": "open", "url": "/p/shift-handover-details?id={id}" }],
-        "buttonsWidth": 120,
         "args": { "url": "/d/shift-handover-list", "idField": "shiftHandoverId", "filtered": true },
         "parts": {
           "content": [
@@ -109,13 +107,11 @@
         "title": { "fa": "تحویل شیفت‌هایی که مجوز در آن‌هاست", "en": "Shift handovers that name the permit" },
         "table": "data-grid",
         "columns": [
-          { "key": "handoverDate", "header": { "en": "Shift handover", "fa": "تحویل شیفت" }, "sortable": false, "filterable": false, "type": "date" },
+          { "key": "handoverDate", "href": "/p/shift-handover-details?id={id}", "header": { "en": "Shift handover", "fa": "تحویل شیفت" }, "sortable": false, "filterable": false, "type": "date" },
           { "key": "shiftLabel", "sortable": false, "filterable": false },
           { "key": "status", "width": 120, "sortable": false, "filterable": false },
           { "key": "preparedDate", "header": { "en": "Prepared", "fa": "تاریخ آماده‌سازی" }, "width": 170, "sortable": false, "filterable": false, "type": "datetime" }
         ],
-        "buttons": [{ "key": "open", "url": "/p/shift-handover-details?id={id}" }],
-        "buttonsWidth": 360,
         "args": { "id": "handovers" }
       }
     },

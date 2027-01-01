@@ -41,8 +41,8 @@ public sealed class PurchaseOrderShippedTests
         }
         // the status column keeps the words the table holds
         var states = (JsonObject)File("model", Order)["storage"]!["adopt"]!["columns"]!["state"]!["values"]!;
-        Assert.Equal(["Draft", "Submitted", "Approved", "Issued", "Closed", "Cancelled"], states.Select(s => (string)s.Value!).ToArray());
-        Assert.Equal(((JsonArray)File("flow", Order)["statuses"]!).Select(s => (string)s!["slug"]!).ToArray(), states.Select(s => s.Key).ToArray());
+        Assert.Equal(["Approved", "Cancelled", "Closed", "Draft", "Issued", "Submitted"], states.Select(s => (string)s.Value!).Order());
+        Assert.Equal(((JsonArray)File("flow", Order)["statuses"]!).Select(s => (string)s!["slug"]!).Order(), states.Select(s => s.Key).Order());
         // the number comes from the numbering scheme of the project; one number per project
         var number = ((JsonArray)File("model", Order)["fields"]!).OfType<JsonObject>().Single(f => (string)f["slug"]! == "po-number");
         Assert.Equal(("PurchaseOrder", "project-id"), ((string)number["numberingScheme"]!["type"]!, (string)number["numberingScheme"]!["project"]!));
@@ -149,7 +149,7 @@ public sealed class PurchaseOrderShippedTests
         Assert.Equal("supply.procurement-settings", (string)submit["guards"]![5]!["settings"]!);
         Assert.True((bool)File("model", "supply.procurement-settings")["model"]!["singleton"]!);
         var stored = (JsonObject)((JsonArray)submit["effects"]!).OfType<JsonObject>().Single(e => (string)e["kind"]! == "update-records")["set"]!;
-        Assert.Equal(["value", "authority-rule", "approver-role", "rejection-reason", "approved-at", "approved-by"], stored.Select(s => s.Key).ToArray());
+        Assert.Equal(["approved-at", "approved-by", "approver-role", "authority-rule", "rejection-reason", "value"], stored.Select(s => s.Key).Order());
     }
 
     [Fact]

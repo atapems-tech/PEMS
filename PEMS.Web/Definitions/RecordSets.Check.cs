@@ -53,6 +53,13 @@ public sealed partial class RecordSets
         return ordered;
     }
 
+    /// <summary>The names of values that read each other under <paramref name="root"/> (<c>row.total</c>), each after the ones it reads. A value is an
+    /// expression, an object with one as <c>expr</c>, or a calculation that names its columns. The ones in a circle come last: saving refuses them.</summary>
+    internal static List<string> InOrder(JsonObject values, string root, out IReadOnlyList<string> circle)
+        => [.. InOrder(values.Select(v => v.Key), name => values[name] is JsonObject o && o["expr"] is null
+            ? o.Select(p => Str(p.Value)).OfType<string>()
+            : Named(TextsOf((values[name] as JsonObject)?["expr"] ?? values[name]), root, out _), out circle), .. circle];
+
     private static List<string> InOrder(IEnumerable<string> names, Func<string, IEnumerable<string>> reads)
     {
         var ordered = InOrder(names, reads, out var circle);

@@ -12,7 +12,7 @@
     "model": { "module": "quality", "slug": "itp", "titleField": "itp-number" },
     "shared": {
       "columns": [
-        { "key": "itpNumber", "header": { "en": "ITP", "fa": "ITP" } },
+        { "key": "itpNumber", "href": "/p/qc-itp-details?id={id}", "header": { "en": "ITP", "fa": "ITP" } },
         { "key": "title", "width": 280 },
         { "key": "discipline", "width": 160 },
         { "key": "equipment" },
@@ -91,8 +91,6 @@
         "permission": "Inspection.View",
         "columns": { "use": "columns" },
         "width": 150,
-        "buttons": [{ "key": "open", "url": "/p/qc-itp-details?id={id}" }],
-        "buttonsWidth": 100,
         "args": { "newUrl": "/f/qc-itp-create", "newLabel": { "en": "New ITP", "fa": "ITP جدید" }, "newPermission": "Inspection.Create" },
         "rows": { "use": "row", "key": "qc-itp-list", "description": { "fa": "برنامه‌های فعال، تازه‌ترین اول.", "en": "The active plans, newest first." } }
       },
@@ -128,8 +126,6 @@
         "settings": { "pageSize": 10, "height": 320 },
         "columns": { "use": "columns" },
         "width": 150,
-        "buttons": [{ "key": "open", "url": "/p/qc-itp-details?id={id}" }],
-        "buttonsWidth": 100,
         "args": { "id": "recent-itps" },
         "rows": { "use": "row", "description": { "fa": "ده برنامه‌ی فعال تازه.", "en": "The ten newest active plans." }, "limit": 10 }
       }

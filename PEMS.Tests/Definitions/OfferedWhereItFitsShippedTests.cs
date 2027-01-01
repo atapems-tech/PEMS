@@ -42,7 +42,6 @@ public sealed class OfferedWhereItFitsShippedTests
     [Theory]
     [InlineData("quality.itp-line", "/a/qc-itp-notify-hold-point", "state", "pending", "notified")]
     [InlineData("quality.itp-line", "/a/qc-itp-notify-hold-point", "state", "pending", "passed")]
-    [InlineData("part-catalogue.request", "/f/pc-request-edit?id={id}", "canEdit", true, false)]
     [InlineData("maintenance.strategy-assignment", "/f/maintenance-plan-create/{id}", "canPlan", true, false)]
     [InlineData("reliability.condition-point", "/f/reliability-cbm-strategy-create?conditionMonitoringPointId={id}", "cbmStrategyCount", 0, 1)]
     public void A_button_stands_only_where_its_action_is_accepted(string model, string url, string field, object accepted, object refused)

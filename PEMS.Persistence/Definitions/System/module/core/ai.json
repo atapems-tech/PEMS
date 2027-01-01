@@ -933,9 +933,8 @@
             },
             "suggested-by-number": [
               { "where": "not isEmpty(row.targetId)" },
-              {
-                "compute": { "equipmentId": "row.id", "equipmentTag": "row.tagNumber", "nodeType": "'{type}'", "rawValue": "row.{raw}", "subLabel": "'number'", "id": "{id}" }
-              },
+              { "compute": { "equipmentId": "row.id", "equipmentTag": "row.tagNumber", "nodeType": "'{type}'", "rawValue": "row.{raw}" } },
+              { "compute": { "id": "{id}", "subLabel": "'number'" } },
               { "texts": { "subLabel": { "of": "subLabel", "texts": { "number": "{note}" } } } }
             ],
             "link": {

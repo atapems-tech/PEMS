@@ -386,7 +386,7 @@
         "description": { "en": "Requests to add or change a part number, with the counts and the three views", "fa": "درخواست‌های افزودن یا تغییر شماره‌ی قطعه، با شمارش‌ها و سه نما" },
         "layout": "detail-page",
         "columns": [
-          { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 140 },
+          { "key": "request", "href": "/p/pc-request-details?id={id}", "width": 140 },
           { "key": "requestType", "header": { "en": "Type", "fa": "نوع" }, "width": 90 },
           { "key": "status" },
           { "key": "urgent", "width": 80 },
@@ -400,8 +400,6 @@
           { "key": "submittedDate", "header": { "en": "Submitted", "fa": "ارسال" }, "width": 120, "type": "date" }
         ],
         "width": 130,
-        "buttons": [{ "key": "open", "url": "/p/pc-request-details?id={id}" }, { "key": "edit", "url": "/f/pc-request-edit?id={id}", "showWhen": "row.canEdit == true" }],
-        "buttonsWidth": 200,
         "args": { "url": "/d/pc-requests", "filtered": ["search", "status", "requestType", "sectionId", "view", "urgent"] },
         "parts": {
           "content": [
@@ -509,7 +507,7 @@
             "technicalClassDescription": "technical-class.description",
             "requesterName": "requester.{first-name} {last-name}"
           },
-          "computed": [{ "name": "canEdit", "gate": "edit" }],
+          "computed": [{ "name": "request", "expression": "coalesce(row['request-number'], '#' + text(row.id))" }],
           "as": { "currentStep": "current-step-key", "section": "sectionCode", "requester": "requesterName", "createdDate": "created-at" }
         },
         "reads": {

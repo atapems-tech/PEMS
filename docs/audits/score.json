@@ -5,20 +5,20 @@
     "engine-faults": 0,
     "fields-lost": 0,
     "closed-addresses": 0,
-    "exceptions": 125,
-    "no-place": 1,
+    "exceptions": 1,
+    "no-place": 0,
     "not-allowed": 0,
-    "one-language": 9,
+    "one-language": 0,
     "not-translated": 0,
     "module-lines": 0,
     "module-names": 0,
-    "repeated-blocks": 1,
+    "repeated-blocks": 0,
     "wrong-home": 0,
     "idle-settings": 3,
     "long-code": 0,
     "repeated-lines": 0,
     "reads-in-loops": 0,
-    "long-conditions": 5,
+    "long-conditions": 0,
     "spare-values": 0,
     "other-forms": 0
   },
@@ -319,11 +319,7 @@
       "tokens": 15,
       "found": 5,
       "open": [
-        "store requisition: say that the need of a work order is open again when its line is removed? (to decide)",
-        "help pictures: a changed workflow picture needs its source chosen again, and the form does not say so",
-        "staged import: each line is compared with every saved row, slow for a large file",
-        "a joined list leaves out a source that failed without saying so",
-        "the steps that remove a line from a draft are written out in three models"
+        "store requisition: say that the need of a work order is open again when its line is removed? (to decide)"
       ]
     },
     "rights": {
@@ -341,18 +337,7 @@
       "what": "edits of the fixed list not tried in the program",
       "tokens": 15,
       "found": 10,
-      "open": [
-        "the title of a field",
-        "a new field, in the form and in the list",
-        "another type for a field with data",
-        "a column hidden and its order changed",
-        "a rule with its message",
-        "a new status with a step to it and the role that takes it",
-        "the right of a role on a model",
-        "the colour of a status",
-        "the title and the place of a menu entry",
-        "a part moved on a page"
-      ]
+      "open": []
     },
     "pages": {
       "category": "Clear",
@@ -360,12 +345,7 @@
       "tokens": 10,
       "found": 6,
       "open": [
-        "the pages in dark mode",
-        "transmittals",
-        "the classification queue",
-        "the security key after an account recovery",
-        "the limits of a permit",
-        "a recipe"
+        "the security key after an account recovery"
       ]
     }
   }

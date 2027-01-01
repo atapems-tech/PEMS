@@ -240,7 +240,7 @@
         "table": "data-grid",
         "settings": { "pageSize": 10, "height": 320 },
         "columns": [
-          { "key": "orderNumber", "header": { "en": "Order", "fa": "سفارش" } },
+          { "key": "orderNumber", "href": "/p/production-order-details?id={id}", "header": { "en": "Order", "fa": "سفارش" } },
           { "key": "materialCode", "header": { "en": "Material", "fa": "ماده" } },
           { "key": "materialDescription", "header": { "en": "Description", "fa": "شرح" }, "width": 240 },
           { "key": "plannedQuantity", "header": { "en": "Planned", "fa": "برنامه" }, "width": 100 },
@@ -249,8 +249,6 @@
           { "key": "workCenter", "width": 120 },
           { "key": "runCount", "header": { "en": "Runs", "fa": "اجراها" }, "width": 80, "type": "number" }
         ],
-        "buttons": [{ "key": "open", "url": "/p/production-order-details?id={id}" }],
-        "buttonsWidth": 120,
         "args": { "id": "orders", "idField": "productionOrderId" },
         "rows": {
           "parameters": {

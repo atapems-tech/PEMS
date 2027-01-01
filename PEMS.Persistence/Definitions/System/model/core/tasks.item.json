@@ -475,7 +475,7 @@
         "title": { "en": "All work", "fa": "همه‌ی کارها" },
         "permission": "Task.View",
         "columns": [
-          "key",
+          { "key": "key", "href": "/p/task-details?id={id}" },
           { "key": "space", "width": 100, "header": { "en": "Space", "fa": "فضا" } },
           { "key": "title", "width": 320 },
           "type",
@@ -488,8 +488,6 @@
           { "key": "archived", "width": 90, "type": "bool", "header": { "en": "Archived", "fa": "بایگانی‌شده" } }
         ],
         "width": 110,
-        "buttons": [{ "key": "open", "url": "/p/task-details?id={id}" }],
-        "buttonsWidth": 120,
         "args": {
           "url": "/d/task-all-work",
           "id": "task-all-work",
@@ -781,7 +779,7 @@
         "title": { "en": "Subtasks", "fa": "زیروظیفه‌ها" },
         "table": "def:related-table",
         "columns": [
-          "key",
+          { "key": "key", "href": "/p/task-details?id={id}" },
           { "key": "title", "width": 320 },
           "type",
           { "key": "status", "width": 120 },
@@ -791,8 +789,6 @@
           { "key": "points", "header": { "en": "Points", "fa": "امتیاز" }, "width": 80 }
         ],
         "width": 110,
-        "buttons": [{ "key": "open", "url": "/p/task-details?id={id}" }],
-        "buttonsWidth": 120,
         "args": { "id": "task-subtasks", "title": null },
         "rows": {
           "permission": "Task.View",

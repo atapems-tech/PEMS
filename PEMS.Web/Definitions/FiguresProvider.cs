@@ -52,6 +52,7 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
                 if (figure["join"] is { } join && Str(join) is not { Length: > 0 and <= 10 })
                     errors.WrongType(at + "/join", "join is the text between the values, 1 to 10 characters.");
             }
+        if (parameters["figures"] is JsonObject all) errors.ExpectNoCircle(all, "figures", "/figures");
         if (parameters["rows"] is { } rows) errors.AddRange(CheckRows(rows, "/rows", names));
     }
 
@@ -116,8 +117,8 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
             var roots = (IReadOnlyDictionary<string, object?> of) => Context(of, param, user, site, held);
             var read = new Dictionary<string, IReadOnlyList<Dictionary<string, object?>>>(StringComparer.Ordinal);
             var values = new Dictionary<string, object?>(StringComparer.Ordinal);
-            foreach (var (name, node) in figures)
-                if (node is JsonObject figure)
+            foreach (var name in RecordSets.InOrder(figures, "figures", out _))
+                if (figures[name] is JsonObject figure)
                     values[name] = (Str(figure["expr"]) is { } expr ? Value(expr, roots(values))
                         : await ReadAsync(executor, read, name, figure, given, request, under, ct)) ?? Else(figure["else"]);
 

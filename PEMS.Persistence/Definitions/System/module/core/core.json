@@ -3750,11 +3750,9 @@
           "screen": { "module": "core", "slug": "global-search" },
           "pages": {
             "global-search": {
-              "buttons": [{ "key": "open", "url": "{raw.url}" }],
-              "buttonsWidth": 110,
               "columns": [
                 { "key": "type", "width": 200 },
-                { "key": "label", "header": { "en": "Result", "fa": "نتیجه" }, "width": 420 },
+                { "key": "label", "href": "{raw.url}", "header": { "en": "Result", "fa": "نتیجه" }, "width": 420 },
                 { "key": "sub", "header": { "en": "Details", "fa": "جزئیات" }, "width": 360 }
               ],
               "args": { "url": "/d/global-search-grid?q={{params.q|url}}", "idField": "url", "viewsKey": null },
@@ -4592,14 +4590,12 @@
           "menu": { "order": 20, "key": "mywork", "title": { "en": "My Work", "fa": "کارهای من" }, "icon": "bi-list-check", "badge": "mywork.pending" },
           "pages": {
             "my-work": {
-              "buttons": [{ "key": "open", "url": "{raw.recordPath}", "showWhen": "row.recordPath != ''" }],
-              "buttonsWidth": 120,
               "width": 100,
               "columns": [
                 { "key": "moduleLabel", "width": 180, "header": { "en": "Module", "fa": "ماژول" } },
                 { "key": "stage", "width": 240 },
                 { "key": "isPersonal", "width": 120, "header": { "en": "Assigned to me", "fa": "ارجاع شخصی" }, "type": "bool" },
-                { "key": "record", "header": { "en": "Record", "fa": "رکورد" }, "width": 240 },
+                { "key": "record", "href": "{raw.recordPath}", "header": { "en": "Record", "fa": "رکورد" }, "width": 240 },
                 { "key": "assignedDate", "width": 170, "header": { "en": "Assigned", "fa": "تاریخ ارجاع" }, "type": "datetime" },
                 { "key": "dueDate", "width": 170, "header": { "en": "Due", "fa": "سررسید" }, "type": "datetime" },
                 { "key": "isOverdue", "header": { "en": "Overdue", "fa": "معوق" }, "type": "bool" }
