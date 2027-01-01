@@ -64,13 +64,13 @@ public static partial class ScreenViews
     }
 
     /// <summary>The derived <c>view.move</c> action at the screen's key: day mode for a calendar (start, end), span mode for a timeline and a gantt
-    /// (start, end), lane mode for a board on a field that is not a status (the group).</summary>
+    /// (start, end), group mode for a board on a field that is not a status (the group).</summary>
     public static JsonObject? MoveAction(ModelInfo model, JsonObject view)
     {
         var kind = Kind(view);
         if (!Movable.Contains(kind) || view["move"] is not null || IsFlowBoard(model, view)) return null;
         var parameters = new JsonObject { ["model"] = model.Key };
-        if (kind == "board") { parameters["lane"] = Str(view["group"]); parameters["mode"] = "lane"; }
+        if (kind == "board") { parameters["group"] = Str(view["group"]); parameters["mode"] = "group"; }
         else
         {
             parameters["start"] = Str(view["date"]);

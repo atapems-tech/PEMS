@@ -188,6 +188,7 @@
             "handler": "record.update",
             "when": "steps.ref.status == 'Pending'",
             "id": "field:referralId",
+            "gate": "receive",
             "map": ["status"],
             "values": { "status": "literal:InProgress" }
           },

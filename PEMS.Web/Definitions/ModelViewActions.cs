@@ -47,15 +47,15 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
     protected override bool NeedsMap => false;
 
     private static readonly CatalogInputs Known = CatalogInputs.Of("action:" + ScreenViews.MoveHandler);
-    private static readonly string[] Modes = ["day", "span", "lane"];
+    private static readonly string[] Modes = ["day", "span", "group"];
     private static TranslatableText MoveRefused => EngineText("model.moveRefused");
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         base.Check(parameters, errors);
         var mode = Str(parameters?["mode"]);
-        if (mode is null || !Modes.Contains(mode)) errors.Required("/mode", "mode is day (a calendar day), span (a timeline span) or lane (a column or lane).");
-        foreach (var (name, needed) in new[] { ("start", mode is "day" or "span"), ("end", false), ("lane", mode == "lane") })
+        if (mode is null || !Modes.Contains(mode)) errors.Required("/mode", "mode is day (a calendar day), span (a timeline span) or group (a column of a board).");
+        foreach (var (name, needed) in new[] { ("start", mode is "day" or "span"), ("end", false), ("group", mode == "group") })
             if (parameters?[name] is { } node ? !IsSlug(node) : needed)
                 errors.Required("/" + name, $"{name} is the slug of the field the move writes.");
     }
@@ -114,31 +114,31 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
     }
 
     // the fields a move writes; without an end the start alone moves
-    private static (string? Start, string? End, string? Lane) MoveFields(JsonObject p) => (Str(p["start"]), Str(p["end"]) ?? Str(p["start"]), Str(p["lane"]));
+    private static (string? Start, string? End, string? Group) MoveFields(JsonObject p) => (Str(p["start"]), Str(p["end"]) ?? Str(p["start"]), Str(p["group"]));
 
     private static bool IsSetUp(RecordModel type, JsonObject p, string? mode)
     {
-        var (start, end, lane) = MoveFields(p);
+        var (start, end, group) = MoveFields(p);
         if (Known.Unknown(p).Any()) return false;
-        return mode == "lane" ? type.Field(lane) is not null : type.Field(start) is not null && type.Field(end) is not null;
+        return mode == "group" ? type.Field(group) is not null : type.Field(start) is not null && type.Field(end) is not null;
     }
 
     // the write of a move that passed its checks
     private static async Task<ActionOutcome> SaveMoveAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id,
         Dictionary<string, object?> row, ViewMove? moved, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        var (startField, endField, laneField) = MoveFields(p);
+        var (startField, endField, groupField) = MoveFields(p);
         var (mode, values) = (Str(p["mode"]), invocation.Values);
         var changes = moved is null ? [] : new Dictionary<string, object?>(StringComparer.Ordinal) { [startField!] = moved.Start, [endField!] = moved.End };
-        // a calendar with lanes: the drop names the lane too
-        if (laneField is not null && (mode == "lane" || mode == "day" && values.ContainsKey("to"))
-            && (changes[laneField] = LaneOf(RecordFields.Of(type, laneField)!, invocation)) is EntityJson.NotConvertible)
+        // a calendar with lanes: the drop names the group too
+        if (groupField is not null && (mode == "group" || mode == "day" && values.ContainsKey("to"))
+            && (changes[groupField] = GroupOf(RecordFields.Of(type, groupField)!, invocation)) is EntityJson.NotConvertible)
             return ActionOutcome.Refused("to", RefusalTexts.NotValid);
         var version = values.GetValueOrDefault("version") is { Length: > 0 } posted ? posted : null;
         return await RecordWrites.UpdateAsync(services, db, type, id, row, changes, invocation.UserName, ct, p, version) ?? ActionOutcome.Done();
     }
 
-    private static object? LaneOf(RecordField field, ActionInvocation invocation)
+    private static object? GroupOf(RecordField field, ActionInvocation invocation)
         => string.IsNullOrWhiteSpace(invocation.Values.GetValueOrDefault("to")) ? null
             : RecordValues.Convert(field, invocation.Values.GetValueOrDefault("to"), invocation.UserName);
 }

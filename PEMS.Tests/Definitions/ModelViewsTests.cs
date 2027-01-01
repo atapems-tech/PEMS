@@ -282,7 +282,7 @@ public sealed class ModelViewsTests
         // finish after start, the row, the refusals, then the write. A day move reads the row first (MoveDay's "Not found"), because its new finish comes from the row; a lane move has no span to check.
         Assert.Equal(new[] { "duration", "row", "deny", "write" }, ModelViews.MoveSteps("span"));
         Assert.Equal(new[] { "row", "duration", "deny", "write" }, ModelViews.MoveSteps("day"));
-        Assert.Equal(new[] { "row", "deny", "write" }, ModelViews.MoveSteps("lane"));
+        Assert.Equal(new[] { "row", "deny", "write" }, ModelViews.MoveSteps("group"));
         Assert.Empty(ModelViews.MoveSteps("diagonal"));
 
         var ran = new List<string>();
@@ -297,9 +297,9 @@ public sealed class ModelViewsTests
         Assert.Equal(new[] { "duration" }, ran);   // nothing after the first refusal runs, the write least of all
 
         ran.Clear();
-        var (none, noRefusal) = await ModelViews.RunStepsAsync(ModelViews.MoveSteps("lane"), s => { ran.Add(s); return Task.FromResult<TranslatableText?>(null); });
+        var (none, noRefusal) = await ModelViews.RunStepsAsync(ModelViews.MoveSteps("group"), s => { ran.Add(s); return Task.FromResult<TranslatableText?>(null); });
         Assert.Equal(((string?)null, (TranslatableText?)null), (none, noRefusal));
-        Assert.Equal(ModelViews.MoveSteps("lane"), ran);
+        Assert.Equal(ModelViews.MoveSteps("group"), ran);
     }
 
     // ---- SCRUM-1294 (IB1b): test 8, the model-view rows and the registration
@@ -408,12 +408,12 @@ public sealed class ModelViewsTests
     {
         var action = new ViewMoveAction(null!);
         Assert.Empty(action.ValidateParameters(DayMove()));
-        Assert.Empty(action.ValidateParameters(JsonNode.Parse("""{ "model": "desk.ticket", "lane": "assigned-team", "mode": "lane" }""")!.AsObject()));
+        Assert.Empty(action.ValidateParameters(JsonNode.Parse("""{ "model": "desk.ticket", "group": "assigned-team", "mode": "group" }""")!.AsObject()));
         var errors = action.ValidateParameters(JsonNode.Parse("""{ "model": "desk.ticket", "mode": "range", "phaseGuard": {} }""")!.AsObject())
             .Select(e => e.Pointer).ToList();
         Assert.Contains("/mode", errors);
         Assert.Contains("/phaseGuard", errors);
-        Assert.Contains("/lane", action.ValidateParameters(JsonNode.Parse("""{ "model": "desk.ticket", "mode": "lane" }""")!.AsObject()).Select(e => e.Pointer));
+        Assert.Contains("/group", action.ValidateParameters(JsonNode.Parse("""{ "model": "desk.ticket", "mode": "group" }""")!.AsObject()).Select(e => e.Pointer));
         Assert.Equal(ScreenViews.MoveHandler, action.Key);
 
         var services = new ServiceCollection();

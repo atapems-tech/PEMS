@@ -139,7 +139,7 @@ public sealed class ScreenViewsTests
         Assert.Equal(["low", "high"], choice.Groups.Select(g => g.Value));
         Assert.Equal("/a/desk.ticket.by-priority", choice.MoveUrl);
         Assert.Null(choice.AllowedField);
-        Assert.Equal("lane", (string?)ScreenViews.MoveAction(Info(), View("""{ "kind": "board", "group": "priority" }"""))!["parameters"]!["mode"]);
+        Assert.Equal("group", (string?)ScreenViews.MoveAction(Info(), View("""{ "kind": "board", "group": "priority" }"""))!["parameters"]!["mode"]);
     }
 
     [Fact]

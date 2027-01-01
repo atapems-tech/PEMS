@@ -2672,12 +2672,12 @@
       "resolve": { "type": "object", "description": { "en": "Typed texts that find, or make, the row of a lookup before the write.", "fa": "متن‌های نوشته‌شده‌ای که پیش از ذخیره ردیفِ یک مرجع را پیدا می‌کنند یا می‌سازند." }, "additionalProperties": { "$ref": "#/inputs/resolve" } },
       "after": { "type": "array", "description": { "en": "Notify effects after the write; each needs a title.", "fa": "اعلان‌های پس از نوشتن؛ هرکدام عنوان می‌خواهد." }, "items": { "$ref": "#/inputs/effect.notify" } }
     } },
-    "action:view.move": { "type": "object", "description": { "en": "Moves a record in a calendar, a timeline or a board: a new day, a new span or another lane.", "fa": "رکورد را در تقویم، خطِ زمان یا تخته جابه‌جا می‌کند: روزِ تازه، بازهٔ تازه یا ستونِ دیگر." }, "properties": {
+    "action:view.move": { "type": "object", "description": { "en": "Moves a record in a calendar, a timeline or a board: a new day, a new span or another group.", "fa": "رکورد را در تقویم، خطِ زمان یا تخته جابه‌جا می‌کند: روزِ تازه، بازهٔ تازه یا ستونِ دیگر." }, "properties": {
       "model": { "type": "string", "description": { "en": "The model (module.slug) this part works on.", "fa": "مدلی (module.slug) که این بخش روی آن کار می‌کند." } },
-      "mode": { "type": "string", "description": { "en": "What moves: day (a calendar day), span (start and end) or lane (a column or lane).", "fa": "آنچه جابه‌جا می‌شود: day (روز تقویم)، span (شروع و پایان) یا lane (ستون یا مسیر)." } },
+      "mode": { "type": "string", "description": { "en": "What moves: day (a calendar day), span (start and end) or group (a column of a board).", "fa": "آنچه جابه‌جا می‌شود: day (روز تقویم)، span (شروع و پایان) یا group (ستون یا مسیر)." } },
       "start": { "type": "string", "description": { "en": "The field that holds the start.", "fa": "فیلدی که شروع را نگه می‌دارد." } },
       "end": { "type": "string", "description": { "en": "The field that holds the end; without it the start alone moves.", "fa": "فیلدی که پایان را نگه می‌دارد؛ بدون آن فقط شروع جابه‌جا می‌شود." } },
-      "lane": { "type": "string", "description": { "en": "The field a move to another lane writes.", "fa": "فیلدی که جابه‌جایی به مسیر دیگر می‌نویسد." } },
+      "group": { "type": "string", "description": { "en": "The field a move to another column writes.", "fa": "فیلدی که جابه‌جایی به ستون دیگر می‌نویسد." } },
       "gate": { "type": "string", "description": { "en": "The named row gate of the model (access.gates) the actor must pass.", "fa": "دروازه ردیفی نام‌دار مدل (access.gates) که کنشگر باید از آن بگذرد." } },
       "deny": { "type": "array", "description": { "en": "Rules that refuse the action, each with its message.", "fa": "قاعده‌هایی که کنش را رد می‌کنند، هر یک با پیام خود." }, "items": { "$ref": "#/inputs/posting.refusal" } }
     } },
