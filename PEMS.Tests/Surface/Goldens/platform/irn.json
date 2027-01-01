@@ -349,6 +349,15 @@
       "key": "irn-line-edit",
       "kind": "action",
       "parameters": {
+        "deny": [
+          {
+            "message": {
+              "en": "This line receives a line of the purchase order, so its material stays. Remove it and add the right line.",
+              "fa": "این قلم رسید یک ردیف سفارش خرید است و ماده‌ی آن تغییر نمی‌کند. آن را حذف کنید و ردیف درست را بیفزایید."
+            },
+            "when": "not isEmpty(row['order-line']) and text(values.materialItemId) != text(row['material-item'])"
+          }
+        ],
         "map": {
           "materialItemId": "material-item",
           "receivedQuantity": "received-quantity"

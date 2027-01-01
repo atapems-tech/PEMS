@@ -170,6 +170,10 @@
           {
             "expression": "coalesce(row.employeeName, row['external-name'], '-')",
             "name": "name"
+          },
+          {
+            "gate": "change",
+            "name": "canMark"
           }
         ],
         "fields": [
@@ -214,6 +218,10 @@
             "expression": "row.status",
             "name": "statusText",
             "texts": "tasks.meeting.status"
+          },
+          {
+            "gate": "change",
+            "name": "canChange"
           }
         ],
         "fields": [
@@ -1418,6 +1426,7 @@
                     "fa": "ثبت حضور"
                   },
                   "method": "get",
+                  "showWhen": "row.canMark == true",
                   "tone": "secondary",
                   "url": "/f/meeting-mark-attended/{id}?meetingId={{params.id}}&attended=true",
                   "values": {}
@@ -1517,6 +1526,7 @@
                     "fa": "ثبت حضور"
                   },
                   "method": "get",
+                  "showWhen": "row.canMark == true",
                   "tone": "secondary",
                   "url": "/f/meeting-mark-attended/{id}?meetingId={{params.id}}&attended=true",
                   "values": {}
@@ -1924,6 +1934,7 @@
         }
       },
       "problems": {
+        "Instance \"actions\": the record cannot be read here.": true,
         "Instance \"record\": the record cannot be read here.": true
       },
       "title": {

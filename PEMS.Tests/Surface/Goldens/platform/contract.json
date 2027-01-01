@@ -224,6 +224,38 @@
             }
           },
           {
+            "as": "c",
+            "handler": "record.read",
+            "parameters": {
+              "model": "supply.contract"
+            },
+            "values": {
+              "id": "step:rev.contract"
+            }
+          },
+          {
+            "as": "state",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "A value change is only allowed for a signed or effective contract (current status: {state}).",
+                    "fa": "تغییر ارزش قرارداد فقط برای قرارداد امضاشده/فعال مجاز است (وضعیت فعلی: {state})."
+                  },
+                  "model": "supply.contract",
+                  "when": "!(values.state in ['signed', 'effective'])"
+                }
+              ],
+              "values": {
+                "ok": "'true'"
+              }
+            },
+            "values": {
+              "state": "step:c.state"
+            }
+          },
+          {
             "as": "approved",
             "handler": "record.update",
             "parameters": {
@@ -264,7 +296,8 @@
             "values": {
               "currentValue": "step:rev.new-value",
               "id": "step:rev.contract"
-            }
+            },
+            "when": "!isEmpty(steps.rev['new-value'])"
           }
         ]
       },
@@ -1069,6 +1102,12 @@
           "documentNo": "document-no",
           "documentType": "document-type"
         },
+        "computed": [
+          {
+            "expression": "row.frozen != true and row['on-hold'] != true and coalesce(row.status, 'Draft') == 'Draft'",
+            "name": "canEdit"
+          }
+        ],
         "fields": [
           "contract",
           "document-no",
@@ -1076,7 +1115,15 @@
           "document-type",
           "clause-reference",
           "status",
-          "created-at"
+          "created-at",
+          {
+            "hidden": true,
+            "name": "frozen"
+          },
+          {
+            "hidden": true,
+            "name": "on-hold"
+          }
         ],
         "model": "supply.contract-document",
         "sort": [
@@ -3905,6 +3952,7 @@
             "fa": "ارزش جدید"
           },
           "labelHidden": false,
+          "min": 0,
           "multiple": false,
           "name": "newValue",
           "ordered": false,
@@ -4048,6 +4096,7 @@
             "fa": "ارزش جدید"
           },
           "labelHidden": false,
+          "min": 0,
           "multiple": false,
           "name": "newValue",
           "ordered": false,
@@ -4894,7 +4943,7 @@
                   },
                   "method": "get",
                   "permission": "Contracts.Edit",
-                  "showWhen": "row.status == 'Draft'",
+                  "showWhen": "row.canEdit == true",
                   "tone": "secondary",
                   "url": "/f/contract-document/{id}",
                   "values": {}
@@ -5049,7 +5098,7 @@
                   },
                   "method": "get",
                   "permission": "Contracts.Edit",
-                  "showWhen": "row.status == 'Draft'",
+                  "showWhen": "row.canEdit == true",
                   "tone": "secondary",
                   "url": "/f/contract-document/{id}",
                   "values": {}

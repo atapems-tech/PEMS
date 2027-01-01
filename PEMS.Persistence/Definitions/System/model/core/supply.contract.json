@@ -455,8 +455,6 @@
               "match": { "id": "contractRevisionId" },
               "missing": { "en": "This change was not found.", "fa": "این تغییر یافت نشد." }
             },
-            { "as": "c", "handler": "record.read", "id": "step:rev.contract" },
-            { "use": "supply.running-contract-only" },
             {
               "as": "access",
               "handler": "access.check",
@@ -473,6 +471,8 @@
               },
               "values": { "resourceId": "step:rev.contract" }
             },
+            { "as": "c", "handler": "record.read", "id": "step:rev.contract" },
+            { "use": "supply.running-contract-only" },
             {
               "as": "approved",
               "handler": "record.update",

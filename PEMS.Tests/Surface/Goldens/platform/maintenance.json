@@ -6827,7 +6827,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-maintenance-activity-active?id={{id}}",
+                  "url": "/f/mmd-toggle-maintenance-activity-active?id={maintenanceActivityId}",
                   "values": {}
                 }
               ],
@@ -6959,7 +6959,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-certification-active?id={{id}}",
+                  "url": "/f/mmd-toggle-certification-active?id={certificationId}",
                   "values": {}
                 }
               ],
@@ -7057,7 +7057,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-condition-priority-mapping-active?id={{id}}",
+                  "url": "/f/mmd-toggle-condition-priority-mapping-active?id={conditionPriorityMappingId}",
                   "values": {}
                 }
               ],
@@ -7158,7 +7158,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-equipment-class-active?id={{id}}",
+                  "url": "/f/mmd-toggle-equipment-class-active?id={equipmentClassId}",
                   "values": {}
                 }
               ],
@@ -7290,7 +7290,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-evaluation-limit-active?id={{id}}",
+                  "url": "/f/mmd-toggle-evaluation-limit-active?id={evaluationLimitId}",
                   "values": {}
                 }
               ],
@@ -7475,7 +7475,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-evaluation-profile-active?id={{id}}",
+                  "url": "/f/mmd-toggle-evaluation-profile-active?id={evaluationProfileId}",
                   "values": {}
                 }
               ],
@@ -7661,7 +7661,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-failure-mode-active?id={{id}}",
+                  "url": "/f/mmd-toggle-failure-mode-active?id={failureModeId}",
                   "values": {}
                 }
               ],
@@ -7811,7 +7811,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-group-active?id={{id}}",
+                  "url": "/f/mmd-toggle-group-active?id={maintenanceGroupId}",
                   "values": {}
                 }
               ],
@@ -7927,7 +7927,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-maintenance-type-active?id={{id}}",
+                  "url": "/f/mmd-toggle-maintenance-type-active?id={maintenanceTypeId}",
                   "values": {}
                 }
               ],
@@ -8188,7 +8188,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-qualification-active?id={{id}}",
+                  "url": "/f/mmd-toggle-qualification-active?id={qualificationId}",
                   "values": {}
                 }
               ],
@@ -8286,7 +8286,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-skill-active?id={{id}}",
+                  "url": "/f/mmd-toggle-skill-active?id={skillId}",
                   "values": {}
                 }
               ],
@@ -8399,7 +8399,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-standard-reference-active?id={{id}}",
+                  "url": "/f/mmd-toggle-standard-reference-active?id={standardReferenceId}",
                   "values": {}
                 }
               ],
@@ -8532,7 +8532,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/mmd-toggle-maintenance-strategy-type-active?id={{id}}",
+                  "url": "/f/mmd-toggle-maintenance-strategy-type-active?id={maintenanceStrategyTypeId}",
                   "values": {}
                 }
               ],
