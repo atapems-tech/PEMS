@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
-using PEMS.Persistence.Services;
+using PEMS.Persistence.Recovery;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Deployment;
@@ -92,7 +92,7 @@ public class MigrationCompatibilityRulesTests
     [InlineData("/var/opt/mssql/data/", "PEMS", "/var/opt/mssql/data/PEMS_preupdate_20261027_101500.bak")]
     [InlineData("/backups", "my db;x", "/backups/my_db_x_preupdate_20261027_101500.bak")]
     public void Backup_file_follows_the_server_folder_style_and_a_safe_name(string folder, string database, string expected)
-        => Assert.Equal(expected, DatabaseUpdateService.BackupFilePath(folder, database, new DateTime(2026, 10, 27, 10, 15, 0, DateTimeKind.Utc)));
+        => Assert.Equal(expected, DatabaseBackup.FilePath(folder, database, "preupdate", new DateTime(2026, 10, 27, 10, 15, 0, DateTimeKind.Utc)));
 
     /// <summary>Same normalisation as the file header says: no BOM, LF line ends (a Windows and a Linux checkout agree).</summary>
     private static string Hash(string path)

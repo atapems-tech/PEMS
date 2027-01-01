@@ -5,7 +5,7 @@ using System.Text;
 
 namespace PEMS.Web.Security;
 
-/// <summary>A text file that only the administrators of the server and the account of the program may read.</summary>
+/// <summary>A file that only the administrators of the server and the account of the program may read.</summary>
 public static class PrivateFile
 {
     /// <summary>Written beside its place and then moved there, so a reader never finds half of it.</summary>
@@ -14,9 +14,12 @@ public static class PrivateFile
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var made = path + ".new";
         File.Delete(made);
-        using (var file = OperatingSystem.IsWindows() ? ForAdministrators(made) : ForOwner(made)) file.Write(Encoding.UTF8.GetBytes(text));
+        using (var file = Create(made)) file.Write(Encoding.UTF8.GetBytes(text));
         File.Move(made, path, overwrite: true);
     }
+
+    /// <summary>A new file to write; there must be none of this name.</summary>
+    public static FileStream Create(string path) => OperatingSystem.IsWindows() ? ForAdministrators(path) : ForOwner(path);
 
     [SupportedOSPlatform("windows")]
     private static FileStream ForAdministrators(string path)

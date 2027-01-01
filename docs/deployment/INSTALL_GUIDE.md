@@ -65,7 +65,7 @@ the server may read `secrets`, `keys` and `seal`.
 | Collation | `Persian_100_CI_AS` | another one without regard to case works, but does not sort Persian letters in their order; one that regards case is refused |
 | Compatibility level | 130 or higher | refused |
 | Login | owner (`db_owner`) of its own database, and nothing else on the server | each missing right is named before the first table |
-| A second database | the server right `CREATE ANY DATABASE`, only if you want it | without it an update is not tried on a copy first, and a backup is read back but not restored |
+| A second database | the server right `CREATE ANY DATABASE`, only if you want it | without it an update is not tried on a copy first, and a backup is neither read back by SQL Server nor restored from the page; the page needs the role `dbcreator` for a restore ([BACKUP_AND_RESTORE.md](BACKUP_AND_RESTORE.md)) |
 
 **Why this collation.** It knows the order of the Persian letters, takes `Admin` and `admin` for one name as the program does, and sorts English as usual. The
 program uses it when it makes the database itself. The collation of a database that holds data is not changed.

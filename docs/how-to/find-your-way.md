@@ -75,6 +75,7 @@ What no file says is derived from the model: lists, forms and pages by `ModelDef
 | A setting a person changes on the page `/server-settings` or in the installer | `OwnSettings.cs`: `installation.env` in the data folder, read last and from the next start on |
 | The licence state every request is decided by | `LicenceChecker.cs` sets it (start, timed check, upload), `LicenseGateMiddleware.cs` reads it |
 | The path of a file of the installation (upload, log, key, seal, backup) | `DataFolders.cs`; no other class joins such a path |
+| Backup and restore: the update, the page `/p/backups`, the daily job, a copy of the database to try something on | `BackupStore.cs` in `PEMS.Persistence/Recovery` does it all; `StartBackup.cs` says what belongs to one and plans it, `BackupHandlers.cs` feeds the page, `StartWork.cs` closes the program for a restore |
 | A test of a script that needs elements | `tools/js-tests/small-dom.js`: a small page with the real script templates |
 | A screen part in the browser | one script `PEMS.UI/wwwroot/pems-<part>.js` beside its component |
 

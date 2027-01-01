@@ -23,10 +23,8 @@ public static class StartFiles
         services.Configure<IISServerOptions>(o => o.MaxRequestBodySize = uploads.MaxRequestBytes);
         services.Configure<FormOptions>(o => o.MultipartBodyLengthLimit = uploads.MaxRequestBytes);
 
-        // the folder of the settings; left out, uploads of the data folder, or filestore below the program when there is none
         var folders = DataFolders.Of(builder.Configuration);
-        var store = folders.PathOf(builder.Configuration["Uploads:Store"] is { Length: > 0 } folder ? folder : folders.Uploads ?? "filestore",
-            Directory.GetCurrentDirectory());
+        var store = StoreOf(builder.Configuration);
         services.AddSingleton<IFileStorageService>(_ => new LocalFileStorageProvider(store));
         // only read, for pictures that were uploaded before the file store kept them: below uploads of wwwroot, or of the data folder once they are moved
         services.AddSingleton<IProtectedImageStore>(sp => new ProtectedImageStore(
@@ -35,6 +33,13 @@ public static class StartFiles
 
         services.AddKeyRing(folders.Keys);
         services.AddScoped<IPermissionService, PermissionService>();
+    }
+
+    /// <summary>The folder of the settings; left out, uploads of the data folder, or filestore below the program when there is none.</summary>
+    public static string StoreOf(IConfiguration configuration)
+    {
+        var folders = DataFolders.Of(configuration);
+        return folders.PathOf(configuration["Uploads:Store"] is { Length: > 0 } folder ? folder : folders.Uploads ?? "filestore", Directory.GetCurrentDirectory());
     }
 
     /// <summary>The keys that protect the sign-in cookies and the forms. In the data folder they keep one name in every version and every program folder, so an

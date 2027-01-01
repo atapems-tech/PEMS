@@ -28,6 +28,21 @@ public sealed class OwnSettings(DataFolders folders, IConfiguration running)
         if (secrets.Count > 0) write(Secret!, Text(Kept(Secret), secrets));
     }
 
+    /// <summary>For values that are read each time they are used: they count at once.</summary>
+    public void KeepNow(IReadOnlyDictionary<string, string> settings)
+    {
+        Keep(settings, new Dictionary<string, string>());
+        foreach (var (key, value) in settings) running[key] = value;
+    }
+
+    /// <summary>After the files of a backup came back: the database stays the one this program works with, also when the backup knows an older password or
+    /// another server.</summary>
+    public void KeepConnection(string name)
+    {
+        var key = "ConnectionStrings:" + name;
+        if (running[key] is { } now && Kept(Secret).ContainsKey(key)) Keep(new Dictionary<string, string>(), new Dictionary<string, string> { [key] = now });
+    }
+
     private static string Text(IReadOnlyDictionary<string, string> kept, IReadOnlyDictionary<string, string> given)
     {
         var all = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);

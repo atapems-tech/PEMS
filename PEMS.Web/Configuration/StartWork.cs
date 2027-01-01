@@ -1,4 +1,5 @@
 using PEMS.Persistence.Initialization;
+using PEMS.Persistence.Recovery;
 using PEMS.Web.Licensing;
 
 namespace PEMS.Web.Configuration;
@@ -8,6 +9,8 @@ namespace PEMS.Web.Configuration;
 public sealed class StartWork(IServiceProvider services, ProgramStart start, IHostApplicationLifetime host, ILogger<StartWork> log) : BackgroundService
 {
     private const string AfterDatabase = "after-database";
+    private const int EndsToStartAgain = 75;   // "try again" in the codes of Unix
+    private static readonly TimeSpan LastAnswers = TimeSpan.FromSeconds(3);   // the pages that are on their way, the one of who asked among them
     private readonly List<IHostedService> _running = [];
 
     /// <summary>The last step before the program is built: each hosted service registered so far reads the database, so it starts after it.</summary>
@@ -35,12 +38,17 @@ public sealed class StartWork(IServiceProvider services, ProgramStart start, IHo
             var listening = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             await using (host.ApplicationStarted.Register(listening.SetResult)) await listening.Task.WaitAsync(stoppingToken);
             CheckFolders(services.GetRequiredService<DataFolders>());
+            await TakeUpRestoreAsync(stoppingToken);
             await services.GetRequiredService<DatabaseStart>().RunAsync(stoppingToken);
             await StartServicesAsync(stoppingToken);
             services.ScheduleLicenceCheck();
             services.ScheduleApiCleanUp();
+            services.ScheduleBackups();
             start.Opens();
             log.LogInformation("The program is open.");
+
+            var (backup, by) = await start.RestoreAsked.WaitAsync(stoppingToken);
+            await RestoreAsync(backup, by);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
         catch (Exception ex)
@@ -55,6 +63,35 @@ public sealed class StartWork(IServiceProvider services, ProgramStart start, IHo
     {
         await base.StopAsync(cancellationToken);
         await StopServicesAsync(cancellationToken);
+    }
+
+    /// <summary>A restore the last run did not finish: the state before it comes back first.</summary>
+    private async Task TakeUpRestoreAsync(CancellationToken ct)
+    {
+        var backups = services.GetRequiredService<BackupStore>();
+        if (backups.LastRestore is not { State: RestoreState.Running or RestoreState.NeedsHelp }) return;
+        start.Restores();
+        if (await backups.TakeUpAsync(ct) is { State: not RestoreState.NotStarted } ended) StartAgain(ended);
+    }
+
+    /// <summary>Nobody works in the program and no job runs while the database and the files change; then the process starts afresh, because settings, keys
+    /// and definitions are in its memory.</summary>
+    private async Task RestoreAsync(string backup, string? by)
+    {
+        log.LogWarning("{User} restores the backup {Backup}; the program is closed until it is done.", by, backup);
+        start.Restores();
+        await Task.Delay(LastAnswers);
+        await StopServicesAsync(CancellationToken.None);
+        StartAgain(await services.GetRequiredService<BackupStore>().RestoreAsync(backup, by));
+    }
+
+    /// <summary>The service of Windows, IIS and Docker all start a program again that ends with an error.</summary>
+    private void StartAgain(RestoreRecord ended)
+    {
+        if (ended.State == RestoreState.NeedsHelp) throw new StartStopException(StopReason.Restore, ended.Reason ?? "");
+        if (ended.State == RestoreState.Done) services.GetRequiredService<OwnSettings>().KeepConnection(DatabaseStart.Connection);
+        log.LogWarning("The restore of {Backup} ended: {State}. {Reason} The program starts again.", ended.Backup, ended.State, ended.Reason);
+        Environment.Exit(EndsToStartAgain);
     }
 
     private static void CheckFolders(DataFolders folders)

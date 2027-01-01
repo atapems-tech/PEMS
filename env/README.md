@@ -36,7 +36,8 @@ an environment variable of the same name. Empty: every file keeps its own place.
 | `keys` | the keys of the sign-in cookies; on Windows only this machine can read them | |
 | `seal` | the seal of the licence | `Licensing__SealDirectory` |
 | `logs` | the log | `Serilog__File__Path` |
-| `backups`, `updates` | kept for the backup and the update; the backup before an update still goes to `Database__BackupDirectory`, a folder of the database server | |
+| `backups` | one folder per backup: database, data and description ([BACKUP_AND_RESTORE.md](../docs/deployment/BACKUP_AND_RESTORE.md)) | `Database__BackupDirectory`, a folder of the database server, for the database file |
+| `updates` | kept for the update | |
 
 A single path wins: a full one stays as it is, a relative one lies below the data folder. A start makes the missing folders, writes a small file into each and
 stops with the names of those it may not change. Moving an installation: [INSTALL_GUIDE.md](../docs/deployment/INSTALL_GUIDE.md).
