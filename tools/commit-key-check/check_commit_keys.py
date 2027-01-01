@@ -3,7 +3,8 @@
 
 A pull request passes when the Jira key SCRUM-<n> appears in the PR title, in the head branch name and in the subject of every
 commit of the PR. Exempt: merge commits, bot commits and bot PRs (dependabot[bot], ...), and PRs whose head branch is
-main, staging or demo (promotion merges). Standard library only, no network: the CI step passes the PR data in.
+main, staging or demo (promotion merges). Standard library only, no network: the CI step passes the PR data in. Before a push it runs
+without parameters: the current branch against origin/main, its last commit subject as the title (`gh pr create --fill` takes it too).
 """
 import argparse, os, re, subprocess, sys
 
@@ -61,9 +62,12 @@ def check(title, branch, commits, author=""):
     return errors, warnings
 
 
-def git_commits(base, head):
-    out = subprocess.run(["git", "log", f"--format={LOG_FORMAT}", f"{base}..{head}"], check=True, capture_output=True, text=True).stdout
-    return parse_log(out)
+def git(*args):
+    return subprocess.run(["git", *args], check=True, capture_output=True, text=True, encoding="utf-8").stdout
+
+
+def last_subject(commits):
+    return next((c["subject"] for c in commits if not is_exempt_commit(c)), "")
 
 
 def main(argv=None):
@@ -71,18 +75,19 @@ def main(argv=None):
     p.add_argument("--title", default=os.environ.get("PR_TITLE", ""))
     p.add_argument("--branch", default=os.environ.get("PR_BRANCH", ""))
     p.add_argument("--author", default=os.environ.get("PR_AUTHOR", ""))
-    p.add_argument("--base", default=os.environ.get("PR_BASE_SHA", ""))
-    p.add_argument("--head", default=os.environ.get("PR_HEAD_SHA", ""))
+    p.add_argument("--base", default=os.environ.get("PR_BASE_SHA") or "origin/main")
+    p.add_argument("--head", default=os.environ.get("PR_HEAD_SHA") or "HEAD")
     p.add_argument("--log-file", help="read `git log --format=<LOG_FORMAT>` output from a file instead of running git (tests, dry runs)")
     a = p.parse_args(argv)
     if a.log_file:
         with open(a.log_file, encoding="utf-8") as f:
             commits = parse_log(f.read())
-    elif a.base and a.head:
-        commits = git_commits(a.base, a.head)
     else:
-        p.error("give --base and --head (or PR_BASE_SHA / PR_HEAD_SHA), or --log-file")
-    errors, warnings = check(a.title, a.branch, commits, a.author)
+        commits = parse_log(git("log", f"--format={LOG_FORMAT}", f"{a.base}..{a.head}"))
+    if not (a.title or commits):
+        print("Jira key check: no commit to push.")
+        return 0
+    errors, warnings = check(a.title or last_subject(commits), a.branch or git("branch", "--show-current").strip(), commits, a.author)
     for w in warnings:
         print(f"::warning::{w}")
     for e in errors:
