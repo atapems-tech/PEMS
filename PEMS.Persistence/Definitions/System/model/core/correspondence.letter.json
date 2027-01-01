@@ -199,6 +199,7 @@
           "discipline",
           "sender",
           "receiver",
+          "party",
           "letter-date",
           "documentDate",
           "receiptChannel",
@@ -225,6 +226,7 @@
           "discipline": "discipline.{name}",
           "relatedDocument": "related-document.{document-no}",
           "relatedMr": "related-mr.{mr-number}",
+          "partyType": "party.party-type",
           "returnedBy": "returned-by.{full-name}",
           "rejectedBy": "rejected-by.{full-name}"
         },
@@ -680,7 +682,7 @@
           { "slug": "hand", "value": "Hand", "title": { "fa": "تحویل دستی", "en": "Hand delivery" } }
         ]
       },
-      { "slug": "party", "type": "number", "title": { "fa": "طرف مکاتبه", "en": "Correspondent" } },
+      { "slug": "party", "type": "lookup", "title": { "fa": "طرف مکاتبه", "en": "Correspondent" }, "target": "correspondence.party", "targetLabel": "name" },
       { "slug": "contract", "type": "number" },
       { "slug": "is-referral", "type": "bool", "title": { "fa": "ارجاع است", "en": "Is a referral" }, "default": false },
       { "slug": "to", "title": { "fa": "گیرندگان (به)", "en": "To" }, "maxLength": 4000 },
@@ -4672,6 +4674,11 @@
                 { "key": "type", "section": { "en": "Routing & metadata", "fa": "اطلاعات و مسیریابی" }, "label": { "fa": "نوع", "en": "Type" } },
                 { "key": "sender", "section": { "en": "Routing & metadata", "fa": "اطلاعات و مسیریابی" } },
                 { "key": "receiver", "section": { "en": "Routing & metadata", "fa": "اطلاعات و مسیریابی" } },
+                {
+                  "key": "partyTypeText",
+                  "section": { "en": "Routing & metadata", "fa": "اطلاعات و مسیریابی" },
+                  "label": { "en": "Type of the correspondent", "fa": "نوع طرف مکاتبه" }
+                },
                 { "key": "date", "type": "date", "section": { "en": "Routing & metadata", "fa": "اطلاعات و مسیریابی" }, "label": { "fa": "تاریخ", "en": "Date" } },
                 {
                   "key": "reference",
@@ -4786,6 +4793,17 @@
               "filtered": ["id"]
             },
             {
+              "id": "linked",
+              "table": "/d/letter-linked?f.id={{params.id|url}}",
+              "tab": { "key": "linked", "label": { "en": "Linked records", "fa": "سوابق مرتبط" }, "icon": "bi-link-45deg", "showCount": true, "hideWhenEmpty": true },
+              "columns": [
+                { "key": "kind", "width": 160 },
+                { "key": "number", "width": 200 },
+                { "key": "title", "width": 360 },
+                { "width": 110, "actions": [{ "key": "open", "url": "/p/{page}?id={id}" }] }
+              ]
+            },
+            {
               "id": "timeline-filters",
               "filters": [
                 { "name": "id", "label": { "en": "Letter", "fa": "نامه" }, "hidden": true },
@@ -4837,8 +4855,80 @@
               { "use": "words-of-a-letter" },
               { "name": "priorityText", "expression": "row.priority", "texts": "correspondence.letter.priority" },
               { "name": "confidentialityText", "expression": "row.confidentiality", "texts": "correspondence.letter.confidentiality" },
-              { "name": "categoryText", "expression": "row.category", "texts": "correspondence.letter.category" }
+              { "name": "categoryText", "expression": "row.category", "texts": "correspondence.letter.category" },
+              { "name": "partyTypeText", "expression": "row.partyType", "texts": "correspondence.party.party-type" }
             ]
+          },
+          "letter-linked": {
+            "title": { "fa": "سوابق مرتبط نامه", "en": "Linked records of the letter" },
+            "description": {
+              "fa": "مدارک، اقلام VDR، درخواست‌های خرید و ترنسمیتال‌هایی که هنگام ثبت به نامه پیوند خورده‌اند؛ فقط آن‌هایی که خواننده اجازه‌ی دیدنشان را دارد.",
+              "en": "The documents, VDR items, requisitions and transmittals linked when the letter was registered; only those the reader may see."
+            },
+            "permission": "Correspondence.View",
+            "source": "letter-linked-rows",
+            "args": { "letterId": "param:id" },
+            "stages": [
+              { "join": { "source": "letter-history-head", "args": { "id": "param:id" }, "columns": { "letter": "id" } } },
+              { "where": "not isEmpty(row.letter)" },
+              {
+                "texts": {
+                  "kind": {
+                    "of": "page",
+                    "texts": {
+                      "eng-doc-details": { "fa": "مدرک مهندسی", "en": "Engineering document" },
+                      "vdr-details": { "fa": "قلم VDR", "en": "VDR item" },
+                      "mr-details": { "fa": "درخواست خرید", "en": "Material requisition" },
+                      "transmittal-details": { "fa": "ترنسمیتال", "en": "Transmittal" }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "letter-linked-rows": {
+            "title": { "fa": "سوابق مرتبط از همه‌ی ماژول‌ها", "en": "Linked records of every module" },
+            "permission": "Correspondence.View",
+            "provider": "rows-union",
+            "sources": ["letter-linked-documents", "letter-linked-vdr-items", "letter-linked-requisitions", "letter-linked-transmittals"],
+            "pass": ["letterId"],
+            "sort": ["page", "number"]
+          },
+          "letter-linked-documents": {
+            "title": { "fa": "مدارک مهندسی مرتبط", "en": "Linked engineering documents" },
+            "permission": "EngineeringDocuments.View",
+            "model": "documents.item",
+            "fields": ["id", "document-no", "title"],
+            "where": { "is-active": true, "id": { "linkedFrom": { "model": "correspondence.letter", "field": "linked-documents", "id": "param:letterId" } } },
+            "computed": [{ "name": "page", "expression": "'eng-doc-details'" }],
+            "as": { "number": "document-no" }
+          },
+          "letter-linked-vdr-items": {
+            "title": { "fa": "اقلام VDR مرتبط", "en": "Linked VDR items" },
+            "permission": "VDR.View",
+            "model": "vdr.item",
+            "fields": ["id", "document-number", "title"],
+            "where": { "is-active": true, "id": { "linkedFrom": { "model": "correspondence.letter", "field": "linked-vdr-items", "id": "param:letterId" } } },
+            "computed": [{ "name": "page", "expression": "'vdr-details'" }],
+            "as": { "number": "document-number" }
+          },
+          "letter-linked-requisitions": {
+            "title": { "fa": "درخواست‌های خرید مرتبط", "en": "Linked material requisitions" },
+            "permission": "MaterialRequisition.View",
+            "model": "supply.material-requisition",
+            "fields": ["id", "mr-number", "description"],
+            "where": { "is-active": true, "id": { "linkedFrom": { "model": "correspondence.letter", "field": "linked-requisitions", "id": "param:letterId" } } },
+            "computed": [{ "name": "page", "expression": "'mr-details'" }],
+            "as": { "number": "mr-number", "title": "description" }
+          },
+          "letter-linked-transmittals": {
+            "title": { "fa": "ترنسمیتال‌های مرتبط", "en": "Linked transmittals" },
+            "permission": "Transmittal.View",
+            "model": "documents.transmittal",
+            "fields": ["id", "transmittal-no", "description"],
+            "where": { "is-active": true, "id": { "linkedFrom": { "model": "correspondence.letter", "field": "linked-transmittals", "id": "param:letterId" } } },
+            "computed": [{ "name": "page", "expression": "'transmittal-details'" }],
+            "as": { "number": "transmittal-no", "title": "description" }
           },
           "letter-conversation": {
             "title": { "fa": "رشته‌ی مکاتبه", "en": "Letter conversation" },
