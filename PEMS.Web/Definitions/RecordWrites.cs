@@ -225,7 +225,7 @@ public static partial class RecordWrites
     }
 
     /// <summary>The defaults for what the post left empty: the action's own (<c>defaults</c>), then, for a new row only, each field's.</summary>
-    internal static ActionOutcome? ApplyDefaults(RecordModel type, JsonObject? parameters, Dictionary<string, object?> row, string? userName,
+    public static ActionOutcome? ApplyDefaults(RecordModel type, JsonObject? parameters, Dictionary<string, object?> row, string? userName,
         int? employee = null, int? userId = null, string? fullName = null, bool isNew = true)
     {
         bool Empty(string name) => row.GetValueOrDefault(name) is null or "";
