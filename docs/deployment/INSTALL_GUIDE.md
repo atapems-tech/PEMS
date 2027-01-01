@@ -43,6 +43,26 @@ ALTER ROLE db_owner ADD MEMBER [NT SERVICE\PEMS];
 [2022](https://learn.microsoft.com/sql/sql-server/editions-and-components-of-sql-server-2022) and
 [2025](https://learn.microsoft.com/sql/sql-server/editions-and-components-of-sql-server-2025), read on 2027-01-01.
 
+## Check the server first
+
+This looks at the server, the database, the folders, the network and the clocks, and changes nothing. The answers file holds settings, one per line, as the
+settings files do; without one the settings that are there are checked.
+
+```powershell
+@'
+Data__Directory=D:\PEMS-data
+ConnectionStrings__PEMSConnection=Server=.;Database=pems;Integrated Security=true;TrustServerCertificate=true
+urls=https://*:443
+Fido2__Origins__0=https://pems.example.com
+'@ | Set-Content answers.env -Encoding utf8
+.\PEMS.Web.exe check answers.env
+.\PEMS.Web.exe check --json answers.env   # the same for a program, in both languages
+```
+
+Each line is good, a note (it works, but you should know) or a stop, with what to do. The program ends with 0 when nothing stops, with 1 when something does, and
+with 2 when it cannot read the answers. Delete the file afterwards when it holds a password. Later the same list stands in the program: System Monitoring, Checks
+of the server; it can be printed.
+
 ## The first start
 
 Start the program and open its address: the page shows how far it is and opens by itself. A first start makes the tables and the definitions; this takes a few

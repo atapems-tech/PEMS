@@ -1,9 +1,16 @@
 using Microsoft.Extensions.Hosting.WindowsServices;
 using PEMS.Application.Definitions;
 using PEMS.UI;
+using PEMS.Web.Checks;
 using PEMS.Web.Configuration;
 using PEMS.Web.Hubs;
 using PEMS.Web.Licensing;
+
+if (args is [CheckCommand.Name, ..])   // the checks of this server; nothing is started
+{
+    Console.OutputEncoding = System.Text.Encoding.UTF8;
+    return await CheckCommand.RunAsync(args, Console.Out);
+}
 
 // The start, step by step. Each step stands in PEMS.Web/Configuration/Start*.cs.
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
@@ -39,6 +46,7 @@ var app = builder.Build();
 app.UsePemsPipeline();
 app.MapPemsAddresses();
 app.Run();
+return 0;
 
 /// <summary>Public, so that the tests can start the application.</summary>
 public partial class Program { }

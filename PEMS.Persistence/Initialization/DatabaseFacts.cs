@@ -34,7 +34,9 @@ public sealed record DatabaseFacts
     public string Login { get; init; } = "";
     public bool OwnsServer { get; init; }
     public bool MayCreateDatabase { get; init; }
+    /// <summary>The clock of the database server, and the one of this machine at the same moment.</summary>
     public DateTimeOffset Now { get; init; }
+    public DateTimeOffset Here { get; init; }
     public bool Exists { get; init; }
     public bool MayOpen { get; init; }
     public string? Collation { get; init; }
@@ -87,6 +89,7 @@ public sealed record DatabaseFacts
             OwnsServer = row.GetInt32(6) == 1,
             MayCreateDatabase = row.GetInt32(7) == 1,
             Now = row.GetDateTimeOffset(8),
+            Here = DateTimeOffset.Now,
             Exists = !row.IsDBNull(9),
         };
     }

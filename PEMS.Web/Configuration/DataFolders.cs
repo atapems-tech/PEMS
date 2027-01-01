@@ -25,11 +25,12 @@ public sealed class DataFolders(string? directory)
     /// <summary>The full path of a path setting; <paramref name="without"/> is the folder a relative one lies below when there is no data folder.</summary>
     public string PathOf(string setting, string without) => Path.GetFullPath(setting, Root ?? without);
 
-    /// <summary>Makes each folder that is missing and writes one small file into it; the folders that refuse, with the reason of the system.</summary>
-    public IReadOnlyDictionary<string, string> Refused()
+    /// <summary>Makes each folder that is missing and writes one small file into it; the folders that refuse, with the reason of the system. Without <paramref
+    /// name="make"/> only the folders that are there are tried.</summary>
+    public IReadOnlyDictionary<string, string> Refused(bool make = true)
     {
         var refused = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var folder in All)
+        foreach (var folder in make || Root is null ? All : [Root, .. All.Where(Directory.Exists)])
             try
             {
                 Directory.CreateDirectory(folder);
