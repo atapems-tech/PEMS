@@ -16,8 +16,11 @@ public static class RecoveryMethods
     /// <summary>A request for help from the page of the forgotten password; the password is not changed by it.</summary>
     public const string ForgotPassword = "ForgotPassword";
 
+    /// <summary>The code of the setup page, which makes the first administrator of a new installation.</summary>
+    public const string SetupCode = "SetupCode";
+
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal) { SecondAdminReset, RecoveryCode, BreakGlass, VendorToken,
-        AdminConsole, ForgotPassword };
+        AdminConsole, ForgotPassword, SetupCode };
 
     public static bool IsKnown(string? method) => method != null && All.Contains(method);
 }
@@ -28,6 +31,9 @@ public static class RecoveryEventTypes
 
     /// <summary>A user of any role asked for help with a forgotten password.</summary>
     public const string PasswordHelp = "PasswordHelp";
+
+    /// <summary>The first administrator of a new installation was made, or somebody tried to.</summary>
+    public const string FirstAdministrator = "FirstAdministrator";
 }
 
 public static class RecoveryResults

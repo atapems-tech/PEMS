@@ -8,7 +8,7 @@ public class SurfaceAndPackageTests
 {
     [Theory]
     [InlineData("/Account/Login", true)] [InlineData("/account/logout", true)] [InlineData("/Admin/License", false)] [InlineData("/p/license", true)] [InlineData("/f/license-upload", true)] [InlineData("/f/license-requests", false)]
-    [InlineData("/p/quick-setup", true)] [InlineData("/health/database", true)] [InlineData("/Culture/Set", true)]
+    [InlineData("/p/quick-setup", true)] [InlineData("/setup", true)] [InlineData("/first-run/next/Licence", true)] [InlineData("/AccountRecovery", true)] [InlineData("/break-glass", true)] [InlineData("/health/database", true)] [InlineData("/Culture/Set", true)]
     [InlineData("/", false)] [InlineData("/Equipment", false)] [InlineData("/Admin/Users", false)] [InlineData("/p/licenses", false)]
     [InlineData("/Accounting", false)] [InlineData("/api/work-orders", false)] [InlineData(null, false)]
     public void Only_allowlisted_surfaces_are_free(string? path, bool free)

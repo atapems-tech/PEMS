@@ -1,5 +1,4 @@
 using System.Data;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using PEMS.Application.Checks;
@@ -9,6 +8,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Initialization;
+using PEMS.Persistence.Recovery;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Persistence.Services;
@@ -22,24 +22,23 @@ public class DatabaseUpdateService : IDatabaseUpdateService
     private readonly ILogger<DatabaseUpdateService> _logger;
     private readonly int _migrationCommandTimeoutMinutes;
     private readonly bool _backupBeforeUpdate;
-    private readonly string? _backupDirectory;
+    private readonly BackupStore? _backups;
     private readonly DefinitionInstall? _install;
 
     /// <param name="migrationCommandTimeoutMinutes">Setting Database:MigrationCommandTimeoutMinutes; the host always passes it. The default exists only so
     /// tests can build the service without the settings.</param>
-    /// <param name="backupBeforeUpdate">setting Database:BackupBeforeUpdate: an update first takes a COPY_ONLY backup and is not started when
-    /// the backup fails.</param>
-    /// <param name="backupDirectory">Setting Database:BackupDirectory: a folder on the SQL Server machine; empty = the instance's default backup
-    /// folder.</param>
+    /// <param name="backupBeforeUpdate">setting Database:BackupBeforeUpdate: an update first takes a backup and is not started when the backup
+    /// fails.</param>
+    /// <param name="backups">what takes that backup; needed when there is one.</param>
     /// <param name="install">what follows the schema, the definitions of this version; null in a test of the schema alone.</param>
     public DatabaseUpdateService(PEMSDbContext db, ILogger<DatabaseUpdateService> logger, int migrationCommandTimeoutMinutes = 10,
-        bool backupBeforeUpdate = false, string? backupDirectory = null, DefinitionInstall? install = null)
+        bool backupBeforeUpdate = false, BackupStore? backups = null, DefinitionInstall? install = null)
     {
         _db = db;
         _logger = logger;
         _migrationCommandTimeoutMinutes = migrationCommandTimeoutMinutes;
         _backupBeforeUpdate = backupBeforeUpdate;
-        _backupDirectory = string.IsNullOrWhiteSpace(backupDirectory) ? null : backupDirectory.Trim();
+        _backups = backups;
         _install = install;
     }
 
@@ -226,7 +225,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
     {
         try
         {
-            run.BackupFile = await BackupAsync(ct);
+            run.BackupFile = _backups!.DatabaseFileOf(await _backups.MakeAsync(BackupKind.BeforeUpdate, run.PerformedBy, ct));
             _logger.LogInformation("Database pre-update backup written to {BackupFile}.", run.BackupFile);
             return null;
         }
@@ -237,52 +236,6 @@ public class DatabaseUpdateService : IDatabaseUpdateService
             run.Error = Truncate("Pre-update backup failed: " + reason, 2000);
             return reason;
         }
-    }
-
-    /// <summary>Full COPY_ONLY backup of the current database (does not break the customer's own backup chain), with CHECKSUM. The folder is on the SQL
-    /// Server machine: Database:BackupDirectory, or the instance default backup folder. Restore: docs/deployment/CODE_FIRST_DATABASE.md "Rollback".</summary>
-    private async Task<string> BackupAsync(CancellationToken ct)
-    {
-        var connection = _db.Database.GetDbConnection();
-        var wasClosed = connection.State != ConnectionState.Open;
-        if (wasClosed) await connection.OpenAsync(ct);
-        try
-        {
-            var directory = _backupDirectory;
-            if (directory is null)
-            {
-                await using var folder = connection.CreateCommand();
-                // InstanceDefaultBackupPath exists from SQL Server 2019; older instances fall back to the data folder.
-                folder.CommandText =
-                    "SELECT CAST(COALESCE(SERVERPROPERTY('InstanceDefaultBackupPath'), SERVERPROPERTY('InstanceDefaultDataPath')) AS nvarchar(4000))";
-                directory = await folder.ExecuteScalarAsync(ct) as string;
-                if (string.IsNullOrWhiteSpace(directory))
-                    throw new InvalidOperationException(
-                        Say("database.backupFolderUnknown"));
-            }
-
-            var file = BackupFilePath(directory, connection.Database, Clock.UtcNow);
-            await using var command = connection.CreateCommand();
-            command.CommandTimeout = _migrationCommandTimeoutMinutes * 60;
-            command.CommandText = "BACKUP DATABASE @database TO DISK = @file WITH COPY_ONLY, INIT, CHECKSUM";
-            command.Parameters.Add(new SqlParameter("@database", SqlDbType.NVarChar, 128) { Value = connection.Database });
-            command.Parameters.Add(new SqlParameter("@file", SqlDbType.NVarChar, 4000) { Value = file });
-            await command.ExecuteNonQueryAsync(ct);
-            return file;
-        }
-        finally
-        {
-            if (wasClosed) await connection.CloseAsync();
-        }
-    }
-
-    /// <summary>"&lt;folder&gt;&lt;sep&gt;&lt;database&gt;_preupdate_yyyyMMdd_HHmmss.bak"; the separator follows the folder (a Linux SQL Server in a
-    /// container uses '/'). Characters other than letters, digits, '-' and '_' in the database name become '_'.</summary>
-    public static string BackupFilePath(string directory, string database, DateTime utcNow)
-    {
-        var separator = directory.Contains('/') && !directory.Contains('\\') ? '/' : '\\';
-        var safeName = new string(database.Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' ? c : '_').ToArray());
-        return directory.TrimEnd('/', '\\') + separator + $"{safeName}_preupdate_{utcNow:yyyyMMdd_HHmmss}.bak";
     }
 
     private async Task<bool> HasUserTablesAsync(CancellationToken ct)

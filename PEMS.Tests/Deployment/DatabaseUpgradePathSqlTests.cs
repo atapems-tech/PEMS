@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Logging.Abstractions;
 using PEMS.Application.DTOs;
+using PEMS.Persistence.Recovery;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Initialization;
 using PEMS.Persistence.Services;
@@ -203,7 +204,8 @@ public class DatabaseUpgradePathSqlTests : IClassFixture<DatabaseUpgradePathSqlT
     }
 
     private static DatabaseUpdateService NewService(PEMSDbContext ctx, bool backupBeforeUpdate = false, string? backupDirectory = null)
-        => new(ctx, NullLogger<DatabaseUpdateService>.Instance, 30, backupBeforeUpdate, backupDirectory);
+        => new(ctx, NullLogger<DatabaseUpdateService>.Instance, 30, backupBeforeUpdate,
+            BackupStore.DatabaseOnly(ctx.Database.GetConnectionString()!, 30, backupDirectory, NullLogger<BackupStore>.Instance));
 
     private static async Task<string> DefaultBackupFolderAsync(string master)
     {

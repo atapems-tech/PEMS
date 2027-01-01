@@ -4,6 +4,7 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Initialization;
+using PEMS.Persistence.Recovery;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Web.Definitions;
@@ -19,14 +20,14 @@ public static class StartDatabase
     {
         var timeoutMinutes = configuration.RequiredInt("Database:MigrationCommandTimeoutMinutes");
         var backupFirst = configuration.RequiredBool("Database:BackupBeforeUpdate");
-        var backupDirectory = configuration["Database:BackupDirectory"];   // may be empty: the backup folder of the SQL Server
         services.AddScoped<IDatabaseUpdateService>(sp => new DatabaseUpdateService(
             sp.GetRequiredService<PEMSDbContext>(),
             sp.GetRequiredService<ILogger<DatabaseUpdateService>>(),
             timeoutMinutes,
             backupFirst,
-            backupDirectory,
+            sp.GetRequiredService<BackupStore>(),
             sp.GetRequiredService<DefinitionInstall>()));
+        services.AddPemsBackup(configuration);
         services.AddPemsInstall(configuration);
 
         // One start at a time per database: a second instance waits this long for the first

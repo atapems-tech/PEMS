@@ -4,8 +4,8 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Configuration;
 
 /// <summary>Where a start stands: the web server answers, the database is waited for, it is brought to this version, and then the program is open or the start
-/// has stopped.</summary>
-public enum StartState { Starting, Waiting, Updating, Ready, Stopped }
+/// has stopped. Restoring: a backup comes back, then the program starts again.</summary>
+public enum StartState { Starting, Waiting, Updating, Ready, Stopped, Restoring }
 
 /// <summary>The state of this start, written by <see cref="StartWork"/> and read by <see cref="StartGate"/>.</summary>
 public sealed class ProgramStart
@@ -15,6 +15,7 @@ public sealed class ProgramStart
     public sealed record Step(StartState State, TranslatableText Told, string? Detail);
 
     private readonly TaskCompletionSource _settled = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource<(string Backup, string? By)> _restore = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private volatile Step _now = new(StartState.Starting, DefaultTexts.Text("start.starting"), null);
 
     public Step Now => _now;
@@ -23,6 +24,13 @@ public sealed class ProgramStart
     /// <summary>Ends when the program is open or its start has stopped.</summary>
     public Task Settled => _settled.Task;
 
+    /// <summary>Ends when an administrator asks for the restore of a backup; <see cref="StartWork"/> waits for it.</summary>
+    public Task<(string Backup, string? By)> RestoreAsked => _restore.Task;
+
+    /// <summary>False when one is asked for already.</summary>
+    public bool AskRestore(string backup, string? by) => _restore.TrySetResult((backup, by));
+
+    public void Restores() => Set(new(StartState.Restoring, DefaultTexts.Text("start.restoring"), null));
     public void Waits(string why) => Set(new(StartState.Waiting, DefaultTexts.Text("start.waiting"), why));
     public void Updates() => Set(new(StartState.Updating, DefaultTexts.Text("start.updating"), null));
     public void Opens() => Set(new(StartState.Ready, DefaultTexts.Text("start.ready"), null));

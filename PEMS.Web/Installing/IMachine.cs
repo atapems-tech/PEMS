@@ -1,0 +1,28 @@
+namespace PEMS.Web.Installing;
+
+/// <summary>What an installation changes on the server outside its own folders.</summary>
+public interface IMachine
+{
+    bool HasService(string name);
+    Task MakeServiceAsync(string name, string program, IReadOnlyDictionary<string, string> environment, CancellationToken ct);
+    /// <summary>Stops it first; nothing when it is not there.</summary>
+    Task DeleteServiceAsync(string name);
+    Task StopServiceAsync(string name);
+    void StartService(string name);
+    bool IsStopped(string name);
+
+    /// <summary>Administrators and Windows everything, the accounts given may change files, nobody else anything.</summary>
+    /// <param name="readers">all users of the server may read.</param>
+    void Protect(string folder, IReadOnlyList<string> accounts, bool readers = false);
+    /// <summary>One more account that may change the files of a folder; false when Windows does not know it.</summary>
+    bool Allow(string folder, string account);
+
+    /// <summary>The database, made when it is missing, and the account of the service as its owner; by the rights of whoever installs.</summary>
+    Task OpenDatabaseAsync(string connectionString, string account, CancellationToken ct);
+
+    Task OpenPortAsync(string rule, int port, CancellationToken ct);
+    Task ClosePortAsync(string rule);
+
+    /// <summary>The state the program tells this server about itself; null while it does not answer.</summary>
+    Task<(string State, string? Reason)?> StateAsync(int port, CancellationToken ct);
+}

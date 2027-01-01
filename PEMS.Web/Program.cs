@@ -4,12 +4,19 @@ using PEMS.UI;
 using PEMS.Web.Checks;
 using PEMS.Web.Configuration;
 using PEMS.Web.Hubs;
+using PEMS.Web.Installing;
 using PEMS.Web.Licensing;
 
 if (args is [CheckCommand.Name, ..])   // the checks of this server; nothing is started
 {
     Console.OutputEncoding = System.Text.Encoding.UTF8;
     return await CheckCommand.RunAsync(args, Console.Out);
+}
+
+if (InstallCommand.Knows(args))   // the installer's work on this server; nothing is started here
+{
+    Console.OutputEncoding = System.Text.Encoding.UTF8;
+    return await InstallCommand.RunAsync(args, Console.Out);
 }
 
 // The start, step by step. Each step stands in PEMS.Web/Configuration/Start*.cs.
@@ -19,7 +26,9 @@ QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 if (WindowsServiceHelpers.IsWindowsService()) Directory.SetCurrentDirectory(AppContext.BaseDirectory);
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddWindowsService(service => service.ServiceName = "PEMS");   // nothing unless Windows started it as a service
+// Nothing unless Windows started it as a service
+builder.Services.AddWindowsService(service =>
+    service.ServiceName = Environment.GetEnvironmentVariable(Installation.InstanceVariable) ?? InstallAnswers.DefaultInstance);
 builder.AddPemsLogging();
 builder.Services.AddSingleton(TimeProvider.System);   // the licence keeps its own seal of time; everything else reads Clock
 

@@ -109,12 +109,24 @@ public static class EnvFiles
         return new EnvFileSet(envName, directory, values, loaded, secretsFound);
     }
 
+    /// <summary>The file with the answers of the installer and of the page of the server settings; it is read after the other files of its folder.</summary>
+    public const string OwnName = "installation";
+
+    /// <summary>A line <see cref="Parse"/> reads as <paramref name="value"/>.</summary>
+    public static string Line(string key, string value)
+    {
+        if (value.Any(char.IsControl)) throw new ArgumentException($"The value of {key} is not one line.", nameof(value));
+        var quoted = value.Length != value.Trim().Length || (value.Length >= 2 && value[0] is '"' or '\'' && value[^1] == value[0]);
+        return $"{key.Replace(":", "__")}={(quoted ? $"\"{value}\"" : value)}";
+    }
+
     /// <summary>The files a client keeps outside the program: every .env file of the first folder by name, then every one of the second; a later value wins.
     /// Null when there is none.</summary>
     public static EnvFileSet? LoadFolders(string settings, string secrets)
     {
         static string[] In(string folder) => Directory.Exists(folder)
-            ? Directory.GetFiles(folder, "*.env").Order(StringComparer.OrdinalIgnoreCase).ToArray() : [];
+            ? Directory.GetFiles(folder, "*.env").OrderBy(file => Path.GetFileName(file).StartsWith(OwnName + ".", StringComparison.OrdinalIgnoreCase))
+                .ThenBy(file => file, StringComparer.OrdinalIgnoreCase).ToArray() : [];
         var (open, secret) = (In(settings), In(secrets));
         if (open.Length + secret.Length == 0) return null;
 

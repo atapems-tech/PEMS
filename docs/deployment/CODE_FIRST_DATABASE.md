@@ -173,6 +173,8 @@ comm -23 <(git ls-files PEMS.Migrations/Migrations | ids | awk -v l="<lastMigrat
 An update is rolled back by restoring the pre-update backup and deploying the previous application version.
 With `BackupBeforeUpdate=true` the file is `<database>_preupdate_<yyyyMMdd_HHmmss>.bak` (UTC) in `BackupDirectory` or
 the instance's default backup folder; Admin > Database Update shows it in the run history and the log names it.
+With a data folder (`Data__Directory`) the backup holds the files too and stands on the page of the backups:
+[BACKUP_AND_RESTORE.md](BACKUP_AND_RESTORE.md). The steps below are for an installation without one.
 
 1. Stop the application (or the container) so nothing writes to the database.
 2. On the SQL Server (sqlcmd or SSMS, as a login allowed to restore):
@@ -186,5 +188,5 @@ the instance's default backup folder; Admin > Database Update shows it in the ru
 3. Deploy the previous application version and start it. Its startup check sees an up-to-date database
    (`/health/database` = 200). Starting the new version again would simply re-apply the update.
 
-The backups are not deleted automatically; remove old ones by hand once the update has been accepted. A login that may
+Without a data folder the backups are not deleted automatically; remove old ones by hand once the update has been accepted. A login that may
 not back up (shared hosting) keeps `BackupBeforeUpdate=false` and takes the host's backup before an update.

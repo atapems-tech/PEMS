@@ -319,7 +319,7 @@ public class AdminRecoveryCodeServiceTests
         for (var i = 0; i < 10; i++) Assert.True(limiter.AttemptAcquire(Request("GET", "10.0.0.5")).IsAcquired);
 
         // the policy is really set on the pages without sign-in
-        foreach (var controller in new[] { typeof(AccountRecoveryController), typeof(BreakGlassController) })
+        foreach (var controller in new[] { typeof(AccountRecoveryController), typeof(BreakGlassController), typeof(SetupController) })
         {
             Assert.Equal(RecoveryRateLimiting.PolicyName, controller.GetCustomAttribute<EnableRateLimitingAttribute>()?.PolicyName);
             Assert.NotNull(controller.GetCustomAttribute<AllowAnonymousAttribute>());

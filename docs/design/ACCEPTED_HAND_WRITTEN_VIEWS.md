@@ -20,6 +20,9 @@ They stand in the modules `admin` and `workspace`, marked `program: true`: read-
 | `admin.values-shown-once` | `values-shown-once` | `FormHostController` |
 | `admin.status` | `status-page` | `StatusPage` |
 | `admin.start` | `start-page` | `StartGate` |
+| `admin.setup` | `setup` | `SetupController` |
+| `admin.first-run` | `first-run-licence`, `first-run-finish` | `FirstRunController` |
+| `admin.server-settings` | `server-settings` | `ServerSettingsController` |
 | `admin.auth-frames` | the frames around them | `_AuthLayout` |
 
 1. The controller names its page by a constant. No address opens one, and a stored definition of the same key is never read in its place.

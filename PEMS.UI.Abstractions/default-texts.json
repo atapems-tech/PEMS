@@ -1301,6 +1301,82 @@
       "en": "Free some space on that drive, or move the database to a larger one.",
       "fa": "روی آن درایو جا باز کنید یا پایگاه داده را به درایو بزرگ‌تری ببرید."
     },
+    "backup.noFolder": {
+      "en": "Backups need a data folder (Data__Directory). Without one, the backup of the database server is yours to make.",
+      "fa": "پشتیبان‌گیری به پوشهٔ داده (Data__Directory) نیاز دارد. بدون آن، پشتیبان پایگاه داده را خودتان روی سرور بگیرید."
+    },
+    "backup.atWork": {
+      "en": "A backup or a restore is running now.",
+      "fa": "اکنون یک پشتیبان‌گیری یا بازگردانی در حال انجام است."
+    },
+    "backup.idle": {
+      "en": "Nothing is running.",
+      "fa": "اکنون کاری در حال انجام نیست."
+    },
+    "backup.daily": {
+      "en": "Every day at {0} (time of the server). At most {1} are kept, none longer than {2} days.",
+      "fa": "هر روز ساعت {0} (به وقت سرور). حداکثر {1} پشتیبان می‌ماند و هیچ‌کدام بیش از {2} روز نگه داشته نمی‌شود."
+    },
+    "backup.notDaily": {
+      "en": "No daily backup. At most {0} are kept, none longer than {1} days.",
+      "fa": "پشتیبان روزانه ندارد. حداکثر {0} پشتیبان می‌ماند و هیچ‌کدام بیش از {1} روز نگه داشته نمی‌شود."
+    },
+    "backup.filesDamaged": {
+      "en": "The files of the backup are not as they were written.",
+      "fa": "فایل‌های این پشتیبان با آنچه نوشته شده بود یکی نیست."
+    },
+    "backup.cut": {
+      "en": "The restore was cut before it was done.",
+      "fa": "بازگردانی پیش از پایان قطع شد."
+    },
+    "backup.refused.time": {
+      "en": "Write the time as 02:30.",
+      "fa": "ساعت را مانند 02:30 بنویسید."
+    },
+    "backup.refused.number": {
+      "en": "Write a number from 1 to {0}.",
+      "fa": "عددی از ۱ تا {0} بنویسید."
+    },
+    "backup.refused.broken": {
+      "en": "This backup is not good, so it cannot be restored.",
+      "fa": "این پشتیبان سالم نیست و نمی‌توان آن را بازگرداند."
+    },
+    "backup.refused.newer": {
+      "en": "This backup comes from a newer version of the program ({0}). Install that version first.",
+      "fa": "این پشتیبان از نسخهٔ جدیدتری از برنامه است ({0}). نخست آن نسخه را نصب کنید."
+    },
+    "backup.refused.files": {
+      "en": "The files of this backup are not there.",
+      "fa": "فایل‌های این پشتیبان موجود نیست."
+    },
+    "backup.refused.right": {
+      "en": "The account {0} may not restore a database. Give it the server role dbcreator, or restore by hand (docs/deployment/BACKUP_AND_RESTORE.md).",
+      "fa": "حساب {0} اجازهٔ بازگرداندن پایگاه داده را ندارد. نقش dbcreator را در سرور به آن بدهید یا دستی بازگردانید (docs/deployment/BACKUP_AND_RESTORE.md)."
+    },
+    "backup.refused.space": {
+      "en": "There is not enough space in {0}: {1} MB are free, {2} MB are needed.",
+      "fa": "در {0} جای کافی نیست: {1} مگابایت خالی است و {2} مگابایت لازم است."
+    },
+    "backup.restore.Running": {
+      "en": "{0}: the restore of {1} is running.",
+      "fa": "{0}: بازگرداندن {1} در حال انجام است."
+    },
+    "backup.restore.Done": {
+      "en": "{0}: {1} was restored.",
+      "fa": "{0}: {1} بازگردانده شد."
+    },
+    "backup.restore.NotStarted": {
+      "en": "{0}: {1} was not restored and nothing was changed. {2}",
+      "fa": "{0}: {1} بازگردانده نشد و چیزی تغییر نکرد. {2}"
+    },
+    "backup.restore.WentBack": {
+      "en": "{0}: {1} could not be restored; the state before it is back. {2}",
+      "fa": "{0}: بازگرداندن {1} انجام نشد و وضعیت پیش از آن برگشت. {2}"
+    },
+    "backup.restore.NeedsHelp": {
+      "en": "{0}: {1} could not be restored, and neither could the state before it. {2}",
+      "fa": "{0}: نه {1} بازگردانده شد و نه وضعیت پیش از آن. {2}"
+    },
     "start.starting": {
       "en": "PEMS is starting.",
       "fa": "PEMS در حال راه‌اندازی است."
@@ -1313,6 +1389,10 @@
       "en": "The database is being brought to this version. This can take a few minutes.",
       "fa": "پایگاه داده در حال آماده شدن برای این نسخه است. این کار ممکن است چند دقیقه طول بکشد."
     },
+    "start.restoring": {
+      "en": "A backup is being restored. This can take a few minutes.",
+      "fa": "یک پشتیبان در حال بازگردانی است. این کار ممکن است چند دقیقه طول بکشد."
+    },
     "start.ready": {
       "en": "PEMS is open.",
       "fa": "PEMS باز است."
@@ -1324,6 +1404,10 @@
     "start.next.stopped": {
       "en": "Please tell the administrator of the server: the log of the program names the reason.",
       "fa": "لطفاً به مدیر سرور خبر دهید: دلیل در گزارش (log) برنامه نوشته شده است."
+    },
+    "start.next.restoring": {
+      "en": "PEMS starts again by itself after that. Then please sign in again.",
+      "fa": "PEMS پس از آن خودش دوباره راه می‌افتد. سپس دوباره وارد شوید."
     },
     "start.stopped.Failed": {
       "en": "PEMS could not start.",
@@ -1345,6 +1429,10 @@
       "en": "PEMS could not start: the database holds tables of another program. Nothing was changed.",
       "fa": "PEMS راه‌اندازی نشد: در پایگاه داده جدول‌های برنامهٔ دیگری هست. هیچ چیزی تغییر نکرد."
     },
+    "start.stopped.Restore": {
+      "en": "PEMS could not start: a backup was not restored to the end, and the state before it is not back either.",
+      "fa": "PEMS راه‌اندازی نشد: بازگرداندن یک پشتیبان کامل نشد و وضعیت پیش از آن هم برنگشته است."
+    },
     "start.step.database": "texts.environment.group.database",
     "start.step.update": {
       "en": "Tables and definitions",
@@ -1354,6 +1442,23 @@
       "en": "Open",
       "fa": "آمادهٔ کار"
     },
+    "setup.noAdministrator": {
+      "en": "This installation has no administrator yet. Open its address in a browser to make one.",
+      "fa": "این سامانه هنوز مدیری ندارد. برای ساختن آن، نشانی سامانه را در مرورگر باز کنید."
+    },
+    "setup.code.wrong": { "en": "This is not the setup code.", "fa": "کد راه‌اندازی درست نیست." },
+    "setup.code.wait": {
+      "en": "Too many wrong codes. Wait ten minutes, then try again.",
+      "fa": "کد چند بار نادرست وارد شد. ده دقیقه صبر کنید و دوباره امتحان کنید."
+    },
+    "setup.step.Administrator": { "en": "Administrator", "fa": "مدیر" },
+    "setup.step.Licence": { "en": "Licence", "fa": "مجوز" },
+    "setup.step.Settings": { "en": "General settings", "fa": "تنظیمات عمومی" },
+    "setup.address.wrong": {
+      "en": "Enter an address without a path, such as https://pems.example.com.",
+      "fa": "نشانی را بدون مسیر وارد کنید، مانند https://pems.example.com."
+    },
+    "setup.step.Finish": { "en": "Finish", "fa": "پایان" },
     "migrator.refused": { "en": "The package is not run: {0}", "fa": "بسته اجرا نمی‌شود: {0}" },
     "migrator.action.install": { "en": "First install.", "fa": "نصب نخست." },
     "migrator.action.update": { "en": "Update.", "fa": "به‌روزرسانی." },
@@ -5032,6 +5137,7 @@
       "en": "request on the page of the forgotten password",
       "fa": "درخواست از صفحه‌ی فراموشی گذرواژه"
     },
+    "recovery.method.SetupCode": { "en": "setup code", "fa": "کد راه‌اندازی" },
     "recovery.accountTitle": { "en": "Recovery of an administrator account", "fa": "بازیابی حساب مدیر" },
     "recovery.helpTitle": { "en": "Help with a forgotten password", "fa": "درخواست کمک برای گذرواژه" },
     "recovery.helpAsked": {

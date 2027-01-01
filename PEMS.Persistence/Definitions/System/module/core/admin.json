@@ -1605,7 +1605,15 @@
               "layout": "detail-page",
               "permission": "core.database-update-run.read",
               "parts": {
-                "header": [{ "id": "actions", "blocks": [{ "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } }] }],
+                "header": [
+                  {
+                    "id": "actions",
+                    "blocks": [
+                      { "href": "/server-settings", "text": { "en": "Settings of the server", "fa": "تنظیمات سرور" } },
+                      { "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } }
+                    ]
+                  }
+                ],
                 "content": [
                   {
                     "id": "checks",
@@ -1628,6 +1636,199 @@
           },
           "sources": {
             "server-checks": { "description": { "en": "The checks of the server, made when they are opened", "fa": "بررسی‌های سرور، هنگام باز کردن صفحه" }, "provider": "server-checks" }
+          }
+        }
+      },
+      "admin.backups": {
+        "title": { "en": "Backups", "fa": "پشتیبان‌ها" },
+        "description": {
+          "en": "The backups of the database and the data folder: make one, plan them, see whether they are good, restore one",
+          "fa": "پشتیبان‌های پایگاه داده و پوشهٔ داده: گرفتن، زمان‌بندی، دیدن سالم بودن و بازگرداندن"
+        },
+        "payload": {
+          "screen": { "module": "admin", "slug": "backups" },
+          "menu": { "in": "admin.sub.monitoring", "order": 27, "key": "admin.backups", "icon": "bi-archive", "permission": "Definitions.View" },
+          "pages": {
+            "backups": {
+              "layout": "detail-page",
+              "permission": "Definitions.View",
+              "parts": {
+                "content": [
+                  {
+                    "id": "about",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "backups-about",
+                      "blocks": [
+                        {
+                          "text": {
+                            "en": "A backup holds the database and the data folder of one moment, and is read back before it counts as good. Copy the folder to another machine too: a backup on the same drive is lost with it.",
+                            "fa": "هر پشتیبان، پایگاه داده و پوشهٔ دادهٔ یک لحظه را در خود دارد و پیش از آنکه سالم شمرده شود دوباره خوانده می‌شود. پوشه را روی دستگاه دیگری هم کپی کنید: پشتیبانی که روی همان درایو است با آن از دست می‌رود."
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "plan",
+                    "record": "/d/backup-plan",
+                    "card": { "title": { "en": "Plan", "fa": "برنامه" } },
+                    "inputId": "backup-plan",
+                    "settings": { "variant": "minimal" },
+                    "bindings": { "record": { "source": "/d/backup-plan", "first": true } },
+                    "fields": [
+                      { "key": "plan", "label": { "en": "When", "fa": "زمان" } },
+                      { "key": "folder", "label": { "en": "Folder", "fa": "پوشه" } },
+                      { "key": "now", "label": { "en": "Now", "fa": "اکنون" } },
+                      { "key": "lastRestore", "label": { "en": "Last restore", "fa": "آخرین بازگردانی" } }
+                    ]
+                  },
+                  {
+                    "id": "make",
+                    "component": "action-button",
+                    "settings": {},
+                    "action": "backup-make",
+                    "label": { "en": "Make a backup now", "fa": "همین حالا پشتیبان بگیر" },
+                    "icon": "bi-archive"
+                  },
+                  {
+                    "id": "links",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "backups-links",
+                      "blocks": [{ "href": "/f/backup-plan", "text": { "en": "Change the plan", "fa": "تغییر برنامه" } }]
+                    }
+                  },
+                  {
+                    "id": "list",
+                    "grid": "/d/backups",
+                    "inputId": "backups",
+                    "settings": { "pageSize": 50, "height": 460 },
+                    "idField": "id",
+                    "columns": [
+                      { "key": "at", "header": { "en": "Made", "fa": "زمان" }, "width": 160, "type": "datetime" },
+                      {
+                        "key": "state",
+                        "header": { "en": "State", "fa": "وضعیت" },
+                        "width": 150,
+                        "type": "badge",
+                        "labels": {
+                          "Good": { "en": "Good", "fa": "سالم" },
+                          "Unread": { "en": "Not read back", "fa": "دوباره خوانده نشده" },
+                          "Broken": { "en": "Not good", "fa": "ناسالم" },
+                          "AtWork": { "en": "Being made", "fa": "در حال ساخت" },
+                          "Cut": { "en": "Cut off", "fa": "ناتمام" }
+                        },
+                        "tones": { "Good": "success", "Unread": "warning", "Broken": "danger", "AtWork": "info", "Cut": "danger" }
+                      },
+                      {
+                        "key": "kind",
+                        "header": { "en": "Why", "fa": "دلیل" },
+                        "width": 150,
+                        "labels": {
+                          "Asked": { "en": "Asked for", "fa": "درخواست کاربر" },
+                          "Planned": { "en": "Daily", "fa": "روزانه" },
+                          "BeforeUpdate": { "en": "Before an update", "fa": "پیش از به‌روزرسانی" },
+                          "BeforeRestore": { "en": "Before a restore", "fa": "پیش از بازگردانی" }
+                        }
+                      },
+                      { "key": "by", "width": 130 },
+                      { "key": "version", "width": 110 },
+                      { "key": "size", "header": { "en": "Size (MB)", "fa": "حجم (مگابایت)" }, "width": 110, "type": "number" },
+                      { "key": "place", "header": { "en": "Database file", "fa": "فایل پایگاه داده" }, "width": 320 },
+                      { "key": "fault", "header": { "en": "What went wrong", "fa": "خطا" }, "width": 260 },
+                      {
+                        "actions": [
+                          {
+                            "key": "restore",
+                            "label": { "en": "Restore", "fa": "بازگرداندن" },
+                            "url": "/f/backup-restore?id={id}",
+                            "showWhen": "row.canRestore",
+                            "icon": "bi-arrow-counterclockwise"
+                          }
+                        ]
+                      }
+                    ],
+                    "texts": { "empty": { "en": "No backup yet", "fa": "هنوز پشتیبانی نیست" } }
+                  }
+                ]
+              }
+            }
+          },
+          "forms": {
+            "backup-plan": {
+              "columns": 1,
+              "title": { "en": "Plan of the backups", "fa": "برنامهٔ پشتیبان‌گیری" },
+              "description": { "en": "When a backup is made by itself and how long backups are kept", "fa": "زمان پشتیبان خودکار و مدت نگه‌داری پشتیبان‌ها" },
+              "submitLabel": { "en": "Save", "fa": "ذخیره" },
+              "load": { "source": "backup-plan", "args": {} },
+              "cancelUrl": "/p/backups",
+              "save": { "handler": "backup.plan", "permission": "Definitions.Edit", "success": { "en": "The plan is saved.", "fa": "برنامه ذخیره شد." }, "redirect": "/p/backups" },
+              "fields": [
+                {
+                  "name": "dailyAt",
+                  "kind": "time",
+                  "label": { "en": "Every day at", "fa": "هر روز ساعت" },
+                  "helpText": { "en": "The time of the server. Left empty, no backup is made by itself.", "fa": "به وقت سرور. اگر خالی بماند، پشتیبان خودکار گرفته نمی‌شود." }
+                },
+                { "name": "keepCount", "kind": "number", "required": true, "min": 1, "max": 1000, "label": { "en": "Keep at most", "fa": "حداکثر تعداد پشتیبان‌ها" } },
+                {
+                  "name": "keepDays",
+                  "kind": "number",
+                  "required": true,
+                  "min": 1,
+                  "max": 3650,
+                  "label": { "en": "Keep for (days)", "fa": "مدت نگه‌داری (روز)" },
+                  "helpText": {
+                    "en": "The newest good backup always stays, and so does the one made before the last update.",
+                    "fa": "آخرین پشتیبان سالم و پشتیبان پیش از آخرین به‌روزرسانی همیشه می‌ماند."
+                  }
+                }
+              ]
+            },
+            "backup-restore": {
+              "columns": 1,
+              "title": { "en": "Restore a backup", "fa": "بازگرداندن پشتیبان" },
+              "description": { "en": "Puts the database and the data folder back to the moment of a backup", "fa": "پایگاه داده و پوشهٔ داده را به لحظهٔ یک پشتیبان برمی‌گرداند" },
+              "submitLabel": { "en": "Restore", "fa": "بازگرداندن" },
+              "load": { "source": "backups", "args": { "id": "param:id" } },
+              "cancelUrl": "/p/backups",
+              "save": {
+                "handler": "backup.restore",
+                "permission": "Definitions.Edit",
+                "stepUp": { "resource": "Backup", "action": "Restore" },
+                "success": { "en": "The restore begins. PEMS opens again by itself.", "fa": "بازگردانی آغاز شد. PEMS خودش دوباره باز می‌شود." },
+                "redirect": "/p/backups"
+              },
+              "fields": [
+                { "name": "at", "kind": "dateTime", "readOnly": true, "label": { "en": "Made", "fa": "زمان" } },
+                { "name": "version", "kind": "text", "readOnly": true, "label": { "en": "Version", "fa": "نسخه" } },
+                {
+                  "name": "understood",
+                  "kind": "switch",
+                  "required": true,
+                  "label": { "en": "Everything entered after this moment will be gone", "fa": "هرچه پس از این لحظه ثبت شده از بین می‌رود" },
+                  "helpText": {
+                    "en": "PEMS closes for everybody, makes a backup of now, and restores this one. If that fails, the state of now comes back. You need a passkey for this.",
+                    "fa": "PEMS برای همه بسته می‌شود، از وضعیت اکنون پشتیبان می‌گیرد و این یکی را بازمی‌گرداند. اگر نشود، وضعیت اکنون برمی‌گردد. برای این کار کلید عبور (passkey) لازم است."
+                  }
+                }
+              ]
+            }
+          },
+          "sources": {
+            "backups": { "description": { "en": "The backups of this installation", "fa": "پشتیبان‌های این نصب" }, "permission": "Definitions.View", "provider": "backups" },
+            "backup-plan": { "description": { "en": "The plan of the backups and what is running", "fa": "برنامهٔ پشتیبان‌گیری و کار در حال انجام" }, "permission": "Definitions.View", "provider": "backup-plan" }
+          },
+          "actions": {
+            "backup-make": {
+              "title": { "en": "Make a backup now", "fa": "گرفتن پشتیبان" },
+              "description": { "en": "Makes a backup of the database and the data folder in the background", "fa": "از پایگاه داده و پوشهٔ داده در پس‌زمینه پشتیبان می‌گیرد" },
+              "handler": "backup.make",
+              "permission": "Definitions.Edit",
+              "success": { "en": "The backup is being made. Refresh the page to see it.", "fa": "پشتیبان در حال ساخت است. برای دیدن آن صفحه را تازه کنید." },
+              "redirect": "/p/backups"
+            }
           }
         }
       },
@@ -1663,6 +1864,409 @@
                     "inputs": { "text": { "en": "This page opens by itself as soon as everything is ready.", "fa": "همین که همه چیز آماده شود، این صفحه خودش باز می‌شود." } }
                   }
                 ]
+              }
+            }
+          }
+        }
+      },
+      "admin.setup": {
+        "title": { "en": "First administrator", "fa": "نخستین مدیر" },
+        "description": {
+          "en": "The setup page of a new installation: the code of the server makes the first administrator",
+          "fa": "صفحه‌ی راه‌اندازی سامانه‌ی تازه: با کد روی سرور نخستین مدیر ساخته می‌شود"
+        },
+        "payload": {
+          "screen": { "module": "admin", "slug": "setup", "program": true },
+          "pages": {
+            "setup": {
+              "title": { "en": "Set up PEMS", "fa": "راه‌اندازی PEMS" },
+              "layout": "form-card",
+              "frame": "card",
+              "regions": {
+                "main": [
+                  {
+                    "id": "steps",
+                    "component": "stepper",
+                    "inputs": { "hideWhenEmpty": true, "label": { "en": "Steps of the setup", "fa": "مرحله‌های راه‌اندازی سامانه" }, "steps": [] }
+                  },
+                  {
+                    "id": "title",
+                    "component": "heading",
+                    "settings": { "level": 2 },
+                    "inputs": { "text": { "en": "Set up PEMS", "fa": "راه‌اندازی PEMS" } }
+                  },
+                  {
+                    "id": "subtitle",
+                    "component": "text",
+                    "settings": { "css": "subtitle" },
+                    "inputs": {
+                      "text": {
+                        "en": "This installation has no administrator yet. Make the first one here. The setup code is on the server, in the file setup-code.txt of the secrets folder; only an administrator of the server can read it.",
+                        "fa": "این سامانه هنوز مدیری ندارد. نخستین مدیر را اینجا بسازید. کد راه‌اندازی روی سرور است، در فایل setup-code.txt از پوشه‌ی secrets؛ فقط مدیر سرور می‌تواند آن را بخواند."
+                      }
+                    }
+                  },
+                  {
+                    "id": "setup-form",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "setup-form",
+                        "title": { "en": "First administrator", "fa": "نخستین مدیر" },
+                        "titleHidden": true,
+                        "action": "/setup",
+                        "rules": [
+                          {
+                            "expression": "values.ConfirmPassword == values.Password",
+                            "message": { "en": "The password and its confirmation do not match.", "fa": "رمز و تکرار آن یکسان نیستند." },
+                            "field": "ConfirmPassword"
+                          }
+                        ],
+                        "submitLabel": { "en": "Make the administrator", "fa": "ساختن مدیر" },
+                        "submit": { "css": "btn-pems" },
+                        "fields": [
+                          {
+                            "name": "Code",
+                            "label": { "en": "Setup code", "fa": "کد راه‌اندازی" },
+                            "required": true,
+                            "maxLength": 40,
+                            "secret": true,
+                            "autoComplete": "one-time-code",
+                            "dir": "ltr",
+                            "spellCheck": false,
+                            "autoFocus": true
+                          },
+                          {
+                            "name": "UserName",
+                            "label": { "en": "Username", "fa": "نام کاربری" },
+                            "required": true,
+                            "maxLength": 256,
+                            "autoComplete": "username",
+                            "dir": "ltr"
+                          },
+                          {
+                            "name": "Email",
+                            "label": { "en": "E-mail", "fa": "ایمیل" },
+                            "kind": "email",
+                            "required": true,
+                            "maxLength": 256,
+                            "autoComplete": "email",
+                            "dir": "ltr"
+                          },
+                          {
+                            "name": "Password",
+                            "label": { "en": "Password", "fa": "رمز" },
+                            "kind": "password",
+                            "required": true,
+                            "maxLength": 128,
+                            "autoComplete": "new-password"
+                          },
+                          {
+                            "name": "ConfirmPassword",
+                            "label": { "en": "Confirm password", "fa": "تکرار رمز" },
+                            "kind": "password",
+                            "required": true,
+                            "autoComplete": "new-password"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "admin.first-run": {
+        "title": { "en": "Setup of a new installation", "fa": "راه‌اندازی سامانه‌ی تازه" },
+        "description": { "en": "The steps after the first administrator; each can be left for later", "fa": "مرحله‌های پس از نخستین مدیر؛ هر کدام را می‌توان به بعد گذاشت" },
+        "payload": {
+          "screen": { "module": "admin", "slug": "first-run", "program": true },
+          "pages": {
+            "first-run-licence": {
+              "title": { "en": "Licence", "fa": "مجوز" },
+              "layout": "form-card",
+              "frame": "card",
+              "regions": {
+                "main": [
+                  {
+                    "id": "steps",
+                    "component": "stepper",
+                    "inputs": { "hideWhenEmpty": true, "label": { "en": "Steps of the setup", "fa": "مرحله‌های راه‌اندازی سامانه" }, "steps": [] }
+                  },
+                  { "id": "title", "component": "heading", "settings": { "level": 2 }, "inputs": { "text": { "en": "Licence", "fa": "مجوز" } } },
+                  {
+                    "id": "missing",
+                    "component": "text",
+                    "settings": { "css": "subtitle" },
+                    "inputs": {
+                      "text": {
+                        "en": "Make a request file on the licence page, send it to your supplier and upload the licence you get back. The program opens at once. This can wait: the other steps work without a licence. Open the address of the program to come back here.",
+                        "fa": "در صفحه‌ی مجوز فایل درخواست بسازید، آن را برای فروشنده بفرستید و مجوزی را که می‌گیرید بارگذاری کنید؛ سامانه همان لحظه باز می‌شود. این کار می‌تواند بماند: مرحله‌های دیگر بدون مجوز هم کار می‌کنند. برای برگشتن به اینجا نشانی سامانه را باز کنید."
+                      }
+                    },
+                    "visible": "params.licensed != 'yes'"
+                  },
+                  {
+                    "id": "open",
+                    "component": "button",
+                    "settings": { "css": "w-100 mb-3" },
+                    "inputs": { "label": { "en": "Open the licence page", "fa": "باز کردن صفحه‌ی مجوز" }, "href": "/p/license" },
+                    "visible": "params.licensed != 'yes'"
+                  },
+                  {
+                    "id": "licensed",
+                    "component": "text",
+                    "settings": { "css": "subtitle" },
+                    "inputs": { "text": { "en": "This installation has a valid licence.", "fa": "این سامانه مجوز معتبر دارد." } },
+                    "visible": "params.licensed == 'yes'"
+                  },
+                  {
+                    "id": "next",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "next",
+                        "title": { "en": "Go on", "fa": "ادامه" },
+                        "titleHidden": true,
+                        "action": "/first-run/next/Licence",
+                        "submitLabel": { "en": "Go on", "fa": "ادامه" },
+                        "submit": { "css": "btn-pems" },
+                        "fields": []
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "first-run-finish": {
+              "title": { "en": "Ready", "fa": "آماده" },
+              "layout": "form-card",
+              "frame": "card",
+              "regions": {
+                "main": [
+                  {
+                    "id": "steps",
+                    "component": "stepper",
+                    "inputs": { "hideWhenEmpty": true, "label": { "en": "Steps of the setup", "fa": "مرحله‌های راه‌اندازی سامانه" }, "steps": [] }
+                  },
+                  { "id": "title", "component": "heading", "settings": { "level": 2 }, "inputs": { "text": { "en": "PEMS is ready", "fa": "PEMS آماده است" } } },
+                  {
+                    "id": "told",
+                    "component": "text",
+                    "settings": { "css": "subtitle" },
+                    "inputs": {
+                      "text": {
+                        "en": "Two things make your own account safer: a passkey as the second step at sign-in, and printed recovery codes for the day the password is lost. Both are also in the menu of your account.",
+                        "fa": "دو کار حساب خود شما را امن‌تر می‌کند: کلید عبور به‌عنوان گام دوم ورود، و کدهای بازیابی چاپ‌شده برای روزی که رمز فراموش شود. هر دو در منوی حساب شما هم هستند."
+                      }
+                    }
+                  },
+                  {
+                    "id": "waits",
+                    "component": "alert",
+                    "settings": { "tone": "info", "css": "small" },
+                    "inputs": {
+                      "message": {
+                        "en": "The settings are saved. They count from the next start of the program on: start its service again on the server.",
+                        "fa": "تنظیمات ذخیره شد و از راه‌اندازی بعدی برنامه به کار می‌رود: سرویس آن را روی سرور دوباره راه‌اندازی کنید."
+                      }
+                    },
+                    "visible": "params.waits == 'yes'"
+                  },
+                  {
+                    "id": "passkey",
+                    "component": "button",
+                    "settings": { "css": "w-100 mb-2" },
+                    "inputs": { "label": { "en": "Add a passkey", "fa": "افزودن کلید عبور" }, "href": "/Account/ManagePasskeys" }
+                  },
+                  {
+                    "id": "codes",
+                    "component": "button",
+                    "settings": { "css": "w-100 mb-3" },
+                    "inputs": { "label": { "en": "Make recovery codes", "fa": "ساخت کدهای بازیابی" }, "href": "/RecoveryCodes" }
+                  },
+                  {
+                    "id": "done",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "done",
+                        "title": { "en": "Finish", "fa": "پایان" },
+                        "titleHidden": true,
+                        "action": "/first-run/next/Finish",
+                        "submitLabel": { "en": "Finish", "fa": "پایان" },
+                        "submit": { "css": "btn-pems" },
+                        "fields": []
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "admin.server-settings": {
+        "title": { "en": "Settings of the server", "fa": "تنظیمات سرور" },
+        "description": {
+          "en": "The address people type and the mail server; kept in the data folder, counted from the next start on",
+          "fa": "نشانی سامانه و سرور ایمیل؛ در پوشه‌ی داده می‌ماند و از راه‌اندازی بعدی به کار می‌رود"
+        },
+        "payload": {
+          "screen": { "module": "admin", "slug": "server-settings", "program": true },
+          "pages": {
+            "server-settings": {
+              "title": { "en": "Settings of the server", "fa": "تنظیمات سرور" },
+              "layout": "form-card",
+              "frame": "card",
+              "regions": {
+                "main": [
+                  {
+                    "id": "steps",
+                    "component": "stepper",
+                    "inputs": { "hideWhenEmpty": true, "label": { "en": "Steps of the setup", "fa": "مرحله‌های راه‌اندازی سامانه" }, "steps": [] }
+                  },
+                  {
+                    "id": "title",
+                    "component": "heading",
+                    "settings": { "level": 2 },
+                    "inputs": { "text": { "en": "Settings of the server", "fa": "تنظیمات سرور" } }
+                  },
+                  {
+                    "id": "zone",
+                    "component": "text",
+                    "settings": { "css": "subtitle" },
+                    "inputs": {
+                      "text": {
+                        "en": "Dates and times follow the time zone of the server; change it in Windows. It is now:",
+                        "fa": "تاریخ و ساعت از منطقه‌ی زمانی سرور پیروی می‌کند؛ آن را در سیستم‌عامل تغییر دهید. اکنون:"
+                      },
+                      "value": "{{params.zone}}"
+                    }
+                  },
+                  {
+                    "id": "waits",
+                    "component": "alert",
+                    "settings": { "tone": "info", "css": "small" },
+                    "inputs": {
+                      "message": {
+                        "en": "The settings are saved. They count from the next start of the program on: start its service again on the server.",
+                        "fa": "تنظیمات ذخیره شد و از راه‌اندازی بعدی برنامه به کار می‌رود: سرویس آن را روی سرور دوباره راه‌اندازی کنید."
+                      }
+                    },
+                    "visible": "params.waits == 'yes'"
+                  },
+                  {
+                    "id": "no-folder",
+                    "component": "alert",
+                    "settings": { "tone": "warning", "css": "small" },
+                    "inputs": {
+                      "message": {
+                        "en": "This installation has no data folder, so its settings are changed in the env files of the server.",
+                        "fa": "این سامانه پوشه‌ی داده ندارد؛ تنظیمات آن در فایل‌های env روی سرور تغییر می‌کند."
+                      }
+                    },
+                    "visible": "params.kept == 'no'"
+                  },
+                  {
+                    "id": "server-settings-form",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "server-settings-form",
+                        "title": { "en": "Settings of the server", "fa": "تنظیمات سرور" },
+                        "titleHidden": true,
+                        "action": "/server-settings",
+                        "submitLabel": { "en": "Save", "fa": "ذخیره" },
+                        "submit": { "css": "btn-pems" },
+                        "fields": [
+                          {
+                            "name": "Address",
+                            "label": { "en": "Address people type", "fa": "نشانی‌ای که کاربران وارد می‌کنند" },
+                            "required": true,
+                            "maxLength": 200,
+                            "dir": "ltr",
+                            "helpText": { "en": "The full address, https and the name, without a path. Passkeys work only under this address.", "fa": "نشانی کامل: https و نام سرور، بدون مسیر. کلید عبور فقط با همین نشانی کار می‌کند." }
+                          },
+                          {
+                            "name": "MailHost",
+                            "label": { "en": "Mail server", "fa": "سرور ایمیل" },
+                            "maxLength": 200,
+                            "dir": "ltr",
+                            "helpText": { "en": "Empty: the program sends no e-mail.", "fa": "خالی: سامانه ایمیل نمی‌فرستد." }
+                          },
+                          {
+                            "name": "MailPort",
+                            "label": { "en": "Port of the mail server", "fa": "پورت سرور ایمیل" },
+                            "kind": "number",
+                            "required": true,
+                            "min": 1,
+                            "max": 65535
+                          },
+                          {
+                            "name": "MailSecurity",
+                            "label": { "en": "Security of the connection", "fa": "امنیت اتصال" },
+                            "kind": "select",
+                            "options": [
+                              { "value": "Auto", "label": { "en": "Automatic", "fa": "خودکار" } },
+                              { "value": "None", "label": { "en": "None", "fa": "بدون رمزنگاری" } },
+                              { "value": "StartTls", "label": { "en": "TLS after connecting", "fa": "TLS پس از اتصال" } },
+                              { "value": "SslOnConnect", "label": { "en": "TLS from the start", "fa": "TLS از آغاز" } }
+                            ]
+                          },
+                          {
+                            "name": "MailFrom",
+                            "label": { "en": "Sender address", "fa": "نشانی فرستنده" },
+                            "kind": "email",
+                            "maxLength": 200,
+                            "dir": "ltr"
+                          },
+                          {
+                            "name": "MailFromName",
+                            "label": { "en": "Sender name", "fa": "نام فرستنده" },
+                            "maxLength": 200
+                          },
+                          {
+                            "name": "MailUser",
+                            "label": { "en": "Mail account", "fa": "حساب ایمیل" },
+                            "maxLength": 200,
+                            "dir": "ltr",
+                            "autoComplete": "off",
+                            "helpText": { "en": "Empty: the mail server needs no sign-in.", "fa": "خالی: سرور ایمیل ورود نمی‌خواهد." }
+                          },
+                          {
+                            "name": "MailPassword",
+                            "label": { "en": "Password of the mail account", "fa": "رمز حساب ایمیل" },
+                            "kind": "password",
+                            "maxLength": 200,
+                            "autoComplete": "new-password",
+                            "helpText": { "en": "Empty: the saved one stays.", "fa": "خالی: رمز ذخیره‌شده می‌ماند." }
+                          }
+                        ]
+                      }
+                    },
+                    "visible": "params.kept != 'no'"
+                  },
+                  {
+                    "id": "later",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "later",
+                        "title": { "en": "Leave for later", "fa": "بعداً" },
+                        "titleHidden": true,
+                        "action": "/first-run/next/Settings",
+                        "submitLabel": { "en": "Leave for later", "fa": "بعداً" },
+                        "submit": { "css": "btn-link w-100" },
+                        "fields": []
+                      }
+                    },
+                    "visible": "params.step == 'yes'"
+                  }
+                ],
+                "links": [{ "id": "back", "component": "link", "inputs": { "text": { "en": "← Home", "fa": "← خانه" }, "href": "/p/home" }, "visible": "params.step != 'yes'" }]
               }
             }
           }
