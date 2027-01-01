@@ -2994,7 +2994,7 @@
               "groupBy": "discipline",
               "as": { "disciplineId": "discipline" },
               "where": { "is-active": true },
-              "measures": [{ "name": "documents", "fn": "count" }, { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } }],
+              "measures": [{ "name": "documents", "fn": "count" }, { "name": "pending", "fn": "count", "where": { "status": { "use": "documents.in-review" } } }],
               "maxRows": 200000
             },
             "dw-equipment-counts": {
@@ -3961,10 +3961,10 @@
               "model": "documents.item",
               "measures": [
                 { "name": "documents", "fn": "count" },
-                { "name": "pendingApproval", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
+                { "name": "pendingApproval", "fn": "count", "where": { "status": { "use": "documents.in-review" } } },
                 { "name": "rejected", "fn": "count", "where": { "status": "Rejected", "$or": [{ "comment-status": null }, { "comment-status": { "in": ["", "RE"] } }] } },
                 { "name": "returnedWithComments", "fn": "count", "where": { "status": "Rejected", "comment-status": { "in": ["CO", "AC"] } } },
-                { "name": "activePending", "fn": "count", "where": { "is-active": true, "status": { "in": ["Submitted", "Checked"] } } }
+                { "name": "activePending", "fn": "count", "where": { "is-active": true, "status": { "use": "documents.in-review" } } }
               ],
               "openCounts": true
             },

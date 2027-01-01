@@ -975,7 +975,7 @@
             "measures": [
               { "name": "TotalDocuments", "fn": "count" },
               { "name": "ApprovedCount", "fn": "count", "where": { "status": { "in": ["Approved", "Issued"] } } },
-              { "name": "PendingCount", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
+              { "name": "PendingCount", "fn": "count", "where": { "status": { "use": "documents.in-review" } } },
               { "name": "RejectedCount", "fn": "count", "where": { "status": "Rejected" } },
               { "name": "OverdueCount", "fn": "count", "where": { "planned-date": { "lt": "$today" }, "actual-date": { "null": true } } },
               { "name": "AvgDaysToApprove", "fn": "avg", "days": { "from": "created-at", "to": "approved-date" } }
@@ -1080,7 +1080,7 @@
           "measures": [
             { "name": "total", "fn": "count" },
             { "name": "approved", "fn": "count", "where": { "status": "Approved" } },
-            { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
+            { "name": "pending", "fn": "count", "where": { "status": { "use": "documents.in-review" } } },
             { "name": "rejected", "fn": "count", "where": { "status": "Rejected" } },
             { "name": "frozen", "fn": "count", "where": { "frozen": true } },
             { "name": "overdue", "fn": "count", "where": { "use": "late" } },
@@ -1430,7 +1430,7 @@
               {
                 "param": "status",
                 "not": ["Draft", "Submitted", "IDC Review", "Checked", "Approved", "Issued", "Rejected", "Revise & Resubmit", "Client Approved", "Archived", "Superseded"],
-                "where": { "status": { "in": ["Submitted", "Checked"] } }
+                "where": { "status": { "use": "documents.in-review" } }
               }
             ]
           },
@@ -1567,7 +1567,7 @@
           "measures": [
             { "name": "total", "fn": "count" },
             { "name": "approved", "fn": "count", "where": { "status": "Approved" } },
-            { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
+            { "name": "pending", "fn": "count", "where": { "status": { "use": "documents.in-review" } } },
             { "name": "approvedPercent", "fn": "expr", "expr": "round(measures.approved * 100 / measures.total, 0)" }
           ],
           "openCounts": true
@@ -3962,7 +3962,7 @@
             "measures": [
               { "name": "total", "fn": "count" },
               { "name": "approved", "fn": "count", "where": { "status": "Approved" } },
-              { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
+              { "name": "pending", "fn": "count", "where": { "status": { "use": "documents.in-review" } } },
               { "name": "rejected", "fn": "count", "where": { "status": "Rejected" } },
               { "name": "frozen", "fn": "count", "where": { "frozen": true } },
               { "name": "overdue", "fn": "count", "where": { "use": "late" } }

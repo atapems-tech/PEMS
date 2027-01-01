@@ -110,6 +110,7 @@
                 "refuse": [
                   {
                     "when": "!(values.state in ['signed', 'effective'])",
+                    "model": "supply.contract",
                     "message": {
                       "en": "A value change is only allowed for a signed or effective contract (current status: {state}).",
                       "fa": "تغییر ارزش قرارداد فقط برای قرارداد امضاشده/فعال مجاز است (وضعیت فعلی: {state})."
