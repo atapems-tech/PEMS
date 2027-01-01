@@ -71,7 +71,8 @@ public sealed class NavigationMenuPageService(INavigationMenuService menu, IActi
         var item = (await menu.GetAllForAdminAsync()).FirstOrDefault(i => i.Key == key);
         return item == null ? []
             : [new NavigationMenuItemFormRowDto { Key = item.Key, ParentKey = item.ParentKey, TitleEn = item.TitleEn, TitleFa = item.TitleFa, Icon = item.Icon,
-            BadgeKey = item.BadgeKey, IsActive = item.IsActive, RowVersion = item.RowVersion }];
+            BadgeKey = item.BadgeKey, IsActive = item.IsActive,
+            RowVersion = item.RowVersion is { Length: > 0 } version ? Convert.ToBase64String(version) : null }];
     }
 
     public async Task<NavigationMenuResult> SaveAsync(NavigationMenuItemEditInput input)

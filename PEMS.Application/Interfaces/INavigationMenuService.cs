@@ -1,4 +1,5 @@
 using PEMS.Application.DTOs;
+using PEMS.Domain.Entities;
 
 namespace PEMS.Application.Interfaces;
 
