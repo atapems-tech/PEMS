@@ -230,8 +230,7 @@
         "a: SampleData.cs QueryAsync"
       ],
       "the answer itself says it: not healthy, not reachable, not connected": [
-        "b: StartDatabase.cs MapPemsHealth",
-        "b: DatabaseUpdateService.cs 57"
+        "b: StartDatabase.cs MapPemsHealth"
       ],
       "an unknown answer counts as yes, so the statement itself reports its error": [
         "b: ModelSchema.cs CanCreateSchemaAsync",

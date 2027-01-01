@@ -56,7 +56,11 @@ public class DatabaseUpdateService : IDatabaseUpdateService
 
         bool canConnect;
         try { canConnect = await _db.Database.CanConnectAsync(ct); }
-        catch { canConnect = false; }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "The database does not answer");
+            canConnect = false;
+        }
 
         if (!canConnect)
         {
