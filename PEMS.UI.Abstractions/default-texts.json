@@ -1348,6 +1348,15 @@
       "en": "Open",
       "fa": "آمادهٔ کار"
     },
+    "setup.noAdministrator": {
+      "en": "This installation has no administrator yet. Open its address in a browser to make one.",
+      "fa": "این سامانه هنوز مدیری ندارد. برای ساختن آن، نشانی سامانه را در مرورگر باز کنید."
+    },
+    "setup.code.wrong": { "en": "This is not the setup code.", "fa": "کد راه‌اندازی درست نیست." },
+    "setup.code.wait": {
+      "en": "Too many wrong codes. Wait ten minutes, then try again.",
+      "fa": "کد چند بار نادرست وارد شد. ده دقیقه صبر کنید و دوباره امتحان کنید."
+    },
     "migrator.refused": { "en": "The package is not run: {0}", "fa": "بسته اجرا نمی‌شود: {0}" },
     "migrator.action.install": { "en": "First install.", "fa": "نصب نخست." },
     "migrator.action.update": { "en": "Update.", "fa": "به‌روزرسانی." },
@@ -5032,6 +5041,7 @@
       "en": "request on the page of the forgotten password",
       "fa": "درخواست از صفحه‌ی فراموشی گذرواژه"
     },
+    "recovery.method.SetupCode": { "en": "setup code", "fa": "کد راه‌اندازی" },
     "recovery.accountTitle": { "en": "Recovery of an administrator account", "fa": "بازیابی حساب مدیر" },
     "recovery.helpTitle": { "en": "Help with a forgotten password", "fa": "درخواست کمک برای گذرواژه" },
     "recovery.helpAsked": {

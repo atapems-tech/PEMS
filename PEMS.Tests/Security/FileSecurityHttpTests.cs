@@ -19,6 +19,7 @@ public class FileSecurityHttpTests : IClassFixture<WebApplicationFactory<Program
         _factory = factory.WithWebHostBuilder(builder =>
         {
             builder.UseSetting("https_port", "5443");
+            builder.UseSetting("Seed:Admin:Password", $"Test@{Guid.NewGuid():N}A");   // without an administrator every address leads to the setup page
             builder.UseSetting("ConnectionStrings:PEMSConnection", PEMS.Tests.TestSupport.PemsDbContextFactory.ConnectionString);
         }).Opened();
     }

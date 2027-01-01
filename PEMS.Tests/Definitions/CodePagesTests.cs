@@ -30,7 +30,7 @@ public sealed class CodePagesTests
     [Fact]
     public void The_pages_of_the_program_are_marked_and_have_no_address()
     {
-        Assert.Equal(16, InstalledSeeds.OfKind("page").Count());
+        Assert.Equal(17, InstalledSeeds.OfKind("page").Count());
         Assert.All(InstalledSeeds.OfKind("page"), p => Assert.True(p.Program && InstalledSeeds.IsProgramPage(p.Key)));
         Assert.False(InstalledSeeds.IsProgramPage("departments"));
     }

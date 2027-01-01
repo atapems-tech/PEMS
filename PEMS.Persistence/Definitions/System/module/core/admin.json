@@ -1668,6 +1668,110 @@
           }
         }
       },
+      "admin.setup": {
+        "title": { "en": "First administrator", "fa": "نخستین مدیر" },
+        "description": {
+          "en": "The setup page of a new installation: the code of the server makes the first administrator",
+          "fa": "صفحه‌ی راه‌اندازی سامانه‌ی تازه: با کد روی سرور نخستین مدیر ساخته می‌شود"
+        },
+        "payload": {
+          "screen": { "module": "admin", "slug": "setup", "program": true },
+          "pages": {
+            "setup": {
+              "title": { "en": "Set up PEMS", "fa": "راه‌اندازی PEMS" },
+              "layout": "form-card",
+              "frame": "card",
+              "regions": {
+                "main": [
+                  {
+                    "id": "title",
+                    "component": "heading",
+                    "settings": { "level": 2 },
+                    "inputs": { "text": { "en": "Set up PEMS", "fa": "راه‌اندازی PEMS" } }
+                  },
+                  {
+                    "id": "subtitle",
+                    "component": "text",
+                    "settings": { "css": "subtitle" },
+                    "inputs": {
+                      "text": {
+                        "en": "This installation has no administrator yet. Make the first one here. The setup code is on the server, in the file setup-code.txt of the secrets folder; only an administrator of the server can read it.",
+                        "fa": "این سامانه هنوز مدیری ندارد. نخستین مدیر را اینجا بسازید. کد راه‌اندازی روی سرور است، در فایل setup-code.txt از پوشه‌ی secrets؛ فقط مدیر سرور می‌تواند آن را بخواند."
+                      }
+                    }
+                  },
+                  {
+                    "id": "setup-form",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "setup-form",
+                        "title": { "en": "First administrator", "fa": "نخستین مدیر" },
+                        "titleHidden": true,
+                        "action": "/setup",
+                        "rules": [
+                          {
+                            "expression": "values.ConfirmPassword == values.Password",
+                            "message": { "en": "The password and its confirmation do not match.", "fa": "رمز و تکرار آن یکسان نیستند." },
+                            "field": "ConfirmPassword"
+                          }
+                        ],
+                        "submitLabel": { "en": "Make the administrator", "fa": "ساختن مدیر" },
+                        "submit": { "css": "btn-pems" },
+                        "fields": [
+                          {
+                            "name": "Code",
+                            "label": { "en": "Setup code", "fa": "کد راه‌اندازی" },
+                            "required": true,
+                            "maxLength": 40,
+                            "secret": true,
+                            "autoComplete": "one-time-code",
+                            "dir": "ltr",
+                            "spellCheck": false,
+                            "autoFocus": true
+                          },
+                          {
+                            "name": "UserName",
+                            "label": { "en": "Username", "fa": "نام کاربری" },
+                            "required": true,
+                            "maxLength": 256,
+                            "autoComplete": "username",
+                            "dir": "ltr"
+                          },
+                          {
+                            "name": "Email",
+                            "label": { "en": "E-mail", "fa": "ایمیل" },
+                            "kind": "email",
+                            "required": true,
+                            "maxLength": 256,
+                            "autoComplete": "email",
+                            "dir": "ltr"
+                          },
+                          {
+                            "name": "Password",
+                            "label": { "en": "Password", "fa": "رمز" },
+                            "kind": "password",
+                            "required": true,
+                            "maxLength": 128,
+                            "autoComplete": "new-password"
+                          },
+                          {
+                            "name": "ConfirmPassword",
+                            "label": { "en": "Confirm password", "fa": "تکرار رمز" },
+                            "kind": "password",
+                            "required": true,
+                            "autoComplete": "new-password"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
       "admin.status": {
         "title": { "en": "Status", "fa": "وضعیت" },
         "description": {

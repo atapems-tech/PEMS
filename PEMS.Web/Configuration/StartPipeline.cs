@@ -34,6 +34,7 @@ public static class StartPipeline
         app.UsePemsLanguages();
         app.UseStatusPage();   // ends here, before anything that reads the database
         app.UseStartGate();
+        app.UseSetupGate();   // without an administrator every page leads to the setup page
         app.UseAntiforgeryHeaderAlias();
         app.UseModelAddresses();
         app.UseRouting();

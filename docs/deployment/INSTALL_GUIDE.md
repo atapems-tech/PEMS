@@ -72,6 +72,22 @@ minutes. When the page says that PEMS could not start, the reason stands in the 
 curl.exe http://localhost:<port>/health/ready
 ```
 
+### The first administrator
+
+There is no default password. While the database has no user, every address leads to `/setup`. The page asks for the setup code, which a start writes to
+`secrets\setup-code.txt` in the data folder (`App_Data\setup-code.txt` of the program without one); only administrators of the server can read it:
+
+```powershell
+Get-Content D:\PEMS-data\secrets\setup-code.txt
+```
+
+Enter the code, a user name, an e-mail address and a password. The file is deleted then and the page does not exist any more. After five wrong codes the page
+waits ten minutes; a new start makes a new code. Each attempt stands in Security Events.
+
+With `Seed__Admin__Password` in the secrets file the program makes the administrator itself and asks for a new password at the first sign-in.
+
+### After an error
+
 Put the reason right and start the program again; every step can be repeated. Windows can run it as a service: `PEMS.Web.exe` tells Windows when it runs and when
 it has stopped.
 
