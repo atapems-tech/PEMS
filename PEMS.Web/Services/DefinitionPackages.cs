@@ -7,6 +7,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Application.Migration;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Definitions;
+using PEMS.Shared.Configuration;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Api.V1;
 
@@ -22,7 +23,7 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     /// <summary>The version of this product (the <c>toVersion</c> of a definitions package; the migrator center compares an update with it).</summary>
-    public static string ProductVersion => typeof(IMigratorCenter).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
+    public static string ProductVersion => ProductBuild.Of(typeof(DefinitionPackages).Assembly).Version.ToString();
 
     /// <summary>The vendor's public keys of the configuration <c>Migrator:TrustedKeys</c> (key id to public key, base64), never a file of the
     /// repository.</summary>

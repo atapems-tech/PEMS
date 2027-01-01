@@ -49,7 +49,9 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         {
             KnownMigrationCount = known.Count,
             LatestKnownMigration = known.LastOrDefault(),
-            BackupBeforeUpdate = _backupBeforeUpdate
+            BackupBeforeUpdate = _backupBeforeUpdate,
+            ProductVersion = _install?.Build?.Version.ToString(),
+            BuildDate = _install?.Build?.BuildDate
         };
 
         bool canConnect;

@@ -1,3 +1,4 @@
+using PEMS.Shared.Configuration;
 using Serilog;
 using Serilog.Events;
 
@@ -21,6 +22,8 @@ public static class StartLogging
                 retainedFileCountLimit: configuration.RequiredInt("Serilog:File:RetainedFiles"))
             .CreateLogger();
         builder.Host.UseSerilog();
+
+        Log.Information("PEMS {Build} starts", ProductBuild.Of(typeof(StartLogging).Assembly));
 
         if (envFiles is not null)
             Log.Information("Settings loaded for environment '{Env}' from {Files}{Secrets}",

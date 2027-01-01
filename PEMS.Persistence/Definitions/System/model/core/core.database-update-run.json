@@ -99,6 +99,8 @@
               "settings": { "variant": "minimal" },
               "bindings": { "record": { "source": "/d/database-update-status", "first": true } },
               "fields": [
+                { "key": "productVersion", "label": { "en": "Version of the program", "fa": "نسخهٔ برنامه" } },
+                { "key": "buildDate", "label": { "en": "Date of the version", "fa": "تاریخ نسخه" }, "type": "date" },
                 { "key": "state", "label": { "en": "State", "fa": "وضعیت" } },
                 "summary",
                 { "key": "appliedMigrationCount", "label": { "en": "Migrations applied", "fa": "مهاجرت‌های اعمال‌شده" } },
