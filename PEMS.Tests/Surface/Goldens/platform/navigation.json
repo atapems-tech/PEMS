@@ -271,7 +271,7 @@
           "kind": "text",
           "label": {
             "en": "Action",
-            "fa": "کنش"
+            "fa": "عملیات"
           },
           "labelHidden": false,
           "maxLength": 100,
@@ -494,7 +494,7 @@
           "kind": "text",
           "label": {
             "en": "Action",
-            "fa": "کنش"
+            "fa": "عملیات"
           },
           "labelHidden": false,
           "maxLength": 100,

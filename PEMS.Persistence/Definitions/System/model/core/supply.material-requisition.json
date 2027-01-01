@@ -510,7 +510,7 @@
               { "value": "review", "label": { "en": "Under Technical Review", "fa": "در بررسی فنی" } },
               { "value": "approve", "label": { "en": "Approved", "fa": "تأییدشده" } },
               { "value": "issue", "label": { "en": "Issued to Procurement", "fa": "ارسال به خرید" } },
-              { "value": "close", "label": { "en": "Closed", "fa": "بسته" } },
+              { "value": "close", "label": { "en": "Closed", "fa": "بسته‌شده" } },
               { "value": "cancel", "label": { "en": "Cancelled", "fa": "لغوشده" } }
             ]
           }

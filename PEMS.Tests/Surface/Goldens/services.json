@@ -1738,7 +1738,7 @@
             "field": "discipline_label",
             "header": {
               "en": "Discipline",
-              "fa": "رشته"
+              "fa": "دیسیپلین"
             }
           },
           {
@@ -20671,7 +20671,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "رشته"
+            "fa": "دیسیپلین"
           },
           "labelHidden": false,
           "multiple": false,
@@ -21024,7 +21024,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "رشته"
+            "fa": "دیسیپلین"
           },
           "labelHidden": false,
           "multiple": false,
@@ -21377,7 +21377,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "رشته"
+            "fa": "دیسیپلین"
           },
           "labelHidden": false,
           "multiple": false,
@@ -21918,7 +21918,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "رشته"
+            "fa": "دیسیپلین"
           },
           "labelHidden": false,
           "multiple": false,
@@ -22259,7 +22259,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "رشته"
+            "fa": "دیسیپلین"
           },
           "labelHidden": false,
           "multiple": false,
@@ -22647,7 +22647,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "رشته"
+            "fa": "دیسیپلین"
           },
           "labelHidden": false,
           "multiple": false,
@@ -22876,7 +22876,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "رشته"
+            "fa": "دیسیپلین"
           },
           "labelHidden": false,
           "multiple": false,
@@ -23105,7 +23105,7 @@
           "kind": "select",
           "label": {
             "en": "Discipline",
-            "fa": "رشته"
+            "fa": "دیسیپلین"
           },
           "labelHidden": false,
           "multiple": false,
@@ -49268,7 +49268,7 @@
               "filterable": true,
               "header": {
                 "en": "Discipline",
-                "fa": "رشته"
+                "fa": "دیسیپلین"
               },
               "hidden": false,
               "hideZero": false,
@@ -49478,7 +49478,7 @@
               "key": "discipline_label",
               "label": {
                 "en": "Discipline",
-                "fa": "رشته"
+                "fa": "دیسیپلین"
               }
             },
             "note": {
@@ -49674,7 +49674,7 @@
               "filterable": true,
               "header": {
                 "en": "Discipline",
-                "fa": "رشته"
+                "fa": "دیسیپلین"
               },
               "hidden": false,
               "hideZero": false,
@@ -49875,7 +49875,7 @@
               "filterable": true,
               "header": {
                 "en": "Discipline",
-                "fa": "رشته"
+                "fa": "دیسیپلین"
               },
               "hidden": false,
               "hideZero": false,
@@ -50187,7 +50187,7 @@
               "key": "discipline_label",
               "label": {
                 "en": "Discipline",
-                "fa": "رشته"
+                "fa": "دیسیپلین"
               }
             },
             "note": {
@@ -50383,7 +50383,7 @@
               "filterable": true,
               "header": {
                 "en": "Discipline",
-                "fa": "رشته"
+                "fa": "دیسیپلین"
               },
               "hidden": false,
               "hideZero": false,
@@ -50584,7 +50584,7 @@
               "filterable": true,
               "header": {
                 "en": "Discipline",
-                "fa": "رشته"
+                "fa": "دیسیپلین"
               },
               "hidden": false,
               "hideZero": false,
@@ -50962,7 +50962,7 @@
               "filterable": true,
               "header": {
                 "en": "Discipline",
-                "fa": "رشته"
+                "fa": "دیسیپلین"
               },
               "hidden": false,
               "hideZero": false,
@@ -51316,7 +51316,7 @@
               "filterable": true,
               "header": {
                 "en": "Discipline",
-                "fa": "رشته"
+                "fa": "دیسیپلین"
               },
               "hidden": false,
               "hideZero": false,
@@ -51366,7 +51366,7 @@
               "filterable": true,
               "header": {
                 "en": "Discipline",
-                "fa": "رشته"
+                "fa": "دیسیپلین"
               },
               "hidden": false,
               "hideZero": false,
@@ -51837,7 +51837,7 @@
               "filterable": false,
               "header": {
                 "en": "Discipline",
-                "fa": "رشته"
+                "fa": "دیسیپلین"
               },
               "hidden": false,
               "hideZero": false,
@@ -52024,7 +52024,7 @@
               "key": "discipline_label",
               "label": {
                 "en": "Discipline",
-                "fa": "رشته"
+                "fa": "دیسیپلین"
               },
               "type": "text"
             },

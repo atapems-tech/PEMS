@@ -37,7 +37,7 @@
         "default": "Started",
         "choices": [
           { "slug": "started", "value": "Started", "title": { "fa": "آغازشده", "en": "Started" } },
-          { "slug": "completed", "value": "Completed", "title": { "fa": "کامل‌شده", "en": "Completed" } },
+          { "slug": "completed", "value": "Completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } },
           { "slug": "failed", "value": "Failed", "title": { "fa": "ناموفق", "en": "Failed" } }
         ]
       },

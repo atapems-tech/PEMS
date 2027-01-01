@@ -7,7 +7,7 @@
   "description": { "en": "The value of an indicator in one period.", "fa": "مقدار یک شاخص در یک دوره." },
   "payload": {
     "model": { "module": "indicators", "slug": "value", "titleField": "period" },
-    "menu": { "in": "indicators", "order": 2, "key": "indicators-values", "title": { "en": "Values", "fa": "مقادیر" } },
+    "menu": { "in": "indicators", "order": 2, "key": "indicators-values", "title": { "en": "Values", "fa": "مقدارها" } },
     "fields": [
       { "slug": "indicator", "type": "lookup", "title": { "en": "Indicator", "fa": "شاخص" }, "required": true, "target": "indicators.indicator" },
       { "slug": "period", "maxLength": 20, "required": true },

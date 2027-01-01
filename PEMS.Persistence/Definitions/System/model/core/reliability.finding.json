@@ -16,7 +16,7 @@
       { "slug": "condition-reading", "type": "lookup", "title": { "en": "Condition reading", "fa": "قرائت" }, "target": "reliability.condition-reading" },
       { "slug": "inspection-record", "type": "lookup", "title": { "en": "Inspection record", "fa": "بازرسی" }, "target": "assets.inspection" },
       { "slug": "observed-at", "type": "datetime", "title": { "en": "Observed on", "fa": "تاریخ مشاهده" }, "default": "$now" },
-      { "slug": "description", "title": { "en": "Description", "fa": "توضیح" }, "multiline": true, "required": true },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true, "required": true },
       { "slug": "recommended-action", "title": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "multiline": true },
       {
         "slug": "condition",
@@ -35,7 +35,7 @@
         "choices": [
           { "slug": "open", "value": "Open" },
           { "slug": "linked", "value": "Linked", "title": { "fa": "متصل", "en": "Linked" } },
-          { "slug": "closed", "value": "Closed", "title": { "fa": "بسته", "en": "Closed" } }
+          { "slug": "closed", "value": "Closed", "title": { "fa": "بسته‌شده", "en": "Closed" } }
         ]
       }
     ],

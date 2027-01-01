@@ -456,7 +456,7 @@
               "filterable": true,
               "header": {
                 "en": "Action",
-                "fa": "کنش"
+                "fa": "عملیات"
               },
               "hidden": false,
               "hideZero": false,
@@ -574,7 +574,7 @@
               "filterable": true,
               "header": {
                 "en": "Action",
-                "fa": "کنش"
+                "fa": "عملیات"
               },
               "hidden": false,
               "hideZero": false,
@@ -741,7 +741,7 @@
               "filterable": true,
               "header": {
                 "en": "Action",
-                "fa": "کنش"
+                "fa": "عملیات"
               },
               "hidden": false,
               "hideZero": false,
@@ -841,7 +841,7 @@
               "filterable": true,
               "header": {
                 "en": "Action",
-                "fa": "کنش"
+                "fa": "عملیات"
               },
               "hidden": false,
               "hideZero": false,
@@ -1106,7 +1106,7 @@
               "kind": "text",
               "label": {
                 "en": "Action",
-                "fa": "کنش"
+                "fa": "عملیات"
               },
               "name": "actionName",
               "value": "{{params.actionName}}"
@@ -1160,7 +1160,7 @@
               "filterable": false,
               "header": {
                 "en": "Action",
-                "fa": "کنش"
+                "fa": "عملیات"
               },
               "hidden": false,
               "hideZero": false,
@@ -1320,7 +1320,7 @@
               "filterable": false,
               "header": {
                 "en": "Action",
-                "fa": "کنش"
+                "fa": "عملیات"
               },
               "hidden": false,
               "hideZero": false,

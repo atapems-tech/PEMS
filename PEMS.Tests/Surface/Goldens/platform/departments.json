@@ -70,7 +70,7 @@
             "field": "description",
             "header": {
               "en": "Description",
-              "fa": "توضیحات"
+              "fa": "شرح"
             }
           },
           {
@@ -212,7 +212,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 500,
@@ -397,7 +397,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 500,
@@ -554,7 +554,7 @@
               "filterable": true,
               "header": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "hidden": false,
               "hideZero": false,

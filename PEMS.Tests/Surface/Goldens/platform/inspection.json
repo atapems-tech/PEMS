@@ -255,7 +255,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 2000,
@@ -563,7 +563,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 2000,

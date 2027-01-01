@@ -1642,7 +1642,7 @@
                     "title": { "fa": "ثبت‌نام به تفکیک رشته", "en": "Registrations by discipline" },
                     "idField": "discipline",
                     "columns": [
-                      { "key": "discipline", "header": { "fa": "رشته", "en": "Discipline" } },
+                      { "key": "discipline", "header": { "fa": "رشته", "en": "Sport" } },
                       { "key": "registrations", "header": { "fa": "ثبت‌نام", "en": "Registrations" }, "width": 100, "type": "number" }
                     ]
                   }

@@ -898,7 +898,7 @@
               "id": "chart-volume-by-month",
               "chart": "/d/report-engineering-chart-volume-by-month",
               "labelField": "created-at",
-              "series": [{ "field": "number", "name": { "en": "Created", "fa": "ایجاد شده" } }, { "field": "number2", "name": { "en": "Issued", "fa": "صادر شده" } }],
+              "series": [{ "field": "number", "name": { "en": "Created", "fa": "ایجادشده" } }, { "field": "number2", "name": { "en": "Issued", "fa": "صادر شده" } }],
               "ariaLabel": { "en": "Volume by month", "fa": "حجم به تفکیک ماه" },
               "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
               "monthly": true,
@@ -3277,7 +3277,7 @@
             { "id": "comments", "tab": { "key": "comments" }, "component": "def:eng-doc-comments", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "h-history",
-              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-diagram-3", "showCount": true },
+              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش‌کار" }, "icon": "bi-diagram-3", "showCount": true },
               "blocks": [{ "level": 6, "text": { "en": "Workflow history", "fa": "تاریخچه گردش" } }]
             },
             {
@@ -3704,7 +3704,7 @@
                 {
                   "id": "t-approved",
                   "value": "approved",
-                  "label": { "en": "Approved", "fa": "تأیید شده" },
+                  "label": { "en": "Approved", "fa": "تأییدشده" },
                   "icon": "bi-check-circle",
                   "settings": { "tone": "success", "iconClass": "bg-icon-green" }
                 },

@@ -169,7 +169,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 1000,
@@ -384,7 +384,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 1000,
@@ -1000,7 +1000,7 @@
                   "key": "done",
                   "label": {
                     "en": "Completed",
-                    "fa": "تکمیل"
+                    "fa": "تکمیل‌شده"
                   },
                   "method": "post",
                   "showWhen": "row.status != 'Completed'",
@@ -1352,7 +1352,7 @@
               "filterable": true,
               "header": {
                 "en": "Documents",
-                "fa": "اسناد"
+                "fa": "مدارک"
               },
               "hidden": false,
               "hideZero": false,

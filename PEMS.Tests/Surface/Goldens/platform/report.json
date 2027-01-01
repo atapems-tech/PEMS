@@ -3247,7 +3247,7 @@
           "component": "kpi-tile",
           "label": {
             "en": "Closed",
-            "fa": "بسته"
+            "fa": "بسته‌شده"
           }
         },
         "kpi-OpenCount": {
@@ -3751,7 +3751,7 @@
           "component": "kpi-tile",
           "label": {
             "en": "Closed",
-            "fa": "بسته"
+            "fa": "بسته‌شده"
           }
         },
         "kpi-OverdueCount": {

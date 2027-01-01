@@ -461,7 +461,7 @@
                       {
                         "id": "kpi-ClosedCount",
                         "value": "ClosedCount",
-                        "label": { "en": "Closed", "fa": "بسته" },
+                        "label": { "en": "Closed", "fa": "بسته‌شده" },
                         "icon": "bi-check-circle",
                         "settings": { "iconClass": "bg-icon-green" }
                       }

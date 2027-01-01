@@ -93,7 +93,7 @@ An entry is one page or form under its address, `/p/<key>` or `/f/<key>`. It say
 - **A line is a name, or an object with what differs.** Title, type, size, required and choices come from the field; `null` takes a default away.
 - `rows` is the source of the page (key `<key>-grid` unless it says one); `save` the action of a form; `reads` and `actions` what only this entry uses. `parts` are the regions of a page that is no plain list or record. Any other property belongs to the page or form itself (`permission`, `openIn`).
 - **A form that makes a record stands in the model of that record**, also when it is opened from another one.
-- **A table inside another page** is a list of the model of its rows with `"table": "def:related-table"` (or `data-grid`, `def:entity-list`). A page shows it by `{ "component": "def:<key>", "inputs": { "asked": "?f.workOrderId=eq:{{params.id|url}}" } }`. Columns and buttons of a model are never written in a page of another model.
+- **A table inside another page** is a list of the model of its rows with `"table": "def:related-table"` (or `data-grid`, `def:entity-list`). A page shows it by `{ "component": "def:<key>", "asked": "?f.workOrderId=eq:{{params.id|url}}" }`. Columns and buttons of a model are never written in a page of another model.
 - **A list with a filter or tiles beside it** keeps its `columns`, `buttons` and `rows`; the part `{ "id": "orders", "list": "data-grid" }` says where it stands.
 - **An address of the model itself** (`/shop/order`): an entry whose key starts with the model key and a dot (`shop.order.list`, `.form`, `.detail`) arranges what the model derives; with `page`, `actionKey` or `save` it is one of its own.
 
@@ -118,7 +118,9 @@ An entry is one page or form under its address, `/p/<key>` or `/f/<key>`. It say
 - Words of expressions: `pick(row.kind, 'a', 'First', 'Other')`, `if(a, 'x', b, 'y', 'z')`, `given(a, b, '-')`, `dueState(row.due, 30)`, `sameText(a, b)`.
 
 **Parts of a page** (`PartShapes.cs`, `FilteredParts.cs`)
-- A part names what it shows: `"table": "/d/..."`, `"grid"`, `"record"` or `"filters": [fields]`; the other properties are inputs, `buttons` the buttons of the rows, `inputId` another id of the component. Without one: `blocks` (texts and links) or `source` with `tiles` (figures).
+- A part names what it shows: `"table": "/d/..."`, `"grid"`, `"record"`, `"chart"` or `"filters": [fields]`; `blocks` are texts and links, `tiles` figures, each of the `source` of the row or of its own. Any other part names its `component`.
+- **What a part says beside its own words is what its component is given**: `{ "id": "open", "component": "button", "label": {...}, "href": "/p/orders" }`. Its own words are `id`, `settings`, `bindings`, `visible`, `tab`, `col`, `row`, `card`, `permission`; only an input with one of these names stands in `inputs`.
+- `buttons` are the buttons of the rows, `inputId` is another id of the component.
 - `"filtered": true`, or the names of the filters: its addresses follow the filters of the page.
 - The record of a part is the row with the `id` of the page; `idField` and `id` say another one. A tab says its label and icon on its first part; the later parts write only its `key`, and `countInTab` where they need it.
 
@@ -127,13 +129,15 @@ An entry is one page or form under its address, `/p/<key>` or `/f/<key>`. It say
 - `access` of a module gives a group of models one access: `"settings": { "models": [...], "permissions": {...} }`. A model no group names is opened to nobody by it.
 - `"access": { "of": "shop.order" }` and `"choices": "shop.order.priority"` take a part of another model, only where a change of one must change the other.
 - Share what means the same, not what is equal by chance.
+- **Simple, the same everywhere, easy to understand: these come before short** (owner 2027-01-01). Take a repeat out when the piece has a clear name and the place still reads by itself. A repeat may stay when sharing it would send the reader from place to place; then every copy is written the same way.
+- **The same thing has one form and one word.** `tools/unify/shorten.py --check` (every form) and `persian_words.py --check` (every word; its list `same` says which of two Persian texts is used) hold that; both are part of `score.py --ready`. A form that is found in two ways becomes a rule there, for all definitions at once. The number of lines is no aim.
 
 **Rules, grants, rows, files**
 - A unique rule with `"whenChanged": true` is asked in an update only when one of its fields changes; with `"set": "form"` only by writes that say `"rules": "form"`; with `"own": true` only for a row its `where` holds.
 - One grant may name several `roles` and `permissions`. `"stages": ["planned"]` in `legacy` lists stages that kept their name; `"views": ["orders"]` names views by key.
 - Starting rows as a table: `"columns": ["key", "name"], "rows": [["PUMP", "Pump"]]`; a row of another length is refused.
 - **Nothing shown is lost:** publish refuses a form field no step reads and a part in a region the layout does not have. **Nothing spare:** what the engine takes anyway is left out.
-- What fits in 170 characters stands on one line. The scripts in `tools/unify` (`part_shapes`, `step_shapes`, `name_lists`, `form_steps`, `filtered_parts`, `grant_shapes`, `seed_rows`, `spare`, `shared_pieces`, `named_choices`) find and write these forms, only where the definition stays the same. Prove it with `readable.py --compare <revision>`.
+- What fits in 170 characters stands on one line. `tools/unify/shorten.py --write` writes all these forms, only where the definition stays the same; `spare`, `shared_pieces` and `named_choices` find the rest. Prove it with `readable.py --compare <revision>`.
 
 ## 3. Workflow, in `workflows` of its model
 

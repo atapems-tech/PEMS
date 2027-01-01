@@ -1040,9 +1040,9 @@
                     "id": "chart-trend",
                     "chart": "/d/pc-report-months",
                     "labelField": "month",
-                    "series": [{ "field": "created", "name": { "en": "Created", "fa": "ایجاد" } }, { "field": "completed", "name": { "en": "Completed", "fa": "تکمیل" } }],
+                    "series": [{ "field": "created", "name": { "en": "Created", "fa": "ایجاد" } }, { "field": "completed", "name": { "en": "Completed", "fa": "تکمیل‌شده" } }],
                     "ariaLabel": { "en": "Requests created and completed by month", "fa": "درخواست‌های ایجادشده و تکمیل‌شده در هر ماه" },
-                    "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
                     "monthly": true,
                     "tab": { "key": "summary" },
                     "filtered": true
@@ -1055,7 +1055,7 @@
                     "series": [{ "field": "count", "name": { "en": "Requests", "fa": "درخواست‌ها" } }],
                     "kind": "donut",
                     "ariaLabel": { "en": "Requests by status", "fa": "درخواست‌ها بر اساس وضعیت" },
-                    "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
                     "tab": { "key": "summary" },
                     "filtered": true
                   },
@@ -1071,7 +1071,7 @@
                     "series": [{ "field": "partNumbersRegistered", "name": { "en": "Part numbers registered", "fa": "شماره قطعه‌ی ثبت‌شده" } }],
                     "kind": "hbar",
                     "ariaLabel": { "en": "Part numbers registered by person", "fa": "شماره قطعه‌های ثبت‌شده به تفکیک شخص" },
-                    "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
                     "top": 10,
                     "sort": "-partNumbersRegistered",
                     "tab": { "key": "summary" },
@@ -1089,7 +1089,7 @@
                     "series": [{ "field": "registeredPartNumbers", "name": { "en": "Registered part numbers", "fa": "شماره قطعه‌های ثبت‌شده" } }],
                     "kind": "hbar",
                     "ariaLabel": { "en": "Registered part numbers by equipment", "fa": "شماره قطعه‌های ثبت‌شده به تفکیک تجهیز" },
-                    "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
                     "top": 10,
                     "sort": "-registeredPartNumbers",
                     "tab": { "key": "summary" },
@@ -1139,7 +1139,7 @@
                     "columns": [
                       { "key": "month", "header": { "en": "Month", "fa": "ماه" }, "type": "month" },
                       { "field": "created", "width": 100, "type": "number" },
-                      { "key": "completed", "header": { "en": "Completed", "fa": "تکمیل" }, "width": 100, "type": "number" }
+                      { "key": "completed", "header": { "en": "Completed", "fa": "تکمیل‌شده" }, "width": 100, "type": "number" }
                     ],
                     "filtered": true
                   },
@@ -1960,7 +1960,7 @@
                             "step": { "en": "In approval, by step", "fa": "در تأیید، به تفکیک مرحله" },
                             "age": { "en": "Age of open requests", "fa": "سن درخواست‌های باز" },
                             "created": { "en": "Created", "fa": "ایجاد" },
-                            "completed": { "en": "Completed", "fa": "تکمیل" }
+                            "completed": { "en": "Completed", "fa": "تکمیل‌شده" }
                           }
                         }
                       }
@@ -2069,7 +2069,7 @@
                           { "field": "attributes", "header": { "en": "Specifications", "fa": "مشخصات" } },
                           { "field": "requesterName", "header": { "en": "Requester", "fa": "درخواست‌دهنده" } },
                           { "field": "createdDate", "header": { "en": "Created", "fa": "ایجاد" } },
-                          { "field": "completedDate", "header": { "en": "Completed", "fa": "تکمیل" } }
+                          { "field": "completedDate", "header": { "en": "Completed", "fa": "تکمیل‌شده" } }
                         ]
                       },
                       {

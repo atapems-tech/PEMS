@@ -32,8 +32,11 @@ def modules(docs: dict) -> dict[str, str]:
     return out
 
 
+SHAPES = ("name_lists", "step_shapes", "grant_shapes", "form_steps", "part_shapes", "seed_rows", "filtered_parts")
+
+
 def shape_files(short, what: str, about: str) -> int:
-    """The command line of one short shape: writes it in the files of the modules, or tells which file could be shorter."""
+    """The command line of one short shape: writes it in the files of the modules, or tells which file is written another way."""
     ap = argparse.ArgumentParser(description=about, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("modules", nargs="*")
     ap.add_argument("--write", action="store_true")
@@ -46,8 +49,8 @@ def shape_files(short, what: str, about: str) -> int:
         if a.modules and of[path] not in a.modules:
             continue
         new = short(doc)
-        if not same_documents(doc, new):
-            new = doc   # a piece it uses stands elsewhere
+        if new != doc and (ms.size(new["payload"]) > ms.size(doc["payload"]) or not same_documents(doc, new)):
+            new = doc   # longer, or a piece it uses stands elsewhere
         before, after = before + ms.size(doc["payload"]), after + ms.size(new["payload"])
         if new != doc:
             long.append(path)
@@ -55,3 +58,21 @@ def shape_files(short, what: str, about: str) -> int:
                 rd.write(new)
     print(f"{len(long)} containers with {what} that can be shorter: {before} -> {after} values", *(f"NOT SHORT {p}" for p in long if a.check), sep="\n")
     return 1 if a.check and long else 0
+
+
+def every(doc: dict) -> dict:
+    """The container in every shape: what stands several times is written the same way everywhere."""
+    import importlib
+    for name in SHAPES:
+        new = importlib.import_module(name).short(doc)
+        doc = new if ms.size(new["payload"]) <= ms.size(doc["payload"]) else doc
+    return doc
+
+
+def other_forms() -> list[str]:
+    """The containers that write something another way than the rest."""
+    return [path for path, doc in sorted(rd.files().items()) if (new := every(doc)) != doc and same_documents(doc, new)]
+
+
+if __name__ == "__main__":
+    sys.exit(shape_files(every, "a part, a step or a list", __doc__))

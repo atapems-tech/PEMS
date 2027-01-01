@@ -45,7 +45,7 @@
         "description": { "en": "Effective permissions of a user (page definition)", "fa": "مجوزهای مؤثر یک کاربر (تعریف صفحه)" },
         "columns": [
           { "key": "resourceName", "header": { "en": "Resource", "fa": "منبع" }, "width": 200 },
-          { "key": "actionName", "header": { "en": "Action", "fa": "کنش" }, "width": 160 },
+          { "key": "actionName", "header": { "en": "Action", "fa": "عملیات" }, "width": 160 },
           { "key": "allowed", "width": 100, "type": "bool" },
           { "key": "isDestructive", "header": { "en": "Destructive", "fa": "مخرب" }, "width": 110, "type": "bool" },
           { "key": "detail", "width": 360 }
@@ -118,7 +118,7 @@
         "description": { "en": "Permission simulator (page definition)", "fa": "شبیه‌ساز مجوز (تعریف صفحه)" },
         "columns": [
           { "key": "resourceName", "header": { "en": "Resource", "fa": "منبع" }, "filterable": false },
-          { "key": "actionName", "width": 160, "header": { "en": "Action", "fa": "کنش" }, "filterable": false },
+          { "key": "actionName", "width": 160, "header": { "en": "Action", "fa": "عملیات" }, "filterable": false },
           { "key": "resourceId", "header": { "en": "Resource id (optional)", "fa": "شناسه‌ی منبع (اختیاری)" }, "filterable": false },
           { "key": "allowed", "width": 100, "type": "bool", "filterable": false },
           { "key": "reason", "width": 160, "filterable": false },
@@ -141,7 +141,7 @@
               "filters": [
                 { "name": "userId", "kind": "select", "valueField": "id", "source": "/d/users-grid", "labelField": "userName" },
                 { "name": "resourceName", "kind": "text" },
-                { "name": "actionName", "label": { "en": "Action", "fa": "کنش" }, "kind": "text" },
+                { "name": "actionName", "label": { "en": "Action", "fa": "عملیات" }, "kind": "text" },
                 { "name": "resourceId", "label": { "en": "Resource id (optional)", "fa": "شناسه منبع (اختیاری)" }, "kind": "text" }
               ],
               "inputId": "simulate-filters",
@@ -662,7 +662,7 @@
               "idField": "resourceName",
               "columns": [
                 { "field": "resourceName", "width": 200 },
-                { "key": "actionName", "header": { "en": "Action", "fa": "کنش" }, "width": 160 },
+                { "key": "actionName", "header": { "en": "Action", "fa": "عملیات" }, "width": 160 },
                 { "field": "allowed", "width": 100, "type": "bool" },
                 { "key": "isDestructive", "header": { "en": "Destructive", "fa": "مخرب" }, "width": 110, "type": "bool" },
                 { "field": "detail", "width": 360 }
@@ -686,7 +686,7 @@
               "filters": [
                 { "name": "id", "label": { "en": "User", "fa": "کاربر" }, "hidden": true },
                 { "name": "resourceName", "kind": "text" },
-                { "name": "actionName", "label": { "en": "Action", "fa": "کنش" }, "kind": "text" },
+                { "name": "actionName", "label": { "en": "Action", "fa": "عملیات" }, "kind": "text" },
                 { "name": "resourceId", "label": { "en": "Resource id (optional)", "fa": "شناسه منبع (اختیاری)" }, "kind": "text" }
               ],
               "tab": { "key": "access" },

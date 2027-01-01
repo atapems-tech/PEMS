@@ -132,7 +132,7 @@
         "columns": [
           { "key": "roleName", "header": { "en": "Role", "fa": "نقش" }, "width": 280 },
           { "key": "resourceName", "header": { "en": "Resource", "fa": "منبع" }, "width": 200 },
-          { "key": "actionName", "header": { "en": "Action", "fa": "کنش" }, "width": 160 },
+          { "key": "actionName", "header": { "en": "Action", "fa": "عملیات" }, "width": 160 },
           { "key": "allowed", "width": 100, "type": "bool" },
           { "key": "isDestructive", "header": { "en": "Destructive", "fa": "مخرب" }, "width": 110, "type": "bool" },
           { "key": "detail", "width": 360 }

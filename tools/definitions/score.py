@@ -34,12 +34,13 @@ import lost_parts  # noqa: E402
 import module_code  # noqa: E402
 import readable  # noqa: E402
 import simple  # noqa: E402
+import shorten  # noqa: E402
 import spare  # noqa: E402
 
 STORE = ROOT / "docs/audits/score.json"
 SHIPPED, GOLDENS = "PEMS.Persistence/Definitions/System/", ROOT / "PEMS.Tests/Surface/Goldens"
 CATEGORIES = ("Works", "Safe", "Editable", "Clear", "Reusable", "Simple")   # in the order of repair: what users notice first
-BLOCK, CONDITION, LINES = 25, 240, 2000   # values of a repeated block; characters of a condition; lines of a definition
+BLOCK, CONDITION = 25, 240   # values of a repeated block; characters of a condition
 BULK = 50   # more places of one kind are repaired by a script, so they count as this many
 ENTITIES = "PEMS.Domain.Entities"
 SECONDS = 5   # of a thousand tokens, the waiting for tools with it: an estimate until a batch measured it
@@ -131,8 +132,8 @@ def spare_values():
     return [f"{path}: {sum(less.values())} values the engine has anyway" for path, doc in readable.files().items() if (less := spare.without_spare(doc)[1])]
 
 
-def large_definitions():
-    return [f"{path.rsplit('/', 1)[-1]}: {n} lines" for path, text in tree().items() if path.startswith(SHIPPED) and (n := text.count("\n") + 1) > LINES]
+def other_forms():
+    return [f"{path}: written another way than the rest" for path in shorten.other_forms()]
 
 
 def module_lines():
@@ -223,7 +224,7 @@ CRITERIA = {   # key: (category, what is counted, tokens in thousands to repair 
     "reads-in-loops": ("Simple", "database calls inside a loop", 8, lambda: not_simple("db-in-loop")),
     "long-conditions": ("Simple", f"conditions of more than {CONDITION} characters", 5, long_conditions),
     "spare-values": ("Simple", "definitions that repeat what the engine has anyway", 2, spare_values),
-    "large-definitions": ("Simple", f"definitions of more than {LINES} lines", 80, large_definitions),
+    "other-forms": ("Simple", "definitions that write the same thing another way than the rest", 2, other_forms),
 }
 GUARDS = ("guard.py --base {base}", "simple.py --check --base {base} --head HEAD", "file_audit.py --check", "g3_literals.py", "module_code.py --base {base} --head HEAD")
 
@@ -271,7 +272,7 @@ def backward(counts: dict[str, int], allowed: dict[str, int]) -> list[str]:
     return [f"BACKWARD {key}: {n} {CRITERIA[key][1]}, {allowed.get(key, 0)} allowed. Repair what the change added." for key, n in counts.items() if n > allowed.get(key, 0)]
 
 
-NOT_IN_PASSING = {"large-definitions", "exceptions"}   # a batch of its own; read once and closed with its reason
+NOT_IN_PASSING = {"exceptions"}   # read once and closed with its reason
 
 
 def left_open(places: dict[str, list[str]], base: str) -> list[str]:
@@ -285,7 +286,7 @@ def ready(base: str) -> int:
     def run(command: str):
         done = subprocess.run([sys.executable, *command.split()], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
         return command, done.returncode, (done.stdout + done.stderr).strip().splitlines()
-    commands = [f"tools/definitions/score.py --check --touched --base {base}", *(f"tools/module-guard/{g.format(base=base)}" for g in GUARDS)]
+    commands = [f"tools/definitions/score.py --check --touched --base {base}", "tools/unify/persian_words.py --check", *(f"tools/module-guard/{g.format(base=base)}" for g in GUARDS)]
     bad = 0
     with ThreadPoolExecutor(3) as pool:   # three at once: a build may run beside it
         for command, code, lines in pool.map(run, commands):

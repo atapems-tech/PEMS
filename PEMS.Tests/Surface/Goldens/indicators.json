@@ -393,7 +393,7 @@
             {
               "label": {
                 "en": "Approved",
-                "fa": "تصویب‌شده"
+                "fa": "تأییدشده"
               },
               "value": "approved"
             },
@@ -807,7 +807,7 @@
             {
               "label": {
                 "en": "Approved",
-                "fa": "تصویب‌شده"
+                "fa": "تأییدشده"
               },
               "value": "approved"
             },
@@ -1221,7 +1221,7 @@
             {
               "label": {
                 "en": "Approved",
-                "fa": "تصویب‌شده"
+                "fa": "تأییدشده"
               },
               "value": "approved"
             },
@@ -1635,7 +1635,7 @@
             {
               "label": {
                 "en": "Approved",
-                "fa": "تصویب‌شده"
+                "fa": "تأییدشده"
               },
               "value": "approved"
             },
@@ -3277,7 +3277,7 @@
           "component": "def:related-table",
           "label": {
             "en": "Values",
-            "fa": "مقادیر"
+            "fa": "مقدارها"
           },
           "links": {
             "url": "/d/indicators.value?f.indicator={{params.id|url}}"
@@ -3592,7 +3592,7 @@
           "component": "def:related-table",
           "label": {
             "en": "Values",
-            "fa": "مقادیر"
+            "fa": "مقدارها"
           },
           "links": {
             "url": "/d/indicators.value?f.indicator={{params.id|url}}"
@@ -4705,7 +4705,7 @@
       "rule": "Always",
       "title": {
         "en": "Values",
-        "fa": "مقادیر"
+        "fa": "مقدارها"
       },
       "titleKey": "Values",
       "url": "/indicators/value"

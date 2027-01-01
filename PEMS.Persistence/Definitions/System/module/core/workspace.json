@@ -358,7 +358,7 @@
                     "inputs": {
                       "text": {
                         "en": "According to PEMS-SEC-PERMIT-AUTH-001, approving or rejecting a permit, confirming isolation, SIMOPS actions and the Execution Gate need step-up authentication with a passkey (fingerprint, Face ID or PIN of the device). Without at least one registered passkey these actions are blocked. PEMS never sees or stores your biometric data; only your device confirms it. After a recovery of your account, register a new passkey here before you go on.",
-                        "fa": "طبق سند PEMS-SEC-PERMIT-AUTH-001: تایید/رد Permit، تایید ایزوله‌سازی، اقدامات SIMOPS، و Execution Gate نیازمند Step-up Authentication با Passkey (اثر انگشت/Face ID/PIN دستگاه) هستند. بدون حداقل یک Passkey ثبت‌شده، این اقدامات مسدود می‌شوند. PEMS هرگز داده‌ی بیومتریک شما را نمی‌بیند یا ذخیره نمی‌کند - فقط دستگاه شما آن را تایید می‌کند. پس از بازیابی حساب، پیش از ادامه یک پس‌کی جدید اینجا ثبت کنید."
+                        "fa": "طبق سند PEMS-SEC-PERMIT-AUTH-001: تأیید/رد مجوز کار، تأیید ایزوله‌سازی، اقدامات SIMOPS، و دروازه‌ی اجرا نیازمند تأیید هویت دوباره با کلید عبور (اثر انگشت/Face ID/PIN دستگاه) هستند. بدون حداقل یک کلید عبور ثبت‌شده، این اقدامات مسدود می‌شوند. PEMS هرگز داده‌ی بیومتریک شما را نمی‌بیند یا ذخیره نمی‌کند - فقط دستگاه شما آن را تأیید می‌کند. پس از بازیابی حساب، پیش از ادامه یک کلید عبور جدید اینجا ثبت کنید."
                       }
                     }
                   }
@@ -395,7 +395,7 @@
                           { "key": "registered", "header": { "en": "Registered", "fa": "ثبت‌شده" } },
                           { "key": "used", "header": { "en": "Last Used", "fa": "آخرین استفاده" } }
                         ],
-                        "emptyText": { "en": "No passkey registered yet.", "fa": "هنوز Passkey ای ثبت نشده." }
+                        "emptyText": { "en": "No passkey registered yet.", "fa": "هنوز کلید عبوری ثبت نشده." }
                       },
                       "rows": []
                     }

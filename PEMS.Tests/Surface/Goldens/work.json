@@ -8510,7 +8510,7 @@
       "submits": "/a/work-order-add-labor",
       "title": {
         "en": "Add a labor entry",
-        "fa": "ثبت ساعت‌کار"
+        "fa": "ثبت ساعت کار"
       }
     },
     "/f/work-order-add-labor/{id}": {
@@ -8738,7 +8738,7 @@
       "submits": "/a/work-order-add-labor",
       "title": {
         "en": "Add a labor entry",
-        "fa": "ثبت ساعت‌کار"
+        "fa": "ثبت ساعت کار"
       }
     },
     "/f/work-order-add-required-material": {
@@ -16481,7 +16481,7 @@
               "key": "completionDate",
               "label": {
                 "en": "Completed",
-                "fa": "تکمیل"
+                "fa": "تکمیل‌شده"
               },
               "type": "date"
             },
@@ -24455,7 +24455,7 @@
               "key": "description",
               "label": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "type": "text",
               "wide": true
@@ -26807,7 +26807,7 @@
               "filterable": true,
               "header": {
                 "en": "Required quantity",
-                "fa": "مقدار مورد نیاز"
+                "fa": "مقدار موردنیاز"
               },
               "hidden": false,
               "hideZero": false,
@@ -26924,7 +26924,7 @@
               "key": "required-quantity",
               "label": {
                 "en": "Required quantity",
-                "fa": "مقدار مورد نیاز"
+                "fa": "مقدار موردنیاز"
               },
               "type": "number"
             },
@@ -76504,7 +76504,7 @@
           "initial": true,
           "title": {
             "en": "Created",
-            "fa": "ایجاد‌شده"
+            "fa": "ایجادشده"
           }
         },
         "execution": {

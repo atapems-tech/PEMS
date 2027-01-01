@@ -1,5 +1,5 @@
 {
-  "about": "The Persian word of an English term in the texts of the program: one word for one term. A term that is not here and not kept in stays is refused by persian_words.py --check. Correct a word here and run persian_words.py --write.",
+  "about": "The Persian word of an English term in the texts of the program: one word for one term. A term that is not here and not kept in stays is refused by persian_words.py --check. Correct a word here and run persian_words.py --write. `same` lists, for one English text, Persian texts that mean the same and the one that is said.",
   "words": {
     "APPROVED": "تأییدشده",
     "Accepted": "پذیرفته‌شده",
@@ -206,6 +206,68 @@
     "را روی Exclude قرار": "را روی «کنار گذاشته شود» قرار",
     "Vibration, Temperature, Pressure, Flow, Current, Voltage, Lubrication, OilAnalysis, Thermography, Acoustic, ProcessDeviation": "ارتعاش، دما، فشار، جریان سیال، جریان الکتریکی، ولتاژ، روانکاری، آنالیز روغن، ترموگرافی، آکوستیک، انحراف فرآیند"
   },
+  "same": {
+    "Action": {
+      "کنش": "عملیات"
+    },
+    "Approved": {
+      "تأیید شده": "تأییدشده",
+      "تصویب‌شده": "تأییدشده"
+    },
+    "Closed": {
+      "بسته": "بسته‌شده"
+    },
+    "Completed": {
+      "تکمیل": "تکمیل‌شده",
+      "کامل‌شده": "تکمیل‌شده"
+    },
+    "Create": {
+      "ساخت": "ایجاد",
+      "ساختن": "ایجاد"
+    },
+    "Created": {
+      "ایجاد شده": "ایجادشده",
+      "ایجاد‌شده": "ایجادشده"
+    },
+    "Description": {
+      "توضیح": "شرح",
+      "توضیحات": "شرح"
+    },
+    "Discipline": {
+      "رشته": "دیسیپلین"
+    },
+    "Disciplines": {
+      "رشته‌ها": "دیسیپلین‌ها"
+    },
+    "Documents": {
+      "اسناد": "مدارک"
+    },
+    "No data for this period": {
+      "برای این بازه داده‌ای نیست": "برای این دوره داده‌ای نیست"
+    },
+    "Rejected": {
+      "رد‌شده": "ردشده",
+      "مردود": "ردشده"
+    },
+    "Values": {
+      "مقادیر": "مقدارها"
+    },
+    "Environment": {
+      "محیط زیست": "محیط‌زیست"
+    },
+    "Workflow": {
+      "گردش کار": "گردش‌کار"
+    },
+    "Validated": {
+      "اعتبارسنجی شده": "اعتبارسنجی‌شده"
+    },
+    "Required quantity": {
+      "مقدار مورد نیاز": "مقدار موردنیاز"
+    },
+    "Add a labor entry": {
+      "ثبت ساعت‌کار": "ثبت ساعت کار"
+    }
+  },
   "stays": [
     "Acceptable",
     "Accommodation",
@@ -225,6 +287,7 @@
     "Esc",
     "Excel",
     "Export",
+    "Face ID",
     "Finance",
     "Ftp",
     "General",
@@ -232,6 +295,7 @@
     "Indicators",
     "Instrument Index",
     "Intake",
+    "Language",
     "List",
     "Loop Drawing",
     "Manage",
@@ -265,6 +329,7 @@
     "Viewer",
     "Warning",
     "Weibull",
+    "Windows Hello",
     "Wiring Connection Diagram",
     "Word"
   ]

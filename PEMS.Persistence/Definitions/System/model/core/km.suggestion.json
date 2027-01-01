@@ -120,7 +120,7 @@
         "twin": "decision-fa",
         "choices": [
           { "slug": "accepted", "value": "Accepted", "title": { "fa": "پذیرفته", "en": "Accepted" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "fa": "مردود", "en": "Rejected" } },
+          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } },
           { "slug": "needs-expert-review", "value": "NeedsExpertReview", "title": { "fa": "نیازمند کارشناسی", "en": "Needs expert review" } }
         ]
       },

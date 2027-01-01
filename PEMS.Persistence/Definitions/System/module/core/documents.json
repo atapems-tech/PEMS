@@ -48,7 +48,7 @@
         "id": "nav",
         "settings": { "variant": "toolbar-strip" },
         "blocks": [
-          { "href": "/p/eng-docs", "text": { "en": "Documents", "fa": "اسناد" } },
+          { "href": "/p/eng-docs", "text": { "en": "Documents", "fa": "مدارک" } },
           { "href": "/p/document-register", "text": { "en": "Document register", "fa": "ثبت مدارک" } },
           { "href": "/p/vdr", "text": { "en": "Vendor documents", "fa": "مدارک فروشندگان" } },
           { "href": "/p/transmittals", "text": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" } }

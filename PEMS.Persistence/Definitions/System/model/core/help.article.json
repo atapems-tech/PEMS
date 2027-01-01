@@ -322,7 +322,7 @@
         "columns": [
           { "key": "timestamp", "header": { "en": "When", "fa": "زمان" }, "width": 170, "type": "datetime" },
           { "key": "entityName", "header": { "en": "Entity", "fa": "موجودیت" }, "width": 200 },
-          { "key": "action", "header": { "en": "Action", "fa": "کنش" }, "width": 120 },
+          { "key": "action", "header": { "en": "Action", "fa": "عملیات" }, "width": 120 },
           { "key": "userName", "header": { "en": "By", "fa": "توسط" }, "width": 160 },
           { "key": "changesText", "header": { "en": "Changes", "fa": "تغییرات" }, "width": 420 }
         ],

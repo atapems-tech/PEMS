@@ -572,7 +572,7 @@
       {
         "slug": "discipline",
         "type": "lookup",
-        "title": { "fa": "رشته", "en": "Discipline" },
+        "title": { "fa": "دیسیپلین", "en": "Discipline" },
         "target": "organization.discipline",
         "targetLabel": "name",
         "labelWith": "model"

@@ -60,7 +60,7 @@
         "title": { "en": "Approval", "fa": "تصویب" },
         "choices": [
           { "slug": "draft" },
-          { "slug": "approved", "title": { "en": "Approved", "fa": "تصویب‌شده" } },
+          { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
           { "slug": "retired", "title": { "en": "Retired", "fa": "کنارگذاشته" } }
         ]
       }
@@ -156,7 +156,7 @@
             {
               "id": "indicators-value",
               "table": "/d/indicators.value?f.indicator={{params.id|url}}",
-              "title": { "en": "Values", "fa": "مقادیر" },
+              "title": { "en": "Values", "fa": "مقدارها" },
               "columns": [
                 { "key": "period", "width": 160 },
                 { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 160 },

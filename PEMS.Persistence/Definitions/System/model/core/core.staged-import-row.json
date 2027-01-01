@@ -45,7 +45,7 @@
         "choices": [
           { "slug": "include", "title": { "en": "Include", "fa": "ثبت شود" }, "value": "Include" },
           { "slug": "exclude", "title": { "en": "Leave out", "fa": "ثبت نشود" }, "value": "Exclude" },
-          { "slug": "rejected", "title": { "en": "Rejected", "fa": "رد‌شده" }, "value": "Rejected" }
+          { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" }, "value": "Rejected" }
         ]
       },
       {

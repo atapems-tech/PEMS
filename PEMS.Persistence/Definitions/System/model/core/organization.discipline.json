@@ -94,7 +94,7 @@
           { "key": "importAliases", "header": { "en": "Import aliases", "fa": "نام‌های مستعار ایمپورت" }, "width": 220 },
           { "key": "transmittalCode", "width": 120 },
           { "key": "employeeCount", "header": { "en": "Employees", "fa": "کارکنان" }, "type": "number" },
-          { "key": "documentCount", "header": { "en": "Documents", "fa": "اسناد" }, "type": "number" },
+          { "key": "documentCount", "header": { "en": "Documents", "fa": "مدارک" }, "type": "number" },
           "isActive"
         ],
         "width": 100,
@@ -223,7 +223,7 @@
             { "key": "importAliases", "label": { "en": "Import aliases", "fa": "نام‌های مستعار ایمپورت" } },
             "transmittalCode",
             { "key": "employeeCount", "label": { "en": "Employees", "fa": "کارکنان" }, "type": "number" },
-            { "key": "documentCount", "label": { "en": "Documents", "fa": "اسناد" }, "type": "number" },
+            { "key": "documentCount", "label": { "en": "Documents", "fa": "مدارک" }, "type": "number" },
             { "key": "isActive", "type": "bool" }
           ],
           "backUrl": "/p/disciplines",
@@ -259,7 +259,7 @@
         "where": { "is-active": true },
         "as": { "disciplineId": "id" }
       },
-      "mmd-disciplines-choices": { "title": { "en": "Disciplines", "fa": "رشته‌ها" }, "kind": "provider", "provider": "record-options", "label": "name" }
+      "mmd-disciplines-choices": { "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" }, "kind": "provider", "provider": "record-options", "label": "name" }
     }
   }
 }

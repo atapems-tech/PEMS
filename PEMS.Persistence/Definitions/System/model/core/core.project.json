@@ -46,7 +46,7 @@
           { "key": "endDate", "type": "date" },
           { "key": "status", "width": 120 },
           { "key": "isActive", "width": 100 },
-          { "key": "documentsCount", "header": { "en": "Documents", "fa": "اسناد" }, "width": 110, "type": "number" }
+          { "key": "documentsCount", "header": { "en": "Documents", "fa": "مدارک" }, "width": 110, "type": "number" }
         ],
         "width": 130,
         "buttons": ["edit", "toggle"],

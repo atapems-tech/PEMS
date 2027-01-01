@@ -681,7 +681,7 @@
           "component": "kpi-tile",
           "label": {
             "en": "Approved",
-            "fa": "تأیید شده"
+            "fa": "تأییدشده"
           }
         },
         "t-approved-rate": {

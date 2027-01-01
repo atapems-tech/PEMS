@@ -25,7 +25,7 @@
       {
         "slug": "discipline",
         "type": "choice",
-        "title": { "fa": "رشته", "en": "Discipline" },
+        "title": { "fa": "رشته", "en": "Sport" },
         "choices": [
           { "slug": "football", "title": { "fa": "فوتبال", "en": "Football" } },
           { "slug": "futsal", "title": { "fa": "فوتسال", "en": "Futsal" } },
@@ -169,7 +169,7 @@
               "columns": [
                 { "key": "person-name", "header": { "fa": "شرکت‌کننده", "en": "Participant" }, "width": 170 },
                 { "key": "unit", "width": 130 },
-                { "key": "discipline_label", "header": { "fa": "رشته", "en": "Discipline" }, "width": 120 },
+                { "key": "discipline_label", "header": { "fa": "رشته", "en": "Sport" }, "width": 120 },
                 { "key": "contact", "header": { "fa": "تماس", "en": "Contact" }, "width": 120 },
                 { "key": "companions", "header": { "fa": "همراهان", "en": "Companions" }, "width": 90, "type": "number" },
                 { "key": "accepted", "width": 90, "type": "bool" },

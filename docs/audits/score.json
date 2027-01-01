@@ -20,7 +20,7 @@
     "reads-in-loops": 0,
     "long-conditions": 5,
     "spare-values": 0,
-    "large-definitions": 9
+    "other-forms": 0
   },
   "start": {
     "definition-faults": 1348,
@@ -42,7 +42,7 @@
     "reads-in-loops": 33,
     "long-conditions": 159,
     "spare-values": 482,
-    "large-definitions": 30
+    "other-forms": 167
   },
   "kept": {
     "not-translated": {

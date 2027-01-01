@@ -5519,7 +5519,7 @@
               "key": "completed",
               "label": {
                 "en": "Completed",
-                "fa": "تکمیل"
+                "fa": "تکمیل‌شده"
               },
               "type": "date"
             },

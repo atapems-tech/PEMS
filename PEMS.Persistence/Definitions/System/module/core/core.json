@@ -795,7 +795,7 @@
                       { "key": "present", "header": { "en": "Present", "fa": "موجود" }, "width": 90, "type": "bool" },
                       { "key": "seen", "header": { "en": "Seen in", "fa": "دیده‌شده در" }, "width": 90, "type": "number" },
                       { "key": "examples", "header": { "en": "Examples", "fa": "نمونه‌ها" }, "width": 240 },
-                      { "key": "description", "header": { "en": "Description", "fa": "توضیح" }, "width": 280 },
+                      { "key": "description", "header": { "en": "Description", "fa": "شرح" }, "width": 280 },
                       { "field": "source", "width": 110 },
                       { "width": 160, "actions": [{ "use": "core.open-problem" }, { "key": "edit", "url": "{raw.editUrl}", "showWhen": "row.editUrl != ''" }] }
                     ],
@@ -2954,7 +2954,7 @@
               "columns": [
                 "code",
                 { "key": "name", "width": 260, "header": { "en": "Discipline", "fa": "دیسیپلین" } },
-                { "key": "documentsCount", "header": { "en": "Documents", "fa": "اسناد" }, "type": "number" },
+                { "key": "documentsCount", "header": { "en": "Documents", "fa": "مدارک" }, "type": "number" },
                 { "key": "pendingDocumentsCount", "header": { "en": "Pending", "fa": "در انتظار" }, "type": "number" },
                 { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیزات" }, "type": "number" },
                 { "key": "vDRItemsCount", "width": 90, "header": { "en": "VDR", "fa": "رجیستر مدارک فروشنده (VDR)" }, "type": "number" },
@@ -3215,7 +3215,7 @@
                         "Exec_VdrOverdue": { "en": "Overdue vendor documents", "fa": "مدارک فروشنده معوق" },
                         "Exec_VdrSub": { "en": "{total} items · {submissions} submissions", "fa": "{total} آیتم · {submissions} ارسال" },
                         "Exec_VdrTitle": { "en": "Vendor documents (VDR)", "fa": "مدارک فروشندگان (VDR)" },
-                        "Exec_Wf_Closed": { "en": "Closed", "fa": "بسته" },
+                        "Exec_Wf_Closed": { "en": "Closed", "fa": "بسته‌شده" },
                         "Exec_Wf_PendingResubmission": { "en": "Pending resubmission", "fa": "منتظر ارسال مجدد" },
                         "Exec_Wf_Submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
                         "Exec_Wf_UnderReview": { "en": "Under review", "fa": "در حال بازبینی" },
@@ -3224,7 +3224,7 @@
                         "Exec_Mr_technical-review": { "en": "Under technical review", "fa": "در حال بررسی فنی" },
                         "Exec_Mr_approved": { "en": "Approved", "fa": "تأییدشده" },
                         "Exec_Mr_issued": { "en": "Issued to procurement", "fa": "صادرشده برای خرید" },
-                        "Exec_Mr_closed": { "en": "Closed", "fa": "بسته" },
+                        "Exec_Mr_closed": { "en": "Closed", "fa": "بسته‌شده" },
                         "Exec_Mr_cancelled": { "en": "Cancelled", "fa": "لغوشده" }
                       },
                       "note": { "en": "Executive Dashboard", "fa": "داشبورد مدیریتی" }
@@ -4270,7 +4270,7 @@
                       { "key": "title", "header": { "en": "Import", "fa": "ایمپورت" }, "width": 260 },
                       { "key": "description", "header": { "en": "What it does", "fa": "توضیح" }, "width": 420 },
                       { "key": "fileTypes", "header": { "en": "File types", "fa": "نوع فایل" }, "width": 160 },
-                      { "key": "flow", "header": { "en": "Workflow", "fa": "گردش کار" }, "width": 360 },
+                      { "key": "flow", "header": { "en": "Workflow", "fa": "گردش‌کار" }, "width": 360 },
                       { "width": 110, "actions": [{ "key": "open", "url": "{raw.url}" }] }
                     ]
                   }

@@ -826,7 +826,7 @@
                     "decimals": 1,
                     "centerLabel": { "en": "PM Compliance", "fa": "پایبندی به PM" },
                     "ariaLabel": { "en": "PM Compliance", "fa": "پایبندی به PM" },
-                    "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
                     "col": { "sm": 6, "lg": 3 },
                     "card": { "title": { "en": "PM Compliance", "fa": "پایبندی به PM" } }
                   },
@@ -839,7 +839,7 @@
                     "decimals": 1,
                     "centerLabel": { "en": "Completion Rate", "fa": "نرخ تکمیل" },
                     "ariaLabel": { "en": "Completion Rate", "fa": "نرخ تکمیل" },
-                    "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
                     "col": { "sm": 6, "lg": 3 },
                     "card": { "title": { "en": "Completion Rate", "fa": "نرخ تکمیل" } }
                   },
@@ -949,7 +949,7 @@
                     "decimals": 1,
                     "centerLabel": { "en": "Avg. Availability", "fa": "میانگین دسترس‌پذیری" },
                     "ariaLabel": { "en": "Avg. Availability", "fa": "میانگین دسترس‌پذیری" },
-                    "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" },
+                    "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
                     "col": { "lg": 6 },
                     "card": { "title": { "en": "Avg. Availability", "fa": "میانگین دسترس‌پذیری" } }
                   },

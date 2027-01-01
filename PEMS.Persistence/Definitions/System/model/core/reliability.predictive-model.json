@@ -29,7 +29,7 @@
         "title": { "en": "Validation", "fa": "اعتبارسنجی" },
         "choices": [
           { "slug": "not-validated", "value": "NOT_VALIDATED", "title": { "en": "Not validated", "fa": "اعتبارسنجی نشده" } },
-          { "slug": "validated", "value": "VALIDATED", "title": { "en": "Validated", "fa": "اعتبارسنجی شده" } }
+          { "slug": "validated", "value": "VALIDATED", "title": { "en": "Validated", "fa": "اعتبارسنجی‌شده" } }
         ]
       }
     ],

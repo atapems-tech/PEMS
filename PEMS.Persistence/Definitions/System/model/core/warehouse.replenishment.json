@@ -1440,7 +1440,7 @@
             { "slug": "dismissed", "title": { "fa": "ردشده", "en": "Dismissed" } },
             { "slug": "converted", "title": { "fa": "تبدیل‌شده", "en": "Converted" }, "final": true },
             { "slug": "superseded", "final": true },
-            { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" }, "final": true }
+            { "slug": "closed", "title": { "fa": "بسته‌شده", "en": "Closed" }, "final": true }
           ],
           "transitions": [
             {

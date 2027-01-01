@@ -32,7 +32,7 @@
         "choices": [
           { "slug": "open", "value": "Open" },
           { "slug": "in-progress", "value": "InProgress", "title": { "en": "In progress", "fa": "در جریان" } },
-          { "slug": "completed", "value": "Completed", "title": { "en": "Completed", "fa": "تکمیل" } }
+          { "slug": "completed", "value": "Completed", "title": { "en": "Completed", "fa": "تکمیل‌شده" } }
         ]
       },
       { "slug": "completed-date", "type": "datetime", "title": { "en": "Completed at", "fa": "زمان تکمیل" } }
@@ -75,7 +75,7 @@
               },
               {
                 "key": "done",
-                "label": { "en": "Completed", "fa": "تکمیل" },
+                "label": { "en": "Completed", "fa": "تکمیل‌شده" },
                 "url": "/a/discipline-task-completed",
                 "method": "post",
                 "showWhen": "row.status != 'Completed'"

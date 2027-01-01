@@ -24323,7 +24323,7 @@
               "filterable": true,
               "header": {
                 "en": "Completed",
-                "fa": "تکمیل"
+                "fa": "تکمیل‌شده"
               },
               "hidden": false,
               "hideZero": false,
@@ -24503,7 +24503,7 @@
               "key": "completed-date",
               "label": {
                 "en": "Completed",
-                "fa": "تکمیل"
+                "fa": "تکمیل‌شده"
               },
               "type": "datetime"
             },
@@ -25273,7 +25273,7 @@
               "filterable": true,
               "header": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "hidden": false,
               "hideZero": false,
@@ -25399,7 +25399,7 @@
               "key": "description",
               "label": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "type": "text"
             },
@@ -25843,7 +25843,7 @@
               "filterable": true,
               "header": {
                 "en": "Discipline",
-                "fa": "رشته"
+                "fa": "دیسیپلین"
               },
               "hidden": false,
               "hideZero": false,
@@ -25979,7 +25979,7 @@
               "key": "discipline",
               "label": {
                 "en": "Discipline",
-                "fa": "رشته"
+                "fa": "دیسیپلین"
               },
               "type": "text"
             },
@@ -31643,7 +31643,7 @@
               "filterable": true,
               "header": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "hidden": false,
               "hideZero": false,
@@ -31770,7 +31770,7 @@
               "key": "description",
               "label": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "type": "text"
             },

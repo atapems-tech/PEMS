@@ -241,7 +241,7 @@
           "statuses": [
             { "slug": "future", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
             { "slug": "active" },
-            { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" }, "final": true }
+            { "slug": "closed", "title": { "fa": "بسته‌شده", "en": "Closed" }, "final": true }
           ],
           "transitions": [
             {

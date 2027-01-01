@@ -64,7 +64,7 @@
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       { "slug": "itp-line", "type": "lookup", "title": { "fa": "ردیف ITP", "en": "ITP line item" }, "target": "quality.itp-line" },
       { "slug": "inspection-record", "type": "lookup", "title": { "fa": "رکورد بازرسی", "en": "Inspection record" }, "target": "quality.inspection-record" },
-      { "slug": "description", "title": { "en": "Description", "fa": "توضیحات" }, "maxLength": 2000, "required": true, "multiline": true },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "maxLength": 2000, "required": true, "multiline": true },
       {
         "slug": "severity",
         "type": "choice",
@@ -547,7 +547,7 @@
             { "slug": "open", "initial": true },
             { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید QA", "en": "Pending QA approval" } },
             { "slug": "dispositioned", "title": { "fa": "تعیین‌تکلیف‌شده", "en": "Dispositioned" } },
-            { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" } }
+            { "slug": "closed", "title": { "fa": "بسته‌شده", "en": "Closed" } }
           ],
           "transitions": [
             {

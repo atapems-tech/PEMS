@@ -2261,7 +2261,7 @@
                 { "key": "assigned", "label": { "en": "Assigned", "fa": "تخصیص" } },
                 { "key": "plannedWindow", "label": { "en": "Planned", "fa": "برنامه‌ریزی‌شده" } },
                 { "key": "startDate", "label": { "en": "Started", "fa": "شروع" }, "type": "date" },
-                { "key": "completionDate", "label": { "en": "Completed", "fa": "تکمیل" }, "type": "date" },
+                { "key": "completionDate", "label": { "en": "Completed", "fa": "تکمیل‌شده" }, "type": "date" },
                 { "key": "fromPlan", "label": { "en": "From plan", "fa": "از برنامه" }, "wide": true },
                 { "key": "originatingDiscipline" },
                 { "key": "responsibleDiscipline", "label": { "en": "Responsible maintenance discipline", "fa": "دیسیپلین مسئول نگهداری" } },
@@ -2762,7 +2762,7 @@
             ]
           },
           "statuses": [
-            { "slug": "created", "title": { "en": "Created", "fa": "ایجاد‌شده" }, "initial": true },
+            { "slug": "created", "title": { "en": "Created", "fa": "ایجادشده" }, "initial": true },
             { "slug": "planning", "title": { "en": "Maintenance Planning", "fa": "برنامه‌ریزی نگهداری" } },
             { "slug": "preparation", "title": { "en": "Preparation / Assignment", "fa": "آماده‌سازی / تخصیص" } },
             { "slug": "operations-issue", "title": { "en": "Operations Issue / Release", "fa": "صدور / آزادسازی توسط عملیات" } },

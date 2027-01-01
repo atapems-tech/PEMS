@@ -4741,7 +4741,7 @@
                 "field": "completedDate",
                 "header": {
                   "en": "Completed",
-                  "fa": "تکمیل"
+                  "fa": "تکمیل‌شده"
                 }
               }
             ],
@@ -5827,7 +5827,7 @@
                   },
                   "completed": {
                     "en": "Completed",
-                    "fa": "تکمیل"
+                    "fa": "تکمیل‌شده"
                   },
                   "created": {
                     "en": "Created",
@@ -18786,7 +18786,7 @@
               "filterable": true,
               "header": {
                 "en": "Completed",
-                "fa": "تکمیل"
+                "fa": "تکمیل‌شده"
               },
               "hidden": false,
               "hideZero": false,

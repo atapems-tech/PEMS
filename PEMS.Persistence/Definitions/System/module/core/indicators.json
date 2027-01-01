@@ -136,7 +136,7 @@
                     "id": "by-period",
                     "chart": "/d/indicators.value.by-period",
                     "labelField": "period",
-                    "series": [{ "field": "values", "name": { "en": "Values", "fa": "مقادیر" } }],
+                    "series": [{ "field": "values", "name": { "en": "Values", "fa": "مقدارها" } }],
                     "ariaLabel": { "en": "Indicator values entered by period", "fa": "مقادیر ثبت‌شده‌ی شاخص در هر دوره" },
                     "emptyText": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" },
                     "sort": "period"

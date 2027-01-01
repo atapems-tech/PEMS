@@ -396,7 +396,7 @@
                 {
                   "id": "kpi-ClosedCount",
                   "value": "ClosedCount",
-                  "label": { "en": "Closed", "fa": "بسته" },
+                  "label": { "en": "Closed", "fa": "بسته‌شده" },
                   "icon": "bi-check-circle",
                   "settings": { "iconClass": "bg-icon-green" }
                 },
@@ -1412,7 +1412,7 @@
             { "id": "actions", "component": "def:vdr-head", "asked": "?f.id={{params.id|url}}" },
             {
               "id": "h-review",
-              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-signpost-split", "default": true },
+              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش‌کار" }, "icon": "bi-signpost-split", "default": true },
               "blocks": [{ "level": 6, "text": { "en": "Parallel discipline review", "fa": "بازبینی موازی دیسیپلین‌ها" } }]
             },
             {

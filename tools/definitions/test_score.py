@@ -45,7 +45,7 @@ class Score(unittest.TestCase):
     def test_a_touched_file_is_finished_with_the_change(self):
         changed = subprocess.run(["git", "diff", "--name-only", "HEAD~1", "HEAD", "--", "*.cs"], cwd=score.ROOT, capture_output=True, text=True).stdout.split()
         name = Path(changed[0]).name if changed else None
-        places = {"reads-in-loops": [f"PEMS.Web/{name}:3: one query", "PEMS.Web/NotTouched.cs:3: one query"], "large-definitions": [f"{name}: 3000 lines"]}
+        places = {"reads-in-loops": [f"PEMS.Web/{name}:3: one query", "PEMS.Web/NotTouched.cs:3: one query"], "exceptions": [f"{name}: read once"]}
         self.assertEqual([f"TOUCHED reads-in-loops: PEMS.Web/{name}:3: one query"] if name else [], score.left_open(places, "HEAD~1"))
 
     def test_a_place_kept_with_a_reason_does_not_count_and_is_named_when_it_is_gone(self):

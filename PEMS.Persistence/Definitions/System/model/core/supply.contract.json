@@ -720,7 +720,7 @@
             },
             {
               "id": "documents",
-              "tab": { "key": "documents", "label": { "en": "Documents", "fa": "اسناد" }, "icon": "bi-paperclip", "showCount": true },
+              "tab": { "key": "documents", "label": { "en": "Documents", "fa": "مدارک" }, "icon": "bi-paperclip", "showCount": true },
               "component": "def:contract-documents",
               "asked": "?f.contractId=eq:{{params.id|url}}"
             },

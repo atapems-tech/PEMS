@@ -80,7 +80,7 @@
         "choices": [
           { "slug": "model", "title": { "en": "Model", "fa": "مدل" } },
           { "slug": "module", "title": { "en": "Module", "fa": "ماژول" } },
-          { "slug": "flow", "title": { "en": "Workflow", "fa": "گردش کار" } },
+          { "slug": "flow", "title": { "en": "Workflow", "fa": "گردش‌کار" } },
           { "slug": "screen", "title": { "en": "Screen", "fa": "صفحه" } }
         ]
       },
@@ -574,7 +574,7 @@
       },
       "designer-module-create": {
         "title": { "en": "Create a module", "fa": "ساخت ماژول" },
-        "submitLabel": { "en": "Create", "fa": "ساختن" },
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
         "permission": "Definitions.Create",
         "warnOnLeave": true,
         "load": { "service": "Designer", "action": "ModuleValues", "args": { "module": "param:module" } },
@@ -622,7 +622,7 @@
       },
       "designer-module-model": {
         "title": { "en": "Create a model", "fa": "ساخت مدل" },
-        "submitLabel": { "en": "Create", "fa": "ساختن" },
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
         "permission": "Definitions.Create",
         "warnOnLeave": true,
         "load": { "service": "Designer", "action": "ModuleValues", "args": { "module": "param:module" } },
@@ -1210,7 +1210,7 @@
       },
       "designer-workflow-create": {
         "title": { "en": "Create the workflow of the model", "fa": "ساخت گردش‌کار مدل" },
-        "submitLabel": { "en": "Create", "fa": "ساختن" },
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
         "permission": "Definitions.Create",
         "warnOnLeave": true,
         "load": { "service": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:fields" } },
