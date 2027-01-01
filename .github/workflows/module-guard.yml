@@ -126,3 +126,14 @@ jobs:
       # Plan check (SCRUM-1250): the start-of-task advice (pattern per need) shares patterns.json with the lock's teaching messages
       - name: Self-test of the plan check
         run: python3 tools/module-guard/plan_check.py --self-test
+
+  tool-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: The finders and fault checks of the definitions still find what they should
+        run: python3 -m unittest discover -s tools/definitions -p 'test_*.py'

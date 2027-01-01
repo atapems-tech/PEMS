@@ -2,7 +2,7 @@
 """Module guard (SCRUM-998, ADR-0017, guideline chapter 10): a module is data, code grows only in engines and the library.
 
 Checks a branch against its base:
-  1. module code     - a NEW file that is module code fails: a file in PEMS.Web/Functions, or a controller, view, script, style, seeder
+  1. module code     - a NEW file that is module code fails: a file in PEMS.Web/Functions (deleted, stays closed), or a controller, view, script, style, seeder
                        or service that module_code.py places in MODULE_PLACES (named for a module, or with [PemsOperation]); the message
                        teaches the pattern instead (patterns.json). A new engine host controller, a domain class, a vendor library or a
                        file no row decides is good work and passes (SCRUM-1250, owner 2026-12-17: block bad manners, never good work).
@@ -60,7 +60,7 @@ FREE = [
     "env/**", "deploy/**", "scripts/**", "dev/**", DEFS + "**", "legacy-trash/**", "0 - trash/**", "graphify-out/**",
     "PEMS.Web/wwwroot/lib/**", "PEMS.Web/wwwroot/dist/**",   # vendor libraries and bundles (SCRUM-1250)
 ]
-# SCRUM-1318 (W0-1): the home of the named functions (INamedFunction), one folder per module (EngineRegistrations.Functions.cs scans it)
+# the former home of module functions: deleted, and nothing may come back to it
 FUNCTION_FILE = re.compile(r"^PEMS\.Web/Functions/(?P<folder>[A-Z][A-Za-z0-9]*)/.+\.cs$")
 DECLARE = re.compile(r"(engine-change|library-change)\s*:\s*SCRUM-\d+", re.I)
 EXCEPTION = re.compile(r"\block-exception\s*:\s*SCRUM-\d+", re.I)   # read from LOCK_APPROVAL (the lock job's GitHub review), not the PR text
@@ -98,7 +98,7 @@ def module_keys() -> set[str]:
 def module_place(path: str, text: str, modules: set[str]) -> str | None:
     """Why a new file is module code (module_code.py's MODULE_PLACES), or None when it is good work."""
     if FUNCTION_FILE.match(path) or re.search(r"\bnamespace\s+PEMS\.Web\.Functions\b", text):
-        return "the module home PEMS.Web/Functions is closed to new code (guideline 10 section 4a)"
+        return "the module home PEMS.Web/Functions is deleted and closed to new code (guideline 10 section 4a)"
     models = set(re.findall(r"\[\s*(?:[\w.]+\.)?PemsOperation(?:Attribute)?\s*\(\s*\"(\w+)\"", text))
     if re.search(r"\[\s*(?:[\w.]+\.)?PemsOperation(?:Attribute)?\s*\(", text) and not (models and models <= mc.PLATFORM_OPERATIONS):
         return "a module service ([PemsOperation])"
