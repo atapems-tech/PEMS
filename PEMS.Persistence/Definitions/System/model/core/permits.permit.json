@@ -1687,7 +1687,7 @@
             { "slug": "issued" },
             { "slug": "active" },
             { "slug": "suspended", "title": { "fa": "معلق", "en": "Suspended" } },
-            { "slug": "closed", "title": { "fa": "بسته‌شده", "en": "Closed" }, "final": true },
+            { "slug": "closed", "final": true },
             { "slug": "cancelled", "final": true },
             { "slug": "rejected", "final": true },
             { "slug": "revoked", "title": { "fa": "ابطال‌شده", "en": "Revoked" }, "final": true }

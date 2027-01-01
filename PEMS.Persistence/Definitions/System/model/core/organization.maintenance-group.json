@@ -90,7 +90,7 @@
           { "key": "code" },
           { "key": "name", "width": 240 },
           { "key": "discipline", "width": 180 },
-          { "key": "description", "width": 300, "header": null },
+          { "key": "description", "width": 300 },
           { "key": "isActive", "width": 100 }
         ],
         "buttons": ["edit", "toggle"],

@@ -32,7 +32,7 @@
         "choices": [
           { "slug": "open", "value": "Open" },
           { "slug": "in-progress", "value": "InProgress", "title": { "en": "In progress", "fa": "در جریان" } },
-          { "slug": "completed", "value": "Completed", "title": { "en": "Completed", "fa": "تکمیل‌شده" } }
+          { "slug": "completed", "value": "Completed" }
         ]
       },
       { "slug": "completed-date", "type": "datetime", "title": { "en": "Completed at", "fa": "زمان تکمیل" } }

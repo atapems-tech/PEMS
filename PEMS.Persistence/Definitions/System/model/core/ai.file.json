@@ -850,7 +850,7 @@
               "table": "/d/table-extraction-rows",
               "columns": [
                 "tag",
-                { "key": "description", "width": 240, "header": { "en": "Description", "fa": "شرح" } },
+                { "key": "description", "width": 240 },
                 { "key": "signal", "header": { "en": "Signal", "fa": "سیگنال" } },
                 { "key": "junctionBoxTerminal", "width": 160, "header": { "en": "Junction Box Terminal", "fa": "ترمینال جانکشن باکس" } },
                 { "key": "cable", "width": 120, "header": { "en": "Cable", "fa": "کابل" } },

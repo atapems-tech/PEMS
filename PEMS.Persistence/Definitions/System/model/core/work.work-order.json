@@ -2192,7 +2192,7 @@
                   "message": { "en": "There is no stock line left to request.{supplied}{purchase}", "fa": "ردیف انباریِ تأمین‌نشده‌ای باقی نمانده است.{supplied}{purchase}" }
                 }
               ],
-              "values": { "step:stock": ["refusal"], "step:words": ["supplied", "purchase"], "raised": "step:purchase.count", "lines": "step:stock.count" }
+              "values": { "step:words": ["supplied", "purchase"], "refusal": "step:stock.refusal", "raised": "step:purchase.count", "lines": "step:stock.count" }
             },
             {
               "handler": "workflow.start",

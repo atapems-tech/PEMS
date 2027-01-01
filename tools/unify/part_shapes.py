@@ -190,12 +190,17 @@ def short_part(part):
     return new if new and ms.same(written_parts(new), [full]) and size(new) < size(part) else part
 
 
+def stands_beside(name: str, value) -> bool:
+    """Whether an input stands on the part itself: it has no name of the part, and its lines are lines, not the parameter of a template."""
+    return name not in OWN and value is not None and (name not in ("columns", "fields") or isinstance(value, list))
+
+
 def without_inputs(full: dict) -> dict:
     """The part with what its component is given beside its own words; a name that is one of them stays in the inputs."""
     inputs = full.get("inputs") or {}
     if full["component"] == TEXTS and {*inputs} == {"id", ms.BLOCKS} and inputs["id"] == full.get("id"):
         return {k: v for k, v in full.items() if k not in ("component", "inputs")} | {ms.BLOCKS: inputs[ms.BLOCKS]}
-    left = {k: v for k, v in inputs.items() if k in OWN or v is None}
+    left = {k: v for k, v in inputs.items() if not stands_beside(k, v)}
     given = {k: v for k, v in inputs.items() if k not in left}
     chart = full["component"] == ENTITY_CHART and isinstance(given.get("url"), str)
     out = {}
@@ -230,7 +235,7 @@ def short_as(full: dict, kind: str) -> dict | None:
     for h in HELD:
         default = default_of(kind, h, shown)
         held[h] = {k: v for k, v in held[h].items() if k not in default or not ms.same(default[k], v)} | {k: None for k in default if k not in held[h]}
-    beside = {k: held["inputs"].pop(k) for k in list(held["inputs"]) if k not in OWN}
+    beside = {k: held["inputs"].pop(k) for k, v in list(held["inputs"].items()) if stands_beside(k, v) or v is None and k not in OWN}
     return out | {h: v for h, v in held.items() if v} | beside | buttons
 
 

@@ -22,7 +22,7 @@ public static class PartShapes
     private static readonly string[] Choice = [Source, ValueField, "labelField", "searched"];   // what a field of the filters says of its choices
 
     // what a part says itself; everything else is what its component is given
-    private static readonly CatalogInputs PartOwn = CatalogInputs.Of("page.instance");
+    private static readonly HashSet<string> PartOwn = [.. CatalogInputs.Of("page.instance"), "if", "each", "as"];   // the last three in a template
     private static readonly HashSet<string> Own = [.. PartOwn, "table", "grid", "record", "list", Chart, Blocks, Tiles, FilteredParts.Filtered, Source, Filters,
         Buttons, ButtonsWidth, InputId];
 

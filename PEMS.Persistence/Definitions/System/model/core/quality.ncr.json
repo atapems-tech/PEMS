@@ -547,7 +547,7 @@
             { "slug": "open", "initial": true },
             { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید QA", "en": "Pending QA approval" } },
             { "slug": "dispositioned", "title": { "fa": "تعیین‌تکلیف‌شده", "en": "Dispositioned" } },
-            { "slug": "closed", "title": { "fa": "بسته‌شده", "en": "Closed" } }
+            { "slug": "closed" }
           ],
           "transitions": [
             {

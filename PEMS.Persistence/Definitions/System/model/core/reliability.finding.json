@@ -35,7 +35,7 @@
         "choices": [
           { "slug": "open", "value": "Open" },
           { "slug": "linked", "value": "Linked", "title": { "fa": "متصل", "en": "Linked" } },
-          { "slug": "closed", "value": "Closed", "title": { "fa": "بسته‌شده", "en": "Closed" } }
+          { "slug": "closed", "value": "Closed" }
         ]
       }
     ],

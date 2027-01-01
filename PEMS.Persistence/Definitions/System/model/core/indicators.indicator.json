@@ -58,11 +58,7 @@
         "slug": "approval-choice",
         "type": "choice",
         "title": { "en": "Approval", "fa": "تصویب" },
-        "choices": [
-          { "slug": "draft" },
-          { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
-          { "slug": "retired", "title": { "en": "Retired", "fa": "کنارگذاشته" } }
-        ]
+        "choices": [{ "slug": "draft" }, { "slug": "approved" }, { "slug": "retired", "title": { "en": "Retired", "fa": "کنارگذاشته" } }]
       }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },

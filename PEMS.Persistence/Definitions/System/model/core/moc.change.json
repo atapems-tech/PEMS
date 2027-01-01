@@ -685,7 +685,7 @@
             { "slug": "approved" },
             { "slug": "implementing", "title": { "fa": "در حال اجرا", "en": "Implementing" } },
             { "slug": "pending-closure", "title": { "fa": "در انتظار بستن", "en": "Pending closure" } },
-            { "slug": "closed", "title": { "fa": "بسته‌شده", "en": "Closed" }, "final": true },
+            { "slug": "closed", "final": true },
             { "slug": "rejected", "final": true }
           ],
           "transitions": [

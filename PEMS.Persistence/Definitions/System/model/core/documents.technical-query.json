@@ -62,7 +62,7 @@
           { "slug": "open", "value": "Open" },
           { "slug": "pending-confirmation", "value": "PendingConfirmation", "title": { "fa": "در انتظار تأیید", "en": "Pending confirmation" } },
           { "slug": "reopened", "value": "Reopened", "title": { "fa": "بازگشایی‌شده", "en": "Reopened" } },
-          { "slug": "closed", "value": "Closed", "title": { "fa": "بسته‌شده", "en": "Closed" } }
+          { "slug": "closed", "value": "Closed" }
         ]
       },
       { "slug": "priority", "maxLength": 20, "required": true, "default": "Normal", "choices": [{ "use": "tasks.priorities" }] },

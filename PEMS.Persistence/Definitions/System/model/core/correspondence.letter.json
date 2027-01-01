@@ -932,7 +932,7 @@
             "hidden": true,
             "header": { "en": "Attachments", "fa": "پیوست‌ها" }
           },
-          { "key": "discipline", "hidden": true, "header": null },
+          { "key": "discipline", "hidden": true },
           { "key": "lastActivity", "type": "datetime", "hidden": true, "header": { "en": "Last activity", "fa": "آخرین فعالیت" } },
           { "key": "date", "width": 105, "type": "date", "header": null },
           {
@@ -4821,7 +4821,7 @@
               "columns": [
                 { "key": "when", "width": 160, "type": "datetime", "header": { "en": "When", "fa": "زمان" } },
                 { "key": "typeText", "type": "badge", "toneField": "type", "tones": { "Completed": "success" }, "header": { "en": "Event", "fa": "رویداد" } },
-                { "key": "description", "width": 360, "header": { "en": "Description", "fa": "شرح" } },
+                { "key": "description", "width": 360 },
                 { "field": "by", "width": 160, "showAvatar": true }
               ]
             }

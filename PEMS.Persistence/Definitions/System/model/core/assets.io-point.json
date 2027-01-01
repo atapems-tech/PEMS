@@ -37,7 +37,7 @@
           { "key": "ioType", "formerKey": "iOType" },
           { "key": "channel", "width": 80 },
           { "key": "address", "width": 110 },
-          { "key": "description", "width": 220, "header": null }
+          { "key": "description", "width": 220 }
         ],
         "width": 100,
         "args": { "id": "io-points", "idField": "iOPointId" },

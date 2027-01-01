@@ -63,8 +63,26 @@ class PartShapes(unittest.TestCase):
         self.assertEqual({"id": "a", "grid": "/d/a", "filtered": True}, ps.short_part({"id": "a", "filtered": True, "component": "data-grid",
             "inputs": {"id": "a", "url": "/d/a"}}))
 
+    def test_what_a_part_says_beside_its_own_words_is_what_its_component_is_given(self):
+        for short, long in (
+                ({"id": "a", "component": "button", "if": "${url}", "href": "/p/a"}, {"id": "a", "component": "button", "if": "${url}", "inputs": {"href": "/p/a"}}),
+                ({"id": "a", "chart": "/d/a", "kind": "donut"}, {"id": "a", "component": "def:entity-chart", "inputs": {"url": "/d/a", "kind": "donut"}}),
+                ({"id": "a", "component": "data-grid", "inputs": {"columns": "${columns}"}, "url": "/d/a"},
+                    {"id": "a", "component": "data-grid", "inputs": {"id": None, "columns": "${columns}", "url": "/d/a"}})):
+            self.assertEqual([{**long, "inputs": {k: v for k, v in long["inputs"].items() if v is not None}}], ps.written_parts(short))
+        self.assertEqual([{"id": "a", "component": "button", "href": "/p/a"}], ps.short_parts([{"id": "a", "component": "button", "inputs": {"href": "/p/a"}}]))
+
+    def test_figures_that_stand_together_are_one_row(self):
+        tile = lambda key, source: {"id": key, "component": "kpi-tile", "col": {"sm": 6}, "inputs": {"label": key},
+            "bindings": {"record": {"source": source, "first": True, "map": {"value": "n"}}}}
+        long = [tile("a", "/d/x"), tile("b", "/d/x"), tile("c", "/d/y")]
+        row = {"source": "/d/x", "col": {"sm": 6}, "tiles": [{"id": "a", "value": "n", "label": "a"}, {"id": "b", "value": "n", "label": "b"},
+            {"id": "c", "source": "/d/y", "value": "n", "label": "c"}]}
+        self.assertEqual([row], ps.short_parts(long))
+        self.assertEqual(long, ps.written_parts(row))
+
     def test_any_other_part_stays_as_it_is(self):
-        for part in ({"id": "a", "component": "button", "inputs": {"href": "/p/a"}}, {"id": "a", "list": "def:entity-list"}, {"id": "a", "table": 1},
+        for part in ({"id": "a", "component": "button", "inputs": {"settings": {}}}, {"id": "a", "list": "def:entity-list"}, {"id": "a", "table": 1},
                 {"id": "a", "table": "/d/a", "inputs": "x"}):
             self.assertEqual(part, ps.whole_part(part))
             self.assertEqual(part, ps.short_part(part))

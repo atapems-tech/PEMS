@@ -795,7 +795,7 @@
                       { "key": "present", "header": { "en": "Present", "fa": "موجود" }, "width": 90, "type": "bool" },
                       { "key": "seen", "header": { "en": "Seen in", "fa": "دیده‌شده در" }, "width": 90, "type": "number" },
                       { "key": "examples", "header": { "en": "Examples", "fa": "نمونه‌ها" }, "width": 240 },
-                      { "key": "description", "header": { "en": "Description", "fa": "شرح" }, "width": 280 },
+                      { "key": "description", "width": 280 },
                       { "field": "source", "width": 110 },
                       { "width": 160, "actions": [{ "use": "core.open-problem" }, { "key": "edit", "url": "{raw.editUrl}", "showWhen": "row.editUrl != ''" }] }
                     ],
