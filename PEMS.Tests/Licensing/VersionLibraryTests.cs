@@ -105,7 +105,7 @@ public sealed class VersionLibraryTests : IDisposable
         Assert.Throws<InvalidOperationException>(() => clients.Deliver("CUST-0001", "2027.1.0", "another.exe", day, "on a stick", "tester"));
         Assert.Throws<InvalidOperationException>(() => clients.Deliver("CUST-9999", "2027.1.0", VersionLibrary.SetupOf("2027.1.0"), day, "on a stick", "tester"));
 
-        var deployed = new Deployment("CUST-0001", "Main site", null, "2027.1.0", _library.ModulesOf("2027.1.0"), day);
+        var deployed = new VendorTool::PemsVendorTool.Core.Deployment("CUST-0001", "Main site", null, "2027.1.0", _library.ModulesOf("2027.1.0"), day);
         clients.Deploy(deployed, "tester");
         clients.Deploy(deployed with { Version = "2027.1.1" }, "tester");
         Assert.Equal(("2027.1.1", "desk 1.0.0"), (clients.Deployments().Single().Version, clients.Deployments().Single().Modules));
