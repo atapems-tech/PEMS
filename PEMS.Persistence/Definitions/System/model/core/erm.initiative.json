@@ -25,7 +25,17 @@
       { "slug": "progress", "type": "number", "title": { "fa": "پیشرفت ٪", "en": "Progress %" }, "min": 0, "max": 100, "default": 0 },
       { "slug": "initiative-state", "type": "choice", "list": "erm.action-state", "title": { "fa": "وضعیت", "en": "State" }, "default": "PLANNED" }
     ],
-    "rules": { "unique": [{ "use": "erm.unique-code" }], "validation": [{ "use": "core.ends-after-start", "with": { "first": "start-on", "last": "end-on" } }] },
+    "rules": {
+      "unique": [{ "use": "erm.unique-code" }],
+      "validation": [
+        { "use": "core.ends-after-start", "with": { "first": "start-on", "last": "end-on" } },
+        {
+          "when": "not isEmpty(values['from-level']) and not isEmpty(values['to-level']) and values['to-level'] < values['from-level']",
+          "field": "to-level",
+          "message": { "fa": "سطح هدف نمی‌تواند پایین‌تر از سطح فعلی باشد.", "en": "The target level cannot be lower than the current level." }
+        }
+      ]
+    },
     "list": {
       "erm-initiative": {
         "columns": ["code", "dimension", { "key": "title", "width": 280 }, "toLevel", "endOn", "progress", "initiativeState"],

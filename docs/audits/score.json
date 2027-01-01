@@ -59,6 +59,209 @@
         "workspace.json/screens/workspace.account/payload/pages/sign-in/regions/main/4/inputs/label",
         "workspace.json/screens/workspace.account/payload/pages/forgot-password/regions/main/3/inputs/definition/fields/0/placeholder"
       ]
+    },
+    "exceptions": {
+      "a test is judged in the same save that records it, so no test stays in this state": [
+        "1: components/permit-gas-tests"
+      ],
+      "the reason or note of this step, written once with it": [
+        "2: forms/letter-complete-referral",
+        "2: forms/eng-doc-freeze",
+        "2: forms/eng-doc-unfreeze",
+        "2: forms/transmittal-acknowledge",
+        "2: forms/transmittal-cancel",
+        "2: forms/transmittal-record-response",
+        "2: forms/production-batch-block",
+        "2: forms/production-batch-reject",
+        "2: forms/production-order-hold",
+        "2: forms/production-order-cancel",
+        "2: forms/production-run-hold",
+        "2: forms/production-run-cancel",
+        "2: forms/reliability-rcm-recommendation-accept",
+        "2: forms/reliability-rcm-recommendation-reject"
+      ],
+      "the first text or number of this step, which runs once": [
+        "2: forms/mdb-hard-copy-shipped",
+        "2: forms/moc-assess-risk",
+        "2: forms/moc-record-implementation",
+        "2: forms/po-add-lines",
+        "2: forms/production-run-close-stop"
+      ],
+      "the answer of the other side, given once": [
+        "2: forms/eng-doc-comment-reply",
+        "2: forms/vdr-comment-reply",
+        "2: forms/eng-intel-comment-response"
+      ],
+      "one value is chosen anew, the page beside it shows the old one": [
+        "2: forms/eng-doc-comment-action",
+        "2: forms/vdr-comment-action",
+        "2: forms/eng-intel-comment-action",
+        "2: forms/procurement-package-communication-status",
+        "2: forms/procurement-package-advance",
+        "2: forms/work-order-set-supply-code",
+        "2: forms/work-order-legacy-assign",
+        "2: forms/team-position-move"
+      ],
+      "the number of the installation is its name": [
+        "3: pages/license args/installId"
+      ],
+      "a log names its own entry, and records of every kind, by number": [
+        "3: pages/audit-log args/auditLogId",
+        "3: pages/authorization-audit args/authorizationAuditLogId",
+        "3: pages/users-details regions/content/audit/inputs/resourceId"
+      ],
+      "a record of any kind may be meant, so no one list can offer it": [
+        "3: pages/users-details regions/content/simulator-filters/inputs/resourceId",
+        "3: pages/authorization-simulate regions/content/list/inputs/resourceId",
+        "3: pages/authorization-simulate regions/content/filters/inputs/resourceId"
+      ],
+      "the page of the record opens the form with its number filled in": [
+        "3: forms/barcode-generate targetId",
+        "19: forms/barcode-generate targetId"
+      ],
+      "the name and version of a method, the same in every language": [
+        "4: pages/criticality-assessment-dashboard regions/content/counts/inputs/frameworkVersion",
+        "4: pages/reliability-ram regions/content/weibull/inputs/methodologyVersion",
+        "27: sources/rel-weibull parameters/stages/2/compute/methodologyVersion"
+      ],
+      "the editor of the definitions shows the words a definition stores": [
+        "7: forms/designer-set-scalar",
+        "7: forms/designer-workflow-transition"
+      ],
+      "only the vendor's own installation signs a package, every other one refuses; docs/deployment/SCRUM-767-rehearsal names the addresses": [
+        "12: forms/packager-definitions",
+        "12: forms/packager-feed",
+        "12: forms/packager-feed-preview",
+        "12: forms/packager-install",
+        "12: forms/packager-update"
+      ],
+      "links between two lists, chosen in the form of a failure mode or a failure cause": [
+        "14: seed/maintenance-cause-mechanisms",
+        "14: seed/maintenance-mode-causes"
+      ],
+      "the steps of a process that is fixed; the rows only give each step its name and who may be added to it": [
+        "14: seed/part-catalogue-reference-data"
+      ],
+      "read documents and imports store words of their own here; the choices only give the usual ones a title": [
+        "17: forms/eng-doc-issue issuePurpose",
+        "17: forms/intake-route issuePurpose",
+        "17: forms/eng-doc-edit documentType"
+      ],
+      "only the vendor's own installation signs a package, every other one refuses": [
+        "19: forms/packager-definitions",
+        "19: forms/packager-feed",
+        "19: forms/packager-feed-preview",
+        "19: forms/packager-install",
+        "19: forms/packager-update"
+      ],
+      "a new name that is made up here, or handed over by the vendor": [
+        "19: forms/definition-create key",
+        "19: forms/tm-create-space key",
+        "19: forms/designer-module-create license",
+        "19: forms/designer-module-settings license"
+      ],
+      "the editor of the definitions hands it over, and any definition may be meant": [
+        "19: forms/designer-set-value ref"
+      ],
+      "free words of a help text or an import file, no record stands behind them": [
+        "19: forms/help-article helpKey",
+        "19: forms/help-visual relatedHelpKey",
+        "19: forms/help-visual manualDefinitionText",
+        "19: forms/disciplines importAliases"
+      ],
+      "the names of the roles are not shown to everyone who writes a help text": [
+        "19: forms/help-article relevantRoles"
+      ],
+      "the letter is new when it is registered, so nothing stands under it yet": [
+        "24: fields/parent-letter"
+      ],
+      "the same risk in the register of another unit; nothing walks from one to the next": [
+        "24: fields/same-as"
+      ],
+      "read by the AI engine, not by a person": [
+        "27: actions/chat-ask parameters/steps/focused/parameters/values/data",
+        "27: actions/chat-ask parameters/steps/focused/parameters/values/documentsTitle",
+        "27: actions/chat-ask parameters/steps/focused/parameters/values/equipmentTitle",
+        "27: actions/chat-ask parameters/steps/focused/parameters/values/ordersTitle",
+        "27: actions/chat-ask parameters/steps/focused/parameters/values/quotationsTitle",
+        "27: actions/chat-ask parameters/steps/focused/parameters/values/requisitionsTitle",
+        "27: actions/chat-ask parameters/steps/focused/parameters/values/vendorDocumentsTitle",
+        "27: actions/chat-ask parameters/steps/focused/parameters/values/workOrdersTitle",
+        "27: actions/chat-ask parameters/steps/general/parameters/values/data",
+        "28: actions/chat-ask parameters/steps/near/parameters/texts/lines/row"
+      ],
+      "the text the AI engine was given; the list shows it word for word as the source of the answer": [
+        "27: actions/reliability-ai-insights-generate parameters/steps/c/parameters/values/facts"
+      ],
+      "the marks of the long text of a part, read again by the same action": [
+        "27: actions/pc-request-edit parameters/steps/w/parameters/values/code",
+        "27: actions/pc-request-edit parameters/steps/w/parameters/values/vendor",
+        "27: actions/pc-request-load-part parameters/steps/w/parameters/values/line"
+      ],
+      "the printed form of a part request is an English sheet": [
+        "27: sources/pc-request-print parameters/stages/6/compute/determinedLine"
+      ],
+      "the stored word of a state, its title stands beside it or in the flow": [
+        "27: sources/home-status-names parameters/rows/9/columns/status",
+        "27: actions/work-order-reopen parameters/steps/target/parameters/values/to"
+      ],
+      "an official act or a line of the history stays as it was written; a new one is added": [
+        "31: models/part-catalogue.request-note",
+        "31: models/supply.contract-ntp",
+        "31: models/work.order-change"
+      ],
+      "the name of a method or a technical word, no name of a page": [
+        "30: rules/validation/0/message",
+        "30: pages/rcm-fmea/payload/regions/content/intro/inputs/blocks/0/text"
+      ],
+      "a part of a form in the editor, named by the catalog of the definitions": [
+        "30: pages/definition-studio/payload/regions/content/form-lines/inputs/empty"
+      ],
+      "a short list of one person or one record, shown whole": [
+        "a: GridViewActions.cs QueryAsync",
+        "a: ModelViewProvider.cs AttachmentsAsync",
+        "a: ModelViewProvider.cs PreviewAsync",
+        "a: ModelWorkflowProvider.cs QueryAsync"
+      ],
+      "the best hits up to a limit, for a box that suggests": [
+        "a: MatchedRows.cs QueryAsync",
+        "a: RowsUnionProvider.cs QueryAsync"
+      ],
+      "a few made-up rows for the preview of the editor": [
+        "a: SampleData.cs QueryAsync"
+      ],
+      "the answer itself says it: not healthy, not reachable, not connected": [
+        "b: StartDatabase.cs MapPemsHealth",
+        "b: DatabaseUpdateService.cs 57"
+      ],
+      "an unknown answer counts as yes, so the statement itself reports its error": [
+        "b: ModelSchema.cs CanCreateSchemaAsync",
+        "b: ModelSchema.cs MayAlterAsync"
+      ],
+      "the caller refuses, as for a token or a row someone else took first": [
+        "b: BreakGlassService.cs ConsumeOnce",
+        "b: DefinitionService.Versions.cs SaveAsync"
+      ],
+      "the work is done; only a hint beside it is left out": [
+        "b: CommandLineMalwareScanner.cs 47",
+        "b: FormOpenTargets.cs 20",
+        "b: DefinitionPackages.cs OpenChangeSetAsync"
+      ],
+      "the scanner writes its failure into the log, and the upload is refused": [
+        "b: UploadGuard.cs Accept"
+      ],
+      "two kinds of rows without a common base, two lines each": [
+        "c: DefinitionService.Versions.cs Touch"
+      ],
+      "each drops the work it holds itself, of another kind": [
+        "c: ActionAfterCommit.cs Discard"
+      ],
+      "each asks the gate of its own class": [
+        "c: FlowSteps.cs MayAsync"
+      ],
+      "pems-upload.js names it when it opens the preview": [
+        "d: PemsScriptTemplates.razor 249"
+      ]
     }
   },
   "byHand": {

@@ -248,7 +248,7 @@
                   "type": "'InvestigationSuggestion'",
                   "suggestion": "row.text",
                   "facts": "values.facts",
-                  "model-name": "coalesce(values.model, 'ollama (unspecified model)')",
+                  "model-name": "coalesce(values.model, 'ollama')",
                   "status": "'Draft'",
                   "generated-date": "now()"
                 },
