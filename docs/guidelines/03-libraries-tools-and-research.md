@@ -24,7 +24,7 @@ Before you build anything non-trivial by hand (expressions, grid, designer, sche
 |---|---|
 | Orientation in the code | `graphify query`, `explain`, `path` (optional; the owner refreshes the graph, [chapter 09](09-ai-agents-and-token-efficiency.md)) |
 | Pattern for a need of a module | `python tools/module-guard/plan_check.py <plan or module key>` |
-| Is the change generic, simple, better | `tools/module-guard`: `guard.py`, `module_code.py --explain`, `simple.py`, `file_audit.py`, `g3_literals.py` |
+| Is the change generic, simple, better | `python tools/definitions/score.py` (the one audit), `--ready` before a push; it runs the guards of `tools/module-guard` |
 | Shape of the definitions | `tools/unify`: `convert.py --check`, `homes.py --check`, `readable.py`, `persian_words.py --check` |
 | Inventory of definitions and code | `python tools/definition-audit/audit.py` |
 | Tests and builds | `python tools/test-gates/gates.py` ([chapter 05](05-environment-and-commands.md), "Tests") |

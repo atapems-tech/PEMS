@@ -33,18 +33,14 @@ The entry point for every AI agent and every developer in PEMS. The rules live i
 
 Read only the two or three files these name. **What you had to find out and they did not say, you add in the same task**: one line on that page, or a better first line of the file. 
 
-**The graph is updated at the start of a large task only** (a refactor over many files, an audit, a new engine): `python tools/graphify/update.py`, 2 to 4 minutes, no tokens. Not after a step, not for a small task, and never committed. It finds about 85 of 100 uses, so before you delete or rename something `where.py <Class>` decides, which reads the code itself.
+**The graph is updated at the start of a large task only**, 2 to 4 minutes, no tokens, never committed. It finds about 85 of 100 uses, so before you delete or rename something `where.py <Class>` decides, which reads the code itself.
 
 ## The order of every task
 
 1. **READ** the [reading map](docs/guidelines/README.md), the chapters it names for your task, and the Jira issue with its neighbours. Say in your first message that you did. Then use what is known about the code already (next section).
 2. **PLAN.** Pull `main`, choose the batch, state the plan; the go-ahead approves it ([chapter 00](docs/guidelines/00-task-lifecycle.md) section 0). For a module, definition, engine or component first run `python tools/module-guard/plan_check.py <plan or module key>` and give its answer per need: fits, or generic extension.
 3. **START in Jira** before any code: the issue In Progress, assigned, in the open sprint, with a start comment. Never touch an issue that another person or agent holds.
-4. **WORK** on one branch per job from fresh `main`. Reuse and modify what exists. Every file you edit ends better (chapter 10 sections 0.2c to 0.2e), with less and simple code. Before an edit `python tools/module-guard/file_audit.py <files>`; before the push:
-   - `python tools/module-guard/file_audit.py --changed`
-   - `python tools/module-guard/simple.py --check --base origin/main --head HEAD`
-   - `python tools/module-guard/module_code.py --explain`
-   - `python tools/module-guard/guard.py --base origin/main`, and the [pitfalls](docs/guidelines/13-known-pitfalls.md)
+4. **WORK** on one branch per job from fresh `main`. Reuse and modify what exists. Every file you edit ends better (chapter 10 sections 0.2c to 0.2e), with less and simple code. Which check before the start and after the end, by kind of task: [chapter 05](docs/guidelines/05-environment-and-commands.md), "Before and after a task". Before every push, after the commit: `python tools/definitions/score.py --ready`, one minute, and a look at the [pitfalls](docs/guidelines/13-known-pitfalls.md).
 5. **BUILD AND TEST** once per batch, by the session that joins it ([chapter 05](docs/guidelines/05-environment-and-commands.md), "Tests"). A job builds nothing.
 6. **MERGE** right after the green shared build, by pull request, with `module-guard` and `jira-key` green. A red `module-code-lock`: [chapter 10](docs/guidelines/10-module-development-pattern.md) section 4a. Never go around the lock, and never write a `lock-exception` comment: it is the owner's.
 7. **CLOSE.** In Review with `qa-pending`, the QA checklist and an end comment with "Try it:"; what did not run is an open line there. Record what you learned ([chapter 06](docs/guidelines/06-knowledge-and-guideline-maintenance.md)). Then go on with the next work of the go-ahead; propose and wait only when all of it is done.

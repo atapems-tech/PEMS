@@ -1,0 +1,66 @@
+{
+  "allowed": {
+    "definition-faults": 0,
+    "code-faults": 0,
+    "module-lines": 0,
+    "module-names": 4,
+    "repeated-blocks": 2,
+    "long-code": 0,
+    "repeated-lines": 17,
+    "reads-in-loops": 20,
+    "long-conditions": 10,
+    "no-place": 1,
+    "not-allowed": 0,
+    "one-language": 10
+  },
+  "byHand": {
+    "test-run": {
+      "column": "Works",
+      "what": "full test run not green on this state",
+      "open": [
+        "the whole test suite: last run on parts of it only"
+      ]
+    },
+    "pages": {
+      "column": "Works",
+      "what": "pages nobody looked at since their last change (SCRUM-1553)",
+      "open": [
+        "the pages in dark mode",
+        "transmittals",
+        "the classification queue",
+        "the security key after an account recovery",
+        "the limits of a permit",
+        "a recipe"
+      ]
+    },
+    "reader": {
+      "column": "Works",
+      "what": "findings of a reader (SCRUM-1556)",
+      "open": [
+        "letters: may a named signer sign a letter that was rejected, closed or returned to draft? (to decide)",
+        "letters: may someone else than the receiver mark a referral as read or completed? (to decide)",
+        "store requisition: say that the need of a work order is open again when its line is removed? (to decide)",
+        "help pictures: a changed workflow picture needs its source chosen again, and the form does not say so",
+        "staged import: each line is compared with every saved row, slow for a large file",
+        "a joined list leaves out a source that failed without saying so",
+        "the steps that remove a line from a draft are written out in three models"
+      ]
+    },
+    "edits": {
+      "column": "Easy to edit",
+      "what": "edits of the fixed list not yet tried in the program (edit, save, publish, refresh the page of a user, see it)",
+      "open": [
+        "the title of a field",
+        "a new field, in the form and in the list",
+        "another type for a field with data",
+        "a column hidden and its order changed",
+        "a rule with its message",
+        "a new status with a step to it and the role that takes it",
+        "the right of a role on a model",
+        "the colour of a status",
+        "the title and the place of a menu entry",
+        "a part moved on a page"
+      ]
+    }
+  }
+}
