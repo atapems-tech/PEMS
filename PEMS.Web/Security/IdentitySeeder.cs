@@ -44,7 +44,7 @@ public static class IdentitySeeder
         if (!createResult.Succeeded)
         {
             logger.LogError(
-                "خطا در ساخت کاربر ادمین پیش‌فرض: {Errors}",
+                "The default administrator could not be created: {Errors}",
                 string.Join(", ", createResult.Errors.Select(e => e.Description)));
 
             return;
@@ -57,7 +57,7 @@ public static class IdentitySeeder
         if (services.GetService<IUserRoleAssignmentSynchronizer>() is { } assignments) await assignments.SyncAsync(adminUser.Id);
 
         logger.LogWarning(
-            "کاربر System Admin پیش‌فرض ساخته شد. Username: {UserName} — لطفاً بلافاصله بعد از اولین ورود رمز عبور پیش‌فرض را تغییر دهید.",
+            "The default System Admin was created. Username: {UserName} - change the password right after the first sign-in.",
             seedAdmin.UserName);
     }
 }
