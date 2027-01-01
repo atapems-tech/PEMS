@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http.Features;
 using PEMS.Application.Interfaces;
 using PEMS.Application.Uploads;
@@ -22,16 +23,28 @@ public static class StartFiles
         services.Configure<IISServerOptions>(o => o.MaxRequestBodySize = uploads.MaxRequestBytes);
         services.Configure<FormOptions>(o => o.MultipartBodyLengthLimit = uploads.MaxRequestBytes);
 
-        // an absolute folder, or one below the folder of the program; left out, the folder every installation has today
-        var store = Path.GetFullPath(builder.Configuration["Uploads:Store"] is { Length: > 0 } folder ? folder : "filestore", Directory.GetCurrentDirectory());
+        // the folder of the settings; left out, uploads of the data folder, or filestore below the program when there is none
+        var folders = DataFolders.Of(builder.Configuration);
+        var store = folders.PathOf(builder.Configuration["Uploads:Store"] is { Length: > 0 } folder ? folder : folders.Uploads ?? "filestore",
+            Directory.GetCurrentDirectory());
         services.AddSingleton<IFileStorageService>(_ => new LocalFileStorageProvider(store));
-        // wwwroot is only read, for pictures that were uploaded before the file store kept them
+        // only read, for pictures that were uploaded before the file store kept them: below uploads of wwwroot, or of the data folder once they are moved
         services.AddSingleton<IProtectedImageStore>(sp => new ProtectedImageStore(
             sp.GetRequiredService<IFileStorageService>(),
-            builder.Environment.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")));
+            folders.Root ?? builder.Environment.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")));
 
-        services.AddDataProtection();
+        services.AddKeyRing(folders.Keys);
         services.AddScoped<IPermissionService, PermissionService>();
+    }
+
+    /// <summary>The keys that protect the sign-in cookies and the forms. In the data folder they keep one name in every version and every program folder, so an
+    /// update signs nobody out, and only this machine can read them (Windows; elsewhere the rights of the folder protect them).</summary>
+    private static void AddKeyRing(this IServiceCollection services, string? folder)
+    {
+        var keys = services.AddDataProtection();
+        if (folder is null) return;
+        keys.SetApplicationName("PEMS").PersistKeysToFileSystem(new DirectoryInfo(folder));
+        if (OperatingSystem.IsWindows()) keys.ProtectKeysWithDpapi(protectToLocalMachine: true);
     }
 
     private static UploadOptions UploadSettings(IConfiguration configuration)

@@ -178,7 +178,7 @@ public static partial class DefinitionSections
                         Unknown(items[i], name, [list, i.ToString(System.Globalization.CultureInfo.InvariantCulture)], inside, $"{at}/{list}/{i}");
                 continue;
             }
-            if (kind == Module && name == ModulePieces.Access) continue;   // read whole by ModulePieces
+            if (kind == Module && name is (ModulePieces.Access or ModuleRelease.Section)) continue;   // read whole by ModulePieces and ModuleRelease
             if (kind == Module && name == "contents") { Unknown(value, name, [], ModuleContents.Lists.Keys.ToHashSet(StringComparer.Ordinal), at); continue; }
             if (name == kind)
             {

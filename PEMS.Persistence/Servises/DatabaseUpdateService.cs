@@ -2,6 +2,7 @@ using System.Data;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using PEMS.Application.Checks;
 using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
@@ -169,6 +170,11 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         }
 
         var install = status.State == DatabaseSetupState.FirstRun;
+        if (await RefusalAsync(install, ct) is { } refusal)   // before the first table and before the backup: nothing was changed
+        {
+            (result.Refused, result.Message) = (true, refusal);
+            return result;
+        }
         var run = new DatabaseUpdateRun
         {
             StartedAtUtc = Clock.UtcNow, Trigger = trigger, Mode = install ? "FirstRun" : "Update", PerformedBy = performedBy,
@@ -205,6 +211,14 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         await RecordRunAsync(run, ct);
         result.StateAfter = (await GetStatusAsync(ct)).State;
         return result;
+    }
+
+    /// <summary>Why this database server or login cannot take the install or the update; null when it can. What only should be known goes to the log.</summary>
+    private async Task<string?> RefusalAsync(bool install, CancellationToken ct)
+    {
+        var checks = DatabaseChecks.Of(await DatabaseFacts.ReadAsync(_db.Database.GetConnectionString()!, ct), _backupBeforeUpdate && !install);
+        foreach (var check in checks.Where(c => c.State != CheckState.Good)) _logger.LogWarning("Database check: {Found} {ToDo}", check.Found, check.ToDo);
+        return ServerCheck.Refusal(checks);
     }
 
     /// <summary>Takes the backup of an update and notes its file in <paramref name="run"/>; returns why it failed, null when it is there.</summary>

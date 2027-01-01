@@ -20,9 +20,26 @@ Decision record: [ADR-0004](../plan/adr/0004-environment-and-secrets-files.md) (
 any other host environment loads no file and reads real environment variables only. `PEMS_ENV_DIR` points to the
 folder if it is not found by walking up from the application folder.
 
-Precedence, lowest to highest: `env/<name>.env` < `env/<name>.secrets.env` < real environment variables < command line.
+Precedence, lowest to highest: `env/<name>.env` < `env/<name>.secrets.env` < the files of the data folder (next section) < real environment variables < command line.
 A missing `<name>.env` stops the start with a clear message; missing secrets are allowed when they come from
 environment variables.
+
+## One data folder
+
+`Data__Directory=<full path>` puts everything that is not the program below one folder; `DataFolders.cs` is the one place that knows it. It can also be set as
+an environment variable of the same name. Empty: every file keeps its own place.
+
+| Folder | Holds | A path of its own |
+|---|---|---|
+| `settings`, `secrets` | every `*.env` file there is read, by name, the secrets last; they win over the files of the program | |
+| `uploads` | the uploaded files | `Uploads__Store` |
+| `keys` | the keys of the sign-in cookies; on Windows only this machine can read them | |
+| `seal` | the seal of the licence | `Licensing__SealDirectory` |
+| `logs` | the log | `Serilog__File__Path` |
+| `backups`, `updates` | kept for the backup and the update; the backup before an update still goes to `Database__BackupDirectory`, a folder of the database server | |
+
+A single path wins: a full one stays as it is, a relative one lies below the data folder. A start makes the missing folders, writes a small file into each and
+stops with the names of those it may not change. Moving an installation: [INSTALL_GUIDE.md](../docs/deployment/INSTALL_GUIDE.md).
 
 ## File format
 

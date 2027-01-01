@@ -6,6 +6,7 @@
   "title": { "en": "Assets", "fa": "دارایی‌ها" },
   "payload": {
     "module": { "slug": "assets", "enabled": true },
+    "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "shared": {
       "calibration-words": {
         "Unknown": { "en": "Unknown", "fa": "نامعلوم" },

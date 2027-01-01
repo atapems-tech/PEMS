@@ -20,9 +20,9 @@
     <PackageReference Include="Tesseract" Version="5.2.0" />
 
     <!-- A plain class library, not ASP.NET Core: the abstractions of ILogger<T>, IOptions<T> and IConfiguration are named here. -->
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.10" />
-    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.10" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.10" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>

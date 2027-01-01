@@ -3,7 +3,8 @@
 @{ ViewData["Title"] = "Ledger"; }
 <h1>Issued licences</h1>
 <form method="get"><label for="customer">Customer reference</label><input id="customer" name="customer" value="@Model.Customer" /> <button type="submit">Filter</button>
-   <a asp-page-handler="Csv" asp-route-customer="@Model.Customer">Export CSV</a></form>
+   <a asp-page-handler="Csv" asp-route-customer="@Model.Customer">Export CSV</a>
+   <a asp-page-handler="Excel" asp-route-customer="@Model.Customer">Export Excel</a></form>
 @if (Model.Message is not null) { <p class="warn">@Model.Message</p> }
 <table>
     <thead><tr><th>#</th><th>Licence</th><th>Customer</th><th>Install</th><th>Type</th><th>Valid until</th><th>Maintenance until</th><th>Status</th><th></th></tr></thead>
@@ -17,6 +18,14 @@
             <td>@Model.EffectiveStatus(l)@(l.Imported ? " (imported)" : "")</td>
             <td>
                 <a asp-page-handler="Download" asp-route-id="@l.LicenceId">Download</a>
+                <details><summary>Change</summary>
+                    <form method="post" asp-page-handler="Change">
+                        <input type="hidden" name="id" value="@l.LicenceId" />
+                        <input name="customerRef" value="@l.CustomerRef" required aria-label="Customer reference" />
+                        <input name="note" value="@l.Note" maxlength="500" placeholder="note" aria-label="Note" />
+                        <button type="submit">Save</button>
+                    </form>
+                </details>
                 @if (l.Status == "active")
                 {
                     <form method="post" asp-page-handler="Revoke" style="display:inline">
@@ -43,17 +52,33 @@
 
         public LedgerModel(Ledger ledger, LicenseIssuer issuer, VendorSettings settings, TimeProvider time) { _ledger = ledger; _issuer = issuer; _settings = settings; _time = time; }
 
-        public void OnGet() => Rows = _ledger.Licences(string.IsNullOrWhiteSpace(Customer) ? null : Customer);
+        public void OnGet() => Rows = Shown();
+
+        private IReadOnlyList<LedgerRow> Shown() => _ledger.Licences(string.IsNullOrWhiteSpace(Customer) ? null : Customer.Trim());
 
         public string EffectiveStatus(LedgerRow l) => l.Status == "active" && l.NotAfter is { } e && e <= _time.GetUtcNow() ? "expired" : l.Status;
 
         public Microsoft.AspNetCore.Mvc.IActionResult OnGetCsv()
-            => File(System.Text.Encoding.UTF8.GetBytes(LicenseIssuer.ToCsv(_ledger.Licences(string.IsNullOrWhiteSpace(Customer) ? null : Customer))), "text/csv", "pems-licence-ledger.csv");
+            => File(System.Text.Encoding.UTF8.GetBytes(LedgerExport.ToCsv(Shown())), "text/csv", "pems-licence-ledger.csv");
+
+        public Microsoft.AspNetCore.Mvc.IActionResult OnGetExcel()
+            => File(LedgerExport.ToExcel(Shown()), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "pems-licence-ledger.xlsx");
 
         public Microsoft.AspNetCore.Mvc.IActionResult OnGetDownload(string id)
         {
             var text = _ledger.GetLicenceText(id);
             return text is null ? NotFound() : File(System.Text.Encoding.UTF8.GetBytes(text), "application/octet-stream", id + ".pemslic");
+        }
+
+        public void OnPostChange(string id, string customerRef, string? note)
+        {
+            try
+            {
+                _issuer.Change(id, customerRef.Trim(), note?.Trim(), _settings.OperatorName);
+                Message = $"{id} is changed; the audit log says what stood there before. The licence file is the same.";
+            }
+            catch (Exception e) when (Fault.IsTold(e)) { Message = e.Message; }
+            OnGet();
         }
 
         public void OnPostRevoke(string id, string reason)

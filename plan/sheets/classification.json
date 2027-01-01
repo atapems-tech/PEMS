@@ -279,9 +279,9 @@
     },
     {
       "kind": "controller",
-      "type": "PEMS.Web.Controllers.ModelApiController",
+      "type": "PEMS.Web.Api.V1.ModelApiController",
       "status": "host",
-      "reason": "the generic slug REST API of every model (SCRUM-1258, design 3.4d: /api/{module}/{model}), an engine endpoint over the derived data sources and actions: code by decision"
+      "reason": "the generic slug REST API of every model (SCRUM-1586: /api/v1/{module}/{model}), an engine endpoint over the derived data sources and actions: code by decision"
     },
     {
       "kind": "controller",
@@ -432,6 +432,12 @@
       "type": "PEMS.Web.BackgroundJobs.LetterReminderBackgroundService",
       "status": "converted",
       "reason": "the type was deleted: converted to definitions"
+    },
+    {
+      "kind": "hostedService",
+      "type": "PEMS.Web.Configuration.StartWork",
+      "status": "static",
+      "reason": "the start of the program: waits for the database, updates it, then starts the background services"
     },
     {
       "kind": "hostedService",

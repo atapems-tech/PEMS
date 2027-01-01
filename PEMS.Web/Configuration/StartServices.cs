@@ -66,7 +66,7 @@ public static class StartServices
 
         services.AddSingleton(new BreakGlassOptions
         {
-            RequestFolder = Path.GetFullPath(Path.Combine(contentRoot, configuration.Required("Security:BreakGlass:RequestFolder"))),
+            RequestFolder = DataFolders.Of(configuration).PathOf(configuration.Required("Security:BreakGlass:RequestFolder"), contentRoot),
             WindowMinutes = configuration.RequiredInt("Security:BreakGlass:WindowMinutes"),
             ManagementNetworks = BreakGlassRules.ParseNetworks(configuration["Security:BreakGlass:ManagementNetworks"]),   // empty: this server only
             VendorRecoveryEnabled = configuration.RequiredBool("Security:BreakGlass:VendorRecovery:Enabled"),

@@ -1,7 +1,8 @@
 # Changelog
 
-All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
-and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
+All notable changes to PEMS, newest first. From version 2027.1.0 on, the changes of a release are collected from the commit
+subjects since the last tag, grouped by issue (`python tools/release/changes.py`, guideline chapter 17); nobody writes them here by hand.
+The entries below are older than the first version: by date and theme, the oldest from the git history (initial import 2026-09-05).
 
 ## 2026-12-24 - SCRUM-1382: flags instead of names, causes instead of patches (hamid)
 

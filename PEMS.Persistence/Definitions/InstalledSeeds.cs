@@ -7,8 +7,8 @@ using PEMS.Persistence.Context;
 namespace PEMS.Persistence.Definitions;
 
 /// <summary>What the installer stored of the seeds (the definition files), read from the database once at a start and kept in memory: the parts the platform
-/// stands on, as they were installed and whatever was published since. Only the installer reads the files; it gives them here (<see cref="Take"/>) while it
-/// fills the database.</summary>
+/// stands on, as they were installed and whatever was published since. Until then they come from the files (<see cref="Take"/>): for the page of the start,
+/// and for the installer while it fills the database.</summary>
 public static class InstalledSeeds
 {
     // what every model brings to the basics, and with it the write rights and the lists; of everything else only what the program itself shows

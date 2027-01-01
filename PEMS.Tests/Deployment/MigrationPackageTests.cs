@@ -1,114 +1,122 @@
-using System.Security.Cryptography;
+using System.IO.Compression;
 using System.Text;
 using PEMS.Application.Migration;
+using PEMS.Licensing.Crypto;
+using PEMS.Licensing.Formats;
+using PEMS.Tests.TestSupport;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Tests.Deployment;
 
-/// <summary>SCRUM-581: a package of each kind is classified by the detector, and an unknown, unsigned, unlisted or tampered package is refused. Keys are made in the test; nothing is read from a file.</summary>
+/// <summary>A package of each kind is classified by the detector, and an unknown, unsigned, unlisted or changed package is refused. Keys are made in the
+/// test; nothing is read from a file.</summary>
 public sealed class MigrationPackageTests : IDisposable
 {
-    private readonly ECDsa _vendor = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-    private TrustedKeys Trust => new(new Dictionary<string, string> { ["vendor-1"] = Convert.ToBase64String(_vendor.ExportSubjectPublicKeyInfo()) });
+    private const string DataFile = "data/departments.json", Definition = "definitions/0001-core.page.departments.json";
+    private readonly TestUpdateKey _key = new();
 
-    public void Dispose() => _vendor.Dispose();
+    public void Dispose() => _key.Dispose();
 
-    private static Dictionary<string, byte[]> Files() => new() { ["data/departments.json"] = Encoding.UTF8.GetBytes("[{\"code\":\"D1\"}]") };
-    private static PackageDataSet[] Data() => [new("Department", "append", "data/departments.json", 1)];
+    private static byte[] Bytes(string text) => Encoding.UTF8.GetBytes(text);
+    private static Dictionary<string, byte[]> Data() => new() { [DataFile] = Bytes("[{\"code\":\"D1\"}]") };
 
-    private byte[] Build(PackageKind kind, string? from = null, string to = "1.1.0") =>
-        MigrationPackageBuilder.Build(kind, from, to, "20261119190301_Scrum591DefinitionGrants", ["page/core/departments"], Data(), Files(), "vendor-1", _vendor);
-
-    private static DatabaseState Empty() => new(true, null, null, new HashSet<string>());
-    private static DatabaseState Installed(string version = "1.0.0", params string[] fed) => new(false, version, "20261119190301_Scrum591DefinitionGrants", fed.ToHashSet());
-
-    private PackagePlan Plan(byte[] package, DatabaseState db)
+    private static ProductList List(PackageKind kind, string to = "1.1.0", string? from = null) => new()
     {
-        var (manifest, _, hash) = MigrationPackage.Read(package, Trust);
-        return MigrationPackage.Detect(manifest, hash, db);
-    }
+        Kind = kind, Product = to, From = from is null ? null : new ListOrigin(from), Definitions = ["page/departments"],
+        DataSets = [new PackageDataSet("Department", "append", DataFile, 1)],
+    };
+
+    private byte[] Signed(PackageKind kind, string to = "1.1.0", string? from = null) => _key.Sign(MigrationPackage.Build(List(kind, to, from), Data()));
+
+    private static byte[] Unsigned() => MigrationPackage.Build(
+        new ProductList { Kind = PackageKind.Definitions, Product = "1.1.0", Definitions = ["page/departments"] },
+        new Dictionary<string, byte[]> { [Definition] = Bytes("{\"kind\":\"page\"}") });
+
+    private static DatabaseState Empty() => new(true, null, new HashSet<string>());
+    private static DatabaseState Installed(string version = "1.0.0", params string[] fed) => new(false, version, fed.ToHashSet());
+
+    private PackageAction Action(byte[] package, DatabaseState db) => MigrationPackage.Detect(MigrationPackage.Read(package, _key.Trust), db).Action;
+
+    private string Refusal(byte[] package, UpdateKeys? trust = null)
+        => Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(package, trust ?? _key.Trust)).Message;
 
     [Fact]
     public void An_install_package_installs_an_empty_database_and_is_refused_on_a_used_one()
     {
-        Assert.Equal(PackageAction.Install, Plan(Build(PackageKind.Install), Empty()).Action);
-        Assert.Equal(PackageAction.Refused, Plan(Build(PackageKind.Install), Installed()).Action);
+        Assert.Equal(PackageAction.Install, Action(Signed(PackageKind.Install), Empty()));
+        Assert.Equal(PackageAction.Refused, Action(Signed(PackageKind.Install), Installed()));
     }
 
     [Fact]
     public void An_update_needs_its_from_version_and_a_newer_target()
     {
-        Assert.Equal(PackageAction.Update, Plan(Build(PackageKind.Update, "1.0.0", "1.1.0"), Installed("1.0.0")).Action);
-        Assert.Equal(PackageAction.Refused, Plan(Build(PackageKind.Update, "1.0.0", "1.1.0"), Installed("0.9.0")).Action);   // wrong version in the database
-        Assert.Equal(PackageAction.Refused, Plan(Build(PackageKind.Update, "1.0.0", "1.0.0"), Installed("1.0.0")).Action);   // not newer
-        Assert.Equal(PackageAction.Refused, Plan(Build(PackageKind.Update, "1.0.0", "1.1.0"), Empty()).Action);              // nothing to update
+        Assert.Equal(PackageAction.Update, Action(Signed(PackageKind.Update, "1.1.0", "1.0.0"), Installed("1.0.0")));
+        Assert.Equal(PackageAction.Refused, Action(Signed(PackageKind.Update, "1.1.0", "1.0.0"), Installed("0.9.0")));   // another version is installed
+        Assert.Equal(PackageAction.Refused, Action(Signed(PackageKind.Update, "1.0.0", "1.0.0"), Installed("1.0.0")));   // not newer
+        Assert.Equal(PackageAction.Refused, Action(Signed(PackageKind.Update, "1.1.0", "1.0.0"), Empty()));              // nothing to update
+        Assert.Equal(PackageAction.Refused, Action(Signed(PackageKind.Update), Installed()));                            // names no origin
     }
 
     [Fact]
     public void A_feed_is_a_feed_the_first_time_and_a_refeed_when_its_hash_was_fed_before()
     {
-        var package = Build(PackageKind.Feed);
-        var hash = MigrationPackage.Read(package, Trust).PackageHash;
-        Assert.Equal(PackageAction.Feed, Plan(package, Installed()).Action);
-        Assert.Equal(PackageAction.Refeed, Plan(package, Installed("1.0.0", hash)).Action);
-        Assert.Equal(PackageAction.Refused, Plan(package, Empty()).Action);
+        var package = Signed(PackageKind.Feed);
+        var hash = MigrationPackage.Read(package, _key.Trust).Hash;
+        Assert.Equal(PackageAction.Feed, Action(package, Installed()));
+        Assert.Equal(PackageAction.Refeed, Action(package, Installed("1.0.0", hash)));
+        Assert.Equal(PackageAction.Refused, Action(package, Empty()));
     }
 
     [Fact]
     public void A_package_signed_by_a_key_nobody_trusts_is_refused()
     {
-        using var other = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var package = MigrationPackageBuilder.Build(PackageKind.Feed, null, "1.1.0", null, [], Data(), Files(), "vendor-1", other);   // same key id, wrong key
-        var ex = Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(package, Trust));
-        Assert.Contains("signature", ex.Message);
-        var unknown = MigrationPackageBuilder.Build(PackageKind.Feed, null, "1.1.0", null, [], Data(), Files(), "someone-else", _vendor);
-        Assert.Contains("not trusted", Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(unknown, Trust)).Message);
+        using var other = new TestUpdateKey();   // the same name, another key
+        Assert.Contains("signature", Refusal(other.Sign(MigrationPackage.Build(List(PackageKind.Feed), Data()))));
+        Assert.Contains("not trusted", Refusal(Signed(PackageKind.Feed), new UpdateKeys([new TrustedKey("another", _key.Signer.PublicKey)])));
+        Assert.Contains("trusts no key", Refusal(Signed(PackageKind.Feed), TestUpdateKey.Nobody));
     }
 
     [Fact]
     public void A_changed_file_a_missing_file_and_an_unlisted_file_are_refused()
     {
-        var good = Build(PackageKind.Feed);
-        Assert.Contains("checksum", Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(Rewrite(good, z => z["data/departments.json"] = Encoding.UTF8.GetBytes("[{\"code\":\"HACKED\"}]")), Trust)).Message);
-        Assert.Contains("missing", Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(Rewrite(good, z => z.Remove("data/departments.json")), Trust)).Message);
-        var bare = Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(Rewrite(good, z => z.Remove("manifest.json")), Trust));
-        Assert.Equal(("The package has no manifest.json.", "بسته فایل manifest.json ندارد."), (DefaultTexts.In(bare.Reason, "en"), DefaultTexts.In(bare.Reason, "fa")));
-        Assert.Contains("not listed", Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(Rewrite(good, z => z["extra.sql"] = Encoding.UTF8.GetBytes("drop table x")), Trust)).Message);
+        var good = Signed(PackageKind.Feed);
+        const string file = ProductListFile.FilesFolder + DataFile;
+        Assert.Contains("checksum", Refusal(Rewrite(good, z => z[file] = Bytes("[{\"code\":\"D2\"}]"))));
+        Assert.Contains("not in the package", Refusal(Rewrite(good, z => z.Remove(file))));
+        Assert.Contains("not in the list", Refusal(Rewrite(good, z => z["files/extra.sql"] = Bytes("select 1"))));
+        Assert.Contains("not in the list", Refusal(Rewrite(good, z => z["extra.sql"] = Bytes("select 1"))));
+        Assert.Contains("not allowed", Refusal(Rewrite(good, z => z["files/../extra.sql"] = Bytes("select 1"))));
     }
 
     [Fact]
-    public void A_changed_manifest_breaks_the_signature_and_a_non_zip_is_refused()
+    public void A_package_without_a_list_with_two_lists_or_that_is_no_zip_is_refused_in_both_languages()
     {
-        var good = Build(PackageKind.Update, "1.0.0", "1.1.0");
-        var changed = Rewrite(good, z => z["manifest.json"] = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(z["manifest.json"]).Replace("\"1.1.0\"", "\"9.9.9\"")));
-        Assert.Contains("signature", Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(changed, Trust)).Message);
-        Assert.Contains("not a package", Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(Encoding.UTF8.GetBytes("hello"), Trust)).Message);
+        var good = Signed(PackageKind.Feed);
+        Assert.Contains("one list", Refusal(Rewrite(good, z => z[ProductListFile.Unsigned] = z[ProductListFile.Signed])));
+        Assert.Contains("not a package", Refusal(Bytes("hello")));
+        var none = Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(Rewrite(good, z => z.Remove(ProductListFile.Signed)), _key.Trust));
+        Assert.Contains("one list", DefaultTexts.In(none.Reason, "en"));
+        Assert.Matches("[؀-ۿ]", DefaultTexts.In(none.Reason, "fa"));
     }
-
-    private static byte[] Unsigned() => MigrationPackageBuilder.Build(PackageKind.Definitions, null, "1.1.0", null, ["page/departments"],
-        [], new Dictionary<string, byte[]> { ["definitions/0001-core.page.departments.json"] = Encoding.UTF8.GetBytes("{\"kind\":\"page\"}") }, null, null);
 
     [Fact]
     public void A_definitions_package_may_be_unsigned_and_becomes_an_import_into_the_change_set()   // SCRUM-1272
     {
-        var package = Unsigned();
-        var (manifest, files, hash) = MigrationPackage.Read(package, new TrustedKeys(new Dictionary<string, string>()));   // no vendor key is needed
-        Assert.False(manifest.IsSigned);
-        Assert.Single(files);
-        Assert.Equal(PackageAction.Import, MigrationPackage.Detect(manifest, hash, Installed()).Action);
-        Assert.Equal(PackageAction.Refused, MigrationPackage.Detect(manifest, hash, Empty()).Action);
-        Assert.Throws<ArgumentException>(() => MigrationPackageBuilder.Build(PackageKind.Feed, null, "1.1.0", null, [], Data(), Files(), null, null));   // only a definitions package may be unsigned
+        var content = MigrationPackage.Read(Unsigned(), TestUpdateKey.Nobody);   // no key is needed
+        Assert.False(content.IsSigned);
+        Assert.Equal([Definition], content.Files.Keys);
+        Assert.Equal(PackageAction.Import, MigrationPackage.Detect(content, Installed()).Action);
+        Assert.Equal(PackageAction.Refused, MigrationPackage.Detect(content, Empty()).Action);
+        Assert.Contains("checksum", Refusal(Rewrite(Unsigned(), z => z[ProductListFile.FilesFolder + Definition] = Bytes("{\"kind\":\"form\"}"))));
     }
 
     [Fact]
-    public void An_unsigned_package_of_another_kind_and_a_definitions_package_with_data_are_refused()   // SCRUM-1272
+    public void Another_kind_without_a_signature_and_a_definitions_package_with_data_are_refused()   // SCRUM-1272
     {
-        var asFeed = Rewrite(Unsigned(), z => z["manifest.json"] = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(z["manifest.json"]).Replace("\"definitions\",\"fromVersion\"", "\"feed\",\"fromVersion\"")));
-        Assert.Contains("not signed", Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(asFeed, Trust)).Message);
-        var withData = MigrationPackageBuilder.Build(PackageKind.Definitions, null, "1.1.0", null, [], Data(), Files(), "vendor-1", _vendor);
-        Assert.Contains("only definitions", Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(withData, Trust)).Message);
-        var changed = Rewrite(Unsigned(), z => z["definitions/0001-core.page.departments.json"] = Encoding.UTF8.GetBytes("{\"kind\":\"form\"}"));
-        Assert.Contains("checksum", Assert.Throws<PackageRefusedException>(() => MigrationPackage.Read(changed, Trust)).Message);   // unsigned, still checksummed
+        foreach (var kind in new[] { PackageKind.Feed, PackageKind.Install, PackageKind.Update, PackageKind.Version })
+            Assert.Contains("not signed", Refusal(MigrationPackage.Build(List(kind), Data())));
+        Assert.Contains("only definitions",
+            Assert.Throws<PackageRefusedException>(() => MigrationPackage.Build(List(PackageKind.Definitions), Data())).Message);
     }
 
     [Theory]
@@ -117,15 +125,15 @@ public sealed class MigrationPackageTests : IDisposable
     [InlineData("2.0.0", "10.0.0", -1)]
     public void Versions_compare_by_number(string a, string b, int sign) => Assert.Equal(sign, Math.Sign(MigrationPackage.CompareVersions(a, b)));
 
-    /// <summary>Reads the zip, lets the test change its files, and writes a zip again with the same manifest bytes unless the test replaced them.</summary>
+    /// <summary>The same zip after the test changed its files.</summary>
     private static byte[] Rewrite(byte[] zipBytes, Action<Dictionary<string, byte[]>> change)
     {
         var files = new Dictionary<string, byte[]>();
-        using (var zip = new System.IO.Compression.ZipArchive(new MemoryStream(zipBytes)))
+        using (var zip = new ZipArchive(new MemoryStream(zipBytes)))
             foreach (var e in zip.Entries) { using var s = e.Open(); using var ms = new MemoryStream(); s.CopyTo(ms); files[e.FullName] = ms.ToArray(); }
         change(files);
         using var output = new MemoryStream();
-        using (var zip = new System.IO.Compression.ZipArchive(output, System.IO.Compression.ZipArchiveMode.Create, true))
+        using (var zip = new ZipArchive(output, ZipArchiveMode.Create, true))
             foreach (var f in files) { using var s = zip.CreateEntry(f.Key).Open(); s.Write(f.Value); }
         return output.ToArray();
     }

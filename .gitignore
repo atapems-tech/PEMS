@@ -36,6 +36,7 @@ bld/
 [Oo]ut/
 [Ll]og/
 [Ll]ogs/
+!/tools/release/
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/
@@ -401,6 +402,7 @@ PEMS.Web/filestore/
 # Licence vendor tool: local settings, ledger and encrypted keys never go to git
 vendor.env
 vendor-data/
+update-key-*.json
 vendor-key-*.json
 
 # graphify transient state (rebuilt by every update, never versioned)

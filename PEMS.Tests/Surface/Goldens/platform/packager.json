@@ -514,8 +514,8 @@
       "permission": "Definitions.Create",
       "submits": "/a/packager-feed-preview",
       "title": {
-        "en": "Preview what the feed package would contain (nothing is signed)",
-        "fa": "پیش‌نمایش محتوای بسته (چیزی امضا نمی‌شود)"
+        "en": "Preview what the feed package would contain (nothing is built)",
+        "fa": "پیش‌نمایش محتوای بسته (چیزی ساخته نمی‌شود)"
       }
     },
     "/f/packager-feed-preview/{id}": {
@@ -684,8 +684,8 @@
       "permission": "Definitions.Create",
       "submits": "/a/packager-feed-preview",
       "title": {
-        "en": "Preview what the feed package would contain (nothing is signed)",
-        "fa": "پیش‌نمایش محتوای بسته (چیزی امضا نمی‌شود)"
+        "en": "Preview what the feed package would contain (nothing is built)",
+        "fa": "پیش‌نمایش محتوای بسته (چیزی ساخته نمی‌شود)"
       }
     },
     "/f/packager-feed/{id}": {

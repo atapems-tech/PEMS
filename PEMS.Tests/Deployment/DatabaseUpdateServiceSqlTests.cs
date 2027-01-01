@@ -40,6 +40,9 @@ public class DatabaseUpdateServiceSqlTests
         {
             // 1. database does not exist yet: the initializer creates it
             await DatabaseInitializer.EnsureDatabaseExistsAsync(cs, options, NullLogger.Instance);
+            var facts = await DatabaseFacts.ReadAsync(cs);
+            Assert.Equal(DatabaseChecks.Collation, facts.Collation);
+            Assert.DoesNotContain(DatabaseChecks.Of(facts, backup: true), c => c.State == PEMS.Application.Checks.CheckState.Stop);
 
             await using var ctx = NewContext(cs);
             var service = NewService(ctx);

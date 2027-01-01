@@ -10,6 +10,7 @@
   },
   "payload": {
     "module": { "slug": "replenishment", "enabled": false, "enabledFrom": "Features:ReplenishmentRecommendations:Enabled" },
+    "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "contents": {
       "models": ["warehouse.replenishment", "warehouse.replenishment-history", "warehouse.replenishment-run", "warehouse.replenishment-source"],
       "flows": ["warehouse.replenishment"]

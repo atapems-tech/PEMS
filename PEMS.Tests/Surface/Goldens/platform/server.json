@@ -1,0 +1,84 @@
+{
+  "addresses": {
+    "/d/server-checks": {
+      "key": "server-checks",
+      "kind": "data-source",
+      "provider": "server-checks",
+      "providerRoles": [
+        "SystemAdmin"
+      ],
+      "serves": "grid"
+    },
+    "/p/server-checks": {
+      "key": "server-checks",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "actions",
+        "checks"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks"
+        },
+        "checks": {
+          "component": "table"
+        }
+      },
+      "permission": "core.database-update-run.read",
+      "problems": {
+        "Instance \"checks\": the fill cannot be read here.": true
+      },
+      "title": {
+        "en": "Checks of the server",
+        "fa": "بررسی سرور"
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "server-checks"
+    ],
+    "page": [
+      "server-checks"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/server",
+  "menus": {
+    "admin.server-checks": {
+      "kind": "Link",
+      "order": 26,
+      "parent": "admin.sub.monitoring",
+      "rule": "Perm:core.database-update-run.read",
+      "title": {
+        "en": "Checks of the server",
+        "fa": "بررسی سرور"
+      },
+      "titleKey": "Checks of the server",
+      "url": "/p/server-checks"
+    }
+  },
+  "roles": {
+    "SystemAdmin": {
+      "may": {
+        "/d/server-checks": true,
+        "/p/server-checks": true
+      },
+      "menu": {
+        "admin.server-checks": true
+      },
+      "shows": {
+        "/p/server-checks": {
+          "actions": true,
+          "checks": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

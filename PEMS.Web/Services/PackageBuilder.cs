@@ -1,9 +1,9 @@
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Interfaces;
 using PEMS.Application.Migration;
+using PEMS.Licensing.Formats;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 
@@ -11,8 +11,7 @@ namespace PEMS.Web.Services;
 
 /// <summary>The vendor package panel operations; see <see cref="IPackageBuilder"/>. The definitions of a package are collected and written by the one service
 /// of definition packages.</summary>
-public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPackages packages, ILogger<PackageBuilder> log, EntityCatalog? catalog = null)
-    : IPackageBuilder
+public sealed class PackageBuilder(IDefinitionPackages packages, ILogger<PackageBuilder> log, EntityCatalog? catalog = null) : IPackageBuilder
 {
     public Task<PackageFileResult> BuildFeedAsync(string toVersion, string entity, string mode, string rowsJson, string? keyFields = null)
     {
@@ -20,8 +19,8 @@ public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPack
         if (error != null) return Task.FromResult(Refuse(error));
         if (refused.Count > 0)
             return Task.FromResult(Refuse(Say("package.rowsCannotBeFed", refused.Count, string.Join(" ", refused.Take(5)))));
-        return Task.FromResult(Build(PackageKind.Feed, null, toVersion, null, [], [set!], new Dictionary<string, byte[]> { [file!] = bytes! },
-            $"pems-feed-{entity.Trim().ToLowerInvariant()}-{toVersion}.zip"));
+        return Task.FromResult(Build(new ProductList { Kind = PackageKind.Feed, Product = toVersion, DataSets = [set!] },
+            new Dictionary<string, byte[]> { [file!] = bytes! }, $"pems-feed-{entity.Trim().ToLowerInvariant()}-{toVersion}"));
     }
 
     public Task<MigratorResult> PreviewFeedAsync(string toVersion, string entity, string mode, string rowsJson, string? keyFields = null)
@@ -38,7 +37,7 @@ public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPack
     }
 
     /// <summary>The rows of a feed as the data file the applier reads (<c>{ keyFields, rows }</c>), checked against the entity catalog and the key rules
-    /// before anything is signed.</summary>
+    /// before a package is made.</summary>
     private (string? File, byte[]? Bytes, PackageDataSet? Set, IReadOnlyList<string> Refused, IReadOnlyList<string> Keys,
         string? Error) PrepareFeed(string entity, string mode, string rowsJson, string? keyFields)
     {
@@ -88,67 +87,57 @@ public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPack
 
     public async Task<PackageFileResult> BuildDefinitionsAsync(string definitionRefs)
     {
-        var (files, names, error) = await DefinitionFilesAsync(definitionRefs);
+        var (files, names, parts, error) = await DefinitionFilesAsync(definitionRefs);
         if (error != null) return Refuse(error);
         if (names.Count == 0) return Refuse(Say("package.nameADefinition"));
-        return Build(PackageKind.Feed, null, DefinitionPackages.ProductVersion, null, names, [], files,
-            $"pems-definitions-{DefinitionPackages.ProductVersion}.zip");
+        return Build(new ProductList { Kind = PackageKind.Feed, Product = DefinitionPackages.ProductVersion, Definitions = names, Parts = parts }, files,
+            $"pems-definitions-{DefinitionPackages.ProductVersion}");
     }
 
     public async Task<PackageFileResult> BuildInstallAsync(string toVersion, string schemaLevel, string? definitionRefs)
     {
-        var (files, names, error) = await DefinitionFilesAsync(definitionRefs);
-        return error != null ? Refuse(error) : Build(PackageKind.Install, null, toVersion, schemaLevel, names, [], files, $"pems-install-{toVersion}.zip");
+        var (files, names, parts, error) = await DefinitionFilesAsync(definitionRefs);
+        return error != null ? Refuse(error) : Build(new ProductList
+        {
+            Kind = PackageKind.Install, Product = toVersion, Migrations = [schemaLevel], Definitions = names, Parts = parts,
+        }, files, $"pems-install-{toVersion}");
     }
 
     public async Task<PackageFileResult> BuildUpdateAsync(string fromVersion, string toVersion, string schemaLevel, string? definitionRefs)
     {
         if (string.IsNullOrWhiteSpace(fromVersion)) return Refuse(Say("package.updateNamesVersionComes"));
-        var (files, names, error) = await DefinitionFilesAsync(definitionRefs);
-        return error != null ? Refuse(error) : Build(PackageKind.Update, fromVersion, toVersion, schemaLevel, names, [], files,
-            $"pems-update-{fromVersion}-to-{toVersion}.zip");
+        var (files, names, parts, error) = await DefinitionFilesAsync(definitionRefs);
+        return error != null ? Refuse(error) : Build(new ProductList
+        {
+            Kind = PackageKind.Update, Product = toVersion, From = new ListOrigin(fromVersion), Migrations = [schemaLevel], Definitions = names, Parts = parts,
+        }, files, $"pems-update-{fromVersion}-to-{toVersion}");
     }
 
-    private PackageFileResult Build(PackageKind kind, string? from, string to, string? schemaLevel,
-        IReadOnlyList<string> definitionNames, IReadOnlyList<PackageDataSet> dataSets, Dictionary<string, byte[]> files, string fileName)
+    private PackageFileResult Build(ProductList list, IReadOnlyDictionary<string, byte[]> files, string name)
     {
-        if (string.IsNullOrWhiteSpace(to)) return Refuse(Say("package.sayWhichVersionPackageGoes"));
-        var keyText = configuration["Migrator:SigningKey"];
-        var keyId = configuration["Migrator:SignerKeyId"];
-        if (string.IsNullOrWhiteSpace(keyText) || string.IsNullOrWhiteSpace(keyId))
-            return Refuse(
-                Say("package.installationNoVendorSigningKey"));
+        if (string.IsNullOrWhiteSpace(list.Product)) return Refuse(Say("package.sayWhichVersionPackageGoes"));
         try
         {
-            using var key = ECDsa.Create();
-            key.ImportPkcs8PrivateKey(Convert.FromBase64String(keyText), out _);
-            var bytes = MigrationPackageBuilder.Build(kind, from, to.Trim(), schemaLevel, definitionNames, dataSets, files, keyId, key);
-            // verify before download: the same read the migrator center does, against the public key of this key
-            var trust = new TrustedKeys(new Dictionary<string, string> { [keyId] = Convert.ToBase64String(key.ExportSubjectPublicKeyInfo()) });
-            MigrationPackage.Read(bytes, trust);
-            log.LogInformation("Vendor package built: {File}, {Bytes} bytes", fileName, bytes.Length);
-            return new PackageFileResult { Success = true, Bytes = bytes, FileName = fileName };
+            var bytes = MigrationPackage.Build(list with { Product = list.Product.Trim() }, files);
+            log.LogInformation("Package built, to be signed: {File}, {Bytes} bytes", name, bytes.Length);
+            return new PackageFileResult { Success = true, Bytes = bytes, FileName = name + ".unsigned.zip" };
         }
-        catch (Exception e) when (e is CryptographicException or FormatException or PackageRefusedException)
-        {
-            log.LogError(e, "The vendor package could not be signed or verified.");
-            return Refuse(Say("package.notSigned"));
-        }
+        catch (PackageRefusedException e) { return Refuse(Say("package.refused", e.Reason)); }
     }
 
-    private async Task<(Dictionary<string, byte[]> Files, List<string> Names, string? Error)> DefinitionFilesAsync(string? refs)
+    private async Task<(Dictionary<string, byte[]> Files, List<string> Names, IReadOnlyList<ListPart> Parts, string? Error)> DefinitionFilesAsync(string? refs)
     {
         var versions = new List<DefinitionVersionRef>();
         foreach (var r in (refs ?? "").Split([',', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             if (r.Split(':', 3).Length != 3)
-                return (new Dictionary<string, byte[]>(), new List<string>(), Say("package.referenceShape", r));
+                return ([], [], [], Say("package.referenceShape", r));
             versions.Add(new DefinitionVersionRef(r, null));
         }
         var collected = await packages.CollectAsync(versions);
-        if (!collected.Ok) return (new Dictionary<string, byte[]>(), new List<string>(), collected.Problem!.Told);
+        if (!collected.Ok) return ([], [], [], collected.Problem!.Told);
         return (new Dictionary<string, byte[]>(packages.Files(collected.Items), StringComparer.Ordinal),
-            collected.Items.Select(DefinitionPackages.ManifestName).ToList(), null);
+            collected.Items.Select(DefinitionPackages.ListName).ToList(), DefinitionPackages.PartsOf(collected.Items), null);
     }
 
     private static PackageFileResult Refuse(string why) => new() { Success = false, Error = why };

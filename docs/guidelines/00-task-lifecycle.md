@@ -145,7 +145,7 @@ Each one happened. Look at those your change can touch; numbered faults of the c
 - **End comment:** `Agent: <name>`; what changed; the evidence for each *Done when* item; what ran and what did not; pull request; **"Better after this job:"** (engine, component, definition, structure); what is left; and **"Try it:"** with page, click and what you see (2026-12-27).
 - The QA checklist and its parts, also "Differences from before": [chapter 07](07-qa-check-in-the-ui.md) sections 1a to 1c.
 - **Failed QA:** back to To Do with `qa-failed` and the defects in a comment; assignee and comments stay. The repair is a new branch and pull request.
-- **Six artefacts (rule 22):** guideline or memory, plan row, Supportability Matrix, Instructions (only when a rule changes), CHANGELOG, commit ([chapter 06](06-knowledge-and-guideline-maintenance.md)).
+- **Artefacts (rule 22):** guideline or memory, plan row, Supportability Matrix, Instructions (only when a rule changes), commit (its subject is the line in the list of changes, [chapter 17](17-versions-and-releases.md); [chapter 06](06-knowledge-and-guideline-maintenance.md)).
 - A story is Done only when all its sub-tasks are, an epic only when all its issues are.
 - **A new rule of the owner goes to `main` at once** in its own small pull request (2026-11-28); tell him chapter and section, and apply it to the open issues it touches. A lesson of a task rides in the pull request of that task.
 - **An issue with the heading `## Rebaselining baseline`** follows the skill [pems-rebaselining](../../.claude/skills/pems-rebaselining/SKILL.md): it stays In Progress until the comparison with its reference is complete.
