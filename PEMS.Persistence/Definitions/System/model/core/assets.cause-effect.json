@@ -72,12 +72,15 @@
             "handler": "action.steps",
             "steps": [
               { "as": "ce", "handler": "record.read" },
-              { "as": "alarm", "handler": "record.read", "parameters": { "model": "assets.alarm" }, "values": { "id": "step:ce.alarm" } },
-              { "as": "inst", "handler": "record.read", "parameters": { "model": "assets.instrument" }, "values": { "id": "step:alarm.instrument" } },
+              { "as": "alarm", "handler": "record.read", "model": "assets.alarm", "id": "step:ce.alarm" },
+              { "as": "inst", "handler": "record.read", "model": "assets.instrument", "id": "step:alarm.instrument" },
               {
                 "as": "tag",
                 "handler": "record.read",
-                "parameters": { "model": "assets.equipment", "permission": "WorkRequest.Create", "optional": true, "match": { "id": "equipment" } },
+                "model": "assets.equipment",
+                "permission": "WorkRequest.Create",
+                "optional": true,
+                "match": { "id": "equipment" },
                 "values": { "equipment": "step:inst.equipment" }
               },
               {
@@ -119,6 +122,8 @@
               {
                 "as": "request",
                 "handler": "record.create",
+                "model": "work.work-request",
+                "map": ["title", "description", "requestedBy", "reportedCondition", "requestedPriority", { "equipmentId": "equipment" }],
                 "values": {
                   "title": "step:text.title",
                   "description": "step:text.condition",
@@ -126,8 +131,7 @@
                   "requestedBy": "context:employeeId",
                   "equipmentId": "step:inst.equipment",
                   "requestedPriority": "step:text.priority"
-                },
-                "parameters": { "model": "work.work-request", "map": ["title", "description", "requestedBy", "reportedCondition", "requestedPriority", { "equipmentId": "equipment" }] }
+                }
               }
             ]
           },

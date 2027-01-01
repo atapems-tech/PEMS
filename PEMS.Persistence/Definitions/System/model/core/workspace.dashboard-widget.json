@@ -72,7 +72,7 @@
             {
               "handler": "record.save",
               "writes": ["widget-key"],
-              "parameters": { "key": ["owner", "widget-key"], "onExisting": "update", "map": { "owner": "owner", "order": "display-order", "size": "size", "shown": "shown" } },
+              "parameters": { "key": ["owner", "widget-key"], "onExisting": "update", "map": ["owner", "size", "shown", { "order": "display-order" }] },
               "values": { "owner": "context:userId", "order": "step:v.order", "size": "step:v.size", "shown": "step:v.shown" }
             }
           ]

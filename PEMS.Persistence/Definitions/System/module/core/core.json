@@ -475,7 +475,7 @@
                 },
                 { "compute": { "visible": "if(row.isVisible, row.yes, row.no)" } },
                 { "sort": ["displayOrder"] },
-                { "select": { "widgetKey": "widgetKey", "name": "name", "visible": "visible", "isVisible": "isVisible", "displayOrder": "displayOrder", "size": "size" } }
+                { "select": ["widgetKey", "name", "visible", "isVisible", "displayOrder", "size"] }
               ]
             }
           },
@@ -4111,7 +4111,7 @@
               "stages": [
                 { "join": { "source": "home-status-names", "match": { "status": "status" }, "columns": { "label": "name" } } },
                 { "compute": { "name": "coalesce(row.label, row.status)" } },
-                { "select": { "name": "name", "number": "number" } }
+                { "select": ["name", "number"] }
               ]
             },
             "home-attention": {
@@ -4214,7 +4214,7 @@
               "source": "dashboard-layout-grid",
               "stages": [
                 { "where": "row.isVisible" },
-                { "join": { "source": "home-widget-values", "match": { "widgetKey": "widgetKey" }, "columns": { "value": "value" }, "default": 0 } },
+                { "join": { "source": "home-widget-values", "match": { "widgetKey": "widgetKey" }, "columns": ["value"], "default": 0 } },
                 { "sort": ["displayOrder"] },
                 { "select": { "title": "name", "value": "value" } }
               ]

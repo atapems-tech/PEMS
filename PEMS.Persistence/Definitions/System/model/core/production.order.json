@@ -298,7 +298,7 @@
           "provider": "record-sets",
           "sets": {
             "order": { "model": "production.order", "fields": ["id", "material", { "quantity": "planned-quantity" }], "where": { "id": "param:id" } },
-            "product": { "model": "warehouse.material-item", "fields": ["id", { "code": "material-code" }], "by": { "field": "id", "set": "order", "column": "material" } },
+            "product": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "order", "column": "material" } },
             "recipe": { "use": "production.active-recipe" },
             "items": {
               "model": "production.recipe-item",
@@ -312,7 +312,7 @@
             },
             "materials": {
               "model": "warehouse.material-item",
-              "fields": ["id", { "code": "material-code" }],
+              "fields": { "id": "id", "code": "material-code" },
               "by": { "field": "material-code", "set": "items", "column": "material", "text": true }
             },
             "stocks": {
@@ -322,7 +322,7 @@
               "by": { "material-item": "materials" },
               "join": { "held": { "set": "materials", "on": "row.item" } },
               "add": { "code": "lower(held.code)" },
-              "group": { "by": ["code"], "measures": { "free": { "fn": "sum", "expr": "max(0, row.hand - coalesce(row.reserved, 0))" } } }
+              "group": { "by": ["code"], "measures": { "free": { "expr": "max(0, row.hand - coalesce(row.reserved, 0))", "fn": "sum" } } }
             },
             "rows": {
               "from": "items",

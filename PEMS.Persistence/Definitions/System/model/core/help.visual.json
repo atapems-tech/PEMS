@@ -169,13 +169,13 @@
             "title": { "en": "Publish a visual", "fa": "انتشار تصویر" },
             "success": { "en": "Visual published.", "fa": "تصویر منتشر شد." },
             "redirect": "/p/help-admin",
-            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:true" } }]
+            "steps": [{ "as": "set", "handler": "record.update", "map": ["isPublished"], "values": { "isPublished": "literal:true" } }]
           },
           "help-visual-unpublish": {
             "title": { "en": "Unpublish a visual", "fa": "لغو انتشار تصویر" },
             "success": { "en": "Visual unpublished.", "fa": "انتشار تصویر لغو شد." },
             "redirect": "/p/help-admin",
-            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:false" } }]
+            "steps": [{ "as": "set", "handler": "record.update", "map": ["isPublished"], "values": { "isPublished": "literal:false" } }]
           },
           "help-visual-delete": {
             "title": { "en": "Delete a visual", "fa": "حذف تصویر" },
@@ -204,21 +204,23 @@
             "success": { "en": "Visual content created.", "fa": "محتوای تصویری ایجاد شد." },
             "redirect": "/p/help-admin",
             "handler": "record.create",
-            "map": {
-              "visualType": "visual-type",
-              "displayOrder": "display-order",
-              "isPublished": "is-published",
-              "sourceWorkflowModule": "source-module",
-              "manualDefinitionText": "definition",
-              "captionEn": "caption",
-              "captionFa": "caption-fa",
-              "legendEn": "legend",
-              "legendFa": "legend-fa",
-              "accessibilityDescriptionEn": "accessibility",
-              "accessibilityDescriptionFa": "accessibility-fa",
-              "relatedHelpKey": "related-help-key",
-              "id": "article"
-            },
+            "map": [
+              "visualType",
+              "displayOrder",
+              "isPublished",
+              "captionFa",
+              "legendFa",
+              "relatedHelpKey",
+              {
+                "sourceWorkflowModule": "source-module",
+                "manualDefinitionText": "definition",
+                "captionEn": "caption",
+                "legendEn": "legend",
+                "accessibilityDescriptionEn": "accessibility",
+                "accessibilityDescriptionFa": "accessibility-fa",
+                "id": "article"
+              }
+            ],
             "deny": { "use": "visual-checks" }
           }
         },
@@ -229,20 +231,22 @@
             "success": { "en": "Visual content updated.", "fa": "محتوای تصویری به‌روز شد." },
             "redirect": "/p/help-admin",
             "handler": "record.update",
-            "map": {
-              "visualType": "visual-type",
-              "displayOrder": "display-order",
-              "isPublished": "is-published",
-              "sourceWorkflowModule": "source-module",
-              "manualDefinitionText": "definition",
-              "captionEn": "caption",
-              "captionFa": "caption-fa",
-              "legendEn": "legend",
-              "legendFa": "legend-fa",
-              "accessibilityDescriptionEn": "accessibility",
-              "accessibilityDescriptionFa": "accessibility-fa",
-              "relatedHelpKey": "related-help-key"
-            },
+            "map": [
+              "visualType",
+              "displayOrder",
+              "isPublished",
+              "captionFa",
+              "legendFa",
+              "relatedHelpKey",
+              {
+                "sourceWorkflowModule": "source-module",
+                "manualDefinitionText": "definition",
+                "captionEn": "caption",
+                "legendEn": "legend",
+                "accessibilityDescriptionEn": "accessibility",
+                "accessibilityDescriptionFa": "accessibility-fa"
+              }
+            ],
             "deny": { "use": "visual-checks" }
           }
         },

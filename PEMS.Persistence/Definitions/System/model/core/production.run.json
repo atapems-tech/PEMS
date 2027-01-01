@@ -136,7 +136,7 @@
           "sets": {
             "run": { "model": "production.run", "fields": ["id", "order"], "where": { "id": "param:id" } },
             "order": { "model": "production.order", "fields": ["id", "material", { "quantity": "planned-quantity" }], "by": { "field": "id", "set": "run", "column": "order" } },
-            "product": { "model": "warehouse.material-item", "fields": ["id", { "code": "material-code" }], "by": { "field": "id", "set": "order", "column": "material" } },
+            "product": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "order", "column": "material" } },
             "recipe": { "use": "production.active-recipe" },
             "made": { "model": "production.output", "fields": ["quantity"], "by": { "run": "run" }, "group": { "by": [], "measures": { "quantity": "sum" } } },
             "goal": {
@@ -166,7 +166,7 @@
             },
             "named": { "from": "plan", "group": { "by": ["materialKey"], "measures": { "lines": "count" } } },
             "inputs": { "model": "production.input", "fields": ["id", "material", "uom", "quantity"], "by": { "run": "run" } },
-            "materials": { "model": "warehouse.material-item", "fields": ["id", { "code": "material-code" }], "by": { "field": "id", "set": "inputs", "column": "material" } },
+            "materials": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "inputs", "column": "material" } },
             "units": { "model": "warehouse.unit", "fields": ["id", "code"] },
             "consumed": {
               "from": "inputs",
@@ -515,7 +515,7 @@
               },
               "orders": {
                 "model": "production.order",
-                "fields": ["id", { "center": "work-center", "quantity": "planned-quantity" }],
+                "fields": { "id": "id", "center": "work-center", "quantity": "planned-quantity" },
                 "by": { "field": "id", "set": "runs", "column": "order" }
               },
               "stops": {
@@ -526,7 +526,7 @@
               },
               "outputs": {
                 "model": "production.output",
-                "fields": ["quantity", { "runId": "run", "kind": "classification" }],
+                "fields": { "quantity": "quantity", "runId": "run", "kind": "classification" },
                 "by": { "run": "runs" },
                 "group": {
                   "by": ["runId"],
@@ -535,7 +535,7 @@
               },
               "losses": {
                 "model": "production.loss",
-                "fields": ["quantity", { "runId": "run" }],
+                "fields": { "quantity": "quantity", "runId": "run" },
                 "by": { "run": "runs" },
                 "group": { "by": ["runId"], "measures": { "quantity": "sum" } }
               },

@@ -173,10 +173,7 @@
             "permission": "ProcurementPackage.Edit",
             "success": { "fa": "وضعیت ثبت شد.", "en": "The status was saved." },
             "redirect": "/p/procurement-package-details?id={packageId}",
-            "steps": [
-              { "use": "supply.read-communication" },
-              { "handler": "record.update", "model": "supply.procurement-communication", "id": "field:communicationId", "gate": "edit", "map": ["actionStatus"] }
-            ]
+            "steps": [{ "use": "supply.read-communication" }, { "handler": "record.update", "id": "field:communicationId", "gate": "edit", "map": ["actionStatus"] }]
           }
         }
       },
@@ -224,7 +221,6 @@
               {
                 "as": "communication",
                 "handler": "record.read",
-                "model": "supply.procurement-communication",
                 "match": { "id": "communicationId", "package": "packageId" },
                 "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." },
                 "permission": "Tender.Edit",

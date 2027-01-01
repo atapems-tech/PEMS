@@ -66,19 +66,14 @@
         "permission": "MaintenanceMasterData.View",
         "source": "classification-{of}",
         "maxRows": 50000,
-        "stages": [
-          { "compute": { "key": "{key}", "group": "'{en}'" } },
-          { "sort": ["-count"] },
-          { "limit": "{top}" },
-          { "select": { "group": "group", "key": "key", "count": "count" } }
-        ]
+        "stages": [{ "compute": { "key": "{key}", "group": "'{en}'" } }, { "sort": ["-count"] }, { "limit": "{top}" }, { "select": ["group", "key", "count"] }]
       },
       "group-all": {
         "title": { "en": "{en}", "fa": "{fa}" },
         "permission": "MaintenanceMasterData.View",
         "source": "classification-{of}",
         "maxRows": 50000,
-        "stages": [{ "compute": { "key": "{key}", "group": "'{en}'" } }, { "sort": ["-count"] }, { "select": { "group": "group", "key": "key", "count": "count" } }]
+        "stages": [{ "compute": { "key": "{key}", "group": "'{en}'" } }, { "sort": ["-count"] }, { "select": ["group", "key", "count"] }]
       },
       "counted": { "title": { "en": "{en} (counts)", "fa": "{fa} (شمارش)" }, "permission": "MaintenanceMasterData.View", "measures": [{ "name": "count", "fn": "count" }] },
       "readiness-words": {
@@ -231,19 +226,19 @@
               },
               { "sort": ["tagNumber"] },
               {
-                "select": {
-                  "equipmentId": "equipmentId",
-                  "tagNumber": "tagNumber",
-                  "equipmentClassId": "equipmentClassId",
-                  "equipmentClassName": "equipmentClassName",
-                  "classification": "classification",
-                  "criticality": "criticality",
-                  "strategy": "strategy",
-                  "pmPlan": "pmPlan",
-                  "jobPlan": "jobPlan",
-                  "safety": "safety",
-                  "executionReady": "executionReady"
-                }
+                "select": [
+                  "equipmentId",
+                  "tagNumber",
+                  "equipmentClassId",
+                  "equipmentClassName",
+                  "classification",
+                  "criticality",
+                  "strategy",
+                  "pmPlan",
+                  "jobPlan",
+                  "safety",
+                  "executionReady"
+                ]
               }
             ]
           }
@@ -333,11 +328,7 @@
             },
             "source": "equipment-count-discipline",
             "maxRows": 1000,
-            "stages": [
-              { "where": "not isEmpty(row.disciplineName)" },
-              { "sort": ["-count", "disciplineName"] },
-              { "select": { "disciplineName": "disciplineName", "count": "count" } }
-            ]
+            "stages": [{ "where": "not isEmpty(row.disciplineName)" }, { "sort": ["-count", "disciplineName"] }, { "select": ["disciplineName", "count"] }]
           },
           "equipment-count-discipline": {
             "title": { "en": "Equipment by discipline (counts)", "fa": "تجهیزات به تفکیک دیسیپلین (شمارش)" },
@@ -1054,12 +1045,8 @@
               {
                 "group": {
                   "by": [],
-                  "measures": {
-                    "pointCount": { "calc": "count" },
-                    "strategies": { "calc": "sum", "of": "cbmStrategyCount" },
-                    "nextDueDate": { "calc": "min", "of": "due" },
-                    "equipmentId": { "calc": "first", "of": "equipmentId" }
-                  }
+                  "first": ["equipmentId"],
+                  "measures": { "pointCount": { "calc": "count" }, "strategies": { "calc": "sum", "of": "cbmStrategyCount" }, "nextDueDate": { "calc": "min", "of": "due" } }
                 }
               },
               { "where": "row.pointCount > 0" },
@@ -1450,7 +1437,7 @@
               { "group": { "by": ["group", "key"], "measures": { "count": { "calc": "count" } } } },
               { "sort": ["-count"] },
               { "limit": 50 },
-              { "select": { "group": "group", "key": "key", "count": "count" } }
+              { "select": ["group", "key", "count"] }
             ]
           },
           "classification-unclassified-tags": {
@@ -1708,16 +1695,16 @@
         "title": { "en": "Active equipment per class", "fa": "شمار تجهیزهای فعال هر کلاس" },
         "permission": "MaintenanceMasterData.View",
         "groupBy": "equipment-class",
-        "as": { "equipmentClassId": "equipment-class" },
+        "as": ["equipmentClassId"],
         "where": { "is-active": true },
         "measures": [{ "name": "count", "fn": "count" }]
       },
       "equipment-one": {
         "title": { "en": "One equipment", "fa": "یک تجهیز" },
         "permission": "Reliability.View",
-        "fields": ["tagNumber", "name", "equipmentType", "equipment-class", "parent-equipment", "discipline", "classificationConfidence", "classificationSource"],
-        "as": { "equipmentClassId": "equipment-class", "parentEquipmentId": "parent-equipment", "disciplineId": "discipline", "equipmentId": "id" },
-        "where": { "id": "param:id" }
+        "fields": ["tagNumber", "name", "equipmentType", "equipmentClassId", "parentEquipmentId", "disciplineId", "classificationConfidence", "classificationSource"],
+        "where": { "id": "param:id" },
+        "as": { "equipmentId": "id" }
       }
     }
   }

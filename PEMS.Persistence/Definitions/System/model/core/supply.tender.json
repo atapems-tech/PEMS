@@ -37,9 +37,9 @@
       },
       "row": {
         "permission": "Tender.View",
-        "fields": ["id", "tenderNumber", "title", "tender-status", "responseDeadline", "contract", "package"],
+        "fields": ["id", "tenderNumber", "title", "tender-status", "responseDeadline", "contractId", "package"],
         "lookups": [{ "name": "packageNumber", "field": "package", "label": "package-number", "permission": "Tender.View" }],
-        "as": { "status": "tender-status", "contractId": "contract" }
+        "as": { "status": "tender-status" }
       },
       "package-of-tender": {
         "as": "package",
@@ -205,7 +205,7 @@
               { "group": { "by": ["package"], "measures": { "label": { "calc": "first", "of": "packageNumber" } } } },
               { "compute": { "value": "text(row.package)" } },
               { "sort": ["label"] },
-              { "select": { "value": "value", "label": "label" } }
+              { "select": ["value", "label"] }
             ]
           }
         }

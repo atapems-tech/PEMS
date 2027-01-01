@@ -1304,7 +1304,7 @@
                     { "where": "row.may == true" },
                     { "compute": { "label": "if(isEmpty(row.label), '#' + text(row.employeeId), row.label)", "value": "text(row.employeeId)" } },
                     { "sort": ["label"] },
-                    { "select": { "value": "value", "label": "label" } }
+                    { "select": ["value", "label"] }
                   ]
                 },
                 "pc-report-equipment-filter": {
@@ -1320,7 +1320,7 @@
                     },
                     { "compute": { "value": "text(row.equipmentId)", "label": "if(isEmpty(row.name), row.tag, row.tag + ' - ' + row.name)" } },
                     { "sort": ["label"] },
-                    { "select": { "value": "value", "label": "label" } }
+                    { "select": ["value", "label"] }
                   ]
                 },
                 "pc-report-equipment": {
@@ -1333,10 +1333,10 @@
                     {
                       "group": {
                         "by": ["equipmentKey"],
+                        "first": ["inRegister"],
                         "measures": {
                           "tag": { "calc": "first", "of": "equipmentTag" },
                           "name": { "calc": "first", "of": "equipmentName" },
-                          "inRegister": { "calc": "first", "of": "inRegister" },
                           "requests": { "calc": "countDistinct", "of": "requestId" },
                           "registeredPartNumbers": { "calc": "countDistinct", "of": "registeredNumber" },
                           "inProgress": { "calc": "countDistinct", "of": "openRequest" },
@@ -1373,7 +1373,7 @@
                         "default": 0
                       }
                     },
-                    { "select": { "month": "key", "created": "created", "completed": "completed" } }
+                    { "select": ["created", "completed", { "month": "key" }] }
                   ]
                 },
                 "pc-report-open-age": {
@@ -1438,8 +1438,8 @@
                     {
                       "group": {
                         "by": ["employeeId"],
+                        "first": ["employeeName"],
                         "measures": {
-                          "employeeName": { "calc": "first", "of": "employeeName" },
                           "created": { "calc": "count", "when": "row.action == 'Create'" },
                           "submitted": { "calc": "count", "when": "row.action == 'Submit' or row.action == 'Resubmit'" },
                           "approved": { "calc": "count", "when": "row.action == 'Approve'" },
@@ -1708,24 +1708,24 @@
                       }
                     },
                     {
-                      "select": {
-                        "date": "date",
-                        "employeeId": "employeeId",
-                        "employeeName": "employeeName",
-                        "action": "action",
-                        "stepKey": "stepKey",
-                        "requestId": "requestId",
-                        "requestNumber": "requestNumber",
-                        "requestType": "requestType",
-                        "status": "status",
-                        "manufacturerPartNumber": "manufacturerPartNumber",
-                        "assignedPartNumber": "assignedPartNumber",
-                        "technicalClass": "technicalClass",
-                        "request": "request",
-                        "actionText": "actionText",
-                        "typeText": "typeText",
-                        "statusText": "statusText"
-                      }
+                      "select": [
+                        "date",
+                        "employeeId",
+                        "employeeName",
+                        "action",
+                        "stepKey",
+                        "requestId",
+                        "requestNumber",
+                        "requestType",
+                        "status",
+                        "manufacturerPartNumber",
+                        "assignedPartNumber",
+                        "technicalClass",
+                        "request",
+                        "actionText",
+                        "typeText",
+                        "statusText"
+                      ]
                     }
                   ]
                 },
@@ -1944,7 +1944,7 @@
                   "title": { "en": "The stages of the report as a list", "fa": "مراحل گزارش به‌صورت فهرست" },
                   "source": "pc-report-by-status",
                   "stages": [
-                    { "select": { "text": "text", "count": "count" } },
+                    { "select": ["text", "count"] },
                     { "compute": { "which": "coalesce(row.which, 'status')" } },
                     { "union": { "source": "pc-report-by-step", "args": { "use": "part-catalogue.period" }, "columns": ["text", "count"] } },
                     { "compute": { "which": "coalesce(row.which, 'step')" } },

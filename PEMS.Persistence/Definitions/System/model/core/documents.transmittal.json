@@ -466,7 +466,7 @@
       },
       "transmittal-mark-sent": {
         "title": { "en": "Mark as sent", "fa": "ثبت ارسال" },
-        "step": { "take": "send" },
+        "step": "send",
         "success": { "fa": "ترانسمیتال به‌صورت ارسال‌شده ثبت شد.", "en": "Transmittal marked as Sent" },
         "columns": 2,
         "fields": [

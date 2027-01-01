@@ -211,7 +211,7 @@
             "transaction-date",
             "transaction-type",
             "quantity",
-            "reference-type",
+            "referenceType",
             "reference-id",
             "reason",
             { "name": "warehouse", "hidden": true },
@@ -227,7 +227,7 @@
             { "name": "by", "expression": "coalesce(row.employeeName, '-')" },
             { "name": "reasonText", "expression": "coalesce(row.reason, '-')" }
           ],
-          "as": { "inventoryTransactionId": "id", "date": "transaction-date", "type": "transaction-type", "referenceType": "reference-type" }
+          "as": { "inventoryTransactionId": "id", "date": "transaction-date", "type": "transaction-type" }
         }
       }
     }

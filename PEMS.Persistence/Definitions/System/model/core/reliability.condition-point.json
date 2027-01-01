@@ -623,10 +623,9 @@
             "title": { "en": "The profile a point has", "fa": "پروفایلی که نقطه دارد" },
             "permission": "Reliability.Edit",
             "opensRows": true,
-            "fields": ["evaluation-profile"],
+            "fields": ["evaluationProfileId"],
             "where": { "id": "param:id" },
-            "limit": 1,
-            "as": { "evaluationProfileId": "evaluation-profile" }
+            "limit": 1
           }
         },
         "record": "pointId",

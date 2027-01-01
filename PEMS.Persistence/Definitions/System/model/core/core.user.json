@@ -261,7 +261,7 @@
           "content": [{ "id": "grid", "list": "data-grid", "settings": { "variant": "minimal" } }]
         },
         "rows": {
-          "as": { "userName": "user-name", "fullName": "full-name", "email": "email", "isActive": "is-active", "lastLoginDate": "last-login-date" },
+          "as": ["userName", "fullName", "email", "isActive", "lastLoginDate"],
           "search": ["user-name", "full-name", "email"],
           "sort": ["user-name"],
           "where": { "is-active": { "in": ["param:onlyActive?", true] } },

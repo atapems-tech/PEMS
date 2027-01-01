@@ -62,9 +62,9 @@
         "rows": {
           "title": { "en": "Separation of duties rows", "fa": "ردیف‌های تفکیک وظایف" },
           "description": { "en": "The rows of the separation of duties grid", "fa": "ردیف‌های جدول تفکیک وظایف" },
-          "fields": ["description", "isActive", "permission-a", "permission-b"],
-          "as": { "permissionAId": "permission-a", "permissionBId": "permission-b", "soDPolicyId": "id" },
-          "lookups": { "permissionA": "permission-a.name", "permissionB": "permission-b.name" }
+          "fields": ["description", "isActive", "permissionAId", "permissionBId"],
+          "lookups": { "permissionA": "permission-a.name", "permissionB": "permission-b.name" },
+          "as": { "soDPolicyId": "id" }
         },
         "actions": {
           "sod-policies-toggle": {
@@ -87,7 +87,7 @@
           "success": { "en": "Separation policy created.", "fa": "سیاست تفکیک وظایف ایجاد شد." },
           "redirect": "/p/sod-policies",
           "handler": "record.create",
-          "map": { "permissionAId": "permission-a", "permissionBId": "permission-b", "description": "description" },
+          "map": ["permissionAId", "permissionBId", "description"],
           "required": ["permission-a", "permission-b"],
           "deny": [
             {

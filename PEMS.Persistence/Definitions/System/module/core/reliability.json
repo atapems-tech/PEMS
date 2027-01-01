@@ -1291,7 +1291,7 @@
                 "stages": [
                   { "compute": { "section": "'EquipmentByStatus'", "value": "grouped(row.number, 0)" } },
                   { "texts": { "section": { "of": "section", "texts": { "EquipmentByStatus": { "en": "Equipment by status", "fa": "تجهیزات به تفکیک وضعیت" } } } } },
-                  { "select": { "section": "section", "name": "status", "value": "value", "number": "number" } }
+                  { "select": ["section", "value", "number", { "name": "status" }] }
                 ]
               }
             },
@@ -1308,14 +1308,14 @@
                     "join": {
                       "source": "kpi-dashboard-top-equipment",
                       "args": { "fromDate": "row:from", "toDate": "row:to" },
-                      "columns": { "name": "name", "value": "value", "number": "number" },
+                      "columns": ["name", "value", "number"],
                       "many": true
                     }
                   },
                   { "limit": 5 },
                   { "compute": { "section": "'TopEquipmentByCost'" } },
                   { "texts": { "section": { "of": "section", "texts": { "TopEquipmentByCost": { "en": "Top equipment by cost", "fa": "پرهزینه‌ترین تجهیزات" } } } } },
-                  { "select": { "section": "section", "name": "name", "value": "value", "number": "number" } }
+                  { "select": ["section", "name", "value", "number"] }
                 ]
               }
             },
@@ -1459,68 +1459,53 @@
                     "join": {
                       "source": "kpi-work-totals",
                       "args": { "fromDate": "row:from", "toDate": "row:to" },
-                      "columns": {
-                        "totalCost": "totalCost",
-                        "laborCost": "laborCost",
-                        "materialCost": "materialCost",
-                        "contractorCost": "contractorCost",
-                        "correctiveCost": "correctiveCost",
-                        "plans": "plans",
-                        "plansOverdue": "plansOverdue",
-                        "backlog": "backlog",
-                        "backlogLate": "backlogLate",
-                        "agingDays": "agingDays",
-                        "backlogHours": "backlogHours",
-                        "orders": "orders",
-                        "ordersDone": "ordersDone",
-                        "ordersPlanned": "ordersPlanned",
-                        "ordersUnplanned": "ordersUnplanned",
-                        "ordersEmergency": "ordersEmergency"
-                      }
+                      "columns": [
+                        "totalCost",
+                        "laborCost",
+                        "materialCost",
+                        "contractorCost",
+                        "correctiveCost",
+                        "plans",
+                        "plansOverdue",
+                        "backlog",
+                        "backlogLate",
+                        "agingDays",
+                        "backlogHours",
+                        "orders",
+                        "ordersDone",
+                        "ordersPlanned",
+                        "ordersUnplanned",
+                        "ordersEmergency"
+                      ]
                     }
                   },
                   {
                     "join": {
                       "source": "rel-fleet-summary",
-                      "columns": {
-                        "fleetEquipment": "equipmentCount",
-                        "failures": "failureCount",
-                        "mtbfCount": "mtbfCount",
-                        "mtbfHours": "mtbfHours",
-                        "mttrCount": "mttrCount",
-                        "mttrHours": "mttrHours",
-                        "availabilityCount": "availabilityCount",
-                        "availability": "availabilityPercent"
-                      }
+                      "columns": [
+                        "mtbfCount",
+                        "mtbfHours",
+                        "mttrCount",
+                        "mttrHours",
+                        "availabilityCount",
+                        { "fleetEquipment": "equipmentCount", "failures": "failureCount", "availability": "availabilityPercent" }
+                      ]
                     }
                   },
                   { "join": { "source": "rel-repeat-summary", "args": { "from": "row:from", "to": "row:to" }, "columns": { "repeatGroups": "groupCount" } } },
                   { "join": { "source": "rel-critical-coverage", "columns": { "criticalEquipment": "equipmentCount", "criticalUncovered": "uncoveredCount" } } },
-                  { "join": { "source": "kpi-equipment-total", "columns": { "equipment": "equipment" } } },
-                  {
-                    "join": { "source": "kpi-stock-totals", "columns": { "stockItems": "stockItems", "stockIn": "stockIn", "stockLow": "stockLow", "stockOut": "stockOut" } }
-                  },
-                  { "join": { "source": "kpi-production-totals", "columns": { "productionOrders": "productionOrders", "productionLate": "productionLate" } } },
+                  { "join": { "source": "kpi-equipment-total", "columns": ["equipment"] } },
+                  { "join": { "source": "kpi-stock-totals", "columns": ["stockItems", "stockIn", "stockLow", "stockOut"] } },
+                  { "join": { "source": "kpi-production-totals", "columns": ["productionOrders", "productionLate"] } },
                   {
                     "join": {
                       "source": "kpi-production-finished-totals",
                       "args": { "fromDate": "row:from", "toDate": "row:to" },
-                      "columns": { "productionDone": "productionDone", "productionPlanned": "productionPlanned", "productionOnTime": "productionOnTime" }
+                      "columns": ["productionDone", "productionPlanned", "productionOnTime"]
                     }
                   },
-                  {
-                    "join": {
-                      "source": "kpi-downtime-totals",
-                      "args": { "fromDate": "row:from", "toDate": "row:to" },
-                      "columns": { "downtimeEvents": "downtimeEvents", "downtimeHours": "downtimeHours" }
-                    }
-                  },
-                  {
-                    "join": {
-                      "source": "kpi-document-totals",
-                      "columns": { "documents": "documents", "documentsInReview": "documentsInReview", "documentsRejected": "documentsRejected" }
-                    }
-                  },
+                  { "join": { "source": "kpi-downtime-totals", "args": { "fromDate": "row:from", "toDate": "row:to" }, "columns": ["downtimeEvents", "downtimeHours"] } },
+                  { "join": { "source": "kpi-document-totals", "columns": ["documents", "documentsInReview", "documentsRejected"] } },
                   { "compute": { "repeatDays": "settings['reliability.settings']['repeat-gap-days']" } }
                 ]
               }
@@ -1656,13 +1641,7 @@
                 "permission": "Reliability.View",
                 "maxRows": 50000,
                 "stages": [
-                  {
-                    "join": {
-                      "source": "kpi-target-rows",
-                      "match": { "key": "key" },
-                      "columns": { "saved": "id", "savedOn": "enabled", "savedTarget": "savedTarget", "savedWarn": "savedWarn" }
-                    }
-                  },
+                  { "join": { "source": "kpi-target-rows", "match": { "key": "key" }, "columns": ["savedTarget", "savedWarn", { "saved": "id", "savedOn": "enabled" }] } },
                   {
                     "compute": {
                       "source": "if(isEmpty(row.saved), 'Default', 'Custom')",
@@ -1691,7 +1670,7 @@
                       "source": { "of": "source", "texts": { "Custom": { "en": "Custom", "fa": "سفارشی" }, "Default": { "en": "Default", "fa": "پیش‌فرض" } } }
                     }
                   },
-                  { "select": { "key": "name", "section": "section", "direction": "direction", "unit": "unit", "target": "target", "warn": "warn", "source": "source" } }
+                  { "select": ["section", "direction", "unit", "target", "warn", "source", { "key": "name" }] }
                 ]
               }
             },
@@ -1943,16 +1922,7 @@
                     "join": {
                       "source": "kpi-targets-effective",
                       "match": { "key": "key" },
-                      "columns": {
-                        "kpi": "name",
-                        "section": "section",
-                        "sectionKey": "sectionKey",
-                        "suffix": "suffix",
-                        "direction": "direction",
-                        "decimals": "decimals",
-                        "goal": "target",
-                        "warn": "warn"
-                      }
+                      "columns": ["section", "sectionKey", "suffix", "direction", "decimals", "warn", { "kpi": "name", "goal": "target" }]
                     }
                   },
                   {
@@ -1981,19 +1951,7 @@
                       }
                     }
                   },
-                  {
-                    "select": {
-                      "section": "section",
-                      "kpi": "kpi",
-                      "value": "value",
-                      "target": "target",
-                      "status": "status",
-                      "detail": "detail",
-                      "sectionKey": "sectionKey",
-                      "statusKey": "statusKey",
-                      "tone": "tone"
-                    }
-                  }
+                  { "select": ["section", "kpi", "value", "target", "status", "detail", "sectionKey", "statusKey", "tone"] }
                 ]
               }
             },

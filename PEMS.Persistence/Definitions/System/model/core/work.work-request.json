@@ -473,14 +473,16 @@
         "fields": [{ "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "maxLength": 1000, "required": true }]
       },
       "work-request-convert": {
-        "columns": 1,
         "title": { "en": "Convert to a work order", "fa": "تبدیل به دستور کار" },
         "submitLabel": { "en": "Convert to work order", "fa": "تبدیل به دستور کار" },
         "warnOnLeave": true,
+        "step": {
+          "take": "convert",
+          "values": { "comment": "step:order.work-order-number", "linkedWorkOrder": "step:order.id", "equipment": "step:equipment.id", "workOrderType": null, "equipmentId": null }
+        },
+        "success": { "en": "The work order was created from the request; find it in the work orders.", "fa": "دستور کار ساخته شد؛ آن را در دستور کارها ببینید." },
         "save": {
           "permission": "WorkRequest.Approve",
-          "success": { "en": "The work order was created from the request; find it in the work orders.", "fa": "دستور کار ساخته شد؛ آن را در دستور کارها ببینید." },
-          "redirect": "/p/work-request-details?id={id}",
           "steps": [
             {
               "as": "request",
@@ -612,12 +614,7 @@
               }
             },
             { "use": "work.created" },
-            { "use": "work.first-status", "values": { "reason": "step:asked.reason" } },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "values": { "transition": "literal:convert", "comment": "step:order.work-order-number", "linkedWorkOrder": "step:order.id", "equipment": "step:equipment.id" }
-            }
+            { "use": "work.first-status", "values": { "reason": "step:asked.reason" } }
           ]
         },
         "record": "id",

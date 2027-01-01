@@ -125,7 +125,7 @@
             "permission": "Reliability.View",
             "source": "kpi-targets-effective",
             "args": { "key": "param:key" },
-            "stages": [{ "select": { "key": "key", "target": "target", "warn": "warn" } }]
+            "stages": [{ "select": ["key", "target", "warn"] }]
           }
         },
         "fields": [

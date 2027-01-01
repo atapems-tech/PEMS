@@ -79,19 +79,21 @@
       "part-note": {
         "handler": "record.create",
         "model": "work.order-change",
-        "map": {
-          "order": "work-order",
-          "part": "section",
-          "action": "action",
-          "row": "record-ref",
-          "status": "work-order-status",
-          "stage": "workflow-stage",
-          "user": "changed-by-user-id",
-          "ip": "ip-address",
-          "reason": "reason",
-          "before": "before-value",
-          "after": "after-value"
-        },
+        "map": [
+          "action",
+          "reason",
+          {
+            "order": "work-order",
+            "part": "section",
+            "row": "record-ref",
+            "status": "work-order-status",
+            "stage": "workflow-stage",
+            "user": "changed-by-user-id",
+            "ip": "ip-address",
+            "before": "before-value",
+            "after": "after-value"
+          }
+        ],
         "values": {
           "order": "step:phase.id",
           "part": "literal:{part}",
@@ -608,17 +610,17 @@
                       },
                       { "sort": ["-basis", "-equipmentCount", "name"] },
                       {
-                        "select": {
-                          "equipmentClassId": "equipmentClassId",
-                          "code": "code",
-                          "name": "name",
-                          "equipmentCount": "equipmentCount",
-                          "criticalityReadyCount": "criticalityReadyCount",
-                          "strategyReadyCount": "strategyReadyCount",
-                          "pmPlanReadyCount": "pmPlanReadyCount",
-                          "executionReadyCount": "executionReadyCount",
-                          "missing": "missing"
-                        }
+                        "select": [
+                          "equipmentClassId",
+                          "code",
+                          "name",
+                          "equipmentCount",
+                          "criticalityReadyCount",
+                          "strategyReadyCount",
+                          "pmPlanReadyCount",
+                          "executionReadyCount",
+                          "missing"
+                        ]
                       }
                     ]
                   }
@@ -1306,7 +1308,7 @@
                     "permission": "Reliability.View",
                     "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
                     "maxRows": 50000,
-                    "stages": [{ "compute": { "value": "grouped(row.number, 0)" } }, { "select": { "name": "name", "value": "value", "number": "number" } }]
+                    "stages": [{ "compute": { "value": "grouped(row.number, 0)" } }, { "select": ["name", "value", "number"] }]
                   }
                 },
                 "kpi-labor-totals": {

@@ -1161,13 +1161,7 @@
             "success": { "en": "Done.", "fa": "انجام شد." },
             "redirect": "/p/table-extraction-review?batchId={b.id}",
             "steps": [
-              {
-                "as": "f",
-                "handler": "record.read",
-                "id": "field:id",
-                "permission": "TableExtraction.Create",
-                "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." }
-              },
+              { "as": "f", "handler": "record.read", "permission": "TableExtraction.Create", "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." } },
               {
                 "as": "h",
                 "handler": "rows.read",

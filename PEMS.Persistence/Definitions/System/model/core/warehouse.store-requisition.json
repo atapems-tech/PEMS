@@ -24,7 +24,7 @@
           "left": {
             "from": "lines",
             "join": { "picked": { "set": "picked", "on": "row.id" } },
-            "group": { "by": [], "measures": { "quantity": { "fn": "sum", "expr": "row.unsourced - coalesce(picked.pick, 0)" } } }
+            "group": { "by": [], "measures": { "quantity": { "expr": "row.unsourced - coalesce(picked.pick, 0)", "fn": "sum" } } }
           }
         },
         "rows": "orders",
@@ -446,23 +446,11 @@
         ]
       },
       "store-requisition-advance": {
-        "columns": 1,
         "title": { "en": "Move to the next status", "fa": "رفتن به وضعیت بعدی" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-        "save": {
-          "title": { "fa": "گام بعدی", "en": "Advance" },
-          "permission": "StoreRequisition.View",
-          "success": { "fa": "وضعیت تغییر کرد.", "en": "The status was changed." },
-          "redirect": "/p/store-requisition-details?id={id}",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "deny": [{ "use": "employee-needed" }],
-              "values": { "transition": "literal:submit,approve,reserve,issue,close", "comment": "field:reason" }
-            }
-          ]
-        },
+        "step": { "take": ["submit", "approve", "reserve", "issue", "close"], "comment": "reason", "deny": [{ "use": "employee-needed" }] },
+        "success": { "fa": "وضعیت تغییر کرد.", "en": "The status was changed." },
+        "save": { "title": { "fa": "گام بعدی", "en": "Advance" }, "permission": "StoreRequisition.View" },
         "record": "id",
         "fields": [{ "name": "reason", "maxLength": 500 }]
       },
@@ -670,7 +658,7 @@
               "use": "warehouse.intake-of-an-order",
               "runs": {
                 "model": "admin.workflow-history",
-                "fields": ["id", { "started": "created-at" }],
+                "fields": { "id": "id", "started": "created-at" },
                 "where": { "module": "warehouse", "model": "warehouse-intake", "record": "param:id", "from-status": { "null": true }, "legacy": { "ne": true } },
                 "sort": ["-id"],
                 "limit": 1

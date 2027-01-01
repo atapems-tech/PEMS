@@ -31,10 +31,6 @@
           ],
           "grants": [
             {
-              "roles": ["Productivity.Specialist", "Productivity.ProcessOwner", "Productivity.Committee", "SystemAdmin"],
-              "permissions": ["productivity.award-decision.write", "productivity.settings.write", "productivity.stage.write"]
-            },
-            {
               "roles": [
                 "Productivity.Specialist",
                 "Productivity.ProcessOwner",
@@ -132,6 +128,10 @@
               ]
             },
             { "permission": "productivity.assessment.scores-recorded", "roles": ["Productivity.Assessor"] },
+            {
+              "roles": ["Productivity.Specialist", "Productivity.ProcessOwner", "Productivity.Committee", "SystemAdmin"],
+              "permissions": ["productivity.award-decision.write", "productivity.settings.write", "productivity.stage.write"]
+            },
             { "roles": ["Productivity.UnitManager"], "permissions": ["productivity.project.approve-the-charter", "productivity.project.reject-the-charter"] },
             { "permission": "productivity.project.close-the-project", "roles": ["Productivity.ProjectLeader"] },
             { "roles": ["Productivity.FinanceReviewer"], "permissions": ["productivity.saving.finance-result-recorded", "productivity.saving.needs-information"] }

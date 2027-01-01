@@ -291,13 +291,13 @@
             "title": { "en": "Publish an article", "fa": "انتشار مقاله" },
             "success": { "en": "Article published.", "fa": "مقاله منتشر شد." },
             "redirect": "/p/help-admin",
-            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:true" } }]
+            "steps": [{ "as": "set", "handler": "record.update", "map": ["isPublished"], "values": { "isPublished": "literal:true" } }]
           },
           "help-article-unpublish": {
             "title": { "en": "Unpublish an article", "fa": "لغو انتشار مقاله" },
             "success": { "en": "Article unpublished (moved back to draft).", "fa": "انتشار مقاله لغو شد." },
             "redirect": "/p/help-admin",
-            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:false" } }]
+            "steps": [{ "as": "set", "handler": "record.update", "map": ["isPublished"], "values": { "isPublished": "literal:false" } }]
           },
           "help-article-delete": {
             "title": { "en": "Delete an article", "fa": "حذف مقاله" },
@@ -412,13 +412,13 @@
             "title": { "en": "Publish a standard reference", "fa": "انتشار مرجع" },
             "success": { "en": "Standard reference published.", "fa": "مرجع منتشر شد." },
             "redirect": "/p/help-standards",
-            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:true" } }]
+            "steps": [{ "as": "set", "handler": "record.update", "map": ["isPublished"], "values": { "isPublished": "literal:true" } }]
           },
           "help-standard-unpublish": {
             "title": { "en": "Unpublish a standard reference", "fa": "لغو انتشار مرجع" },
             "success": { "en": "Standard reference unpublished.", "fa": "انتشار مرجع لغو شد." },
             "redirect": "/p/help-standards",
-            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:false" } }]
+            "steps": [{ "as": "set", "handler": "record.update", "map": ["isPublished"], "values": { "isPublished": "literal:false" } }]
           },
           "help-standard-delete": {
             "title": { "en": "Delete a standard reference", "fa": "حذف مرجع" },
@@ -755,8 +755,8 @@
             "sort": ["display-order"],
             "counts": [{ "name": "articleCount", "model": "help.article", "parent": "category", "where": { "is-published": true } }],
             "labels": [{ "name": "label", "template": "{name} ({articleCount})" }],
-            "as": { "value": "id" },
-            "model": "help.category"
+            "model": "help.category",
+            "as": { "value": "id" }
           }
         }
       },
@@ -812,11 +812,11 @@
     },
     "sources": {
       "help-article-row": {
-        "fields": ["code", "title", "summary", "content", "article-type", "category", "created-at", "updated-at"],
+        "fields": ["code", "title", "summary", "content", "article-type", "categoryId", "created-at", "updated-at"],
         "where": { "code": "param:code", "is-published": true },
         "lookups": { "categoryName": "category.name" },
         "computed": [{ "name": "modified", "expression": "coalesce(row['updated-at'], row['created-at'])" }],
-        "as": { "type": "article-type", "categoryId": "category", "category": "categoryName" }
+        "as": { "type": "article-type", "category": "categoryName" }
       }
     }
   }

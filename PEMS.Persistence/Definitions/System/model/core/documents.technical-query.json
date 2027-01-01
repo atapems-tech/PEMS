@@ -471,12 +471,7 @@
             "args": { "id": "param:id" },
             "stages": [
               {
-                "join": {
-                  "source": "tq-workflow",
-                  "args": { "id": "param:id" },
-                  "match": { "technicalQueryId": "recordId" },
-                  "columns": { "stage": "stage", "step": "step", "run": "status" }
-                }
+                "join": { "source": "tq-workflow", "args": { "id": "param:id" }, "match": { "technicalQueryId": "recordId" }, "columns": ["stage", "step", { "run": "status" }] }
               },
               {
                 "compute": {

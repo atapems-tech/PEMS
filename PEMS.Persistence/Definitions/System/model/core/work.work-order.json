@@ -2185,7 +2185,7 @@
             "sets": {
               "orders": {
                 "model": "work.work-order",
-                "fields": ["id", { "number": "work-order-number" }],
+                "fields": { "id": "id", "number": "work-order-number" },
                 "where": { "id": "param:id", "is-active": true, "status": { "in": ["Assigned", "InProgress", "OnHold"] } }
               },
               "needs": {
@@ -2202,7 +2202,7 @@
               },
               "raised": {
                 "model": "supply.demand",
-                "fields": ["id", { "source": "source-row" }],
+                "fields": { "id": "id", "source": "source-row" },
                 "where": { "source-type": "WorkOrderDirectPurchase", "status": { "in": ["Open", "Converted", "Accepted"] } },
                 "by": { "source-row": "needs" }
               },
@@ -2432,18 +2432,7 @@
               },
               { "compute": { "sourced": "coalesce(row.sourced, '-')", "canSetSupply": "row.canRemove and coalesce(row.requisitions, '') == ''" } },
               { "texts": { "supplyCode": { "of": "supply-code", "texts": "work.work-order-material.supply-code" } } },
-              {
-                "select": {
-                  "id": "id",
-                  "material": "material",
-                  "requiredQuantity": "required-quantity",
-                  "supplyCode": "supplyCode",
-                  "sourced": "sourced",
-                  "requisitions": "requisitions",
-                  "canSetSupply": "canSetSupply",
-                  "canRemove": "canRemove"
-                }
-              }
+              { "select": ["id", "material", "supplyCode", "sourced", "requisitions", "canSetSupply", "canRemove", { "requiredQuantity": "required-quantity" }] }
             ]
           },
           "work-order-intake": {
@@ -2473,7 +2462,7 @@
                   }
                 }
               },
-              { "select": { "id": "id", "state": "state", "canRequest": "canRequest", "isOpen": "isOpen" } }
+              { "select": ["id", "state", "canRequest", "isOpen"] }
             ]
           },
           "work-order-material-rows": {

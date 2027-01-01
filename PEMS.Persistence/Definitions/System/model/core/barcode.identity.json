@@ -261,7 +261,7 @@
           "args": { "disciplineId": "param:disciplineId?", "equipmentType": "param:equipmentType?", "tagSearch": "param:tagSearch?" },
           "stages": [
             { "compute": { "alreadyBarcoded": "number(coalesce(row.marked, 0)) > 0" } },
-            { "select": { "equipmentId": "id", "tagNumber": "tagNumber", "name": "name", "equipmentType": "equipmentType", "alreadyBarcoded": "alreadyBarcoded" } }
+            { "select": ["tagNumber", "name", "equipmentType", "alreadyBarcoded", { "equipmentId": "id" }] }
           ]
         },
         "reads": {
@@ -282,7 +282,7 @@
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
             "permission": "Barcode.Approve",
             "source": "barcode-equipment-disciplines",
-            "stages": [{ "compute": { "value": "text(row.discipline)" } }, { "sort": ["label"] }, { "select": { "value": "value", "label": "label" } }]
+            "stages": [{ "compute": { "value": "text(row.discipline)" } }, { "sort": ["label"] }, { "select": ["value", "label"] }]
           },
           "barcode-equipment-types-filter": {
             "title": { "en": "Equipment types", "fa": "انواع تجهیز" },
@@ -399,7 +399,7 @@
               { "union": { "source": "barcode-target-batch", "args": { "id": "param:targetId" } } },
               { "compute": { "type": "isEmpty(row.type) ? 'ProductionBatch' : row.type" } },
               { "where": "row.type == param.targetType" },
-              { "select": { "type": "type" } }
+              { "select": ["type"] }
             ]
           },
           "barcode-target-equipment": {
@@ -774,19 +774,7 @@
               "label": "coalesce(pick(row.targetType, 'Equipment', row.equipmentName, 'MaterialItem', row.materialItemName, let.store), '')"
             }
           },
-          {
-            "select": {
-              "barcodeIdentityId": "id",
-              "code": "code",
-              "symbology": "symbology",
-              "targetType": "targetType",
-              "targetId": "targetId",
-              "label": "label",
-              "status": "status",
-              "createdDate": "createdDate",
-              "printCount": "printCount"
-            }
-          }
+          { "select": ["code", "symbology", "targetType", "targetId", "label", "status", "createdDate", "printCount", { "barcodeIdentityId": "id" }] }
         ]
       },
       "barcode-labels": {
@@ -846,19 +834,7 @@
               }
             }
           },
-          {
-            "select": {
-              "success": "success",
-              "errorCode": "errorCode",
-              "errorMessage": "errorMessage",
-              "targetType": "targetType",
-              "targetId": "targetId",
-              "label": "label",
-              "status": "status",
-              "mismatch": "mismatch",
-              "targetUrl": "targetUrl"
-            }
-          }
+          { "select": ["success", "errorCode", "errorMessage", "targetType", "targetId", "label", "status", "mismatch", "targetUrl"] }
         ]
       },
       "barcode-label-pdf": {

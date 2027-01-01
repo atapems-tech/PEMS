@@ -41,10 +41,6 @@
           ],
           "grants": [
             {
-              "roles": ["Survey.Manager"],
-              "permissions": ["survey.campaign-question.write", "survey.campaign.write", "survey.question.delete", "survey.question.write", "survey.questionnaire.write"]
-            },
-            {
               "roles": ["Survey.Manager", "Survey.Analyst", "Survey.Respondent"],
               "permissions": [
                 "survey.answer.read",
@@ -56,6 +52,10 @@
                 "survey.response.read",
                 "survey.response.write"
               ]
+            },
+            {
+              "roles": ["Survey.Manager"],
+              "permissions": ["survey.campaign-question.write", "survey.campaign.write", "survey.question.delete", "survey.question.write", "survey.questionnaire.write"]
             },
             { "permission": "survey.results.read", "roles": ["Survey.Manager", "Survey.Analyst"] }
           ],

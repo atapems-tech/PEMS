@@ -165,17 +165,10 @@
         "success": { "en": "Done.", "fa": "انجام شد." },
         "redirect": "/p/letter-details?id={letterId}",
         "steps": [
-          {
-            "as": "ref",
-            "handler": "record.read",
-            "model": "correspondence.letter-referral",
-            "id": "field:referralId",
-            "missing": { "fa": "ارجاع یافت نشد.", "en": "The referral was not found." }
-          },
+          { "as": "ref", "handler": "record.read", "id": "field:referralId", "missing": { "fa": "ارجاع یافت نشد.", "en": "The referral was not found." } },
           {
             "as": "read",
             "handler": "record.update",
-            "model": "correspondence.letter-referral",
             "id": "field:referralId",
             "map": ["isRead"],
             "defaults": { "read-date": "$now" },
@@ -185,7 +178,6 @@
             "as": "begun",
             "handler": "record.update",
             "when": "steps.ref.status == 'Pending'",
-            "model": "correspondence.letter-referral",
             "id": "field:referralId",
             "map": ["status"],
             "values": { "status": "literal:InProgress" }

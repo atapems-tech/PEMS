@@ -1826,16 +1826,7 @@
             "permission": "Correspondence.View",
             "success": { "en": "Letter signed.", "fa": "نامه امضا شد." },
             "redirect": "/p/letter-details?id={id}",
-            "steps": [
-              {
-                "as": "sign",
-                "handler": "record.update",
-                "id": "field:id",
-                "gate": "sign",
-                "writes": [],
-                "defaults": { "signed-by": "$userFullName", "signed-date": "$now" }
-              }
-            ]
+            "steps": [{ "as": "sign", "handler": "record.update", "writes": [], "gate": "sign", "defaults": { "signed-by": "$userFullName", "signed-date": "$now" } }]
           },
           "letter-archive": {
             "title": { "en": "Archive the letter", "fa": "بایگانی نامه" },

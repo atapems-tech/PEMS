@@ -277,7 +277,7 @@
         "steps": [
           { "as": "item", "handler": "record.read", "missing": { "en": "The FMEA item was not found.", "fa": "ردیف FMEA یافت نشد." }, "permission": "RCMFMEA.Edit" },
           { "use": "in-a-draft", "with": { "analysis": "step:item.analysis" } },
-          { "handler": "record.delete", "id": "field:id", "gate": "edit", "permission": "RCMFMEA.Edit" }
+          { "handler": "record.delete", "gate": "edit", "permission": "RCMFMEA.Edit" }
         ]
       }
     }

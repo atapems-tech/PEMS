@@ -57,9 +57,9 @@
           "title": { "en": "Projects rows", "fa": "ردیف‌های پروژه‌ها" },
           "description": { "en": "The rows of the projects grid", "fa": "ردیف‌های جدول پروژه‌ها" },
           "fields": ["projectCode", "projectName", "clientName", "location", "startDate", "endDate", "status", "isActive"],
-          "as": { "projectId": "id" },
           "search": ["project-code", "project-name", "client-name", "location"],
-          "counts": [{ "name": "documentsCount", "model": "documents.item", "parent": "project", "on": "id" }]
+          "counts": [{ "name": "documentsCount", "model": "documents.item", "parent": "project", "on": "id" }],
+          "as": { "projectId": "id" }
         },
         "actions": {
           "projects-toggle": {
@@ -87,15 +87,7 @@
             "redirect": "/p/projects",
             "permission": "EngineeringDocuments.Edit",
             "handler": "record.create",
-            "map": {
-              "projectCode": "project-code",
-              "projectName": "project-name",
-              "clientName": "client-name",
-              "location": "location",
-              "startDate": "start-date",
-              "endDate": "end-date",
-              "status": "status"
-            },
+            "map": ["projectCode", "projectName", "clientName", "location", "startDate", "endDate", "status"],
             "required": ["project-code", "project-name", "status"],
             "unique": [{ "fields": ["project-code"], "message": { "en": "A project with this code already exists.", "fa": "پروژه‌ای با این کد از قبل وجود دارد." } }]
           }
@@ -108,18 +100,7 @@
             "redirect": "/p/projects",
             "permission": "EngineeringDocuments.Edit",
             "handler": "record.update",
-            "map": {
-              "projectCode": "project-code",
-              "projectName": "project-name",
-              "clientName": "client-name",
-              "location": "location",
-              "startDate": "start-date",
-              "endDate": "end-date",
-              "status": "status",
-              "plantCode": "plant-code",
-              "unitCode": "unit-code",
-              "jobNumber": "job-number"
-            },
+            "map": ["projectCode", "projectName", "clientName", "location", "startDate", "endDate", "status", "plantCode", "unitCode", "jobNumber"],
             "required": ["project-code", "project-name", "status"],
             "unique": [{ "fields": ["project-code"], "message": { "en": "A project with this code already exists.", "fa": "پروژه‌ای با این کد از قبل وجود دارد." } }]
           }

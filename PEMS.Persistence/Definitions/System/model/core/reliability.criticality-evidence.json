@@ -92,7 +92,7 @@
                 ],
                 "values": { "state": "step:assessment.state" }
               },
-              { "handler": "record.delete", "id": "field:id", "gate": "edit", "permission": "CriticalityAssessment.Edit" }
+              { "handler": "record.delete", "gate": "edit", "permission": "CriticalityAssessment.Edit" }
             ]
           }
         }

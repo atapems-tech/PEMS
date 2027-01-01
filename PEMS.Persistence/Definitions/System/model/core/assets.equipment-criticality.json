@@ -235,10 +235,9 @@
     "sources": {
       "equipment-published-criticality": {
         "title": { "en": "Published criticality per equipment", "fa": "بحرانیت منتشرشده‌ی هر تجهیز" },
-        "fields": ["id", { "name": "equipment", "hidden": true }, { "name": "criticalityClass", "hidden": true }, { "name": "riskLevel", "hidden": true }],
+        "fields": ["id", { "name": "equipmentId", "hidden": true }, { "name": "criticalityClass", "hidden": true }, { "name": "riskLevel", "hidden": true }],
         "where": { "is-active": true },
-        "sort": ["id"],
-        "as": { "equipmentId": "equipment" }
+        "sort": ["id"]
       }
     }
   }

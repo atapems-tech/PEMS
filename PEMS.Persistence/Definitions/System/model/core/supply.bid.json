@@ -123,7 +123,18 @@
         "rows": {
           "title": { "fa": "پیشنهادهای مناقصه", "en": "Tender bids" },
           "permission": "Tender.View",
-          "fields": ["id", "bidNumber", "bid-status", "originalValue", "negotiatedValue", "currency", "technicalSubmissionReference", "commercialSubmissionReference", { "name": "vendor", "hidden": true }, { "name": "tender", "hidden": true }],
+          "fields": [
+            "id",
+            "bidNumber",
+            "bid-status",
+            "originalValue",
+            "negotiatedValue",
+            "currency",
+            "technicalSubmissionReference",
+            "commercialSubmissionReference",
+            { "name": "vendor", "hidden": true },
+            { "name": "tender", "hidden": true }
+          ],
           "where": { "tender": "param:id" },
           "sort": ["id"],
           "lookups": { "vendorName": "vendor.name", "tenderStatus": "tender.tender-status" },
@@ -206,14 +217,7 @@
                 "map": ["evaluationType", "evaluator", "disciplineRole", "decision", "comment", { "bidId": "bid" }],
                 "values": { "evaluator": "context:employeeId" }
               },
-              {
-                "handler": "record.update",
-                "model": "supply.bid",
-                "id": "field:bidId",
-                "gate": "edit",
-                "map": { "next": "bid-status" },
-                "values": { "next": "step:v.next" }
-              }
+              { "handler": "record.update", "id": "field:bidId", "gate": "edit", "map": { "next": "bid-status" }, "values": { "next": "step:v.next" } }
             ]
           }
         }
@@ -262,14 +266,7 @@
                 ],
                 "values": { "step:v": ["round", "previous"] }
               },
-              {
-                "handler": "record.update",
-                "model": "supply.bid",
-                "id": "field:bidId",
-                "gate": "edit",
-                "map": { "next": "bid-status" },
-                "values": { "next": "literal:UnderNegotiation" }
-              }
+              { "handler": "record.update", "id": "field:bidId", "gate": "edit", "map": { "next": "bid-status" }, "values": { "next": "literal:UnderNegotiation" } }
             ]
           }
         }
