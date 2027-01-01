@@ -64,6 +64,7 @@
                 g.pages[n] = data.items || [];
                 if (g.total === null || n === 1) g.total = data.total;
                 g.failed = false;
+                g.told = data.told || g.told;   // a part of the list that was not read
                 Grid.draw(g);
             })
             .catch(function (err) {

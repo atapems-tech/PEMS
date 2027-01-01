@@ -95,7 +95,11 @@ public sealed record ActionOutcome(bool Ok, TranslatableText? Message = null, IR
 /// asks.</summary>
 public sealed record GridDataRequest(GridRequest Grid, string Culture, IReadOnlyCollection<string> Roles, string? UserName,
     IReadOnlyDictionary<string, string?> Parameters,
-    IReadOnlyDictionary<string, string?>? Query = null);
+    IReadOnlyDictionary<string, string?>? Query = null)
+{
+    /// <summary>What the user is told beside the rows: a part of the list that could not be read.</summary>
+    public List<string> Told { get; } = [];
+}
 
 /// <summary>A registered source of grid rows: reads through the product's services with the rights of the user (row-level rules included) and answers with
 /// items and the total.</summary>
@@ -159,7 +163,7 @@ public enum DataStatus { Ok, NotFound, Forbidden, Invalid }
 public enum OptionsAccess { Allowed, Missing, Forbidden, NotOptions, NoProvider, ProviderForbidden, Denied }
 
 /// <summary><paramref name="HasMore"/> is true when rows follow the page (a tree picker asks the next page then); <paramref name="Told"/> says to the user
-/// why the list was not read.</summary>
+/// why the list, or a part of it, was not read.</summary>
 public sealed record DataResult(DataStatus Status, IReadOnlyList<object>? Items = null, int Total = 0, string? Error = null, bool HasMore = false,
     string? Opened = null, string? Told = null);
 

@@ -59,9 +59,10 @@ public static class RowsUnionList
         return (GridRows.Page(narrowed, grid.Sort.Count > 0 ? grid : grid with { Sort = sort }).Cast<object>().ToList(), narrowed.Count);
     }
 
-    /// <summary>Every row of one source for the signed-in user, page by page; no row of a source the user may not read, or that refuses the request.</summary>
+    /// <summary>Every row of one source for the signed-in user, page by page; no row of a source the user may not read, or that refuses the request;
+    /// <paramref name="read"/> is given each answer.</summary>
     public static async Task<IReadOnlyList<object>> AllAsync(DataSourceExecutor executor, string source, IReadOnlyList<KeyValuePair<string, string?>> passed,
-        string culture, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
+        string culture, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct, Action<DataResult>? read = null)
     {
         var rows = new List<object>();
         for (var page = 1; rows.Count < MaxRows; page++)
@@ -69,6 +70,7 @@ public static class RowsUnionList
             var asked = passed.Append(new("pageSize", GridRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture)))
                 .Append(new("page", page.ToString(CultureInfo.InvariantCulture)));
             var result = await executor.QueryAsync(source, asked, culture, roles, userName, "core", ct);
+            read?.Invoke(result);
             if (result.Status != DataStatus.Ok || result.Items is not { Count: > 0 } items) break;
             rows.AddRange(items);
             if (items.Count < GridRequest.MaxPageSize) break;

@@ -1057,6 +1057,7 @@
     "grid.atMostViewsPerList": { "en": "At most {0} views per list.", "fa": "حداکثر {0} نما برای هر فهرست." },
     "grid.giveViewNameUpCharacters": { "en": "Give the view a name of up to 100 characters.", "fa": "برای نما نامی تا ۱۰۰ نویسه بنویسید." },
     "grid.listNotNamed": { "en": "The list is not named.", "fa": "فهرست نام ندارد." },
+    "grid.partNotRead": { "en": "A part of this list could not be read, so some rows are missing.", "fa": "بخشی از این فهرست خوانده نشد و چند ردیف در آن نیست." },
     "grid.viewNotValid": { "en": "The view is not valid.", "fa": "نما معتبر نیست." },
     "grid.youMayNotDeleteView": { "en": "You may not delete this view.", "fa": "اجازه حذف این نما را ندارید." },
     "grid.youMayNotSaveView": { "en": "You may not save a view for this scope.", "fa": "اجازه ذخیره نما برای این دامنه را ندارید." },

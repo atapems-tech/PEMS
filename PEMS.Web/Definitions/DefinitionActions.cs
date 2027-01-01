@@ -182,8 +182,10 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
         {
             var values = asked.GroupBy(q => q.Key, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(g => g.Key, g => g.Last().Value, StringComparer.OrdinalIgnoreCase);
-            var (items, total) = await provider.QueryAsync(new GridDataRequest(grid, culture, roles, userName, parameters, values), ct);
-            return new DataResult(DataStatus.Ok, items, total, HasMore: (long)grid.Page * grid.PageSize < total, Opened: Str(root[OpenedAction.Property]));
+            var request = new GridDataRequest(grid, culture, roles, userName, parameters, values);
+            var (items, total) = await provider.QueryAsync(request, ct);
+            return new DataResult(DataStatus.Ok, items, total, HasMore: (long)grid.Page * grid.PageSize < total, Opened: Str(root[OpenedAction.Property]),
+                Told: request.Told.Count == 0 ? null : string.Join(' ', request.Told.Distinct()));
         }
         catch (GridQueryException ex) { return new DataResult(DataStatus.Invalid, Error: ex.Message, Told: ex.ForUser ? ex.Message : null); }
         catch (UnauthorizedAccessException) { return new DataResult(DataStatus.Forbidden); }
