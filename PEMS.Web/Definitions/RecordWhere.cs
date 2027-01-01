@@ -13,7 +13,7 @@ namespace PEMS.Web.Definitions;
 // "period": { type, from, to } }.
 public static class RecordWhere
 {
-    public const string Exists = "exists", NotExists = "notExists", LinkedFrom = "linkedFrom", LinkedTo = "linkedTo";
+    public const string Exists = "exists", NotExists = "notExists", LinkedFrom = "linkedFrom";
     /// <summary><c>"$expr": "row['due-date'] != null &amp;&amp; row['due-date'] &lt; today &amp;&amp; row['is-active']"</c>.</summary>
     public const string ExprKey = "$expr";
     private const int MaxExpr = 600;
@@ -170,7 +170,7 @@ public static class RecordWhere
             WhereWords.IsNull => IsYesNo(operand),
             RecordThreads.Key => !inOr && only && RecordThreads.IsShape(operand),
             RecordDateRange.Key => !inOr && only && RecordDateRange.IsShape(operand),
-            LinkedFrom or LinkedTo => only && operand is JsonObject link && IsModelName(link["model"]) && Slug.IsValid(Str(link["field"]))
+            LinkedFrom => only && operand is JsonObject link && IsModelName(link["model"]) && Slug.IsValid(Str(link["field"]))
                 && link.Count == 3 && (Plain(link["id"]) || link["id"] is JsonObject { Count: 1 } by
                     && by["match"] is JsonObject { Count: >= 1 and <= 3 } found && found.All(m => Slug.IsValid(m.Key) && Plain(m.Value))),
             RecordTreeWhere.Key => !inOr && only && RecordTreeWhere.IsShape(operand),
@@ -305,18 +305,17 @@ public static class RecordWhere
             return true;
         }
         if (RecordRowsIn.Add(filter, type, name, value, userName)) return true;
-        if (value is JsonObject { Count: 1 } linked && (linked[LinkedFrom] ?? linked[LinkedTo]) is JsonObject link)
+        if (value is JsonObject { Count: 1 } linked && linked[LinkedFrom] is JsonObject link)
         {
             if (RecordFields.Of(type, name) is null) throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
-            filter.Add(LinkedSql(RecordSql.Column(type, name), link, from: linked[LinkedFrom] is not null, filter.Param));
+            filter.Add(LinkedSql(RecordSql.Column(type, name), link, filter.Param));
             return true;
         }
         return false;
     }
 
-    /// <summary>The rows a link-list field links: <c>column IN (SELECT value FROM links WHERE key = id)</c> (<paramref name="from"/>), or the reverse (the rows
-    /// that link to the record).</summary>
-    public static string LinkedSql(string column, JsonObject link, bool from, Func<object?, string> param)
+    /// <summary>The rows a link-list field links: <c>column IN (SELECT value FROM links WHERE key = id)</c>.</summary>
+    public static string LinkedSql(string column, JsonObject link, Func<object?, string> param)
     {
         if (Str(link["model"]) is not { } modelKey || ModelAdoptions.TableOf(modelKey) is not { } source
             || source.Links.GetValueOrDefault(Str(link["field"]) ?? "") is not { } links)
@@ -335,7 +334,6 @@ public static class RecordWhere
         }
         else if (RecordLookups.Id(AsText(link["id"])) is { } given) id = param(given);
         else return "1 = 0";
-        return from ? $"{column} IN (SELECT l.{links.Value} FROM {links.Links} l WHERE l.{links.Key} = {id}{links.Only("AND", "l.")})"
-            : $"{column} IN (SELECT l.{links.Key} FROM {links.Links} l WHERE l.{links.Value} = {id}{links.Only("AND", "l.")})";
+        return $"{column} IN (SELECT l.{links.Value} FROM {links.Links} l WHERE l.{links.Key} = {id}{links.Only("AND", "l.")})";
     }
 }

@@ -18,7 +18,7 @@
                 c.Options?.Select(o => new ItemOptionJson(o.Value, Locale.Text(o.Label))))),
             add = Locale.Text(ir.Add ?? ItemRowsTexts.Add),
             remove = Locale.Text(ir.Remove ?? ItemRowsTexts.Remove),
-            notCatalogued = Locale.Text(ir.NotCatalogued ?? ItemRowsTexts.NotCatalogued),
+            notCatalogued = Locale.Text(ItemRowsTexts.NotCatalogued),
             up = ir.Movable ? Locale.Text(ItemRowsTexts.Up) : null,
             down = ir.Movable ? Locale.Text(ItemRowsTexts.Down) : null
         })

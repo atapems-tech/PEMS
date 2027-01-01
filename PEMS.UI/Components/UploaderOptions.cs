@@ -10,27 +10,20 @@ namespace PEMS.UI.Components;
 /// them.</summary>
 public sealed record UploaderTexts
 {
-    public required TranslatableText Drop { get; init; }
-    public required TranslatableText Choose { get; init; }
+    public TranslatableText Drop { get; } = DefaultTexts.Text("ui.uploader.drop");
+    public TranslatableText Choose { get; init; } = DefaultTexts.Text("ui.uploader.choose");
     /// <summary>"{0}" is the file name, "{1}" the limit in MB.</summary>
-    public required TranslatableText TooBig { get; init; }
+    public TranslatableText TooBig { get; } = DefaultTexts.Text("ui.uploader.tooBig");
     /// <summary>"{0}" is the file name, "{1}" the allowed types.</summary>
-    public required TranslatableText WrongType { get; init; }
-    public required TranslatableText Remove { get; init; }
+    public TranslatableText WrongType { get; } = DefaultTexts.Text("ui.uploader.wrongType");
+    public TranslatableText Remove { get; init; } = DefaultTexts.Text("ui.uploader.remove");
     public TranslatableText Preview { get; init; } = DefaultTexts.Text("ui.uploader.preview");
     /// <summary>What stands in the preview of a file the browser cannot show, with the link that downloads it.</summary>
     public TranslatableText NoPreview { get; init; } = DefaultTexts.Text("ui.uploader.noPreview");
     public TranslatableText Download { get; init; } = DefaultTexts.Text("ui.uploader.download");
     public TranslatableText Close { get; init; } = DefaultTexts.Text("ui.uploader.close");
 
-    public static UploaderTexts Default => new()
-    {
-        Drop = DefaultTexts.Text("ui.uploader.drop"),
-        Choose = DefaultTexts.Text("ui.uploader.choose"),
-        TooBig = DefaultTexts.Text("ui.uploader.tooBig"),
-        WrongType = DefaultTexts.Text("ui.uploader.wrongType"),
-        Remove = DefaultTexts.Text("ui.uploader.remove")
-    };
+    public static UploaderTexts Default => new();
 }
 
 /// <summary>Inputs of <see cref="PemsUploader"/> (rendered only by pems-field for <c>FieldDescriptor.Upload</c>).</summary>

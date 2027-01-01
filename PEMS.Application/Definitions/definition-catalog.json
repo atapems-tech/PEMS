@@ -70,8 +70,7 @@
       "permission": { "type": "string", "of": "permissions", "description": { "en": "The button is shown only to users with this permission.", "fa": "دکمه فقط به کاربران دارای این مجوز نشان داده می‌شود." } },
       "values": { "type": "object", "description": { "en": "Values posted with the button, by name; {column} is a value of the row.", "fa": "مقدارهایی که با دکمه فرستاده می‌شوند، با نام؛ {column} مقدار همان ردیف است." }, "additionalProperties": { "type": "string" } },
       "group": { "$ref": "#/definitions/texts", "description": { "en": "The heading the button stands under in a menu with groups.", "fa": "عنوانی که دکمه در منوی گروه‌بندی‌شده زیر آن می‌آید." } },
-      "inDialog": { "type": "boolean", "description": { "en": "True: the address opens in a dialog over the list.", "fa": "true: نشانی در پنجره‌ای روی فهرست باز می‌شود." } },
-      "opensRow": { "type": "boolean", "description": { "en": "True: a click on the row opens this address; the first shown button of this kind counts.", "fa": "true: کلیک روی ردیف همین نشانی را باز می‌کند؛ نخستین دکمه‌ی دیده‌شده از این نوع به حساب می‌آید." } }
+      "inDialog": { "type": "boolean", "description": { "en": "True: the address opens in a dialog over the list.", "fa": "true: نشانی در پنجره‌ای روی فهرست باز می‌شود." } }
     } },
     "shownValue": { "type": "object", "description": { "en": "A value a details page shows: what differs from its field.", "fa": "مقداری که صفحه جزئیات نشان می‌دهد: آنچه با فیلدش فرق دارد." }, "properties": {
       "key": { "type": "string", "of": "fields", "description": { "en": "The field or value of the record that is shown.", "fa": "فیلد یا مقداری از رکورد که نشان داده می‌شود." } },
@@ -122,7 +121,7 @@
       "optionsFrom": { "type": "string", "description": { "en": "The source its choices come from.", "fa": "منبعی که گزینه‌هایش از آن می‌آید." } },
       "searched": { "type": "boolean", "description": { "en": "True: its choices are searched, not listed.", "fa": "true: گزینه‌هایش جست‌وجو می‌شود، نه فهرست." } },
       "searchable": { "type": "boolean", "description": { "en": "True: a search box above the choices.", "fa": "true: کادر جست‌وجو بالای گزینه‌ها." } },
-      "itemRows": { "type": "object", "description": { "en": "Rows under the record, typed in the form: the field holds one line for each row.", "fa": "ردیف‌های زیرِ رکورد که در خود فرم نوشته می‌شوند: فیلد برای هر ردیف یک خط نگه می‌دارد." }, "properties": { "columns": { "type": "array", "items": { "$ref": "#/definitions/itemColumn" }, "description": { "en": "The columns of a row, in their order.", "fa": "ستون‌های هر ردیف، به ترتیب." } }, "movable": { "type": "boolean", "description": { "en": "True: the rows can be moved up and down.", "fa": "true: ردیف‌ها بالا و پایین می‌روند." } }, "add": { "$ref": "#/definitions/texts", "description": { "en": "The text of the button that adds a row.", "fa": "متن دکمه‌ای که ردیف می‌افزاید." } }, "remove": { "$ref": "#/definitions/texts", "description": { "en": "The text of the button that removes a row.", "fa": "متن دکمه‌ای که ردیف را برمی‌دارد." } }, "notCatalogued": { "$ref": "#/definitions/texts", "description": { "en": "What is said of a typed value no row of the source has.", "fa": "آنچه درباره‌ی مقداری گفته می‌شود که در هیچ ردیف منبع نیست." } } } },
+      "itemRows": { "type": "object", "description": { "en": "Rows under the record, typed in the form: the field holds one line for each row.", "fa": "ردیف‌های زیرِ رکورد که در خود فرم نوشته می‌شوند: فیلد برای هر ردیف یک خط نگه می‌دارد." }, "properties": { "columns": { "type": "array", "items": { "$ref": "#/definitions/itemColumn" }, "description": { "en": "The columns of a row, in their order.", "fa": "ستون‌های هر ردیف، به ترتیب." } }, "movable": { "type": "boolean", "description": { "en": "True: the rows can be moved up and down.", "fa": "true: ردیف‌ها بالا و پایین می‌روند." } }, "add": { "$ref": "#/definitions/texts", "description": { "en": "The text of the button that adds a row.", "fa": "متن دکمه‌ای که ردیف می‌افزاید." } }, "remove": { "$ref": "#/definitions/texts", "description": { "en": "The text of the button that removes a row.", "fa": "متن دکمه‌ای که ردیف را برمی‌دارد." } } } },
       "dependsOn": { "type": "string", "description": { "en": "The field whose value decides the choices of this one.", "fa": "فیلدی که مقدارش گزینه‌های این فیلد را تعیین می‌کند." } },
       "dependsSource": { "type": "string", "description": { "en": "The source the choices are read from when that field changes; a searched field asks its own source.", "fa": "منبعی که با تغییر آن فیلد گزینه‌ها از آن خوانده می‌شوند؛ فیلد جست‌وجویی از منبع خودش می‌پرسد." } },
       "dependsArg": { "type": "string", "description": { "en": "The name under which that source gets the value.", "fa": "نامی که آن منبع مقدار را با آن می‌گیرد." } },
@@ -160,7 +159,6 @@
       "tree": { "$ref": "#/inputs/formField.tree", "description": { "en": "The choices as a tree that opens branch by branch.", "fa": "گزینه‌ها به شکل درختی که شاخه‌به‌شاخه باز می‌شود." } },
       "slugFrom": { "type": "string", "description": { "en": "The field whose text gives the first short name.", "fa": "فیلدی که متنش نام کوتاه نخست را می‌دهد." } },
       "slugCheck": { "$ref": "#/inputs/formField.slugCheck", "description": { "en": "Asks while the user types whether the short name is taken.", "fa": "هنگام نوشتن می‌پرسد که آیا نام کوتاه گرفته شده است." } },
-      "slugFrozen": { "type": "boolean", "description": { "en": "True: the short name can no longer change.", "fa": "true: نام کوتاه دیگر عوض نمی‌شود." } },
       "slugFrozenWhen": { "type": "string", "description": { "en": "An expression: the short name can no longer change when it holds.", "fa": "عبارت: وقتی درست باشد نام کوتاه دیگر عوض نمی‌شود." } }
     } },
     "texts": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string" } },
@@ -253,7 +251,6 @@
           "names": "address"
         },
         "views": { "type": "object", "description": { "en": "The other pages of the model by address: boards, calendars, reports.", "fa": "صفحه‌های دیگر مدل به تفکیک نشانی: تابلوها، تقویم‌ها، گزارش‌ها." }, "additionalProperties": { "$ref": "#/inputs/model.page" }, "tab": "views", "names": "address" },
-        "pdf": { "description": { "en": "Reserved: the print template of a record.", "fa": "رزرو: قالب چاپ رکورد." }, "type": "object", "asText": { "en": "Reserved: nothing reads it yet.", "fa": "رزرو: هنوز چیزی آن را نمی‌خواند." }, "tab": "views" },
         "reminders": { "type": "array", "description": { "en": "Reminders sent for a record by a date field.", "fa": "یادآورهایی که بر پایه یک فیلد تاریخ برای رکورد فرستاده می‌شوند." }, "items": { "$ref": "#/inputs/reminder" }, "tab": "workflow" },
         "search": { "$ref": "#/inputs/search", "description": { "en": "How a record appears in the global search: fields, title, label, url, weights.", "fa": "نمایش رکورد در جست‌وجوی سراسری: fields، title، label، url، weights." }, "tab": "views" },
         "index": { "description": { "en": "The entry a written record leaves in the knowledge base: target, type, text, plain, when, parents.", "fa": "مدخلی که رکورد نوشته‌شده در پایگاه دانش می‌گذارد: target، type، text، plain، when، parents." }, "$ref": "#/inputs/model.knowledge-entry", "tab": "advanced" },
@@ -3180,8 +3177,7 @@
       "tree": { "$ref": "#/inputs/where.tree", "description": { "en": "The field is in a branch of a tree.", "fa": "فیلد در یک شاخه از درخت است." } },
       "inRows": { "$ref": "#/inputs/where.inRows", "description": { "en": "The field is a value of the rows of another model.", "fa": "فیلد یکی از مقدارهای ردیف‌های مدل دیگر است." } },
       "period": { "$ref": "#/inputs/where.period", "description": { "en": "The date lies in a period.", "fa": "تاریخ در یک دوره است." } },
-      "linkedFrom": { "$ref": "#/inputs/where.linked", "description": { "en": "Rows a row of another model points to.", "fa": "ردیف‌هایی که ردیفی از مدل دیگر به آن‌ها اشاره می‌کند." } },
-      "linkedTo": { "$ref": "#/inputs/where.linked", "description": { "en": "Rows that point to a row of another model.", "fa": "ردیف‌هایی که به ردیفی از مدل دیگر اشاره می‌کنند." } }
+      "linkedFrom": { "$ref": "#/inputs/where.linked", "description": { "en": "Rows a row of another model points to.", "fa": "ردیف‌هایی که ردیفی از مدل دیگر به آن‌ها اشاره می‌کند." } }
     } },
     "where.linked": { "type": "object", "description": { "en": "The link of a row to a row of another model.", "fa": "پیوند یک ردیف با ردیفی از مدل دیگر." }, "properties": {
       "model": { "type": "string", "description": { "en": "The model of the other row.", "fa": "مدل ردیف دیگر." }, "of": "models" },
@@ -3378,7 +3374,6 @@
       "warnWhenBlank": { "type": "boolean", "description": { "en": "true: an empty cell is told as a warning.", "fa": "true: خانه خالی به شکل هشدار گفته می‌شود." } },
       "else": { "type": "string", "enum": ["first"], "description": { "en": "first: without a match the first row is taken.", "fa": "first: اگر چیزی پیدا نشود نخستین ردیف گرفته می‌شود." } },
       "scope": { "type": "object", "additionalProperties": { "type": "string" }, "description": { "en": "A field of the list to the field of the row it must equal.", "fa": "فیلدی از فهرست به فیلدی از ردیف که باید با آن برابر باشد." } },
-      "within": { "type": "string", "description": { "en": "The field of the row that names the parent the found row stands under.", "fa": "فیلدی از ردیف که والد ردیف پیداشده را نام می‌برد." } },
       "agree": { "type": "object", "additionalProperties": { "type": "string" }, "description": { "en": "Other cells that must say the same as the found row: a field of the line to a field of that row.", "fa": "خانه‌های دیگری که باید با ردیف پیداشده یکی باشند: فیلدی از خط به فیلدی از آن ردیف." } },
       "code": { "type": "string", "description": { "en": "The field of the list with the code.", "fa": "فیلد کد در فهرست." } },
       "name": { "type": "string", "description": { "en": "The field of the list with the name.", "fa": "فیلد نام در فهرست." } },
@@ -3417,8 +3412,7 @@
       "fromSheet": { "type": "object", "properties": { "after": { "type": "string", "description": { "en": "Only what follows this word in the name is taken.", "fa": "فقط آنچه پس از این واژه در نام می‌آید گرفته می‌شود." } } }, "description": { "en": "Reads the name of the sheet.", "fa": "نام برگه را می‌خواند." } },
       "whenField": { "type": "string", "description": { "en": "The rule applies only when this field has a value.", "fa": "قاعده فقط وقتی اعمال می‌شود که این فیلد مقدار داشته باشد." } },
       "whenBlank": { "type": "boolean", "description": { "en": "true: the rule applies only while the field is empty.", "fa": "true: قاعده فقط تا وقتی فیلد خالی است اعمال می‌شود." } },
-      "whenSheet": { "type": "object", "properties": { "contains": { "type": "array", "items": { "type": "string" }, "description": { "en": "Words, one of which the name of the sheet holds.", "fa": "واژه‌هایی که یکی از آن‌ها در نام برگه هست." } } }, "description": { "en": "The rule applies only to some sheets.", "fa": "قاعده فقط برای بعضی برگه‌ها اعمال می‌شود." } },
-      "ifGroup": { "type": "string", "description": { "en": "The rule applies only when this group has rows.", "fa": "قاعده فقط وقتی اعمال می‌شود که این گروه ردیف داشته باشد." } }
+      "whenSheet": { "type": "object", "properties": { "contains": { "type": "array", "items": { "type": "string" }, "description": { "en": "Words, one of which the name of the sheet holds.", "fa": "واژه‌هایی که یکی از آن‌ها در نام برگه هست." } } }, "description": { "en": "The rule applies only to some sheets.", "fa": "قاعده فقط برای بعضی برگه‌ها اعمال می‌شود." } }
     } },
     "import.profile.group": { "type": "object", "description": { "en": "Child rows made from the columns of one line.", "fa": "ردیف‌های فرزندی که از ستون‌های یک خط ساخته می‌شوند." }, "properties": {
       "model": { "type": "string", "of": "models", "description": { "en": "The model of the child rows; without it the texts are only read by derive and links.", "fa": "مدل ردیف‌های فرزند؛ بدون آن متن‌ها را فقط derive و links می‌خوانند." } },
@@ -3492,10 +3486,7 @@
     } },
     "formField.upload": { "type": "object", "description": { "en": "The place where files are dropped.", "fa": "جایی که فایل‌ها رها می‌شوند." }, "properties": {
       "maxMb": { "type": "integer", "description": { "en": "The largest file, in megabytes.", "fa": "بزرگ‌ترین فایل، به مگابایت." } },
-      "drop": { "$ref": "#/definitions/texts", "description": { "en": "The text of the place.", "fa": "متن آن جا." } },
       "choose": { "$ref": "#/definitions/texts", "description": { "en": "The text of the button that chooses a file.", "fa": "متن دکمه‌ی انتخاب فایل." } },
-      "tooBig": { "$ref": "#/definitions/texts", "description": { "en": "The file is too large.", "fa": "فایل بیش از اندازه بزرگ است." } },
-      "wrongType": { "$ref": "#/definitions/texts", "description": { "en": "The file is of another type.", "fa": "نوع فایل پذیرفته نیست." } },
       "remove": { "$ref": "#/definitions/texts", "description": { "en": "The text of the button that removes a file.", "fa": "متن دکمه‌ی برداشتن فایل." } }
     } },
     "formField.suggest": { "type": "object", "required": ["source", "fill"], "description": { "en": "Rows found while the user types.", "fa": "ردیف‌هایی که هنگام نوشتن پیدا می‌شوند." }, "properties": {
@@ -3521,7 +3512,6 @@
       "source": { "type": "string", "description": { "en": "The local address of the rows of a branch.", "fa": "نشانی محلی ردیف‌های یک شاخه." } },
       "search": { "$ref": "#/definitions/texts", "description": { "en": "The hint of the search box.", "fa": "راهنمای کادر جست‌وجو." } },
       "loading": { "$ref": "#/definitions/texts", "description": { "en": "What is said while rows are read.", "fa": "آنچه هنگام خواندن ردیف‌ها گفته می‌شود." } },
-      "noResults": { "$ref": "#/definitions/texts", "description": { "en": "What is said when nothing is found.", "fa": "آنچه وقتی چیزی پیدا نشد گفته می‌شود." } },
       "more": { "$ref": "#/definitions/texts", "description": { "en": "The text of the button for further rows.", "fa": "متن دکمه‌ی ردیف‌های بیشتر." } },
       "clear": { "$ref": "#/definitions/texts", "description": { "en": "The text of the button that empties the field.", "fa": "متن دکمه‌ای که فیلد را خالی می‌کند." } }
     } },

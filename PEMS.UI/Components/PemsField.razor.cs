@@ -31,7 +31,7 @@ public partial class PemsField
             Name = Descriptor.Name, Id = state.Id, Value = Value, SelectedText = chosen, Url = tree.Source,
             Placeholder = placeholderAttr ?? Locale.Text(TreeChoose), SearchLabel = Locale.Text(tree.Search ?? TreeSearch),
             LoadingText = Locale.Text(tree.Loading ?? TreeLoading),
-            NoResultsText = Locale.Text(tree.NoResults ?? TreeNoResults), ErrorText = Locale.Text(DefaultTexts.Text("select.error")),
+            NoResultsText = Locale.Text(TreeNoResults), ErrorText = Locale.Text(DefaultTexts.Text("select.error")),
             MoreText = Locale.Text(tree.More ?? TreeMore),
             ClearText = Locale.Text(tree.Clear ?? TreeClear),
             Disabled = Descriptor.ReadOnly, Required = Descriptor.Required,
@@ -58,8 +58,7 @@ public partial class PemsField
         {
             Name = Descriptor.Name, Id = state.Id, Accept = Descriptor.Accept, Multiple = Descriptor.Multiple, Required = Descriptor.Required,
             MaxMb = up.MaxMb ?? (Services.GetService(typeof(IUploadLimits)) as IUploadLimits)?.MaxFileSizeMb,
-            Texts = new UploaderTexts { Drop = up.Drop ?? d.Drop, Choose = up.Choose ?? d.Choose, TooBig = up.TooBig ?? d.TooBig,
-            WrongType = up.WrongType ?? d.WrongType, Remove = up.Remove ?? d.Remove },
+            Texts = d with { Choose = up.Choose ?? d.Choose, Remove = up.Remove ?? d.Remove },
             Attributes = attributes
         };
     }

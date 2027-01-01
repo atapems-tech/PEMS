@@ -191,7 +191,7 @@ public sealed class RecordWhereTests
         { """{ "work-space.space.exists": { "model": "wq.space", "match": { "key": "key" } } }""", false },
         { """{ "work-space.owner.department": 5 }""", false },                                                   // one level only
         { """{ "id": { "linkedFrom": { "model": "wq.item", "field": "related", "id": "param:id" } } }""", true },
-        { """{ "id": { "linkedTo": { "model": "wq.item", "field": "related", "id": { "match": { "code": "param:code" } } } } }""", true },
+        { """{ "id": { "linkedFrom": { "model": "wq.item", "field": "related", "id": { "match": { "code": "param:code" } } } } }""", true },
         { """{ "id": { "linkedFrom": { "model": "wq.item", "id": 1 } } }""", false },
         { """{ "title": { "like": "x" } }""", false },
         { """{ "title": ["a"] }""", false },

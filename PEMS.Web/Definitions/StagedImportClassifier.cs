@@ -19,11 +19,9 @@ public static partial class StagedImportClassifier
     /// field).</summary>
     public sealed record ChildRow(IReadOnlyDictionary<string, object?> Values, IReadOnlyDictionary<string, string> Creates);
 
-    /// <summary>One row a lookup can resolve to: matched by code, name or alias, active rows only; <paramref name="ParentId"/> for a lookup <c>within</c> a
-    /// parent field.</summary>
-    public sealed record LookupCandidate(int Id, string? Code, string? Name, IReadOnlyList<string>? Aliases = null, bool Active = true, int? ParentId = null,
-        string? ParentCode = null,
-        IReadOnlyDictionary<string, string>? Compared = null);
+    /// <summary>One row a lookup can resolve to: matched by code, name or alias, active rows only.</summary>
+    public sealed record LookupCandidate(int Id, string? Code, string? Name, IReadOnlyList<string>? Aliases = null, bool Active = true,
+        string? ParentCode = null, IReadOnlyDictionary<string, string>? Compared = null);
 
     /// <summary>A target row that already holds an identity key: its id and its values by field name.</summary>
     public sealed record ExistingTarget(int Id, IReadOnlyDictionary<string, object?> Values);
@@ -100,7 +98,7 @@ public static partial class StagedImportClassifier
         [Outcomes.Invalid] = "Reject", [Outcomes.Unresolved] = "Reject",
     };
 
-    private sealed record LookupSpec(string Field, IReadOnlyList<string> Match, bool Soft, string? Within, bool Create = false, string? WhenBlank = null,
+    private sealed record LookupSpec(string Field, IReadOnlyList<string> Match, bool Soft, bool Create = false, string? WhenBlank = null,
         bool First = false,
         string? Source = null, bool Synthetic = false, bool Ignore = false, bool WarnBlank = false, string? ParentSource = null,
         IReadOnlyDictionary<string, string>? Agree = null);
@@ -259,7 +257,7 @@ public static partial class StagedImportClassifier
             var spec = (JsonObject)x.Value!;
             var match = EntityJson.Names(spec["match"]);
             var missing = Str(spec["missing"]);
-            return new LookupSpec(x.Key, match.Count > 0 ? match : ["code", "name"], missing is "warn" or "ignore", Str(spec["within"]),
+            return new LookupSpec(x.Key, match.Count > 0 ? match : ["code", "name"], missing is "warn" or "ignore",
                 missing is "create" or StagedImportRelations.File, Str(spec["whenBlank"]), Str(spec["else"]) == "first",
                 Str(spec["source"]), Str(spec["model"]) is not null, missing == "ignore", On(spec["warnWhenBlank"]),
                 Str((spec["parentCode"] as JsonObject)?["source"]),   // the column that holds the text of the parent row

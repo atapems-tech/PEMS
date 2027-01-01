@@ -16,8 +16,7 @@ public sealed class FormItemRowsTests
 
     private static readonly FieldItemRows Rows = new()
     {
-        Columns = [new() { Key = "description", Label = T("Description", "شرح") }, Part, new() { Key = "qty", Label = T("Qty", "مقدار"), Kind = "number" }, new() { Key = "unit", Label = T("Unit", "واحد") }],
-        NotCatalogued = T("Use {0} (not catalogued)", "استفاده از {0} (خارج از فهرست کالا)")
+        Columns = [new() { Key = "description", Label = T("Description", "شرح") }, Part, new() { Key = "qty", Label = T("Qty", "مقدار"), Kind = "number" }, new() { Key = "unit", Label = T("Unit", "واحد") }]
     };
 
     private static FormDefinition Form(FieldItemRows rows, FieldKind kind = FieldKind.TextArea) => new()

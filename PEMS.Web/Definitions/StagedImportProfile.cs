@@ -227,7 +227,6 @@ public static class StagedImportProfile
         errors.Expect(lookup["whenBlank"], v => !string.IsNullOrWhiteSpace(Str(v)), at + "/whenBlank", "whenBlank is the text used when the cell is empty.");
         errors.Expect(lookup["else"], v => Str(v) == "first", at + "/else", "else is first.");
         errors.Expect(lookup["scope"], IsTextMap, at + "/scope", "scope maps a field of the list to a field of the row.");
-        errors.ExpectOptionalField(lookup["within"], at + "/within");
         if (StagedImportConfirm.Problem(lookup["agree"]) is { } notAgree) errors.WrongType(at + "/agree", notAgree);
         foreach (var key in new[] { "code", "name", "aliases", "parent" })
             errors.Expect(lookup[key], v => Slug.IsValid(Str(v)), at + "/" + key, key + " is a field of the list.");

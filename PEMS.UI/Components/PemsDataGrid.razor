@@ -197,7 +197,9 @@
                 confirm = a.Confirm is null ? null : T(a.Confirm), tone = a.Tone, showWhen = a.ShowWhen,
                 icon = a.Icon ?? PEMS.UI.Abstractions.DefaultTexts.RowActionIcon(a.Key),
                 group = a.Group is null ? null : T(a.Group),
-                    opensRow = a.OpensRow ?? a.Key is "view" or "details" or "open" or "show" ? true : (bool?)null, inDialog = a.InDialog ? true : (bool?)null,
+                // opening a row (a click, Enter) follows the first shown link of these keys
+                opensRow = a.Key is "view" or "details" or "open" or "show" ? true : (bool?)null,
+                inDialog = a.InDialog ? true : (bool?)null,
                 values = a.Values.Count == 0 ? null : a.Values }) }),
             bulkActions = Options.BulkActions.Select(a => new { key = a.Key, label = T(a.Label), url = a.Url, formUrl = a.FormUrl,
                 confirm = a.Confirm is null ? null : T(a.Confirm), tone = a.Tone, icon = a.Icon, overflow = a.Overflow ? true : (bool?)null,

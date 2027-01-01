@@ -86,12 +86,6 @@ public static partial class StagedImportClassifier
 
         private List<LookupCandidate>? Hits(LookupSpec spec, List<LookupCandidate> rows, string text)
         {
-            if (spec.Within is { } within)
-            {
-                var parent = Values.GetValueOrDefault(within) as int?;
-                if (parent is null && LookupTexts.ContainsKey(within)) return null;
-                rows = rows.Where(c => c.ParentId == parent).ToList();
-            }
             // parentCode: only the rows whose parent row holds the text of that column; no text there, no lookup (its required rule reports it)
             if (spec.ParentSource is { } parentSource)
             {

@@ -178,8 +178,8 @@ public sealed class StagedImportGroupsTests
             { "lenient": ["grade"],
               "groups": { "steps": { "model": "desk.step", "link": "ticket" } },
               "derive": [
-                { "field": "last-status", "group": "steps", "from": "category", "pick": "last-filled", "order": "rev", "ifGroup": "steps" },
-                { "field": "state", "from": "last-status", "ifGroup": "steps", "blank": "Submitted", "else": "UnderReview", "cases": { "AP": "Closed", "CO": "Pending" } } ] }
+                { "field": "last-status", "group": "steps", "from": "category", "pick": "last-filled", "order": "rev" },
+                { "field": "state", "from": "last-status", "blank": "Submitted", "else": "UnderReview", "cases": { "AP": "Closed", "CO": "Pending" } } ] }
             """);
         IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>> Blocks(params (string Rev, string Cat)[] b)
             => new Dictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>> { ["steps"] = b.Select(x => (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { ["rev"] = x.Rev, ["category"] = x.Cat }).ToList() };
@@ -200,6 +200,6 @@ public sealed class StagedImportGroupsTests
         Assert.True(result[0].Include);
         Assert.Equal("Submitted", result[1].Values["state"]);      // no category yet
         Assert.Equal("UnderReview", result[2].Values["state"]);    // any other category
-        Assert.Null(result[3].Values.GetValueOrDefault("state"));   // a row without blocks keeps its state
+        Assert.Equal("Submitted", result[3].Values["state"]);      // no blocks: no category either
     }
 }

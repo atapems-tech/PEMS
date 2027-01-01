@@ -559,20 +559,6 @@
                     }
                   }
                 ]
-              },
-              "notCatalogued": {
-                "oneOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "object",
-                    "minProperties": 1,
-                    "additionalProperties": {
-                      "type": "string"
-                    }
-                  }
-                ]
               }
             },
             "required": [
@@ -809,20 +795,6 @@
                   }
                 ]
               },
-              "noResults": {
-                "oneOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "object",
-                    "minProperties": 1,
-                    "additionalProperties": {
-                      "type": "string"
-                    }
-                  }
-                ]
-              },
               "more": {
                 "oneOf": [
                   {
@@ -871,49 +843,7 @@
                 ],
                 "pattern": "^-?(?:0|[1-9]\\d*)$"
               },
-              "drop": {
-                "oneOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "object",
-                    "minProperties": 1,
-                    "additionalProperties": {
-                      "type": "string"
-                    }
-                  }
-                ]
-              },
               "choose": {
-                "oneOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "object",
-                    "minProperties": 1,
-                    "additionalProperties": {
-                      "type": "string"
-                    }
-                  }
-                ]
-              },
-              "tooBig": {
-                "oneOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "object",
-                    "minProperties": 1,
-                    "additionalProperties": {
-                      "type": "string"
-                    }
-                  }
-                ]
-              },
-              "wrongType": {
                 "oneOf": [
                   {
                     "type": "string"

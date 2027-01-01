@@ -45,7 +45,7 @@ public static class WhereWords
         _ => IsParamValue(node),
     };
 
-    private static readonly HashSet<string> Narrowing = ["eq", "in", RecordWhere.LinkedFrom, RecordWhere.LinkedTo, RecordTreeWhere.Key];
+    private static readonly HashSet<string> Narrowing = ["eq", "in", RecordWhere.LinkedFrom, RecordTreeWhere.Key];
 
     /// <summary>True when the where keeps no row without a value the request must give (<c>"param:id"</c>; the optional <c>"param:id?"</c> is dropped when it
     /// is missing) or a value of the signed-in user.</summary>
