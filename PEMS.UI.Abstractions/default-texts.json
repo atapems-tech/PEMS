@@ -1359,6 +1359,11 @@
     },
     "setup.step.Administrator": { "en": "Administrator", "fa": "مدیر" },
     "setup.step.Licence": { "en": "Licence", "fa": "مجوز" },
+    "setup.step.Settings": { "en": "General settings", "fa": "تنظیمات عمومی" },
+    "setup.address.wrong": {
+      "en": "Enter an address without a path, such as https://pems.example.com.",
+      "fa": "نشانی را بدون مسیر وارد کنید، مانند https://pems.example.com."
+    },
     "setup.step.Finish": { "en": "Finish", "fa": "پایان" },
     "migrator.refused": { "en": "The package is not run: {0}", "fa": "بسته اجرا نمی‌شود: {0}" },
     "migrator.action.install": { "en": "First install.", "fa": "نصب نخست." },

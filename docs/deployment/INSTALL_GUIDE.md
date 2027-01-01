@@ -86,6 +86,15 @@ waits ten minutes; a new start makes a new code. Each attempt stands in Security
 
 With `Seed__Admin__Password` in the secrets file the program makes the administrator itself and asks for a new password at the first sign-in.
 
+### The steps after it
+
+The administrator is signed in and led on: the licence (only where it is checked), the general settings, and a passkey and recovery codes for the own account.
+Each step can be left for later; the home page leads back to the first one that is left, also after a new start.
+
+The general settings are the address people type, which passkeys need, and the mail server. They are saved in `settings\installation.env` and
+`secrets\installation.secrets.env` of the data folder and count from the next start of the service on. Later they are on **Checks of the server >
+Settings of the server**. Dates and times follow the time zone of Windows.
+
 ### After an error
 
 Put the reason right and start the program again; every step can be repeated. Windows can run it as a service: `PEMS.Web.exe` tells Windows when it runs and when

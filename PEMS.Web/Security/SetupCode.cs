@@ -1,7 +1,4 @@
-using System.Runtime.Versioning;
-using System.Security.AccessControl;
 using System.Security.Cryptography;
-using System.Security.Principal;
 using System.Text;
 using PEMS.Domain.Common;
 using PEMS.Web.Configuration;
@@ -34,10 +31,7 @@ public sealed class SetupCode(DataFolders folders, IHostEnvironment environment,
     public void Opens()
     {
         var code = RandomNumberGenerator.GetString(Letters, 4 * GroupSize);
-        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-        File.Delete(FilePath);
-        using (var file = OperatingSystem.IsWindows() ? ForAdministrators(FilePath) : ForOwner(FilePath))
-            file.Write(Encoding.ASCII.GetBytes(string.Join('-', code.Chunk(GroupSize).Select(g => new string(g))) + Environment.NewLine));
+        PrivateFile.Write(FilePath, string.Join('-', code.Chunk(GroupSize).Select(g => new string(g))) + Environment.NewLine);
         _code = code;
         log.LogWarning("There is no administrator yet. Open the address of the program in a browser and enter the setup code of the file {File}.", FilePath);
     }
@@ -70,22 +64,4 @@ public sealed class SetupCode(DataFolders folders, IHostEnvironment environment,
             return CodeAnswer.Wrong;
         }
     }
-
-    [SupportedOSPlatform("windows")]
-    private static FileStream ForAdministrators(string path)
-    {
-        using var program = WindowsIdentity.GetCurrent();
-        var rights = new FileSecurity();
-        rights.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
-        foreach (var who in new[] { new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null),
-            new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null), program.User! })
-            rights.AddAccessRule(new FileSystemAccessRule(who, FileSystemRights.FullControl, AccessControlType.Allow));
-        return new FileInfo(path).Create(FileMode.CreateNew, FileSystemRights.Write, FileShare.None, 4096, FileOptions.None, rights);
-    }
-
-    [UnsupportedOSPlatform("windows")]
-    private static FileStream ForOwner(string path) => new(path, new FileStreamOptions
-    {
-        Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None, UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite,
-    });
 }

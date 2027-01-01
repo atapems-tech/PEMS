@@ -11,7 +11,7 @@ namespace PEMS.Web.Controllers;
 /// <summary>The steps of a new installation after its administrator: each can be left for later, and the address leads home when all are done.</summary>
 [Authorize(Roles = SystemRoles.SystemAdmin)]
 [Route("first-run")]
-public class FirstRunController(FirstRun run, LicenseStateHolder licence, CodePages pages) : Controller
+public class FirstRunController(FirstRun run, LicenseStateHolder licence, OwnSettings own, CodePages pages) : Controller
 {
     [HttpGet("")]
     public async Task<IActionResult> Index() => run.Now switch
@@ -20,7 +20,8 @@ public class FirstRunController(FirstRun run, LicenseStateHolder licence, CodePa
         {
             ["licensed"] = licence.Current.State is LicenseState.Active or LicenseState.ActiveWarning ? "yes" : "no"
         }),
-        FirstRunStep.Finish => await Page(FirstRunStep.Finish, "first-run-finish", new()),
+        FirstRunStep.Settings => Redirect("/server-settings"),
+        FirstRunStep.Finish => await Page(FirstRunStep.Finish, "first-run-finish", new() { ["waits"] = own.Waits ? "yes" : "no" }),
         _ => Redirect("/")
     };
 

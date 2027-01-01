@@ -31,7 +31,7 @@ an environment variable of the same name. Empty: every file keeps its own place.
 
 | Folder | Holds | A path of its own |
 |---|---|---|
-| `settings`, `secrets` | every `*.env` file there is read, by name, the secrets last; they win over the files of the program | |
+| `settings`, `secrets` | every `*.env` file there is read, by name, `installation.env` after the others (the installer and the page `/server-settings` write it), the secrets last; they win over the files of the program | |
 | `uploads` | the uploaded files | `Uploads__Store` |
 | `keys` | the keys of the sign-in cookies; on Windows only this machine can read them | |
 | `seal` | the seal of the licence | `Licensing__SealDirectory` |

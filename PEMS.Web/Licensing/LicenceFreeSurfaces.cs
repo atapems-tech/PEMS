@@ -11,7 +11,7 @@ public static class LicenceFreeSurfaces
         // The licence page as definitions (page, two forms, their actions, the status rows)
         "/p/license", "/f/license-request", "/f/license-upload", "/a/license-request", "/a/license-upload", "/d/license-status",
         "/p/quick-setup", "/d/quick-setup-grid",       // first-run setup (a definition page)
-        "/setup", "/first-run",                        // the administrator of a new installation and the steps after it
+        "/setup", "/first-run", "/server-settings",     // the administrator of a new installation and the steps after it
         "/AccountRecovery", "/break-glass",            // an administrator who cannot sign in cannot repair the licence either
         "/Culture",          // language switch
         "/health",           // details-free probes used by deploy pipelines (open question Q9 of the design)

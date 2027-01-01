@@ -1604,7 +1604,15 @@
               "layout": "detail-page",
               "permission": "Definitions.View",
               "parts": {
-                "header": [{ "id": "actions", "blocks": [{ "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } }] }],
+                "header": [
+                  {
+                    "id": "actions",
+                    "blocks": [
+                      { "href": "/server-settings", "text": { "en": "Settings of the server", "fa": "تنظیمات سرور" } },
+                      { "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } }
+                    ]
+                  }
+                ],
                 "content": [
                   {
                     "id": "checks",
@@ -1866,6 +1874,18 @@
                     }
                   },
                   {
+                    "id": "waits",
+                    "component": "alert",
+                    "settings": { "tone": "info", "css": "small" },
+                    "inputs": {
+                      "message": {
+                        "en": "The settings are saved. They count from the next start of the program on: start its service again on the server.",
+                        "fa": "تنظیمات ذخیره شد و از راه‌اندازی بعدی برنامه به کار می‌رود: سرویس آن را روی سرور دوباره راه‌اندازی کنید."
+                      }
+                    },
+                    "visible": "params.waits == 'yes'"
+                  },
+                  {
                     "id": "passkey",
                     "component": "button",
                     "settings": { "css": "w-100 mb-2" },
@@ -1893,6 +1913,171 @@
                     }
                   }
                 ]
+              }
+            }
+          }
+        }
+      },
+      "admin.server-settings": {
+        "title": { "en": "Settings of the server", "fa": "تنظیمات سرور" },
+        "description": {
+          "en": "The address people type and the mail server; kept in the data folder, counted from the next start on",
+          "fa": "نشانی سامانه و سرور ایمیل؛ در پوشه‌ی داده می‌ماند و از راه‌اندازی بعدی به کار می‌رود"
+        },
+        "payload": {
+          "screen": { "module": "admin", "slug": "server-settings", "program": true },
+          "pages": {
+            "server-settings": {
+              "title": { "en": "Settings of the server", "fa": "تنظیمات سرور" },
+              "layout": "form-card",
+              "frame": "card",
+              "regions": {
+                "main": [
+                  {
+                    "id": "steps",
+                    "component": "stepper",
+                    "settings": { "hideWhenEmpty": true },
+                    "inputs": { "label": { "en": "Steps of the setup", "fa": "مرحله‌های راه‌اندازی سامانه" }, "steps": [] }
+                  },
+                  {
+                    "id": "title",
+                    "component": "heading",
+                    "settings": { "level": 2 },
+                    "inputs": { "text": { "en": "Settings of the server", "fa": "تنظیمات سرور" } }
+                  },
+                  {
+                    "id": "zone",
+                    "component": "text",
+                    "settings": { "css": "subtitle" },
+                    "inputs": {
+                      "text": {
+                        "en": "Dates and times follow the time zone of the server; change it in Windows. It is now:",
+                        "fa": "تاریخ و ساعت از منطقه‌ی زمانی سرور پیروی می‌کند؛ آن را در سیستم‌عامل تغییر دهید. اکنون:"
+                      },
+                      "value": "{{params.zone}}"
+                    }
+                  },
+                  {
+                    "id": "waits",
+                    "component": "alert",
+                    "settings": { "tone": "info", "css": "small" },
+                    "inputs": {
+                      "message": {
+                        "en": "The settings are saved. They count from the next start of the program on: start its service again on the server.",
+                        "fa": "تنظیمات ذخیره شد و از راه‌اندازی بعدی برنامه به کار می‌رود: سرویس آن را روی سرور دوباره راه‌اندازی کنید."
+                      }
+                    },
+                    "visible": "params.waits == 'yes'"
+                  },
+                  {
+                    "id": "no-folder",
+                    "component": "alert",
+                    "settings": { "tone": "warning", "css": "small" },
+                    "inputs": {
+                      "message": {
+                        "en": "This installation has no data folder, so its settings are changed in the env files of the server.",
+                        "fa": "این سامانه پوشه‌ی داده ندارد؛ تنظیمات آن در فایل‌های env روی سرور تغییر می‌کند."
+                      }
+                    },
+                    "visible": "params.kept == 'no'"
+                  },
+                  {
+                    "id": "server-settings-form",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "server-settings-form",
+                        "title": { "en": "Settings of the server", "fa": "تنظیمات سرور" },
+                        "titleHidden": true,
+                        "action": "/server-settings",
+                        "submitLabel": { "en": "Save", "fa": "ذخیره" },
+                        "submit": { "css": "btn-pems" },
+                        "fields": [
+                          {
+                            "name": "Address",
+                            "label": { "en": "Address people type", "fa": "نشانی‌ای که کاربران وارد می‌کنند" },
+                            "required": true,
+                            "maxLength": 200,
+                            "dir": "ltr",
+                            "helpText": { "en": "The full address, https and the name, without a path. Passkeys work only under this address.", "fa": "نشانی کامل: https و نام سرور، بدون مسیر. کلید عبور فقط با همین نشانی کار می‌کند." }
+                          },
+                          {
+                            "name": "MailHost",
+                            "label": { "en": "Mail server", "fa": "سرور ایمیل" },
+                            "maxLength": 200,
+                            "dir": "ltr",
+                            "helpText": { "en": "Empty: the program sends no e-mail.", "fa": "خالی: سامانه ایمیل نمی‌فرستد." }
+                          },
+                          {
+                            "name": "MailPort",
+                            "label": { "en": "Port of the mail server", "fa": "پورت سرور ایمیل" },
+                            "kind": "number",
+                            "required": true,
+                            "min": 1,
+                            "max": 65535
+                          },
+                          {
+                            "name": "MailSecurity",
+                            "label": { "en": "Security of the connection", "fa": "امنیت اتصال" },
+                            "kind": "select",
+                            "options": [
+                              { "value": "Auto", "label": { "en": "Automatic", "fa": "خودکار" } },
+                              { "value": "None", "label": { "en": "None", "fa": "بدون رمزنگاری" } },
+                              { "value": "StartTls", "label": { "en": "TLS after connecting", "fa": "TLS پس از اتصال" } },
+                              { "value": "SslOnConnect", "label": { "en": "TLS from the start", "fa": "TLS از آغاز" } }
+                            ]
+                          },
+                          {
+                            "name": "MailFrom",
+                            "label": { "en": "Sender address", "fa": "نشانی فرستنده" },
+                            "kind": "email",
+                            "maxLength": 200,
+                            "dir": "ltr"
+                          },
+                          {
+                            "name": "MailFromName",
+                            "label": { "en": "Sender name", "fa": "نام فرستنده" },
+                            "maxLength": 200
+                          },
+                          {
+                            "name": "MailUser",
+                            "label": { "en": "Mail account", "fa": "حساب ایمیل" },
+                            "maxLength": 200,
+                            "dir": "ltr",
+                            "autoComplete": "off",
+                            "helpText": { "en": "Empty: the mail server needs no sign-in.", "fa": "خالی: سرور ایمیل ورود نمی‌خواهد." }
+                          },
+                          {
+                            "name": "MailPassword",
+                            "label": { "en": "Password of the mail account", "fa": "رمز حساب ایمیل" },
+                            "kind": "password",
+                            "maxLength": 200,
+                            "autoComplete": "new-password",
+                            "helpText": { "en": "Empty: the saved one stays.", "fa": "خالی: رمز ذخیره‌شده می‌ماند." }
+                          }
+                        ]
+                      }
+                    },
+                    "visible": "params.kept != 'no'"
+                  },
+                  {
+                    "id": "later",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "later",
+                        "title": { "en": "Leave for later", "fa": "بعداً" },
+                        "titleHidden": true,
+                        "action": "/first-run/next/Settings",
+                        "submitLabel": { "en": "Leave for later", "fa": "بعداً" },
+                        "submit": { "css": "btn-link w-100" },
+                        "fields": []
+                      }
+                    },
+                    "visible": "params.step == 'yes'"
+                  }
+                ],
+                "links": [{ "id": "back", "component": "link", "inputs": { "text": { "en": "← Home", "fa": "← خانه" }, "href": "/p/home" }, "visible": "params.step != 'yes'" }]
               }
             }
           }

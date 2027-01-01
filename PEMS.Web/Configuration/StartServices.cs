@@ -76,6 +76,7 @@ public static class StartServices
         services.AddScoped<IBreakGlassService, BreakGlassService>();
         services.AddSingleton<SetupCode>();
         services.AddSingleton<FirstRun>();
+        services.AddSingleton<OwnSettings>();
         services.AddScoped<FirstAdministrator>();
 
         // The recovery pages are open without a sign-in, so each address may send only so many answers in a while
