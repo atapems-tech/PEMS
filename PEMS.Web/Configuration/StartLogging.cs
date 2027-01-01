@@ -10,14 +10,15 @@ public static class StartLogging
     public static void AddPemsLogging(this WebApplicationBuilder builder)
     {
         var configuration = builder.Configuration;
-        var envFiles = configuration.AddPemsEnvFiles(builder.Environment.EnvironmentName, builder.Environment.ContentRootPath);
+        var files = configuration.AddPemsEnvFiles(builder.Environment.EnvironmentName, builder.Environment.ContentRootPath);
+        var folders = DataFolders.Of(configuration);
 
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Is(Enum.Parse<LogEventLevel>(configuration.Required("Serilog:MinimumLevel"), ignoreCase: true))
             .Enrich.FromLogContext()
             .WriteTo.Console()
             .WriteTo.File(
-                configuration.Required("Serilog:File:Path"),
+                folders.PathOf(configuration.Required("Serilog:File:Path"), Directory.GetCurrentDirectory()),
                 rollingInterval: RollingInterval.Day,
                 retainedFileCountLimit: configuration.RequiredInt("Serilog:File:RetainedFiles"))
             .CreateLogger();
@@ -25,9 +26,14 @@ public static class StartLogging
 
         Log.Information("PEMS {Build} starts", ProductBuild.Of(typeof(StartLogging).Assembly));
 
-        if (envFiles is not null)
+        foreach (var set in files)
             Log.Information("Settings loaded for environment '{Env}' from {Files}{Secrets}",
-                envFiles.EnvName, string.Join(", ", envFiles.LoadedFiles.Select(Path.GetFileName)),
-                envFiles.SecretsFileFound ? "" : " (no secrets file: secrets must come from environment variables)");
+                set.EnvName, string.Join(", ", set.LoadedFiles.Select(Path.GetFileName)),
+                set.SecretsFileFound ? "" : " (no secrets file: secrets must come from environment variables)");
+        builder.Services.AddSingleton(folders);
+        if (folders.Root is not null) Log.Information("Data folder: {Folder}", folders.Root);
+        if (folders.Refused() is { Count: > 0 } refused)
+            throw new InvalidOperationException("The data folder cannot be used. Give the account of this program the right to change these folders, then start "
+                + "it again: " + string.Join("; ", refused.Select(r => $"{r.Key} ({r.Value})")));
     }
 }

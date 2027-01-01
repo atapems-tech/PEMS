@@ -16,7 +16,7 @@ public static class LicensingExtensions
         var build = ProductBuild.Of(typeof(LicensingExtensions).Assembly);
         var settings = new LicensingSettings(
             configuration.RequiredBool("Licensing:Enforce"),
-            configuration.Required("Licensing:SealDirectory"),
+            SealDirectory(configuration),
             configuration.RequiredInt("Licensing:PeriodicCheckHours"),
             configuration.RequiredInt("Licensing:HeartbeatHours"),
             configuration.RequiredInt("Licensing:ClockToleranceMinutes"),
@@ -43,6 +43,15 @@ public static class LicensingExtensions
         services.AddSingleton<LicensePeriodicJob>();
         services.AddHostedService<LicenseStartupService>();
         return services;
+    }
+
+    /// <summary>"auto" is the folder seal of the data folder; without one the licence engine knows the place.</summary>
+    private static string SealDirectory(IConfiguration configuration)
+    {
+        var folders = DataFolders.Of(configuration);
+        var setting = configuration.Required("Licensing:SealDirectory");
+        if (folders.Root is null) return setting;
+        return setting.Equals("auto", StringComparison.OrdinalIgnoreCase) ? folders.Seal! : folders.PathOf(setting, folders.Root);
     }
 
     /// <summary>Adds V2 and schedules V3 only when enforcement is on, so a developer machine with Enforce=false runs exactly as before.</summary>
