@@ -49,7 +49,10 @@ public static class RecordFieldGrants
         {
             if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(parameters.GetValueOrDefault("model"), ct) is not { } asked)
                 return (null, true);
-            return SourceNames(asked, parameters) is { } read && await CoverAsync(services, asked, read, roles, ct)
+            // a joined list hands its own right on: that right and the grant are both asked
+            var own = parameters.Where(p => p.Key != RecordAccess.Permission).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
+            return await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(parameters.GetValueOrDefault(RecordAccess.Permission), roles, ct)
+                && SourceNames(asked, own) is { } read && await CoverAsync(services, asked, read, roles, ct)
                 ? (await EveryRowAsync(services, asked, roles, ct), true) : (asked, false);
         }
         var gate = await RecordAccess.ReadGateAsync(services, parameters, roles, ct);
@@ -120,6 +123,7 @@ public static class RecordFieldGrants
         }
         names.AddRange(OptionInputs.Order(parameters.GetValueOrDefault("order")).Select(o => o.Field));
         names.AddRange(WhereNames(parameters.Json("where")));
+        names.AddRange((parameters.Json(RecordOrderBy.Parameter) as JsonArray ?? []).OfType<JsonObject>().SelectMany(o => RowNames(Str(o["expression"]))));
         foreach (var measure in (parameters.Json("measures") as JsonArray ?? []).OfType<JsonObject>())
             names.AddRange(WhereNames(measure["where"]).Concat(Str(measure["field"]) is { } field ? [field] : []));
         foreach (var part in new[] { "lookups", "counts" })
@@ -146,8 +150,11 @@ public static class RecordFieldGrants
         JsonArray list => list.SelectMany(WhereNames),
         JsonObject entries => entries.Where(e => e.Value is not JsonObject byRows || !byRows.ContainsKey(RecordRowsIn.Key))
             .SelectMany(e => !e.Key.StartsWith('$') ? [e.Key]
-            : Str(e.Value) is { } expression ? RowField.Matches(expression).Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value)
-                : WhereNames(e.Value)),
+            : Str(e.Value) is { } expression ? RowNames(expression) : WhereNames(e.Value)),
         _ => [],
     };
+
+    /// <summary>The fields an expression reads of the row.</summary>
+    private static IEnumerable<string> RowNames(string? expression)
+        => RowField.Matches(expression ?? "").Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value);
 }

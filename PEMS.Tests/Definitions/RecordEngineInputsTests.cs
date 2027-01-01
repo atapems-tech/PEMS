@@ -84,6 +84,7 @@ public sealed class RecordEngineInputsTests
         Assert.Equal(["is-active", "name"], Read(("model", "shop.supplier")));   // a choice list: the title, and which rows are active
         Assert.Equal(["code", "name", "tax-no"], Read(("model", "shop.supplier"), ("fields", """["code"]"""), ("sort", """["-name"]"""), ("where", """{ "$or": [ { "tax-no": "1" }, { "name": "x" } ] }""")));
         Assert.Contains("tax-no", Read(("model", "shop.supplier"), ("fields", """["code"]"""), ("where", """{ "$expr": "row['tax-no'] == row.code" }"""))!);
+        Assert.Contains("tax-no", Read(("model", "shop.supplier"), ("fields", """["code"]"""), ("orderBy", """[{ "expression": "row['tax-no'] == row.code", "desc": true }]"""))!);
         Assert.Null(Read(("model", "shop.supplier"), ("fields", """["code"]"""), ("rowsFrom", "{}")));   // an input a grant does not open
     }
 

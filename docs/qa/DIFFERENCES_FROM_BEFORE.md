@@ -1176,3 +1176,5 @@ Words that changed (page or form: before → now):
 | EE23 | Improvement | Everyone saw the buttons of a meeting, and some were refused after filling in the form | Only who may change the meeting sees them | Meeting details |
 | EE24 | Improvement | Two people who saved the same number at the same moment could both succeed | The second one is told that it exists | Every form with a unique field |
 | EE25 | Improvement | A user without an employee could approve what they had started | They are refused as everyone else | Every workflow with separation of duties |
+| EE26 | Improvement | Inspections, the discipline workspaces, the gaps and the suggested links of the relationships said "Could not load" for everybody | They open for whoever holds the right | Inspections, Discipline workspaces, Relationship explorer, Equipment passport |
+| EE27 | Limitation | An account restored by an administrator could go on without a new passkey | It registers a new passkey first; `Fido2:RequireAfterRecovery` = false turns this off for an installation without https | Sign-in after an account recovery |

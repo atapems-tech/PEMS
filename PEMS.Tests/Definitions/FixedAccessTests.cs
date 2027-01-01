@@ -246,6 +246,9 @@ public sealed class FixedAccessTests
         Assert.True(await ReadsAsync(Granted("Viewer"), "Viewer", "total", measures, byGrant));
         Assert.False(await ReadsAsync(Granted("Planner"), "Viewer", "total", measures, byGrant));   // a count reads no field: without a grant it is refused all the same
         Assert.False(await ReadsAsync(Granted("Viewer"), "Viewer", "list", ("fields", """["name"]"""), byGrant));
+        // a joined list hands its own right on: the grant is still asked, and the right too
+        Assert.True(await ReadsAsync(Granted("Viewer"), "Viewer", "total", measures, byGrant, ("permission", "Shop.View")));
+        Assert.False(await ReadsAsync(Granted("Planner"), "Viewer", "total", measures, byGrant, ("permission", "Shop.View")));
     }
 
     [Fact]

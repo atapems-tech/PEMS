@@ -298,6 +298,23 @@ public sealed class SurfaceParityTests(SurfaceFixture fixture, ITestOutputHelper
         Assert.Equal(DataStatus.Ok, await data.AccessAsync(Grid, "en", [reader!], SurfaceWorld.Probe));
     }
 
+    /// <summary>A snapshot also freezes a list that is refused to everybody, so this is asked apart. Only what nobody holds on purpose may stand here.</summary>
+    [Fact]
+    public void Every_address_of_the_system_opens_for_somebody()
+    {
+        string[] onPurpose = ["/a/execution-gate-emergency-override", "/d/permit-gate-override"];   // no installation grants the emergency override
+        var there = new HashSet<string>(StringComparer.Ordinal); var opens = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(Folder, "Goldens"), "*.json", SearchOption.AllDirectories))
+        {
+            var golden = JsonNode.Parse(File.ReadAllText(file))!;
+            there.UnionWith((golden["addresses"] as JsonObject ?? []).Where(a => a.Value?["found"] is null && (string?)a.Value?["kind"] is "page" or "form" or "action" or "data-source")
+                .Select(a => a.Key));
+            opens.UnionWith((golden["roles"] as JsonObject ?? []).SelectMany(r => r.Value?["may"] as JsonObject ?? []).Select(m => m.Key));
+        }
+        Assert.NotEmpty(opens);
+        Assert.Equal(onPurpose, there.Except(opens).Order(StringComparer.Ordinal));
+    }
+
     [Fact]
     public async Task Corp_strategy_action_cost_reads_with_view_writes_with_unit_edit_and_deletes_with_edit()
     {

@@ -1631,6 +1631,7 @@
         "/a/discipline-task-completed": true,
         "/a/discipline-task-in-progress": true,
         "/a/discipline-task-open": true,
+        "/d/discipline-workspaces-grid": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true,
         "/p/discipline-workspace": true,
@@ -1681,6 +1682,7 @@
     },
     "DocumentController": {
       "may": {
+        "/d/discipline-workspaces-grid": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true,
         "/p/discipline-workspace": true,
@@ -1736,6 +1738,7 @@
         "/a/discipline-task-in-progress": true,
         "/a/discipline-task-open": true,
         "/d/discipline-names": true,
+        "/d/discipline-workspaces-grid": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true,
         "/p/discipline-workspace": true,
@@ -1791,6 +1794,7 @@
         "/a/discipline-task-in-progress": true,
         "/a/discipline-task-open": true,
         "/d/discipline-names": true,
+        "/d/discipline-workspaces-grid": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true,
         "/p/discipline-workspace": true,
@@ -2343,6 +2347,7 @@
         "/a/discipline-task-in-progress": true,
         "/a/discipline-task-open": true,
         "/d/discipline-names": true,
+        "/d/discipline-workspaces-grid": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true,
         "/p/discipline-workspace": true,
@@ -2394,6 +2399,7 @@
     "Viewer": {
       "may": {
         "/d/discipline-names": true,
+        "/d/discipline-workspaces-grid": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true,
         "/p/discipline-workspace": true,
