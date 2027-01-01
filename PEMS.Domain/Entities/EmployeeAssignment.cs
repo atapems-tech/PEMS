@@ -26,5 +26,5 @@ public class EmployeeAssignment : BaseEntity
 
     public DateTime CreatedDate { get; set; } = Clock.Now;
 
-    public bool IsEffective(DateTime now) => IsActive && StartDate <= now && (!EndDate.HasValue || EndDate.Value >= now);
+    public bool IsEffective(DateTime now) => IsActive && StartDate <= now && (EndDate is null || EndDate.Value.Date >= now.Date);
 }

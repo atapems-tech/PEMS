@@ -57,7 +57,7 @@ CLASSES = {
 ACCEPTED = {
     (1, "a test is judged in the same save that records it, so no test stays in this state"): ["components/permit-gas-tests"],
     (2, "the reason or note of this step, written once with it"): [
-        "forms/letter-complete-referral", "forms/letter-sign", "forms/eng-doc-freeze", "forms/eng-doc-unfreeze", "forms/transmittal-acknowledge",
+        "forms/letter-complete-referral", "forms/eng-doc-freeze", "forms/eng-doc-unfreeze", "forms/transmittal-acknowledge",
         "forms/transmittal-cancel", "forms/transmittal-record-response", "forms/production-batch-block", "forms/production-batch-reject",
         "forms/production-order-hold", "forms/production-order-cancel", "forms/production-run-hold", "forms/production-run-cancel",
         "forms/reliability-rcm-recommendation-accept", "forms/reliability-rcm-recommendation-reject"],

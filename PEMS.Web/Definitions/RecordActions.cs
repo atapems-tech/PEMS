@@ -27,7 +27,9 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
     {
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return;
-        if (NeedsMap && (parameters["map"] is not JsonObject map || map.Count == 0)) errors.Required("/map", "map is required: form field to record field.");
+        // an action may write its own values only ("defaults")
+        if (NeedsMap && parameters["map"] is not JsonObject { Count: > 0 } && (parameters["map"] is null || parameters["defaults"] is not JsonObject { Count: > 0 }))
+            errors.Required("/map", "map is required: form field to record field.");
         if (parameters["map"] is JsonObject m) RecordFields.CheckNames(m.Select(x => Str(x.Value) ?? ""), "/map", errors);
         RecordFields.CheckNames(EntityJson.Names(parameters["required"]), "/required", errors);
         if (parameters["defaults"] is { } d)

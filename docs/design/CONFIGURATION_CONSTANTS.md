@@ -72,7 +72,7 @@ upper-case or symbols; do not expire passwords on a schedule):
 
 ## 7. Already settings (from #315, unchanged)
 
-Serilog level and retention, database bootstrap flags, Ollama URL/models/timeout, OCR paths and languages, FTP defaults, Fido2 domain/origins/drift, lockout, password policy,
+Serilog level and retention, database bootstrap flags, Ollama URL/models/timeout, OCR paths and languages, FTP defaults, Fido2 domain/origins/drift, `Fido2:RequireAfterRecovery` (ask a new passkey after an administrator restored an account; off when it is not set), lockout, password policy,
 cookie name and lifetime, security-stamp interval, culture list, first administrator name and e-mail, feature flags, letter reminders and letterhead.
 
 ## 8. Rule for the next change

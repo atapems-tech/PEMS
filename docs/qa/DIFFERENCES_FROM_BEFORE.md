@@ -1133,3 +1133,17 @@ Words that changed (page or form: before → now):
 | LP95 | Improvement | A refused receipt, decision or release showed the stored status word | The status in the words of the reader | Receipt from an order, rejected lines, release for shipment |
 | LP96 | Improvement | The key of a definition was typed for a role grant | It is chosen by a search from the definitions of the chosen kind | /f/definition-grant-create |
 | LP97 | Improvement | Failures without a recorded mode counted as repeated failures of one mode | Only failures of the same recorded mode are repeated ones | RCM, due reviews |
+
+## Decisions of the owner, 31 December and 1 January (SCRUM-1551, 1380, 1401, 1409, 1327)
+| Id | Type | Before | Now | Where |
+|---|---|---|---|---|
+| OD1 | Limitation | The signer of a letter was chosen in a form | Only a named signer signs, in the own name and once, with one button | Letter |
+| OD2 | Improvement | The last day of an assignment ended at its first minute | It counts as a whole day, also for approvals | Assignments, approvals |
+| OD3 | Limitation | A link written in a page could go to any address | Same site and https; any other address is not a link | Pages, notes, menus |
+| OD4 | Limitation | Projects, meetings and files of a technical query followed the sign-in | They ask the edit right; who organised a meeting may still change it | Project, meeting, technical query |
+| OD5 | Limitation | Three steps before closing a change, and sending a document for review, named no role | The roles of the MOC menu; the edit right of engineering documents. Buttons show only to them | Change request, engineering document |
+| OD6 | Improvement | A change of a high risk could not record its implementation | It can, and then only who gives the senior approval closes it | Change request |
+| OD7 | Improvement | Nobody could confirm or reopen an answered technical query | The discipline that raised it does; a reopened query waits for the discipline that answers | Technical query |
+| OD8 | Improvement | The head of a maintenance discipline had no right to hold a work order, against the definition | They have it; an administrator can take it back | Work order |
+| OD9 | Limitation | Recording a calibration followed the sign-in | It asks the right to edit equipment | Instrument |
+| OD10 | Improvement | The buttons of a row in an import review, and other updates with a fixed value, were refused as "required" | They work | Import review |

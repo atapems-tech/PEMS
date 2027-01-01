@@ -65,6 +65,19 @@
         ]
       }
     ],
+    "access": {
+      "gates": {
+        "editor": { "permission": "Task.Edit" },
+        "organizer": { "where": { "created-by": "$user" } },
+        "change": {
+          "anyOf": ["editor", "organizer"],
+          "message": {
+            "fa": "فقط برگزارکننده‌ی جلسه یا دارنده‌ی مجوز ویرایش می‌تواند آن را تغییر دهد.",
+            "en": "Only who scheduled the meeting or who may edit tasks can change it."
+          }
+        }
+      }
+    },
     "list": {
       "meetings": {
         "title": { "en": "Meetings", "fa": "جلسات" },
@@ -126,7 +139,7 @@
         "title": { "en": "Schedule a meeting", "fa": "برگزاری جلسه" },
         "openIn": "dialog",
         "submitLabel": { "en": "Schedule", "fa": "ثبت" },
-        "save": { "success": { "en": "Meeting scheduled.", "fa": "جلسه برنامه‌ریزی شد." }, "redirect": "/p/meetings", "handler": "record.create", "open": true },
+        "save": { "success": { "en": "Meeting scheduled.", "fa": "جلسه برنامه‌ریزی شد." }, "redirect": "/p/meetings", "handler": "record.create", "permission": "Task.Edit" },
         "columns": 1,
         "fields": [
           { "field": "title", "maxLength": 200 },
@@ -145,7 +158,7 @@
           "success": { "en": "The attendee was added.", "fa": "شرکت‌کننده افزوده شد." },
           "redirect": "/p/meeting-details?id={meeting}",
           "handler": "record.create",
-          "open": true,
+          "gate": "change",
           "model": "tasks.attendee",
           "defaults": { "is-required": true },
           "map": ["meeting", "employee", "external-name"],
@@ -187,7 +200,7 @@
           "success": { "en": "Attendance was recorded.", "fa": "حضور ثبت شد." },
           "redirect": "/p/meeting-details?id={meetingId}",
           "handler": "record.update",
-          "open": true,
+          "gate": "change",
           "model": "tasks.attendee",
           "map": ["attended"]
         },
@@ -202,7 +215,7 @@
           "success": { "en": "The minutes were updated.", "fa": "صورت‌جلسه به‌روزرسانی شد." },
           "redirect": "/p/meeting-details?id={meetingId}",
           "handler": "record.update",
-          "open": true,
+          "gate": "change",
           "required": ["minutes-notes", "status"]
         },
         "columns": 1,

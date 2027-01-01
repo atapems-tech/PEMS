@@ -279,7 +279,7 @@
         { "name": "canIssue", "expression": "row.status == 'Approved' and row['letter-type'] != 'Internal' and hasPermission('Correspondence.Approve')" },
         { "name": "canClose", "expression": "row.status == 'Issued' and hasPermission('Correspondence.Approve')" },
         { "name": "canReplyRefer", "expression": "not (row.status in ['Draft', 'PendingApproval', 'Rejected'])" },
-        { "name": "canSign", "expression": "isEmpty(row['signed-by'])" },
+        { "name": "canSign", "gate": "sign" },
         { "name": "canResponse", "expression": "row.mayAct and not (row.status in ['Closed', 'Rejected'])" },
         { "name": "canAudit", "expression": "row.mayAct" },
         {
@@ -778,6 +778,13 @@
         "author": { "where": { "registered-by": "$userId" } },
         "manage": { "permission": "Correspondence.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
         "approver": { "where": { "exists": { "model": "correspondence.letter-approval-step", "match": { "letter": "id" }, "userId": "approver", "where": { "status": "Pending" } } } },
+        "sign": {
+          "where": { "signed-by": null, "exists": { "model": "correspondence.letter-approval-step", "match": { "letter": "id" }, "userId": "approver" } },
+          "message": {
+            "fa": "فقط امضاکنندگان تعیین‌شده‌ی نامه می‌توانند آن را امضا کنند، و فقط یک بار.",
+            "en": "Only the named signers of the letter may sign it, and only once."
+          }
+        },
         "decide": { "anyOf": ["manage", "approver"], "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
         "archive": {
           "anyOf": ["manage", "author"],
@@ -1777,7 +1784,14 @@
             "label": { "en": "Refer in composer", "fa": "ارجاع با نگارش" },
             "method": null
           },
-          { "key": "sign", "url": "/f/letter-sign?letterId={id}", "showWhen": "row.canSign == true", "label": { "en": "Sign", "fa": "امضا" }, "method": null },
+          {
+            "key": "sign",
+            "url": "/a/letter-sign",
+            "showWhen": "row.canSign == true",
+            "confirm": { "en": "Sign this letter in your name?", "fa": "این نامه به نام شما امضا شود؟" },
+            "label": { "en": "Sign", "fa": "امضا" },
+            "method": "post"
+          },
           {
             "key": "response",
             "url": "/f/letter-response-due?letterId={id}&responseRequired={raw.responseRequired}&responseDueDate={raw.responseDue}",
@@ -1829,6 +1843,22 @@
             "success": { "en": "Letter sent.", "fa": "نامه ارسال شد." },
             "redirect": "/p/letter-details?id={id}",
             "step": "send"
+          },
+          "letter-sign": {
+            "title": { "en": "Sign the letter", "fa": "امضای نامه" },
+            "permission": "Correspondence.View",
+            "success": { "en": "Letter signed.", "fa": "نامه امضا شد." },
+            "redirect": "/p/letter-details?id={id}",
+            "steps": [
+              {
+                "as": "sign",
+                "handler": "record.update",
+                "id": "field:id",
+                "gate": "sign",
+                "writes": [],
+                "defaults": { "signed-by": "$userFullName", "signed-date": "$now" }
+              }
+            ]
           },
           "letter-archive": {
             "title": { "en": "Archive the letter", "fa": "بایگانی نامه" },
@@ -2752,30 +2782,6 @@
         "title": { "en": "Return for revision", "fa": "بازگشت برای اصلاح" },
         "step": { "take": "return" },
         "success": { "en": "Letter returned for revision.", "fa": "نامه برای اصلاح بازگردانده شد." }
-      },
-      "letter-sign": {
-        "title": { "en": "Sign / acknowledge", "fa": "امضا / تأیید دریافت" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Sign / acknowledge", "fa": "امضا / تأیید دریافت" },
-        "save": {
-          "title": { "en": "Sign the letter", "fa": "امضای نامه" },
-          "permission": "Correspondence.View",
-          "success": { "en": "Letter signed.", "fa": "نامه امضا شد." },
-          "redirect": "/p/letter-details?id={letterId}",
-          "steps": [
-            {
-              "as": "sign",
-              "handler": "record.update",
-              "id": "field:letterId",
-              "required": ["signed-by"],
-              "defaults": { "signed-date": "$now" },
-              "map": { "signedByName": "signed-by" },
-              "values": { "signedByName": "field:signedByName" }
-            }
-          ]
-        },
-        "record": "letterId",
-        "fields": [{ "name": "signedByName", "label": { "en": "Type your full name to sign", "fa": "نام کامل خود را برای امضا بنویسید" }, "required": true }]
       },
       "letter-upload-attachment": {
         "title": { "en": "Upload an attachment", "fa": "بارگذاری پیوست" },

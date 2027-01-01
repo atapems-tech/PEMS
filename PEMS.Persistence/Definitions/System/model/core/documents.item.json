@@ -1097,7 +1097,7 @@
           {
             "key": "submit",
             "url": "/f/eng-doc-submit?id={id}",
-            "showWhen": "row.status == 'Draft' or row.status == 'Rejected' or row.status == 'Revise & Resubmit'",
+            "showWhen": "row.mayEdit == true and row.status in ['Draft', 'Rejected', 'Revise & Resubmit']",
             "label": { "en": "Submit", "fa": "ارسال" },
             "method": null
           },
@@ -1313,6 +1313,7 @@
               "expression": "if(row.frozen == true, coalesce(row['revision-no'], '00') + let.person + let.since + let.because, null)"
             },
             { "name": "unfrozenNote", "expression": "if(row.frozen == true or isEmpty(row['unfreeze-reason']), null, row['unfreeze-reason'])" },
+            { "name": "mayEdit", "gate": "edit" },
             { "name": "mayFreeze", "gate": "freeze" },
             { "name": "mayUnfreeze", "gate": "unfreeze" },
             { "name": "mayHold", "gate": "hold" },
@@ -2559,6 +2560,7 @@
         "openIn": "dialog",
         "step": {
           "take": "submit",
+          "permission": "EngineeringDocuments.Edit",
           "deny": [
             {
               "when": "not (coalesce(row.status, 'Draft') in ['Draft', 'Rejected', 'Revise & Resubmit'])",

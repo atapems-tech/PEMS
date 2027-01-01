@@ -265,7 +265,7 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IPermissionServi
                 if (info is not { IsActive: true })
                     found.Refused.Add((a.EmployeeId, ActorResolutionStates.InactiveActor,
                     Say("organization.positionInactive", info?.Title)));
-                else if (a.StartDate > now || a.EndDate < now)
+                else if (!a.IsEffective(now))
                     found.Refused.Add((a.EmployeeId, ActorResolutionStates.InactiveActor,
                     Say("organization.assignmentNotValidNow", info.Title)));
                 else found.Add(a.EmployeeId, $"{reasonPrefix}Position:{info.Title}", priority);

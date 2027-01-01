@@ -29,6 +29,7 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
         if (unresolved is not null) return unresolved;
         invocation = resolvedInvocation;
         if (Apply(type, p, invocation, changes, current) is { } invalid) return invalid;
+        await RecordWrites.ApplyDefaultsAsync(db, type, p, changes, invocation.UserName, ct, isNew: false);
         // The steps of the write in RecordWrites (the status guard, required for the changed fields, compute, rules, unique, the update, rollups) "version":
         // the posted name of the row version the page was built on
         var expected = Str(p["version"]) is { Length: > 0 } versionName && !string.IsNullOrWhiteSpace(invocation.Values.GetValueOrDefault(versionName))
@@ -55,6 +56,9 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : DefinitionHa
     private readonly RecordUpdateAction _update = new(scopes);
 
     public static readonly IReadOnlyList<string> Modes = ["create", "update"];
+
+    /// <summary>What a save gives a new row only: its defaults and its seeded rows.</summary>
+    private static readonly string[] OfNewRows = ["defaults", "seed", "seedPairs"];
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
@@ -123,7 +127,7 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : DefinitionHa
         {
             var effective = (JsonObject)p.DeepClone();
             foreach (var mode in Modes) effective.Remove(mode);
-            if (update) { effective.Remove("seed"); effective.Remove("seedPairs"); }   // rows are seeded by the create only
+            if (update) foreach (var ofNew in OfNewRows) effective.Remove(ofNew);
             if (own is JsonObject o && o["map"] is JsonObject map) effective["map"] = map.DeepClone();
             invocation = invocation with { Parameters = effective };
         }

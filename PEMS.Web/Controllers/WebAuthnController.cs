@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PEMS.Application.Interfaces;
+using PEMS.Persistence.Identity;
 using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
@@ -12,11 +14,13 @@ public class WebAuthnController : Controller
 {
     private readonly IWebAuthnService _webAuthnService;
     private readonly ICurrentUserService _currentUser;
+    private readonly SignInManager<ApplicationUser> _signIn;
 
-    public WebAuthnController(IWebAuthnService webAuthnService, ICurrentUserService currentUser)
+    public WebAuthnController(IWebAuthnService webAuthnService, ICurrentUserService currentUser, SignInManager<ApplicationUser> signIn)
     {
         _webAuthnService = webAuthnService;
         _currentUser = currentUser;
+        _signIn = signIn;
     }
 
     [HttpGet]
@@ -38,6 +42,8 @@ public class WebAuthnController : Controller
 
         var (success, error, _) = await _webAuthnService.CompleteRegistrationAsync(
             _currentUser.UserId.Value, attestationResponseJson, nickname);
+        // the sign-in is renewed, so the gate of a recovered account opens at once
+        if (success && await _signIn.UserManager.GetUserAsync(User) is { } user) await _signIn.RefreshSignInAsync(user);
 
         return Json(new { success, error });
     }

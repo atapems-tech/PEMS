@@ -93,20 +93,24 @@ public sealed class TechnicalQueryShippedTests
         Assert.Equal("role:Discipline:1", WaitsFor(db, id));
     }
 
-    /// <summary>Confirm and reopen ask for the plain roles of the user: being of the discipline that raised the query gives no right.</summary>
+    /// <summary>The discipline that raised the query confirms or reopens it, nobody else; a reopened query waits for the discipline that answers.</summary>
     [Theory]
-    [InlineData("technical-query-confirm")]
-    [InlineData("technical-query-reopen")]
-    public async Task Confirm_and_reopen_keep_the_plain_roles_of_the_user(string action)
+    [InlineData("technical-query-confirm", "Closed")]
+    [InlineData("technical-query-reopen", "Reopened")]
+    public async Task The_discipline_of_the_raiser_confirms_or_reopens(string action, string status)
     {
         await using var db = await DbAsync();
         var id = (await RaisedAsync(db)).TechnicalQueryId;
         Assert.True((await Run(db, Responsible, "technical-query-respond", ("technicalQueryId", id), ("responseText", "DN 50"))).Ok);
 
-        Assert.False((await Run(db, Raiser, action, ("technicalQueryId", id), ("reason", "Not clear"))).Ok);
+        foreach (var user in new[] { Responsible, Other, NoEmployee })
+            Assert.False((await Run(db, user, action, ("technicalQueryId", id), ("reason", "Not clear"))).Ok);
         Assert.Equal("PendingConfirmation", (await db.Set<TechnicalQuery>().AsNoTracking().SingleAsync()).Status);
-        var step = ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]![0]!;
-        Assert.Null(step["parameters"]![WorkflowTransitionAction.ActAs]);
+
+        var outcome = await Run(db, Raiser, action, ("technicalQueryId", id), ("reason", "Not clear"));
+        Assert.True(outcome.Ok, outcome.FormError?.ToString());
+        Assert.Equal(status, (await db.Set<TechnicalQuery>().AsNoTracking().SingleAsync()).Status);
+        if (status == "Reopened") Assert.Equal("role:Discipline:2", WaitsFor(db, id));
     }
 
     [Fact]

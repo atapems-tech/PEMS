@@ -100,7 +100,7 @@ public sealed class ContentBlocksTests
             Blocks =
             [
                 new ContentBlock { Type = "text", Text = PEMS.UI.Abstractions.TranslatableText.Literal("<script>alert(1)</script>") },
-                new ContentBlock { Type = "link", Href = "https://evil.example/x", Text = PEMS.UI.Abstractions.TranslatableText.Literal("Out") },
+                new ContentBlock { Type = "link", Href = "http://evil.example/x", Text = PEMS.UI.Abstractions.TranslatableText.Literal("Out") },
                 new ContentBlock { Type = "link", Href = "//evil.example/x", Text = PEMS.UI.Abstractions.TranslatableText.Literal("Out2") },
             ],
         };

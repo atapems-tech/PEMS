@@ -219,9 +219,9 @@ class ClassTests(unittest.TestCase):
 
 class AcceptedTests(unittest.TestCase):
     def test_a_reason_counts_for_its_own_place_and_class_only(self):
-        self.assertIsNotNone(faults.reason(2, "a.json forms/letter-sign"))
-        self.assertIsNone(faults.reason(2, "a.json forms/letter-sign-again"))
-        self.assertIsNone(faults.reason(3, "a.json forms/letter-sign"))
+        self.assertIsNotNone(faults.reason(2, "a.json forms/letter-complete-referral"))
+        self.assertIsNone(faults.reason(2, "a.json forms/letter-complete-referral-again"))
+        self.assertIsNone(faults.reason(3, "a.json forms/letter-complete-referral"))
 
     def test_every_accepted_hit_is_still_there_and_every_hit_has_an_address(self):
         found_ = faults.hits(Shipped())

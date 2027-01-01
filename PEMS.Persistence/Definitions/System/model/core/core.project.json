@@ -66,7 +66,7 @@
             "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
             "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
             "redirect": "/p/projects",
-            "open": true,
+            "permission": "EngineeringDocuments.Edit",
             "handler": "record.toggle"
           }
         }
@@ -85,7 +85,7 @@
           "save": {
             "success": { "en": "Project created.", "fa": "پروژه ایجاد شد." },
             "redirect": "/p/projects",
-            "open": true,
+            "permission": "EngineeringDocuments.Edit",
             "handler": "record.create",
             "map": {
               "projectCode": "project-code",
@@ -106,7 +106,7 @@
             "title": { "en": "Edit project", "fa": "ویرایش پروژه" },
             "success": { "en": "Project saved.", "fa": "پروژه ذخیره شد." },
             "redirect": "/p/projects",
-            "open": true,
+            "permission": "EngineeringDocuments.Edit",
             "handler": "record.update",
             "map": {
               "projectCode": "project-code",

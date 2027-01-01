@@ -74,7 +74,7 @@ else
                     }
                     break;
                 case "link":
-                    @if (LocalAddress.OrNull(block.Href) is { } href)
+                    @if (LocalAddress.Link(block.Href) is { } href)
                     {
                         <p class="mb-3">@LinkOf(block, href, block.DeniedReason is null ? "link-primary" : "text-muted")</p>
                         @DeniedOf([block])
@@ -105,10 +105,10 @@ else
                                             @if (SafeTab(link.Tab) is { } tabKey)
                                             {
                                                 @* R2 of the Typed Baseline: "View all" selects a tab of this page (the page-wide data-goto-tab handler) *@
-                                                <a class="btn btn-sm btn-outline-primary" href="@(LocalAddress.OrNull(link.Href) ?? "#")"
+                                                <a class="btn btn-sm btn-outline-primary" href="@(LocalAddress.Link(link.Href) ?? "#")"
                                                     data-goto-tab="@tabKey">@Locale.Text(link.Label)</a>
                                             }
-                                            else if (LocalAddress.OrNull(link.Href) is { } cardHref)
+                                            else if (LocalAddress.Link(link.Href) is { } cardHref)
                                             {
                                                 <a class="btn btn-sm btn-outline-primary" href="@cardHref">@Locale.Text(link.Label)</a>
                                             }
@@ -172,13 +172,13 @@ else
     {
         var blocks = options.Blocks;
         bool Link(int i) => i >= 0 && i < blocks.Count && blocks[i].Type == "link";
-        return blocks.Select((block, i) => (block, i)).Where(b => Link(b.i) && b.block.DeniedReason is null && LocalAddress.OrNull(b.block.Href) is not null)
+        return blocks.Select((block, i) => (block, i)).Where(b => Link(b.i) && b.block.DeniedReason is null && LocalAddress.Link(b.block.Href) is not null)
             .Select(b => new GridLink(b.block.Href!, b.block.Text ?? TranslatableText.Empty, Join(Link(b.i - 1) || Link(b.i + 1) ? "nav-link" : "link-primary",
                 b.block.Css), null)).ToList();
     }
     /// <summary>The links of a run as tabs: the block, its safe path and whether it is the current page; a link without a safe path is left out.</summary>
     private IEnumerable<(ContentBlock Tab, string Href, bool Active)> TabsFrom(int i)
-        => RunFrom(i).Select(t => (Tab: t, Href: LocalAddress.OrNull(t.Href))).Where(t => t.Href is not null)
+        => RunFrom(i).Select(t => (Tab: t, Href: LocalAddress.Link(t.Href))).Where(t => t.Href is not null)
             .Select(t => (t.Tab, t.Href!, string.Equals(t.Href!.Split('?')[0].TrimEnd('/'), CurrentPath, StringComparison.OrdinalIgnoreCase)));
 
     private static string Tone(string? tone) => tone is "success" or "warning" or "danger" ? tone : "info";

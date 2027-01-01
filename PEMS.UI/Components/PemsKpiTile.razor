@@ -10,7 +10,7 @@
             @foreach (var item in items)
             {
                 <li class="kpi-popover__item">
-                    @if (LocalAddress.OrNull(item.Href) is { } itemHref)
+                    @if (LocalAddress.Link(item.Href) is { } itemHref)
                     {
                         <a href="@itemHref">@Locale.Text(item.Label)</a>
                     }
@@ -27,9 +27,9 @@
         </ul>
     </details>
 }
-else if (!string.IsNullOrEmpty(Options.Href))
+else if (LocalAddress.Link(Options.Href) is { } tileHref)
 {
-    <a class="@Css" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" href="@Options.Href"
+    <a class="@Css" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" href="@tileHref"
         title="@(string.IsNullOrEmpty(HintText) ? null : HintText)" @attributes="Options.Attributes">@Body</a>
 }
 else

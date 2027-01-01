@@ -121,7 +121,11 @@
       },
       { "slug": "closed-date", "type": "datetime", "title": { "fa": "بسته شد", "en": "Closed" } }
     ],
-    "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "none" },
+    "access": {
+      "everyone": ["read", "create", "edit", "steps"],
+      "derived": "none",
+      "gates": { "implementer": { "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor", "QAManager", "ContractManager"] } }
+    },
     "list": {
       "moc.change": {
         "description": { "en": "Change requests with their counts and filters", "fa": "درخواست‌های تغییر با شمارش و فیلتر" },
@@ -257,6 +261,7 @@
               "as": "mark",
               "handler": "record.update",
               "id": "field:mocId",
+              "gate": "implementer",
               "deny": [{ "use": "linked-employee" }],
               "map": { "note": "updated-documents-note", "documentsUpdated": "documents-updated" },
               "values": { "documentsUpdated": "literal:true" }
@@ -289,6 +294,7 @@
               "as": "mark",
               "handler": "record.update",
               "id": "field:mocId",
+              "gate": "implementer",
               "deny": [{ "use": "linked-employee" }],
               "values": { "trainingCompleted": "literal:true" },
               "map": ["trainingCompleted"]
@@ -310,10 +316,11 @@
               "as": "plan",
               "handler": "record.update",
               "id": "field:mocId",
+              "gate": "implementer",
               "deny": [
                 { "use": "linked-employee" },
                 {
-                  "when": "row.status != 'approved' and row.status != 'implementing'",
+                  "when": "not (row.status in ['approved', 'implementing', 'senior-approved'])",
                   "message": { "fa": "این MOC هنوز تأیید نهایی نشده است؛ ابتدا باید تأیید شود.", "en": "This MOC is not finally approved yet; it must be approved first." }
                 }
               ]
@@ -578,11 +585,12 @@
                 "name": "canApproveOrReject",
                 "expression": "('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles) and row.status in ['pending-approval', 'pending-senior-approval'] or 'EngineeringSupervisor' in user.roles and row.status == 'pending-approval'"
               },
-              { "name": "canImplement", "expression": "row.status in ['approved', 'implementing']" },
-              { "name": "canPrepareClosing", "expression": "row.status in ['approved', 'implementing', 'pending-closure', 'senior-approved']" },
+              { "name": "isImplementer", "gate": "implementer" },
+              { "name": "canImplement", "expression": "row.isImplementer and row.status in ['approved', 'implementing', 'senior-approved']" },
+              { "name": "canPrepareClosing", "expression": "row.isImplementer and row.status in ['approved', 'implementing', 'pending-closure', 'senior-approved']" },
               {
                 "name": "canClose",
-                "expression": "('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles) and row.canPrepareClosing or 'QAManager' in user.roles and row.status in ['approved', 'implementing', 'pending-closure']"
+                "expression": "('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles) and row.canPrepareClosing or 'QAManager' in user.roles and row['risk-level'] != 'high' and row.status in ['approved', 'implementing', 'pending-closure']"
               },
               { "name": "canAttach", "expression": "row.status != 'closed' and row.status != 'rejected'" }
             ],
@@ -711,13 +719,14 @@
             {
               "slug": "implement",
               "title": { "fa": "ثبت اجرا", "en": "Record the implementation" },
-              "from": ["approved", "implementing"],
+              "from": ["approved", "implementing", "senior-approved"],
               "to": "pending-closure",
+              "gate": "implementer",
               "inbox": false,
               "effects": [{ "kind": "set-field", "field": "implemented-by", "value": "user.employee" }, { "kind": "set-field", "field": "implemented-date", "value": "now()" }]
             },
-            { "slug": "close", "use": "closing", "from": ["approved", "implementing", "pending-closure"], "roles": ["SystemAdmin", "EngineeringManager", "QAManager"] },
-            { "slug": "close-high", "use": "closing", "from": ["senior-approved"], "roles": ["SystemAdmin", "EngineeringManager"] }
+            { "slug": "close", "use": "closing", "from": ["approved", "implementing", "pending-closure"], "roles": ["SystemAdmin", "EngineeringManager", "QAManager"], "condition": "record['risk-level'] != 'high'" },
+            { "slug": "close-high", "use": "closing", "from": ["senior-approved", "approved", "implementing", "pending-closure"], "roles": ["SystemAdmin", "EngineeringManager"], "condition": "record['risk-level'] == 'high'" }
           ],
           "legacy": {
             "entity": "MOC",

@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
@@ -36,6 +37,13 @@ public sealed class RecordWritesSqlTests
         Assert.Equal(["Scanner!", "Mail!"], await h.ColumnAsync("ticket", "label"));
         Assert.Equal(["3", "1"], await h.ColumnAsync("ticket", "priority"));
         Assert.Equal(["TK-001", "TK-002"], await h.ColumnAsync("ticket", "code"));
+
+        // what an action gives a stored row itself: written when the post does not carry it, and no default of a new row is written again
+        var given = await h.RunAsync(new RecordUpdateAction(h.Scopes), new JsonObject { ["model"] = h.Key("ticket"), ["defaults"] = new JsonObject { ["subject"] = "Given" } },
+            new Dictionary<string, string?> { ["id"] = first.Returned!["id"] });
+        Assert.True(given.Ok);
+        Assert.Equal(["Given!", "Mail!"], await h.ColumnAsync("ticket", "label"));
+        Assert.Equal(["3", "1"], await h.ColumnAsync("ticket", "priority"));
 
         // required on create, for the changed fields on update
         Assert.False((await h.CreateAsync("ticket", Map, new Dictionary<string, string?> { ["subject"] = "", ["priority"] = "2" })).Ok);

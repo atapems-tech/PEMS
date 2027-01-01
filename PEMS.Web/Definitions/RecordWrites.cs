@@ -218,9 +218,9 @@ public static partial class RecordWrites
         return null;
     }
 
-    /// <summary>The defaults for what the post left empty: the action's own (<c>defaults</c>), then the model's, then each field's.</summary>
+    /// <summary>The defaults for what the post left empty: the action's own (<c>defaults</c>), then, for a new row only, each field's.</summary>
     internal static ActionOutcome? ApplyDefaults(RecordModel type, JsonObject? parameters, Dictionary<string, object?> row, string? userName,
-        int? employee = null, int? userId = null, string? fullName = null)
+        int? employee = null, int? userId = null, string? fullName = null, bool isNew = true)
     {
         bool Empty(string name) => row.GetValueOrDefault(name) is null or "";
         foreach (var (name, v) in DefaultsOf(parameters).Where(d => Empty(d.Key)))
@@ -229,13 +229,15 @@ public static partial class RecordWrites
             else if (Str(v) == UserFullName) row[name] = fullName;
             else row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee, userId));
         }
+        if (!isNew) return null;
         foreach (var f in type.Fields.Where(f => f.Default is not null && !ModelAdoptions.Waits(type, f.Name) && Empty(f.Name)))
             row[f.Name] = Fitting(RecordValues.Default(f, f.Default, userName, employee));
         return null;
     }
 
-    private static async Task<ActionOutcome?> ApplyDefaultsAsync(PEMSDbContext db, RecordModel type, JsonObject? parameters, Dictionary<string, object?> row,
-        string? userName, CancellationToken ct)
+    /// <summary><see cref="ApplyDefaults"/> with what its tokens stand for; <paramref name="row"/> is the new row, or the changes of a stored one.</summary>
+    internal static async Task<ActionOutcome?> ApplyDefaultsAsync(PEMSDbContext db, RecordModel type, JsonObject? parameters, Dictionary<string, object?> row,
+        string? userName, CancellationToken ct, bool isNew = true)
     {
         var employee = AsksEmployee(type, parameters) ? await ModelFlowActors.EmployeeOfAsync(db, userName, ct) : null;
         var userId = Asks(DefaultsOf(parameters), RecordValues.UserIdDefault) && !string.IsNullOrEmpty(userName)
@@ -243,7 +245,7 @@ public static partial class RecordWrites
             : null;
         var fullName = Asks(DefaultsOf(parameters), UserFullName) ? (await FlowUser.WithNameAsync(db, FlowUser.Of(userName, []), ct)).FullName ?? userName
             : null;
-        return ApplyDefaults(type, parameters, row, userName, employee, userId, fullName);
+        return ApplyDefaults(type, parameters, row, userName, employee, userId, fullName, isNew);
     }
 
     private static JsonObject DefaultsOf(JsonObject? parameters) => parameters?["defaults"] as JsonObject ?? [];

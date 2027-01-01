@@ -4,7 +4,7 @@
 @{ var state = ButtonState.From(Options); var label = Locale.Text(Options.Label); var confirm = Options.Confirm is null ? null : Locale.Text(Options.Confirm); }
 @if (state.AsLink)
 {
-    <a class="@state.Css" href="@Options.Href" data-pems-confirm="@confirm">@Face(label)</a>
+    <a class="@state.Css" href="@LocalAddress.Link(Options.Href)" data-pems-confirm="@confirm">@Face(label)</a>
 }
 else
 {

@@ -22,7 +22,7 @@ builder.Services.AddScoped<PEMS.UI.Abstractions.IStoredWords, PEMS.Web.Localizat
 builder.Services.AddScoped<PEMS.UI.Abstractions.IStoredMarkup, PEMS.Web.Localization.StoredMarkup>();
 builder.Services.AddPemsRestApi();
 builder.AddPemsDefinitions();
-builder.Services.AddPemsPages();
+builder.Services.AddPemsPages(builder.Configuration);
 await builder.AddPemsDatabaseAsync();
 builder.AddPemsSignIn();
 builder.AddPemsServices();

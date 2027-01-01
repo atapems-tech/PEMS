@@ -29,6 +29,7 @@ public class ApplicationUserClaimsPrincipalFactory
         // PasswordChangeGateFilter checks this claim at every request, not only at sign-in. A changed password calls RefreshSignInAsync, which renews the
         // claim.
         identity.AddClaim(new Claim("MustChangePassword", user.MustChangePassword ? "true" : "false"));
+        if (user.MfaEnrollmentRequired) identity.AddClaim(new Claim(PasswordChangeGateFilter.NeedsPasskey, "true"));   // until a passkey is registered
 
         return identity;
     }

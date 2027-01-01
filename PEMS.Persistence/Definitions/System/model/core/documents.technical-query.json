@@ -283,6 +283,7 @@
             {
               "handler": "workflow.transition",
               "flow": "documents.technical-query-response",
+              "actAs": "Discipline:{discipline}",
               "values": { "recordId": "field:technicalQueryId", "actionType": "literal:Confirm" }
             },
             { "handler": "record.update", "id": "field:technicalQueryId", "values": { "status": "literal:Closed" }, "map": ["status"] }
@@ -302,9 +303,23 @@
           "redirect": "/p/technical-query-details?id={technicalQueryId}",
           "steps": [
             {
+              "as": "query",
+              "handler": "record.read",
+              "match": { "id": "rowId" },
+              "missing": { "en": "The query was not found.", "fa": "TQ/TSR/RFI یافت نشد." },
+              "values": { "rowId": "field:technicalQueryId" }
+            },
+            { "as": "asked", "handler": "values.compute", "compute": { "participants": "'Discipline:' + values.discipline" }, "values": { "discipline": "step:query.discipline" } },
+            {
               "handler": "workflow.transition",
               "flow": "documents.technical-query-response",
-              "values": { "recordId": "field:technicalQueryId", "actionType": "literal:Reopen", "comment": "field:reason" }
+              "actAs": "Discipline:{discipline}",
+              "values": {
+                "recordId": "field:technicalQueryId",
+                "actionType": "literal:Reopen",
+                "comment": "field:reason",
+                "participants": "step:asked.participants"
+              }
             },
             { "handler": "record.update", "id": "field:technicalQueryId", "values": { "status": "literal:Reopened" }, "map": ["status"] }
           ]
@@ -366,7 +381,7 @@
           "id": "technicalQueryId",
           "file": "file",
           "nameField": "fileName",
-          "open": true
+          "permission": "EngineeringDocuments.Edit"
         },
         "columns": 1,
         "record": "technicalQueryId",
