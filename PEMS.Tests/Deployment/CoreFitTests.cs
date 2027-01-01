@@ -72,7 +72,7 @@ public sealed class CoreFitTests
     public async Task A_package_with_a_module_that_does_not_fit_here_is_not_read()
     {
         DefinitionPackageItem Shop(string from) => new("module", "shop", "core", """{"en":"Shop","fa":"فروشگاه"}""", null,
-            $$$"""{"module":{"slug":"shop"},"release":{"version":"1.2.0","fits":{"from":"{{{from}}}"},"changes":{"en":"New.","fa":"تازه."}}}""", "h", 1);
+            $$$$"""{"module":{"slug":"shop"},"release":{"version":"1.2.0","fits":{"from":"{{{{from}}}}"},"changes":{"en":"New.","fa":"تازه."}}}""", "h", 1);
         using var key = new TestUpdateKey();
         var desk = (await HeldMemberWorld.ShippedAsync()).New();
         var packages = new DefinitionPackages(desk.Definitions, desk.Db, key.Trust);
