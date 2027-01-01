@@ -23,7 +23,7 @@ public static class ProductFolder
         {
             var at = new FileInfo(Path.Combine(folder, file.Path));
             if (!at.Exists) found.Add((file.Path, FileProblem.Missing));
-            else if (at.Length != file.Size || HashOf(at) != file.Sha256) found.Add((file.Path, FileProblem.Changed));
+            else if (at.Length != file.Size || HashOf(at.FullName) != file.Sha256) found.Add((file.Path, FileProblem.Changed));
         }
         var listed = list.Files.Select(f => f.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
         listed.UnionWith([ProductListFile.Signed, ProductListFile.Unsigned]);
@@ -32,9 +32,9 @@ public static class ProductFolder
         return found;
     }
 
-    private static string HashOf(FileInfo file)
+    public static string HashOf(string file)
     {
-        using var stream = file.OpenRead();
+        using var stream = File.OpenRead(file);
         return Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
     }
 }

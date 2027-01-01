@@ -51,6 +51,16 @@ public sealed class Ledger
         return c;
     }
 
+    /// <summary>A change and its audit entry, both or neither.</summary>
+    public void Record(string op, string action, string subject, string data, DateTimeOffset now, Action<SqliteConnection, SqliteTransaction>? change = null)
+    {
+        using var c = Open();
+        using var t = c.BeginTransaction();
+        change?.Invoke(c, t);
+        Audit(c, t, op, action, subject, data, now);
+        t.Commit();
+    }
+
     // ---- customers
     public void AddCustomer(SqliteConnection c, SqliteTransaction? t, CustomerRow row, DateTimeOffset now)
         => Exec(c, t, "INSERT INTO customers(customer_ref,name,note,created_utc) VALUES($r,$n,$o,$u)",
@@ -181,9 +191,9 @@ public sealed class Ledger
 
     // ---- helpers
     public static string Iso(DateTimeOffset d) => d.UtcDateTime.ToString("O", CultureInfo.InvariantCulture);
-    private static DateTimeOffset Parse(string s) => DateTimeOffset.Parse(s, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+    internal static DateTimeOffset Parse(string s) => DateTimeOffset.Parse(s, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
 
-    private static SqliteCommand Cmd(SqliteConnection c, SqliteTransaction? t, string sql, params (string, object?)[] args)
+    internal static SqliteCommand Cmd(SqliteConnection c, SqliteTransaction? t, string sql, params (string, object?)[] args)
     {
         var cmd = c.CreateCommand();
         cmd.Transaction = t;
@@ -192,7 +202,7 @@ public sealed class Ledger
         return cmd;
     }
 
-    private static void Exec(SqliteConnection c, SqliteTransaction? t, string sql, params (string, object?)[] args)
+    internal static void Exec(SqliteConnection c, SqliteTransaction? t, string sql, params (string, object?)[] args)
     {
         using var cmd = Cmd(c, t, sql, args);
         cmd.ExecuteNonQuery();

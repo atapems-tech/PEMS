@@ -77,12 +77,7 @@ public sealed class LicenseIssuer
     {
         if (string.IsNullOrWhiteSpace(reason)) throw new ArgumentException("A reason is required.", nameof(reason));
         var row = _ledger.GetLicence(licenceId) ?? throw new InvalidOperationException("Unknown licence id.");
-        var now = _time.GetUtcNow();
-        using var c = _ledger.Open();
-        using var t = c.BeginTransaction();
-        _ledger.SetStatus(c, t, row.LicenceId, "revoked");
-        _ledger.Audit(c, t, operatorName, "revoke", licenceId, "reason=" + reason, now);
-        t.Commit();
+        _ledger.Record(operatorName, "revoke", licenceId, "reason=" + reason, _time.GetUtcNow(), (c, t) => _ledger.SetStatus(c, t, row.LicenceId, "revoked"));
     }
 
     /// <summary>Imports a licence issued before the ledger existed (plan #341): signature verified with a vendor public key, owner confirms the customer.</summary>

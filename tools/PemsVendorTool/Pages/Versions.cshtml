@@ -1,0 +1,121 @@
+@page
+@model VersionsModel
+@{ ViewData["Title"] = "Versions"; }
+<h1>Library of versions</h1>
+<p>Every version as it was released: taken in once, signed, never changed. Folder: <code>@Model.Library.Root</code></p>
+@if (Model.Message is not null) { <p class="warn">@Model.Message</p> }
+@if (Model.Wrong.Count > 0) { <ul class="fail">@foreach (var file in Model.Wrong) { <li>@file</li> }</ul> }
+<table>
+    <thead><tr><th>Version</th><th>Date</th><th>Signed by</th><th>Parts</th><th>Changes</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var v in Model.Versions)
+    {
+        var list = Model.ListOf(v.Version);
+        <tr>
+            <td><strong>@v.Version</strong></td>
+            <td>@(v.BuildDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+            <td>@v.SignedBy</td>
+            <td>
+                @if (list is null) { <span class="fail">The list cannot be read: check the library.</span> }
+                else
+                {
+                    <details><summary>@list.Parts.Count parts, @list.Files.Count files</summary>
+                        <ul>@foreach (var part in list.Parts) { <li>@part.Name @part.Version</li> }</ul>
+                    </details>
+                }
+            </td>
+            <td>@if (Model.NotesOf(v.Version) is { } notes) { <details><summary>Show</summary><pre>@notes</pre></details> }</td>
+            <td>
+                @if (Model.Library.FileOf(v.Version, VersionLibrary.SetupOf(v.Version)) is not null) { <a asp-page-handler="Setup" asp-route-version="@v.Version">Installer</a> }
+                else
+                {
+                    <form method="post" asp-page-handler="AddSetup">
+                        <input type="hidden" name="version" value="@v.Version" />
+                        <input name="file" placeholder="path of @VersionLibrary.SetupOf(v.Version)" required aria-label="Path of the installer of @v.Version" />
+                        <button type="submit">Add the installer</button>
+                    </form>
+                }
+                <form method="post" asp-page-handler="TakeOut">
+                    <input type="hidden" name="version" value="@v.Version" />
+                    <input name="folder" placeholder="empty folder" required aria-label="Folder to take @v.Version out to" />
+                    <button type="submit">Take out</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+<form method="post" asp-page-handler="TakeIn" class="card">
+    <h2>Take in a release</h2>
+    <label for="release">Folder of the release (pems-&lt;version&gt;)</label><input id="release" name="release" required size="60" />
+    <label for="keyFile">File of the update key (not needed when the program is signed already)</label><input id="keyFile" name="keyFile" size="60" />
+    <label for="passphrase">Passphrase of the update key</label><input id="passphrase" name="passphrase" type="password" autocomplete="off" />
+    <p><button type="submit">Sign and take in</button></p>
+</form>
+<form method="post" class="card">
+    <h2>Check and copy</h2>
+    <p>Every file is read again and compared with its checksum. The second copy gets what it does not have yet, then it is checked the same way.</p>
+    <button type="submit" asp-page-handler="Check">Check the library</button>
+    @if (Model.CopyDirectory is { } copy) { <button type="submit" asp-page-handler="Copy">Bring the second copy up to date</button> <code>@copy</code> }
+    else { <p>No second copy: set VendorTool__LibraryCopyDirectory in vendor.env.</p> }
+</form>
+@functions {
+    public class VersionsModel : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
+    {
+        private readonly VersionLedger _ledger;
+        private readonly VendorSettings _settings;
+        public VersionLibrary Library { get; }
+        public IReadOnlyList<LibraryVersion> Versions => _ledger.Versions();
+        public IReadOnlyList<string> Wrong { get; private set; } = [];
+        public string? CopyDirectory => _settings.LibraryCopyDirectory;
+        public string? Message { get; private set; }
+
+        public VersionsModel(VersionLibrary library, VersionLedger ledger, VendorSettings settings) { Library = library; _ledger = ledger; _settings = settings; }
+
+        public PEMS.Licensing.Formats.ProductList? ListOf(string version)
+        {
+            try { return Library.ListOf(version); }
+            catch (Exception e) when (Fault.IsTold(e)) { return null; }
+        }
+
+        public string? NotesOf(string version) => Library.FileOf(version, VersionLibrary.Notes) is { } file && System.IO.File.Exists(file) ? System.IO.File.ReadAllText(file) : null;
+
+        public void OnPostTakeIn(string release, string? keyFile, string? passphrase) => Try(() =>
+        {
+            using var signer = string.IsNullOrWhiteSpace(keyFile) ? null : VendorKeyStore.UnlockFile(keyFile.Trim(), passphrase ?? "", KeyPurpose.Update);
+            return $"Version {Library.TakeIn(release.Trim(), signer, _settings.OperatorName).Version} is in the library.";
+        });
+
+        public void OnPostAddSetup(string version, string file) => Try(() =>
+        {
+            Library.AddSetup(version, file.Trim(), _settings.OperatorName);
+            return $"The installer of {version} is in the library.";
+        });
+
+        public void OnPostTakeOut(string version, string folder) => Try(() =>
+        {
+            Library.TakeOut(version, folder.Trim());
+            return $"Version {version} lies in {folder}, byte by byte as it was released.";
+        });
+
+        public void OnPostCheck() => Try(() => Found(Library.Check(), "The library"));
+
+        public void OnPostCopy() => Try(() => Found(Library.CopyTo(CopyDirectory!), "The second copy"));
+
+        public Microsoft.AspNetCore.Mvc.IActionResult OnGetSetup(string version)
+            => Library.FileOf(version, VersionLibrary.SetupOf(version)) is { } file && System.IO.File.Exists(file)
+                ? PhysicalFile(file, "application/octet-stream", VersionLibrary.SetupOf(version)) : NotFound();
+
+        private string Found(IReadOnlyList<string> wrong, string what)
+        {
+            Wrong = wrong;
+            return wrong.Count == 0 ? $"{what} is whole: every file is as it was taken in." : $"{what} has {wrong.Count} files that are missing or changed:";
+        }
+
+        private void Try(Func<string> run)
+        {
+            try { Message = run(); }
+            catch (Exception e) when (Fault.IsTold(e)) { Message = e.Message; }
+        }
+    }
+}

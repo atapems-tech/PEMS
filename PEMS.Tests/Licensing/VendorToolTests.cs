@@ -203,6 +203,22 @@ public class VendorToolTests
     }
 
     [Fact]
+    public void An_update_key_is_written_where_the_owner_says_and_never_opens_as_a_licence_key()
+    {
+        const string passphrase = "test-passphrase-not-a-secret";
+        using var vendor = new VendorSide();
+        var folder = Path.Combine(vendor.Dir, "stick");
+        var made = VendorKeyStore.MakeUpdateKey(folder, "update-1", passphrase, vendor.Time.GetUtcNow());
+        var file = VendorKeyStore.UpdateKeyFile(folder, "update-1");
+        using (var signer = VendorKeyStore.UnlockFile(file, passphrase, KeyPurpose.Update)) Assert.Equal(made.PublicKey, signer.PublicKey);
+        Assert.Throws<System.Security.Cryptography.CryptographicException>(() => VendorKeyStore.UnlockFile(file, passphrase, KeyPurpose.Licence));
+        var licenceKey = Directory.GetFiles(Path.Combine(vendor.Dir, "keys")).Single();
+        Assert.Throws<System.Security.Cryptography.CryptographicException>(() => VendorKeyStore.UnlockFile(licenceKey, passphrase, KeyPurpose.Update));
+        Assert.Throws<InvalidOperationException>(() => VendorKeyStore.MakeUpdateKey(folder, "update-1", passphrase, vendor.Time.GetUtcNow()));
+        Assert.Equal($$"""{"key_id":"update-1","public_key":"{{made.PublicKey}}"}""", VendorKeyStore.PublicLine(new(made.KeyId, made.PublicKey)));
+    }
+
+    [Fact]
     public async Task Csv_export_lists_the_ledger()
     {
         using var vendor = new VendorSide();
