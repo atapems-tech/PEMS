@@ -356,41 +356,9 @@
         "model-problems": {
           "columnOrder": [
             "where",
-            "message",
-            "_actions"
+            "message"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "icon": "bi-box-arrow-in-down-right",
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=inside&at={raw.place}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "message": {
               "actions": [],
               "filterable": false,
@@ -417,6 +385,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=inside&at={raw.place}",
               "inlineActions": 1,
               "key": "where",
               "revealOnHover": false,
@@ -635,41 +604,9 @@
         "module-problems": {
           "columnOrder": [
             "where",
-            "message",
-            "_actions"
+            "message"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "icon": "bi-box-arrow-in-down-right",
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=inside&at={raw.place}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "message": {
               "actions": [],
               "filterable": false,
@@ -696,6 +633,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=inside&at={raw.place}",
               "inlineActions": 1,
               "key": "where",
               "revealOnHover": false,
@@ -879,41 +817,9 @@
             "workflows",
             "screens",
             "published",
-            "draft",
-            "_actions"
+            "draft"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "icon": "bi-box-arrow-in-right",
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/definition-studio?module={raw.module}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "draft": {
               "actions": [],
               "filterable": false,
@@ -1025,6 +931,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/definition-studio?module={raw.module}",
               "inlineActions": 1,
               "key": "module",
               "revealOnHover": false,
@@ -1251,41 +1158,9 @@
             "model",
             "key",
             "published",
-            "draft",
-            "_actions"
+            "draft"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "icon": "bi-box-arrow-in-right",
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/definition-studio?module={{params.module|url}}&part=inside&at=%2Fscreens%2F{raw.key}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 200
-            },
             "draft": {
               "actions": [],
               "filterable": false,
@@ -1312,6 +1187,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/definition-studio?module={{params.module|url}}&part=inside&at=%2Fscreens%2F{raw.key}",
               "inlineActions": 1,
               "key": "en",
               "revealOnHover": false,
@@ -1697,9 +1573,7 @@
       "shows": {
         "/p/definition-studio": {
           "home-title": true,
-          "modules": {
-            "open": true
-          },
+          "modules": true,
           "new-module": true,
           "tree": true
         }
@@ -1716,9 +1590,7 @@
       "shows": {
         "/p/definition-studio": {
           "home-title": true,
-          "modules": {
-            "open": true
-          },
+          "modules": true,
           "new-module": true,
           "tree": true
         }

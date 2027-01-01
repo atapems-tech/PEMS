@@ -2672,40 +2672,9 @@
             "proposedClass",
             "preparedBy",
             "approvedBy",
-            "createdDate",
-            "_actions"
+            "createdDate"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/criticality-assessment-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 100
-            },
             "approvedBy": {
               "actions": [],
               "filterable": true,
@@ -2783,6 +2752,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/criticality-assessment-details?id={id}",
               "inlineActions": 1,
               "key": "statusText",
               "revealOnHover": false,
@@ -2807,40 +2777,9 @@
             "proposedClass",
             "preparedBy",
             "approvedBy",
-            "createdDate",
-            "_actions"
+            "createdDate"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/criticality-assessment-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 100
-            },
             "approvedBy": {
               "actions": [],
               "filterable": true,
@@ -2918,6 +2857,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/criticality-assessment-details?id={id}",
               "inlineActions": 1,
               "key": "statusText",
               "revealOnHover": false,
@@ -3714,12 +3654,8 @@
             "delete": true
           },
           "evidence.table.title": true,
-          "history": {
-            "open": true
-          },
-          "history.grid": {
-            "open": true
-          },
+          "history": true,
+          "history.grid": true,
           "history.title": true,
           "record": true,
           "scores": true
@@ -3785,12 +3721,8 @@
             "delete": true
           },
           "evidence.table.title": true,
-          "history": {
-            "open": true
-          },
-          "history.grid": {
-            "open": true
-          },
+          "history": true,
+          "history.grid": true,
           "history.title": true,
           "record": true,
           "scores": true
@@ -4306,12 +4238,8 @@
             "delete": true
           },
           "evidence.table.title": true,
-          "history": {
-            "open": true
-          },
-          "history.grid": {
-            "open": true
-          },
+          "history": true,
+          "history.grid": true,
           "history.title": true,
           "record": true,
           "scores": true
@@ -5028,12 +4956,8 @@
             "delete": true
           },
           "evidence.table.title": true,
-          "history": {
-            "open": true
-          },
-          "history.grid": {
-            "open": true
-          },
+          "history": true,
+          "history.grid": true,
           "history.title": true,
           "record": true,
           "scores": true
@@ -5093,12 +5017,8 @@
           },
           "evidence.table.grid": true,
           "evidence.table.title": true,
-          "history": {
-            "open": true
-          },
-          "history.grid": {
-            "open": true
-          },
+          "history": true,
+          "history.grid": true,
           "history.title": true,
           "record": true,
           "scores": true

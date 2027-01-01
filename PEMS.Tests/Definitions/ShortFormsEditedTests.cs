@@ -134,7 +134,7 @@ public sealed class ShortFormsEditedTests(ShippedPackageWorld world) : IClassFix
             Assert.Equal(served.Problems.Count, again.Sum(a => a.Problems.Count));
             var written = again.SelectMany(a => a.Definitions).ToDictionary(d => (d.Kind, d.Key), d => d.PayloadJson);
             foreach (var d in served.Definitions.Where(d => !d.Own))
-                Assert.True(JsonNode.DeepEquals(JsonNode.Parse(d.PayloadJson), JsonNode.Parse(written[(d.Kind, d.Key)])), $"{container.Key}: {d.Kind} {d.Key}");
+                Assert.True(JsonNode.DeepEquals(EveryTextEditedTests.InOneOrder(d.PayloadJson), EveryTextEditedTests.InOneOrder(written[(d.Kind, d.Key)])), $"{container.Key}: {d.Kind} {d.Key}");
         }
     }
 }

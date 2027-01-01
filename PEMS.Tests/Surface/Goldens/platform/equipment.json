@@ -7779,40 +7779,9 @@
             "tag",
             "lastValue",
             "lastReadingDate",
-            "lastReadingEvaluationStatus",
-            "_actions"
+            "lastReadingEvaluationStatus"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "trend",
-                  "label": {
-                    "en": "Trend",
-                    "fa": "روند"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/reliability-trend?pointId={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "lastReadingDate": {
               "actions": [],
               "filterable": true,
@@ -7891,6 +7860,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/reliability-trend?pointId={id}",
               "inlineActions": 1,
               "key": "variableType",
               "labels": "reliability.condition-point.variable-type",
@@ -7916,40 +7886,9 @@
             "tag",
             "lastValue",
             "lastReadingDate",
-            "lastReadingEvaluationStatus",
-            "_actions"
+            "lastReadingEvaluationStatus"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "trend",
-                  "label": {
-                    "en": "Trend",
-                    "fa": "روند"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/reliability-trend?pointId={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "lastReadingDate": {
               "actions": [],
               "filterable": true,
@@ -8028,6 +7967,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/reliability-trend?pointId={id}",
               "inlineActions": 1,
               "key": "variableType",
               "labels": "reliability.condition-point.variable-type",
@@ -13627,12 +13567,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -13802,12 +13738,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -13978,12 +13910,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -14154,12 +14082,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -14330,12 +14254,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -14505,12 +14425,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -14680,12 +14596,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -14855,12 +14767,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -15030,12 +14938,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -15205,12 +15109,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -15380,12 +15280,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -15555,12 +15451,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -15730,12 +15622,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -15911,12 +15799,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -16096,12 +15980,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -16337,12 +16217,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -16555,12 +16431,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -16735,12 +16607,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -16910,12 +16778,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -17085,12 +16949,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -17260,12 +17120,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -17435,12 +17291,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -17610,12 +17462,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -17785,12 +17633,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -17960,12 +17804,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -18135,12 +17975,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -18310,12 +18146,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -18485,12 +18317,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -18660,12 +18488,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -18835,12 +18659,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -19010,12 +18830,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -19185,12 +19001,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -19360,12 +19172,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -19535,12 +19343,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -19710,12 +19514,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -19885,12 +19685,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -20061,12 +19857,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -20237,12 +20029,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -20413,12 +20201,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -20589,12 +20373,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -20765,12 +20545,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -20941,12 +20717,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -21199,12 +20971,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -21379,12 +21147,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -21554,12 +21318,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -21730,12 +21490,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -21906,12 +21662,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -22082,12 +21834,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -22257,12 +22005,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -22432,12 +22176,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -22607,12 +22347,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -22782,12 +22518,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -22957,12 +22689,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -23132,12 +22860,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -23307,12 +23031,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -23500,12 +23220,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -23675,12 +23391,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -23850,12 +23562,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -24025,12 +23733,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -24200,12 +23904,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -24375,12 +24075,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -24550,12 +24246,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -24725,12 +24417,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -24900,12 +24588,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -25075,12 +24759,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -25250,12 +24930,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -25425,12 +25101,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -25600,12 +25272,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -25775,12 +25443,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -25950,12 +25614,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -26125,12 +25785,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -26300,12 +25956,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -26475,12 +26127,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -26650,12 +26298,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -26825,12 +26469,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -27000,12 +26640,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -27175,12 +26811,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -27350,12 +26982,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -27525,12 +27153,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -27783,12 +27407,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -28008,12 +27628,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -28186,12 +27802,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,
@@ -28361,12 +27973,8 @@
           "classification-actions": true,
           "cm": true,
           "cm-actions": true,
-          "cm-points": {
-            "trend": true
-          },
-          "cm-points.grid": {
-            "trend": true
-          },
+          "cm-points": true,
+          "cm-points.grid": true,
           "cm-points.title": true,
           "documents": true,
           "documents.table": true,

@@ -552,7 +552,7 @@ public sealed class ModelFlowCutoverTests : IDisposable
         Assert.Equal(new[] { (1, "discipline-review"), (2, "final-approval"), (3, "discipline-review"), (4, "cancelled"), (5, "discipline-review"), (6, "final-approval") }, target.Tasks.Select(t => (t.Id, t.Status)));
         string[] Voted(int contract) => target.Votes.Where(v => target.Tasks[v.Task - 1].Id == contract && v.Vote.Decision == "Approve").Select(v => v.Vote.Participant).ToArray();
         Assert.Equal(new[] { "role:Legal" }, Voted(1));
-        Assert.Equal(new[] { "role:Legal", "role:HSE" }, Voted(3));
+        Assert.Equal(new[] { "role:HSE", "role:Legal" }, Voted(3).Order());
         Assert.Empty(Voted(5));
         Assert.Equal(18, target.Votes.Count);   // six people each for the first, the third and the fifth
         Assert.Equal(new[] { "Start", "Approve" }, target.History.Where(h => h.Id == 2).Select(h => h.Row.Action));
