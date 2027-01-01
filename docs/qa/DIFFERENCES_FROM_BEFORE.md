@@ -1159,3 +1159,5 @@ Words that changed (page or form: before → now):
 | EE6 | Improvement | Minimum, maximum and reorder point of a stock were shown and could not be set | "Limits" on the row, for who edits the master data of the store | Material, stock by warehouse |
 | EE7 | Improvement | Findings without an evaluation had no list | A filter "Condition"; choose "Not evaluated" | /p/findings?condition=NotEvaluated |
 | EE8 | Limitation | The upper value of an evaluation limit or inspection was compared with the lower one only when added | Also when changed | Evaluation limit, inspection |
+| EE9 | Improvement | The forms of a row of a vendor document opened as pages | They open in a dialog; the buttons of the row stand as icons with their names | Vendor document: submissions, files, comments |
+| EE10 | Improvement | Two statuses were joined with the mouse only | Also with the keyboard: C on the plus sign, Enter on the other box | Definition editor, workflow |

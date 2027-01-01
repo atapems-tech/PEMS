@@ -3974,8 +3974,8 @@
       "fa": "افزودن آنچه پس از این می‌آید"
     },
     "ui.stepDiagram.connect": {
-      "en": "Click + for a new box, or drag it to another box for a step between them",
-      "fa": "برای جعبه‌ی تازه روی + بزنید، یا آن را تا جعبه‌ی دیگری بکشید تا گامی میانشان ساخته شود"
+      "en": "Click + for a new box, or drag it to another box for a step between them. With the keyboard: C on the plus sign, then Enter on the other box.",
+      "fa": "برای جعبه‌ی تازه روی + بزنید، یا آن را تا جعبه‌ی دیگری بکشید تا گامی میانشان ساخته شود. با صفحه‌کلید: کلید C روی علامت «+»، سپس Enter روی جعبه‌ی دیگر."
     },
     "ui.stepDiagram.larger": {
       "en": "Larger",

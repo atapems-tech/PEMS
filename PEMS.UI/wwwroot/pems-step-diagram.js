@@ -82,6 +82,26 @@
         document.addEventListener('pointercancel', endPan);
     }
 
+    /** The same with the keyboard: C on the "+" of a box begins, Enter on another box opens the new step, Escape leaves it. Returns whether the key was used. */
+    var begun = null;
+    function joinByKey(e) {
+        var box = e.target.closest ? e.target.closest('[data-step-box]') : null;
+        var diagram = box && box.closest('[data-pems-step-diagram]');
+        var link = diagram && diagram.querySelector('[data-step-join]');
+        if (!link) return false;
+        var from = begun;
+        var begins = e.code === 'KeyC' && !e.ctrlKey && !e.metaKey && !e.altKey && !!e.target.closest('[data-step-add]');
+        if (!begins && !(from && (e.key === 'Enter' || e.key === 'Escape'))) return false;
+        if (from) from.classList.remove('pems-steps__cell--target');
+        begun = begins ? box : null;
+        if (begins) box.classList.add('pems-steps__cell--target');
+        else if (e.key === 'Enter') {
+            link.setAttribute('href', joinUrl(link.getAttribute('data-step-join'), from.getAttribute('data-step-box'), box.getAttribute('data-step-box')));
+            link.click();
+        }
+        return true;
+    }
+
     function startDiagrams() {
         function scanDiagrams(scope) { scope.querySelectorAll('[data-pems-step-diagram]').forEach(attachDiagram); }
         document.addEventListener('click', function (e) {
@@ -96,6 +116,7 @@
             var diagram = add && add.closest('[data-pems-step-diagram]');
             if (diagram && diagram.querySelector('[data-step-join]')) join(diagram, add.closest('[data-step-box]'), e);
         });
+        document.addEventListener('keydown', function (e) { if (joinByKey(e)) e.preventDefault(); });
         // a link is dragged by the browser itself unless told otherwise
         document.addEventListener('dragstart', function (e) { if (e.target.closest && e.target.closest('[data-pems-step-diagram]')) e.preventDefault(); });
         function watchDiagrams() {
@@ -113,5 +134,5 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchDiagrams); else watchDiagrams();
     }
 
-    return { zoomTo: zoomTo, joinUrl: joinUrl, start: startDiagrams };
+    return { zoomTo: zoomTo, joinUrl: joinUrl, joinByKey: joinByKey, start: startDiagrams };
 });
