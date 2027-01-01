@@ -17,6 +17,10 @@ public interface IDatabaseUpdateService
     [PEMS.Application.Common.PemsOperation("DatabaseUpdate", "Reinstall", Roles = "SystemAdmin")]
     Task<PEMS.Application.Common.OperationAnswer> ReinstallAsync(string? performedBy, CancellationToken ct = default);
 
+    /// <summary>Takes up a database without migration history that equals the state this version leaves: writes the history and changes nothing else.</summary>
+    [PEMS.Application.Common.PemsOperation("DatabaseUpdate", "Adopt", Roles = "SystemAdmin")]
+    Task<PEMS.Application.Common.OperationAnswer> AdoptAsync(string? performedBy, CancellationToken ct = default);
+
     /// <summary>The definitions of the product this installation changed, which an update left as they are.</summary>
     [PEMS.Application.Common.PemsOperation("DatabaseUpdate", "Kept", Roles = "SystemAdmin")]
     Task<List<KeptDefinition>> KeptAsync(string? culture = null, CancellationToken ct = default);

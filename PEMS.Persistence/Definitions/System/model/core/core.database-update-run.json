@@ -119,7 +119,8 @@
                 "id": "database-update-pending-link",
                 "blocks": [
                   { "href": "/p/database-update-pending", "text": { "en": "Pending migrations", "fa": "مهاجرت‌های در انتظار" } },
-                  { "href": "/p/database-update-kept", "text": { "en": "Your own changes that an update keeps", "fa": "تغییرهای خودتان که به‌روزرسانی نگه می‌دارد" } }
+                  { "href": "/p/database-update-kept", "text": { "en": "Your own changes that an update keeps", "fa": "تغییرهای خودتان که به‌روزرسانی نگه می‌دارد" } },
+                  { "href": "/f/database-update-adopt", "text": { "en": "Take up a restored database without history", "fa": "پذیرفتن پایگاه دادهٔ بازیابی‌شدهٔ بدون تاریخچه" } }
                 ]
               }
             },
@@ -181,6 +182,35 @@
             "name": "backupConfirmed",
             "kind": "switch",
             "label": { "en": "I confirm that a database backup has been taken", "fa": "تأیید می‌کنم که از پایگاه داده نسخه‌ی پشتیبان گرفته شده است" }
+          }
+        ]
+      },
+      "database-update-adopt": {
+        "columns": 1,
+        "title": { "en": "Take up a database without history", "fa": "پذیرفتن پایگاه دادهٔ بدون تاریخچه" },
+        "submitLabel": { "en": "Take up", "fa": "پذیرفتن" },
+        "warnOnLeave": true,
+        "description": {
+          "en": "For a database that was restored without its migration history. When its tables equal this version of the program, the history is written; nothing else is changed.",
+          "fa": "برای پایگاه داده‌ای که بدون تاریخچهٔ مهاجرت بازیابی شده است. اگر جدول‌هایش با این نسخهٔ برنامه یکی باشد، تاریخچه نوشته می‌شود و چیز دیگری تغییر نمی‌کند."
+        },
+        "save": {
+          "description": { "en": "Write the migration history of a restored database", "fa": "نوشتن تاریخچهٔ مهاجرت یک پایگاه دادهٔ بازیابی‌شده" },
+          "redirect": "/p/database-update",
+          "handler": "operation.invoke",
+          "service": "DatabaseUpdate",
+          "action": "Adopt",
+          "args": { "performedBy": "context:userName" },
+          "require": {
+            "versionConfirmed": { "en": "Confirm that the database belongs to this version of the program.", "fa": "تأیید کنید که پایگاه داده از همین نسخهٔ برنامه است." }
+          },
+          "precondition": { "service": "Licence", "action": "BuildEntitled" }
+        },
+        "fields": [
+          {
+            "name": "versionConfirmed",
+            "kind": "switch",
+            "label": { "en": "I confirm that this database belongs to this version and that a backup of it exists", "fa": "تأیید می‌کنم که این پایگاه داده از همین نسخه است و نسخهٔ پشتیبان آن موجود است" }
           }
         ]
       }

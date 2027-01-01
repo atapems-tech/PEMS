@@ -16,11 +16,21 @@ decides what the next run is:
 | `FirstRun` | no history, no tables: empty database | yes - installs the whole schema |
 | `UpdateAvailable` | history exists, shipped migrations are missing | yes - applies only the missing ones |
 | `UpToDate` | every shipped migration is applied | nothing to do |
-| `UnmanagedSchema` | tables exist but there is no history (not created by this migrator) | **never** - reported, left untouched |
+| `UnmanagedSchema` | tables exist but there is no history (not created by this migrator) | **never** - reported, left untouched; an administrator can take it up (below) |
 | `DatabaseNewerThanApplication` | history holds migrations this build does not know | **never** - deploy the matching/newer build |
 | `Unreachable` | server or database cannot be reached | no |
 
 Every attempt is written to `DatabaseUpdateRuns` (trigger, mode, from/to migration, result, error, who).
+
+## Take up a database without history
+
+A database restored without `__EFMigrationsHistory` is taken up by a confirmed action, never by itself:
+
+1. Use the version of the program the database belongs to. Start it once with `Database__MigrateOnStartup=false`: then it opens and installs nothing.
+2. Admin > Database Update > "Take up a restored database without history", confirm, press Take up.
+3. The program compares: the last run in `DatabaseUpdateRuns` names the newest migration of this version, and every table and column of this version is there
+   with its type. Then it writes the history and nothing else. If not, it says what differs, and a complete backup has to be restored.
+4. Set `Database__MigrateOnStartup` back and start again; an update to a newer version follows as always.
 
 ## Before the first table
 

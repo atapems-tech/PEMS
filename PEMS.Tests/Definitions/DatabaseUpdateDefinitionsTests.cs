@@ -33,6 +33,7 @@ public sealed class DatabaseUpdateDefinitionsTests
         { Applied++; return Task.FromResult(new DatabaseUpdateResultDto { Succeeded = true, Message = "Applied 2 migrations." }); }
         public Task<OperationAnswer> ReinstallAsync(string? performedBy, CancellationToken ct = default)
         { ReinstalledBy = performedBy; return Task.FromResult(new OperationAnswer(true, "Installed.", "نصب شد.")); }
+        public Task<OperationAnswer> AdoptAsync(string? performedBy, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<List<KeptDefinition>> KeptAsync(string? culture = null, CancellationToken ct = default) => Task.FromResult(new List<KeptDefinition> { new("Task", "desk", "desk.task", "Page board") });
     }
 
@@ -113,6 +114,7 @@ public sealed class DatabaseUpdateDefinitionsTests
     {
         var invoke = new OperationInvokeAction(null!, Operations);
         Assert.Empty(invoke.ValidateParameters(Params("database-update-apply")));
+        Assert.Empty(invoke.ValidateParameters(Params("database-update-adopt")));
         Assert.Contains(invoke.ValidateParameters((JsonObject)JsonNode.Parse("""{"service":"DatabaseUpdate","action":"Apply","args":{"trigger":"literal:Admin"},"precondition":{"service":"Nope","action":"X"}}""")!), e => e.Pointer.StartsWith("/precondition"));
         Assert.Contains(invoke.ValidateParameters((JsonObject)JsonNode.Parse("""{"service":"DatabaseUpdate","action":"Apply","require":"yes"}""")!), e => e.Pointer == "/require");
     }

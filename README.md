@@ -78,7 +78,7 @@ Starts `pems-web` (port 8080), SQL Server and Ollama, all published on `127.0.0.
 The schema is built and upgraded only from code. No hand-run SQL is needed.
 
 - First run on an empty database installs everything; later releases apply only the missing migrations.
-- A schema that has tables but no migration history is reported and never changed automatically.
+- A schema that has tables but no migration history is reported and never changed automatically; an administrator can take it up.
 - Admin > System Monitoring > **Database Update** shows the state and applies updates on demand.
 - `GET /health/database` returns 200 only when every migration is applied.
 - Settings (`Database__*` in the env files): `CreateIfMissing`, `MigrateOnStartup`. Set `Database__MigrateOnStartup=false` for

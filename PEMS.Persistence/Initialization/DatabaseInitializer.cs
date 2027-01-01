@@ -58,12 +58,13 @@ public static class DatabaseInitializer
     {
         using var scope = services.CreateScope();
         var updater = scope.ServiceProvider.GetRequiredService<IDatabaseUpdateService>();
-        if (await updater.GetStatusAsync(ct) is { State: DatabaseSetupState.DatabaseNewerThanApplication } newer)
-            throw new StartStopException(StopReason.NewerDatabase, newer.Summary);
+        var status = await updater.GetStatusAsync(ct);
+        if (status.State == DatabaseSetupState.DatabaseNewerThanApplication) throw new StartStopException(StopReason.NewerDatabase, status.Summary);
 
         if (!options.MigrateOnStartup)
         {
             logger.LogInformation("Database:MigrateOnStartup is off; use the Admin > Database Update page or an external process.");
+            if (status.State == DatabaseSetupState.UnmanagedSchema) return status.Summary;   // nothing is written before an administrator takes it up
             return "migrations not run at start (Database:MigrateOnStartup is off). "
                 + await services.GetRequiredService<DefinitionInstall>().RunAsync(null, ct);
         }

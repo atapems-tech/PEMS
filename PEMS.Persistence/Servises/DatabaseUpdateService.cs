@@ -127,6 +127,28 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         }
     }
 
+    public async Task<OperationAnswer> AdoptAsync(string? performedBy, CancellationToken ct = default)
+    {
+        await Gate.WaitAsync(ct);
+        try
+        {
+            await using var one = await StartLock.AcquireAsync(_db, new StartLockOptions(TimeSpan.FromMinutes(_migrationCommandTimeoutMinutes)), _logger, ct);
+            var state = (await GetStatusAsync(ct)).State;
+            if (state != DatabaseSetupState.UnmanagedSchema) return Told(false, "database.adopt.notNow", state);
+            if (await DatabaseAdoption.RefusalAsync(_db, ct) is { } refusal) return Told(false, refusal.Text, refusal.Values);
+            var run = new DatabaseUpdateRun { StartedAtUtc = Clock.UtcNow, Trigger = "Admin", Mode = "Adopted", PerformedBy = performedBy, Succeeded = true };
+            run.MigrationsApplied = await DatabaseAdoption.WriteAsync(_db, ct);
+            run.ToMigration = _db.Database.GetMigrations().Last();
+            await RecordRunAsync(run, ct);
+            _logger.LogWarning("The database was taken up as it is at {Migration}, by {Actor}.", run.ToMigration, performedBy);
+            return Told(true, "database.adopt.done", run.MigrationsApplied);
+        }
+        finally
+        {
+            Gate.Release();
+        }
+    }
+
     public Task<List<KeptDefinition>> KeptAsync(string? culture = null, CancellationToken ct = default) => KeptDefinitions.ReadAsync(_db, culture, ct);
 
     private static OperationAnswer Told(bool success, string text, params object[] values)

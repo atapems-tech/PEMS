@@ -14,7 +14,7 @@
 
 .NOTES
   * Key-based SSH only (BatchMode, StrictHostKeyChecking=yes); no passwords are read, stored or sent. Target in deploy\targets.local.json (git-ignored).
-  * Deployment never migrates the database, never runs 'compose down', never prunes images/volumes, never prints secrets.
+  * This kit never changes the database (the program updates it at its start, docs\deployment\CODE_FIRST_DATABASE.md), never runs 'compose down', never prunes images/volumes, never prints secrets.
   * The VM has no internet: the release image is built OFFLINE on the VM from the existing base image (see deploy\docker\Dockerfile.release).
 #>
 [CmdletBinding()]
