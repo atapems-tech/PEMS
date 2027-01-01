@@ -61,7 +61,7 @@ Database (definitions + records) -> Engines (page, form, data, action, workflow,
    - *engine and component:* the next module can use it unchanged; it says the thing once, with less code or fewer special cases;
    - *definition:* it repeats nothing the model, a default or another definition says; unused entries are gone; each entry stands in its right section;
    - *structure:* a part at the wrong place moves; two parts that do the same become one. Compare the defaults of both first, and set the ones that differ.
-3. **Look before and after:** `python tools/module-guard/file_audit.py <files>` before the edit, `--changed` after it. Both results stand in the Jira comment, with a line "Better after this job:".
+3. **Look before and after:** `python tools/definitions/score.py` before a large job and after it, `file_audit.py <files>` (in `tools/module-guard`) for single files. The Jira comment has a line "Better after this job:".
 4. **No file is audited twice** (`docs/audits/files/`):
 
    | State | Meaning | At an edit |
