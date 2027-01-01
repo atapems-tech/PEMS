@@ -15,7 +15,7 @@ public sealed class PageHostController(DefinitionPipeline pipeline, PageRenderer
     [AcceptVerbs("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", Route = "")]
     public async Task<IActionResult> Index([FromRoute] string key, CancellationToken ct)
     {
-        if (!HostRequests.IsKey(key)) return NotFound();
+        if (!HostRequests.IsKey(key) || PEMS.Persistence.Definitions.InstalledSeeds.IsProgramPage(key)) return NotFound();
         if (!string.IsNullOrEmpty(Request.Method) && !HttpMethods.IsGet(Request.Method) && !HttpMethods.IsHead(Request.Method))
             return StatusCode(StatusCodes.Status405MethodNotAllowed);
         if (User.Identity?.IsAuthenticated != true) return Challenge();

@@ -12,8 +12,8 @@ description: Make PEMS code, definitions, tests or guidelines simpler without a 
 3. **Choose in this order:** delete what nothing uses; join what says the same; take the default instead of a written value; use the engine part that exists; extend it generically; create a new part last.
 4. **Replace fully.** Nothing of the old way stays beside the new one. An old stored form has one reader, the conversion, so a customer's changed definition goes on working.
 5. **Prove it.** Definitions: `python tools/unify/readable.py --compare <revision>` gives 0 differences. Screens: the surface and component snapshots do not change. Behaviour: the tests that run it stay green without being loosened.
-6. **Finish the scope.** The number is 0, or each rest has its reason in one line. Moved code is not progress.
-7. **Count again** with the scripts. When they are clean, a reader who did not do the work reads the open lines once (`python tools/definitions/areas.py`) and closes the areas.
+6. **Finish what you touch, once.** Every criterion is at 0 in each file of the change (`python tools/definitions/score.py --ready`, lines `TOUCHED`); then it is closed and not audited again. Moved code is not progress. No patch: no special case, no second way, no wider limit.
+7. **One reader at the end of a large task,** who did not do the work, reads the lines `areas.py` shows as open and closes them. How to audit: guideline 16 section 5.
 
 **Stop and ask** when it would widen access, drop a capability or touch customer data. A better behaviour you notice is a Jira issue, not part of the refactor.
 

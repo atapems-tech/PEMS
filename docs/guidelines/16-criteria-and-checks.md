@@ -70,10 +70,11 @@ Six categories, in the order of repair: what users notice comes first. The goal 
 - **The start** is the same script on the state of 26 December 2026, the day of the first audit. It was counted once and stays. A place found later raises the start, so a new finding lowers the percentage honestly. Checks made for today's form of the definitions count a little too much on the old one.
 - **Hours** come from the tokens by one number in the script (`SECONDS`), without builds and test runs. After a batch compare tokens and time with the estimate; when they differ by more than a third, correct the numbers between two batches and say so in the report.
 - **Kept places:** a place that is right as it is goes into `kept` of `docs/audits/score.json`, with a reason that says what would be worse without it. The check refuses one that is not there any more.
-- **A new criterion** comes between two batches, never inside one, as a line in the script and a row here; the test refuses one without the other. It needs a fault somebody had, and a count a script can make. Before it counts, look at ten of its places: a false one is a fault of the script.
+- **The criteria are fixed** until all are at 100 (owner 2027-01-01): nobody looks for a new kind of finding in between. Afterwards a new one needs a fault a user had, a count a script can make, a line in the script and a row here; it is repaired everywhere in the change that adds it.
 
 ## 3. How we go forward
 
+1. **What a task touches it finishes, and then it is closed** (owner 2027-01-01). Every criterion is at 0 in the files of the change before it is merged (`score.py --ready`: `TOUCHED`); only splitting a definition over 2 000 lines is a job of its own. A closed file is not audited again. It opens again for two reasons only: somebody reports a fault, or a task changes it.
 1. **Nothing goes backward.** A pull request whose counts are above the stored ones is red (`tool-tests`). Lower counts are stored in the same pull request: `score.py --update`.
 2. **The order:** Works and Safe, then Editable and Clear, then Reusable and Simple. Inside a category first what closes a whole criterion.
 3. **A batch is a slice of the work list,** about 50 to 70 places that one build can carry. It ends with the table before and after.
@@ -99,3 +100,18 @@ Take the first row that fits; nothing more is asked.
 - Reads only the lines `areas.py` shows as open, at most about 60 000 tokens, then closes the area. Nobody reads the whole code again.
 - Answers five questions, each with yes, or no with file and line: Can a user still do everything from before? Does it open for exactly the roles that should have it? Is every part there only once? Can an administrator change it in the editor? Does a refusal say what is wrong?
 - A finding is a line under `reader` (or `rights`) in `docs/audits/score.json`, and its `found` goes up by one.
+
+## 5. How to audit: what the audits of December 2026 taught us
+
+Many audits gave many numbers and few repairs. These ten rules are the result; they bind every agent.
+
+1. **One touch, one audit, one job until 100, then closed.** The audit of a place and its repair are one job. No audit without the repair, no second audit of a closed place.
+2. **The question comes before the reading.** The criteria, what counts as a place and what closes it are written down first. Who reads without a question always finds something else.
+3. **A script counts, a person never gives marks.** Two readers gave the same code very different percentages. A reader says yes, or no with file and line.
+4. **A finding is proven or it is none:** the file and line, what a person does, what goes wrong, seen in the code path or in the program. "Could be better" is no finding.
+5. **Doubt the tool first.** 27 "untranslated texts" were 0, and files that only moved raised four counts. Look at ten hits of a new check before you report its number.
+6. **Repair the cause, everywhere, at once.** All places of the kind in the same change; a fault that came twice becomes a check.
+7. **Read only what changed** (`areas.py`), once, at the end of a large task, by someone who did not do the work.
+8. **What users see is tried, not read:** change, publish, refresh the page. A stored snapshot proves that nothing moved, not that it is right.
+9. **A place that stays needs its reason,** in `kept`, once. With the reason it is closed like a repaired one.
+10. **Report one table, before and after, and what was not checked.** A number that changed because the rule changed is said so.

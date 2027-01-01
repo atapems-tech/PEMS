@@ -9,7 +9,7 @@ namespace PEMS.Tests.Web;
 /// SCRUM-477: the login page showed one Persian link among hard-coded English text, because only that link went through the
 /// localizer and the sign-in layout was fixed to English left-to-right. Every visible text of the login page, its validation and
 /// its error messages must exist in both languages, and the sign-in layout must follow the current language.
-/// SCRUM-1370: the page itself is a definition (AcceptedPages/account.json, texts in fa and en there; CodePagesTests draws it in both); the frame and the errors stay on SharedResource.
+/// SCRUM-1370: the page itself is a definition (the screen workspace.account, texts in fa and en there; CodePagesTests draws it in both); the frame and the errors stay on SharedResource.
 /// </summary>
 public class LoginPageLocalizationTests
 {
@@ -17,7 +17,7 @@ public class LoginPageLocalizationTests
     private static string Web() => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, "..", "..", "PEMS.Web"));
     private static string Read(string relative) => File.ReadAllText(Path.Combine(Web(), relative));
 
-    private const string LoginPage = "AcceptedPages/account.json";
+    private static string Page(string key) => PEMS.Persistence.Definitions.InstalledSeeds.Find("page", key)!.PayloadJson;
     private const string AuthLayout = "Views/Shared/_AuthLayout.cshtml";
 
     private static HashSet<string> Keys(string file) =>
@@ -70,17 +70,17 @@ public class LoginPageLocalizationTests
     [Fact]
     public void Login_showcase_uses_local_branding_and_collapses_on_small_screens()
     {
-        var login = Read(LoginPage);
+        var login = Page("sign-in");
         var layout = Read(AuthLayout);
         var css = StyleSheets.SignIn;
         var icon = Path.Combine(Web(), "wwwroot", "images", "pems-icon-512.png");
 
-        Assert.Contains("\"frame\": \"showcase\"", login);
+        Assert.Contains("\"frame\":\"showcase\"", login);
         Assert.Contains("@await Pages.FrameAsync(frame, RenderBody())", layout);
-        Assert.Contains("auth-wrapper-login", Read("AcceptedPages/auth-frame-showcase.json"));
-        var frame = Read("AcceptedPages/auth-frames.json");
-        foreach (var part in new[] { "\"component\": \"icon-notes\"", "/images/pems-logo-transparent.png", "bi-graph-up-arrow" }) Assert.Contains(part, frame);
-        Assert.Contains("\"src\": \"/images/pems-icon-512.png\"", login);   // SCRUM-477 redesign: the card badge is a picture of the page, not a CSS background
+        Assert.Contains("auth-wrapper-login", PEMS.Persistence.Definitions.InstalledSeeds.Find("layout", "auth-frame-showcase")!.PayloadJson);
+        var frame = Page("frame-showcase");
+        foreach (var part in new[] { "\"component\":\"icon-notes\"", "/images/pems-logo-transparent.png", "bi-graph-up-arrow" }) Assert.Contains(part, frame);
+        Assert.Contains("\"src\":\"/images/pems-icon-512.png\"", login);   // SCRUM-477 redesign: the card badge is a picture of the page, not a CSS background
         Assert.Contains("@media (max-width: 1100px)", css);
         Assert.True(File.Exists(icon), "The login brand icon must be served from the local static assets.");
     }

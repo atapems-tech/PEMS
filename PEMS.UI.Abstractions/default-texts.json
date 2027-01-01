@@ -1843,10 +1843,6 @@
     "part.wholeNotWritten": { "en": "The whole definition is not written here.", "fa": "کل تعریف از اینجا نوشته نمی‌شود." },
     "part.nothingAt": { "en": "There is nothing at {0}.", "fa": "در {0} چیزی نیست." },
     "part.noPlaceAt": { "en": "There is no place for a value at {0}.", "fa": "در {0} جایی برای مقدار نیست." },
-    "definition.filesOnlyInDevelopment": {
-      "en": "Reading definitions from files is for Development only; this environment reads them from the database. Remove Definitions__Files__Serve.",
-      "fa": "خواندن تعریف‌ها از فایل فقط در محیط توسعه مجاز است. تنظیم Definitions__Files__Serve را حذف کنید."
-    },
     "definition.formatExpected": { "en": "Expected '{0}'.", "fa": "قالب باید «{0}» باشد." },
     "definition.packageNoItems": { "en": "The package has no items.", "fa": "بسته هیچ موردی ندارد." },
     "definition.draftOpen": {
@@ -2244,6 +2240,7 @@
     "inputName.screen": { "en": "Screen", "fa": "صفحه" },
     "inputName.screens": { "en": "Screens", "fa": "صفحه‌ها" },
     "inputName.purpose": "columns.purpose",
+    "inputName.program": { "en": "Shown by the program itself", "fa": "نمایش توسط خودِ برنامه" },
     "inputName.openIn": { "en": "Opens in", "fa": "محل بازشدن" },
     "inputName.enabled": { "en": "In use", "fa": "فعال" },
     "inputName.enabledFrom": { "en": "In use when", "fa": "شرط فعال‌بودن" },

@@ -21,7 +21,7 @@ public class AccountController(
     ILogger<AccountController> logger,
     IWebAuthnService webAuthnService,
     IStringLocalizer<SharedResource> localizer,
-    CodePages pages) : Controller   // the pages are definitions that ship with the program (AcceptedPages/account.json)
+    CodePages pages) : Controller   // the screen workspace.account
 {
     private readonly IStringLocalizer<SharedResource> _t = localizer;
 
@@ -107,7 +107,7 @@ public class AccountController(
         user.LastLoginDate = Clock.Now;
         user.Language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         await userManager.UpdateAsync(user);
-        logger.LogInformation("کاربر {UserName} وارد سیستم شد", user.UserName);
+        logger.LogInformation("{UserName} signed in.", user.UserName);
 
         // an account made with a given password changes it before it sees any other page
         if (user.MustChangePassword) return RedirectToAction(nameof(ChangePassword));

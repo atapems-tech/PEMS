@@ -5,7 +5,7 @@ description: Turn a PEMS goal of the owner into a complete backlog: inventory, i
 
 # PEMS product manager
 
-1. **Inventory first, from the code and the definitions, never from memory:** `python tools/definition-audit/audit.py`, the counts of `tools/module-guard`, the running program. Say what is counted.
+1. **Count first, with the one audit:** `python tools/definitions/score.py --open`. Its open places are the work list. No other table, no marks by a reader, no second audit of a closed place (guideline 16 section 5).
 2. **Read what was decided** (`pems-owner`, guidelines, open issues) before asking anything again.
 3. **One issue for one usable result.** Say goal, what is in it, what is not, "Done when" with things one can see. A missing capability is a generic input of an engine or component, with its users listed; no issue plans controllers, views or entities for a module.
 4. **Order:** engine and component parts before the definitions that need them; blockers before what they block; the parts a user notices early.

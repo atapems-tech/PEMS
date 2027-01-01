@@ -100,7 +100,7 @@ def idle_settings():
             names(inner, into, of)
     names(json_of(editor_places.CATALOG), allowed, lambda d: d["properties"] if isinstance(d.get("properties"), dict) else ())
     for path, text in tree().items():
-        if path.endswith(".json") and (path.startswith(SHIPPED) or "/AcceptedPages/" in path):
+        if path.endswith(".json") and path.startswith(SHIPPED):
             names(json.loads(text), used)
     return sorted(allowed - used)
 
@@ -261,11 +261,21 @@ def backward(counts: dict[str, int], allowed: dict[str, int]) -> list[str]:
     return [f"BACKWARD {key}: {n} {CRITERIA[key][1]}, {allowed.get(key, 0)} allowed. Repair what the change added." for key, n in counts.items() if n > allowed.get(key, 0)]
 
 
+NOT_IN_PASSING = {"large-definitions", "exceptions"}   # a batch of its own; read once and closed with its reason
+
+
+def left_open(places: dict[str, list[str]], base: str) -> list[str]:
+    """What a change leaves open in the files it touches: a touched file is finished with the change, and closed."""
+    names = {Path(p).name for p in subprocess.run(["git", "diff", "--name-only", base], cwd=ROOT, capture_output=True, text=True, encoding="utf-8").stdout.split()}
+    return [f"TOUCHED {key}: {p}" for key, found in places.items() if key not in NOT_IN_PASSING for p in found
+            if names & {Path(f).name for f in re.findall(r"[\w./-]+\.(?:json|cs|cshtml|razor|js)\b", p)}]
+
+
 def ready(base: str) -> int:
     def run(command: str):
         done = subprocess.run([sys.executable, *command.split()], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
         return command, done.returncode, (done.stdout + done.stderr).strip().splitlines()
-    commands = ["tools/definitions/score.py --check", *(f"tools/module-guard/{g.format(base=base)}" for g in GUARDS)]
+    commands = [f"tools/definitions/score.py --check --touched --base {base}", *(f"tools/module-guard/{g.format(base=base)}" for g in GUARDS)]
     bad = 0
     with ThreadPoolExecutor(3) as pool:   # three at once: a build may run beside it
         for command, code, lines in pool.map(run, commands):
@@ -277,7 +287,7 @@ def ready(base: str) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for flag in ("open", "check", "update", "ready"):
+    for flag in ("open", "check", "touched", "update", "ready"):
         parser.add_argument("--" + flag, action="store_true")
     parser.add_argument("--base", default="origin/main")
     args = parser.parse_args(argv)
@@ -294,7 +304,7 @@ def main(argv: list[str] | None = None) -> int:
         store["allowed"] = {key: min(n, store["allowed"].get(key, n)) for key, n in counts.items()}
         store["start"] = {key: store["start"].get(key, n) for key, n in counts.items()}
         STORE.write_text(json.dumps(store, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    worse = backward(counts, store["allowed"]) + gone
+    worse = backward(counts, store["allowed"]) + gone + (left_open(places, args.base) if args.touched else [])
     print(*worse, sep="\n", end="\n" if worse else "")
     return int(args.check and bool(worse))
 

@@ -67,8 +67,11 @@ public static class StartDatabase
         var report = new StartReport(logger);
         await report.RunAsync("database", () => DatabaseInitializer.MigrateAsync(app.Services, Options(app.Configuration), logger));
 
-        using (var scope = app.Services.CreateScope())   // kept in memory, so at every start: the tables of the models that adopt an entity
+        using (var scope = app.Services.CreateScope())   // kept in memory, so at every start: what was installed, and the tables of the models that adopt an entity
+        {
+            await PEMS.Persistence.Definitions.InstalledSeeds.ReadAsync(scope.ServiceProvider.GetRequiredService<PEMSDbContext>());
             await report.RunAsync("models", () => RecordSchemaApplier.StartAsync(scope.ServiceProvider, app.Logger));
+        }
 
         await using (await StartLock.AcquireAsync(
             app.Configuration.GetConnectionString(Connection), app.Services.GetRequiredService<StartLockOptions>(), logger))

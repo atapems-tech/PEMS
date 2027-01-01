@@ -47,10 +47,7 @@
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
-  <!-- SCRUM-1370: the definitions that ship inside the program (CodeDefinitions.cs): resources of the assembly, never files beside it. -->
   <ItemGroup>
-    <Content Remove="AcceptedPages\**" />
-    <EmbeddedResource Include="AcceptedPages\*.json" LogicalName="code-definitions/%(Filename)%(Extension)" />
     <!-- SCRUM-1416: the font of the PDF engine and its licence travel inside the program, so a PDF looks the same on every server. -->
     <EmbeddedResource Include="Definitions\Fonts\*" LogicalName="fonts/%(Filename)%(Extension)" />
   </ItemGroup>

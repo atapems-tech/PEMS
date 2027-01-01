@@ -48,13 +48,14 @@ public sealed class EntityCatalog(IEnumerable<EntityRegistration>? entities = nu
     private static readonly CatalogInputs Inputs = CatalogInputs.Of("permission-set.entity");
 
     /// <summary>Every table a definition may name, without the rights.</summary>
-    internal static readonly IReadOnlyDictionary<string, EntityRegistration> Tables = typeof(PEMSDbContext).GetProperties()
+    internal static IReadOnlyDictionary<string, EntityRegistration> Tables => AllTables.Value;
+
+    private static readonly OfSeeds<IReadOnlyDictionary<string, EntityRegistration>> AllTables = new(() => typeof(PEMSDbContext).GetProperties()
         .Where(p => p.PropertyType.IsGenericType && p.PropertyType.GetGenericTypeDefinition() == typeof(DbSet<>))
         .Select(p => EntityRegistration.Of(p.PropertyType.GetGenericArguments()[0])).Concat(NamedTable.WithoutClass.Values.Select(EntityRegistration.Of))
-        .OfType<EntityRegistration>().DistinctBy(t => t.Name).ToDictionary(t => t.Name, StringComparer.Ordinal);
+        .OfType<EntityRegistration>().DistinctBy(t => t.Name).ToDictionary(t => t.Name, StringComparer.Ordinal));
 
-    private static readonly Lazy<IReadOnlyDictionary<string, EntityRegistration>> Shipped = new(() => With(ShippedDefinitionFiles
-        .OfKind(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName), "permission-set").Select(d => d.PayloadJson), []));
+    private static readonly OfSeeds<IReadOnlyDictionary<string, EntityRegistration>> Shipped = new(() => With(InstalledSeeds.OfKind("permission-set").Select(d => d.PayloadJson), []));
 
     private volatile IReadOnlyDictionary<string, EntityRegistration> _entities = (entities ?? []).ToDictionary(e => e.Name, StringComparer.Ordinal);
 

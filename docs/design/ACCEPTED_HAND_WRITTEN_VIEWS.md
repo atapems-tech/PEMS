@@ -4,18 +4,22 @@ Owner decision, 2026-12-09 (SCRUM-1218, SCRUM-1013; answers SCRUM-833). The spri
 
 > **Owner, 2026-12-16:** being accepted means that the **definition** of such a page may stay in code. It does not mean hand-written markup: the page should be built by our engines from our components, with a definition held in code. So it still works when the definition store is broken.
 
-> **Owner, 2026-12-24 (SCRUM-1369):** the components and engines of an accepted page must be generic and reusable, like for every other page. The only thing accepted is that the definition comes from code in some folders, not from the database, for now. The folder is `PEMS.Web/AcceptedPages/` (JSON, the schema of the four kinds, no code). SCRUM-1370 converted the sign-in, account, recovery, break-glass and one-time-secret views; only the shell and the engine hosts are still Razor.
+> **Owner, 2026-12-24 (SCRUM-1369):** the components and engines of an accepted page must be generic and reusable, like for every other page. The only thing accepted is that the definition comes from code in some folders, not from the database, for now. (Replaced on 2027-01-01, see below.) SCRUM-1370 converted the sign-in, account, recovery, break-glass and one-time-secret views; only the shell and the engine hosts are still Razor.
 
-## The pages whose definition ships with the program
+## The pages the program shows itself
 
-`PEMS.Web/AcceptedPages/*.json` are resources of the assembly, in the schema of every screen and layout. `CodeDefinitions` reads them and asks no other store; `CodePages` draws them with the page and form engines for a controller that has its own logic. So they open while the definition store is broken or empty.
+> **Owner, 2027-01-01 (SCRUM-1562):** nothing goes around the database. These definitions are seeds like all others, and the program reads them from the database at the start.
 
-| File | Pages | Controller |
+They stand in the modules `admin` and `workspace`, marked `program: true`: read-only in the editor, without an address of their own. `ProgramPages` holds the installed version in memory, so they open when the definition store breaks later; `CodePages` draws them for a controller that has its own logic.
+
+| Screen | Pages | Controller |
 |---|---|---|
-| `account.json` | `sign-in`, `access-denied`, `change-password`, `forgot-password`, `passkeys` | `AccountController` |
-| `account-recovery.json` | `account-recovery`, `account-recovered`, `recovery-codes`, `new-recovery-codes` | `AccountRecoveryController`, `RecoveryCodesController` |
-| `account-reset.json` | `account-reset`, `account-reset-done` | `BreakGlassController` |
-| `values-shown-once.json` | `values-shown-once` | `FormHostController` |
+| `workspace.account` | `sign-in`, `access-denied`, `change-password`, `forgot-password`, `passkeys` | `AccountController` |
+| `admin.account-recovery` | `account-recovery`, `account-recovered`, `recovery-codes`, `new-recovery-codes` | `AccountRecoveryController`, `RecoveryCodesController` |
+| `admin.account-reset` | `account-reset`, `account-reset-done` | `BreakGlassController` |
+| `admin.values-shown-once` | `values-shown-once` | `FormHostController` |
+| `admin.status` | `status-page` | `StatusPage` |
+| `admin.auth-frames` | the frames around them | `_AuthLayout` |
 
 1. The controller names its page by a constant. No address opens one, and a stored definition of the same key is never read in its place.
 2. The controller keeps the logic: who may open the page, what a post does, the headers of the answer. The definition holds the look, the texts (fa and en) and the shape checks of the fields.

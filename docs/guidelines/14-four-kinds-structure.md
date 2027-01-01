@@ -184,7 +184,7 @@ The rule stands in [chapter 10](10-module-development-pattern.md) section 0.2a. 
 
 ## 10. Storage and updates (SCRUM-1315)
 
-- **One row for each file.** The engines read parts, workflows and screens from an index of the published rows (`DefinitionSectionIndex`), rebuilt at a publish. No part of a definition is read from program files at run time.
+- **One row for each file.** The engines read parts, workflows and screens from an index of the published rows (`DefinitionSectionIndex`), rebuilt at a publish. No part of a definition is read from program files at run time (`code_faults.py`, class h); the files are seeds ([chapter 05](05-environment-and-commands.md), "Seeds and migrations").
 - **An update works part by part** (`DefinitionMembers.Upgrade`). The parts a customer changed or removed stay; all others are new. A changed head still gets what the product adds (`DefinitionAdditions`); a changed `access` stays whole.
 - **A part that moved takes the customer's change with it** (`MovedMembers`); what cannot be carried is named in the log.
 - **A definition no longer shipped is archived** only when it is the product's, untouched, without a draft, and serves nothing any more.

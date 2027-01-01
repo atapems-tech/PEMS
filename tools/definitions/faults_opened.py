@@ -341,7 +341,8 @@ def nobody_reaches(s: Shipped):
     known = member_users.users(s.docs)
     worked_out = {w for t in s.texts if "'" in t for w in re.findall(r"'([\w.-]+)'", t)}
     details = {address(str(e.get("page")))[1] for d in s.docs.values() if isinstance(e := d["payload"].get("detail"), dict) and address(str(e.get("page")))}
-    known_ = {*in_the_menu(s), *named_by_the_program(), *worked_out, *details, *(str(m.payload.get("template")) for m in s.held.values())}
+    shown = {page for d in s.docs.values() if d["kind"] == "screen" and d["payload"]["screen"].get("program") for page in d["payload"]["pages"]}   # the program shows them itself
+    known_ = {*shown, *in_the_menu(s), *named_by_the_program(), *worked_out, *details, *(str(m.payload.get("template")) for m in s.held.values())}
     for section in ("pages", "forms", "components"):
         for m in s.of(section):
             if not known.get((section, m.key)) and m.key not in known_:

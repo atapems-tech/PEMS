@@ -979,6 +979,732 @@
             ]
           }
         }
+      },
+      "auth-frame-card": {
+        "title": { "en": "The small sign-in frame", "fa": "قاب کوچک ورود" },
+        "payload": {
+          "program": true,
+          "root": {
+            "tag": "div",
+            "css": "auth-wrapper",
+            "children": [
+              {
+                "tag": "div",
+                "css": "auth-brand",
+                "children": [
+                  { "tag": "div", "css": "auth-brand-icon", "children": [{ "region": "icon" }] },
+                  { "tag": "div", "css": "auth-brand-text", "children": [{ "region": "name" }] }
+                ]
+              },
+              { "tag": "div", "css": "auth-card", "children": [{ "region": "page" }] },
+              { "tag": "div", "css": "auth-footer", "children": [{ "region": "footer" }] }
+            ]
+          }
+        }
+      },
+      "auth-frame-showcase": {
+        "title": { "en": "The wide sign-in frame", "fa": "قاب پهن ورود" },
+        "payload": {
+          "program": true,
+          "root": {
+            "tag": "div",
+            "css": "auth-wrapper auth-wrapper-login",
+            "children": [
+              {
+                "tag": "div",
+                "css": "auth-brand auth-brand-login",
+                "children": [
+                  {
+                    "tag": "div",
+                    "css": "auth-hero-header",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "css": "auth-brand-logo-wrap",
+                        "children": [{ "region": "logo" }, { "tag": "div", "css": "auth-brand-title-group", "children": [{ "region": "name" }] }]
+                      }
+                    ]
+                  },
+                  { "tag": "div", "css": "auth-hero-banner", "children": [{ "region": "banner" }] },
+                  { "region": "features" },
+                  { "tag": "div", "css": "auth-hero-graphic-wrap", "children": [{ "region": "picture" }] }
+                ]
+              },
+              { "tag": "div", "css": "auth-card auth-card-login", "children": [{ "region": "page" }] },
+              { "tag": "div", "css": "auth-footer auth-footer-login", "children": [{ "region": "footer" }] }
+            ]
+          }
+        }
+      },
+      "form-card": {
+        "title": { "en": "A form on a card with links under it", "fa": "فرمی روی کارت با پیوندهایی زیر آن" },
+        "payload": {
+          "program": true,
+          "root": { "tag": "div", "children": [{ "region": "main", "required": true }, { "tag": "div", "css": "auth-links", "children": [{ "region": "links" }] }] }
+        }
+      },
+      "form-showcase": {
+        "title": { "en": "A form on the wide card", "fa": "فرمی روی کارت پهن" },
+        "payload": { "program": true, "root": { "tag": "div", "css": "auth-card-content", "children": [{ "region": "main", "required": true }] } }
+      },
+      "hero-panel": {
+        "title": { "en": "A banner and a panel", "fa": "یک نوار عنوان و یک پنل" },
+        "payload": {
+          "program": true,
+          "root": {
+            "tag": "div",
+            "css": "admin-page-shell",
+            "children": [
+              { "tag": "div", "css": "admin-hero", "children": [{ "region": "hero", "required": true }] },
+              { "tag": "div", "css": "content-card", "children": [{ "region": "main", "required": true }] }
+            ]
+          }
+        }
+      },
+      "message-card": {
+        "title": { "en": "A message in the middle of a card", "fa": "پیامی در میانه‌ی کارت" },
+        "payload": { "program": true, "root": { "tag": "div", "css": "text-center", "children": [{ "region": "main", "required": true }] } }
+      },
+      "one-panel": {
+        "title": { "en": "One panel of text width", "fa": "یک پنل به پهنای متن" },
+        "payload": { "program": true, "root": { "tag": "div", "css": "content-card pems-maxw-720", "children": [{ "region": "main", "required": true }] } }
+      },
+      "two-panels": {
+        "title": { "en": "A text and two panels", "fa": "یک متن و دو پنل" },
+        "payload": {
+          "program": true,
+          "root": {
+            "tag": "div",
+            "children": [
+              { "region": "intro" },
+              { "tag": "div", "css": "content-card mb-3", "children": [{ "region": "first", "required": true }] },
+              { "tag": "div", "css": "content-card", "children": [{ "region": "second", "required": true }] }
+            ]
+          }
+        }
+      }
+    },
+    "screens": {
+      "admin.account-recovery": {
+        "title": { "en": "Recovery of an administrator account", "fa": "بازیابی حساب مدیر" },
+        "description": { "en": "One-time codes: use one, see how many are left, make a new set", "fa": "کدهای یک‌بارمصرف: استفاده، شمار باقی‌مانده و ساخت مجموعه‌ی جدید" },
+        "payload": {
+          "screen": { "module": "admin", "slug": "account-recovery", "program": true },
+          "pages": {
+            "account-recovery": {
+              "title": { "en": "Administrator recovery", "fa": "بازیابی حساب مدیر" },
+              "description": { "en": "A printed code sets a new password without signing in", "fa": "کد چاپ‌شده بدون ورود رمز جدید می‌گذارد" },
+              "layout": "form-card",
+              "frame": "card",
+              "regions": {
+                "main": [
+                  {
+                    "id": "title",
+                    "component": "heading",
+                    "settings": { "level": 2 },
+                    "inputs": { "text": { "en": "Administrator recovery", "fa": "بازیابی حساب مدیر" } }
+                  },
+                  {
+                    "id": "subtitle",
+                    "component": "text",
+                    "settings": { "css": "subtitle" },
+                    "inputs": {
+                      "text": {
+                        "en": "Use one of your printed recovery codes to set a new password. Each code works only once.",
+                        "fa": "با یکی از کدهای بازیابی چاپ‌شده رمز جدید تنظیم کنید. هر کد فقط یک بار کار می‌کند."
+                      }
+                    }
+                  },
+                  {
+                    "id": "account-recovery-form",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "account-recovery-form",
+                        "title": { "en": "Administrator recovery", "fa": "بازیابی حساب مدیر" },
+                        "titleHidden": true,
+                        "action": "/AccountRecovery",
+                        "rules": [
+                          {
+                            "expression": "values.ConfirmPassword == values.NewPassword",
+                            "message": { "en": "The new password and its confirmation do not match.", "fa": "رمز جدید و تکرار آن یکسان نیستند." },
+                            "field": "ConfirmPassword"
+                          }
+                        ],
+                        "submitLabel": { "en": "Recover account", "fa": "بازیابی حساب" },
+                        "submit": { "css": "btn-pems" },
+                        "fields": [
+                          {
+                            "name": "UserName",
+                            "label": { "en": "Username", "fa": "نام کاربری" },
+                            "required": true,
+                            "maxLength": 256,
+                            "autoComplete": "username",
+                            "autoFocus": true
+                          },
+                          {
+                            "name": "Code",
+                            "label": { "en": "Recovery code", "fa": "کد بازیابی" },
+                            "required": true,
+                            "maxLength": 40,
+                            "secret": true,
+                            "placeholder": { "en": "XXXX-XXXX-XXXX-XXXX", "fa": "XXXX-XXXX-XXXX-XXXX" },
+                            "autoComplete": "one-time-code",
+                            "dir": "ltr",
+                            "spellCheck": false
+                          },
+                          {
+                            "name": "NewPassword",
+                            "label": { "en": "New password", "fa": "رمز جدید" },
+                            "kind": "password",
+                            "required": true,
+                            "maxLength": 128,
+                            "autoComplete": "new-password"
+                          },
+                          {
+                            "name": "ConfirmPassword",
+                            "label": { "en": "Confirm new password", "fa": "تکرار رمز جدید" },
+                            "kind": "password",
+                            "required": true,
+                            "autoComplete": "new-password"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "after",
+                    "component": "text",
+                    "settings": { "css": "small text-muted mt-3" },
+                    "inputs": {
+                      "text": {
+                        "en": "After recovery, all sessions of the account are signed out, every administrator is notified and MFA must be enrolled again.",
+                        "fa": "پس از بازیابی، همه‌ی نشست‌های حساب بسته می‌شود، همه‌ی مدیران مطلع می‌شوند و MFA باید دوباره ثبت شود."
+                      }
+                    }
+                  }
+                ],
+                "links": [{ "id": "back", "component": "link", "inputs": { "text": { "en": "← Back to sign in", "fa": "← بازگشت به ورود" }, "href": "/Account/Login" } }]
+              }
+            },
+            "account-recovered": {
+              "title": { "en": "Administrator recovery", "fa": "بازیابی حساب مدیر" },
+              "description": { "en": "The new password is set", "fa": "رمز جدید تنظیم شد" },
+              "layout": "form-card",
+              "frame": "card",
+              "regions": {
+                "main": [
+                  { "id": "title", "component": "heading", "settings": { "level": 2 }, "inputs": { "text": { "en": "Account recovered", "fa": "حساب بازیابی شد" } } },
+                  {
+                    "id": "done",
+                    "component": "alert",
+                    "settings": { "tone": "success", "css": "small" },
+                    "inputs": {
+                      "message": {
+                        "en": "The new password is set and the recovery code is used up. Sign in with the new password and enroll MFA again.",
+                        "fa": "رمز جدید تنظیم شد و کد بازیابی مصرف شد. با رمز جدید وارد شوید و MFA را دوباره ثبت کنید."
+                      }
+                    }
+                  },
+                  {
+                    "id": "left",
+                    "component": "text",
+                    "settings": { "css": "small" },
+                    "inputs": { "text": { "en": "Recovery codes left:", "fa": "کدهای بازیابی باقی‌مانده:" }, "value": "{{params.left}}" }
+                  },
+                  {
+                    "id": "few",
+                    "component": "text",
+                    "settings": { "css": "small text-warning" },
+                    "inputs": {
+                      "text": {
+                        "en": "Few recovery codes are left. Generate a new set from your profile after signing in.",
+                        "fa": "کد بازیابی کمی باقی مانده است. پس از ورود، از پروفایل خود مجموعه‌ی جدید بسازید."
+                      }
+                    },
+                    "visible": "params.few == 'yes'"
+                  }
+                ],
+                "links": [{ "id": "sign-in", "component": "link", "inputs": { "text": { "en": "Sign in →", "fa": "ورود →" }, "href": "/Account/Login" } }]
+              }
+            },
+            "recovery-codes": {
+              "title": { "en": "Recovery codes", "fa": "کدهای بازیابی" },
+              "description": { "en": "The one-time codes of the signed-in administrator", "fa": "کدهای یک‌بارمصرف مدیر واردشده" },
+              "layout": "one-panel",
+              "regions": {
+                "main": [
+                  {
+                    "id": "title",
+                    "component": "heading",
+                    "settings": { "level": 2, "css": "h5 mb-3" },
+                    "inputs": { "text": { "en": "Recovery codes", "fa": "کدهای بازیابی" }, "icon": "bi-shield-lock" }
+                  },
+                  {
+                    "id": "what",
+                    "component": "text",
+                    "inputs": {
+                      "text": {
+                        "en": "If you lose your password or MFA device, one recovery code lets you set a new password from the sign-in page. Each code works once.",
+                        "fa": "اگر رمز یا دستگاه MFA خود را از دست بدهید، با یک کد بازیابی می‌توانید از صفحه‌ی ورود رمز جدید تنظیم کنید. هر کد یک بار کار می‌کند."
+                      }
+                    }
+                  },
+                  {
+                    "id": "left",
+                    "component": "text",
+                    "settings": { "css": "mb-3" },
+                    "inputs": { "text": { "en": "Recovery codes left:", "fa": "کدهای بازیابی باقی‌مانده:" }, "value": "{{params.left}}" }
+                  },
+                  {
+                    "id": "none-left",
+                    "component": "alert",
+                    "settings": { "tone": "warning", "css": "small" },
+                    "inputs": {
+                      "message": {
+                        "en": "You have no recovery codes. Generate a set now and keep it in a safe place.",
+                        "fa": "هیچ کد بازیابی‌ای ندارید. همین حالا یک مجموعه بسازید و جای امن نگه دارید."
+                      }
+                    },
+                    "visible": "params.left == '0'"
+                  },
+                  {
+                    "id": "recovery-codes-form",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "recovery-codes-form",
+                        "title": { "en": "Generate new codes", "fa": "ساخت کدهای جدید" },
+                        "titleHidden": true,
+                        "action": "/RecoveryCodes/Generate",
+                        "variant": "inline",
+                        "submitLabel": { "en": "Generate new codes", "fa": "ساخت کدهای جدید" },
+                        "submit": { "icon": "bi-arrow-repeat" },
+                        "fields": [
+                          {
+                            "name": "CurrentPassword",
+                            "label": { "en": "Current password", "fa": "رمز فعلی" },
+                            "kind": "password",
+                            "required": true,
+                            "autoComplete": "current-password"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "replaces",
+                    "component": "text",
+                    "settings": { "css": "text-body-secondary small mt-2" },
+                    "inputs": {
+                      "text": {
+                        "en": "Generating a new set invalidates every code you have not used yet.",
+                        "fa": "ساخت مجموعه‌ی جدید همه‌ی کدهای استفاده‌نشده‌ی قبلی را باطل می‌کند."
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "new-recovery-codes": {
+              "title": { "en": "Recovery codes", "fa": "کدهای بازیابی" },
+              "description": { "en": "A new set of codes, shown once", "fa": "مجموعه‌ی جدید کدها، فقط یک بار" },
+              "layout": "one-panel",
+              "regions": {
+                "main": [
+                  {
+                    "id": "title",
+                    "component": "heading",
+                    "settings": { "level": 2, "css": "h5 mb-3", "iconClass": "text-success" },
+                    "inputs": { "text": { "en": "New recovery codes:", "fa": "کدهای بازیابی جدید:" }, "icon": "bi-check-circle-fill", "value": "{{params.user}}" }
+                  },
+                  {
+                    "id": "codes",
+                    "component": "secret-reveal",
+                    "inputs": {
+                      "note": {
+                        "en": "Print or download these codes now and keep them offline. They are shown only once; the previous codes no longer work.",
+                        "fa": "این کدها را همین حالا چاپ یا دانلود کنید و جای امن و آفلاین نگه دارید. فقط یک بار نمایش داده می‌شوند و کدهای قبلی دیگر کار نمی‌کنند."
+                      },
+                      "items": []
+                    }
+                  },
+                  {
+                    "id": "generated",
+                    "component": "text",
+                    "settings": { "css": "text-body-secondary small" },
+                    "inputs": { "text": { "en": "Generated:", "fa": "زمان تولید:" }, "value": "{{params.at}}" }
+                  },
+                  { "id": "done", "component": "button", "settings": { "css": "mt-2" }, "inputs": { "label": { "en": "Done", "fa": "پایان" }, "href": "/RecoveryCodes" } }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "admin.account-reset": {
+        "title": { "en": "Emergency reset of an administrator account", "fa": "ریست اضطراری حساب مدیر" },
+        "description": { "en": "Opens only on the server or its management network while a request is present", "fa": "فقط روی سرور یا شبکه‌ی مدیریتی و هنگام وجود درخواست باز می‌شود" },
+        "payload": {
+          "screen": { "module": "admin", "slug": "account-reset", "program": true },
+          "pages": {
+            "account-reset": {
+              "title": { "en": "Break-glass recovery", "fa": "بازیابی اضطراری (break-glass)" },
+              "description": { "en": "Resets an administrator account on the server itself", "fa": "ریست حساب مدیر روی خود سرور" },
+              "layout": "form-card",
+              "frame": "card",
+              "regions": {
+                "main": [
+                  {
+                    "id": "title",
+                    "component": "heading",
+                    "settings": { "level": 2 },
+                    "inputs": { "text": { "en": "Break-glass recovery", "fa": "بازیابی اضطراری (break-glass)" } }
+                  },
+                  {
+                    "id": "open",
+                    "component": "text",
+                    "settings": { "css": "subtitle" },
+                    "inputs": {
+                      "text": {
+                        "en": "A recovery request file is present on the server. This page closes at",
+                        "fa": "فایل درخواست بازیابی روی سرور قرار دارد. این صفحه بسته می‌شود در ساعت"
+                      },
+                      "value": "{{params.until}}"
+                    },
+                    "visible": "params.until != ''"
+                  },
+                  {
+                    "id": "closed",
+                    "component": "text",
+                    "settings": { "css": "subtitle" },
+                    "inputs": {
+                      "text": {
+                        "en": "No recovery request file is present. Paste a vendor recovery token issued for this server.",
+                        "fa": "فایل درخواست بازیابی وجود ندارد. توکن بازیابی فروشنده که برای این سرور صادر شده را وارد کنید."
+                      }
+                    },
+                    "visible": "params.until == ''"
+                  },
+                  {
+                    "id": "refused",
+                    "component": "alert",
+                    "settings": { "tone": "danger", "css": "py-2 px-3 small" },
+                    "inputs": { "message": "{{params.error}}" },
+                    "visible": "params.error != ''"
+                  },
+                  {
+                    "id": "nobody",
+                    "component": "alert",
+                    "settings": { "tone": "warning", "css": "small" },
+                    "inputs": { "message": { "en": "There is no active administrator account to reset.", "fa": "هیچ حساب مدیر فعالی برای ریست وجود ندارد." } },
+                    "visible": "params.accounts == '0'"
+                  },
+                  {
+                    "id": "account-reset-form",
+                    "component": "form",
+                    "inputs": {
+                      "definition": {
+                        "id": "account-reset-form",
+                        "title": { "en": "Break-glass recovery", "fa": "بازیابی اضطراری (break-glass)" },
+                        "titleHidden": true,
+                        "action": "/break-glass",
+                        "submitLabel": { "en": "Reset account", "fa": "ریست حساب" },
+                        "submit": { "css": "btn-danger" },
+                        "fields": [
+                          { "name": "TargetUserId", "label": { "en": "Administrator account", "fa": "حساب مدیر" }, "kind": "select", "options": [] },
+                          {
+                            "name": "VendorToken",
+                            "label": { "en": "Vendor recovery token", "fa": "توکن بازیابی فروشنده" },
+                            "kind": "textArea",
+                            "required": true,
+                            "secret": true,
+                            "dir": "ltr",
+                            "rows": 4,
+                            "spellCheck": false
+                          }
+                        ]
+                      }
+                    },
+                    "visible": "params.accounts != '0'"
+                  },
+                  {
+                    "id": "after",
+                    "component": "text",
+                    "settings": { "css": "small text-muted mt-3" },
+                    "inputs": {
+                      "text": {
+                        "en": "The reset issues a temporary password shown once, forces a password change, resets MFA, signs the account out everywhere and notifies every administrator. The request can be used only once.",
+                        "fa": "ریست یک رمز موقت یک‌بارنمایش صادر می‌کند، تغییر رمز را اجباری و MFA را ریست می‌کند، حساب را از همه‌جا خارج می‌کند و همه‌ی مدیران را مطلع می‌کند. درخواست فقط یک بار قابل استفاده است."
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "account-reset-done": {
+              "title": { "en": "Break-glass recovery", "fa": "بازیابی اضطراری (break-glass)" },
+              "description": { "en": "The temporary password, shown once", "fa": "رمز موقت، فقط یک بار" },
+              "layout": "form-card",
+              "frame": "card",
+              "regions": {
+                "main": [
+                  {
+                    "id": "title",
+                    "component": "heading",
+                    "settings": { "level": 2 },
+                    "inputs": { "text": { "en": "Account reset:", "fa": "حساب ریست شد:" }, "value": "{{params.user}}" }
+                  },
+                  {
+                    "id": "password",
+                    "component": "secret-reveal",
+                    "inputs": {
+                      "note": {
+                        "en": "Copy or print this password now. It cannot be shown again; if it is lost, reset the account again.",
+                        "fa": "همین حالا این رمز را کپی یا چاپ کنید. دوباره نمایش داده نمی‌شود؛ اگر گم شد حساب را دوباره ریست کنید."
+                      },
+                      "items": []
+                    }
+                  },
+                  {
+                    "id": "expires",
+                    "component": "text",
+                    "settings": { "css": "small mb-1" },
+                    "inputs": { "text": { "en": "Expires:", "fa": "انقضا:" }, "value": "{{params.until}}" }
+                  },
+                  {
+                    "id": "next",
+                    "component": "text",
+                    "settings": { "css": "small text-muted" },
+                    "inputs": {
+                      "text": {
+                        "en": "The administrator must change it at the first sign-in and enroll MFA again. All of their sessions were signed out, and every active administrator was notified.",
+                        "fa": "مدیر باید در اولین ورود آن را عوض کند و MFA را دوباره ثبت کند. همه‌ی نشست‌های او بسته شد و همه‌ی مدیران فعال مطلع شدند."
+                      }
+                    }
+                  },
+                  {
+                    "id": "used",
+                    "component": "text",
+                    "settings": { "css": "small text-muted" },
+                    "inputs": { "text": { "en": "The request was used up and the recovery page is closed.", "fa": "درخواست مصرف شد و صفحه‌ی بازیابی بسته است." } }
+                  }
+                ],
+                "links": [{ "id": "sign-in", "component": "link", "inputs": { "text": { "en": "Sign in →", "fa": "ورود →" }, "href": "/Account/Login" } }]
+              }
+            }
+          }
+        }
+      },
+      "admin.auth-frames": {
+        "title": { "en": "The frames around the sign-in pages", "fa": "قاب صفحه‌های ورود" },
+        "description": {
+          "en": "The brand and the footer around a page with \"frame\": card or showcase; the page stands in the region page",
+          "fa": "نشان و پانویس دور صفحه‌ای با \"frame\": card یا showcase؛ خود صفحه در ناحیه page می‌آید"
+        },
+        "payload": {
+          "screen": { "module": "admin", "slug": "auth-frames", "program": true },
+          "pages": {
+            "frame-card": {
+              "title": { "en": "Small frame", "fa": "قاب کوچک" },
+              "description": { "en": "A small card alone on the page", "fa": "کارتی کوچک، تنها روی صفحه" },
+              "layout": "auth-frame-card",
+              "regions": {
+                "icon": [{ "id": "icon", "component": "icon", "inputs": { "name": "bi-diagram-3-fill" } }],
+                "name": [
+                  { "id": "name", "component": "heading", "settings": { "level": 1 }, "inputs": { "text": "PEMS" } },
+                  { "id": "full-name", "component": "text", "inputs": { "text": { "en": "Parmis Enterprise Management System", "fa": "سامانه مدیریت سازمانی پارمیس" } } }
+                ],
+                "footer": [
+                  {
+                    "id": "footer",
+                    "component": "text",
+                    "inputs": { "text": { "en": "© {{params.year}} PEMS — Engineering Command Center", "fa": "© {{params.year}} PEMS — مرکز فرماندهی مهندسی" } }
+                  }
+                ]
+              }
+            },
+            "frame-showcase": {
+              "title": { "en": "Wide frame", "fa": "قاب پهن" },
+              "description": { "en": "The product beside the card", "fa": "معرفی محصول در کنار کارت" },
+              "layout": "auth-frame-showcase",
+              "regions": {
+                "logo": [
+                  { "id": "logo", "component": "image", "settings": { "css": "auth-hero-logo" }, "inputs": { "src": "/images/pems-logo-transparent.png", "alt": "PEMS" } }
+                ],
+                "name": [
+                  { "id": "name", "component": "text", "settings": { "css": "auth-brand-pems" }, "inputs": { "text": "PEMS" } },
+                  { "id": "full-name", "component": "text", "settings": { "css": "auth-brand-full" }, "inputs": { "text": "Parmis Enterprise Management System" } }
+                ],
+                "banner": [
+                  {
+                    "id": "title",
+                    "component": "heading",
+                    "settings": { "level": 2, "css": "auth-story-title" },
+                    "inputs": {
+                      "text": { "en": "Parmis Enterprise Management System", "fa": "سامانه مدیریت یکپارچه سازمانی پارمیس" },
+                      "value": "Parmis Enterprise Management System (PEMS)"
+                    }
+                  },
+                  {
+                    "id": "description",
+                    "component": "text",
+                    "settings": { "css": "auth-story-description" },
+                    "inputs": {
+                      "text": {
+                        "en": "Comprehensive platform to manage operations, resources, processes and performance in a secure, unified and intelligent environment.",
+                        "fa": "پلتفرم جامع مدیریت فرآیندها، منابع، عملیات و عملکرد سازمان در محیطی امن، یکپارچه و هوشمند"
+                      }
+                    }
+                  }
+                ],
+                "features": [
+                  {
+                    "id": "features",
+                    "component": "icon-notes",
+                    "settings": { "variant": "cards", "css": "auth-features-row" },
+                    "inputs": {
+                      "items": [
+                        { "icon": "bi-gear-fill", "title": { "en": "Operations", "fa": "مدیریت عملیات" }, "text": "Operations" },
+                        { "icon": "bi-boxes", "title": { "en": "Resources", "fa": "مدیریت منابع" }, "text": "Resources" },
+                        { "icon": "bi-people-fill", "title": { "en": "HR Management", "fa": "مدیریت منابع انسانی" }, "text": "HR Management" },
+                        { "icon": "bi-database-fill", "title": { "en": "Finance", "fa": "مدیریت مالی" }, "text": "Finance" },
+                        { "icon": "bi-graph-up-arrow", "title": { "en": "Reports & Analytics", "fa": "گزارش‌ها و تحلیل‌ها" }, "text": "Reports & Analytics" }
+                      ]
+                    }
+                  }
+                ],
+                "picture": [
+                  {
+                    "id": "picture",
+                    "component": "image",
+                    "settings": { "css": "auth-refinery-hud-img" },
+                    "inputs": { "src": "/images/pems-refinery-hud-hd.png", "alt": "PEMS Industrial HUD" }
+                  }
+                ],
+                "footer": [
+                  {
+                    "id": "footer",
+                    "component": "text",
+                    "inputs": { "text": { "en": "© {{params.year}} PEMS — Engineering Command Center", "fa": "© {{params.year}} PEMS — مرکز فرماندهی مهندسی" } }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "admin.status": {
+        "title": { "en": "Status", "fa": "وضعیت" },
+        "description": {
+          "en": "The friendly page of a 4xx or 5xx answer: it opens without signing in and without the database",
+          "fa": "صفحه‌ی دوستانه‌ی پاسخ‌های 4xx و 5xx: بدون ورود و بدون پایگاه داده باز می‌شود"
+        },
+        "payload": {
+          "screen": { "module": "admin", "slug": "status", "program": true },
+          "pages": {
+            "status-page": {
+              "layout": "message-card",
+              "frame": "card",
+              "regions": {
+                "main": [
+                  {
+                    "id": "status",
+                    "component": "status-panel",
+                    "settings": { "css": "border-0 shadow-none bg-transparent" },
+                    "inputs": {
+                      "variants": [
+                        {
+                          "codes": [404],
+                          "icon": "bi-compass",
+                          "title": { "en": "Page not found", "fa": "صفحه پیدا نشد" },
+                          "text": { "en": "The page you asked for does not exist or has been moved.", "fa": "صفحه‌ی درخواستی وجود ندارد یا جابه‌جا شده است." }
+                        },
+                        {
+                          "codes": [401, 403],
+                          "icon": "bi-shield-lock",
+                          "title": { "en": "Access denied", "fa": "دسترسی مجاز نیست" },
+                          "text": {
+                            "en": "You do not have permission to open this page. Ask an administrator if you need access.",
+                            "fa": "اجازه‌ی باز کردن این صفحه را ندارید. در صورت نیاز به دسترسی، با مدیر سیستم تماس بگیرید."
+                          }
+                        },
+                        {
+                          "codes": [409],
+                          "icon": "bi-arrow-repeat",
+                          "title": { "en": "The record was changed", "fa": "رکورد تغییر کرده است" },
+                          "text": {
+                            "en": "Someone else changed this record or the data conflicts with what is stored. Reload the page and try again.",
+                            "fa": "شخص دیگری این رکورد را تغییر داده یا داده‌ها با اطلاعات ذخیره‌شده تعارض دارند. صفحه را دوباره باز کنید و تلاش کنید."
+                          }
+                        },
+                        {
+                          "codes": [429],
+                          "icon": "bi-hourglass-split",
+                          "title": { "en": "Too many requests", "fa": "درخواست‌های زیاد" },
+                          "text": {
+                            "en": "Too many requests in a short time. Wait a moment and try again.",
+                            "fa": "در مدت کوتاه درخواست‌های زیادی ارسال شد. کمی صبر کنید و دوباره تلاش کنید."
+                          }
+                        },
+                        {
+                          "codes": [503],
+                          "icon": "bi-cloud-slash",
+                          "title": { "en": "Temporarily unavailable", "fa": "موقتاً در دسترس نیست" },
+                          "text": {
+                            "en": "The service is busy or not reachable right now. Try again in a moment; if it keeps happening, report the request ID below.",
+                            "fa": "سرویس در حال حاضر شلوغ است یا در دسترس نیست. کمی بعد دوباره تلاش کنید؛ اگر تکرار شد، شناسه‌ی درخواست زیر را گزارش دهید."
+                          }
+                        }
+                      ],
+                      "fallback": {
+                        "codes": [],
+                        "icon": "bi-exclamation-triangle",
+                        "title": { "en": "Something went wrong", "fa": "مشکلی پیش آمد" },
+                        "text": {
+                          "en": "The request could not be completed. Please try again; if it keeps happening, report the request ID below.",
+                          "fa": "درخواست انجام نشد. دوباره تلاش کنید؛ اگر تکرار شد، شناسه‌ی درخواست زیر را گزارش دهید."
+                        }
+                      },
+                      "homeUrl": "/",
+                      "backLabel": { "en": "Go back", "fa": "بازگشت" },
+                      "homeLabel": { "en": "Go to the home page", "fa": "رفتن به صفحه‌ی اصلی" },
+                      "codeLabel": { "en": "Error code", "fa": "کد خطا" },
+                      "requestIdLabel": { "en": "Request ID", "fa": "شناسه‌ی درخواست" }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "admin.values-shown-once": {
+        "title": { "en": "Values shown once", "fa": "مقدارهای یک‌بارنمایش" },
+        "description": { "en": "The answer of an action that gives a value only once (a temporary password)", "fa": "پاسخ کنشی که مقداری را فقط یک بار می‌دهد (رمز موقت)" },
+        "payload": {
+          "screen": { "module": "admin", "slug": "values-shown-once", "program": true },
+          "pages": {
+            "values-shown-once": {
+              "title": { "en": "Shown once", "fa": "نمایش یک‌باره" },
+              "description": { "en": "The values an action shows once", "fa": "مقدارهایی که یک کنش فقط یک بار نشان می‌دهد" },
+              "layout": "hero-panel",
+              "regions": {
+                "hero": [{ "id": "title", "component": "text", "inputs": { "text": "{{params.title}}" } }],
+                "main": [
+                  { "id": "values", "component": "secret-reveal", "inputs": { "items": [] } },
+                  {
+                    "id": "back",
+                    "component": "button",
+                    "settings": { "css": "mt-3" },
+                    "inputs": { "label": { "en": "Back", "fa": "بازگشت" }, "href": "/" },
+                    "visible": "params.back == 'yes'"
+                  }
+                ]
+              }
+            }
+          }
+        }
       }
     }
   }

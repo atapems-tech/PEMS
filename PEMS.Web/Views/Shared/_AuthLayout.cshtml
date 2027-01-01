@@ -8,7 +8,7 @@
     var isRtl = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
     // the sign-in page follows the theme too: the same cookie and rule as ThemeController
     var currentTheme = PEMS.Web.Controllers.ThemeController.Normalize(Context.Request.Cookies[PEMS.Web.Controllers.ThemeController.CookieName]);
-    var frame = ViewData["Frame"] as string ?? "card";   // the frame a page definition asks for; AcceptedPages/auth-frames.json
+    var frame = ViewData["Frame"] as string ?? "card";   // the frame a page definition asks for; the screen admin.auth-frames
 }
 <!DOCTYPE html>
 <html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(isRtl ? "rtl" : "ltr")" data-theme="@currentTheme"

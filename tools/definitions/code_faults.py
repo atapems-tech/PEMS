@@ -127,10 +127,20 @@ def scripts_too_early(code: dict[str, str]):
                 yield f"{Path(name).name} {tag[1]}", "is loaded before the helpers it uses: defer"
 
 
+def files_read_at_run_time(code: dict[str, str]):
+    """The definition files are seeds: only the installer reads them, the program reads the database."""
+    for name, text in code.items():
+        for n, line in enumerate(text.splitlines(), 1):
+            if Path(name).name not in INSTALLER and re.search(r"\b(ShippedDefinitionFiles\.(?!Parts\()|new FileDefinitionStore\(|SystemDefinitionSeeder\.FolderName|definitions-system)", line):
+                yield f"{Path(name).name} {n}", "reads the seed files past the database"
+
+
+INSTALLER = {"ShippedDefinitionFiles.cs", "FileDefinitionStore.cs", "SystemDefinitionSeeder.cs", "InstallParts.cs"}
 CLASSES = {
     "a": ("a source without pages", whole_lists), "b": ("a failure nobody is told", failures_not_told), "c": ("the same method twice", methods_twice),
     "d": ("a button without a name", buttons_without_a_name), "e": ("an arrow that points one way", arrows_one_way),
     "f": ("a title in one language", titles_in_one_language), "g": ("a script that comes too early", scripts_too_early),
+    "h": ("a seed file read past the database", files_read_at_run_time),
 }
 ACCEPTED: dict[tuple[str, str], list[str]] = {
     ("a", "a short list of one person or one record, shown whole"): [

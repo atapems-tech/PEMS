@@ -26,7 +26,7 @@ public class BreakGlassController : Controller
     private readonly IBreakGlassService _breakGlass;
     private readonly BreakGlassOptions _options;
     private readonly IStringLocalizer<SharedResource> _localizer;
-    private readonly CodePages _pages;   // AcceptedPages/account-reset.json
+    private readonly CodePages _pages;   // the screen admin.account-reset
 
     public BreakGlassController(IBreakGlassService breakGlass, BreakGlassOptions options, IStringLocalizer<SharedResource> localizer, CodePages pages)
     {

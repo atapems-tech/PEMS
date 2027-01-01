@@ -1,6 +1,5 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
-using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 
 namespace PEMS.Persistence.Definitions;
@@ -14,11 +13,9 @@ public sealed class FixedModels
 {
     public const string Property = "fixed", Kind = "model";
 
-    private static readonly Lazy<FixedModels> Package =
-        new(() => new(ShippedDefinitionFiles.OfKind(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName), Kind)
-        .Select(d => KeyValuePair.Create(d.Key, d.Payload))));
+    private static readonly OfSeeds<FixedModels> Package = new(() => new(InstalledSeeds.OfKind(Kind).Select(d => KeyValuePair.Create(d.Key, d.Payload))));
 
-    /// <summary>The fixed models of the package this application runs with.</summary>
+    /// <summary>The fixed models as the installer stored them.</summary>
     public static FixedModels Shipped => Package.Value;
 
     private readonly Dictionary<string, JsonObject> _payloads = new(StringComparer.Ordinal), _platform = new(StringComparer.Ordinal);

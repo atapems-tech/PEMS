@@ -323,7 +323,7 @@ public sealed class DefinitionSectionsTests : IDisposable
         return ShippedKinds.Build(registry, new ComponentManifestCatalog(registry));
     }
 
-    private FileDefinitionStore Store() => new(Kinds(), new DefinitionLimits(), new DefinitionFileOptions { Folder = _folder, FailOnInvalid = false, Watch = false });
+    private FileDefinitionStore Store() => new(Kinds(), new DefinitionLimits(), new DefinitionFileOptions { Folder = _folder, FailOnInvalid = false });
 
     private void Write(string kind, string key, JsonObject envelope)
     {
@@ -362,7 +362,7 @@ public sealed class DefinitionSectionsTests : IDisposable
     {
         var (container, sourceKey) = AdminContainer();
         Write("model", "admin.change-set", Envelope("model", "admin.change-set", container));
-        using var store = Store();
+        var store = Store();
 
         Assert.True(store.Problems.Count == 0, string.Join("; ", store.Problems.Select(p => p.File + p.Pointer + " " + p.Message)));
         var page = await store.GetPublishedAsync("page", "kpi");
@@ -383,9 +383,9 @@ public sealed class DefinitionSectionsTests : IDisposable
         var (container, _) = AdminContainer();
         Write("model", "admin.change-set", Envelope("model", "admin.change-set", container));
         Write("screen", "kpi", Envelope("screen", "kpi", DefinitionSections.ScreenOf("page", "kpi", ShippedDefinitions.Payload("page", "kpi"))!));
-        using var store = Store();
+        var store = Store();
         Assert.Contains(store.Problems, p => p.File == "screen/core/kpi.json" && p.Message.Contains("model/core/admin.change-set.json", StringComparison.Ordinal));
-        Assert.Throws<InvalidOperationException>(() => new FileDefinitionStore(Kinds(), new DefinitionLimits(), new DefinitionFileOptions { Folder = _folder, Watch = false }));
+        Assert.Throws<InvalidOperationException>(() => new FileDefinitionStore(Kinds(), new DefinitionLimits(), new DefinitionFileOptions { Folder = _folder }));
     }
 
     [Fact]
@@ -394,7 +394,7 @@ public sealed class DefinitionSectionsTests : IDisposable
         var (container, _) = AdminContainer();
         container["pages"]!["kpi"]!["payload"] = new JsonObject { ["regions"] = "not-an-object" };
         Write("model", "admin.change-set", Envelope("model", "admin.change-set", container));
-        using var store = Store();
+        var store = Store();
         Assert.Contains(store.Problems, p => p.Pointer.StartsWith("/payload/pages/kpi/payload", StringComparison.Ordinal));
         Assert.Empty(store.All);   // an invalid container gives nothing, as an invalid file does
     }
@@ -419,16 +419,6 @@ public sealed class DefinitionSectionsTests : IDisposable
         Assert.Equal("page", (string?)page.Envelope["kind"]);
         Same(ShippedDefinitions.Load("page", "kpi")["payload"]!.ToJsonString(), page.PayloadJson);
         Assert.Contains(ShippedDefinitionFiles.OfKind(_folder, "model"), d => d.Key == "admin.change-set");
-    }
-
-    [Fact]
-    public void The_admin_bootstrap_reads_the_head_of_an_admin_model()
-    {
-        var (container, _) = AdminContainer();
-        Write("model", "admin.change-set", Envelope("model", "admin.change-set", container));
-        var model = Assert.Single(AdminModule.ShippedModels(_folder));
-        Assert.Equal("admin.change-set", model.Key);
-        Same(ShippedDefinitions.Payload("model", "admin.change-set").ToJsonString(), model.PayloadJson);
     }
 
     [Fact]

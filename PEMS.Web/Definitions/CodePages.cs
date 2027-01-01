@@ -13,7 +13,7 @@ using PEMS.UI.Rendering;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>What a controller gives a page of <see cref="CodeDefinitions"/> besides its definition. All of it is data: it is shown as it is, never read as a
+/// <summary>What a controller gives a page of <see cref="ProgramPages"/> besides its definition. All of it is data: it is shown as it is, never read as a
 /// definition.</summary>
 public sealed record CodePageData
 {
@@ -27,7 +27,7 @@ public sealed record CodePageData
     public IReadOnlyDictionary<string, object> Parts { get; init; } = new Dictionary<string, object>();
 }
 
-/// <summary>Draws a page of <see cref="CodeDefinitions"/> for a controller that has its own logic, and reads the post of its form. Who may open the page, what
+/// <summary>Draws a page of <see cref="ProgramPages"/> for a controller that has its own logic, and reads the post of its form. Who may open the page, what
 /// a post does and which headers the answer has stay with the controller, which names the page by a constant, never by a value of the request.</summary>
 public sealed class CodePages(IPemsComponentRenderer renderer, ComponentManifestCatalog catalog, IAntiforgery antiforgery, IHttpContextAccessor http,
     ILogger<CodePages> log, TimeProvider? clock = null)
@@ -86,17 +86,16 @@ public sealed class CodePages(IPemsComponentRenderer renderer, ComponentManifest
     {
         var culture = CultureInfo.CurrentUICulture;
         var request = new PipelineRequest("page", definition.Key, "core", culture.TwoLetterISOLanguageName, [], null, values);
-        var shown = await new PageRenderer(renderer, catalog, CodeDefinitions.Instance, antiforgery: antiforgery, http: http)
+        var shown = await new PageRenderer(renderer, catalog, new ProgramPages(), antiforgery: antiforgery, http: http)
             .RenderAsync(new ResolvedDefinition(definition, payload), request, culture, drawn: drawn);
         // the part only: the text of a problem may repeat a value
         foreach (var problem in shown.Problems)
-            log.LogError("Page {Page} of the code definitions: {Part} was not drawn.", definition.Key, problem.Split(':')[0]);
+            log.LogError("Page {Page} of the program: {Part} was not drawn.", definition.Key, problem.Split(':')[0]);
         return shown;
     }
 
     private static async Task<PublishedDefinition> PageAsync(string page)
-        => await CodeDefinitions.Instance.GetPublishedAsync("page", page)
-            ?? throw new InvalidOperationException($"The page '{page}' is not one of the code definitions.");
+        => await new ProgramPages().GetPublishedAsync("page", page) ?? throw new InvalidOperationException($"The page '{page}' is not one the program shows itself.");
 
     private static IEnumerable<JsonObject> Parts(JsonObject payload) => payload["regions"]!.AsObject().SelectMany(r => r.Value!.AsArray()).OfType<JsonObject>();
 

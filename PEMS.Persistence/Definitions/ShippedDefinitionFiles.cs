@@ -12,6 +12,9 @@ public sealed record ShippedFileDefinition(string Kind, string Key, string AppKe
 {
     public JsonObject Payload => Envelope["payload"] as JsonObject ?? [];
     public string PayloadJson => Payload.ToJsonString();
+
+    /// <summary>It belongs to what the program itself shows: a screen or a layout marked <c>program</c>.</summary>
+    public bool Program { get; init; }
 }
 
 /// <summary>Reads the parts of the shipped package folder (<c>{kind}/{appKey}/{key}.json</c>) by kind and key, through the same
@@ -45,26 +48,33 @@ public static class ShippedDefinitionFiles
         var items = new List<ShippedFileDefinition>();
         var pieces = Pieces(folder);
         foreach (var file in files)
-        {
-            if (Read(file) is not { } envelope || envelope["payload"] is not JsonObject payload || Word(envelope["kind"]) is not { } kind) continue;
-            var key = Word(envelope["key"]) ?? Path.GetFileNameWithoutExtension(file);
-            var appKey = Word(envelope["appKey"]) ?? "core";
-            var container = DefinitionSections.Expand(kind, key, payload, pieces);
-            foreach (var held in container.Definitions)
-            {
-                var (title, description) = held.TextsIn(envelope["title"]?.ToJsonString(), envelope["description"]?.ToJsonString());
-                var made = new JsonObject
-                {
-                    ["kind"] = held.Kind, ["key"] = held.Key, ["appKey"] = held.AppKey ?? appKey,
-                    ["version"] = held.Version ?? (WholeNumber(envelope["version"]) is { } n and > 0 ? n : 1),
-                    ["title"] = title is null ? null : JsonNode.Parse(title),
-                };
-                if (description is not null) made["description"] = JsonNode.Parse(description);
-                made["payload"] = JsonNode.Parse(held.PayloadJson);
-                items.Add(new(held.Kind, held.Key, held.AppKey ?? appKey, file, made));
-            }
-        }
+            if (Read(file) is { } envelope) items.AddRange(Parts(file, envelope, pieces));
         Indexes[full] = new Index(stamp, items);
+        return items;
+    }
+
+    /// <summary>The parts one definition gives, its head among them.</summary>
+    public static IReadOnlyList<ShippedFileDefinition> Parts(string file, JsonObject envelope, ModulePieces pieces)
+    {
+        if (envelope["payload"] is not JsonObject payload || Word(envelope["kind"]) is not { } kind) return [];
+        var items = new List<ShippedFileDefinition>();
+        var key = Word(envelope["key"]) ?? Path.GetFileNameWithoutExtension(file);
+        var program = ReadOnlyParts.OfProgram(kind, payload).Select(at => at + "/").ToList();
+        var appKey = Word(envelope["appKey"]) ?? "core";
+        var container = DefinitionSections.Expand(kind, key, payload, pieces);
+        foreach (var held in container.Definitions)
+        {
+            var (title, description) = held.TextsIn(envelope["title"]?.ToJsonString(), envelope["description"]?.ToJsonString());
+            var made = new JsonObject
+            {
+                ["kind"] = held.Kind, ["key"] = held.Key, ["appKey"] = held.AppKey ?? appKey,
+                ["version"] = held.Version ?? (WholeNumber(envelope["version"]) is { } n and > 0 ? n : 1),
+                ["title"] = title is null ? null : JsonNode.Parse(title),
+            };
+            if (description is not null) made["description"] = JsonNode.Parse(description);
+            made["payload"] = JsonNode.Parse(held.PayloadJson);
+            items.Add(new(held.Kind, held.Key, held.AppKey ?? appKey, file, made) { Program = program.Any(at => (held.Place + "/").StartsWith(at, StringComparison.Ordinal)) });
+        }
         return items;
     }
 

@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-16
+- **Changed 2027-01-01 (SCRUM-1562):** the files are seeds of the database; the hot reload from files is gone ([chapter 05](../../docs/guidelines/05-environment-and-commands.md), "Seeds and migrations").
 - **Decided by:** Hamid Maleki (owner): files in the data layer with hot reload; texts inline as TranslatableText; page templates are components named by the definition (answers of 2026-11-16)
 - **Plan rows:** #572 (SCRUM-572); builds on ADR-0008, ADR-0010, ADR-0011, ADR-0013; Sprint 3 moves the files into database tables (SCRUM-417)
 - **Sources:** [METADATA_REGISTRY_DESIGN.md](../../docs/architecture/METADATA_REGISTRY_DESIGN.md), ADR-0011 points 3, 7 and 8

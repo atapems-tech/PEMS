@@ -11,5 +11,6 @@ description: Check merged PEMS work: build the QA checklist, try it in the runni
 - **Both languages and directions, both themes, narrow width;** console, network and the program's log are clean.
 - **Definitions:** change one field in the editor, publish, refresh the user's page, see it; take it back.
 - **Differences from before** stand in `docs/qa/DIFFERENCES_FROM_BEFORE.md` as improvement or limitation; they do not hold an issue.
+- **A fault is proven:** what you did, what happened, what is right. "Could be better" is none (guideline 16 section 5).
 - **A fault** becomes a Bug (`pems-bug`), with what you saw. Only synthetic data; never demo, staging or a customer's database.
 - **Result:** a comment with what passed, what failed, what was not tried. Done is set after this check, not by the author.

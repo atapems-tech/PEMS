@@ -14,4 +14,6 @@ description: On any go-ahead in PEMS (continue, next, yes, a task): fetch main, 
 7. **Join once:** the shared build, the light tests (`pems-test-gates`), the pull request, the merge, In Review, the clean-up of the merged branch. Each of these has one named owner.
 8. **Go on** with the next batch without asking, until the work the owner gave is finished. Then report and propose.
 
+**One touch, one audit, one job until 100, then closed** (guideline 16). No patch, in code or in a plan.
+
 A blocker is done first or routed, it is no stop. Ask only for wider access, customer data, a dropped capability, cancelling an issue, a changed guard or lock file.

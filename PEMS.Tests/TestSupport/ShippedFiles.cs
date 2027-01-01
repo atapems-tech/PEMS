@@ -14,7 +14,7 @@ internal static class ShippedFiles
     {
         var registry = new PemsComponentRegistry();
         return new(ShippedKinds.Build(registry, new ComponentManifestCatalog(registry)), new DefinitionLimits(),
-            new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName), Watch = false });
+            new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName) });
     });
 
     public static FileDefinitionStore Store => Read.Value;

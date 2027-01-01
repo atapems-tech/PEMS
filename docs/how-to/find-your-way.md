@@ -32,7 +32,7 @@ What no file says is derived from the model: lists, forms and pages by `ModelDef
 
 ## The way of a definition
 
-1. A file in `PEMS.Persistence/Definitions/System/{model,module}/core/` ships; `SystemDefinitionSeeder.cs` brings it into the database at the start and keeps what the customer changed.
+1. A file in `PEMS.Persistence/Definitions/System/{model,module}/core/` is a seed; `SystemDefinitionSeeder.cs` writes it into the database at the start and keeps what a customer changed.
 2. The short forms are written out by `DefinitionSections.cs` with `ModelSections.cs`, `StepShapes.cs`, `PartShapes.cs`, `SharedPieces.cs` and `StandardTexts.cs`. An engine reads only the full form.
 3. `ModelRecords.cs` makes of a model what the record engine reads; `ModelSchema.cs` makes its table.
 4. The editor is one page, `core.definition-studio` in `module/core/core.json`; its forms stand in `model/core/core.definition.json`. Its strips and cards are `DefinitionSectionsProvider.cs`, `DefinitionCardsProvider.cs` and `DefinitionLinesProvider.cs` over `StudioView.cs`.

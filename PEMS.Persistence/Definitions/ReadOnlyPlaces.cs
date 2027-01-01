@@ -28,7 +28,8 @@ public sealed class ReadOnlyPlaces
             .Where(p => p.Part.Platform || row.PublishedVersion is not null);
         if (!head && row.PublishedVersion is not null) places = places.Concat(Inside(row.Kind, document, shown!.Published));
         return new(held is null || head ? places
-            : places.Where(p => Under(p.Pointer, held.Pointer)).Select(p => (Pointer: held.Inside(p.Pointer), p.Part)));
+            : places.Where(p => Under(p.Pointer, held.Pointer) || Whole(p.Pointer, held.Pointer))
+                .Select(p => (Pointer: Whole(p.Pointer, held.Pointer) ? "" : held.Inside(p.Pointer), p.Part)));
     }
 
     // the basics of the workflows of a model and the screens of a module; one that is only being made is still free
@@ -47,6 +48,7 @@ public sealed class ReadOnlyPlaces
     /// </summary>
     public IEnumerable<(string Pointer, ReadOnlyPart Part)> Under(JsonObject document, string at)
     {
+        if (_places.FirstOrDefault(p => p.Pointer.Length == 0) is { Part: { } all }) return [("", all)];
         var depth = JsonPointer.Segments(at).Count;
         if (depth > 0 && At(at) is { } whole) return [(at, whole)];
         return _places.Where(p => (depth == 0 || Under(p.Pointer, at)) && JsonPointer.Resolve(document, p.Pointer) is not null
@@ -77,6 +79,9 @@ public sealed class ReadOnlyPlaces
     /// <summary>The product's head of a platform model; null for any other definition.</summary>
     private static JsonObject? PlatformOf(string appKey, string kind, string key)
         => kind == FixedModels.Kind && appKey == "core" ? FixedModels.Shipped.PlatformOf(key) : null;
+
+    // the held part is the read-only place, or stands in it
+    private static bool Whole(string place, string held) => place == held || Under(held, place);
 
     private static bool Under(string pointer, string place) => pointer.StartsWith(place + "/", StringComparison.Ordinal);
 

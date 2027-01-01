@@ -12,7 +12,7 @@ description: Start of any PEMS coding task: the order of the work, the rules tha
 2. `python tools/module-guard/plan_check.py <plan or module key>`: each need fits a definition, or is a generic input of an engine or component.
 3. Branch `feature/SCRUM-n-name-<person>` from the newest `main`.
 4. Write. Every file you touch is better afterwards: shorter, one home for each thing, nothing left that is no longer used.
-5. Read your change once line by line, then run the Python checks: `module_code.py --explain`, `guard.py`, `simple.py`, `file_audit.py --check` (all in `tools/module-guard`, with `--base origin/main`).
+5. Read your change once line by line. After the commit: `python tools/definitions/score.py --ready` (audit and guards). What it calls `TOUCHED` is repaired in this job; then the files are closed (guideline 16).
 6. Tests by `pems-test-gates`; one shared build for the batch.
 7. Pull request, merge, Jira In Review, a lesson if there is one.
 
