@@ -94,7 +94,7 @@
       "tab-list": {
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 360 },
-        "buttons": [{ "use": "maintenance.tab-switch", "with": { "toggle": "{toggle}" } }],
+        "buttons": [{ "use": "maintenance.tab-switch", "with": { "toggle": "{toggle}", "id": "{id}" } }],
         "buttonsWidth": 160,
         "args": { "id": "g-{tab}", "idField": "{id}" }
       },
@@ -103,7 +103,7 @@
         "with": { "toggle": "{toggle}", "tab": "{tab}", "id": "{id}" },
         "buttons": [
           { "key": "edit", "url": "/f/{toggle}/{{id}}", "method": "get", "permission": "MaintenanceMasterData.Edit" },
-          { "use": "maintenance.tab-switch", "with": { "toggle": "{toggle}" } }
+          { "use": "maintenance.tab-switch", "with": { "toggle": "{toggle}", "id": "{id}" } }
         ],
         "buttonsWidth": 160
       },

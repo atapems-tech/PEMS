@@ -87,11 +87,22 @@
           "title": { "en": "Contract: Documents", "fa": "قرارداد: اسناد" },
           "version": 2,
           "permission": "Contracts.View",
-          "fields": ["contractId", "documentNo", "title", "documentType", "clauseReference", "status", "created-at"],
+          "fields": [
+            "contractId",
+            "documentNo",
+            "title",
+            "documentType",
+            "clauseReference",
+            "status",
+            "created-at",
+            { "name": "frozen", "hidden": true },
+            { "name": "on-hold", "hidden": true }
+          ],
+          "computed": [{ "name": "canEdit", "expression": "row.frozen != true and row['on-hold'] != true and coalesce(row.status, 'Draft') == 'Draft'" }],
           "sort": ["-created-at"],
           "as": { "createdDate": "created-at", "documentId": "id" }
         },
-        "buttons": [{ "key": "edit", "url": "/f/contract-document/{id}", "permission": "Contracts.Edit", "showWhen": "row.status == 'Draft'" }],
+        "buttons": [{ "key": "edit", "url": "/f/contract-document/{id}", "permission": "Contracts.Edit", "showWhen": "row.canEdit == true" }],
         "buttonsWidth": 80
       }
     },

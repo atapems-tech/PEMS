@@ -14,7 +14,7 @@ public static partial class ModelFlowActors
     /// <summary>The start rows of one record, newest first: their transition, employee and legacy mark (a record has few; more than this many restarts is not
     /// expected).</summary>
     public const string StartRowsSelect = """
-        SELECT TOP (20) [transition], [employee], [legacy] FROM [admin].[workflow-history]
+        SELECT TOP (20) [transition], [employee], [legacy], [created-by] FROM [admin].[workflow-history]
         WHERE [module] = @p0 AND [model] = @p1 AND [record] = @p2 AND ISNULL([legacy], 0) = 0 AND ([transition] IS NULL{0}) ORDER BY [id] DESC;
         """;
 
@@ -76,8 +76,9 @@ public static partial class ModelFlowActors
     /// explicit one; null when neither does.</summary>
     public static FlowCheck? Refusal(FlowTransition transition, FlowParties parties)
     {
-        if (transition.FromResponsible && Same(parties.Actor, parties.Initiator)) return new(false, true, InitiatorMayNotActOnApproval);
-        return SeparationOfDuties(transition.ForbidInitiator, parties.Actor, parties.Initiator) ? new(false, true, InitiatorMayNotTakeThisStep) : null;
+        if (transition.FromResponsible && (parties.Own || Same(parties.Actor, parties.Initiator))) return new(false, true, InitiatorMayNotActOnApproval);
+        return SeparationOfDuties(transition.ForbidInitiator, parties.Actor, parties.Initiator) || transition.ForbidInitiator && parties.Own
+            ? new(false, true, InitiatorMayNotTakeThisStep) : null;
     }
 
     /// <summary>Whether a step needs the parties at all (so a flow without separation of duties reads nothing more).</summary>
@@ -93,8 +94,12 @@ public static partial class ModelFlowActors
 
     /// <summary>The initiator: the employee of the newest start row of <paramref name="newestFirst"/> (null when that row has none, or there is no start
     /// row).</summary>
-    public static int? Initiator(ModelFlow flow, IEnumerable<IReadOnlyDictionary<string, object?>> newestFirst)
-        => newestFirst.FirstOrDefault(r => IsStartRow(flow, r)) is { } start ? Employee(start.GetValueOrDefault("employee")) : null;
+    public static int? Initiator(ModelFlow flow, IEnumerable<IReadOnlyDictionary<string, object?>> newestFirst) => Start(flow, newestFirst).Employee;
+
+    /// <summary>Who started the flow: the employee and the user name of the newest start row.</summary>
+    public static FlowStarter Start(ModelFlow flow, IEnumerable<IReadOnlyDictionary<string, object?>> newestFirst)
+        => newestFirst.FirstOrDefault(r => IsStartRow(flow, r)) is { } start
+            ? new(Employee(start.GetValueOrDefault("employee")), start.GetValueOrDefault("created-by") as string) : new(null, null);
 
     /// <summary>The employee id of a stored value (int, or a wider number as a reader may give it); null for none.</summary>
     public static int? Employee(object? value) => value switch
@@ -126,7 +131,11 @@ public static partial class ModelFlowActors
     /// <summary>The initiator of one record from its history: null when the history table or its employee column is not made yet (<see cref="NotMadeYet"/>).
     /// Every other database error propagates, so a step with separation of duties fails (nothing is written) rather than being let through unchecked.</summary>
     public static async Task<int?> InitiatorAsync(PEMSDbContext db, ModelFlow flow, RecordModel type, int id, CancellationToken ct)
-        => Initiator(flow, await StartRowsAsync(db, flow, type, id, ct));
+        => (await StarterAsync(db, flow, type, id, ct)).Employee;
+
+    /// <summary><see cref="InitiatorAsync"/> with the user name.</summary>
+    public static async Task<FlowStarter> StarterAsync(PEMSDbContext db, ModelFlow flow, RecordModel type, int id, CancellationToken ct)
+        => Start(flow, await StartRowsAsync(db, flow, type, id, ct));
 
     private static async Task<IReadOnlyList<Dictionary<string, object?>>> StartRowsAsync(PEMSDbContext db, ModelFlow flow, RecordModel type, int id,
         CancellationToken ct)
@@ -136,7 +145,7 @@ public static partial class ModelFlowActors
         var parameters = new List<object?> { module, model, id };
         var list = starts.Count == 0 ? "" : $" OR [transition] IN ({string.Join(", ", starts.Select(s => RecordDb.Param(parameters, s)))})";
         try { return await RecordDb.RowsAsync(db, StartRowsSelect.Replace("{0}", list, StringComparison.Ordinal), parameters,
-            ["transition", "employee", "legacy"], ct); }
+            ["transition", "employee", "legacy", "created-by"], ct); }
         catch (SqlException e) when (NotMadeYet(e.Number)) { return []; }
     }
 
@@ -161,8 +170,8 @@ public static partial class ModelFlowActors
 
     public static async Task<FlowParties> PartiesAsync(PEMSDbContext db, ModelFlow flow, RecordModel type, int id, string? userName, CancellationToken ct,
         bool withTask = false)
-        => new(await EmployeeOfAsync(db, userName, ct), await InitiatorAsync(db, flow, type, id, ct)) { Task = withTask ? await OpenTaskAsync(db, type, id, ct)
-            : null };
+        => new FlowParties(await EmployeeOfAsync(db, userName, ct), null) { Task = withTask ? await OpenTaskAsync(db, type, id, ct) : null }
+            .With(await StarterAsync(db, flow, type, id, ct), userName);
 
     // ---- responsible statuses
 

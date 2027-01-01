@@ -205,7 +205,16 @@
             "handler": "record.update",
             "permission": "StoreRequisition.Create",
             "rules": "correct",
-            "map": ["materialItemId", "requestedQuantity"]
+            "map": ["materialItemId", "requestedQuantity"],
+            "deny": [
+              {
+                "when": "not isEmpty(row['work-order-material']) and (text(values.materialItemId) != text(row['material-item']) or number(values.requestedQuantity) > row['requested-quantity'])",
+                "message": {
+                  "en": "This line covers a need of a work order: its material stays and its quantity can only be lowered. Add another line for more.",
+                  "fa": "این ردیف نیاز یک دستور کار را پوشش می‌دهد: ماده‌ی آن تغییر نمی‌کند و مقدار آن فقط کم می‌شود. برای مقدار بیشتر ردیف دیگری بیفزایید."
+                }
+              }
+            ]
           }
         },
         "fields": [

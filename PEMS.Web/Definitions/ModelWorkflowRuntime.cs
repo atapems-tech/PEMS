@@ -275,15 +275,15 @@ public static partial class ModelFlows
         {
             // The initiator is read too when the flow has a responsible status (a requester-manager resolves from it), and the open task for a step that leaves
             // one
-            var initiator = ModelFlowActors.Needs(candidate) || flow.Statuses.Any(s => s.Responsible)
-                ? await ModelFlowActors.InitiatorAsync(db, flow, type, id, ct) : null;
-            var parties = new FlowParties(actor, initiator)
+            var parties = new FlowParties(actor, null)
             {
                 Task = candidate.FromResponsible ? await ModelFlowActors.OpenTaskAsync(db, type, id, ct)
                     : null, VoteAs = invocation.Values.GetValueOrDefault(ModelFlowActors.VoteAs)
             };
+            if (ModelFlowActors.Needs(candidate) || flow.Statuses.Any(s => s.Responsible))
+                parties = parties.With(await ModelFlowActors.StarterAsync(db, flow, type, id, ct), invocation.UserName);
             var check = await CheckAsync(services, type, candidate, row, invocation.Roles, invocation.UserName, ct, parties);
-            if (check.Allowed) return new(candidate, actor, initiator);
+            if (check.Allowed) return new(candidate, actor, parties.Initiator);
             if (check.Offered || listed.Count == 1) offered ??= check.Reason ?? EngineText("model.youMayNotTakeStep");
         }
         return new(null, actor, null, offered ?? ModelFlowActors.NotACandidate);

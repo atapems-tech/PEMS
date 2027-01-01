@@ -139,7 +139,7 @@ public sealed class OneDataEngineShippedTests
         foreach (var button in buttons)
         {
             var changes = new Dictionary<string, object?> { ["decision"] = null };
-            Assert.Null(RecordWrites.ApplyDefaults(model, ShippedDefinitions.Payload("action", button)["parameters"] as JsonObject, changes, "sara", isNew: false));
+            Assert.Null(RecordWrites.ApplyDefaults(model, ShippedDefinitions.Payload("action", button)["parameters"] as JsonObject, changes, "sara", stored: new Dictionary<string, object?>()));
             Assert.Equal(button.EndsWith("-exclude", StringComparison.Ordinal) ? "Exclude" : "Include", changes["decision"]);
         }
     }

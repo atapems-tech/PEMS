@@ -49,6 +49,15 @@ public sealed class ModelUniqueSqlTests
     }
 
     [Fact]
+    public async Task Of_many_who_save_the_same_code_at_once_one_succeeds()
+    {
+        await using var h = await ModelSqlHarness.StartAsync(("ticket", Ticket));
+        var all = await Task.WhenAll(Enumerable.Range(0, 8).Select(i => Task.Run(() => h.CreateAsync("ticket", Map, Values("hardware", i % 2 == 0 ? "A1" : " a1", "Printer " + i)))));
+        Assert.Single(all, o => o.Ok);
+        Assert.Single(await h.ColumnAsync("ticket", "code"));
+    }
+
+    [Fact]
     public async Task The_same_name_under_another_category_is_allowed()
     {
         await using var h = await ModelSqlHarness.StartAsync(("ticket", Ticket));

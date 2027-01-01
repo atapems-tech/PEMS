@@ -247,9 +247,10 @@
             },
             {
               "id": "actions",
+              "bindings": { "record": { "source": "/d/meeting-head" } },
               "blocks": [
-                { "href": "/f/meeting-update-minutes/{{params.id}}?meetingId={{params.id}}", "text": { "en": "Minutes and status", "fa": "صورتجلسه و وضعیت" } },
-                { "href": "/f/meeting-add-attendee?meeting={{params.id}}", "text": { "en": "Add an attendee", "fa": "افزودن شرکت‌کننده" } },
+                { "href": "/f/meeting-update-minutes/{{params.id}}?meetingId={{params.id}}", "text": { "en": "Minutes and status", "fa": "صورتجلسه و وضعیت" }, "showWhen": "record.canChange == true" },
+                { "href": "/f/meeting-add-attendee?meeting={{params.id}}", "text": { "en": "Add an attendee", "fa": "افزودن شرکت‌کننده" }, "showWhen": "record.canChange == true" },
                 { "href": "/f/meeting-add-action-item?relatedId={{params.id}}", "text": { "en": "Add an action item", "fa": "افزودن اقدام" } },
                 { "href": "/p/meetings", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
@@ -264,7 +265,7 @@
             "fields": ["title", "meetingDate", "location", "organizerName", "project", "status", "agenda", "minutesNotes"],
             "where": { "id": "param:id" },
             "lookups": { "projectName": "project.{project-name}" },
-            "computed": [{ "name": "statusText", "expression": "row.status", "texts": "tasks.meeting.status" }],
+            "computed": [{ "name": "statusText", "expression": "row.status", "texts": "tasks.meeting.status" }, { "name": "canChange", "gate": "change" }],
             "as": { "meetingId": "id", "statusCode": "status", "status": "statusText" }
           }
         }

@@ -471,6 +471,8 @@
               },
               "values": { "resourceId": "step:rev.contract" }
             },
+            { "as": "c", "handler": "record.read", "id": "step:rev.contract" },
+            { "use": "supply.running-contract-only" },
             {
               "as": "approved",
               "handler": "record.update",
@@ -489,6 +491,7 @@
             {
               "as": "value",
               "handler": "record.update",
+              "when": "!isEmpty(steps.rev['new-value'])",
               "id": "step:rev.contract",
               "gate": "approve",
               "map": ["currentValue"],

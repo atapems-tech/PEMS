@@ -113,6 +113,24 @@
         "match": { "id": "communicationId", "package": "packageId" },
         "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." }
       },
+      "running-contract-only": {
+        "as": "state",
+        "handler": "values.compute",
+        "parameters": {
+          "refuse": [
+            {
+              "when": "!(values.state in ['signed', 'effective'])",
+              "model": "supply.contract",
+              "message": {
+                "en": "A value change is only allowed for a signed or effective contract (current status: {state}).",
+                "fa": "تغییر ارزش قرارداد فقط برای قرارداد امضاشده/فعال مجاز است (وضعیت فعلی: {state})."
+              }
+            }
+          ],
+          "values": { "ok": "'true'" }
+        },
+        "values": { "state": "step:c.state" }
+      },
       "read-line": {
         "as": "line",
         "handler": "record.read",

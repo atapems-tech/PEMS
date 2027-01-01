@@ -1563,7 +1563,8 @@
                 "quantity": "quantity",
                 "reason": "free-text-reason",
                 "requiredDate": "required-date",
-                "unitPrice": "unit-price"
+                "unitPrice": "unit-price",
+                "warehouseId": "warehouse-id"
               },
               "model": "supply.po-line"
             },
@@ -1571,20 +1572,6 @@
               "id": "field:lineId",
               "reason": "step:c.reason"
             }
-          },
-          {
-            "as": "place",
-            "handler": "record.update",
-            "parameters": {
-              "map": {
-                "warehouseId": "warehouse-id"
-              },
-              "model": "supply.po-line"
-            },
-            "values": {
-              "id": "field:lineId"
-            },
-            "when": "!isEmpty(values.warehouseId)"
           }
         ]
       },

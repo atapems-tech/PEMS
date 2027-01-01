@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "QC discipline", "fa": "دیسیپلین کنترل کیفیت" },
-  "description": { "en": "The disciplines of quality control, on the QCDisciplines table; read only.", "fa": "دیسیپلین‌های کنترل کیفیت، روی جدول QCDisciplines؛ فقط خواندنی." },
+  "description": { "en": "The disciplines of quality control, on the QCDisciplines table.", "fa": "دیسیپلین‌های کنترل کیفیت، روی جدول QCDisciplines." },
   "payload": {
     "model": { "module": "quality", "slug": "discipline", "titleField": "name" },
     "storage": { "adopt": { "table": { "name": "QCDisciplines", "key": "QCDisciplineId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] } },

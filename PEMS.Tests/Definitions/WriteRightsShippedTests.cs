@@ -51,6 +51,7 @@ public class WriteRightsShippedTests
     [InlineData(""", "permission": "Equipment.Edit" """, "", 0)]
     [InlineData("", """, "gate": "edit" """, 0)]
     [InlineData("", """ }, { "handler": "workflow.transition" """, 0)]
+    [InlineData("", """, "when": "values.mine", "gate": "edit" """, 2)]   // a step that may be left out does not speak for the others
     public void The_steps_of_an_action_are_asked_when_neither_it_nor_one_of_them_says_who_may(string onAction, string onStep, int asked)
         => Assert.Equal(asked, OpenWriteCheck.Writes(JsonNode.Parse("{ \"handler\": \"action.steps\"" + onAction
             + ", \"parameters\": { \"steps\": [{ \"handler\": \"record.read\" }, { \"handler\": \"record.create\"" + onStep + " }] } }")!.AsObject()).Count());

@@ -230,6 +230,11 @@ class ClassTests(unittest.TestCase):
         self.assertEqual("", found(32, both()))
 
 
+    def test_33_a_button_of_a_row_says_which_row(self):
+        self.assertIn("as {{id}}", found(33, shop(button={"url": "/f/order-do?id={{id}}"})))
+        self.assertEqual("", found(33, shop(button={"url": "/f/order-do?id={id}&page={{params.id}}"})))
+
+
 class AcceptedTests(unittest.TestCase):
     def test_a_reason_counts_for_its_own_place_and_class_only(self):
         self.assertIsNotNone(faults.reason(2, "a.json forms/letter-complete-referral"))

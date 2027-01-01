@@ -169,7 +169,7 @@ public sealed class ContractOnDefinitionsShippedTests
         // the final approval and the approval of a value change: the access decision (scope, policy, separation of duties) before any write, and only an explicit allow passes
         Assert.Equal("access.check", Steps("contract-approve")[0]!["handler"]!.GetValue<string>());
         Assert.Equal("strict", Steps("contract-approve")[0]!["parameters"]!["mode"]!.GetValue<string>());
-        Assert.Equal(new[] { "record.read", "access.check", "record.update", "record.update" }, Steps("contract-approve-revision").Select(s => s!["handler"]!.GetValue<string>()).ToArray());
+        Assert.Equal(new[] { "record.read", "access.check", "record.read", "values.compute", "record.update", "record.update" }, Steps("contract-approve-revision").Select(s => s!["handler"]!.GetValue<string>()).ToArray());
         // the editor events a later separation of duties reads
         Assert.Contains(Steps("contract-submit-for-review"), s => s!["handler"]!.GetValue<string>() == "access.record");
         Assert.Contains(ShippedDefinitions.Payload("action", "contract-request-revision")["parameters"]!["steps"]!.AsArray(), s => s!["handler"]!.GetValue<string>() == "access.record");

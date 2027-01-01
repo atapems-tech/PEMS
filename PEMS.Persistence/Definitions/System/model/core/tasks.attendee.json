@@ -37,7 +37,7 @@
         "table": "def:related-table",
         "columns": [{ "key": "name", "width": 240 }, { "key": "isRequired", "type": "bool" }, "attended"],
         "width": 90,
-        "buttons": [{ "key": "mark", "label": { "en": "Mark attendance", "fa": "ثبت حضور" }, "url": "/f/meeting-mark-attended/{id}?meetingId={{params.id}}&attended=true" }],
+        "buttons": [{ "key": "mark", "label": { "en": "Mark attendance", "fa": "ثبت حضور" }, "url": "/f/meeting-mark-attended/{id}?meetingId={{params.id}}&attended=true", "showWhen": "row.canMark == true" }],
         "buttonsWidth": 160,
         "args": { "id": "attendees" }
       }
@@ -48,7 +48,10 @@
         "fields": ["external-name", "isRequired", "attended", { "name": "employee", "hidden": true }],
         "where": { "meeting": "param:id" },
         "lookups": { "employeeName": "employee.{first-name} {last-name}" },
-        "computed": [{ "name": "name", "expression": "coalesce(row.employeeName, row['external-name'], '-')" }]
+        "computed": [
+          { "name": "name", "expression": "coalesce(row.employeeName, row['external-name'], '-')" },
+          { "name": "canMark", "gate": "change" }
+        ]
       }
     }
   }

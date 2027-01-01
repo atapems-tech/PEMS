@@ -200,6 +200,7 @@ public static partial class RecordWrites
         JsonObject? rule,
         int? self, string? userName, CancellationToken ct)
     {
+        await RecordLocks.ValuesAsync(db, type, fields, values, ct);
         if (RecordListUnique.Is(rule)) return await RecordListUnique.TakenAsync(db, type, rule!, values[0], self, userName, ct);
         foreach (var compared in UniqueOrders(rule, values))
         {
