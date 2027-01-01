@@ -22,7 +22,7 @@ public sealed class StockMovementsSqlTests : IClassFixture<WebApplicationFactory
     public StockMovementsSqlTests(WebApplicationFactory<Program> program)
     {
         PemsDbContextFactory.EnsureRegressionDatabase();
-        _program = program.WithWebHostBuilder(b => b.UseSetting("ConnectionStrings:PEMSConnection", PemsDbContextFactory.ConnectionString));
+        _program = program.WithWebHostBuilder(b => b.UseSetting("ConnectionStrings:PEMSConnection", PemsDbContextFactory.ConnectionString)).Opened();
     }
 
     [Fact]

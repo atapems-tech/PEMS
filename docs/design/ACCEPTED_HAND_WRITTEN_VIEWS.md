@@ -19,6 +19,7 @@ They stand in the modules `admin` and `workspace`, marked `program: true`: read-
 | `admin.account-reset` | `account-reset`, `account-reset-done` | `BreakGlassController` |
 | `admin.values-shown-once` | `values-shown-once` | `FormHostController` |
 | `admin.status` | `status-page` | `StatusPage` |
+| `admin.start` | `start-page` | `StartGate` |
 | `admin.auth-frames` | the frames around them | `_AuthLayout` |
 
 1. The controller names its page by a constant. No address opens one, and a stored definition of the same key is never read in its place.

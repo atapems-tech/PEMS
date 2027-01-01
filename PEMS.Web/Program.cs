@@ -1,13 +1,25 @@
+using Microsoft.Extensions.Hosting.WindowsServices;
 using PEMS.Application.Definitions;
 using PEMS.UI;
+using PEMS.Web.Checks;
 using PEMS.Web.Configuration;
 using PEMS.Web.Hubs;
 using PEMS.Web.Licensing;
 
+if (args is [CheckCommand.Name, ..])   // the checks of this server; nothing is started
+{
+    Console.OutputEncoding = System.Text.Encoding.UTF8;
+    return await CheckCommand.RunAsync(args, Console.Out);
+}
+
 // The start, step by step. Each step stands in PEMS.Web/Configuration/Start*.cs.
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
+// A Windows service starts in the folder of Windows; its settings and pages lie beside the program
+if (WindowsServiceHelpers.IsWindowsService()) Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddWindowsService(service => service.ServiceName = "PEMS");   // nothing unless Windows started it as a service
 builder.AddPemsLogging();
 builder.Services.AddSingleton(TimeProvider.System);   // the licence keeps its own seal of time; everything else reads Clock
 
@@ -23,17 +35,18 @@ builder.Services.AddScoped<PEMS.UI.Abstractions.IStoredMarkup, PEMS.Web.Localiza
 builder.Services.AddPemsRestApi(builder.Configuration);
 builder.AddPemsDefinitions();
 builder.Services.AddPemsPages(builder.Configuration);
-await builder.AddPemsDatabaseAsync();
+builder.AddPemsDatabase();
 builder.AddPemsSignIn();
 builder.AddPemsServices();
 builder.AddPemsFiles();
 builder.Services.AddPemsAi(builder.Configuration);
+StartWork.Register(builder.Services);   // last: what was added before it starts after the database is ready
 
 var app = builder.Build();
-await app.UpdatePemsDatabaseAsync();
 app.UsePemsPipeline();
 app.MapPemsAddresses();
 app.Run();
+return 0;
 
 /// <summary>Public, so that the tests can start the application.</summary>
 public partial class Program { }

@@ -1,0 +1,36 @@
+using PEMS.Persistence.Initialization;
+using PEMS.UI.Abstractions;
+
+namespace PEMS.Web.Configuration;
+
+/// <summary>Where a start stands: the web server answers, the database is waited for, it is brought to this version, and then the program is open or the start
+/// has stopped.</summary>
+public enum StartState { Starting, Waiting, Updating, Ready, Stopped }
+
+/// <summary>The state of this start, written by <see cref="StartWork"/> and read by <see cref="StartGate"/>.</summary>
+public sealed class ProgramStart
+{
+    /// <param name="Told">What everybody may read (<c>start.*</c>).</param>
+    /// <param name="Detail">What only this server may read: the reason in the words of the system.</param>
+    public sealed record Step(StartState State, TranslatableText Told, string? Detail);
+
+    private readonly TaskCompletionSource _settled = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private volatile Step _now = new(StartState.Starting, DefaultTexts.Text("start.starting"), null);
+
+    public Step Now => _now;
+    public bool IsReady => _now.State == StartState.Ready;
+
+    /// <summary>Ends when the program is open or its start has stopped.</summary>
+    public Task Settled => _settled.Task;
+
+    public void Waits(string why) => Set(new(StartState.Waiting, DefaultTexts.Text("start.waiting"), why));
+    public void Updates() => Set(new(StartState.Updating, DefaultTexts.Text("start.updating"), null));
+    public void Opens() => Set(new(StartState.Ready, DefaultTexts.Text("start.ready"), null));
+    public void Stops(StopReason reason, string why) => Set(new(StartState.Stopped, DefaultTexts.Text("start.stopped." + reason), why));
+
+    private void Set(Step step)
+    {
+        _now = step;
+        if (step.State is StartState.Ready or StartState.Stopped) _settled.TrySetResult();
+    }
+}

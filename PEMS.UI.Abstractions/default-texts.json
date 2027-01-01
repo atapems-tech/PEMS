@@ -837,6 +837,526 @@
       "fa": "پایگاه داده مهاجرت‌هایی دارد که در این نسخه‌ی برنامه نیست. نسخه‌ی هماهنگ یا جدیدتر برنامه را نصب کنید."
     },
     "database.stateUnknown": { "en": "The state is unknown.", "fa": "وضعیت نامشخص است." },
+    "environment.database.version.good": {
+      "en": "Database server: {0}, version {1}.",
+      "fa": "سرور پایگاه داده: {0}، نسخهٔ {1}."
+    },
+    "environment.database.version.stop": {
+      "en": "The database server is {0}, version {1}; PEMS needs SQL Server 2019 (15) or newer.",
+      "fa": "سرور پایگاه داده {0} با نسخهٔ {1} است؛ PEMS به SQL Server 2019 (15) یا جدیدتر نیاز دارد."
+    },
+    "environment.database.version.stop.do": {
+      "en": "Install SQL Server 2019 or newer, or name another server.",
+      "fa": "SQL Server 2019 یا جدیدتر را نصب کنید، یا سرور دیگری را نام ببرید."
+    },
+    "environment.database.express.note": {
+      "en": "The free edition of SQL Server holds at most {1} MB in one database; this one has {0} MB.",
+      "fa": "نسخهٔ رایگان SQL Server در هر پایگاه داده حداکثر {1} مگابایت نگه می‌دارد؛ این یکی {0} مگابایت است."
+    },
+    "environment.database.express.note.do": {
+      "en": "Watch the size; take a paid edition before the limit is reached. Uploaded files do not count, they lie in the data folder.",
+      "fa": "اندازه را زیر نظر بگیرید و پیش از رسیدن به این مرز، نسخهٔ پولی بگیرید. فایل‌های بارگذاری‌شده حساب نمی‌شوند؛ آنها در پوشهٔ داده‌اند."
+    },
+    "environment.database.place.good": {
+      "en": "The database {0} answers.",
+      "fa": "پایگاه دادهٔ {0} پاسخ می‌دهد."
+    },
+    "environment.database.place.stop": {
+      "en": "The login {1} may not open the database {0}.",
+      "fa": "حساب {1} اجازهٔ باز کردن پایگاه دادهٔ {0} را ندارد."
+    },
+    "environment.database.place.stop.do": {
+      "en": "Make this login a user of the database and give it the role db_owner there.",
+      "fa": "این حساب را کاربر همان پایگاه داده کنید و نقش db_owner را در آن بدهید."
+    },
+    "environment.database.create.good": {
+      "en": "The database {0} does not exist yet; it will be made with the collation {1}.",
+      "fa": "پایگاه دادهٔ {0} هنوز وجود ندارد؛ با ترتیب حروف (collation) {1} ساخته می‌شود."
+    },
+    "environment.database.create.stop": {
+      "en": "The database {0} does not exist, and the login may not make one.",
+      "fa": "پایگاه دادهٔ {0} وجود ندارد و حساب اجازهٔ ساختن آن را ندارد."
+    },
+    "environment.database.create.stop.do": {
+      "en": "Make the empty database {0} with the collation {1} yourself and give the login the role db_owner there.",
+      "fa": "پایگاه دادهٔ خالی {0} را خودتان با ترتیب حروف (collation) {1} بسازید و در آن نقش db_owner را به حساب بدهید."
+    },
+    "environment.database.collation.good": {
+      "en": "The collation of the database is {0}.",
+      "fa": "ترتیب حروف (collation) پایگاه داده {0} است."
+    },
+    "environment.database.collation.note": {
+      "en": "The collation of the database is {0}: everything works, but lists do not sort Persian letters in their order.",
+      "fa": "ترتیب حروف (collation) پایگاه داده {0} است: همه چیز کار می‌کند، ولی فهرست‌ها حروف فارسی را به ترتیب الفبا مرتب نمی‌کنند."
+    },
+    "environment.database.collation.note.do": {
+      "en": "For a new installation make the database with {1}. Leave a database that holds data as it is.",
+      "fa": "برای نصب تازه، پایگاه داده را با {1} بسازید. پایگاه داده‌ای را که داده دارد تغییر ندهید."
+    },
+    "environment.database.collation.stop": {
+      "en": "The collation of the database is {0}; it takes capital and small letters for different ones.",
+      "fa": "ترتیب حروف (collation) پایگاه داده {0} است و حروف بزرگ و کوچک انگلیسی را متفاوت می‌داند."
+    },
+    "environment.database.collation.stop.do": {
+      "en": "Make the empty database again with {1}.",
+      "fa": "پایگاه دادهٔ خالی را دوباره با {1} بسازید."
+    },
+    "environment.database.compatibility.stop": {
+      "en": "The database works at compatibility level {0}; PEMS needs at least {1}.",
+      "fa": "سطح سازگاری پایگاه داده {0} است؛ PEMS دست‌کم {1} نیاز دارد."
+    },
+    "environment.database.compatibility.stop.do": {
+      "en": "Raise the compatibility level in the options of the database to that of its server.",
+      "fa": "سطح سازگاری را در تنظیمات پایگاه داده تا سطح سرور آن بالا ببرید."
+    },
+    "environment.database.rights.good": {
+      "en": "The login has every right it needs in the database {0}.",
+      "fa": "حساب همهٔ دسترسی‌های لازم را در پایگاه دادهٔ {0} دارد."
+    },
+    "environment.database.rights.stop": {
+      "en": "The login {1} misses these rights in the database {0}: {2}.",
+      "fa": "حساب {1} این دسترسی‌ها را در پایگاه دادهٔ {0} ندارد: {2}."
+    },
+    "environment.database.rights.stop.do": {
+      "en": "Give it the role db_owner in this database only.",
+      "fa": "نقش db_owner را فقط در همین پایگاه داده به آن بدهید."
+    },
+    "environment.database.login.good": {
+      "en": "The program signs in to the database server as {0}.",
+      "fa": "برنامه با حساب {0} به سرور پایگاه داده وارد می‌شود."
+    },
+    "environment.database.login.note": {
+      "en": "The login {0} may do everything on the database server.",
+      "fa": "حساب {0} روی سرور پایگاه داده هر کاری می‌تواند بکند."
+    },
+    "environment.database.login.note.do": {
+      "en": "Use a login that owns only its own database; best the Windows account of the service.",
+      "fa": "حسابی به کار ببرید که فقط مالک پایگاه دادهٔ خودش باشد؛ بهترین گزینه حساب ویندوز سرویس است."
+    },
+    "environment.database.trial.good": {
+      "en": "The login may make a second database, so an update can be tried on a copy first.",
+      "fa": "حساب می‌تواند پایگاه دادهٔ دوم بسازد، پس به‌روزرسانی را می‌توان نخست روی یک نسخهٔ کپی آزمود."
+    },
+    "environment.database.trial.note": {
+      "en": "The login may not make a second database, so an update is not tried on a copy first and a backup is only read back, not restored.",
+      "fa": "حساب نمی‌تواند پایگاه دادهٔ دوم بسازد، پس به‌روزرسانی نخست روی کپی آزموده نمی‌شود و نسخهٔ پشتیبان فقط بازخوانی می‌شود، نه بازیابی."
+    },
+    "environment.database.trial.note.do": {
+      "en": "If you want both, give the login the server right CREATE ANY DATABASE.",
+      "fa": "اگر هر دو را می‌خواهید، دسترسی CREATE ANY DATABASE سرور را به حساب بدهید."
+    },
+    "environment.group.server": {
+      "en": "Server",
+      "fa": "سرور"
+    },
+    "environment.group.database": {
+      "en": "Database",
+      "fa": "پایگاه داده"
+    },
+    "environment.group.folders": {
+      "en": "Folders",
+      "fa": "پوشه‌ها"
+    },
+    "environment.group.network": {
+      "en": "Network",
+      "fa": "شبکه"
+    },
+    "environment.group.time": {
+      "en": "Time",
+      "fa": "زمان"
+    },
+    "environment.group.optional": {
+      "en": "Optional",
+      "fa": "اختیاری"
+    },
+    "environment.state.Good": {
+      "en": "Good",
+      "fa": "خوب"
+    },
+    "environment.state.Note": {
+      "en": "Note",
+      "fa": "یادآوری"
+    },
+    "environment.state.Stop": {
+      "en": "Stop",
+      "fa": "مانع"
+    },
+    "environment.unread.stop": {
+      "en": "These checks could not be finished: {0}",
+      "fa": "این بررسی‌ها کامل نشد: {0}"
+    },
+    "environment.unread.stop.do": {
+      "en": "Put the reason right and check again.",
+      "fa": "علت را برطرف کنید و دوباره بررسی کنید."
+    },
+    "environment.system.good": {
+      "en": "The system is {0}.",
+      "fa": "سیستم‌عامل {0} است."
+    },
+    "environment.system.stop": {
+      "en": "The system is {0}; PEMS needs Windows Server 2016 or newer.",
+      "fa": "سیستم‌عامل {0} است؛ PEMS به ویندوز سرور ۲۰۱۶ یا جدیدتر نیاز دارد."
+    },
+    "environment.system.stop.do": {
+      "en": "Install PEMS on a newer server.",
+      "fa": "PEMS را روی سرور جدیدتری نصب کنید."
+    },
+    "environment.memory.good": {
+      "en": "The server has {0} MB of memory.",
+      "fa": "سرور {0} مگابایت حافظه دارد."
+    },
+    "environment.memory.note": {
+      "en": "The server has {0} MB of memory: enough for a small installation.",
+      "fa": "سرور {0} مگابایت حافظه دارد: برای یک نصب کوچک کافی است."
+    },
+    "environment.memory.note.do": {
+      "en": "Give it 8 GB or more when the database stands on the same server.",
+      "fa": "اگر پایگاه داده روی همین سرور است، ۸ گیگابایت یا بیشتر به آن بدهید."
+    },
+    "environment.memory.stop": {
+      "en": "The server has only {0} MB of memory.",
+      "fa": "سرور فقط {0} مگابایت حافظه دارد."
+    },
+    "environment.memory.stop.do": {
+      "en": "Give it at least 4 GB.",
+      "fa": "دست‌کم ۴ گیگابایت به آن بدهید."
+    },
+    "environment.space.program.good": {
+      "en": "Space for the program in {0}: {1} MB free, {2} MB needed.",
+      "fa": "فضای برنامه در {0}: {1} مگابایت خالی، {2} مگابایت لازم."
+    },
+    "environment.space.program.stop": {
+      "en": "Too little space for the program in {0}: {1} MB free, {2} MB needed.",
+      "fa": "فضای برنامه در {0} کم است: {1} مگابایت خالی، {2} مگابایت لازم."
+    },
+    "environment.space.data.good": {
+      "en": "Space for the data in {0}: {1} MB free, {2} MB needed.",
+      "fa": "فضای داده در {0}: {1} مگابایت خالی، {2} مگابایت لازم."
+    },
+    "environment.space.data.stop": {
+      "en": "Too little space for the data in {0}: {1} MB free, {2} MB needed.",
+      "fa": "فضای داده در {0} کم است: {1} مگابایت خالی، {2} مگابایت لازم."
+    },
+    "environment.space.database.good": {
+      "en": "Space for two copies of the database in {0}: {1} MB free, {2} MB needed.",
+      "fa": "فضای دو نسخه از پایگاه داده در {0}: {1} مگابایت خالی، {2} مگابایت لازم."
+    },
+    "environment.space.database.stop": {
+      "en": "Too little space for two copies of the database in {0}: {1} MB free, {2} MB needed.",
+      "fa": "فضای دو نسخه از پایگاه داده در {0} کم است: {1} مگابایت خالی، {2} مگابایت لازم."
+    },
+    "environment.space.unread.note": {
+      "en": "The free space of {0} cannot be read from here.",
+      "fa": "فضای خالی {0} از اینجا خوانده نمی‌شود."
+    },
+    "environment.space.unread.note.do": {
+      "en": "See there that {1} MB are free.",
+      "fa": "آنجا ببینید که {1} مگابایت خالی باشد."
+    },
+    "environment.database.setting.stop": {
+      "en": "No database is set.",
+      "fa": "پایگاه داده‌ای تنظیم نشده است."
+    },
+    "environment.database.setting.stop.do": {
+      "en": "Set ConnectionStrings__PEMSConnection.",
+      "fa": "ConnectionStrings__PEMSConnection را تنظیم کنید."
+    },
+    "environment.database.answer.stop": {
+      "en": "The database server does not answer or refuses the login: {0}",
+      "fa": "سرور پایگاه داده پاسخ نمی‌دهد یا حساب را نمی‌پذیرد: {0}"
+    },
+    "environment.database.answer.stop.do": {
+      "en": "Check the name of the server, its port and the login, and that the server allows connections over the network.",
+      "fa": "نام سرور، درگاه (port) و حساب را بررسی کنید و ببینید سرور اتصال از راه شبکه را می‌پذیرد."
+    },
+    "environment.folders.none.note": {
+      "en": "No data folder is set: uploads, keys and logs lie at the places of their own settings.",
+      "fa": "پوشهٔ داده تنظیم نشده است: فایل‌ها، کلیدها و گزارش‌ها در محل تنظیم‌های خودشان هستند."
+    },
+    "environment.folders.none.note.do": {
+      "en": "Set Data__Directory, so that an update of the program never touches the data.",
+      "fa": "Data__Directory را تنظیم کنید تا به‌روزرسانی برنامه هرگز به داده‌ها دست نزند."
+    },
+    "environment.folders.path.stop": {
+      "en": "The data folder {0} is not a full path.",
+      "fa": "پوشهٔ دادهٔ {0} مسیر کامل نیست."
+    },
+    "environment.folders.path.stop.do": {
+      "en": "Write it with its drive, such as D:\\PEMS-data.",
+      "fa": "آن را با نام درایو بنویسید، مانند D:\\PEMS-data."
+    },
+    "environment.folders.new.good": {
+      "en": "The data folder {0} will be made.",
+      "fa": "پوشهٔ دادهٔ {0} ساخته می‌شود."
+    },
+    "environment.folders.drive.stop": {
+      "en": "The drive of the data folder {0} does not exist.",
+      "fa": "درایو پوشهٔ دادهٔ {0} وجود ندارد."
+    },
+    "environment.folders.drive.stop.do": {
+      "en": "Name a folder on a drive of this server.",
+      "fa": "پوشه‌ای روی یکی از درایوهای همین سرور نام ببرید."
+    },
+    "environment.folders.write.good": {
+      "en": "The program may write in the data folder {0}.",
+      "fa": "برنامه می‌تواند در پوشهٔ دادهٔ {0} بنویسد."
+    },
+    "environment.folders.write.stop": {
+      "en": "The program may not write in {0}: {1}",
+      "fa": "برنامه نمی‌تواند در {0} بنویسد: {1}"
+    },
+    "environment.folders.write.stop.do": {
+      "en": "Give the account of the program the right to change this folder.",
+      "fa": "به حساب برنامه اجازهٔ تغییر این پوشه را بدهید."
+    },
+    "environment.port.own.good": {
+      "en": "The program answers at {0}.",
+      "fa": "برنامه در {0} پاسخ می‌دهد."
+    },
+    "environment.port.good": {
+      "en": "Port {0} is free.",
+      "fa": "درگاه (port) {0} آزاد است."
+    },
+    "environment.port.stop": {
+      "en": "Port {0} cannot be used: {1}",
+      "fa": "درگاه (port) {0} قابل استفاده نیست: {1}"
+    },
+    "environment.port.stop.do": {
+      "en": "Take another port, or stop the program that uses it.",
+      "fa": "درگاه دیگری انتخاب کنید یا برنامه‌ای را که از آن استفاده می‌کند متوقف کنید."
+    },
+    "environment.port.address.stop": {
+      "en": "The address {0} of the web server cannot be read.",
+      "fa": "نشانی {0} برای وب‌سرور قابل خواندن نیست."
+    },
+    "environment.port.address.stop.do": {
+      "en": "Write it as https://*:443.",
+      "fa": "آن را به شکل https://*:443 بنویسید."
+    },
+    "environment.certificate.good": {
+      "en": "The certificate is valid until {0}.",
+      "fa": "گواهی تا {0} معتبر است."
+    },
+    "environment.certificate.note": {
+      "en": "The certificate ends on {0}.",
+      "fa": "گواهی در {0} به پایان می‌رسد."
+    },
+    "environment.certificate.note.do": {
+      "en": "Renew it before that day.",
+      "fa": "پیش از آن روز تمدیدش کنید."
+    },
+    "environment.certificate.stop": {
+      "en": "The certificate ended on {0}.",
+      "fa": "اعتبار گواهی در {0} تمام شده است."
+    },
+    "environment.certificate.stop.do": {
+      "en": "Put a new certificate in its place.",
+      "fa": "گواهی تازه‌ای جای آن بگذارید."
+    },
+    "environment.certificate.none.note": {
+      "en": "No certificate file is set for the program.",
+      "fa": "فایل گواهی برای برنامه تنظیم نشده است."
+    },
+    "environment.certificate.none.note.do": {
+      "en": "Nothing to do when IIS or a proxy holds the certificate; else set Kestrel__Certificates__Default__Path.",
+      "fa": "اگر گواهی نزد IIS یا پراکسی است کاری لازم نیست؛ وگرنه Kestrel__Certificates__Default__Path را تنظیم کنید."
+    },
+    "environment.certificate.file.stop": {
+      "en": "The certificate file {0} cannot be opened: {1}",
+      "fa": "فایل گواهی {0} باز نمی‌شود: {1}"
+    },
+    "environment.certificate.file.stop.do": {
+      "en": "Check the path, the password of the file and the right to read it.",
+      "fa": "مسیر، رمز فایل و اجازهٔ خواندن آن را بررسی کنید."
+    },
+    "environment.address.good": {
+      "en": "People open the program at {0}.",
+      "fa": "کاربران برنامه را در {0} باز می‌کنند."
+    },
+    "environment.address.note": {
+      "en": "The name in the address {0} is not known on this server.",
+      "fa": "نام موجود در نشانی {0} روی این سرور شناخته نیست."
+    },
+    "environment.address.note.do": {
+      "en": "Enter the name in the DNS of your network, so that the computers of the users find it.",
+      "fa": "نام را در DNS شبکه ثبت کنید تا رایانهٔ کاربران آن را پیدا کند."
+    },
+    "environment.address.stop": {
+      "en": "The address people open is not set or cannot be read: {0}",
+      "fa": "نشانی‌ای که کاربران باز می‌کنند تنظیم نشده یا قابل خواندن نیست: {0}"
+    },
+    "environment.address.stop.do": {
+      "en": "Set Fido2__Origins__0, for example https://pems.example.com.",
+      "fa": "Fido2__Origins__0 را تنظیم کنید، مانند https://pems.example.com."
+    },
+    "environment.address.https.stop": {
+      "en": "The address {0} is not an https address; the sign-in needs one.",
+      "fa": "نشانی {0} از نوع https نیست؛ ورود به آن نیاز دارد."
+    },
+    "environment.address.https.stop.do": {
+      "en": "Use a certificate and an address that begins with https.",
+      "fa": "از گواهی و نشانی‌ای که با https آغاز می‌شود استفاده کنید."
+    },
+    "environment.proxy.good": {
+      "en": "The proxy before the program: {0}.",
+      "fa": "پراکسی جلوی برنامه: {0}."
+    },
+    "environment.proxy.note": {
+      "en": "No proxy is named.",
+      "fa": "پراکسی‌ای نام برده نشده است."
+    },
+    "environment.proxy.note.do": {
+      "en": "When a proxy stands before the program, name its address in Security__TrustedProxies. Without a proxy there is nothing to do.",
+      "fa": "اگر پراکسی‌ای جلوی برنامه است، نشانی آن را در Security__TrustedProxies بنویسید. بدون پراکسی کاری لازم نیست."
+    },
+    "environment.proxy.stop": {
+      "en": "The setting Security__TrustedProxies cannot be read: {0}",
+      "fa": "تنظیم Security__TrustedProxies قابل خواندن نیست: {0}"
+    },
+    "environment.proxy.stop.do": {
+      "en": "Write networks such as 10.0.0.5/32, separated by commas.",
+      "fa": "شبکه‌ها را مانند 10.0.0.5/32 و با ویرگول جدا بنویسید."
+    },
+    "environment.time.server.good": {
+      "en": "The clock of this server: {0}, time zone {1}.",
+      "fa": "ساعت این سرور: {0}، منطقهٔ زمانی {1}."
+    },
+    "environment.time.clock.good": {
+      "en": "The clocks of this server and of the database server agree.",
+      "fa": "ساعت این سرور و سرور پایگاه داده یکی است."
+    },
+    "environment.time.clock.note": {
+      "en": "The clocks of this server and of the database server are {0} seconds apart.",
+      "fa": "ساعت این سرور و سرور پایگاه داده {0} ثانیه اختلاف دارند."
+    },
+    "environment.time.clock.note.do": {
+      "en": "Let both take the time from the same source.",
+      "fa": "هر دو سرور زمان را از یک منبع بگیرند."
+    },
+    "environment.time.clock.stop": {
+      "en": "The clocks of this server and of the database server are {0} seconds apart; that is too much.",
+      "fa": "ساعت این سرور و سرور پایگاه داده {0} ثانیه اختلاف دارند؛ این زیاد است."
+    },
+    "environment.time.clock.stop.do": {
+      "en": "Set both clocks right first.",
+      "fa": "نخست هر دو ساعت را درست کنید."
+    },
+    "environment.time.zone.good": {
+      "en": "This server and the database server are in the same time zone.",
+      "fa": "این سرور و سرور پایگاه داده در یک منطقهٔ زمانی‌اند."
+    },
+    "environment.time.zone.note": {
+      "en": "This server is at {0} and the database server at {1} from world time.",
+      "fa": "اختلاف با زمان جهانی: این سرور {0} و سرور پایگاه داده {1}."
+    },
+    "environment.time.zone.note.do": {
+      "en": "Set the same time zone on both, so that dates agree.",
+      "fa": "روی هر دو یک منطقهٔ زمانی بگذارید تا تاریخ‌ها یکی باشند."
+    },
+    "environment.mail.good": {
+      "en": "Mail goes out through {0}, port {1}.",
+      "fa": "ایمیل از {0} با درگاه {1} فرستاده می‌شود."
+    },
+    "environment.mail.note": {
+      "en": "Mail is not set up; messages stand only in the program.",
+      "fa": "ایمیل راه‌اندازی نشده است؛ پیام‌ها فقط در برنامه دیده می‌شوند."
+    },
+    "environment.mail.note.do": {
+      "en": "Set Email__Enabled, Email__Host and Email__FromAddress when you want mail.",
+      "fa": "اگر ایمیل می‌خواهید Email__Enabled، Email__Host و Email__FromAddress را تنظیم کنید."
+    },
+    "environment.scans.good": {
+      "en": "Scanned texts can be read: {0}.",
+      "fa": "متن‌های اسکن‌شده خوانده می‌شوند: {0}."
+    },
+    "environment.scans.note": {
+      "en": "Scanned texts are not read; these language files are missing: {0}",
+      "fa": "متن‌های اسکن‌شده خوانده نمی‌شوند؛ این فایل‌های زبان نیستند: {0}"
+    },
+    "environment.scans.note.do": {
+      "en": "Put the language files into the folder of OCR__TessDataPath when you want it.",
+      "fa": "اگر لازم دارید، فایل‌های زبان را در پوشهٔ OCR__TessDataPath بگذارید."
+    },
+    "environment.ai.good": {
+      "en": "The AI answers at {0}.",
+      "fa": "هوش مصنوعی در {0} پاسخ می‌دهد."
+    },
+    "environment.ai.note": {
+      "en": "The AI does not answer: {0}",
+      "fa": "هوش مصنوعی پاسخ نمی‌دهد: {0}"
+    },
+    "environment.ai.note.do": {
+      "en": "Everything else works without it. Set Ollama__Url when you have such a server.",
+      "fa": "بقیهٔ کارها بدون آن انجام می‌شود. اگر چنین سروری دارید Ollama__Url را تنظیم کنید."
+    },
+    "environment.space.program.stop.do": {
+      "en": "Free some space on that drive, or install the program on another one.",
+      "fa": "روی آن درایو جا باز کنید یا برنامه را روی درایو دیگری نصب کنید."
+    },
+    "environment.space.data.stop.do": {
+      "en": "Free some space on that drive, or name a data folder on another one.",
+      "fa": "روی آن درایو جا باز کنید یا پوشهٔ داده را روی درایو دیگری بگذارید."
+    },
+    "environment.space.database.stop.do": {
+      "en": "Free some space on that drive, or move the database to a larger one.",
+      "fa": "روی آن درایو جا باز کنید یا پایگاه داده را به درایو بزرگ‌تری ببرید."
+    },
+    "start.starting": {
+      "en": "PEMS is starting.",
+      "fa": "PEMS در حال راه‌اندازی است."
+    },
+    "start.waiting": {
+      "en": "The database does not answer yet. PEMS tries again by itself.",
+      "fa": "پایگاه داده هنوز پاسخ نمی‌دهد. PEMS خودش دوباره تلاش می‌کند."
+    },
+    "start.updating": {
+      "en": "The database is being brought to this version. This can take a few minutes.",
+      "fa": "پایگاه داده در حال آماده شدن برای این نسخه است. این کار ممکن است چند دقیقه طول بکشد."
+    },
+    "start.ready": {
+      "en": "PEMS is open.",
+      "fa": "PEMS باز است."
+    },
+    "start.next": {
+      "en": "This page opens by itself as soon as everything is ready.",
+      "fa": "همین که همه چیز آماده شود، این صفحه خودش باز می‌شود."
+    },
+    "start.next.stopped": {
+      "en": "Please tell the administrator of the server: the log of the program names the reason.",
+      "fa": "لطفاً به مدیر سرور خبر دهید: دلیل در گزارش (log) برنامه نوشته شده است."
+    },
+    "start.stopped.Failed": {
+      "en": "PEMS could not start.",
+      "fa": "PEMS راه‌اندازی نشد."
+    },
+    "start.stopped.Folders": {
+      "en": "PEMS could not start: it may not write in one of its folders.",
+      "fa": "PEMS راه‌اندازی نشد: اجازهٔ نوشتن در یکی از پوشه‌هایش را ندارد."
+    },
+    "start.stopped.Database": {
+      "en": "PEMS could not start: the database server does not meet what this version needs.",
+      "fa": "PEMS راه‌اندازی نشد: سرور پایگاه داده نیازهای این نسخه را ندارد."
+    },
+    "start.stopped.NewerDatabase": {
+      "en": "PEMS could not start: the database belongs to a newer version of the program. Nothing was changed.",
+      "fa": "PEMS راه‌اندازی نشد: پایگاه داده متعلق به نسخهٔ جدیدتری از برنامه است. هیچ چیزی تغییر نکرد."
+    },
+    "start.stopped.UnknownTables": {
+      "en": "PEMS could not start: the database holds tables of another program. Nothing was changed.",
+      "fa": "PEMS راه‌اندازی نشد: در پایگاه داده جدول‌های برنامهٔ دیگری هست. هیچ چیزی تغییر نکرد."
+    },
+    "start.step.database": {
+      "en": "Database",
+      "fa": "پایگاه داده"
+    },
+    "start.step.update": {
+      "en": "Tables and definitions",
+      "fa": "جدول‌ها و تعریف‌ها"
+    },
+    "start.step.open": {
+      "en": "Open",
+      "fa": "آمادهٔ کار"
+    },
     "migrator.refused": { "en": "The package is not run: {0}", "fa": "بسته اجرا نمی‌شود: {0}" },
     "migrator.action.install": { "en": "First install.", "fa": "نصب نخست." },
     "migrator.action.update": { "en": "Update.", "fa": "به‌روزرسانی." },

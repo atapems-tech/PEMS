@@ -96,6 +96,18 @@ public static class SystemDefinitionSeeder
             ? await LostParts.FindAsync(kind, key, payload, null,
                 (k, name) => Task.FromResult(k is "form" or "page" ? null : index.Find(k, name, appKey)?.Definition.PayloadJson)) : [];
 
+    /// <summary>Before the database answers: the page of the start is drawn from the package in <paramref name="program"/>. The start reads what is installed
+    /// in its place, as soon as the install has run.</summary>
+    public static void HoldShipped(string program)
+    {
+        var folder = Path.Combine(program, FolderName);
+        InstalledSeeds.Take(() =>
+        {
+            ShippedDefinitionFiles.Pieces(folder).Ship();
+            return ShippedDefinitionFiles.Held(folder);
+        });
+    }
+
     /// <summary>Every file of the package as it is, one definition per file, for the definition tables. <see cref="CheckPackage"/> checks the files; this only
     /// reads their envelopes.</summary>
     public static IReadOnlyList<ShippedDefinition> LoadContainers(string folder)

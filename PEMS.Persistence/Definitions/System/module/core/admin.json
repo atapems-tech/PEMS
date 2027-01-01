@@ -1591,6 +1591,84 @@
           }
         }
       },
+      "admin.server-checks": {
+        "title": { "en": "Checks of the server", "fa": "بررسی سرور" },
+        "description": {
+          "en": "What the program needs of its server, its database and its network: what is good, what to know and what to put right",
+          "fa": "آنچه برنامه از سرور، پایگاه داده و شبکه نیاز دارد: چه چیز خوب است، چه باید دانست و چه باید درست شود"
+        },
+        "payload": {
+          "screen": { "module": "admin", "slug": "server-checks" },
+          "menu": { "in": "admin.sub.monitoring", "order": 26, "key": "admin.server-checks", "icon": "bi-clipboard2-check", "permission": "Definitions.View" },
+          "pages": {
+            "server-checks": {
+              "layout": "detail-page",
+              "permission": "Definitions.View",
+              "parts": {
+                "header": [{ "id": "actions", "blocks": [{ "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } }] }],
+                "content": [
+                  {
+                    "id": "checks",
+                    "component": "table",
+                    "view": {
+                      "id": "server-checks",
+                      "title": { "en": "Looked at when this page was opened", "fa": "بررسی‌شده هنگام باز کردن این صفحه" },
+                      "columns": [
+                        { "key": "group", "header": { "en": "Part", "fa": "بخش" } },
+                        { "key": "state", "header": { "en": "State", "fa": "وضعیت" } },
+                        { "key": "found", "header": { "en": "What was found", "fa": "آنچه دیده شد" } },
+                        { "key": "toDo", "header": { "en": "What to do", "fa": "چه باید کرد" } }
+                      ]
+                    },
+                    "bindings": { "fill": { "source": "/d/server-checks", "into": "rows", "top": 100 } }
+                  }
+                ]
+              }
+            }
+          },
+          "sources": {
+            "server-checks": { "description": { "en": "The checks of the server, made when they are opened", "fa": "بررسی‌های سرور، هنگام باز کردن صفحه" }, "provider": "server-checks" }
+          }
+        }
+      },
+      "admin.start": {
+        "title": { "en": "Start", "fa": "راه‌اندازی" },
+        "description": {
+          "en": "What every address shows until the program is open: how far the start is, or why it stopped",
+          "fa": "آنچه هر نشانی تا باز شدن برنامه نشان می‌دهد: راه‌اندازی تا کجا رسیده یا چرا متوقف شده است"
+        },
+        "payload": {
+          "screen": { "module": "admin", "slug": "start", "program": true },
+          "pages": {
+            "start-page": {
+              "layout": "message-card",
+              "frame": "card",
+              "regions": {
+                "main": [
+                  {
+                    "id": "told",
+                    "component": "heading",
+                    "settings": { "level": 2 },
+                    "inputs": { "text": { "en": "PEMS is starting.", "fa": "PEMS در حال راه‌اندازی است." } }
+                  },
+                  {
+                    "id": "steps",
+                    "component": "stepper",
+                    "settings": { "hideWhenEmpty": true },
+                    "inputs": { "label": { "en": "Steps of the start", "fa": "مرحله‌های راه‌اندازی" }, "steps": [] }
+                  },
+                  {
+                    "id": "next",
+                    "component": "text",
+                    "settings": { "css": "small text-muted mt-3" },
+                    "inputs": { "text": { "en": "This page opens by itself as soon as everything is ready.", "fa": "همین که همه چیز آماده شود، این صفحه خودش باز می‌شود." } }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
       "admin.status": {
         "title": { "en": "Status", "fa": "وضعیت" },
         "description": {

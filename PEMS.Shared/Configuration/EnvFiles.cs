@@ -1,7 +1,7 @@
 namespace PEMS.Shared.Configuration;
 
 /// <summary>
-/// Environment settings files (env/&lt;name&gt;.env) and secret files (env/&lt;name&gt;.secrets.env).
+/// Environment settings files (env/&lt;name&gt;.env) and secret files (env/&lt;name&gt;.secrets.env), and the files of a data folder.
 /// Pure BCL on purpose: it is used by the web host and by the design-time EF factory, and must not pull in
 /// Microsoft.Extensions.Configuration (assembly conflict in this solution).
 ///
@@ -107,6 +107,20 @@ public static class EnvFiles
         }
 
         return new EnvFileSet(envName, directory, values, loaded, secretsFound);
+    }
+
+    /// <summary>The files a client keeps outside the program: every .env file of the first folder by name, then every one of the second; a later value wins.
+    /// Null when there is none.</summary>
+    public static EnvFileSet? LoadFolders(string settings, string secrets)
+    {
+        static string[] In(string folder) => Directory.Exists(folder)
+            ? Directory.GetFiles(folder, "*.env").Order(StringComparer.OrdinalIgnoreCase).ToArray() : [];
+        var (open, secret) = (In(settings), In(secrets));
+        if (open.Length + secret.Length == 0) return null;
+
+        var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (key, value) in open.Concat(secret).SelectMany(file => Parse(File.ReadAllLines(file)))) values[key] = value;
+        return new EnvFileSet("data", settings, values, [.. open, .. secret], secret.Length > 0);
     }
 }
 

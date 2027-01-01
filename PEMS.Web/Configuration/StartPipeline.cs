@@ -13,6 +13,7 @@ namespace PEMS.Web.Configuration;
 public static class StartPipeline
 {
     private const string Uploads = "/uploads";
+    private const string Jobs = "/hangfire";
 
     public static void UsePemsPipeline(this WebApplication app)
     {
@@ -26,12 +27,13 @@ public static class StartPipeline
         // The page of an error without a body; the errors of the API have a body of their own
         app.UseWhen(ctx => !ApiServiceCollectionExtensions.IsApiRequest(ctx.Request.Path),
             branch => branch.UseStatusCodePagesWithReExecute(StatusPage.Address, "?code={0}"));
-        app.UseHttpsRedirection();
+        app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments(StartGate.Health), branch => branch.UseHttpsRedirection());   // a monitor of this server asks over http
         // An uploaded file is never a static file, also not one that lies under wwwroot
         app.UseStaticFiles(new StaticFileOptions { FileProvider = new PublicFiles(app.Environment.WebRootFileProvider, app.Environment.WebRootPath) });
 
         app.UsePemsLanguages();
         app.UseStatusPage();   // ends here, before anything that reads the database
+        app.UseStartGate();
         app.UseAntiforgeryHeaderAlias();
         app.UseModelAddresses();
         app.UseRouting();
@@ -41,9 +43,8 @@ public static class StartPipeline
         app.UseAuthentication();
         app.UseAuthorization();
         app.UsePemsLicensing();
-        app.UsePemsRestApi();
         app.UseAuditUser();
-        app.UseHangfireDashboard("/hangfire", new DashboardOptions { Authorization = [new HangfireDashboardAuthFilter()] });
+        app.UseJobPages();
     }
 
     public static void MapPemsAddresses(this WebApplication app)
@@ -61,6 +62,19 @@ public static class StartPipeline
             return next(context);
         context.Response.StatusCode = StatusCodes.Status404NotFound;
         return Task.CompletedTask;
+    });
+
+    /// <summary>The pages of the job queue, made at their first request: they connect to the database when they are made.</summary>
+    private static void UseJobPages(this WebApplication app) => app.Use(next =>
+    {
+        var pages = new Lazy<RequestDelegate>(() =>
+        {
+            var branch = ((IApplicationBuilder)app).New();
+            branch.UseHangfireDashboard(Jobs, new DashboardOptions { Authorization = [new HangfireDashboardAuthFilter()] });
+            branch.Run(next);
+            return branch.Build();
+        });
+        return http => http.Request.Path.StartsWithSegments(Jobs) ? pages.Value(http) : next(http);
     });
 
     private static void UseAuditUser(this WebApplication app) => app.Use(async (context, next) =>

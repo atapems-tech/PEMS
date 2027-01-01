@@ -1,0 +1,99 @@
+# Installing PEMS at a client
+
+What the server and the database need, where the files lie, and how an older installation moves into the one data folder.
+The installer itself is not ready yet (SCRUM-186); until then the steps of [DEPLOYMENT_README.md](DEPLOYMENT_README.md) put the program in its place.
+
+## The two folders
+
+| Folder | Who writes it | Holds |
+|---|---|---|
+| program folder | the installer and the updater only | the program, replaced as a whole by an update |
+| data folder, `Data__Directory` | the program | `settings`, `secrets`, `uploads`, `keys`, `seal`, `logs`, `backups`, `updates` ([env/README.md](../../env/README.md)) |
+
+Nothing of the client stands in the program folder. Back up the data folder and the database together. Only the account of the program and the administrators of
+the server may read `secrets`, `keys` and `seal`.
+
+## The database
+
+| Point | Needed | Below it |
+|---|---|---|
+| Version | SQL Server 2019 (15.x) or newer, any edition | the install and the update are refused, nothing is changed |
+| Collation | `Persian_100_CI_AS` | another one without regard to case works, but does not sort Persian letters in their order; one that regards case is refused |
+| Compatibility level | 130 or higher | refused |
+| Login | owner (`db_owner`) of its own database, and nothing else on the server | each missing right is named before the first table |
+| A second database | the server right `CREATE ANY DATABASE`, only if you want it | without it an update is not tried on a copy first, and a backup is read back but not restored |
+
+**Why this collation.** It knows the order of the Persian letters, takes `Admin` and `admin` for one name as the program does, and sorts English as usual. The
+program uses it when it makes the database itself. The collation of a database that holds data is not changed.
+
+**The login.** Best is the Windows account of the service: no password stands in a file. Second is a login of the SQL Server, with its password in `secrets`.
+
+```sql
+CREATE DATABASE [pems] COLLATE Persian_100_CI_AS;
+CREATE LOGIN [NT SERVICE\PEMS] FROM WINDOWS;        -- or: CREATE LOGIN [pems] WITH PASSWORD = '...';
+USE [pems];
+CREATE USER [NT SERVICE\PEMS] FOR LOGIN [NT SERVICE\PEMS];
+ALTER ROLE db_owner ADD MEMBER [NT SERVICE\PEMS];
+-- only if an update shall be tried on a copy first:
+-- USE [master]; GRANT CREATE ANY DATABASE TO [NT SERVICE\PEMS];
+```
+
+**The free edition (Express)** is enough for a small installation. Its limits: one database of at most 10 GB up to SQL Server 2022 and 50 GB from SQL Server
+2025, about 1.4 GB of memory for data, 4 cores. Uploaded files are not in the database. Source: Microsoft, "Editions and supported features of SQL Server",
+[2022](https://learn.microsoft.com/sql/sql-server/editions-and-components-of-sql-server-2022) and
+[2025](https://learn.microsoft.com/sql/sql-server/editions-and-components-of-sql-server-2025), read on 2027-01-01.
+
+## Check the server first
+
+This looks at the server, the database, the folders, the network and the clocks, and changes nothing. The answers file holds settings, one per line, as the
+settings files do; without one the settings that are there are checked.
+
+```powershell
+@'
+Data__Directory=D:\PEMS-data
+ConnectionStrings__PEMSConnection=Server=.;Database=pems;Integrated Security=true;TrustServerCertificate=true
+urls=https://*:443
+Fido2__Origins__0=https://pems.example.com
+'@ | Set-Content answers.env -Encoding utf8
+.\PEMS.Web.exe check answers.env
+.\PEMS.Web.exe check --json answers.env   # the same for a program, in both languages
+```
+
+Each line is good, a note (it works, but you should know) or a stop, with what to do. The program ends with 0 when nothing stops, with 1 when something does, and
+with 2 when it cannot read the answers. Delete the file afterwards when it holds a password. Later the same list stands in the program: System Monitoring, Checks
+of the server; it can be printed.
+
+## The first start
+
+Start the program and open its address: the page shows how far it is and opens by itself. A first start makes the tables and the definitions; this takes a few
+minutes. When the page says that PEMS could not start, the reason stands in the newest file of `logs`, and on the server itself in:
+
+```powershell
+curl.exe http://localhost:<port>/health/ready
+```
+
+Put the reason right and start the program again; every step can be repeated. Windows can run it as a service: `PEMS.Web.exe` tells Windows when it runs and when
+it has stopped.
+
+## Moving an older installation into a data folder
+
+One step, with the program stopped. Put in your own three values; the old files stay where they are until you delete them yourself.
+
+```powershell
+$program = 'D:\PEMS\app'; $data = 'D:\PEMS-data'; $name = 'production'   # $name is the value of PEMS_ENV
+New-Item -ItemType Directory -Force "$data\settings", "$data\secrets" | Out-Null
+Copy-Item "$program\env\$name.env" "$data\settings\"
+if (Test-Path "$program\env\$name.secrets.env") { Copy-Item "$program\env\$name.secrets.env" "$data\secrets\" }
+foreach ($move in @("$program\filestore", 'uploads'), @("$program\wwwroot\uploads", 'uploads'), @("$program\logs", 'logs'), @("$env:ProgramData\PEMS\seal", 'seal')) {
+    if (Test-Path $move[0]) { robocopy $move[0] "$data\$($move[1])" /E /NFL /NDL /NJH }
+}
+```
+
+Then:
+
+1. Give the account of the program the right to change the data folder.
+2. Set the environment variable `Data__Directory` to the folder (on IIS in `web.config`, for a service in its settings) and start the program.
+3. Open a document, a profile photo and a drawn signature that were uploaded before.
+
+Everybody signs in once more, because the keys of the cookies are new. If `Uploads__Store`, `Serilog__File__Path` or `Licensing__SealDirectory` held a full
+path before, it still holds: copy from there, or leave it.
