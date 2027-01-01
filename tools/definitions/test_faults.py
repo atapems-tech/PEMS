@@ -216,6 +216,12 @@ class ClassTests(unittest.TestCase):
         self.assertIn("names «ثبت سفارش»", found(30, said("ثبت سفارش")))
         self.assertEqual("", found(30, said("بستن سفارش")))
 
+    def test_31_what_is_added_can_be_corrected(self):
+        add = steps({"handler": "record.create", "parameters": {"model": "shop.order", "map": {"name": "name"}}})
+        self.assertIn("models/shop.order", found(31, shop(action=add)))
+        self.assertEqual("", found(31, shop(action=add, form={"modes": {"create": {}, "edit": {}}})))
+        self.assertEqual("", found(31, shop()))
+
 
 class AcceptedTests(unittest.TestCase):
     def test_a_reason_counts_for_its_own_place_and_class_only(self):

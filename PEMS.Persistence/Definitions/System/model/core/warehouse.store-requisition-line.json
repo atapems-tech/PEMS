@@ -57,6 +57,13 @@
           "lookups": { "requisition": "store-requisition" },
           "field": "store-requisition",
           "message": { "fa": "ردیف فقط در وضعیت پیش‌نویس درخواست افزوده می‌شود.", "en": "A line can only be added while the requisition is a Draft." }
+        },
+        {
+          "set": "correct",
+          "when": "lookups.requisition.state != 'draft'",
+          "lookups": { "requisition": "store-requisition" },
+          "field": "store-requisition",
+          "message": { "en": "A line can only be changed while the requisition is a Draft.", "fa": "ردیف فقط در وضعیت پیش‌نویس درخواست تغییر می‌کند." }
         }
       ]
     },
@@ -73,6 +80,8 @@
         ],
         "width": 110,
         "buttons": [
+          { "key": "edit", "url": "/f/store-requisition-line/{id}", "showWhen": "row.requisitionState == 'draft'", "permission": "StoreRequisition.Create" },
+          { "key": "delete", "url": "/a/store-requisition-remove-line", "showWhen": "row.requisitionState == 'draft'", "permission": "StoreRequisition.Create" },
           {
             "key": "approve",
             "label": { "en": "Set approved quantity", "fa": "تعیین مقدار تأییدشده" },
@@ -106,6 +115,36 @@
           "lookups": { "material": "material-item.{material-code} - {description}", "requisitionState": "store-requisition.state" },
           "computed": [{ "name": "remaining", "expression": "max(0, coalesce(row['approved-quantity'], row['requested-quantity']) - row['issued-quantity'])" }],
           "as": { "requested": "requested-quantity", "approved": "approved-quantity", "issued": "issued-quantity" }
+        },
+        "actions": {
+          "store-requisition-remove-line": {
+            "title": { "en": "Remove a line", "fa": "حذف ردیف" },
+            "permission": "StoreRequisition.Create",
+            "success": { "en": "The line was removed.", "fa": "ردیف حذف شد." },
+            "redirectBack": true,
+            "steps": [
+              { "as": "line", "handler": "record.read", "permission": "StoreRequisition.Create" },
+              {
+                "as": "requisition",
+                "handler": "record.read",
+                "model": "warehouse.store-requisition",
+                "id": "step:line.store-requisition",
+                "permission": "StoreRequisition.Create"
+              },
+              {
+                "as": "draft",
+                "handler": "values.compute",
+                "refuse": [
+                  {
+                    "when": "values.state != 'draft'",
+                    "message": { "en": "A line can only be changed while the requisition is a Draft.", "fa": "ردیف فقط در وضعیت پیش‌نویس درخواست تغییر می‌کند." }
+                  }
+                ],
+                "values": { "state": "step:requisition.state" }
+              },
+              { "handler": "record.delete", "id": "field:id", "permission": "StoreRequisition.Create" }
+            ]
+          }
         }
       }
     },
@@ -154,6 +193,26 @@
             "where": { "is-stock-item": true }
           }
         }
+      },
+      "store-requisition-line": {
+        "title": { "en": "Edit a line", "fa": "ویرایش ردیف" },
+        "openIn": "dialog",
+        "modes": ["edit"],
+        "edit": {
+          "save": {
+            "success": { "en": "Changes saved.", "fa": "تغییرات ذخیره شد." },
+            "redirect": "/p/store-requisition-details?id={storeRequisitionId}",
+            "handler": "record.update",
+            "permission": "StoreRequisition.Create",
+            "rules": "correct",
+            "map": ["materialItemId", "requestedQuantity"]
+          }
+        },
+        "fields": [
+          { "field": "store-requisition", "kind": "number", "optionsFrom": null, "hidden": true },
+          { "field": "material-item", "label": { "en": "Material", "fa": "ماده" }, "optionsFrom": "store-requisition-materials", "searched": true },
+          { "field": "requested-quantity", "label": { "en": "Quantity", "fa": "مقدار" } }
+        ]
       }
     }
   }

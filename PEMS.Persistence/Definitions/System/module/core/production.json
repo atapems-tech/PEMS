@@ -52,16 +52,6 @@
         "scrap": "scrap-allowance-percent",
         "critical": "is-critical"
       },
-      "edit-way": {
-        "title": { "en": "Edit {en}", "fa": "ویرایش {fa}" },
-        "save": {
-          "title": { "en": "Edit {en}", "fa": "ویرایش {fa}" },
-          "success": { "en": "Changes saved.", "fa": "تغییرات ذخیره شد." },
-          "redirect": "/p/{page}",
-          "handler": "record.update",
-          "gate": "edit"
-        }
-      },
       "toggle": {
         "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
         "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },

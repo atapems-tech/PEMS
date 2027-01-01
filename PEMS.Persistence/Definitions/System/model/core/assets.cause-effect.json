@@ -30,7 +30,7 @@
       { "slug": "trip-signal", "title": { "fa": "سیگنال تریپ", "en": "Trip signal" }, "maxLength": 200 },
       { "slug": "description", "maxLength": 2000, "multiline": true }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
+    "access": { "everyone": ["read", "create", "edit", "delete"], "derived": "none" },
     "list": {
       "instrument-cause-effects": {
         "title": { "en": "Cause and effect", "fa": "علت و معلول" },
@@ -38,15 +38,24 @@
         "columns": [{ "key": "alarmTag", "width": 130 }, "cause", "effect", { "key": "actionType", "width": 100 }, { "key": "tripSignal", "width": 130 }],
         "width": 200,
         "buttons": [
+          { "key": "edit", "url": "/f/instrument-cause-effect/{id}", "permission": "Equipment.Edit" },
           {
             "key": "raise",
             "label": { "en": "Raise a work request", "fa": "ثبت درخواست کار" },
             "url": "/a/instrument-raise-work-request",
             "method": "post",
             "confirm": { "en": "Create a work request from this cause and effect?", "fa": "از این علت و معلول درخواست کار ساخته شود؟" }
+          },
+          {
+            "key": "delete",
+            "url": "/a/instrument-cause-effect-remove",
+            "method": "post",
+            "tone": "danger",
+            "confirm": { "en": "Remove this cause and effect?", "fa": "این علت و معلول حذف شود؟" },
+            "permission": "Equipment.Edit"
           }
         ],
-        "buttonsWidth": 180,
+        "buttonsWidth": 330,
         "args": { "id": "cause-effects" },
         "rows": {
           "title": { "en": "Causes and effects of an instrument", "fa": "علت و معلول‌های ابزار" },
@@ -121,6 +130,14 @@
                 "parameters": { "model": "work.work-request", "map": ["title", "description", "requestedBy", "reportedCondition", "requestedPriority", { "equipmentId": "equipment" }] }
               }
             ]
+          },
+          "instrument-cause-effect-remove": {
+            "title": { "en": "Remove a cause and effect", "fa": "حذف علت و معلول" },
+            "success": { "en": "The cause and effect was removed.", "fa": "علت و معلول حذف شد." },
+            "redirectBack": true,
+            "handler": "record.delete",
+            "deactivate": true,
+            "permission": "Equipment.Edit"
           }
         }
       }
@@ -133,6 +150,31 @@
         "permission": "Equipment.Create",
         "handler": "record.create",
         "map": ["alarmId", "cause", "effect", "actionType", "tripSignal", "description"]
+      }
+    },
+    "form": {
+      "instrument-cause-effect": {
+        "title": { "en": "Edit a cause and effect", "fa": "ویرایش علت و معلول" },
+        "openIn": "dialog",
+        "modes": ["edit"],
+        "edit": {
+          "save": {
+            "success": { "en": "Changes saved.", "fa": "تغییرات ذخیره شد." },
+            "redirect": "/p/instruments",
+            "handler": "record.update",
+            "permission": "Equipment.Edit",
+            "redirectBack": true,
+            "map": ["cause", "effect", "actionType", "tripSignal", "description"]
+          }
+        },
+        "fields": [
+          { "field": "alarm", "kind": "number", "optionsFrom": null, "hidden": true },
+          { "field": "cause" },
+          { "field": "effect" },
+          { "field": "action-type" },
+          { "field": "trip-signal" },
+          { "field": "description", "kind": "textArea", "span": null }
+        ]
       }
     }
   }

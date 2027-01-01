@@ -140,7 +140,7 @@ public static partial class RecordWrites
             if (step == Rules) broken = await RulesAsync(services, db, type, parameters, merged, id, userName, ct, current);
             var refused = step switch
             {
-                StatusGuard => await StatusGuardAsync(services, type, current, changes, ct),
+                StatusGuard => await StatusGuardAsync(services, type, current, changes, ct) ?? await ValueStaysAsync(services, db, type, id, current, changes, ct),
                 RequiredChangedOnly => CheckRequired(type, parameters, changes, onlyMapped: true),
                 LookupsExist => await LookupsExistAsync(services, db, type, parameters, changes, current, ct),
                 Html => CleanHtml(services, type, changes),
@@ -161,6 +161,12 @@ public static partial class RecordWrites
         }
         return null;
     }
+
+    // the rows of other models keep the value of a value list, not its id: a value in use keeps its text
+    private static async Task<ActionOutcome?> ValueStaysAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id,
+        IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes, CancellationToken ct)
+        => type.OptionValue is { } value && changes.ContainsKey(value) && !Same(changes, current, value)
+            && await RecordCascade.ValueKeptAsync(services, db, type, id, ct) ? ActionOutcome.Refused(value, RefusalTexts.ValueInUse) : null;
 
     private static bool Same(IReadOnlyDictionary<string, object?> one, IReadOnlyDictionary<string, object?> other, string field)
         => RecordWriteAction.Same(one.GetValueOrDefault(field), other.GetValueOrDefault(field));

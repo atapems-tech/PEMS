@@ -59,10 +59,14 @@
           "when": "lookups.receipt.state != 'draft'",
           "lookups": { "receipt": "irn" },
           "field": "irn",
-          "message": {
-            "fa": "قلم فقط در وضعیت پیش‌نویس IRN افزوده می‌شود.",
-            "en": "Lines can only be added while the IRN is in Draft status."
-          }
+          "message": { "fa": "قلم فقط در وضعیت پیش‌نویس IRN افزوده می‌شود.", "en": "Lines can only be added while the IRN is in Draft status." }
+        },
+        {
+          "set": "correct",
+          "when": "lookups.receipt.state != 'draft'",
+          "lookups": { "receipt": "irn" },
+          "field": "irn",
+          "message": { "en": "Lines can only be changed while the IRN is in Draft status.", "fa": "قلم فقط در وضعیت پیش‌نویس IRN تغییر می‌کند." }
         },
         {
           "on": "update",
@@ -108,6 +112,7 @@
         ],
         "width": 100,
         "buttons": [
+          { "key": "edit", "url": "/f/irn-line/{id}", "permission": "IRN.Create", "showWhen": "row.irnState == 'draft'" },
           {
             "key": "disposition",
             "label": { "fa": "ثبت تعیین تکلیف", "en": "Record the disposition" },
@@ -527,6 +532,26 @@
             "where": { "order": { "inRows": { "model": "warehouse.irn", "take": "purchase-order", "where": { "id": "param:id" } } } }
           }
         }
+      },
+      "irn-line": {
+        "title": { "en": "Edit a line", "fa": "ویرایش قلم" },
+        "openIn": "dialog",
+        "modes": ["edit"],
+        "edit": {
+          "save": {
+            "success": { "en": "Changes saved.", "fa": "تغییرات ذخیره شد." },
+            "redirect": "/p/irn-details?id={irnReceiptId}",
+            "handler": "record.update",
+            "permission": "IRN.Create",
+            "rules": "correct",
+            "map": ["materialItemId", "receivedQuantity"]
+          }
+        },
+        "fields": [
+          { "field": "irn", "kind": "number", "optionsFrom": null, "hidden": true },
+          { "field": "material-item", "label": { "en": "Material", "fa": "ماده" }, "optionsFrom": "irn-stock-materials", "searched": true },
+          { "field": "received-quantity" }
+        ]
       }
     }
   }

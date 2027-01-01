@@ -40,9 +40,44 @@
           "parameters": {
             "fields": ["tenderId", "vendorId", "qualificationConfirmed"],
             "where": { "is-active": true },
-            "lookups": { "vendorText": "vendor.name" },
+            "lookups": { "vendorText": "vendor.name", "tenderStatus": "tender.tender-status" },
             "permission": "Tender.View",
             "as": { "vendor": "vendorText", "tenderInvitedVendorId": "id" }
+          }
+        },
+        "buttons": [
+          {
+            "key": "delete",
+            "label": { "en": "Take back", "fa": "پس گرفتن" },
+            "url": "/a/tender-take-back-invitation",
+            "confirm": { "en": "Take back the invitation of this vendor?", "fa": "دعوت این فروشنده پس گرفته شود؟" },
+            "showWhen": "row.tenderStatus == 'Draft'",
+            "permission": "Tender.Edit"
+          }
+        ],
+        "buttonsWidth": 120,
+        "actions": {
+          "tender-take-back-invitation": {
+            "title": { "en": "Take back an invitation", "fa": "پس گرفتن دعوت" },
+            "permission": "Tender.Edit",
+            "success": { "en": "The invitation was taken back.", "fa": "دعوت پس گرفته شد." },
+            "redirectBack": true,
+            "steps": [
+              { "as": "invited", "handler": "record.read", "permission": "Tender.Edit" },
+              { "as": "tender", "handler": "record.read", "model": "supply.tender", "id": "step:invited.tender", "permission": "Tender.Edit" },
+              {
+                "as": "draft",
+                "handler": "values.compute",
+                "refuse": [
+                  {
+                    "when": "values.status != 'Draft'",
+                    "message": { "en": "An invitation is taken back only while the tender is a draft.", "fa": "دعوت فقط تا وقتی مناقصه پیش‌نویس است پس گرفته می‌شود." }
+                  }
+                ],
+                "values": { "status": "step:tender.tender-status" }
+              },
+              { "handler": "record.delete", "id": "field:id", "gate": "edit", "permission": "Tender.Edit" }
+            ]
           }
         }
       }

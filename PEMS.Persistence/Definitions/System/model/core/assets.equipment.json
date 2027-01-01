@@ -895,7 +895,7 @@
             {
               "id": "inspection-actions",
               "tab": { "key": "inspection" },
-              "blocks": [{ "href": "/f/inspection-create?equipmentId={{params.id}}", "text": { "en": "New inspection", "fa": "بازرسی جدید" } }]
+              "blocks": [{ "href": "/f/inspection?equipmentId={{params.id}}", "text": { "en": "New inspection", "fa": "بازرسی جدید" } }]
             },
             {
               "id": "ncrs",

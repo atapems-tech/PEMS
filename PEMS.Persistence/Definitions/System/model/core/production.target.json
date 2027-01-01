@@ -109,7 +109,7 @@
             "gate": "create"
           }
         },
-        "edit": { "use": "production.edit-way", "with": { "page": "production-targets", "en": "production target", "fa": "هدف تولید" } },
+        "edit": { "use": "core.edit-way", "with": { "page": "production-targets", "en": "production target", "fa": "هدف تولید" } },
         "fields": [
           { "field": "target-date", "kind": "date" },
           { "field": "work-center", "optionsFrom": "production-work-centers" },

@@ -2159,8 +2159,11 @@
                       { "key": "existingControl", "header": { "en": "Existing control", "fa": "کنترل موجود" }, "width": 200 },
                       { "key": "recommendedAction", "header": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "width": 220 },
                       {
-                        "width": 90,
-                        "actions": [{ "key": "edit", "url": "/f/rcm-fmea-edit-item?fmeaItemId={id}&equipmentClassId={{params.id}}", "showWhen": "row.analysisStatus == 'DRAFT'" }]
+                        "width": 160,
+                        "actions": [
+                          { "key": "edit", "url": "/f/rcm-fmea-edit-item?fmeaItemId={id}&equipmentClassId={{params.id}}", "showWhen": "row.analysisStatus == 'DRAFT'" },
+                          { "key": "delete", "url": "/a/rcm-fmea-remove-item", "permission": "RCMFMEA.Edit", "showWhen": "row.analysisStatus == 'DRAFT'" }
+                        ]
                       }
                     ]
                   },
@@ -2228,11 +2231,17 @@
                       { "key": "rationale", "header": { "en": "Rationale", "fa": "دلیل" }, "width": 260 },
                       { "field": "statusText", "width": 110 },
                       {
-                        "width": 260,
+                        "width": 330,
                         "actions": [
                           {
                             "key": "edit",
                             "url": "/f/rcm-edit-decision?rcmDecisionId={id}&equipmentClassId={{params.id}}",
+                            "showWhen": "row.status == 'DRAFT' and row.rcmStatus == 'DRAFT'"
+                          },
+                          {
+                            "key": "delete",
+                            "url": "/a/rcm-remove-decision",
+                            "permission": "RCMFMEA.Edit",
                             "showWhen": "row.status == 'DRAFT' and row.rcmStatus == 'DRAFT'"
                           },
                           { "key": "approve", "url": "/f/rcm-decision-approve?rcmDecisionId={id}&equipmentClassId={{params.id}}", "showWhen": "row.status == 'DRAFT'" },

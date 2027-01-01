@@ -84,20 +84,28 @@
         "fields": ["name", { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" }, { "field": "description", "kind": "text", "maxLength": 500 }]
       },
       "master-rights": { "create": "MaintenanceMasterData.Create", "edit": "MaintenanceMasterData.Edit" },
+      "tab-switch": {
+        "key": "toggle",
+        "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
+        "url": "/f/mmd-toggle-{toggle}-active?id={{id}}",
+        "method": "get",
+        "confirm": null
+      },
       "tab-list": {
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 360 },
-        "buttons": [
-          {
-            "key": "toggle",
-            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
-            "url": "/f/mmd-toggle-{toggle}-active?id={{id}}",
-            "method": "get",
-            "confirm": null
-          }
-        ],
+        "buttons": [{ "use": "maintenance.tab-switch", "with": { "toggle": "{toggle}" } }],
         "buttonsWidth": 160,
         "args": { "id": "g-{tab}", "idField": "{id}" }
+      },
+      "corrected-list": {
+        "use": "maintenance.tab-list",
+        "with": { "toggle": "{toggle}", "tab": "{tab}", "id": "{id}" },
+        "buttons": [
+          { "key": "edit", "url": "/f/{toggle}/{{id}}", "method": "get", "permission": "MaintenanceMasterData.Edit" },
+          { "use": "maintenance.tab-switch", "with": { "toggle": "{toggle}" } }
+        ],
+        "buttonsWidth": 240
       },
       "names-list": {
         "title": { "en": "{en}s", "fa": "{fa}‌ها" },
@@ -1567,7 +1575,7 @@
                   {
                     "id": "new-standards",
                     "tab": { "key": "standards" },
-                    "blocks": [{ "href": "/f/mmd-create-standard-reference", "text": { "en": "Create standard reference", "fa": "ایجاد استاندارد مرجع" } }]
+                    "blocks": [{ "href": "/f/standard-reference", "text": { "en": "Create standard reference", "fa": "ایجاد استاندارد مرجع" } }]
                   },
                   { "id": "g-standards", "component": "def:mmd-standards", "tab": { "key": "standards" } },
                   {
@@ -1578,7 +1586,7 @@
                   {
                     "id": "new-activities",
                     "tab": { "key": "activities" },
-                    "blocks": [{ "href": "/f/mmd-create-maintenance-activity", "text": { "en": "Create maintenance activity", "fa": "ایجاد فعالیت تعمیراتی" } }]
+                    "blocks": [{ "href": "/f/maintenance-activity", "text": { "en": "Create maintenance activity", "fa": "ایجاد فعالیت تعمیراتی" } }]
                   },
                   { "id": "g-activities", "component": "def:mmd-activities", "tab": { "key": "activities" } },
                   {
@@ -1617,8 +1625,8 @@
                     "id": "new-evaluation-profiles",
                     "tab": { "key": "evaluation-profiles" },
                     "blocks": [
-                      { "href": "/f/mmd-create-evaluation-profile", "text": { "en": "Create evaluation profile", "fa": "ایجاد پروفایل ارزیابی" } },
-                      { "href": "/f/mmd-add-evaluation-limit", "text": { "en": "Add evaluation limit", "fa": "افزودن آستانه‌ی ارزیابی" } }
+                      { "href": "/f/evaluation-profile", "text": { "en": "Create evaluation profile", "fa": "ایجاد پروفایل ارزیابی" } },
+                      { "href": "/f/evaluation-limit", "text": { "en": "Add evaluation limit", "fa": "افزودن آستانه‌ی ارزیابی" } }
                     ]
                   },
                   { "id": "g-evaluation-profiles", "component": "def:mmd-evaluation-profiles", "tab": { "key": "evaluation-profiles" } },

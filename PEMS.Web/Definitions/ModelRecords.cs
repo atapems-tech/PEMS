@@ -75,6 +75,7 @@ public static class ModelRecords
             Singleton = ModelSingletons.IsSingleton(root),
             DetailPage = detailPage,
             System = ModelSystemTables.IsSystem(root),
+            OptionValue = Str((root["options"] as JsonObject)?["value"]),
             // the rules of the cascading lookups after the model's own; A12: the singleton's
             Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(ParameterSettings.WithChoices(root["rules"], fields, key)), fields, titles), root, key),
             Search = RecordSearch.Parse(root["search"], titleField, detail),

@@ -100,7 +100,7 @@
       { "slug": "next-inspection-date", "type": "datetime", "title": { "fa": "بازرسی بعدی", "en": "Next inspection" } },
       { "slug": "description", "maxLength": 2000, "multiline": true }
     ],
-    "rules": { "validation": [{ "use": "core.in-order", "with": { "low": "lower-limit", "high": "upper-limit" }, "on": "create" }] },
+    "rules": { "validation": [{ "use": "core.in-order", "with": { "low": "lower-limit", "high": "upper-limit" } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "none",
@@ -141,10 +141,11 @@
         ],
         "width": 90,
         "buttons": [
+          { "key": "edit", "url": "/f/inspection/{id}", "permission": "Inspection.Create" },
           { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" }, "url": "/p/equipment-passport?id={raw.equipmentId}" },
           { "use": "raise-work-request", "label": { "en": "Raise Work Request", "fa": "ثبت درخواست کار" }, "tone": "danger", "icon": "bi-exclamation-triangle" }
         ],
-        "buttonsWidth": 190,
+        "buttonsWidth": 250,
         "args": { "idField": "inspectionRecordId" },
         "parts": { "content": [{ "id": "inspections", "list": "data-grid", "settings": { "pageSize": 25, "height": 520 } }] },
         "rows": {
@@ -265,17 +266,24 @@
       }
     },
     "form": {
-      "inspection-create": {
-        "title": { "en": "New inspection", "fa": "بازرسی جدید" },
-        "description": { "en": "Record a condition monitoring inspection of an equipment", "fa": "ثبت بازرسی پایش وضعیت یک تجهیز" },
+      "inspection": {
         "openIn": "dialog",
         "warnOnLeave": true,
-        "save": {
-          "title": { "en": "Record an inspection", "fa": "ثبت بازرسی" },
-          "permission": "Inspection.Create",
-          "success": { "en": "The inspection was recorded.", "fa": "بازرسی ثبت شد." },
-          "redirect": "/p/equipment-passport?id={equipmentId}",
-          "handler": "record.create"
+        "create": {
+          "title": { "en": "New inspection", "fa": "بازرسی جدید" },
+          "description": { "en": "Record a condition monitoring inspection of an equipment", "fa": "ثبت بازرسی پایش وضعیت یک تجهیز" },
+          "save": {
+            "title": { "en": "Record an inspection", "fa": "ثبت بازرسی" },
+            "permission": "Inspection.Create",
+            "success": { "en": "The inspection was recorded.", "fa": "بازرسی ثبت شد." },
+            "redirect": "/p/equipment-passport?id={equipmentId}",
+            "handler": "record.create"
+          }
+        },
+        "edit": {
+          "use": "core.edit-way",
+          "with": { "page": "inspections", "en": "inspection", "fa": "بازرسی" },
+          "save": { "gate": null, "permission": "Inspection.Create", "redirectBack": true }
         },
         "fields": [
           { "field": "equipment", "kind": "number", "hidden": true },

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from expression_tree import parsed, path_of
 from faults_opened import written
-from shipped import Shipped, camel, objects, place, slug_of, steps, tables, texts, ways, words
+from shipped import Shipped, camel, objects, place, saves, slug_of, steps, tables, texts, ways, words
 
 ROOT = Path(__file__).resolve().parents[2]
 CODE = ("PEMS.Web", "PEMS.Persistence", "PEMS.Infrastructure", "PEMS.Application")
@@ -21,6 +21,8 @@ GIVES = ("if_", "coalesce", "trim", "left", "pick", "concat")   # the functions 
 INNER = re.compile(r"#\{\{?\w*[iI]d\}|#'\s*\+\s*text\(")
 NAMED = re.compile(r"\{\{?([\w-]+)\}?\}")
 QUOTED = re.compile(r"«([^«»{}]{3,60})»")
+LOOKS = ("record.read", "record.measure", "record.number")   # a step that writes nothing
+CORRECTS = ("record.update", "record.update-where", "record.delete", "record.toggle", "record.save", "record.bulk", "record.merge", "workflow.transition")
 FILLED = ("rollup", "numbering", "formula", "default")   # a field the engine fills by itself
 
 
@@ -88,6 +90,18 @@ def parents_in_a_circle(s: Shipped):
         field = s.fields[model][slug]
         if field.get("target") == model and not field.get("tree"):
             yield f"{s.path[model].split('/')[-1]} fields/{slug}", "may be the record itself or one below it"
+
+
+def added_never_corrected(s: Shipped):
+    """31. A form adds a record, and no action of the program changes, switches off or removes one: a typing mistake stays for ever."""
+    def writes(m, handlers):
+        own = s.docs[m.path]["key"] if s.docs[m.path]["kind"] == "model" else None
+        return {(step.get("parameters") or {}).get("model") or step.get("model") or own for step, _ in steps(m.payload) if step["handler"] in handlers}
+    alone = lambda m: len([1 for step, _ in steps(m.payload) if step["handler"].startswith(("record.", "workflow.")) and step["handler"] not in LOOKS]) == 1
+    added = {model: place(f) for f in s.of("forms") for key in saves(s, f.payload) if alone(m := s.held["actions", key]) for model in writes(m, {"record.create"})}
+    corrected = {s.docs[f.path]["key"] for f in s.of("forms") if "edit" in (f.payload.get("modes") or {})}.union(*(writes(m, CORRECTS) for m in s.of("actions")))
+    for model in sorted({*filter(None, added)} - corrected):
+        yield f"{s.path[model].split('/')[-1]} models/{model}", f"is added by {added[model]} and never corrected"
 
 
 def filled_never_shown(s: Shipped):

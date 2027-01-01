@@ -1422,6 +1422,7 @@
     "refusal.recordNoLongerExists": { "en": "{0}The record no longer exists.", "fa": "{0}رکورد دیگر وجود ندارد." },
     "refusal.recordNoLongerExists2": { "en": "The record no longer exists.", "fa": "رکورد دیگر وجود ندارد." },
     "refusal.recordUseCannotDeleted": { "en": "This record is in use and cannot be deleted.", "fa": "این رکورد در حال استفاده است و حذف نمی‌شود." },
+    "refusal.valueInUse": { "en": "Other records use this value, so it keeps its code. Switch it off and add a new one.", "fa": "رکوردهای دیگر از این مقدار استفاده می‌کنند و کد آن ثابت می‌ماند. آن را غیرفعال کنید و مقدار تازه‌ای بسازید." },
     "refusal.stepNotAvailableAtRecord": {
       "en": "This step is not available at the record's current status.",
       "fa": "این گام در وضعیت فعلی رکورد در دسترس نیست."
@@ -1741,6 +1742,7 @@
     "definition.readOnly": { "en": "This part cannot be changed: {0}", "fa": "این بخش تغییر نمی‌کند: {0}" },
     "page.edit": "rowActions.edit",
     "page.backToList": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
+    "page.deleteQuestion": { "en": "Delete this record?", "fa": "این رکورد حذف شود؟" },
     "page.toggleQuestion": { "en": "Change the status?", "fa": "وضعیت تغییر کند؟" },
     "page.record": { "en": "Record", "fa": "رکورد" },
     "page.isActive": "columns.isActive",

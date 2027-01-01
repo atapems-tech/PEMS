@@ -145,8 +145,14 @@
         "rowAccess": { "default": "none", "rules": [{ "permission": "ReplenishmentRecommendation.View" }] }
       },
       "requisition-lines": {
-        "models": ["warehouse.reservation", "warehouse.store-requisition-history", "warehouse.store-requisition-line"],
+        "models": ["warehouse.reservation", "warehouse.store-requisition-history"],
         "everyone": ["read", "create", "edit", "steps"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "StoreRequisition.View" }] }
+      },
+      "lines-of-a-requisition": {
+        "models": ["warehouse.store-requisition-line"],
+        "everyone": ["read", "create", "edit", "steps", "delete"],
         "derived": "read",
         "rowAccess": { "default": "none", "rules": [{ "permission": "StoreRequisition.View" }] }
       }

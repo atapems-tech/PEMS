@@ -1147,3 +1147,15 @@ Words that changed (page or form: before → now):
 | OD8 | Improvement | The head of a maintenance discipline had no right to hold a work order, against the definition | They have it; an administrator can take it back | Work order |
 | OD9 | Limitation | Recording a calibration followed the sign-in | It asks the right to edit equipment | Instrument |
 | OD10 | Improvement | The buttons of a row in an import review, and other updates with a fixed value, were refused as "required" | They work | Import review |
+
+## Easy to edit (SCRUM-1433, 1552, 1551)
+| Id | Type | Before | Now | Where |
+|---|---|---|---|---|
+| EE1 | Improvement | A value of a list could not be deleted, and a rename lost its records | An unused value is deleted; a value in use keeps its code, its title stays free | Lists of values (risk, strategy) |
+| EE2 | Improvement | Activity, standard, evaluation profile and limit, inspection, crew, alarm, cause and effect, draft contract document: a typing mistake stayed | "Edit" on the row, with the right of its module | Their lists |
+| EE3 | Improvement | A line of a draft receipt or store requisition stayed as typed | "Edit"; of a requisition also "Delete", both only in a draft | IRN, store requisition |
+| EE4 | Improvement | A line of a draft FMEA, of a draft RCM or of a recipe could not be removed | "Delete" with the edit right; an FMEA line that a decision uses stays | RCM and FMEA, recipe |
+| EE5 | Improvement | Evidence of a draft assessment and the invitation in a draft tender could not be taken back | They can | Criticality assessment, tender |
+| EE6 | Improvement | Minimum, maximum and reorder point of a stock were shown and could not be set | "Limits" on the row, for who edits the master data of the store | Material, stock by warehouse |
+| EE7 | Improvement | Findings without an evaluation had no list | A filter "Condition"; choose "Not evaluated" | /p/findings?condition=NotEvaluated |
+| EE8 | Limitation | The upper value of an evaluation limit or inspection was compared with the lower one only when added | Also when changed | Evaluation limit, inspection |

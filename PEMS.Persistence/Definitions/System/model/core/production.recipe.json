@@ -135,7 +135,7 @@
           }
         },
         "edit": {
-          "use": "production.edit-way",
+          "use": "core.edit-way",
           "with": { "page": "production-recipes", "en": "recipe", "fa": "فرمول" },
           "save": { "required": ["base-output-quantity"], "deny": [{ "use": "more-than-nothing" }] }
         },

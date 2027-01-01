@@ -109,7 +109,7 @@ public sealed class OfferedWhereItFitsShippedTests
     [InlineData("contract-schedule-kickoff", "meetingDate")]
     [InlineData("shift-handover-create", "handoverDate")]
     [InlineData("gas-test-create", "testedAt")]
-    [InlineData("mmd-create-evaluation-profile", "effectiveFrom")]
+    [InlineData("evaluation-profile", "effectiveFrom")]
     public void A_date_and_time_is_chosen_from_the_calendar(string form, string field)
         => Assert.Equal("dateTime", (string?)ShippedDefinitions.Payload("form", form)["fields"]!.AsArray().Single(f => (string?)f!["name"] == field)!["kind"]);
 

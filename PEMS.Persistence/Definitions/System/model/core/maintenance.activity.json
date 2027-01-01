@@ -68,7 +68,7 @@
     },
     "list": {
       "mmd-activities": {
-        "use": "maintenance.tab-list",
+        "use": "maintenance.corrected-list",
         "with": { "toggle": "maintenance-activity", "tab": "activities", "id": "maintenanceActivityId" },
         "title": { "en": "Maintenance activities", "fa": "فعالیت‌های نگهداری" },
         "columns": [
@@ -89,35 +89,25 @@
       }
     },
     "form": {
-      "mmd-create-maintenance-activity": {
-        "title": { "en": "Create maintenance activity", "fa": "ایجاد فعالیت تعمیراتی" },
+      "maintenance-activity": {
         "openIn": "dialog",
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Maintenance activity created.", "fa": "فعالیت تعمیراتی ساخته شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.create",
-          "gate": "create",
-          "map": ["*", { "maintenanceGroupId": "group" }],
-          "deny": [
-            {
-              "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
-              "message": { "en": "The maintenance activity code and name are required.", "fa": "کد و نام فعالیت تعمیراتی الزامی هستند." }
-            }
-          ]
-        },
         "columns": 1,
+        "create": {
+          "title": { "en": "Create maintenance activity", "fa": "ایجاد فعالیت تعمیراتی" },
+          "submitLabel": { "en": "Submit", "fa": "ثبت" },
+          "save": {
+            "success": { "en": "Maintenance activity created.", "fa": "فعالیت تعمیراتی ساخته شد." },
+            "redirect": "/p/maintenance-master-data",
+            "handler": "record.create",
+            "gate": "create"
+          }
+        },
+        "edit": { "use": "core.edit-way", "with": { "page": "maintenance-master-data", "en": "maintenance activity", "fa": "فعالیت تعمیراتی" } },
         "fields": [
           { "field": "code" },
           { "field": "name" },
           { "field": "name-fa" },
-          {
-            "name": "maintenanceGroupId",
-            "kind": "select",
-            "label": { "en": "Maintenance group", "fa": "گروه تعمیراتی" },
-            "required": true,
-            "optionsFrom": "mmd-groups-choices"
-          },
+          { "field": "group", "optionsFrom": "mmd-groups-choices" },
           { "field": "maintenance-type", "optionsFrom": "mmd-maintenance-types-choices" },
           { "field": "description", "kind": "text", "maxLength": 500 }
         ],

@@ -26,10 +26,22 @@
       { "slug": "low-inclusive", "type": "bool", "title": { "en": "Low value included", "fa": "شامل مقدار پایین" }, "default": false },
       { "slug": "high-inclusive", "type": "bool", "title": { "en": "High value included", "fa": "شامل مقدار بالا" }, "default": false }
     ],
-    "rules": { "validation": [{ "use": "core.in-order", "with": { "low": "low-value", "high": "high-value" }, "on": "create" }] },
+    "rules": {
+      "validation": [
+        { "use": "core.in-order", "with": { "low": "low-value", "high": "high-value" } },
+        {
+          "when": "isEmpty(values['low-value']) and isEmpty(values['high-value'])",
+          "field": "low-value",
+          "message": {
+            "en": "Enter at least one of the low or high values; an empty or assumed threshold is not saved.",
+            "fa": "حداقل یکی از مقدار پایین یا بالا باید وارد شود؛ آستانه‌ی خالی یا فرضی ثبت نمی‌شود."
+          }
+        }
+      ]
+    },
     "list": {
       "mmd-evaluation-limits": {
-        "use": "maintenance.tab-list",
+        "use": "maintenance.corrected-list",
         "with": { "toggle": "evaluation-limit", "tab": "evaluation-limits", "id": "evaluationLimitId" },
         "title": { "en": "Evaluation limits", "fa": "آستانه‌های ارزیابی" },
         "columns": [
@@ -51,26 +63,20 @@
       }
     },
     "form": {
-      "mmd-add-evaluation-limit": {
-        "title": { "en": "Add evaluation limit", "fa": "افزودن آستانه‌ی ارزیابی" },
+      "evaluation-limit": {
         "openIn": "dialog",
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Evaluation limit added.", "fa": "آستانه‌ی ارزیابی اضافه شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.create",
-          "gate": "create",
-          "deny": [
-            {
-              "when": "isEmpty(values.lowValue) and isEmpty(values.highValue)",
-              "message": {
-                "en": "Enter at least one of the low or high values; an empty or assumed threshold is not saved.",
-                "fa": "حداقل یکی از مقدار پایین یا بالا باید وارد شود؛ آستانه‌ی خالی یا فرضی ثبت نمی‌شود."
-              }
-            }
-          ]
-        },
         "columns": 1,
+        "create": {
+          "title": { "en": "Add evaluation limit", "fa": "افزودن آستانه‌ی ارزیابی" },
+          "submitLabel": { "en": "Submit", "fa": "ثبت" },
+          "save": {
+            "success": { "en": "Evaluation limit added.", "fa": "آستانه‌ی ارزیابی اضافه شد." },
+            "redirect": "/p/maintenance-master-data",
+            "handler": "record.create",
+            "gate": "create"
+          }
+        },
+        "edit": { "use": "core.edit-way", "with": { "page": "maintenance-master-data", "en": "evaluation limit", "fa": "آستانه‌ی ارزیابی" } },
         "fields": [
           { "field": "evaluation-profile", "optionsFrom": "mmd-profiles-choices" },
           { "field": "status", "options": { "of": "maintenance.evaluation-limit.status", "only": ["normal", "warning", "alarm", "critical"] } },

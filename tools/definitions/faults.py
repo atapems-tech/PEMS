@@ -51,6 +51,7 @@ CLASSES = {
     28: ("an inner number in a text", saved.inner_numbers_in_texts),
     29: ("a stored word in a message", saved.stored_words_in_messages),
     30: ("a name nothing has in a text", saved.names_of_nothing),
+    31: ("added in a form and never corrected", saved.added_never_corrected),
 }
 
 # (class, the reason): the address of each accepted hit, without its file when no other file has it. The reason counts for these places only.
@@ -106,8 +107,6 @@ ACCEPTED = {
         "forms/dcc-register-incoming linked-documents", "forms/dcc-register-incoming linked-requisitions",
         "forms/dcc-register-incoming linked-transmittals", "forms/dcc-register-incoming linked-vdr-items"],
     (25, "no page lists the parties of letters yet: a question to the owner"): ["forms/dcc-register-incoming party-type"],
-    (26, "no form sets the limits of a stock yet, and who may is a question to the owner"): [
-        "components/material-item-stocks instances/table/inputs/minimum", "components/material-item-stocks instances/table/inputs/maximum"],
     (27, "read by the AI engine, not by a person"): [
         *(f"actions/chat-ask parameters/steps/focused/parameters/values/{n}" for n in ("data", "documentsTitle", "equipmentTitle", "ordersTitle",
             "quotationsTitle", "requisitionsTitle", "vendorDocumentsTitle", "workOrdersTitle")),
@@ -121,6 +120,8 @@ ACCEPTED = {
     (27, "the stored word of a state, its title stands beside it or in the flow"): [
         "sources/home-status-names parameters/rows/9/columns/status", "actions/work-order-reopen parameters/steps/target/parameters/values/to"],
     (28, "read by the AI engine, not by a person"): ["actions/chat-ask parameters/steps/near/parameters/texts/lines/row"],
+    (31, "an official act or a line of the history stays as it was written; a new one is added"): [
+        "models/part-catalogue.request-note", "models/supply.contract-ntp", "models/work.order-change"],
     (30, "the name of a method or a technical word, no name of a page"): [
         "rules/validation/0/message", "pages/rcm-fmea/payload/regions/content/intro/inputs/blocks/0/text"],
     (30, "a part of a form in the editor, named by the catalog of the definitions"): [

@@ -70,7 +70,8 @@ public static class RecordCascade
     public static IReadOnlySet<(string Type, string Field)> Covered(JsonArray cascade)
         => cascade.OfType<JsonObject>().Where(p => p["model"] is not null).Select(p => (Str(p["model"]) ?? "", Str(p["parent"]) ?? "")).ToHashSet();
 
-    /// <summary>Whether a row of another model points to the row <paramref name="id"/> through a lookup that is not in <paramref name="except"/>.</summary>
+    /// <summary>Whether a row of another model points to the row <paramref name="id"/> through a lookup that is not in <paramref name="except"/>, or keeps its
+    /// value as a choice.</summary>
     internal static async Task<bool> InUseAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id,
         IReadOnlySet<(string Type, string Field)> except, CancellationToken ct)
     {
@@ -80,6 +81,20 @@ public static class RecordCascade
             foreach (var f in other.Fields.Where(f => f.Type == "lookup" && f.Target == type.Key && !except.Contains((other.Key, f.Name))))
                 if (await RecordDb.CountAsync(db,
                     $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(other.Key)} WHERE {RecordSql.Column(other, f.Name)} = @p0) THEN 1 ELSE 0 END;",
+                    [id], ct) == 1)
+                    return true;
+        return await ValueKeptAsync(services, db, type, id, ct);
+    }
+
+    /// <summary>Whether a row of another model keeps the value of this row of a value list: a choice field whose list is the model.</summary>
+    internal static async Task<bool> ValueKeptAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id, CancellationToken ct)
+    {
+        if (type.OptionValue is not { } value || type.Field(value) is null) return false;
+        foreach (var other in await services.GetRequiredService<RecordModelRegistry>().ModelsAsync(ct))
+            foreach (var f in other.Fields.Where(f => f.List == type.Key))
+                if (await RecordDb.CountAsync(db,
+                    $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(other.Key)} o JOIN {RecordSql.Quoted(type.Key)} l "
+                    + $"ON l.{RecordSql.Column(type, value)} = o.{RecordSql.Column(other, f.Name)} WHERE l.{RecordSql.Column(type, "id")} = @p0) THEN 1 ELSE 0 END;",
                     [id], ct) == 1)
                     return true;
         return false;

@@ -64,9 +64,9 @@
       { "slug": "on-hold", "type": "bool", "title": { "en": "On hold", "fa": "متوقف" }, "default": false }
     ],
     "access": {
-      "everyone": ["read", "create"],
+      "everyone": ["read", "create", "edit"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "Contracts.View" }] },
-      "gates": { "create": { "permission": "Contracts.Edit" } },
+      "gates": { "create": { "permission": "Contracts.Edit" }, "edit": { "permission": "Contracts.Edit" } },
       "derived": "none"
     },
     "list": {
@@ -90,7 +90,9 @@
           "fields": ["contractId", "documentNo", "title", "documentType", "clauseReference", "status", "created-at"],
           "sort": ["-created-at"],
           "as": { "createdDate": "created-at", "documentId": "id" }
-        }
+        },
+        "buttons": [{ "key": "edit", "url": "/f/contract-document/{id}", "permission": "Contracts.Edit", "showWhen": "row.status == 'Draft'" }],
+        "buttonsWidth": 110
       }
     },
     "form": {
@@ -130,6 +132,33 @@
         "columns": 1,
         "record": "contract",
         "fields": [
+          { "field": "document-no", "kind": "text", "maxLength": 100 },
+          { "field": "title", "kind": "text", "maxLength": 300 },
+          { "field": "document-type", "maxLength": 100 },
+          { "field": "clause-reference", "kind": "text", "maxLength": 100 }
+        ]
+      },
+      "contract-document": {
+        "title": { "en": "Edit a contract document", "fa": "ویرایش سند قرارداد" },
+        "openIn": "dialog",
+        "modes": ["edit"],
+        "edit": {
+          "save": {
+            "success": { "en": "Changes saved.", "fa": "تغییرات ذخیره شد." },
+            "redirect": "/p/contract-details?id={contractId}",
+            "handler": "record.update",
+            "deny": [
+              {
+                "when": "row.frozen == true or row['on-hold'] == true or coalesce(row.status, 'Draft') != 'Draft'",
+                "message": { "en": "Only a draft that is not frozen or on hold can be changed.", "fa": "فقط پیش‌نویسی که فریز یا متوقف نیست قابل ویرایش است." }
+              }
+            ],
+            "gate": "edit",
+            "map": ["documentNo", "title", "documentType", "clauseReference"]
+          }
+        },
+        "fields": [
+          { "field": "contract", "kind": "number", "optionsFrom": null, "hidden": true },
           { "field": "document-no", "kind": "text", "maxLength": 100 },
           { "field": "title", "kind": "text", "maxLength": 300 },
           { "field": "document-type", "maxLength": 100 },

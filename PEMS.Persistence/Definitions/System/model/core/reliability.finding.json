@@ -98,7 +98,10 @@
           }
         ],
         "buttonsWidth": 320,
-        "args": { "url": "/d/finding-list?f.equipmentId=opt:{{params.equipmentId|url}}&f.status=opt:{{params.status|url}}", "idField": "findingId" },
+        "args": {
+          "url": "/d/finding-list?f.equipmentId=opt:{{params.equipmentId|url}}&f.status=opt:{{params.status|url}}&f.condition=opt:{{params.condition|url}}",
+          "idField": "findingId"
+        },
         "parts": {
           "content": [
             {
@@ -112,7 +115,8 @@
                   "labelField": "label",
                   "searched": true
                 },
-                { "name": "status", "kind": "select", "source": "/d/reliability.finding.status.options" }
+                { "name": "status", "kind": "select", "source": "/d/reliability.finding.status.options" },
+                { "name": "condition", "kind": "select", "source": "/d/reliability.condition-reading.evaluation-status.options" }
               ],
               "inputId": "finding-filters",
               "resetUrl": "/p/findings"
@@ -184,7 +188,15 @@
           "redirect": "/p/findings?f.equipmentId={equipmentId}",
           "steps": [
             { "as": "f", "handler": "record.read", "id": "field:findingId", "permission": "WorkRequest.Create" },
-            { "as": "e", "handler": "record.read", "model": "assets.equipment", "match": { "id": "equipment" }, "permission": "WorkRequest.Create", "optional": true, "values": { "equipment": "step:f.equipment" } },
+            {
+              "as": "e",
+              "handler": "record.read",
+              "model": "assets.equipment",
+              "match": { "id": "equipment" },
+              "permission": "WorkRequest.Create",
+              "optional": true,
+              "values": { "equipment": "step:f.equipment" }
+            },
             {
               "as": "fTexts",
               "handler": "values.compute",

@@ -254,6 +254,10 @@ public sealed record RecordModel(string Key, IReadOnlyList<RecordField> Fields, 
     /// <summary>A model the engine keeps (<see cref="ModelSystemTables"/>): users only read it.</summary>
     public bool System { get; init; }
 
+    /// <summary>The field of a value list whose text the rows of other models keep (<c>"options": { "value": "code" }</c>); null for a model that is pointed
+    /// to by its id.</summary>
+    public string? OptionValue { get; init; }
+
     /// <summary>The flow beside the record this copy is read for (<see cref="FlowPlace"/>), as <c>shop.order-approval</c>; null for the flow of the record's
     /// own status.</summary>
     public string? Beside { get; init; }

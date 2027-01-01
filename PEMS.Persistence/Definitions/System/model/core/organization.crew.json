@@ -43,8 +43,11 @@
           { "key": "memberCount", "header": { "en": "Members", "fa": "اعضا" }, "width": 90, "type": "number" },
           { "key": "members", "header": { "en": "Active members", "fa": "اعضای فعال" }, "width": 420 }
         ],
-        "buttons": [{ "key": "add", "label": { "en": "Add a member", "fa": "افزودن عضو" }, "url": "/f/crew-add-member?crewId={id}" }],
-        "buttonsWidth": 160,
+        "buttons": [
+          { "key": "edit", "url": "/f/crew/{id}", "permission": "Crew.Edit" },
+          { "key": "add", "label": { "en": "Add a member", "fa": "افزودن عضو" }, "url": "/f/crew-add-member?crewId={id}" }
+        ],
+        "buttonsWidth": 240,
         "args": { "id": "crews" },
         "rows": {
           "permission": "Crew.View",
@@ -148,6 +151,13 @@
           "name",
           { "field": "work-order", "label": { "en": "Work order (optional)", "fa": "دستور کار (اختیاری)" }, "optionsFrom": "crew-work-orders", "searched": true }
         ]
+      },
+      "crew": {
+        "title": { "en": "Edit a crew", "fa": "ویرایش گروه کاری" },
+        "openIn": "dialog",
+        "modes": ["edit"],
+        "edit": { "save": { "success": { "en": "Changes saved.", "fa": "تغییرات ذخیره شد." }, "redirect": "/p/crews", "handler": "record.update", "permission": "Crew.Edit" } },
+        "fields": ["code", "name"]
       }
     },
     "views": {

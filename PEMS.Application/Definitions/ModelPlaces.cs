@@ -32,13 +32,9 @@ public sealed record ModelPlaces(string Key, string Rows, string List, string Ne
         "details" when OfModel => Link(name, Open),
         "edit" => Link(name, Edit),
         "toggle" => new() { ["key"] = name, ["url"] = $"/a/{Named}toggle", ["method"] = "post", ["confirm"] = Shipped("page.toggleQuestion") },
-        "delete" => new() { ["key"] = name, ["url"] = $"/a/{Named}delete", ["method"] = "post", ["tone"] = "danger" },
+        "delete" => new() { ["key"] = name, ["url"] = $"/a/{Named}delete", ["method"] = "post", ["tone"] = "danger", ["confirm"] = Shipped("page.deleteQuestion") },
         _ => Link(name, OfModel ? $"/f/{Named}{name}/{{id}}" : null),
     };
-
-    /// <summary>A button a list writes by its name alone. At the address of the model "delete" stays a link: a button to the delete action would make the
-    /// action exist, which only a screen that arranges the derived list asks for.</summary>
-    public JsonObject Written(string? name) => OfModel && name == "delete" ? Link(name, $"/f/{Named}{name}/{{id}}") : Button(name);
 
     private static JsonObject Link(string? name, string? address) => new() { ["key"] = name, ["url"] = address, ["method"] = "get" };
 
