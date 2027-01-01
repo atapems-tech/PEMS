@@ -7,8 +7,8 @@ namespace PEMS.Application.Definitions;
 public static class FilteredParts
 {
     public const string Filtered = "filtered";
-    private const string Filters = "filters", PageFilters = "page-filters", Rows = "/d/", Document = "/x/";
-    private static readonly string[] Exports = [Document, "/a/"];
+    private const string Filters = "filters", PageFilters = "page-filters", Rows = "/d/", Download = "/x/";
+    private static readonly string[] Exports = [Download, "/a/"];
 
     /// <summary>The regions with the filters in the addresses; the regions themselves when no part follows them.</summary>
     public static JsonNode Whole(JsonNode regions)
@@ -72,7 +72,7 @@ public static class FilteredParts
 
     private static string With(string address, List<string> names)
     {
-        var before = address.StartsWith(Document, StringComparison.Ordinal) ? "" : "f.";
+        var before = address.StartsWith(Download, StringComparison.Ordinal) ? "" : "f.";
         foreach (var name in names.Where(n => !address.Contains($"?{before}{n}=", StringComparison.Ordinal)
             && !address.Contains($"&{before}{n}=", StringComparison.Ordinal)))
             address += $"{(address.EndsWith('?') ? "" : address.Contains('?', StringComparison.Ordinal) ? "&" : "?")}{before}{name}={{{{params.{name}|url}}}}";

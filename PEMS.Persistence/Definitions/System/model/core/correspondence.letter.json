@@ -4899,7 +4899,7 @@
             "permission": "EngineeringDocuments.View",
             "model": "documents.item",
             "fields": ["id", "document-no", "title"],
-            "where": { "is-active": true, "id": { "linkedFrom": { "model": "correspondence.letter", "field": "linked-documents", "id": "param:letterId" } } },
+            "where": { "is-active": true, "id": { "linkedFrom": { "model": "correspondence.letter", "field": "linked-documents", "id": "param:letterId", "mayRead": true } } },
             "computed": [{ "name": "page", "expression": "'eng-doc-details'" }],
             "as": { "number": "document-no" }
           },
@@ -4908,7 +4908,7 @@
             "permission": "VDR.View",
             "model": "vdr.item",
             "fields": ["id", "document-number", "title"],
-            "where": { "is-active": true, "id": { "linkedFrom": { "model": "correspondence.letter", "field": "linked-vdr-items", "id": "param:letterId" } } },
+            "where": { "is-active": true, "id": { "linkedFrom": { "model": "correspondence.letter", "field": "linked-vdr-items", "id": "param:letterId", "mayRead": true } } },
             "computed": [{ "name": "page", "expression": "'vdr-details'" }],
             "as": { "number": "document-number" }
           },
@@ -4917,7 +4917,7 @@
             "permission": "MaterialRequisition.View",
             "model": "supply.material-requisition",
             "fields": ["id", "mr-number", "description"],
-            "where": { "is-active": true, "id": { "linkedFrom": { "model": "correspondence.letter", "field": "linked-requisitions", "id": "param:letterId" } } },
+            "where": { "is-active": true, "id": { "linkedFrom": { "model": "correspondence.letter", "field": "linked-requisitions", "id": "param:letterId", "mayRead": true } } },
             "computed": [{ "name": "page", "expression": "'mr-details'" }],
             "as": { "number": "mr-number", "title": "description" }
           },
@@ -4926,7 +4926,7 @@
             "permission": "Transmittal.View",
             "model": "documents.transmittal",
             "fields": ["id", "transmittal-no", "description"],
-            "where": { "is-active": true, "id": { "linkedFrom": { "model": "correspondence.letter", "field": "linked-transmittals", "id": "param:letterId" } } },
+            "where": { "is-active": true, "id": { "linkedFrom": { "model": "correspondence.letter", "field": "linked-transmittals", "id": "param:letterId", "mayRead": true } } },
             "computed": [{ "name": "page", "expression": "'transmittal-details'" }],
             "as": { "number": "transmittal-no", "title": "description" }
           },

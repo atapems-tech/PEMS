@@ -2574,6 +2574,7 @@
     "inputName.lowInclusive": { "en": "Lower bound is included", "fa": "کران پایین جزو بازه است" },
     "inputName.many": { "en": "One row per match", "fa": "یک ردیف برای هر تطبیق" },
     "inputName.mappingVersion": { "en": "Version of the column mapping", "fa": "نسخه‌ی نگاشت ستون‌ها" },
+    "inputName.mayRead": { "en": "Only when the user may open it", "fa": "فقط اگر کاربر اجازه باز کردنش را دارد" },
     "inputName.mark": { "en": "Mark", "fa": "علامت" },
     "inputName.matchBy": { "en": "Values that find a row", "fa": "مقدارهای یافتن ردیف" },
     "inputName.maxAttempts": { "en": "Most attempts", "fa": "بیشترین تعداد تلاش" },

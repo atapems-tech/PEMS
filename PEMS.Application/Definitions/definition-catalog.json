@@ -3183,7 +3183,8 @@
     "where.linked": { "type": "object", "description": { "en": "The link of a row to a row of another model.", "fa": "پیوند یک ردیف با ردیفی از مدل دیگر." }, "properties": {
       "model": { "type": "string", "description": { "en": "The model of the other row.", "fa": "مدل ردیف دیگر." }, "of": "models" },
       "field": { "type": "string", "description": { "en": "The field that holds the link.", "fa": "فیلدی که پیوند را نگه می‌دارد." } },
-      "id": { "type": ["string", "number", "object"], "description": { "en": "The id of the other row, or the values that find it.", "fa": "شناسه ردیف دیگر، یا مقدارهایی که آن را پیدا می‌کنند." }, "properties": { "match": { "type": "object", "description": { "en": "Field to value: the row that has them all.", "fa": "فیلد به مقدار: ردیفی که همه را دارد." }, "additionalProperties": { "type": "string" } } } }
+      "id": { "type": ["string", "number", "object"], "description": { "en": "The id of the other row, or the values that find it.", "fa": "شناسه ردیف دیگر، یا مقدارهایی که آن را پیدا می‌کنند." }, "properties": { "match": { "type": "object", "description": { "en": "Field to value: the row that has them all.", "fa": "فیلد به مقدار: ردیفی که همه را دارد." }, "additionalProperties": { "type": "string" } } } },
+      "mayRead": { "type": "boolean", "description": { "en": "The rows are given only when the user may open the other row.", "fa": "ردیف‌ها فقط وقتی داده می‌شوند که کاربر اجازه باز کردن ردیف دیگر را دارد." } }
     } },
     "let": { "type": "object", "description": { "en": "Names for expressions that the part uses more than once.", "fa": "نام‌هایی برای عبارت‌هایی که این بخش بیش از یک بار به‌کار می‌برد." }, "additionalProperties": { "type": "string" } },
     "gate.values": { "type": "object", "description": { "en": "The membership a new record must pass, asked with the posted values.", "fa": "عضویتی که رکورد تازه باید داشته باشد، با مقدارهای فرستاده‌شده." }, "properties": {

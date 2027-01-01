@@ -15,7 +15,7 @@ import sys
 import section_words as ms
 
 ROWS = "/d/"
-DOCUMENT = "/x/"
+DOWNLOAD = "/x/"
 
 
 def whole_regions(regions):
@@ -51,7 +51,7 @@ def names_of(regions) -> list[str]:
 
 
 def is_address(node, key=None) -> bool:
-    return isinstance(node, str) and (node.startswith(ROWS) or key in ("exportUrl", "asked") or key == "href" and node.startswith((DOCUMENT, "/a/")))
+    return isinstance(node, str) and (node.startswith(ROWS) or key in ("exportUrl", "asked") or key == "href" and node.startswith((DOWNLOAD, "/a/")))
 
 
 def ask(node, names: list[str], key=None):
@@ -70,7 +70,7 @@ def ask(node, names: list[str], key=None):
 
 def before_of(address: str) -> str:
     """A document takes the plain names, every other address the filters (`f.`)."""
-    return "" if address.startswith(DOCUMENT) else "f."
+    return "" if address.startswith(DOWNLOAD) else "f."
 
 
 def asked_in(node, every: list[str], key=None) -> set[str]:

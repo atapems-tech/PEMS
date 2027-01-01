@@ -13,7 +13,7 @@ namespace PEMS.Web.Definitions;
 // "period": { type, from, to } }.
 public static class RecordWhere
 {
-    public const string Exists = "exists", NotExists = "notExists", LinkedFrom = "linkedFrom";
+    public const string Exists = "exists", NotExists = "notExists", LinkedFrom = "linkedFrom", MayRead = "mayRead";
     /// <summary><c>"$expr": "row['due-date'] != null &amp;&amp; row['due-date'] &lt; today &amp;&amp; row['is-active']"</c>.</summary>
     public const string ExprKey = "$expr";
     private const int MaxExpr = 600;
@@ -171,7 +171,7 @@ public static class RecordWhere
             RecordThreads.Key => !inOr && only && RecordThreads.IsShape(operand),
             RecordDateRange.Key => !inOr && only && RecordDateRange.IsShape(operand),
             LinkedFrom => only && operand is JsonObject link && IsModelName(link["model"]) && Slug.IsValid(Str(link["field"]))
-                && link.Count == 3 && (Plain(link["id"]) || link["id"] is JsonObject { Count: 1 } by
+                && (link.Count == 3 || link.Count == 4 && On(link[MayRead]) && Plain(link["id"])) && (Plain(link["id"]) || link["id"] is JsonObject { Count: 1 } by
                     && by["match"] is JsonObject { Count: >= 1 and <= 3 } found && found.All(m => Slug.IsValid(m.Key) && Plain(m.Value))),
             RecordTreeWhere.Key => !inOr && only && RecordTreeWhere.IsShape(operand),
             RecordRowsIn.Key => only && RecordRowsIn.IsShape(operand),
@@ -201,6 +201,7 @@ public static class RecordWhere
             filter.Add("1 = 0");
             return null;
         }
+        if ((where = await ReadableAsync(services, where, ct)) is null) { filter.Add("1 = 0"); return null; }
         // a text that is no day keeps no row
         if (RecordWhereDays.Has(where) && (where = RecordWhereDays.Resolve(where, Clock.Today)) is null) { filter.Add("1 = 0"); return null; }
         static IEnumerable<string> Keys(JsonObject w)
@@ -222,6 +223,28 @@ public static class RecordWhere
             if (type.Field(lookup) is { Type: "lookup", Target: { } targetKey } && RecordSql.IsModel(targetKey)
                 && await services.GetRequiredService<RecordModelRegistry>().GetAsync(targetKey, ct) is { } target) targets[lookup] = target;
         filter.Targets = targets;
+        return where;
+    }
+
+    /// <summary>The where without its <c>mayRead</c>: the rows a record links are given when the user may open that record; null when one may not be
+    /// opened.</summary>
+    private static async Task<JsonObject?> ReadableAsync(IServiceProvider services, JsonObject where, CancellationToken ct)
+    {
+        static IEnumerable<JsonObject> Asked(JsonNode? node) => node switch
+        {
+            JsonObject o => (o[LinkedFrom] is JsonObject link && On(link[MayRead]) ? [link] : Array.Empty<JsonObject>()).Concat(o.SelectMany(e => Asked(e.Value))),
+            JsonArray list => list.SelectMany(Asked),
+            _ => [],
+        };
+        if (!Asked(where).Any()) return where;
+        where = (JsonObject)where.DeepClone();
+        if (services.GetService(typeof(ICurrentUserService)) is not ICurrentUserService user) return null;
+        foreach (var link in Asked(where).ToList())
+        {
+            if (Str(link["model"]) is not { } model || RecordLookups.Id(AsText(link["id"])) is not { } id
+                || !await ModelAttachments.MayReadRecordAsync(services, model, id, user.Roles, user.UserName, ct)) return null;
+            link.Remove(MayRead);
+        }
         return where;
     }
 
@@ -317,7 +340,7 @@ public static class RecordWhere
     /// <summary>The rows a link-list field links: <c>column IN (SELECT value FROM links WHERE key = id)</c>.</summary>
     public static string LinkedSql(string column, JsonObject link, Func<object?, string> param)
     {
-        if (Str(link["model"]) is not { } modelKey || ModelAdoptions.TableOf(modelKey) is not { } source
+        if (link.ContainsKey(MayRead) || Str(link["model"]) is not { } modelKey || ModelAdoptions.TableOf(modelKey) is not { } source
             || source.Links.GetValueOrDefault(Str(link["field"]) ?? "") is not { } links)
             return "1 = 0";
         string id;

@@ -108,7 +108,6 @@ ACCEPTED = {
     (25, "each name may be shown only to who may see that record: a question to the owner"): [
         "forms/dcc-register-incoming linked-documents", "forms/dcc-register-incoming linked-requisitions",
         "forms/dcc-register-incoming linked-transmittals", "forms/dcc-register-incoming linked-vdr-items"],
-    (25, "no page lists the parties of letters yet: a question to the owner"): ["forms/dcc-register-incoming party-type"],
     (27, "read by the AI engine, not by a person"): [
         *(f"actions/chat-ask parameters/steps/focused/parameters/values/{n}" for n in ("data", "documentsTitle", "equipmentTitle", "ordersTitle",
             "quotationsTitle", "requisitionsTitle", "vendorDocumentsTitle", "workOrdersTitle")),

@@ -1375,7 +1375,7 @@
                   }
                 }
               ],
-              "compute": { "ok": "'yes'" },
+              "compute": { "passed": "'yes'" },
               "values": { "step:gate": ["noPermit", "noPermitToIsolate", "noPoint", "notVerified", "noGasTest"] }
             },
             { "use": "move" },
