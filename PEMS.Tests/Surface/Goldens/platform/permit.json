@@ -7114,40 +7114,9 @@
             "handoverDate",
             "shiftLabel",
             "status",
-            "preparedDate",
-            "_actions"
+            "preparedDate"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/shift-handover-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 360
-            },
             "handoverDate": {
               "actions": [],
               "filterable": false,
@@ -7157,6 +7126,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/shift-handover-details?id={id}",
               "inlineActions": 1,
               "key": "handoverDate",
               "revealOnHover": false,
@@ -9045,9 +9015,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -9133,9 +9101,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -9221,9 +9187,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -9309,9 +9273,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -9397,9 +9359,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -9485,9 +9445,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -9573,9 +9531,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -9661,9 +9617,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -9749,9 +9703,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -9837,9 +9789,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -9925,9 +9875,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -10013,9 +9961,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -10101,9 +10047,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -10189,9 +10133,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -10277,9 +10219,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -10401,9 +10341,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -10521,9 +10459,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -10609,9 +10545,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -10697,9 +10631,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -10785,9 +10717,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -10873,9 +10803,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -10961,9 +10889,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -11049,9 +10975,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -11162,9 +11086,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -11282,9 +11204,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -11370,9 +11290,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -11458,9 +11376,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -11546,9 +11462,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -11634,9 +11548,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -11722,9 +11634,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -11810,9 +11720,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -11898,9 +11806,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -11986,9 +11892,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -12074,9 +11978,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -12162,9 +12064,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -12250,9 +12150,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -12338,9 +12236,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -12426,9 +12322,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -12514,9 +12408,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -12602,9 +12494,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -12690,9 +12580,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -12778,9 +12666,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -12898,9 +12784,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -12986,9 +12870,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -13074,9 +12956,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -13162,9 +13042,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -13250,9 +13128,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -13338,9 +13214,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -13426,9 +13300,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -13514,9 +13386,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -13602,9 +13472,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -13690,9 +13558,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -13778,9 +13644,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -13866,9 +13730,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -13954,9 +13816,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -14067,9 +13927,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -14155,9 +14013,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -14243,9 +14099,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -14331,9 +14185,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -14419,9 +14271,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -14507,9 +14357,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -14595,9 +14443,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -14683,9 +14529,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -14771,9 +14615,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -14859,9 +14701,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -14947,9 +14787,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -15035,9 +14873,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -15123,9 +14959,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -15211,9 +15045,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -15299,9 +15131,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -15387,9 +15217,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -15475,9 +15303,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -15563,9 +15389,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -15651,9 +15475,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -15739,9 +15561,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -15827,9 +15647,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -15915,9 +15733,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -16003,9 +15819,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -16091,9 +15905,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -16240,9 +16052,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -16383,9 +16193,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -16471,9 +16279,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {
@@ -16559,9 +16365,7 @@
           "gate-decisions": true,
           "gate-decisions.table": true,
           "handovers": true,
-          "handovers.table": {
-            "open": true
-          },
+          "handovers.table": true,
           "head": true,
           "isolation": true,
           "isolation.table": {

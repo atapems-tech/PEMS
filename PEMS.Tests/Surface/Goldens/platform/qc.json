@@ -3654,40 +3654,9 @@
             "equipment",
             "status",
             "revision",
-            "createdDate",
-            "_actions"
+            "createdDate"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/qc-itp-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 100
-            },
             "createdDate": {
               "actions": [],
               "filterable": true,
@@ -3748,6 +3717,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/qc-itp-details?id={id}",
               "inlineActions": 1,
               "key": "itpNumber",
               "revealOnHover": false,
@@ -3826,40 +3796,9 @@
             "status",
             "disposition",
             "raisedDate",
-            "closedDate",
-            "_actions"
+            "closedDate"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/qc-ncr-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 100
-            },
             "closedDate": {
               "actions": [],
               "filterable": true,
@@ -3938,6 +3877,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/qc-ncr-details?id={id}",
               "inlineActions": 1,
               "key": "ncrNumber",
               "revealOnHover": false,
@@ -4723,40 +4663,9 @@
             "equipment",
             "status",
             "revision",
-            "createdDate",
-            "_actions"
+            "createdDate"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/qc-itp-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 100
-            },
             "createdDate": {
               "actions": [],
               "filterable": true,
@@ -4817,6 +4726,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/qc-itp-details?id={id}",
               "inlineActions": 1,
               "key": "itpNumber",
               "revealOnHover": false,
@@ -5357,40 +5267,9 @@
             "status",
             "disposition",
             "raisedDate",
-            "closedDate",
-            "_actions"
+            "closedDate"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/qc-ncr-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 100
-            },
             "closedDate": {
               "actions": [],
               "filterable": true,
@@ -5469,6 +5348,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/qc-ncr-details?id={id}",
               "inlineActions": 1,
               "key": "ncrNumber",
               "revealOnHover": false,
@@ -5838,13 +5718,9 @@
           "itp-counts.table": true,
           "links": true,
           "recent-itps": true,
-          "recent-itps.table": {
-            "open": true
-          },
+          "recent-itps.table": true,
           "recent-ncrs": true,
-          "recent-ncrs.table": {
-            "open": true
-          }
+          "recent-ncrs.table": true
         },
         "/p/qc-itp-details": {
           "actions": true,
@@ -5861,9 +5737,7 @@
           "record": true
         },
         "/p/qc-itps": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "new": true
         },
         "/p/qc-kpi": {
@@ -5882,9 +5756,7 @@
           "record": true
         },
         "/p/qc-ncrs": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "new": true
         }
       }
@@ -5956,13 +5828,9 @@
           "itp-counts.table": true,
           "links": true,
           "recent-itps": true,
-          "recent-itps.table": {
-            "open": true
-          },
+          "recent-itps.table": true,
           "recent-ncrs": true,
-          "recent-ncrs.table": {
-            "open": true
-          }
+          "recent-ncrs.table": true
         },
         "/p/qc-itp-details": {
           "actions": true,
@@ -5979,9 +5847,7 @@
           "record": true
         },
         "/p/qc-itps": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "new": true
         },
         "/p/qc-kpi": {
@@ -6000,9 +5866,7 @@
           "record": true
         },
         "/p/qc-ncrs": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "new": true
         }
       }
@@ -6274,13 +6138,9 @@
           "itp-counts.table": true,
           "links": true,
           "recent-itps": true,
-          "recent-itps.table": {
-            "open": true
-          },
+          "recent-itps.table": true,
           "recent-ncrs": true,
-          "recent-ncrs.table": {
-            "open": true
-          }
+          "recent-ncrs.table": true
         },
         "/p/qc-itp-details": {
           "actions": true,
@@ -6297,9 +6157,7 @@
           "record": true
         },
         "/p/qc-itps": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "new": true
         },
         "/p/qc-kpi": {
@@ -6318,9 +6176,7 @@
           "record": true
         },
         "/p/qc-ncrs": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "new": true
         }
       }
@@ -6489,13 +6345,9 @@
           "itp-counts.table": true,
           "links": true,
           "recent-itps": true,
-          "recent-itps.table": {
-            "open": true
-          },
+          "recent-itps.table": true,
           "recent-ncrs": true,
-          "recent-ncrs.table": {
-            "open": true
-          }
+          "recent-ncrs.table": true
         },
         "/p/qc-itp-details": {
           "actions": true,
@@ -6512,9 +6364,7 @@
           "record": true
         },
         "/p/qc-itps": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "new": true
         },
         "/p/qc-kpi": {
@@ -6533,9 +6383,7 @@
           "record": true
         },
         "/p/qc-ncrs": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "new": true
         }
       }
@@ -6797,13 +6645,9 @@
           "itp-counts.table": true,
           "links": true,
           "recent-itps": true,
-          "recent-itps.table": {
-            "open": true
-          },
+          "recent-itps.table": true,
           "recent-ncrs": true,
-          "recent-ncrs.table": {
-            "open": true
-          }
+          "recent-ncrs.table": true
         },
         "/p/qc-disciplines": {
           "grid": {
@@ -6827,9 +6671,7 @@
           "record": true
         },
         "/p/qc-itps": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "new": true
         },
         "/p/qc-kpi": {
@@ -6848,9 +6690,7 @@
           "record": true
         },
         "/p/qc-ncrs": {
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "new": true
         }
       }
@@ -6895,13 +6735,9 @@
           "itp-counts.table": true,
           "links": true,
           "recent-itps": true,
-          "recent-itps.table": {
-            "open": true
-          },
+          "recent-itps.table": true,
           "recent-ncrs": true,
-          "recent-ncrs.table": {
-            "open": true
-          }
+          "recent-ncrs.table": true
         },
         "/p/qc-itp-details": {
           "actions": true,
@@ -6915,9 +6751,7 @@
           "record": true
         },
         "/p/qc-itps": {
-          "grid": {
-            "open": true
-          }
+          "grid": true
         },
         "/p/qc-kpi": {
           "by-discipline": true,
@@ -6935,9 +6769,7 @@
           "record": true
         },
         "/p/qc-ncrs": {
-          "grid": {
-            "open": true
-          }
+          "grid": true
         }
       }
     },

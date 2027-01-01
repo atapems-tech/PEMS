@@ -361,41 +361,9 @@
             "record",
             "assignedDate",
             "dueDate",
-            "isOverdue",
-            "_actions"
+            "isOverdue"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "showWhen": "row.recordPath != ''",
-                  "tone": "secondary",
-                  "url": "{raw.recordPath}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "assignedDate": {
               "actions": [],
               "filterable": true,
@@ -490,6 +458,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "{raw.recordPath}",
               "inlineActions": 1,
               "key": "record",
               "revealOnHover": false,
@@ -645,9 +614,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -686,9 +653,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -727,9 +692,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -768,9 +731,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -809,9 +770,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -850,9 +809,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -891,9 +848,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -932,9 +887,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -973,9 +926,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1014,9 +965,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1055,9 +1004,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1096,9 +1043,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1137,9 +1082,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1178,9 +1121,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1219,9 +1160,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1260,9 +1199,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1301,9 +1238,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1342,9 +1277,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1383,9 +1316,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1424,9 +1355,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1465,9 +1394,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1506,9 +1433,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1547,9 +1472,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1588,9 +1511,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1629,9 +1550,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1670,9 +1589,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1711,9 +1628,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1752,9 +1667,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1793,9 +1706,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1834,9 +1745,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1875,9 +1784,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1916,9 +1823,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1957,9 +1862,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -1998,9 +1901,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2039,9 +1940,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2080,9 +1979,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2121,9 +2018,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2162,9 +2057,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2203,9 +2096,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2244,9 +2135,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2285,9 +2174,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2326,9 +2213,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2367,9 +2252,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2408,9 +2291,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2449,9 +2330,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2490,9 +2369,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2531,9 +2408,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2572,9 +2447,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2613,9 +2486,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2654,9 +2525,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2695,9 +2564,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2736,9 +2603,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2777,9 +2642,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2818,9 +2681,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2859,9 +2720,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2900,9 +2759,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2941,9 +2798,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -2982,9 +2837,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3023,9 +2876,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3064,9 +2915,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3105,9 +2954,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3146,9 +2993,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3187,9 +3032,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3228,9 +3071,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3269,9 +3110,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3310,9 +3149,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3351,9 +3188,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3392,9 +3227,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3433,9 +3266,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3474,9 +3305,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3515,9 +3344,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3556,9 +3383,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3597,9 +3422,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3638,9 +3461,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3679,9 +3500,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3720,9 +3539,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3761,9 +3578,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3802,9 +3617,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3843,9 +3656,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3884,9 +3695,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3925,9 +3734,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -3966,9 +3773,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,
@@ -4007,9 +3812,7 @@
         "/p/my-work": {
           "approvals-heading": true,
           "filters": true,
-          "grid": {
-            "open": true
-          },
+          "grid": true,
           "kpi-action-items": true,
           "kpi-notifications": true,
           "kpi-overdue": true,

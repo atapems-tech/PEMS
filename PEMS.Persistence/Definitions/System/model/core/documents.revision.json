@@ -79,7 +79,7 @@
         "description": { "en": "The revision history of the engineering documents", "fa": "تاریخچه‌ی بازنگری مدارک مهندسی" },
         "layout": "detail-page",
         "columns": [
-          "documentNo",
+          { "key": "documentNo", "href": "/p/eng-doc-details?id={id}" },
           { "key": "revisionNo", "width": 90 },
           { "key": "previousRevisionNo", "header": { "en": "Previous", "fa": "قبلی" }, "width": 90 },
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 },
@@ -90,8 +90,6 @@
           "approvedBy"
         ],
         "width": 150,
-        "buttons": [{ "key": "open", "label": { "en": "Open the document", "fa": "باز کردن مدرک" }, "url": "/p/eng-doc-details?id={id}", "method": null }],
-        "buttonsWidth": 150,
         "args": { "url": "/d/document-revisions", "idField": "documentId", "filtered": true },
         "parts": {
           "content": [

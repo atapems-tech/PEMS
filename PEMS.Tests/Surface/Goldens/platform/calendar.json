@@ -131,40 +131,9 @@
             "workOrderType",
             "status",
             "team",
-            "conflict",
-            "_actions"
+            "conflict"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/work-order-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 110
-            },
             "conflict": {
               "actions": [],
               "filterable": true,
@@ -294,6 +263,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/work-order-details?id={id}",
               "inlineActions": 1,
               "key": "workOrderNumber",
               "revealOnHover": false,
@@ -451,9 +421,7 @@
         "/p/calendar-my-work": {
           "calendar": true,
           "filters": true,
-          "my-work": {
-            "open": true
-          }
+          "my-work": true
         }
       }
     },
@@ -474,9 +442,7 @@
         "/p/calendar-my-work": {
           "calendar": true,
           "filters": true,
-          "my-work": {
-            "open": true
-          }
+          "my-work": true
         }
       }
     },
@@ -490,9 +456,7 @@
         "/p/calendar-my-work": {
           "calendar": true,
           "filters": true,
-          "my-work": {
-            "open": true
-          }
+          "my-work": true
         }
       }
     },
@@ -639,9 +603,7 @@
         "/p/calendar-my-work": {
           "calendar": true,
           "filters": true,
-          "my-work": {
-            "open": true
-          }
+          "my-work": true
         }
       }
     },
@@ -655,9 +617,7 @@
         "/p/calendar-my-work": {
           "calendar": true,
           "filters": true,
-          "my-work": {
-            "open": true
-          }
+          "my-work": true
         }
       }
     },
@@ -671,9 +631,7 @@
         "/p/calendar-my-work": {
           "calendar": true,
           "filters": true,
-          "my-work": {
-            "open": true
-          }
+          "my-work": true
         }
       }
     },
@@ -687,9 +645,7 @@
         "/p/calendar-my-work": {
           "calendar": true,
           "filters": true,
-          "my-work": {
-            "open": true
-          }
+          "my-work": true
         }
       }
     },
@@ -703,9 +659,7 @@
         "/p/calendar-my-work": {
           "calendar": true,
           "filters": true,
-          "my-work": {
-            "open": true
-          }
+          "my-work": true
         }
       }
     },
@@ -719,9 +673,7 @@
         "/p/calendar-my-work": {
           "calendar": true,
           "filters": true,
-          "my-work": {
-            "open": true
-          }
+          "my-work": true
         }
       }
     },
@@ -735,9 +687,7 @@
         "/p/calendar-my-work": {
           "calendar": true,
           "filters": true,
-          "my-work": {
-            "open": true
-          }
+          "my-work": true
         }
       }
     },
@@ -765,9 +715,7 @@
         "/p/calendar-my-work": {
           "calendar": true,
           "filters": true,
-          "my-work": {
-            "open": true
-          }
+          "my-work": true
         }
       }
     },
@@ -1012,9 +960,7 @@
         "/p/calendar-my-work": {
           "calendar": true,
           "filters": true,
-          "my-work": {
-            "open": true
-          }
+          "my-work": true
         }
       }
     },
@@ -1028,9 +974,7 @@
         "/p/calendar-my-work": {
           "calendar": true,
           "filters": true,
-          "my-work": {
-            "open": true
-          }
+          "my-work": true
         }
       }
     },

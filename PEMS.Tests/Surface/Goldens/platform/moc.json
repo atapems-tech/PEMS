@@ -1953,40 +1953,9 @@
             "discipline",
             "changeType",
             "riskLevel",
-            "statusName",
-            "_actions"
+            "statusName"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/moc/change/{id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "changeType": {
               "actions": [],
               "filterable": true,
@@ -2030,6 +1999,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/moc/change/{id}",
               "inlineActions": 1,
               "key": "mocNumber",
               "revealOnHover": false,
@@ -2970,9 +2940,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -3037,9 +3005,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -3104,9 +3070,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -3171,9 +3135,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -3238,9 +3200,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -3310,9 +3270,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -3377,9 +3335,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -3444,9 +3400,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -3511,9 +3465,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -3578,9 +3530,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -3645,9 +3595,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -3712,9 +3660,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -3779,9 +3725,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -3846,9 +3790,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -3913,9 +3855,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -3985,9 +3925,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -4064,9 +4002,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -4134,9 +4070,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -4201,9 +4135,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -4268,9 +4200,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -4335,9 +4265,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -4402,9 +4330,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -4469,9 +4395,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -4536,9 +4460,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -4603,9 +4525,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -4670,9 +4590,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -4737,9 +4655,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -4804,9 +4720,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -4871,9 +4785,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -4938,9 +4850,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -5005,9 +4915,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -5072,9 +4980,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -5139,9 +5045,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -5206,9 +5110,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -5273,9 +5175,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -5340,9 +5240,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -5407,9 +5305,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -5474,9 +5370,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -5541,9 +5435,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -5608,9 +5500,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -5675,9 +5565,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -5742,9 +5630,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -5809,9 +5695,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -5876,9 +5760,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -5943,9 +5825,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -6010,9 +5890,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -6077,9 +5955,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -6144,9 +6020,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -6211,9 +6085,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -6278,9 +6150,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -6345,9 +6215,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -6412,9 +6280,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -6479,9 +6345,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -6546,9 +6410,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -6613,9 +6475,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -6685,9 +6545,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -6753,9 +6611,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -6820,9 +6676,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -6887,9 +6741,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -6954,9 +6806,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -7021,9 +6871,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -7088,9 +6936,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -7155,9 +7001,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -7222,9 +7066,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -7289,9 +7131,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -7356,9 +7196,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -7423,9 +7261,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -7490,9 +7326,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -7557,9 +7391,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -7624,9 +7456,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -7691,9 +7521,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -7758,9 +7586,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -7825,9 +7651,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -7892,9 +7716,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -7959,9 +7781,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -8026,9 +7846,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -8093,9 +7911,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -8160,9 +7976,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -8227,9 +8041,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -8299,9 +8111,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -8373,9 +8183,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -8440,9 +8248,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {
@@ -8507,9 +8313,7 @@
           "k-high": true,
           "k-open": true,
           "k-total": true,
-          "mocs": {
-            "open": true
-          },
+          "mocs": true,
           "new": true
         },
         "/p/moc.change-details": {

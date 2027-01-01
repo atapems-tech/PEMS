@@ -3262,40 +3262,9 @@
             "mrNumber",
             "description",
             "status",
-            "requiredDate",
-            "_actions"
+            "requiredDate"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/mr-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "description": {
               "actions": [],
               "filterable": true,
@@ -3323,6 +3292,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/mr-details?id={id}",
               "inlineActions": 1,
               "key": "mrNumber",
               "revealOnHover": false,
@@ -3380,40 +3350,9 @@
             "mrNumber",
             "description",
             "status",
-            "requiredDate",
-            "_actions"
+            "requiredDate"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/mr-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "description": {
               "actions": [],
               "filterable": true,
@@ -3441,6 +3380,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/mr-details?id={id}",
               "inlineActions": 1,
               "key": "mrNumber",
               "revealOnHover": false,
@@ -4606,12 +4546,8 @@
           "pkgMrqs.table.grid": true,
           "pkgMrqs.table.title": true,
           "pkgMrs": true,
-          "pkgMrs.table": {
-            "open": true
-          },
-          "pkgMrs.table.grid": {
-            "open": true
-          },
+          "pkgMrs.table": true,
+          "pkgMrs.table.grid": true,
           "pkgMrs.table.title": true,
           "pkgTenders": true,
           "pkgTenders.table": true,
@@ -4849,12 +4785,8 @@
           "pkgMrqs.table.grid": true,
           "pkgMrqs.table.title": true,
           "pkgMrs": true,
-          "pkgMrs.table": {
-            "open": true
-          },
-          "pkgMrs.table.grid": {
-            "open": true
-          },
+          "pkgMrs.table": true,
+          "pkgMrs.table.grid": true,
           "pkgMrs.table.title": true,
           "pkgTenders": true,
           "pkgTenders.table": true,
@@ -4949,12 +4881,8 @@
           "pkgMrqs.table.grid": true,
           "pkgMrqs.table.title": true,
           "pkgMrs": true,
-          "pkgMrs.table": {
-            "open": true
-          },
-          "pkgMrs.table.grid": {
-            "open": true
-          },
+          "pkgMrs.table": true,
+          "pkgMrs.table.grid": true,
           "pkgMrs.table.title": true,
           "pkgTenders": true,
           "pkgTenders.table": true,
@@ -5685,12 +5613,8 @@
           "pkgMrqs.table.grid": true,
           "pkgMrqs.table.title": true,
           "pkgMrs": true,
-          "pkgMrs.table": {
-            "open": true
-          },
-          "pkgMrs.table.grid": {
-            "open": true
-          },
+          "pkgMrs.table": true,
+          "pkgMrs.table.grid": true,
           "pkgMrs.table.title": true,
           "pkgTenders": true,
           "pkgTenders.table": true,
@@ -5761,12 +5685,8 @@
           "pkgMrqs.table.grid": true,
           "pkgMrqs.table.title": true,
           "pkgMrs": true,
-          "pkgMrs.table": {
-            "open": true
-          },
-          "pkgMrs.table.grid": {
-            "open": true
-          },
+          "pkgMrs.table": true,
+          "pkgMrs.table.grid": true,
           "pkgMrs.table.title": true,
           "pkgTenders": true,
           "pkgTenders.table": true,
@@ -6532,12 +6452,8 @@
           "pkgMrqs.table.grid": true,
           "pkgMrqs.table.title": true,
           "pkgMrs": true,
-          "pkgMrs.table": {
-            "open": true
-          },
-          "pkgMrs.table.grid": {
-            "open": true
-          },
+          "pkgMrs.table": true,
+          "pkgMrs.table.grid": true,
           "pkgMrs.table.title": true,
           "pkgTenders": true,
           "pkgTenders.table": true,
@@ -6608,12 +6524,8 @@
           "pkgMrqs.table.grid": true,
           "pkgMrqs.table.title": true,
           "pkgMrs": true,
-          "pkgMrs.table": {
-            "open": true
-          },
-          "pkgMrs.table.grid": {
-            "open": true
-          },
+          "pkgMrs.table": true,
+          "pkgMrs.table.grid": true,
           "pkgMrs.table.title": true,
           "pkgTenders": true,
           "pkgTenders.table": true,

@@ -2391,40 +2391,9 @@
             "revisionDate",
             "preparedBy",
             "checkedBy",
-            "approvedBy",
-            "_actions"
+            "approvedBy"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open the document",
-                    "fa": "باز کردن مدرک"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/eng-doc-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 150
-            },
             "approvedBy": {
               "actions": [],
               "filterable": true,
@@ -2468,6 +2437,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/eng-doc-details?id={id}",
               "inlineActions": 1,
               "key": "documentNo",
               "revealOnHover": false,
@@ -3080,9 +3050,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3112,9 +3080,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3144,9 +3110,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3176,9 +3140,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3208,9 +3170,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3242,9 +3202,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3274,9 +3232,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3306,9 +3262,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3338,9 +3292,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3370,9 +3322,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3402,9 +3352,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3434,9 +3382,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3466,9 +3412,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3510,9 +3454,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3554,9 +3496,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3599,9 +3539,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3643,9 +3581,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3675,9 +3611,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3707,9 +3641,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3739,9 +3671,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3771,9 +3701,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3803,9 +3731,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3835,9 +3761,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3867,9 +3791,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3899,9 +3821,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3931,9 +3851,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3963,9 +3881,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -3995,9 +3911,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4027,9 +3941,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4059,9 +3971,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4091,9 +4001,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4123,9 +4031,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4155,9 +4061,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4187,9 +4091,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4219,9 +4121,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4251,9 +4151,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4283,9 +4181,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4315,9 +4211,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4347,9 +4241,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4379,9 +4271,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4411,9 +4301,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4443,9 +4331,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4475,9 +4361,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4507,9 +4391,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4539,9 +4421,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4571,9 +4451,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4603,9 +4481,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4635,9 +4511,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4667,9 +4541,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4699,9 +4571,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4731,9 +4601,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4763,9 +4631,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4795,9 +4661,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4827,9 +4691,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4859,9 +4721,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4891,9 +4751,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4923,9 +4781,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4955,9 +4811,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -4987,9 +4841,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5019,9 +4871,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5051,9 +4901,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5083,9 +4931,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5115,9 +4961,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5147,9 +4991,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5179,9 +5021,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5211,9 +5051,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5243,9 +5081,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5275,9 +5111,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5307,9 +5141,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5339,9 +5171,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5371,9 +5201,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5403,9 +5231,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5435,9 +5261,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5467,9 +5291,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5499,9 +5321,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5531,9 +5351,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5563,9 +5381,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5595,9 +5411,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5627,9 +5441,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5693,9 +5505,7 @@
         },
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5735,9 +5545,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5767,9 +5575,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,
@@ -5799,9 +5605,7 @@
       "shows": {
         "/p/document-revisions": {
           "filters": true,
-          "revisions": {
-            "open": true
-          }
+          "revisions": true
         },
         "/p/document-workflow": {
           "filters": true,

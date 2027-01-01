@@ -1476,40 +1476,9 @@
             "indexOverdue",
             "status",
             "hardCopy",
-            "softCopy",
-            "_actions"
+            "softCopy"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/mdb-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 100
-            },
             "equipment": {
               "actions": [],
               "filterable": true,
@@ -1699,40 +1668,9 @@
             "indexOverdue",
             "status",
             "hardCopy",
-            "softCopy",
-            "_actions"
+            "softCopy"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/mdb-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 100
-            },
             "equipment": {
               "actions": [],
               "filterable": true,
@@ -4364,12 +4302,8 @@
       },
       "shows": {
         "/p/mdb": {
-          "list": {
-            "open": true
-          },
-          "list.grid": {
-            "open": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true,
           "mdb-filters": true
         },

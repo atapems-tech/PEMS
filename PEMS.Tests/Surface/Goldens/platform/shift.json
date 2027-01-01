@@ -1844,40 +1844,9 @@
             "outgoing",
             "incoming",
             "status",
-            "itemCount",
-            "_actions"
+            "itemCount"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/shift-handover-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "handoverDate": {
               "actions": [],
               "filterable": true,
@@ -1887,6 +1856,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/shift-handover-details?id={id}",
               "inlineActions": 1,
               "key": "handoverDate",
               "revealOnHover": false,
@@ -2362,9 +2332,7 @@
         },
         "/p/shift-handovers": {
           "filters": true,
-          "handovers": {
-            "open": true
-          },
+          "handovers": true,
           "new": true
         }
       }
@@ -2408,9 +2376,7 @@
         },
         "/p/shift-handovers": {
           "filters": true,
-          "handovers": {
-            "open": true
-          },
+          "handovers": true,
           "new": true
         }
       }
@@ -2904,9 +2870,7 @@
         },
         "/p/shift-handovers": {
           "filters": true,
-          "handovers": {
-            "open": true
-          },
+          "handovers": true,
           "new": true
         }
       }
@@ -3162,9 +3126,7 @@
         },
         "/p/shift-handovers": {
           "filters": true,
-          "handovers": {
-            "open": true
-          },
+          "handovers": true,
           "new": true
         }
       }
@@ -3622,9 +3584,7 @@
         },
         "/p/shift-handovers": {
           "filters": true,
-          "handovers": {
-            "open": true
-          },
+          "handovers": true,
           "new": true
         }
       }
@@ -3664,9 +3624,7 @@
         },
         "/p/shift-handovers": {
           "filters": true,
-          "handovers": {
-            "open": true
-          },
+          "handovers": true,
           "new": true
         }
       }
