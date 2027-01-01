@@ -1,0 +1,4 @@
+{
+  "_comment": "Public keys the product trusts for versions and packages (pems-list.json). Empty until the owner makes the update key (SCRUM-279); only PUBLIC keys ever go here.",
+  "keys": []
+}

@@ -628,11 +628,24 @@
     "workbench.noDraftToDiscard": { "en": "There is no draft to discard.", "fa": "پیش‌نویسی برای کنار گذاشتن نیست." },
     "workbench.definitionDoesNotExist": { "en": "The definition {0}/{1} does not exist.", "fa": "تعریف {0}/{1} وجود ندارد." },
 
-    "packageProblem.noManifest": { "en": "The package has no manifest.json.", "fa": "بسته فایل manifest.json ندارد." },
-    "packageProblem.manifestNotObject": { "en": "The manifest is not a JSON object.", "fa": "فهرست بسته یک شیء JSON نیست." },
-    "packageProblem.fileMissing": { "en": "The file '{0}' listed in the manifest is missing.", "fa": "فایل «{0}» در فهرست بسته هست، ولی در بسته نیست." },
+    "version.doesNotFit": {
+      "en": "The module '{0}' {1} works with the product from version {2} on; here it is version {3}.",
+      "fa": "ماژول «{0}» نسخه‌ی {1} با نسخه‌ی {2} محصول و بعد از آن کار می‌کند؛ نسخه‌ی اینجا {3} است."
+    },
+    "version.doesNotFitRange": {
+      "en": "The module '{0}' {1} works with the versions {2} to {3} of the product; here it is version {4}.",
+      "fa": "ماژول «{0}» نسخه‌ی {1} با نسخه‌های {2} تا {3} محصول کار می‌کند؛ نسخه‌ی اینجا {4} است."
+    },
+    "version.core": { "en": "Core of the product", "fa": "هسته‌ی محصول" },
+
+    "packageProblem.noList": {
+      "en": "The package does not have one list (pems-list.json). A package made by an older version has to be made again.",
+      "fa": "بسته یک فهرست (pems-list.json) ندارد. بسته‌ای که نسخه‌ی قدیمی‌تر ساخته است باید دوباره ساخته شود."
+    },
+    "packageProblem.list": { "en": "The list of the package is not right at '{0}'.", "fa": "فهرست بسته در «{0}» درست نیست." },
+    "packageProblem.fileMissing": { "en": "The file '{0}' is in the list, but not in the package.", "fa": "فایل «{0}» در فهرست بسته هست، ولی در بسته نیست." },
     "packageProblem.fileChanged": { "en": "The file '{0}' does not match its checksum.", "fa": "فایل «{0}» با کد کنترلی خود نمی‌خواند." },
-    "packageProblem.fileNotListed": { "en": "The file '{0}' is not listed in the manifest.", "fa": "فایل «{0}» در فهرست بسته نیامده است." },
+    "packageProblem.fileNotListed": { "en": "The file '{0}' is not in the list of the package.", "fa": "فایل «{0}» در فهرست بسته نیامده است." },
     "packageProblem.dataFileMissing": {
       "en": "The data set '{0}' points at '{1}', which is not in the package.",
       "fa": "مجموعه‌داده‌ی «{0}» به فایل «{1}» اشاره می‌کند که در بسته نیست."
@@ -641,26 +654,22 @@
     "packageProblem.fileTooLarge": { "en": "The file '{0}' is too large.", "fa": "فایل «{0}» بیش از حد بزرگ است." },
     "packageProblem.notZip": { "en": "The file is not a package (not a zip).", "fa": "این فایل بسته نیست (zip نیست)." },
     "packageProblem.noKey": {
-      "en": "No vendor key is configured (Migrator:TrustedKeys), so a package cannot be trusted.",
-      "fa": "هیچ کلید سازنده‌ای تنظیم نشده است ('Migrator:TrustedKeys')؛ بنابراین به بسته نمی‌توان اعتماد کرد."
+      "en": "This version trusts no key for packages yet, so a signed package cannot be accepted.",
+      "fa": "این نسخه هنوز هیچ کلیدی را برای بسته‌ها نمی‌شناسد؛ بنابراین بسته‌ی امضاشده پذیرفته نمی‌شود."
     },
     "packageProblem.signerUnknown": { "en": "The signer '{0}' is not trusted.", "fa": "امضاکننده‌ی «{0}» مورد اعتماد نیست." },
     "packageProblem.signature": {
       "en": "The signature does not match: the package was changed or is not from the vendor.",
       "fa": "امضا نمی‌خواند: بسته تغییر کرده یا از سازنده نیست."
     },
-    "packageProblem.manifestNotJson": { "en": "The manifest is not valid JSON.", "fa": "فهرست بسته JSON معتبر نیست." },
     "packageProblem.format": {
-      "en": "The package format {0} is not known (this product reads format 1).",
-      "fa": "قالب {0} بسته شناخته نیست (این محصول قالب 1 را می‌خواند)."
+      "en": "The form {0} of the list is not known (this product reads form {1}).",
+      "fa": "شکل {0} فهرست شناخته نیست (این محصول شکل {1} را می‌خواند)."
     },
-    "packageProblem.kind": {
-      "en": "The package kind '{0}' is not known (install, update, feed or definitions).",
-      "fa": "نوع بسته‌ی «{0}» شناخته نیست (install، update، feed یا definitions)."
+    "packageProblem.notSigned": {
+      "en": "The package is not signed. Only a package of definitions may come without a signature.",
+      "fa": "بسته امضا نشده است. فقط بسته‌ی تعریف‌ها می‌تواند بی‌امضا باشد."
     },
-    "packageProblem.noVersion": { "en": "The manifest has no toVersion.", "fa": "فهرست بسته نسخه‌ی مقصد (toVersion) ندارد." },
-    "packageProblem.notSigned": { "en": "The package is not signed.", "fa": "بسته امضا نشده است." },
-    "packageProblem.dataSetShape": { "en": "A data set is not an object.", "fa": "یک مجموعه‌داده شیء نیست." },
     "packageProblem.dataSetMode": {
       "en": "The data set mode '{0}' is not known (append, overwrite or merge).",
       "fa": "شیوه‌ی «{0}» برای مجموعه‌داده شناخته نیست (append، overwrite یا merge)."
@@ -2596,14 +2605,6 @@
       "en": "Say which version the package goes to.",
       "fa": "بگویید بسته برای کدام نسخه است."
     },
-    "package.installationNoVendorSigningKey": {
-      "en": "This installation has no vendor signing key; packages are built on the vendor's own deployment.",
-      "fa": "این نصب کلید امضای سازنده را ندارد؛ بسته‌ها در نصب خود سازنده ساخته می‌شود."
-    },
-    "package.notSigned": {
-      "en": "The package could not be signed or verified. The reason is in the log of the program.",
-      "fa": "بسته امضا یا بررسی نشد. علت در گزارش برنامه آمده است."
-    },
     "package.referenceShape": { "en": "'{0}' is not appKey:kind:key.", "fa": "«{0}» به شکل appKey:kind:key نیست." },
     "package.csvNeedsHeaderLineLeast": {
       "en": "The CSV needs a header line and at least one row.",
@@ -2775,6 +2776,8 @@
     "inputName.program": { "en": "Shown by the program itself", "fa": "نمایش توسط خودِ برنامه" },
     "inputName.openIn": { "en": "Opens in", "fa": "محل بازشدن" },
     "inputName.enabled": { "en": "In use", "fa": "فعال" },
+    "inputName.release": { "en": "Version", "fa": "نسخه" },
+    "inputName.fits": { "en": "Fits the product versions", "fa": "سازگار با نسخه‌های محصول" },
     "inputName.enabledFrom": { "en": "In use when", "fa": "شرط فعال‌بودن" },
     "inputName.license": { "en": "Licence", "fa": "مجوز نرم‌افزار" },
     "inputName.contents": { "en": "Contents", "fa": "محتواها" },

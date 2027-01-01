@@ -336,6 +336,7 @@
           "tab": "settings",
           "properties": { "slug": { "type": "string", "description": { "en": "The short name of the module.", "fa": "نام کوتاه ماژول." } }, "enabled": { "type": "boolean", "description": { "en": "false hides the module: its pages, its menu and its addresses.", "fa": "false ماژول را پنهان می‌کند: صفحه‌ها، منو و نشانی‌هایش." } }, "enabledFrom": { "type": "string", "description": { "en": "The feature switch of the installation that decides whether the module is on.", "fa": "کلید امکانات نصب که روشن بودن ماژول را تعیین می‌کند." } }, "order": { "type": "integer", "description": { "en": "The place of the module among the others.", "fa": "جایگاه ماژول میان بقیه." } }, "license": { "type": "string", "description": { "en": "The licence key of the module.", "fa": "کلید مجوز استفاده از ماژول." } } }
         },
+        "release": { "$ref": "#/inputs/module.release", "description": { "en": "Version, product versions it fits and what is new.", "fa": "نسخه، نسخه‌های سازگار محصول و تازه‌ها." }, "tab": "settings" },
         "shared": { "type": "object", "description": { "en": "Pieces that stand in several places of this definition, each written once with a name; { \"use\": \"name\" } stands for one, with what differs beside it.", "fa": "تکه‌هایی که در چند جای این تعریف می‌آیند؛ هرکدام یک بار و با یک نام نوشته می‌شود و { \"use\": \"name\" } به جای آن می‌ایستد، با آنچه فرق دارد کنارش." }, "additionalProperties": { "$ref": "#/inputs/any.value" }, "tab": "advanced" },
         "contents": {
           "type": "object",
@@ -2234,6 +2235,15 @@
       "title": { "$ref": "#/definitions/texts", "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } },
       "permission": { "of": "permissions", "type": "string", "description": { "en": "The right its page needs; without it every user sees the action.", "fa": "مجوزی که صفحه‌اش می‌خواهد؛ اگر نیاید همهٔ کاربران آن را می‌بینند." } }
     } },
+    "module.release": { "type": "object", "description": { "en": "The version of the module, the versions of the product it fits and what is new in it. It is raised once for each release.", "fa": "نسخه‌ی ماژول، نسخه‌هایی از محصول که با آن سازگار است و تازه‌های آن. در هر انتشار یک بار بالا می‌رود." }, "properties": {
+      "version": { "type": "string", "required": true, "description": { "en": "Three numbers with a dot between them, as 1.4.2: the first goes up when it no longer fits the versions of the product it fitted, the second when something is new, the third for repairs.", "fa": "سه عدد با نقطه میانشان، مانند 1.4.2: عدد نخست وقتی بالا می‌رود که دیگر با نسخه‌های پیشین محصول سازگار نباشد، عدد دوم وقتی چیزی تازه دارد، عدد سوم برای رفع خطا." } },
+      "fits": { "$ref": "#/inputs/module.release.fits", "required": true, "description": { "en": "The versions of the product the module works with.", "fa": "نسخه‌هایی از محصول که ماژول با آن‌ها کار می‌کند." } },
+      "changes": { "$ref": "#/definitions/texts", "required": true, "description": { "en": "What a user of the module notices in this version, in one or two sentences.", "fa": "آنچه کاربر ماژول در این نسخه می‌بیند، در یک یا دو جمله." } }
+    } },
+    "module.release.fits": { "type": "object", "description": { "en": "The versions of the product a module works with.", "fa": "نسخه‌هایی از محصول که یک ماژول با آن‌ها کار می‌کند." }, "properties": {
+      "from": { "type": "string", "required": true, "description": { "en": "The first version of the product it fits.", "fa": "نخستین نسخه‌ی سازگار محصول." } },
+      "to": { "type": "string", "description": { "en": "The last one, when it is known; without it every later version fits.", "fa": "آخرین نسخه‌ی سازگار، اگر معلوم باشد؛ بی آن، همه‌ی نسخه‌های بعدی سازگارند." } }
+    } },
     "module.settings": { "type": "object", "description": { "en": "Settings of the shell that belong to the module.", "fa": "تنظیماتِ پوسته که مالِ این ماژول است." }, "properties": {
       "context": { "$ref": "#/inputs/module.context", "description": { "en": "The context drawer of the top bar: contextUrl, articleUrl, indexUrl, icons and texts.", "fa": "کشوی زمینه در نوار بالا: contextUrl، articleUrl، indexUrl، نمادها و متن‌ها." } },
       "topbarLinks": { "type": "array", "items": { "$ref": "#/inputs/module.topbarLink" }, "description": { "en": "Links of the top bar: url, icon, title.", "fa": "پیوندهای نوار بالا: url، icon، title." } },
@@ -2784,6 +2794,7 @@
     } },
     "source:flow-options": { "type": "object", "description": { "en": "The flows of the models as choices.", "fa": "گردش‌کارهای مدل‌ها به شکلِ گزینه." }, "properties": {} },
     "source:grid-views": { "type": "object", "description": { "en": "The saved views of a list the user may use.", "fa": "نماهای ذخیره‌شدهٔ یک فهرست که کاربر می‌تواند به کار ببرد." }, "properties": {} },
+    "source:installed-versions": { "type": "object", "description": { "en": "The product and the modules of this installation with their versions, and the modules a definition was changed in here.", "fa": "محصول و ماژول‌های این نصب با نسخه‌هایشان، و ماژول‌هایی که تعریفی از آن‌ها اینجا تغییر کرده است." }, "properties": {} },
     "source:migrator-history": { "type": "object", "description": { "en": "The packages and updates run on this installation, newest first.", "fa": "بسته‌ها و به‌روزرسانی‌های اجراشده روی این نصب، تازه‌ترین در ابتدا." }, "properties": {} },
     "source:operation": { "type": "object", "description": { "en": "The rows a registered read operation of the platform itself gives.", "fa": "ردیف‌هایی که یک عملیاتِ خواندنِ خودِ سکو می‌دهد." }, "properties": {
       "service": { "type": "string", "description": { "en": "The service whose operation runs.", "fa": "سرویسی که عملیاتش اجرا می‌شود." } },

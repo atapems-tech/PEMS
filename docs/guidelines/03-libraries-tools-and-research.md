@@ -34,6 +34,7 @@ Before you build anything non-trivial by hand (expressions, grid, designer, sche
 | Test accounts, load data, load test | `tools/TestAccountProvisioner`, `tools/LoadTestSeed`, `tools/loadtest` |
 | Linux and VM probe | `tools/PemsLinuxProbe` |
 | Issue licences (owner computers only) | `tools/PemsVendorTool` ([chapter 05](05-environment-and-commands.md)) |
+| Release, its scan, and the licences of the components of others | `tools/release` ([chapter 17](17-versions-and-releases.md)) |
 | Deployment | `deploy/`, `deploy/deploy.ps1` |
 | Old and new version side by side | `tools/rebaseline` ([chapter 05](05-environment-and-commands.md)) |
 

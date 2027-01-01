@@ -6,6 +6,7 @@
   "title": { "en": "Organization and people", "fa": "سازمان و کارکنان" },
   "payload": {
     "module": { "slug": "organization", "enabled": true },
+    "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "shared": {
       "proficiency-levels": [
         { "slug": "basic", "value": "Basic", "title": { "fa": "مقدماتی", "en": "Basic" } },

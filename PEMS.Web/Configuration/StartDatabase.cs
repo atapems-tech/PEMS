@@ -6,6 +6,7 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Initialization;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Configuration;
 

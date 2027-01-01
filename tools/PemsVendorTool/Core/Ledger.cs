@@ -12,7 +12,9 @@ public sealed record LedgerRow(
     DateTimeOffset IssuedUtc, string RequestNonce, string RequestType, int TransferCount, long MaxCounter, string AuditHeadSeen,
     string? Note, bool Imported);
 
-public sealed record AuditRow(long Seq, DateTimeOffset Utc, string Operator, string Action, string Subject, string DataHash, string PrevHash, string EntryHash);
+/// <summary>An entry of the audit log. <see cref="Detail"/> is the text behind <see cref="DataHash"/>; entries of an earlier tool have none.</summary>
+public sealed record AuditRow(long Seq, DateTimeOffset Utc, string Operator, string Action, string Subject, string DataHash, string PrevHash, string EntryHash,
+    string? Detail);
 
 public sealed record Witness(long MaxCounter, string AuditHead, string CustomerRef);
 
@@ -40,8 +42,10 @@ public sealed class Ledger
             CREATE TABLE IF NOT EXISTS nonces(nonce TEXT PRIMARY KEY, install_id TEXT NOT NULL, request_type TEXT NOT NULL, seen_utc TEXT NOT NULL,
                 counter INTEGER NOT NULL, audit_head TEXT NOT NULL, customer_ref TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS audit(seq INTEGER PRIMARY KEY, utc TEXT NOT NULL, operator TEXT NOT NULL, action TEXT NOT NULL,
-                subject TEXT NOT NULL, data_hash TEXT NOT NULL, prev_hash TEXT NOT NULL, entry_hash TEXT NOT NULL);
+                subject TEXT NOT NULL, data_hash TEXT NOT NULL, prev_hash TEXT NOT NULL, entry_hash TEXT NOT NULL, detail TEXT);
             """);
+        if (Read("SELECT 1 FROM pragma_table_info('audit') WHERE name='detail'", r => r.GetInt32(0)).Count == 0)
+            Exec(c, null, "ALTER TABLE audit ADD COLUMN detail TEXT");   // a ledger of an earlier tool
     }
 
     public SqliteConnection Open()
@@ -51,28 +55,26 @@ public sealed class Ledger
         return c;
     }
 
+    /// <summary>A change and its audit entry, both or neither.</summary>
+    public void Record(string op, string action, string subject, string data, DateTimeOffset now, Action<SqliteConnection, SqliteTransaction>? change = null)
+    {
+        using var c = Open();
+        using var t = c.BeginTransaction();
+        change?.Invoke(c, t);
+        Audit(c, t, op, action, subject, data, now);
+        t.Commit();
+    }
+
     // ---- customers
     public void AddCustomer(SqliteConnection c, SqliteTransaction? t, CustomerRow row, DateTimeOffset now)
         => Exec(c, t, "INSERT INTO customers(customer_ref,name,note,created_utc) VALUES($r,$n,$o,$u)",
             ("$r", row.CustomerRef), ("$n", row.Name), ("$o", row.Note), ("$u", Iso(now)));
 
     public CustomerRow? GetCustomer(string customerRef)
-    {
-        using var c = Open();
-        using var cmd = Cmd(c, null, "SELECT customer_ref,name,note FROM customers WHERE customer_ref=$r", ("$r", customerRef));
-        using var r = cmd.ExecuteReader();
-        return r.Read() ? new CustomerRow(r.GetString(0), r.GetString(1), r.IsDBNull(2) ? null : r.GetString(2)) : null;
-    }
+        => Customers().FirstOrDefault(c => c.CustomerRef == customerRef);
 
     public IReadOnlyList<CustomerRow> Customers()
-    {
-        using var c = Open();
-        using var cmd = Cmd(c, null, "SELECT customer_ref,name,note FROM customers ORDER BY customer_ref");
-        using var r = cmd.ExecuteReader();
-        var list = new List<CustomerRow>();
-        while (r.Read()) list.Add(new CustomerRow(r.GetString(0), r.GetString(1), r.IsDBNull(2) ? null : r.GetString(2)));
-        return list;
-    }
+        => Read("SELECT customer_ref,name,note FROM customers ORDER BY customer_ref", r => new CustomerRow(r.GetString(0), r.GetString(1), Text(r, 2)));
 
     // ---- nonces and witness
     public bool NonceSeen(string nonce)
@@ -117,6 +119,9 @@ public sealed class Ledger
     public void SetStatus(SqliteConnection c, SqliteTransaction t, string licenceId, string status)
         => Exec(c, t, "UPDATE licences SET status=$s WHERE licence_id=$id", ("$s", status), ("$id", licenceId));
 
+    public void SetCustomerAndNote(SqliteConnection c, SqliteTransaction t, string licenceId, string customerRef, string? note)
+        => Exec(c, t, "UPDATE licences SET customer_ref=$c, note=$n WHERE licence_id=$id", ("$c", customerRef), ("$n", note), ("$id", licenceId));
+
     public LedgerRow? GetLicence(string licenceId) => Query("WHERE licence_id=$id", ("$id", licenceId)).FirstOrDefault();
 
     public string? GetLicenceText(string licenceId)
@@ -134,56 +139,65 @@ public sealed class Ledger
         => Query("WHERE (fp_hash=$f AND install_id<>$i) OR (install_id=$i AND customer_ref<>$c)", ("$f", fpHash), ("$i", installId), ("$c", customerRef));
 
     private List<LedgerRow> Query(string where, params (string, object?)[] args)
-    {
-        using var c = Open();
-        using var cmd = Cmd(c, null, "SELECT issue_seq,licence_id,customer_ref,install_id,fp_hash,signing_key_id,edition,modules,type,not_before,not_after,updates_until,status,issued_utc,request_nonce,request_type,transfer_count,max_counter,audit_head_seen,note,imported FROM licences "
-            + where + " ORDER BY issue_seq", args);
-        using var r = cmd.ExecuteReader();
-        var list = new List<LedgerRow>();
-        while (r.Read())
-            list.Add(new LedgerRow(r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4), r.GetString(5), r.GetString(6), r.GetString(7), r.GetString(8),
-                Parse(r.GetString(9)), r.IsDBNull(10) ? null : Parse(r.GetString(10)), r.IsDBNull(11) ? null : Parse(r.GetString(11)), r.GetString(12),
-                Parse(r.GetString(13)), r.GetString(14), r.GetString(15), r.GetInt32(16), r.GetInt64(17), r.GetString(18), r.IsDBNull(19) ? null : r.GetString(19), r.GetInt32(20) == 1));
-        return list;
-    }
+        => Read("""
+            SELECT issue_seq,licence_id,customer_ref,install_id,fp_hash,signing_key_id,edition,modules,type,not_before,not_after,updates_until,status,
+                issued_utc,request_nonce,request_type,transfer_count,max_counter,audit_head_seen,note,imported FROM licences
+            """ + " " + where + " ORDER BY issue_seq",
+            r => new LedgerRow(r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4), r.GetString(5), r.GetString(6), r.GetString(7),
+                r.GetString(8), Parse(r.GetString(9)), ParseOr(r, 10), ParseOr(r, 11), r.GetString(12), Parse(r.GetString(13)), r.GetString(14), r.GetString(15),
+                r.GetInt32(16), r.GetInt64(17), r.GetString(18), Text(r, 19), r.GetInt32(20) == 1), args);
 
     // ---- audit chain
     public AuditRow Audit(SqliteConnection c, SqliteTransaction t, string op, string action, string subject, string data, DateTimeOffset now)
     {
-        using var last = Cmd(c, t, "SELECT seq,utc,operator,action,subject,data_hash,prev_hash,entry_hash FROM audit ORDER BY seq DESC LIMIT 1");
+        using var last = Cmd(c, t, $"SELECT {AuditColumns} FROM audit ORDER BY seq DESC LIMIT 1");
         AuditRow? prev = null;
         using (var r = last.ExecuteReader())
             if (r.Read()) prev = ReadAudit(r);
-        var e = EventChain.Next(prev is null ? null : new LicenseEventEntry(prev.Seq, prev.Utc, prev.Action, prev.DataHash, prev.PrevHash, prev.EntryHash), now, action, data);
-        Exec(c, t, "INSERT INTO audit(seq,utc,operator,action,subject,data_hash,prev_hash,entry_hash) VALUES($s,$u,$o,$a,$j,$d,$p,$h)",
-            ("$s", e.Seq), ("$u", Iso(now)), ("$o", op), ("$a", action), ("$j", subject), ("$d", e.DataHash), ("$p", e.PrevHash), ("$h", e.EntryHash));
-        return new AuditRow(e.Seq, now, op, action, subject, e.DataHash, e.PrevHash, e.EntryHash);
+        var e = EventChain.Next(prev is null ? null : EntryOf(prev), now, action, data);
+        Exec(c, t, $"INSERT INTO audit({AuditColumns}) VALUES($s,$u,$o,$a,$j,$d,$p,$h,$x)", ("$s", e.Seq), ("$u", Iso(now)), ("$o", op), ("$a", action),
+            ("$j", subject), ("$d", e.DataHash), ("$p", e.PrevHash), ("$h", e.EntryHash), ("$x", data));
+        return new AuditRow(e.Seq, now, op, action, subject, e.DataHash, e.PrevHash, e.EntryHash, data);
     }
 
     public IReadOnlyList<AuditRow> AuditLog()
-    {
-        using var c = Open();
-        using var cmd = Cmd(c, null, "SELECT seq,utc,operator,action,subject,data_hash,prev_hash,entry_hash FROM audit ORDER BY seq");
-        using var r = cmd.ExecuteReader();
-        var list = new List<AuditRow>();
-        while (r.Read()) list.Add(ReadAudit(r));
-        return list;
-    }
+        => Read($"SELECT {AuditColumns} FROM audit ORDER BY seq", ReadAudit);
 
-    /// <summary>True when every entry chains to the previous one and no entry was edited or removed from the middle.</summary>
+    /// <summary>True when every entry chains to the previous one and no entry or its text was edited or removed from the middle.</summary>
     public bool VerifyAuditChain()
-        => EventChain.IsValid(AuditLog().Select(a => new LicenseEventEntry(a.Seq, a.Utc, a.Action, a.DataHash, a.PrevHash, a.EntryHash)));
+        => AuditLog() is var log && EventChain.IsValid(log.Select(EntryOf))
+            && log.All(a => a.Detail is null || EventChain.Next(null, a.Utc, a.Action, a.Detail).DataHash == a.DataHash);
+
+    private static LicenseEventEntry EntryOf(AuditRow a) => new(a.Seq, a.Utc, a.Action, a.DataHash, a.PrevHash, a.EntryHash);
+
+    private const string AuditColumns = "seq,utc,operator,action,subject,data_hash,prev_hash,entry_hash,detail";
 
     public string? AuditHead() => AuditLog().LastOrDefault()?.EntryHash;
 
     private static AuditRow ReadAudit(SqliteDataReader r)
-        => new(r.GetInt64(0), Parse(r.GetString(1)), r.GetString(2), r.GetString(3), r.GetString(4), r.GetString(5), r.GetString(6), r.GetString(7));
+        => new(r.GetInt64(0), Parse(r.GetString(1)), r.GetString(2), r.GetString(3), r.GetString(4), r.GetString(5), r.GetString(6), r.GetString(7), Text(r, 8));
 
     // ---- helpers
-    public static string Iso(DateTimeOffset d) => d.UtcDateTime.ToString("O", CultureInfo.InvariantCulture);
-    private static DateTimeOffset Parse(string s) => DateTimeOffset.Parse(s, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+    internal List<T> Read<T>(string sql, Func<SqliteDataReader, T> row, params (string, object?)[] args)
+    {
+        using var c = Open();
+        using var cmd = Cmd(c, null, sql, args);
+        using var r = cmd.ExecuteReader();
+        var rows = new List<T>();
+        while (r.Read()) rows.Add(row(r));
+        return rows;
+    }
 
-    private static SqliteCommand Cmd(SqliteConnection c, SqliteTransaction? t, string sql, params (string, object?)[] args)
+    internal static string? Text(SqliteDataReader r, int at) => r.IsDBNull(at) ? null : r.GetString(at);
+    private static DateTimeOffset? ParseOr(SqliteDataReader r, int at) => Text(r, at) is { } text ? Parse(text) : null;
+
+    internal static string? Day(DateOnly? day) => day?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    internal static DateOnly? DayOr(SqliteDataReader r, int at)
+        => Text(r, at) is { } text ? DateOnly.ParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture) : null;
+    public static string Iso(DateTimeOffset d) => d.UtcDateTime.ToString("O", CultureInfo.InvariantCulture);
+    internal static DateTimeOffset Parse(string s) => DateTimeOffset.Parse(s, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+
+    internal static SqliteCommand Cmd(SqliteConnection c, SqliteTransaction? t, string sql, params (string, object?)[] args)
     {
         var cmd = c.CreateCommand();
         cmd.Transaction = t;
@@ -192,7 +206,7 @@ public sealed class Ledger
         return cmd;
     }
 
-    private static void Exec(SqliteConnection c, SqliteTransaction? t, string sql, params (string, object?)[] args)
+    internal static void Exec(SqliteConnection c, SqliteTransaction? t, string sql, params (string, object?)[] args)
     {
         using var cmd = Cmd(c, t, sql, args);
         cmd.ExecuteNonQuery();

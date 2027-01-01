@@ -6,6 +6,7 @@
   "title": { "en": "Part catalogue", "fa": "کاتالوگ قطعه" },
   "payload": {
     "module": { "slug": "part-catalogue" },
+    "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "shared": {
       "period": {
         "period": "param:period?",

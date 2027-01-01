@@ -234,6 +234,7 @@ def run(shares, ui, changed, everything, coverage=False):
 
 
 def main():
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')    # a failed test may print Persian, also into a file
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--base', default='origin/main')
     ap.add_argument('--files', nargs='*')

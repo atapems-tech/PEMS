@@ -34,17 +34,16 @@ public sealed record DefinitionPackageDownload(byte[]? Bytes, string FileName, P
     public bool Ok => Problem is null && Bytes is not null;
 }
 
-/// <summary>What a package file holds after it was read and verified: the manifest, its hash and its files for a migrator package (any kind; null and empty for
-/// the older JSON file), and its definitions.</summary>
-public sealed record DefinitionPackageFile(PackageManifest? Manifest, string? PackageHash, IReadOnlyDictionary<string, byte[]> Files,
-    IReadOnlyList<DefinitionPackageItem> Definitions, PackageText? Problem)
+/// <summary>What a package file holds after it was read and verified: the content of a migrator package (any kind; null for the older JSON file) and its
+/// definitions.</summary>
+public sealed record DefinitionPackageFile(PackageContent? Package, IReadOnlyList<DefinitionPackageItem> Definitions, PackageText? Problem)
 {
     public bool Ok => Problem is null;
 
-    /// <summary>True for a package signed with a trusted key of the vendor (a signature that does not match is refused when the file is read).</summary>
-    public bool IsOfVendor => Ok && Manifest is { IsSigned: true };
+    /// <summary>True for a package signed with a trusted update key of the vendor (a signature that does not match is refused when the file is read).</summary>
+    public bool IsOfVendor => Ok && Package is { IsSigned: true };
 
-    public static DefinitionPackageFile Refused(PackageText problem) => new(null, null, new Dictionary<string, byte[]>(), [], problem);
+    public static DefinitionPackageFile Refused(PackageText problem) => new(null, [], problem);
 }
 
 /// <summary>What an import did: how many definitions were created and how many got a new draft, the change set the drafts joined (null when none did), and the
@@ -66,7 +65,7 @@ public interface IDefinitionPackages
     /// <paramref name="fileStem"/><c>.pems-definitions.zip</c>.</summary>
     Task<DefinitionPackageDownload> ExportAsync(IReadOnlyList<DefinitionVersionRef> versions, string fileStem, CancellationToken ct = default);
 
-    /// <summary>Reads and verifies a package file: a migrator package of any kind (signature against <c>Migrator:TrustedKeys</c>, unless it is an unsigned
+    /// <summary>Reads and verifies a package file: a migrator package of any kind (signature against the update keys of the product, unless it is an unsigned
     /// definitions package, and the checksum of every file), or a <c>pems.definitions/1</c> JSON file.</summary>
     DefinitionPackageFile Read(byte[] package);
 

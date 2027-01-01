@@ -1,0 +1,61 @@
+{
+ "form": 2,
+ "kind": "version",
+ "product": "2027.2.0",
+ "tag": "v2027.2.0",
+ "commit": "0000000000000000000000000000000000000000",
+ "buildDate": "2027-02-03",
+ "migrations": [
+  "20270101000000_First"
+ ],
+ "oldestOrigin": "2027.1.0",
+ "parts": [
+  {
+   "name": "core",
+   "kind": "core",
+   "version": "2027.2.0"
+  },
+  {
+   "name": "shop",
+   "kind": "module",
+   "version": "1.1.0",
+   "fits": {
+    "from": "2027.1.0",
+    "to": "2027.9.9"
+   }
+  }
+ ],
+ "files": [
+  {
+   "path": "PEMS.Web.exe",
+   "size": 12,
+   "sha256": "1791fe57e34799c224f9d53edb60ac258a5ce840c7ea780f46e3fd2715dc05fd",
+   "part": "core"
+  },
+  {
+   "path": "definitions-system/model/core/desk.order.json",
+   "size": 45,
+   "sha256": "dd23775a220a286a6ede1df31d04aa3bdb898be1fb9a255403b60f52ca963289",
+   "part": "shop"
+  },
+  {
+   "path": "definitions-system/model/core/other.a.json",
+   "size": 42,
+   "sha256": "c9f6c947805c1c1858aa11eb9e5ee66735bdea2fba5cb982e52228e02ff7dc1d",
+   "part": "core"
+  },
+  {
+   "path": "definitions-system/module/core/shop.json",
+   "size": 40,
+   "sha256": "ab425028c4a1e91133ae05b5684b684670a43279ea4457b1aa8df82ac2e9f467",
+   "part": "shop"
+  }
+ ],
+ "changes": {
+  "en": "Shop 1.1.0: New.",
+  "fa": "فروشگاه 1.1.0: تازه.",
+  "issues": [
+   "SCRUM-7"
+  ]
+ }
+}

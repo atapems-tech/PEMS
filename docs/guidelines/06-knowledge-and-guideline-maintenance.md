@@ -16,10 +16,10 @@ The memory of an agent is per person and per machine; the team never sees it. Wh
 | A design decision | an ADR in [plan/adr](../../plan/adr/README.md), and its row in the plan |
 | What is supported or limited | `plan/sheets/supportability-matrix.md` (rule 21) |
 | Scope and evidence of the task | the plan row `plan/rows/<id>.md` (`plan_sync.py report <id>`); the status stays in Jira |
-| What changed for users and developers | `CHANGELOG.md` |
+| What changed for users and developers | the subject of the commit: the list of changes of a release is made from it ([chapter 17](17-versions-and-releases.md)) |
 | A personal preference | your own agent memory, not the repository |
 
-**Six artefacts of every task (rule 22):** guideline or memory (if something was learned), plan row, Supportability Matrix, Instructions (only if a rule changes), CHANGELOG, commit.
+**Artefacts of every task (rule 22):** guideline or memory (if something was learned), plan row, Supportability Matrix, Instructions (only if a rule changes), commit.
 
 ## 2. At the end of every task
 

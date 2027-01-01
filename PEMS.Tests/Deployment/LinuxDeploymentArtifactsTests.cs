@@ -77,7 +77,7 @@ public class LinuxDeploymentArtifactsTests
     {
         var b = Read("deploy/Build-Package.ps1");
         foreach (var needle in new[] { @"wwwroot\uploads", "filestore", "appsettings.Development.json", "appsettings.UAT.json", "*.pdb", "x64", "x86",
-                                       "Package verification failed", "possible literal password", "release-manifest.json", "SHA256", "System32", "tar.exe" })
+                                       "Package verification failed", "possible literal password", "release_list.py", "SHA256", "System32", "tar.exe" })
             Assert.Contains(needle, b);
     }
 

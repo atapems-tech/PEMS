@@ -18,17 +18,9 @@ public static class LicenseVerifier
 {
     public static LicenseResult<VerifiedLicence> VerifyBinding(string? text, VerificationContext ctx)
     {
-        var parsed = SignedFileCodec.Parse(text, FileFormats.Licence);
-        if (!parsed.Ok) return LicenseResult<VerifiedLicence>.Fail(parsed.Failure, parsed.Detail);
-        var file = parsed.Value!;
-
-        if (file.Envelope.Signature.Alg != FileFormats.AlgVendor)
-            return LicenseResult<VerifiedLicence>.Fail(LicenseFailure.UnknownAlgorithm, file.Envelope.Signature.Alg);
-        if (!ctx.Keys.TryGet(file.Envelope.Signature.KeyId, out var key))
-            return LicenseResult<VerifiedLicence>.Fail(LicenseFailure.UnknownKey, file.Envelope.Signature.KeyId);
-        if (!Base64Url.TryDecode(key.PublicKey, out var publicKey) ||
-            !Ed25519.Verify(publicKey, file.SignedMessage, file.SignatureBytes))
-            return LicenseResult<VerifiedLicence>.Fail(LicenseFailure.BadSignature);
+        var opened = ctx.Keys.Open(text, FileFormats.Licence);
+        if (!opened.Ok) return LicenseResult<VerifiedLicence>.Fail(opened.Failure, opened.Detail);
+        var (file, key) = opened.Value!;
 
         LicensePayload? payload;
         try { payload = LicenseJson.FromBytes<LicensePayload>(file.PayloadBytes); }

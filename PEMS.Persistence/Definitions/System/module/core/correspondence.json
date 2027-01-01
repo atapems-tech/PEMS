@@ -7,6 +7,7 @@
   "description": { "en": "Incoming, outgoing and internal letters, with their referrals and approvals.", "fa": "نامه‌های وارده، صادره و داخلی، با ارجاع‌ها و تأییدهایشان." },
   "payload": {
     "module": { "slug": "correspondence", "enabled": true },
+    "release": { "version": "1.0.0", "fits": { "from": "2027.1.0" }, "changes": { "en": "The first version with a number of its own.", "fa": "نخستین نسخه‌ای که شماره‌ی خودش را دارد." } },
     "shared": {
       "settings-pages": [
         { "label": { "en": "Display & preferences", "fa": "نمایش و ترجیحات" }, "href": "/p/letter-settings", "key": "display", "icon": "bi-sliders" },

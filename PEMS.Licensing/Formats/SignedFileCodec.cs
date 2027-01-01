@@ -5,7 +5,8 @@ namespace PEMS.Licensing.Formats;
 
 public sealed record SignatureBlock(string Alg, string KeyId, string Value);
 
-/// <summary>On-disk envelope of every signed licensing file: payload bytes are base64url, signature covers prefix + payload bytes.</summary>
+/// <summary>On-disk envelope of every signed file (licensing files and the list of a version or package): payload bytes are base64url, signature covers
+/// prefix + payload bytes.</summary>
 public sealed record SignedFile(string Format, int FormatVersion, string Payload, SignatureBlock Signature);
 
 public static class FileFormats
@@ -13,6 +14,7 @@ public static class FileFormats
     public const string Request = "pemsreq";
     public const string Licence = "pemslic";
     public const string Seal = "pemsseal";
+    public const string List = "pemslist";
 
     public const int CurrentVersion = 1;
 
@@ -22,6 +24,7 @@ public static class FileFormats
     public const int MaxRequestBytes = 32 * 1024;
     public const int MaxLicenceBytes = 32 * 1024;
     public const int MaxSealBytes = 256 * 1024;
+    public const int MaxListBytes = 4 * 1024 * 1024;   // some thousand files
 
     /// <summary>Domain separation: a signature made for one file type can never validate as another (design 5.1).</summary>
     public static string Prefix(string format) => format switch
@@ -29,13 +32,15 @@ public static class FileFormats
         Request => "PEMS-REQ-V1\n",
         Licence => "PEMS-LIC-V1\n",
         Seal => "PEMS-SEAL-V1\n",
-        _ => throw new ArgumentOutOfRangeException(nameof(format), format, "Unknown licensing file format."),
+        List => "PEMS-LIST-V1\n",
+        _ => throw new ArgumentOutOfRangeException(nameof(format), format, "Unknown format of a signed file."),
     };
 
     public static int MaxBytes(string format) => format switch
     {
         Request => MaxRequestBytes,
         Licence => MaxLicenceBytes,
+        List => MaxListBytes,
         _ => MaxSealBytes,
     };
 }
