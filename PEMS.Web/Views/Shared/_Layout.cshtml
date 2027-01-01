@@ -42,14 +42,14 @@
 
     @if (isRtl)
     {
-        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" asp-append-version="true" />
     }
     else
     {
-        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
     }
 
-    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/tokens.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/palette-tokens.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-page.css" asp-append-version="true" />
@@ -138,8 +138,8 @@
     @* SCRUM-536: the script templates come before every script; pems-errors, sidebar search and the palette clone them as they load *@
     <pems-script-templates set="layout"></pems-script-templates>
     <pems-script-templates set="shell"></pems-script-templates>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-dom.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-dialog.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-errors.js" asp-append-version="true"></script>

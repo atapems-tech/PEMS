@@ -40,6 +40,7 @@ We build a version **once**, at its release, and keep it unchanged in the **libr
 
 | Field | Meaning |
 |---|---|
+| `kind` | what it is for: `install`, `update`, `feed` or `definitions` |
 | `product`, `tag`, `commit`, `buildDate` | what it is and where it came from |
 | `parts` | name, kind, version, `fits` (core from, core to) |
 | `files` | path, size, SHA-256, part |
@@ -47,6 +48,7 @@ We build a version **once**, at its release, and keep it unchanged in the **libr
 | `oldestOrigin` | the oldest version that may go to this one in one step |
 | `changes` | short text in fa and en; the Jira keys |
 | `from` | only in an update file: the origin version and the SHA-256 of its list |
+| `definitions`, `dataSets` | only in a package of definitions or rows: what it brings |
 
 - The signature covers the whole list, never single files. A file that is missing, changed or not listed refuses the whole.
 - **The update file** `pems-<from>-<to>.pemsupdate` is a zip: the list of the target with `from`, and below `files/` only the files that are new or changed, whole. The list names **all** files of the target, so the new folder is checked completely.
