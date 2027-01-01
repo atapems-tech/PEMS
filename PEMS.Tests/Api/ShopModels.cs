@@ -45,6 +45,9 @@ public sealed class ShopModels : IDefinitionStore, IRowVersions
     /// <summary>The step the role of the user may not take.</summary>
     public string? StepOfOthers { get; set; }
 
+    /// <summary>What the last export was asked.</summary>
+    public IReadOnlyDictionary<string, string?>? Exported { get; private set; }
+
     public int Add(string model, params (string Field, object? Value)[] values)
     {
         lock (_rows)
@@ -80,7 +83,7 @@ public sealed class ShopModels : IDefinitionStore, IRowVersions
         .AddScoped<HiddenFields>()
         .AddScoped(sp => new DataSourceExecutor(sp.GetRequiredService<IDefinitionStore>(), sp.GetRequiredService<IDefinitionAccess>(), [new Records(shop), new Steps(shop)]))
         .AddScoped(sp => new ActionExecutor(sp.GetRequiredService<IDefinitionStore>(), sp.GetRequiredService<IDefinitionAccess>(),
-            [new Handler("record.save", shop.Save), new Handler("record.delete", shop.Delete), new Handler("workflow.transition", shop.Take), new Handler("file.export", _ => Exported())], new Confirmation()));
+            [new Handler("record.save", shop.Save), new Handler("record.delete", shop.Delete), new Handler("workflow.transition", shop.Take), new Handler("file.export", shop.Export)], new Confirmation()));
 
     public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
         => Task.FromResult(Definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key));
@@ -123,7 +126,11 @@ public sealed class ShopModels : IDefinitionStore, IRowVersions
         return ActionOutcome.Done();
     }
 
-    private static ActionOutcome Exported() => ActionOutcome.Download(new FileResult(new MemoryStream([1]), "rows.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+    private ActionOutcome Export(ActionInvocation asked)
+    {
+        Exported = asked.Values;
+        return ActionOutcome.Download(new FileResult(new MemoryStream([1]), "rows.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+    }
 
     private sealed class Handler(string key, Func<ActionInvocation, ActionOutcome> run) : IActionHandler
     {

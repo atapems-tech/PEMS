@@ -22,6 +22,7 @@ public class ApiPlumbingTests
     [InlineData(null, ApiETag.Check.Missing)]
     [InlineData("*", ApiETag.Check.Matches)]
     [InlineData("\"AQID\"", ApiETag.Check.Matches)]
+    [InlineData("\"AQID.hash\"", ApiETag.Check.Matches)]   // the ETag of a read
     [InlineData("W/\"AQID\"", ApiETag.Check.Matches)]
     [InlineData("\"x\", \"AQID\"", ApiETag.Check.Matches)]
     [InlineData("\"other\"", ApiETag.Check.Stale)]
@@ -51,6 +52,29 @@ public class ApiPlumbingTests
         Assert.Equal("offset-limit", Assert.Single(errors).Code);
         ctx.Request.QueryString = new QueryString("?page=50&pageSize=200");
         Assert.True(ApiListQuery.TryParse(ctx.Request.Query, out _, out _));
+    }
+
+    [Theory]
+    [InlineData("?limit=10&page=2", "page-and-cursor")]
+    [InlineData("?limit=201", "out-of-range")]
+    [InlineData("?cursor=anything", "invalid-cursor")]
+    [InlineData("?limit=10&sort=name", "sort-and-cursor")]
+    [InlineData("?limit=10&filter[id]=3", "id-and-cursor")]
+    public void A_cursor_query_that_cannot_be_followed_says_why(string query, string code)
+    {
+        var ctx = new DefaultHttpContext { Request = { QueryString = new QueryString(query) } };
+        Assert.False(ApiListQuery.TryParse(ctx.Request.Query, out _, out var errors));
+        Assert.Equal(code, Assert.Single(errors).Code);
+    }
+
+    [Fact]
+    public void A_cursor_keeps_the_row_and_the_direction()
+    {
+        var cursor = new ApiCursor(123_456_789, true);
+        Assert.Equal(cursor, ApiCursor.Read(cursor.ToString()));
+        var ctx = new DefaultHttpContext { Request = { QueryString = new QueryString($"?cursor={cursor}&limit=5") } };
+        Assert.True(ApiListQuery.TryParse(ctx.Request.Query, out var q, out _));
+        Assert.Equal((123_456_789, 5, ("id", true)), (q.AfterId!.Value, q.PageSize, Assert.Single(q.Sort)));
     }
 
     [Fact]

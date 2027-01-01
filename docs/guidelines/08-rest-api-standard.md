@@ -24,7 +24,11 @@ Accepted 2026-10-28; the reasons stand in [ADR-0009](../../plan/adr/0009-rest-ap
 | 16 | Version in the path; adding optional fields is not breaking; a breaking change is a new major served next to the old with `Deprecation` and `Sunset` headers | `/api/v1` and `/api/v2` side by side | renaming a field in v1 |
 | 17 | The OpenAPI 3.1 document is generated from the code, served offline at `/api/v1/openapi.json`, and a CI snapshot fails on an unapproved change | change the code, update the approved snapshot in the same PR | edit the document by hand |
 
-Rule 7 today: only `POST /api/v1/disciplines` does it. An action that keeps its first response carries `[ReplaysFirstResponse]`, and only there the API document names the header. The store is in the memory of the server, so a restart forgets the keys. Any other create is judged by its own rules when it is sent twice.
+**How rules 6, 7 and 10 are done.** The same for every API, by the base controller, one attribute and the one list query:
+
+- **ETag and 304.** Every read has an ETag (`[ConditionalReads]` on `ApiControllerBase`). The one of a list is a hash of the answer; the one of a single read is the version of the row, a point and that hash, so it also changes when a name or an allowed action in it does. `If-None-Match` with it gives 304 without a body. `If-Match` compares the version only, so the ETag of a read and the one of a write both serve.
+- **Idempotency-Key.** A create with `[ReplaysFirstResponse]` takes the header: every model, disciplines, definitions and their import. The key belongs to one user and is kept for `Api:IdempotencyHours` in the table `IdempotentRequests`, so it outlives a restart and holds on every server. The same request again gives the first answer. The key with another address or body gives 422 (`idempotency-key-reuse`). While the first request has no answer it gives 409 (`idempotency-key-running`); when its server stopped meanwhile this stays so until the key expires, so look whether the record was made and use a new key. A refused create gives its key back. A create with a key is finished also when the caller has hung up.
+- **Cursor.** `limit` (at most 200) in place of `page` and `pageSize` makes the list go by the id of its rows, `sort=id` (the default) or `-id`, without a total and without an end at 10,000 rows: `{ "items": [], "limit": 100, "next": "..." }`. Send `next` as `cursor`, with the same filters, until it is null. The export of a model takes the `cursor` of its list and gives the rows after it. A list with an order of its own (a tree, a source that is no record list, disciplines) answers 422 (`no-cursor`); `ApiListNames.ByCursor` says which lists have one.
 
 Display is not data: digits and calendars shown to a user are formatted by the page (ADR-0008, `IPemsLocale`); the API always sends canonical values.
 
@@ -34,10 +38,10 @@ A published model has its API at once, without a line of code. It reads and runs
 
 | Call | Answer |
 |---|---|
-| `GET /api/v1/{module}/{model}` | a page of the rows the user may see |
+| `GET /api/v1/{module}/{model}` | a page of the rows the user may see, or the rows after a cursor |
 | `GET /api/v1/{module}/{model}/{id}` | the row with its `ETag` and `allowedActions` (`edit`, `delete` and the steps open now) |
-| `GET /api/v1/{module}/{model}/export` | the rows as a file, with the `sort`, `filter[..]` and `q` of the list |
-| `POST /api/v1/{module}/{model}` | 201 with `Location`, `ETag` and the row |
+| `GET /api/v1/{module}/{model}/export` | the rows as a file, with the `sort`, `filter[..]`, `q` and `cursor` of the list |
+| `POST /api/v1/{module}/{model}` | 201 with `Location`, `ETag` and the row; takes `Idempotency-Key` |
 | `PUT /api/v1/{module}/{model}/{id}` | the row; a field the body does not name is emptied |
 | `PATCH /api/v1/{module}/{model}/{id}` | the row; a field the body does not name stays |
 | `DELETE /api/v1/{module}/{model}/{id}` | 204 |
@@ -81,7 +85,7 @@ The plumbing lives in `PEMS.Web/Api`; `DisciplinesApiController` is the example 
 1. Derive from `ApiControllerBase` and give the class `[Route(Prefix + "/<plural-kebab-noun>")]`.
 2. Mark **every** action with `[ApiPermission("<Module>", "<Action>")]`; a test fails for one without it or with `[AllowAnonymous]`.
 3. Keep the controller thin: it maps HTTP to the service the pages also use. Errors come from `ApiProblem`; a field error has a JSON Pointer and a message key.
-4. Lists use `ApiListQuery` (and `ApiFields` for `fields`). A single read sets the `ETag` from the row version; PUT, PATCH and DELETE call `ApiETag.Evaluate` before they write and pass the row version on, so that the database checks it again.
+4. Lists use `ApiListQuery` (and `ApiFields` for `fields`) and answer with its `Answer`. A create has `[ReplaysFirstResponse]`. A single read sets the `ETag` from the row version; PUT, PATCH and DELETE call `ApiETag.Evaluate` before they write and pass the row version on, so that the database checks it again.
 5. A concurrency token needs `[Timestamp] byte[] RowVersion` on the entity (a new migration).
 6. Record the OpenAPI snapshot and commit it in the same pull request.
 
@@ -94,7 +98,7 @@ What fails, and where. A batch that changes the API runs all of it ([chapter 05]
 | Spectral ruleset | the OpenAPI document: path form, no GET actions, 401/403 and the problem+json error bodies on every operation, If-Match + 412/428 on PUT/PATCH/DELETE and the steps of a model, 201 on collection POST, camelCase names, declared security, summary and description | 1, 2, 4, 5, 6, 8, 11, 13, 14 | `tools/api-lint/.spectral.yaml`, run by `tools/api-lint/lint.sh` on the approved snapshot; `lint.sh selftest` proves each rule fires on `samples-bad-api.json` |
 | OpenAPI snapshot | the document is exactly the approved one | 17 | `OpenApiDocumentTests` against `PEMS.Tests/Api/Snapshots/openapi-v1.json` |
 | Policy gate | every API action has `[ApiPermission]` or `[ModelPermission]`, none is anonymous, none opts out of the antiforgery check, routes are lower-case kebab-case | 1, 2, 13, 14 | `ApiPolicyGateTests` |
-| Conformance suite | the real pipeline, for every operation of the document: anonymous gives 401, no permission gives 403, an unsafe verb without `X-CSRF-TOKEN` gives 400, an unknown id gives 404, a missing or stale `If-Match` gives 428 or 412, bad list queries give 422 with pointers, an exception gives a 500 without a stack trace; every error is `application/problem+json` with `status`, a `urn:pems:problem:` type, a title and an `errors` list | 1, 5, 6, 8, 9, 13, 14 | `ApiConformanceTests` (cases come from the document, so a new endpoint cannot skip them; the document has made-up models, `ShopModels`), `ModelApiTests` for what the API of a model answers |
+| Conformance suite | the real pipeline, for every operation of the document: anonymous gives 401, no permission gives 403, an unsafe verb without `X-CSRF-TOKEN` gives 400, an unknown id gives 404, a missing or stale `If-Match` gives 428 or 412, bad list queries give 422 with pointers, an exception gives a 500 without a stack trace; every error is `application/problem+json` with `status`, a `urn:pems:problem:` type, a title and an `errors` list | 1, 5, 6, 8, 9, 13, 14 | `ApiConformanceTests` (cases come from the document, so a new endpoint cannot skip them; the document has made-up models, `ShopModels`), `ModelApiTests` for what the API of a model answers, `ApiReplayAndCursorTests` for a repeated create, a list by cursor and 304 |
 | Performance | the in-process pipeline stays far under its budget; the k6 scenarios hold the per-endpoint p95 and error rate | - | `ApiPipelineBaselineTests`, `tools/loadtest/pems-api-baseline.js`, [budgets](../performance/API_PERFORMANCE_BASELINE.md) |
 
 **Changing the API on purpose.** Change the code, run `PEMS_GOLDEN_RECORD=1 dotnet test PEMS.Tests --filter OpenApiDocumentTests`, read the diff of `openapi-v1.json`, run `tools/api-lint/lint.sh`, and commit the new snapshot in the same pull request. A snapshot diff that nobody can explain is a bug. Add the endpoint's budget to the performance document and the k6 script.

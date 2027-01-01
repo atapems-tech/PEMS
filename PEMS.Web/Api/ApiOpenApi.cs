@@ -29,8 +29,17 @@ public static class ApiOpenApi
             AddProblem(operation, "428", "If-Match is required.");
         }
         if (context.Description.ActionDescriptor.EndpointMetadata.OfType<ReplaysFirstResponseAttribute>().Any())
-            AddHeader(operation, "Idempotency-Key", "Optional; a replay with the same key and body within 24 hours returns the first response. "
-                + "A restart of the server forgets the keys.", required: false);
+        {
+            AddHeader(operation, ReplaysFirstResponseAttribute.Header, "Optional; a request with the same key and body returns the first answer, for as long as "
+                + "the key is kept (setting Api:IdempotencyHours). With another body it gives 422, and while the first request runs 409.", required: false);
+            AddProblem(operation, "409", "The first request with this Idempotency-Key has no answer yet.");
+        }
+        if (method == "GET" && runs != ModelApi.Export)
+        {
+            AddHeader(operation, "If-None-Match", "Optional; the ETag of the last read. When the answer is still the same it is 304 without a body.",
+                required: false);
+            operation.Responses["304"] = new OpenApiResponse { Description = "The same as the last read." };
+        }
         return Task.CompletedTask;
     }
 

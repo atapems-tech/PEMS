@@ -106,6 +106,8 @@ public static class ModelOpenApi
                 ["page"] = new OpenApiSchema { Type = JsonSchemaType.Integer },
                 ["pageSize"] = new OpenApiSchema { Type = JsonSchemaType.Integer },
                 ["total"] = new OpenApiSchema { Type = JsonSchemaType.Integer },
+                ["limit"] = new OpenApiSchema { Type = JsonSchemaType.Integer, Description = "In place of page, pageSize and total in a list by cursor." },
+                ["next"] = new OpenApiSchema { Type = JsonSchemaType.String | JsonSchemaType.Null, Description = "The cursor of the next rows." },
             },
         };
     }

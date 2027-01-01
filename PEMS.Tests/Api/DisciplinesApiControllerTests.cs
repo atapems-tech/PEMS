@@ -56,7 +56,7 @@ public class DisciplinesApiControllerTests
     }
 
     [Fact]
-    public async Task Get_returns_etag_allowed_actions_and_304_on_match()
+    public async Task Get_returns_etag_and_allowed_actions()
     {
         var s = new FakeDisciplineService();
         var d = s.Seed("ME", "Mechanical");
@@ -66,9 +66,6 @@ public class DisciplinesApiControllerTests
         Assert.Equal(IfMatch(d), c.Response.Headers.ETag.ToString());
         Assert.Contains("edit", res.AllowedActions);
         Assert.Equal(DateTimeKind.Utc, res.CreatedDate.Kind);
-
-        var c2 = Controller(s, configure: r => r.Headers.IfNoneMatch = IfMatch(d));
-        Assert.Equal(304, Assert.IsType<StatusCodeResult>(await c2.Get(d.DisciplineId, default)).StatusCode);
     }
 
     [Fact]
@@ -107,31 +104,6 @@ public class DisciplinesApiControllerTests
         var p = Problem(await Controller(s).Create(new DisciplineInput("pr", "Another", null, null, null, null), default), 422);
         var e = Assert.Single(p.Errors);
         Assert.Equal(("/code", "duplicate-code", "Disc_Err_DuplicateCode"), (e.Pointer, e.Code, e.MessageKey));
-    }
-
-    [Fact]
-    public async Task Create_with_the_same_idempotency_key_creates_one_record_and_replays_the_first_response()
-    {
-        var s = new FakeDisciplineService();
-        var store = new Microsoft.Extensions.Caching.Memory.MemoryCache(new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions());
-        var shared = new ApiIdempotencyStore(store);
-        var input = new DisciplineInput("pr", "Process", null, null, null, null);
-        var first = Assert.IsType<CreatedResult>(await Controller(s, store: shared, configure: r => r.Headers["Idempotency-Key"] = "k1").Create(input, default));
-        var second = await Controller(s, store: shared, configure: r => r.Headers["Idempotency-Key"] = "k1").Create(input, default);
-        Assert.Equal(201, Assert.IsType<ObjectResult>(second).StatusCode);
-        Assert.Single(s.Rows);
-        Assert.Equal(first.Location, "/api/v1/disciplines/1");
-    }
-
-    [Fact]
-    public async Task Create_reusing_an_idempotency_key_with_another_body_is_rejected()
-    {
-        var s = new FakeDisciplineService();
-        var shared = new ApiIdempotencyStore(new Microsoft.Extensions.Caching.Memory.MemoryCache(new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions()));
-        await Controller(s, store: shared, configure: r => r.Headers["Idempotency-Key"] = "k1").Create(new DisciplineInput("pr", "Process", null, null, null, null), default);
-        var p = Problem(await Controller(s, store: shared, configure: r => r.Headers["Idempotency-Key"] = "k1").Create(new DisciplineInput("me", "Mechanical", null, null, null, null), default), 422);
-        Assert.Equal("idempotency-key-reuse", Assert.Single(p.Errors).Code);
-        Assert.Single(s.Rows);
     }
 
     [Fact]

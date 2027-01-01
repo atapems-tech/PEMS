@@ -24,15 +24,15 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [ProducesResponseType<ApiPage<DefinitionResource>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status422UnprocessableEntity, ApiProblem.ContentType)]
     [EndpointSummary("List definitions")]
-    [EndpointDescription("Pages through definitions. Supports q, sort, filter[kind], filter[appKey], filter[published], fields, page and pageSize.")]
+    [EndpointDescription("Pages through definitions. Supports q, sort, filter[kind], filter[appKey], filter[published], fields, page and pageSize. "
+        + ApiListQuery.CursorText)]
     public async Task<IActionResult> List(CancellationToken ct)
     {
         var asked = DefinitionListRequest.Read(Request.Query);
         if (asked.Errors.Count > 0) return ApiProblem.Validation(asked.Errors);
-        var (q, fields) = (asked.Query, asked.Fields);
-        var page = await service.ListAsync(q, ct);
-        var items = page.Items.Select(s => ApiFields.Project(DefinitionResource.From(s, null, Array.Empty<string>()), fields)).ToList();
-        return Ok(new ApiPage<object>(items, q.Page, q.PageSize, page.Total));
+        var page = await service.ListAsync(asked.Query, ct);
+        var items = page.Items.Select(s => ApiFields.Project(DefinitionResource.From(s, null, Array.Empty<string>()), asked.Asked.Fields)).ToList();
+        return Ok(asked.Asked.Answer(items, page.Total, () => page.Items[^1].Id));
     }
 
     [HttpGet("{id:int}")]
@@ -147,6 +147,7 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     }
 
     [HttpPost]
+    [ReplaysFirstResponse]
     [ApiPermission(Module, "Create")]
     [ProducesResponseType<DefinitionResource>(StatusCodes.Status201Created)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status422UnprocessableEntity, ApiProblem.ContentType)]
@@ -275,6 +276,7 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
         => AtEnvelopeAsync(id, async revision => await DetailResultAsync(await service.ResetToShippedAsync(id, revision, Actor, ct)), ct);
 
     [HttpPost("import")]
+    [ReplaysFirstResponse]
     [ApiPermission(Module, "Create")]
     [ProducesResponseType<DefinitionImportResource>(StatusCodes.Status201Created)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status422UnprocessableEntity, ApiProblem.ContentType)]

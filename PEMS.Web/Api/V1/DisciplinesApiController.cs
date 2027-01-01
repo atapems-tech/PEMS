@@ -19,15 +19,12 @@ public sealed class DisciplinesApiController : ApiControllerBase
 
     private readonly IDisciplineMasterService _service;
     private readonly IAuthorizationService _authorization;
-    private readonly ApiIdempotencyStore _idempotency;
     private readonly IStringLocalizer<SharedResource> _l;
 
-    public DisciplinesApiController(IDisciplineMasterService service, IAuthorizationService authorization, ApiIdempotencyStore idempotency,
-        IStringLocalizer<SharedResource> localizer)
+    public DisciplinesApiController(IDisciplineMasterService service, IAuthorizationService authorization, IStringLocalizer<SharedResource> localizer)
     {
         _service = service;
         _authorization = authorization;
-        _idempotency = idempotency;
         _l = localizer;
     }
 
@@ -60,9 +57,7 @@ public sealed class DisciplinesApiController : ApiControllerBase
     {
         var d = await _service.GetAsync(id, ct);
         if (d == null) return ApiProblem.NotFound();
-        var etag = ApiETag.Format(d.RowVersion);
-        if (Request.Headers.IfNoneMatch.ToString() == etag) return StatusCode(StatusCodes.Status304NotModified);
-        Response.Headers.ETag = etag;
+        Response.Headers.ETag = ApiETag.Format(d.RowVersion);
         return Ok(DisciplineResource.From(d, await AllowedActionsAsync()));
     }
 
@@ -76,28 +71,12 @@ public sealed class DisciplinesApiController : ApiControllerBase
         + "A repeated Idempotency-Key with the same body returns the first response.")]
     public async Task<IActionResult> Create([FromBody] DisciplineInput input, CancellationToken ct)
     {
-        var user = User.Identity?.Name ?? "";
-        var key = Request.Headers["Idempotency-Key"].ToString();
-        var fingerprint = ApiIdempotencyStore.Fingerprint(JsonSerializer.Serialize(input));
-        if (key.Length > 0 && _idempotency.TryGet(user, key, out var stored) && stored != null)
-        {
-            if (stored.Fingerprint != fingerprint)
-                return ApiProblem.Validation(new[] { new ApiFieldError("", "idempotency-key-reuse", "Api_Err_IdempotencyReuse",
-                    "This Idempotency-Key was already used with a different body.") });
-            Response.Headers.ETag = stored.ETag;
-            Response.Headers.Location = stored.Location;
-            return StatusCode(stored.Status, stored.Body);
-        }
-
         var result = await _service.CreateAsync(input.ToWrite(), ct);
         if (!result.Success) return Problem(result.ErrorKey);
 
         var resource = DisciplineResource.From(result.Detail!, await AllowedActionsAsync());
-        var location = $"/{Prefix}/disciplines/{resource.Id}";
-        var etag = ApiETag.Format(result.Detail!.RowVersion);
-        Response.Headers.ETag = etag;
-        if (key.Length > 0) _idempotency.Save(user, key, new IdempotentResponse(fingerprint, StatusCodes.Status201Created, location, etag, resource));
-        return Created(location, resource);
+        Response.Headers.ETag = ApiETag.Format(result.Detail!.RowVersion);
+        return Created($"/{Prefix}/disciplines/{resource.Id}", resource);
     }
 
     [HttpPut("{id:int}")]

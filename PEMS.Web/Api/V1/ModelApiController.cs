@@ -21,7 +21,8 @@ public sealed class ModelApiController(ModelApi api, IRowVersions versions) : Ap
     [ProducesResponseType<ApiPage<object>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status422UnprocessableEntity, ApiProblem.ContentType)]
     [EndpointSummary("List the rows")]
-    [EndpointDescription("Pages through the rows the user may see. Supports q, sort, filter[field] (a value, or operator:value), fields, page and pageSize.")]
+    [EndpointDescription("Pages through the rows the user may see. Supports q, sort, filter[field] (a value, or operator:value), fields, page and pageSize. "
+        + ApiListQuery.CursorText)]
     public async Task<IActionResult> List([FromRoute] string module, [FromRoute] string model, CancellationToken ct)
     {
         if (ModelApi.KeyOf(module, model) is not { } key || await api.NamesAsync(key, ct) is not { } names) return ApiProblem.NotFound();
@@ -29,8 +30,9 @@ public sealed class ModelApiController(ModelApi api, IRowVersions versions) : Ap
         if (errors.Count > 0) return ApiProblem.Validation(errors);
         var read = await api.QueryAsync(key, ModelApi.Grid(asked), ct);
         if (read.Status != DataStatus.Ok) return ModelProblems.Of(read);
-        var items = (read.Items ?? []).Select(r => ApiFields.Project(r, asked.Fields)).ToList();
-        return Ok(new ApiPage<object>(items, asked.Page, asked.PageSize, read.Total));
+        var rows = read.Items ?? [];
+        return Ok(asked.Answer(rows.Select(r => ApiFields.Project(r, asked.Fields)).ToList(), read.Total,
+            () => RecordLookups.Id(GridRows.Of(rows[^1]).GetValueOrDefault("id"))!.Value));
     }
 
     [HttpGet(Row)]
@@ -46,23 +48,27 @@ public sealed class ModelApiController(ModelApi api, IRowVersions versions) : Ap
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status422UnprocessableEntity, ApiProblem.ContentType)]
     [EndpointSummary("Export the rows")]
-    [EndpointDescription("Returns the rows as a file. Supports q, sort and filter[field], as the list.")]
+    [EndpointDescription("Returns the rows as a file. Supports q, sort and filter[field], as the list; with the cursor of a list, only the "
+        + "rows after it.")]
     public async Task<IActionResult> Export([FromRoute] string module, [FromRoute] string model, CancellationToken ct)
     {
         if (ModelApi.KeyOf(module, model) is not { } key || await api.NamesAsync(key, ct) is not { } names) return ApiProblem.NotFound();
         var asked = ApiListQuery.Read(Request.Query, names, out var errors);
+        if (Request.Query.ContainsKey("limit"))
+            errors.Add(new ApiFieldError("/limit", "no-limit", "Api_Err_NoLimit", "A file has every row; use a filter or a cursor."));
         if (errors.Count > 0) return ApiProblem.Validation(errors);
         var result = await api.RunAsync(ModelApi.Export, key, ModelApi.Grid(asked), ct);
         return result.Outcome?.File is { } file ? File(file.Content, file.ContentType, file.FileName) : ModelProblems.Of(result);
     }
 
     [HttpPost]
+    [ReplaysFirstResponse]
     [ModelPermission(ModelApi.Save)]
     [Consumes("application/json")]
     [ProducesResponseType<object>(StatusCodes.Status201Created)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status422UnprocessableEntity, ApiProblem.ContentType)]
     [EndpointSummary("Create a row")]
-    [EndpointDescription("Creates a row and answers 201 with Location and ETag.")]
+    [EndpointDescription("Creates a row and answers 201 with Location and ETag. A repeated Idempotency-Key with the same body returns the first answer.")]
     public async Task<IActionResult> Create([FromRoute] string module, [FromRoute] string model, [FromBody] JsonElement body, CancellationToken ct)
     {
         if (ModelApi.KeyOf(module, model) is not { } key || await api.SaveAsync(key, create: true, ct) is not { } save) return ApiProblem.NotFound();

@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -51,16 +50,18 @@ public sealed class ApiConformanceHost : IAsyncDisposable
     public FakePermissionService Permissions { get; }
     public FakeDisciplineService Disciplines { get; }
     public ShopModels Shop { get; }
+    public MemoryRequests Requests { get; }
 
     private string? _csrfToken;
     private string? _csrfCookie;
 
-    private ApiConformanceHost(WebApplication app, FakePermissionService permissions, FakeDisciplineService disciplines, ShopModels shop)
+    private ApiConformanceHost(WebApplication app, FakePermissionService permissions, FakeDisciplineService disciplines, ShopModels shop, MemoryRequests requests)
     {
         _app = app;
         Permissions = permissions;
         Disciplines = disciplines;
         Shop = shop;
+        Requests = requests;
         Client = app.GetTestClient();
     }
 
@@ -69,6 +70,7 @@ public sealed class ApiConformanceHost : IAsyncDisposable
         var permissions = new FakePermissionService();
         var disciplines = new FakeDisciplineService();
         var shop = new ShopModels();
+        var requests = new MemoryRequests();
         var database = "conformance-" + Guid.NewGuid();
 
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
@@ -96,7 +98,7 @@ public sealed class ApiConformanceHost : IAsyncDisposable
         builder.Services.AddSingleton<IPermissionService>(permissions);
         builder.Services.AddSingleton<IDisciplineMasterService>(disciplines);
         builder.Services.AddSingleton<ICurrentUserService>(new FakeCurrentUserService { UserName = "tester" });
-        builder.Services.AddSingleton<ApiIdempotencyStore>();
+        builder.Services.AddSingleton<IIdempotentRequests>(requests);
         builder.Services.AddSingleton(new DefinitionLimits());
         builder.Services.AddDbContext<PEMSDbContext>(o => o.UseInMemoryDatabase(database));
         builder.Services.AddScoped<DefinitionStore>();
@@ -118,7 +120,7 @@ public sealed class ApiConformanceHost : IAsyncDisposable
         });
         app.MapGet("/test/page", () => "a page of the site").RequireAuthorization();
         await app.StartAsync();
-        return new ApiConformanceHost(app, permissions, disciplines, shop);
+        return new ApiConformanceHost(app, permissions, disciplines, shop, requests);
     }
 
     /// <summary>The document the signed-in user gets: it has the models the user may see.</summary>
@@ -137,7 +139,8 @@ public sealed class ApiConformanceHost : IAsyncDisposable
         _csrfCookie = string.Join("; ", res.Headers.GetValues("Set-Cookie").Select(c => c.Split(';')[0]));
     }
 
-    public async Task<HttpResponseMessage> SendAsync(string method, string path, bool signedIn = true, bool csrf = true, string? body = null, string? ifMatch = null)
+    public async Task<HttpResponseMessage> SendAsync(string method, string path, bool signedIn = true, bool csrf = true, string? body = null, string? ifMatch = null,
+        string? ifNoneMatch = null, string? key = null)
     {
         var req = new HttpRequestMessage(new HttpMethod(method), path);
         if (signedIn) req.Headers.Add("X-Test-User", "tester");
@@ -148,6 +151,8 @@ public sealed class ApiConformanceHost : IAsyncDisposable
             req.Headers.Add(ApiControllerBase.AntiforgeryHeader, _csrfToken);
         }
         if (ifMatch != null) req.Headers.TryAddWithoutValidation("If-Match", ifMatch);
+        if (ifNoneMatch != null) req.Headers.TryAddWithoutValidation("If-None-Match", ifNoneMatch);
+        if (key != null) req.Headers.Add(ReplaysFirstResponseAttribute.Header, key);
         if (body != null)
             req.Content = new StringContent(body, System.Text.Encoding.UTF8, method == "PATCH" ? "application/merge-patch+json" : "application/json");
         return await Client.SendAsync(req);

@@ -5,18 +5,18 @@ using PEMS.Domain.Entities.Definitions;
 namespace PEMS.Web.Api.V1;
 
 /// <summary>The query string of the definition list, read and checked; with errors the query is not to be used.</summary>
-public sealed record DefinitionListRequest(DefinitionListQuery Query, IReadOnlySet<string>? Fields, IReadOnlyList<ApiFieldError> Errors)
+public sealed record DefinitionListRequest(DefinitionListQuery Query, ApiListQuery Asked, IReadOnlyList<ApiFieldError> Errors)
 {
     private static readonly ApiListNames Names = new(DefinitionResource.FieldNames,
         new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "kind", "key", "createdDate" },
-        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "kind", "appKey", "published" });
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "kind", "appKey", "published" }, ByCursor: true);
 
     public static DefinitionListRequest Read(IQueryCollection query)
     {
         var q = ApiListQuery.Read(query, Names, out var errors);
         var published = q.Flag("published", errors);
-        return new(new(q.Filters.GetValueOrDefault("kind"), q.Filters.GetValueOrDefault("appKey"), q.Q, published, q.Sort, q.Page, q.PageSize), q.Fields,
-            errors);
+        return new(new(q.Filters.GetValueOrDefault("kind"), q.Filters.GetValueOrDefault("appKey"), q.Q, published, q.Sort, q.Page, q.PageSize,
+            q.AfterId), q, errors);
     }
 }
 

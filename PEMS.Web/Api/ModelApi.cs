@@ -61,7 +61,8 @@ public sealed class ModelApi(IServiceProvider services, DataSourceExecutor data,
         var names = EntityJson.Names(read["fields"]).Append("id").Concat((read[RecordGridProvider.AliasParameter] as JsonObject ?? []).Select(a => a.Key))
             .Concat(RecordWholeList.Added(DataSourceExecutor.ParametersOf(read))).ToHashSet(StringComparer.OrdinalIgnoreCase);
         names.ExceptWith(await hidden.OfAsync(source.Key, Roles, ct));
-        return new(names, names, names.Concat(GridSource.ParamsIn(source.PayloadJson)).ToHashSet(StringComparer.OrdinalIgnoreCase));
+        // a tree has an order of its own, so its rows do not go by their id
+        return new(names, names, names.Concat(GridSource.ParamsIn(source.PayloadJson)).ToHashSet(StringComparer.OrdinalIgnoreCase), ByCursor: read["tree"] is null);
     }
 
     /// <summary>The list query as the grid source reads it. A filter without an operator asks for the value itself.</summary>
@@ -73,6 +74,7 @@ public sealed class ModelApi(IServiceProvider services, DataSourceExecutor data,
         query["pageSize"] = asked.PageSize.ToString(CultureInfo.InvariantCulture);
         if (asked.Sort.Count > 0) query["sort"] = string.Join(',', asked.Sort.Select(s => (s.Descending ? "-" : "") + s.Field));
         if (asked.Q is { } text) query["q"] = text;
+        if (asked.AfterId is { } last) query["f.id"] = (asked.Sort[0].Descending ? "lt:" : "gt:") + last.ToString(CultureInfo.InvariantCulture);
         return query;
     }
 

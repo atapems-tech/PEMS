@@ -40,7 +40,7 @@ public sealed class ModelApiTests : IAsyncLifetime
         var url = created.Headers.Location!.OriginalString;
         Assert.StartsWith(Items + "/", url);
         var (row, first) = await ReadAsync(url);
-        Assert.Equal(created.Headers.ETag!.ToString(), first);
+        Assert.StartsWith(created.Headers.ETag!.ToString().TrimEnd('"') + ".", first);   // the version, then the hash of what the read shows
         Assert.Equal(("Pen", "blue"), (row.GetProperty("name").GetString(), row.GetProperty("note").GetString()));
         Assert.Equal(["edit", "delete"], Allowed(row));
 

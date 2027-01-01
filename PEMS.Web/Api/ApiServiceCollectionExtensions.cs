@@ -22,6 +22,7 @@ public static class ApiServiceCollectionExtensions
         services.AddSingleton<IAuthorizationHandler, ModelRequirementHandler>();
         services.AddScoped<ModelApi>();
         services.AddSingleton<IRowVersions, RowVersions>();
+        services.AddScoped<IIdempotentRequests, IdempotentRequests>();
 
         services.Configure<ApiBehaviorOptions>(o =>
         {

@@ -2,7 +2,6 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Localization;
 using PEMS.Application.Interfaces;
 using PEMS.Web.Api;
@@ -87,14 +86,45 @@ public sealed class KeyLocalizer : IStringLocalizer<SharedResource>
     public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) => Array.Empty<LocalizedString>();
 }
 
+/// <summary>The idempotency keys in memory.</summary>
+public sealed class MemoryRequests : IIdempotentRequests
+{
+    private readonly Dictionary<(string User, string Key), KnownRequest> _known = [];
+
+    /// <summary>As if the first request of every key had no answer yet.</summary>
+    public bool StillRunning { get; set; }
+
+    public Task<KnownRequest?> TakeAsync(string user, string key, string fingerprint)
+    {
+        lock (_known)
+        {
+            if (_known.TryGetValue((user, key), out var known)) return Task.FromResult<KnownRequest?>(StillRunning ? known with { Answer = null } : known);
+            _known[(user, key)] = new KnownRequest(fingerprint, null);
+            return Task.FromResult<KnownRequest?>(null);
+        }
+    }
+
+    public Task KeepAsync(string user, string key, KeptAnswer answer)
+    {
+        lock (_known) _known[(user, key)] = _known[(user, key)] with { Answer = answer };
+        return Task.CompletedTask;
+    }
+
+    public Task ReleaseAsync(string user, string key)
+    {
+        lock (_known) _known.Remove((user, key));
+        return Task.CompletedTask;
+    }
+}
+
 public static class ApiTestHost
 {
-    public static DisciplinesApiController Controller(FakeDisciplineService service, AllowAllAuthorization? authorization = null, ApiIdempotencyStore? store = null,
+    public static DisciplinesApiController Controller(FakeDisciplineService service, AllowAllAuthorization? authorization = null,
         Action<HttpRequest>? configure = null)
     {
         var http = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(ClaimTypes.Name, "tester") }, "test")) };
         configure?.Invoke(http.Request);
-        return new DisciplinesApiController(service, authorization ?? new AllowAllAuthorization(), store ?? new ApiIdempotencyStore(new MemoryCache(new MemoryCacheOptions())), new KeyLocalizer())
+        return new DisciplinesApiController(service, authorization ?? new AllowAllAuthorization(), new KeyLocalizer())
         {
             ControllerContext = new ControllerContext { HttpContext = http },
         };
