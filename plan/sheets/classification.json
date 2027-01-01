@@ -435,6 +435,12 @@
     },
     {
       "kind": "hostedService",
+      "type": "PEMS.Web.Configuration.StartWork",
+      "status": "static",
+      "reason": "the start of the program: waits for the database, updates it, then starts the background services"
+    },
+    {
+      "kind": "hostedService",
       "type": "PEMS.Web.Definitions.RecordReminderBackgroundService",
       "status": "static",
       "reason": "background job (SCRUM-1210): the daily run of the record reminders the record-type definitions declare; scheduled work is code by decision"
