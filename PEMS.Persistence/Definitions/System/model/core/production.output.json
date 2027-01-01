@@ -35,7 +35,7 @@
         "mustExist": { "message": { "fa": "متریال/محصول انتخاب‌شده معتبر نیست.", "en": "The selected material is not valid." } }
       },
       { "slug": "batch", "type": "lookup", "title": { "fa": "بچ", "en": "Batch" }, "target": "production.batch", "required": true },
-      { "slug": "quantity", "type": "decimal", "required": true },
+      { "slug": "quantity", "type": "decimal", "required": true, "scale": 3 },
       {
         "slug": "classification",
         "choices": [

@@ -66,7 +66,7 @@
           "where": { "is-active": true }
         }
       },
-      { "slug": "planned-quantity", "type": "decimal", "title": { "fa": "مقدار برنامه", "en": "Planned quantity" }, "required": true },
+      { "slug": "planned-quantity", "type": "decimal", "title": { "fa": "مقدار برنامه", "en": "Planned quantity" }, "required": true, "scale": 3 },
       { "slug": "uom", "use": "production.unit" },
       { "slug": "planned-start", "type": "datetime", "title": { "fa": "شروع برنامه", "en": "Planned start" } },
       { "slug": "planned-finish", "type": "datetime", "title": { "fa": "پایان برنامه", "en": "Planned finish" } },

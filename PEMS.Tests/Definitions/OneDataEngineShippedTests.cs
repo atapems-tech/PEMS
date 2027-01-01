@@ -127,4 +127,20 @@ public sealed class OneDataEngineShippedTests
         });
         Assert.All(sources, source => Assert.All((JsonObject)source["map"]!, m => Assert.NotNull(Models.Value["work.shift-handover-item"].Field(m.Key))));
     }
+
+    /// <summary>SCRUM-1475: the button of a row posts its id only; what it decides is the action's own, so the save does not ask for it.</summary>
+    [Fact]
+    public void A_button_of_an_import_row_brings_its_own_decision()
+    {
+        var model = ShippedModels.Bound("core.staged-import-row");
+        var buttons = ShippedDefinitions.Keys("action").Where(k => k.EndsWith("-row-include", StringComparison.Ordinal)
+            || k.EndsWith("-row-exclude", StringComparison.Ordinal) || k.EndsWith("-row-replace", StringComparison.Ordinal)).ToList();
+        Assert.True(buttons.Count > 20, $"only {buttons.Count} buttons were found");
+        foreach (var button in buttons)
+        {
+            var changes = new Dictionary<string, object?> { ["decision"] = null };
+            Assert.Null(RecordWrites.ApplyDefaults(model, ShippedDefinitions.Payload("action", button)["parameters"] as JsonObject, changes, "sara", isNew: false));
+            Assert.Equal(button.EndsWith("-exclude", StringComparison.Ordinal) ? "Exclude" : "Include", changes["decision"]);
+        }
+    }
 }

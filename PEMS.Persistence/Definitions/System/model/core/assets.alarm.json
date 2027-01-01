@@ -24,7 +24,7 @@
         "required": true
       },
       { "slug": "priority", "type": "choice", "choices": [{ "use": "work.low-to-critical" }], "required": true },
-      { "scale": 4, "slug": "set-point", "type": "decimal", "title": { "fa": "نقطه تنظیم", "en": "Set point" } },
+      { "scale": 3, "slug": "set-point", "type": "decimal", "title": { "fa": "نقطه تنظیم", "en": "Set point" } },
       { "slug": "unit", "maxLength": 50 },
       { "slug": "description", "maxLength": 2000, "multiline": true },
       { "slug": "action", "maxLength": 2000, "multiline": true }

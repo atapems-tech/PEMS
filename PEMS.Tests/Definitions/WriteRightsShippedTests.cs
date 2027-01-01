@@ -26,6 +26,17 @@ public class WriteRightsShippedTests
             .Where(a => (bool?)(JsonNode.Parse(a.PayloadJson) as JsonObject)?[OpenWriteCheck.Property] == true).Select(a => a.Key).Order(StringComparer.Ordinal));
 
     [Theory]
+    [InlineData("mdb-index-submitted")]
+    [InlineData("mdb-final-issued")]
+    [InlineData("mdb-soft-copy-delivered")]
+    [InlineData("mdb-add-document")]
+    [InlineData("mdb-create")]
+    [InlineData("mdb-hard-copy-shipped")]
+    [InlineData("mdb-remove-document")]
+    public void A_manufacturer_data_book_is_changed_with_the_edit_right_of_the_documents(string action)
+        => Assert.Equal("EngineeringDocuments.Edit", (string?)ShippedDefinitions.Payload("action", action)["permission"]);
+
+    [Theory]
     [InlineData("""{ "handler": "record.update" }""", ModelOpenAccess.Edit)]
     [InlineData("""{ "handler": "record.delete" }""", ModelOpenAccess.Delete)]
     [InlineData("""{ "handler": "record.update", "permission": "Equipment.Edit" }""", null)]

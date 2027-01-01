@@ -212,6 +212,7 @@
             "title": { "fa": "ثبت ارسال فهرست محتوا", "en": "Index of contents submitted" },
             "success": { "fa": "فهرست محتوا ارسال‌شده ثبت شد.", "en": "Index of Contents marked as submitted" },
             "redirect": "/p/mdb-details?id={id}",
+            "permission": "EngineeringDocuments.Edit",
             "steps": [{ "as": "set", "handler": "record.update", "map": ["indexSubmittedDate"], "values": { "indexSubmittedDate": "literal:$now" } }],
             "step": { "take": "submit-index", "when": "steps.set.state == 'planned'" }
           },
@@ -219,12 +220,14 @@
             "title": { "fa": "صدور نهایی", "en": "Final issued" },
             "success": { "fa": "MDB به‌صورت صدور نهایی ثبت شد.", "en": "MDB marked as Final Issued" },
             "redirect": "/p/mdb-details?id={id}",
+            "permission": "EngineeringDocuments.Edit",
             "step": "issue-final"
           },
           "mdb-soft-copy-delivered": {
             "title": { "fa": "تحویل نسخه‌ی نرم", "en": "Soft copy delivered" },
             "success": { "fa": "تحویل نسخه‌ی الکترونیکی ثبت شد.", "en": "Soft copy delivery recorded" },
             "redirect": "/p/mdb-details?id={id}",
+            "permission": "EngineeringDocuments.Edit",
             "steps": [{ "as": "set", "handler": "record.update", "map": ["softCopyDeliveredDate"], "values": { "softCopyDeliveredDate": "literal:$now" } }],
             "step": { "take": "deliver", "when": "not isEmpty(steps.set['hard-copy-shipped-date'])" }
           }
@@ -238,6 +241,7 @@
         "save": {
           "success": { "fa": "مدرک به MDB افزوده شد.", "en": "Document added to MDB" },
           "redirect": "/p/mdb-details?id={mdbId}",
+          "permission": "EngineeringDocuments.Edit",
           "steps": [
             {
               "as": "doc",
@@ -306,6 +310,7 @@
         "save": {
           "success": { "fa": "MDB با موفقیت ایجاد شد.", "en": "MDB created successfully" },
           "redirect": "/p/mdb-details?id={item.id}",
+          "permission": "EngineeringDocuments.Edit",
           "steps": [{ "as": "item", "handler": "record.create", "map": ["vendorId", "poId"], "writes": ["equipment-id", "project-id", "planned-final-issue-date"] }]
         },
         "reads": {
@@ -344,6 +349,7 @@
           "title": { "fa": "ارسال نسخه‌ی کاغذی", "en": "Hard copy shipped" },
           "success": { "fa": "ارسال نسخه‌ی چاپی ثبت شد.", "en": "Hard copy shipment recorded" },
           "redirect": "/p/mdb-details?id={mdbId}",
+          "permission": "EngineeringDocuments.Edit",
           "steps": [
             {
               "as": "set",

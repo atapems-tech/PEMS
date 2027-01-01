@@ -2,8 +2,8 @@
 
 Task: plan row #318 (SCRUM-335), second pass after #315 (environment files). Date: 2026-10-26. Rules: Instructions 24 (settings in `env/*.env`) and 3/4 (engines once).
 The scan covered `PEMS.Web/Program.cs`, `PEMS.Web/Configuration`, controllers, `PEMS.Application`, `PEMS.Persistence`, `PEMS.Infrastructure` and `PEMS.AI`
-(numeric and string literals that look like options, limits, timeouts, sizes, cookie/HSTS/SignalR/Hangfire/Identity options). The file-store and upload folder
-paths are task #379; the upload pipeline rules are #183 and #358; `AllowedHosts` is #317.
+(numeric and string literals that look like options, limits, timeouts, sizes, cookie/HSTS/SignalR/Hangfire/Identity options). The folder of uploaded files is the
+setting `Uploads:Store` (an absolute folder, or one below the program; left out: `filestore`); the upload pipeline rules are #183 and #358; `AllowedHosts` is #317.
 
 ## 1. How to classify a literal (use this for every new one)
 

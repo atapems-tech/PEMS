@@ -107,6 +107,7 @@
         "title": { "fa": "حذف مدرک", "en": "Remove a document" },
         "success": { "fa": "مدرک از MDB حذف شد.", "en": "Document removed from the MDB." },
         "redirect": "/p/mdb",
+        "permission": "EngineeringDocuments.Edit",
         "steps": [{ "as": "gone", "handler": "record.delete", "model": "documents.mdb-document" }]
       }
     }

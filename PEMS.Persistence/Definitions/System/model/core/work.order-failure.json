@@ -20,7 +20,7 @@
       { "slug": "failure-effect" },
       { "slug": "root-cause", "title": { "en": "Root cause", "fa": "ریشه‌ی مشکل" } },
       { "slug": "corrective-action", "maxLength": 1000 },
-      { "slug": "downtime-hours", "type": "decimal", "title": { "en": "Downtime hours", "fa": "ساعت توقف" } }
+      { "slug": "downtime-hours", "type": "decimal", "title": { "en": "Downtime hours", "fa": "ساعت توقف" }, "scale": 3 }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derived": "read", "rowAccess": { "use": "work.read-by-work-orders" } }
   }

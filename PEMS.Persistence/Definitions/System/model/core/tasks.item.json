@@ -260,7 +260,7 @@
         },
         "default": { "next": { "scope": ["work-space"] } }
       },
-      { "slug": "story-points", "type": "decimal", "title": { "fa": "امتیاز تخمین", "en": "Story points" }, "min": 0, "max": 1000 }
+      { "slug": "story-points", "type": "decimal", "title": { "fa": "امتیاز تخمین", "en": "Story points" }, "min": 0, "max": 1000, "precision": 9 }
     ],
     "rules": {
       "validation": [
