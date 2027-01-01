@@ -163,4 +163,28 @@ public sealed class BrokenConditionsTests
         Assert.Equal(1, ran);
         Told(log, "the rule", Broken, "7");
     }
+
+    /// <summary>SCRUM-1422: an empty value is the answer "no"; a condition that cannot be worked out lets nothing be saved.</summary>
+    [Theory]
+    [InlineData("""{ "amount": 5 }""", "{ \"when\": \"values.amount > 9\" }", false)]
+    [InlineData("{}", "{ \"when\": \"values.amount > 9\" }", false)]
+    [InlineData("""{ "amount": "many" }""", "{ \"when\": \"values.amount > 9\" }", true)]
+    [InlineData("""{ "amount": 0 }""", "{ \"when\": \"9 / values.amount > 1\" }", true)]
+    public void A_save_rule_and_an_import_check_refuse_what_they_cannot_work_out(string values, string rule, bool refused)
+    {
+        var row = ((JsonObject)JsonNode.Parse(values)!).ToDictionary(v => v.Key, v => v.Value is JsonValue n && n.TryGetValue<double>(out var number) ? (object?)number : (string?)v.Value);
+        var broken = RecordRules.Broken(RecordRules.Parse(new JsonArray(JsonNode.Parse(rule)))!, row, new Dictionary<string, IReadOnlyDictionary<string, object?>>(),
+            new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>(), DateTime.Now);
+        Assert.Equal(refused ? BrokenConditions.Text : null, broken is null ? null : RecordRules.MessageOf(broken));
+        Assert.Equal(refused ? BrokenConditions.Text : null, StagedImportRuns.Refused(new JsonObject { ["refuse"] = new JsonArray(JsonNode.Parse(rule)) }, row, row));
+    }
+
+    [Fact]
+    public void A_line_of_a_save_and_a_filter_of_rows_hand_the_fault_on_and_are_refused_by_their_step()
+    {
+        var line = new Dictionary<string, object?> { ["quantity"] = "many" };
+        Assert.Throws<ExpressionException>(() => RecordLines.Work((JsonObject)JsonNode.Parse("""{ "skip": "line.quantity > 1" }""")!, line, line, DateTime.Now));
+        Assert.Throws<ExpressionException>(() => RowsReadStep.Returned((JsonObject)JsonNode.Parse("""{ "counts": { "large": "row.quantity > 1" } }""")!, [line]));
+        Assert.Throws<ExpressionException>(() => RecordUpserts.Removes(Invocation((JsonObject)JsonNode.Parse("""{ "remove": "1 / 0 == 1" }""")!)));
+    }
 }

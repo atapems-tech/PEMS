@@ -70,12 +70,10 @@ public static class RecordLines
         var context = new ExpressionContext(new Dictionary<string, object?> { ["line"] = new Dictionary<string, object?>(line, StringComparer.Ordinal),
             ["found"] = new Dictionary<string, object?>(found, StringComparer.Ordinal) }, now);
         if (Str(lines["skip"]) is { } skip)
-            try { if (ExpressionCompiler.Compile(skip, Roots).EvaluateCondition(context)) return null; }
-            catch (ExpressionException broken) { BrokenConditions.Told(broken); }
+            if (ExpressionCompiler.Compile(skip, Roots).EvaluateCondition(context)) return null;
         var worked = new Dictionary<string, string?>(StringComparer.Ordinal);
         foreach (var (field, expression) in lines["values"] as JsonObject ?? [])
-            try { worked[field] = RecordPosting.Filled(ExpressionCompiler.Compile(Str(expression) ?? "null", Roots).Evaluate(context)); }
-            catch (ExpressionException broken) { BrokenConditions.Told(broken); worked[field] = null; }
+            worked[field] = RecordPosting.Filled(ExpressionCompiler.Compile(Str(expression) ?? "null", Roots).Evaluate(context));
         return worked;
     }
 
@@ -106,7 +104,10 @@ public static class RecordLines
                     [new(Str(find["param"]) ?? "", typed), new("pageSize", "1")], invocation.Culture, invocation.Roles, invocation.UserName, "core", ct);
                 if (result.Status == DataStatus.Ok && result.Items?.FirstOrDefault() is IReadOnlyDictionary<string, object?> first) found = first;
             }
-            if (Work(lines, line, found, now) is not { } worked) continue;
+            Dictionary<string, string?>? worked;
+            try { worked = Work(lines, line, found, now); }
+            catch (ExpressionException broken) { return BrokenConditions.Refused(services, broken, "lines", parentId); }
+            if (worked is null) continue;
             var row = new Dictionary<string, object?>(StringComparer.Ordinal) { [parent.Name] = parentId };
             foreach (var (name, text) in worked)
             {

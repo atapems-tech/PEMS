@@ -2,6 +2,7 @@ using System.Data.Common;
 using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 
@@ -87,7 +88,10 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : DefinitionHa
             using var scope = ActionScope.Open(_scopes);
             var (decided, found) = await RecordUpserts.FindAsync(scope.ServiceProvider, invocation, ct);
             if (decided is not null) return decided;
-            if (RecordUpserts.Removes(invocation))
+            bool removes;
+            try { removes = RecordUpserts.Removes(invocation); }
+            catch (ExpressionException broken) { return BrokenConditions.Refused(scope.ServiceProvider, broken, Key, found); }
+            if (removes)
                 return found is null ? ActionOutcome.Done() : await _delete.ExecuteAsync(RecordUpserts.ForDelete(invocation, found.Value), ct);
             if (found is { } existing)
             {
