@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Crypto\trusted-keys.json" LogicalName="PEMS.Licensing.trusted-keys.json" />
+    <EmbeddedResource Include="Crypto\trusted-update-keys.json" LogicalName="PEMS.Licensing.trusted-update-keys.json" />
   </ItemGroup>
 
 </Project>

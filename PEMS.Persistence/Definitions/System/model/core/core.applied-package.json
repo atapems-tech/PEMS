@@ -146,8 +146,8 @@
         "permission": "Definitions.Create",
         "warnOnLeave": true,
         "description": {
-          "en": "A signed package that brings only definitions: no version step, no data, safe to run again",
-          "fa": "بستهٔ امضاشده‌ای که فقط تعریف می‌آورد: بدون گام نسخه و بدون داده، و اجرای دوبارهٔ آن بی‌خطر است"
+          "en": "A package that brings only definitions: no version step, no data, safe to run again. The vendor tool signs it before it is run",
+          "fa": "بسته‌ای که فقط تعریف می‌آورد: بدون گام نسخه و بدون داده، و اجرای دوبارهٔ آن بی‌خطر است. پیش از اجرا با ابزار سازنده امضا می‌شود"
         },
         "save": {
           "title": { "en": "Build a package of definitions", "fa": "ساخت بستهٔ تعریف‌ها" },
@@ -184,7 +184,7 @@
         "fields": { "use": "feed-fields" }
       },
       "packager-feed-preview": {
-        "title": { "en": "Preview what the feed package would contain (nothing is signed)", "fa": "پیش‌نمایش محتوای بسته (چیزی امضا نمی‌شود)" },
+        "title": { "en": "Preview what the feed package would contain (nothing is built)", "fa": "پیش‌نمایش محتوای بسته (چیزی ساخته نمی‌شود)" },
         "submitLabel": { "en": "Preview", "fa": "پیش‌نمایش" },
         "permission": "Definitions.Create",
         "warnOnLeave": true,
@@ -192,7 +192,7 @@
         "description": { "en": "Vendor: build a feed package", "fa": "فروشنده: ساخت بسته داده" },
         "save": {
           "title": { "en": "Preview a feed package", "fa": "پیش‌نمایش بسته تغذیه داده" },
-          "description": { "en": "What the feed package would contain, before it is signed and downloaded", "fa": "محتوای بسته پیش از امضا و دریافت" },
+          "description": { "en": "What the feed package would contain, before it is built and downloaded", "fa": "محتوای بسته پیش از ساخت و دریافت" },
           "success": { "en": "The preview was made.", "fa": "پیش‌نمایش ساخته شد." },
           "handler": "operation.invoke",
           "service": "Packager",

@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Application.Migration;
+using PEMS.Licensing.Crypto;
+using PEMS.Licensing.Formats;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Definitions;
 using PEMS.Shared.Configuration;
@@ -13,8 +15,9 @@ using PEMS.Web.Api.V1;
 
 namespace PEMS.Web.Services;
 
-/// <summary>The one service of definition packages; see <see cref="IDefinitionPackages"/>. Scoped: it shares the request's database context.</summary>
-public sealed class DefinitionPackages(IConfiguration configuration, IDefinitionService definitions, PEMSDbContext db)
+/// <summary>The one service of definition packages; see <see cref="IDefinitionPackages"/>. Scoped: it shares the request's database context. The signature of a
+/// package is checked with the update keys of the product, in a test with other ones.</summary>
+public sealed class DefinitionPackages(IDefinitionService definitions, PEMSDbContext db, UpdateKeys? updateKeys = null)
     : IDefinitionPackages
 {
     /// <summary>The end of the name of an exported definitions package.</summary>
@@ -22,14 +25,8 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    /// <summary>The version of this product (the <c>toVersion</c> of a definitions package; the migrator center compares an update with it).</summary>
+    /// <summary>The version of this product (a definitions package names it; the migrator center compares an update with it).</summary>
     public static string ProductVersion => ProductBuild.Of(typeof(DefinitionPackages).Assembly).Version.ToString();
-
-    /// <summary>The vendor's public keys of the configuration <c>Migrator:TrustedKeys</c> (key id to public key, base64), never a file of the
-    /// repository.</summary>
-    public static TrustedKeys TrustedKeysOf(IConfiguration configuration) =>
-        new(configuration.GetSection("Migrator:TrustedKeys").GetChildren().Where(c => !string.IsNullOrWhiteSpace(c.Value))
-            .ToDictionary(c => c.Key, c => c.Value!, StringComparer.Ordinal));
 
     /// <summary>The text of the action results in both languages.</summary>
     public static TranslatableText Text(PackageText text) => TranslatableText.Of(("en", text.En), ("fa", text.Fa));
@@ -70,16 +67,17 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         return files;
     }
 
-    /// <summary>The name of a definition in the manifest's <c>definitions</c> list.</summary>
-    public static string ManifestName(DefinitionPackageItem item) => $"{item.Kind}/{item.Key}";
+    /// <summary>The name of a definition in the list of a package.</summary>
+    public static string ListName(DefinitionPackageItem item) => $"{item.Kind}/{item.Key}";
 
     public async Task<DefinitionPackageDownload> ExportAsync(IReadOnlyList<DefinitionVersionRef> versions, string fileStem, CancellationToken ct = default)
     {
         var collected = await CollectAsync(versions, ct);
         if (!collected.Ok) return new(null, "", collected.Problem);
         if (collected.Items.Count == 0) return new(null, "", PackageText.Of("package.nothingToExport"));
-        var bytes = MigrationPackageBuilder.Build(PackageKind.Definitions, null, ProductVersion, null, collected.Items.Select(ManifestName).ToList(), [],
-            Files(collected.Items), null, null);
+        var bytes = MigrationPackage.Build(
+            new ProductList { Kind = PackageKind.Definitions, Product = ProductVersion, Definitions = collected.Items.Select(ListName).ToList() },
+            Files(collected.Items));
         return new(bytes, fileStem + FileSuffix, null);
     }
 
@@ -95,9 +93,9 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
     {
         try
         {
-            var (manifest, files, hash) = MigrationPackage.Read(package, TrustedKeysOf(configuration));
+            var content = MigrationPackage.Read(package, updateKeys ?? UpdateKeys.Embedded);
             var items = new List<DefinitionPackageItem>();
-            foreach (var (path, bytes) in files.Where(f => f.Key.StartsWith(MigrationPackage.DefinitionsFolder, StringComparison.Ordinal))
+            foreach (var (path, bytes) in content.Files.Where(f => f.Key.StartsWith(MigrationPackage.DefinitionsFolder, StringComparison.Ordinal))
                 .OrderBy(f => f.Key, StringComparer.Ordinal))
             {
                 DefinitionPackageItem? item;
@@ -111,7 +109,7 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
                         ?? "", ContentHash = item.ContentHash ?? "",
                 });
             }
-            return new(manifest, hash, files, items, null);
+            return new(content, items, null);
         }
         catch (PackageRefusedException e)
         {
@@ -130,7 +128,7 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         catch (JsonException) { resource = null; }
         if (resource is null || resource.Format != DefinitionPackage.CurrentFormat)
             return DefinitionPackageFile.Refused(PackageText.Of("package.unknownFile"));
-        return new(null, null, new Dictionary<string, byte[]>(), resource.ToPackage().Items, null);
+        return new(null, resource.ToPackage().Items, null);
     }
 
     public async Task<DefinitionPackageImport> ImportAsync(DefinitionPackageFile package, string actor, CancellationToken ct = default)

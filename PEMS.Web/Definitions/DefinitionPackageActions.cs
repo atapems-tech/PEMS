@@ -1,4 +1,5 @@
 using PEMS.Application.Migration;
+using PEMS.Licensing.Formats;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Services;
 
@@ -60,7 +61,7 @@ public sealed class DefinitionImportAction(IServiceScopeFactory scopes) : Defini
         var packages = scope.ServiceProvider.GetRequiredService<IDefinitionPackages>();
         var read = packages.Read(bytes);
         if (!read.Ok) return ActionOutcome.Refused("package", DefinitionPackages.Text(read.Problem!));
-        if (read.Manifest is { Kind: not PackageKind.Definitions } other)
+        if (read.Package?.List is { Kind: not PackageKind.Definitions } other)
             return ActionOutcome.Refused("package", EngineText("package.runsInMigrator", other.Kind.ToString().ToLowerInvariant()));
         var imported = await packages.ImportAsync(read, invocation.UserName ?? "unknown", ct);
         return imported.Ok

@@ -117,7 +117,8 @@ Enforced by the permission matrix (module `Definitions`); `DefinitionPolicyTable
 
 One signed zip installs, updates or feeds a customer (`MigrationPackage`, `FeedPlanner`). Versions, the signed list, the one update file, its states and the way back: [ADR-0018](../../plan/adr/0018-versions-and-one-file-update.md).
 
-- It is refused when the signer is unknown, or a file is changed, missing or not listed. An install needs an empty database, an update its from-version.
+- It is the zip of ADR-0018: `pems-list.json` and below `files/` what the list names. It is refused when the signer is unknown, or a file is changed, missing or not listed. An install needs an empty database, an update its from-version.
 - Sending it twice changes nothing. A feed is shown as a dry run first and written by the entity write actions.
 - Definitions of a package wait as drafts and keep the parts the customer changed; an administrator publishes them. Send the whole model or module, not a part of it.
-- Trusted public keys are settings (`Migrator:TrustedKeys`). The private key exists only in the vendor's own deployment; without it nothing can be signed.
+- The program holds no signing key: a package from the panel is `*.unsigned.zip`, and `PemsVendorTool sign` signs it on the computer of the owner. The keys it accepts are compiled in (`PEMS.Licensing/Crypto/trusted-update-keys.json`), apart from the licence keys.
+- Only a package of definitions may come without a signature (from one site to another); its checksums are checked all the same.

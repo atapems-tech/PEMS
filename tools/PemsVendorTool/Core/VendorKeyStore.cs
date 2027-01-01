@@ -61,22 +61,24 @@ public sealed class VendorKeyStore
 
     /// <summary>Decrypts the private key for one signing session. Throws <see cref="CryptographicException"/> on a wrong passphrase.</summary>
     public VendorSigner Unlock(string keyId, string passphrase)
+        => File.Exists(PathOf(keyId)) ? UnlockFile(PathOf(keyId), passphrase) : throw new FileNotFoundException("Unknown key id.", keyId);
+
+    /// <summary>The same for a key file at any place, for example on a stick.</summary>
+    public static VendorSigner UnlockFile(string path, string passphrase)
     {
-        var path = PathOf(keyId);
-        if (!File.Exists(path)) throw new FileNotFoundException("Unknown key id.", keyId);
         var k = JsonSerializer.Deserialize<KeyFile>(File.ReadAllText(path), Json)!;
         var cipher = Base64Url.Decode(k.Cipher);
         var plain = new byte[cipher.Length];
         try
         {
             using var aes = new AesGcm(Derive(passphrase, Base64Url.Decode(k.Salt), k.Iterations), 16);
-            aes.Decrypt(Base64Url.Decode(k.Nonce), cipher, Base64Url.Decode(k.Tag), plain, System.Text.Encoding.UTF8.GetBytes(keyId));
+            aes.Decrypt(Base64Url.Decode(k.Nonce), cipher, Base64Url.Decode(k.Tag), plain, System.Text.Encoding.UTF8.GetBytes(k.KeyId));
         }
         catch (AuthenticationTagMismatchException)
         {
             throw new CryptographicException("Wrong passphrase or damaged key file.");
         }
-        return new VendorSigner(keyId, k.PublicKey, plain);
+        return new VendorSigner(k.KeyId, k.PublicKey, plain);
     }
 
     /// <summary>The trusted-keys.json snippet to commit (public keys only) so the product can verify (plan row #107).</summary>

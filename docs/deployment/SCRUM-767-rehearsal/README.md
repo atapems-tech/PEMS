@@ -15,19 +15,19 @@ Everything here is synthetic (keys `rehearsal-767*`, module `Rehearsal`); fa and
 | `make_import_files.py` | Writes the three import files from `source/` (`python make_import_files.py`, standard library only). Run it again after any change to `source/`. |
 | `check_rehearsal.py` | Checks the import files with the rules the server applies (content hash, key patterns, menu / form / permission-set rules, fa+en labels, no collision with product keys, step 3 really rolls back). `python check_rehearsal.py` prints `all checks passed`. |
 
-No signed zip is in the repository: a migrator package is signed with the vendor's private key
-(`Migrator:SigningKey`, `Migrator:SignerKeyId`), which never leaves the vendor deployment. So the package is built from these
-files on the vendor instance and then run on demo.
+No signed zip is in the repository: a migrator package is signed with the update key, which never leaves the computer of the
+owner. So the package is built from these files on the vendor instance, signed with the vendor tool and then run on demo.
 
 ## Before you start
 
 - **Check the files** (no build): `python docs/deployment/SCRUM-767-rehearsal/check_rehearsal.py` prints `all checks passed`.
-- **Vendor instance**: the deployment that holds the signing key (the packager forms refuse without it: "This installation has
-  no vendor signing key"). Sign in as **SystemAdmin** (the package builder runs for that role only; the forms also need
+- **Vendor instance**: any installation of ours with the product's definitions. Sign in as **SystemAdmin** (the package builder runs for that role only; the forms also need
   `Definitions.Create`, and publishing in the workbench needs `Definitions.Approve`).
-  No menu shows these forms, because only this deployment can sign: `/f/packager-definitions`, `/f/packager-feed`,
+  No menu shows these forms, because they are for us only: `/f/packager-definitions`, `/f/packager-feed`,
   `/f/packager-feed-preview`, `/f/packager-install` and `/f/packager-update`.
-- **Demo**: `Migrator:TrustedKeys` holds the public key of that signing key; you are signed in as SystemAdmin.
+- **Demo**: its build holds the public update key (`trusted-update-keys.json`); you are signed in as SystemAdmin.
+- **Signing**: each downloaded `*.unsigned.zip` is signed once with `PemsVendorTool sign <file> --key <key file>`
+  ([vendor tool](../../../tools/PemsVendorTool/README.md)); the signed `*.zip` is the file for demo.
 - **No version is named**: the packages are built with `/f/packager-definitions` (SCRUM-1224), a signed feed with only
   definitions. It changes no schema, fits any installed site, and can be run again.
 - **Which build demo runs**: one that contains SCRUM-1223, 1224 and 1273 (a package brings titles, and its definitions stay the
@@ -42,7 +42,7 @@ On the **vendor instance**:
 2. Open `/p/definition-workbench`, find `rehearsal-767-note` (form) and `rehearsal-767` (page); on each, **Validate** then
    **Publish** the draft.
 3. Open `/f/packager-definitions`, definitions = `core:form:rehearsal-767-note, core:page:rehearsal-767`. Submit; the browser
-   downloads `pems-definitions-<version>.zip`.
+   downloads `pems-definitions-<version>.unsigned.zip`. Sign it.
 
 On **demo**:
 

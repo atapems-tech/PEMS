@@ -40,19 +40,19 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
         return (keys, list);
     }
 
-    public async Task<FeedApplyResult> ApplyAsync(PackageManifest manifest, IReadOnlyDictionary<string, byte[]> files, IReadOnlyCollection<string> roles,
-        bool dryRun = false, bool allOrNothing = true, CancellationToken ct = default)
+    public async Task<FeedApplyResult> ApplyAsync(PackageContent package, IReadOnlyCollection<string> roles, bool dryRun = false, bool allOrNothing = true,
+        CancellationToken ct = default)
     {
         var results = new List<FeedDataSetResult>();
         var steps = new List<Func<Task>>();
         using var scope = scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        foreach (var set in manifest.DataSets)
+        foreach (var set in package.List.DataSets)
         {
             var entity = catalog.Get(set.Entity);
             if (entity is not { IsWritten: true }) return new FeedApplyResult(false, false, results, DefaultTexts.Format("package.entityNotFed", set.Entity));
             (IReadOnlyList<string> keys, IReadOnlyList<IReadOnlyDictionary<string, string?>> rows) data;
-            try { data = ReadDataFile(files[set.File]); }
+            try { data = ReadDataFile(package.Files[set.File]); }
             catch (PackageRefusedException ex) { return new FeedApplyResult(false, false, results, Joined(": ", [set.File, ex.Reason])); }
 
             if (await db.TableAsync(entity.Name, ct) is not { } table)
