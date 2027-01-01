@@ -66,6 +66,8 @@
       }
     ],
     "access": {
+      "everyone": ["read", "create", "edit"],
+      "derived": "none",
       "gates": {
         "editor": { "permission": "Task.Edit" },
         "organizer": { "where": { "created-by": "$user" } },

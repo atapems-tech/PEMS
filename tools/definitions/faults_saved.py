@@ -104,6 +104,17 @@ def added_never_corrected(s: Shipped):
         yield f"{s.path[model].split('/')[-1]} models/{model}", f"is added by {added[model]} and never corrected"
 
 
+def access_said_twice(s: Shipped):
+    """32. A model and its module both say its access: the words of the module no longer count for it, so a right the module gives is gone."""
+    for path, doc in s.docs.items():
+        for name, group in ((doc["payload"].get("access") or {}).items() if doc["kind"] == "module" else ()):
+            for model in group.get("models") or [] if isinstance(group, dict) else []:
+                said = s.models.get(model, {}).get("access")   # filled from the module where the model says none
+                if said is None or {*group} - {"models", "derived"} <= {*said}:
+                    continue
+                yield f"{s.path[model].split('/')[-1]} access", f"hides the access {name} of its module; say all of it here and take the model out there"
+
+
 def filled_never_shown(s: Shipped):
     """25. What a person fills in once is shown nowhere afterwards."""
     shown = set().union(*(words(m.payload) for name in ("sources", "pages", "components") for m in s.of(name)))

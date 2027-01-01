@@ -58,7 +58,7 @@ public sealed class LetterReadsShippedTests
         var gate = ShippedDefinitions.Payload("model", "correspondence.letter")["gates"]!["sign"]!;
         Assert.True(gate["where"]!.AsObject().ContainsKey("signed-by") && gate["where"]!["signed-by"] is null);
         Assert.Equal("approver", (string?)gate["where"]!["exists"]!["userId"]);
-        var step = ShippedDefinitions.Payload("action", "letter-sign")["steps"]![0]!["parameters"]!;
+        var step = ShippedDefinitions.Payload("action", "letter-sign")["parameters"]!["steps"]![0]!["parameters"]!;
         Assert.Equal("sign", (string?)step["gate"]);
         Assert.Equal("$userFullName", (string?)step["defaults"]!["signed-by"]);
         Assert.Equal(0, (step["map"] as JsonObject)?.Count ?? 0);   // a posted name is not read

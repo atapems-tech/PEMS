@@ -125,7 +125,7 @@ public class EnterpriseActorResolverTests
 
     [Theory]
     [InlineData(0, ActorResolutionStates.Resolved)]
-    [InlineData(-1, ActorResolutionStates.NoEligibleActor)]
+    [InlineData(-1, ActorResolutionStates.InactiveActor)]
     public async Task The_last_day_of_an_assignment_counts_whole(int lastDay, string state)
     {
         var fx = await NewFx();

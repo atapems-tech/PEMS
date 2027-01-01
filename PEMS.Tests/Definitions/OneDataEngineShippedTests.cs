@@ -133,7 +133,7 @@ public sealed class OneDataEngineShippedTests
     public void A_button_of_an_import_row_brings_its_own_decision()
     {
         var model = ShippedModels.Bound("core.staged-import-row");
-        var buttons = ShippedDefinitions.Keys("action").Where(k => k.EndsWith("-row-include", StringComparison.Ordinal)
+        var buttons = ShippedDefinitions.All("action").Select(a => a.Key).Where(k => k.EndsWith("-row-include", StringComparison.Ordinal)
             || k.EndsWith("-row-exclude", StringComparison.Ordinal) || k.EndsWith("-row-replace", StringComparison.Ordinal)).ToList();
         Assert.True(buttons.Count > 20, $"only {buttons.Count} buttons were found");
         foreach (var button in buttons)

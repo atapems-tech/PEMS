@@ -43,8 +43,8 @@ Dependencies point inward.
 ## 3. Database [R6, R23]
 
 - **Three ways to change a table** (2026-12-23), each applied by the program itself, never by hand-run SQL:
-  - a table of the platform (an EF entity): a new migration, `dotnet ef migrations add <Name> --project PEMS.Migrations --startup-project PEMS.Web`, then
-    delete the method `BuildTargetModel` from its `.Designer.cs` (a copy of the whole model, slow to compile; a test holds this);
+  - a table of the platform (an EF entity): a new migration, `dotnet ef migrations add <Name> --project PEMS.Migrations --startup-project PEMS.Web`,
+    then `python tools/migrations/shorten.py` (the file beside it holds a copy of the whole model, slow to compile; a test holds this);
   - a table of a model: its definition (only adds);
   - an old table a model adopts: a guarded migration ([chapter 05](05-environment-and-commands.md), "A restart applies everything").
 - **Never edit an applied migration;** add one. What EF cannot model goes into `migrationBuilder.Sql`.

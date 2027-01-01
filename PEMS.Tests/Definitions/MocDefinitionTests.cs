@@ -36,7 +36,7 @@ public sealed class MocDefinitionTests
         string risk = "low")
     {
         var computed = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("data-source", "moc-head")["parameters"]!["computed"]!.AsArray();
-        var row = new Dictionary<string, object?> { ["id"] = 1, ["status"] = status, ["risk-level"] = risk };
+        var row = new Dictionary<string, object?> { ["id"] = 1, ["status"] = status, ["risk-level"] = risk, ["isImplementer"] = true };
 
         RecordReadColumns.FillComputed([row], computed, new Dictionary<string, object?> { ["roles"] = new[] { role } }, [], new DateTime(2026, 12, 30), "en");
 

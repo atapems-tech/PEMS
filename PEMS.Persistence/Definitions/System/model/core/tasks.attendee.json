@@ -19,6 +19,8 @@
       { "slug": "attended", "type": "bool", "title": { "fa": "حاضر", "en": "Attended" }, "default": false }
     ],
     "access": {
+      "everyone": ["read", "create", "edit"],
+      "derived": "none",
       "gates": {
         "change": {
           "anyOf": [{ "on": "meeting", "gate": "change" }],

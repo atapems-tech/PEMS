@@ -51,7 +51,6 @@
       "member-of-its-space": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "is-active": true }, "activeEmployee": true }
     },
     "access": {
-      "meetings": { "models": ["tasks.attendee", "tasks.meeting"], "everyone": ["read", "create", "edit"], "derived": "none" },
       "people-of-a-space": {
         "models": ["tasks.member", "tasks.transition"],
         "everyone": ["read"],

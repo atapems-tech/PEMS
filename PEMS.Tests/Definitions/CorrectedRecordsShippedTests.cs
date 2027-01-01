@@ -23,7 +23,7 @@ public sealed class CorrectedRecordsShippedTests
         var (add, edit) = (Action(form + "-create")["parameters"]!, Action(form + "-edit")["parameters"]!);
         Assert.Equal(("create", "edit"), ((string?)add["gate"], (string?)edit["gate"]));
         Assert.Equal((model, model), ((string?)add["model"], (string?)edit["model"]));
-        Assert.Contains($"/f/{form}/{{id}}", string.Concat(ShippedDefinitions.All("component").Concat(ShippedDefinitions.All("page")).Select(d => d.Payload.ToJsonString())));
+        Assert.Contains($"/f/{form}/{{{{id}}}}", string.Concat(ShippedDefinitions.All("component").Concat(ShippedDefinitions.All("page")).Select(d => d.Payload.ToJsonString())));
     }
 
     /// <summary>A row is never moved to another parent: the map names what the person sees.</summary>
